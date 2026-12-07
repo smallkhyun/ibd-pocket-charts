@@ -96,7 +96,6 @@
   .kpi-pill .label { font-size: 10px; color: var(--muted); letter-spacing: 0.04em; }
   .kpi-pill.active .label { color: var(--text); }
   .kpi-pill .val { font-size: 20px; font-weight: 800; margin-top: 2px; color: #ffffff; }
-  .kpi-pill.is-zero { opacity: 0.5; }
   .rank-badge { font-size: 12px; font-weight: 800; padding: 2px 7px; border-radius: 6px; background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.38); font-variant-numeric: tabular-nums; }
   .rank-delta { font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 5px; font-variant-numeric: tabular-nums; }
   .rank-delta.up { background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
@@ -663,7 +662,7 @@ function renderKpis() {
       <span class="label">突破買點 (5%內)</span>
       <span class="val green tnum">${buyzoneCount} 檔</span>
     </button>
-    <button type="button" class="kpi-pill ${state.tab === "extended" ? "active" : ""} ${extendedCount === 0 ? "is-zero" : ""}" data-tab="extended">
+    <button type="button" class="kpi-pill ${state.tab === "extended" ? "active" : ""}" data-tab="extended">
       <span class="label">已突破 (&gt;5%)</span>
       <span class="val tnum" style="color:var(--pink);">${extendedCount} 檔</span>
     </button>
