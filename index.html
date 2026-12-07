@@ -466,6 +466,19 @@
     .modal-box { width: 100vw; height: 100dvh; border-radius: 0; border: none; }
     .modal-chart { flex: 1; height: auto; min-height: 320px; touch-action: none; }
   }
+  .card-header { padding: 8px 12px 7px; gap: 6px; align-items: center; }
+  .meta-line { display: none !important; }
+  .price-stats { gap: 10px; }
+  .stat-col .s-lbl { font-size: 9.5px; }
+  .stat-col .s-val { font-size: 12.5px; margin-top: 0; }
+  .ohlc-bar { padding: 4px 12px; min-height: 22px; font-size: 10.5px; }
+  @media (max-width: 640px) {
+    .card-header { padding: 7px 10px; gap: 5px; align-items: stretch; }
+    .price-stats { padding: 4px 4px; gap: 2px; border-radius: 6px; }
+    .stat-col .s-lbl { font-size: 9.5px; }
+    .stat-col .s-val { font-size: 12px; }
+    .ohlc-bar { padding: 4px 10px; font-size: 10px; }
+  }
 </style>
 </head>
 <body>
