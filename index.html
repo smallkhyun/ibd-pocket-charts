@@ -943,7 +943,6 @@ function openModal(item) {
   }
 
   const metaParts = [];
-  if (item.date) metaParts.push(item.date);
   if (item.tvSection) metaParts.push(item.tvSection);
 
   header.innerHTML = `
@@ -1017,7 +1016,6 @@ function renderGrid() {
     card.id = `card-${item.symbol}`;
 
     const metaParts = [];
-    if (item.date) metaParts.push(item.date);
     if (item.buyDate) metaParts.push(`買入 ${item.buyDate}`);
     if (item.tvSection) metaParts.push(item.tvSection);
 
@@ -1026,7 +1024,7 @@ function renderGrid() {
         <div class="card-title-row">
           <div>
             <div class="sym-line">
-              <span class="rank-badge">#${item.rank || ""}</span>${item.isNew ? `<span class="rank-delta new">NEW</span>` : (item.rankDelta > 0 ? `<span class="rank-delta up">▲+${item.rankDelta}</span>` : (item.rankDelta < 0 ? `<span class="rank-delta dn">▼${item.rankDelta}</span>` : `<span class="rank-delta flat">—</span>`))}<span class="sym-ticker">${item.symbol}</span>
+              <span class="rank-badge">#${item.rank || ""}</span>${item.isNew ? `<span class="rank-delta new">NEW</span>` : (item.rankDelta > 0 ? `<span class="rank-delta up">▲+${item.rankDelta}</span>` : (item.rankDelta < 0 ? `<span class="rank-delta dn">▼${item.rankDelta}</span>` : ""))}<span class="sym-ticker">${item.symbol}</span>
               ${item.sector ? `<span class="sector-tag">${item.sector}</span>` : ""}
               ${statusBadgeHtml(item)}
             </div>
