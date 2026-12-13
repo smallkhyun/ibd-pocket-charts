@@ -3012,74 +3012,6 @@
     opacity: 0.55 !important;
     pointer-events: none !important;
   }
-
-  /* === Patch 119B: Minimalist Pure-Text 4-Tab Shell for Full Rules === */
-  .m1-status {
-    background: #111927;
-    border: 1px solid #1f2b3d;
-    border-left: 2.5px solid #fb7185;
-    border-radius: 4px;
-    padding: 9px 11px;
-    margin-bottom: 10px;
-  }
-  .m1-s1 {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 7px;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .m1-st { font-size: 13px; font-weight: 800; color: #e6edf7; }
-  .m1-ss { font-size: 11px; color: #fb7185; font-weight: 700; white-space: nowrap; }
-  .m1-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
-    border-top: 1px solid #1f2b3d;
-    padding-top: 7px;
-  }
-  @media (max-width: 560px) {
-    .m1-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  .m1-k .l { font-size: 10.5px; color: #64748b; }
-  .m1-k .v { font-size: 12.5px; font-weight: 800; margin-top: 1px; }
-  .m1-tabs {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    border-bottom: 1px solid #1f2b3d;
-    margin-bottom: 10px;
-  }
-  .m1-tab {
-    background: transparent;
-    border: none;
-    border-bottom: 2px solid transparent;
-    color: #94a3b8;
-    font-size: 12.5px;
-    font-weight: 700;
-    padding: 8px 2px;
-    cursor: pointer;
-    font-family: inherit;
-    text-align: center;
-  }
-  .m1-tab.active {
-    color: #e6edf7;
-    border-bottom-color: #38bdf8;
-  }
-  .m1-body { display: none; }
-  .m1-body.active { display: block; }
-  #view-rules .neg { color: #fb7185; }
-  #view-rules .pos { color: #34d399; }
-  #view-rules .warn { color: #fbbf24; }
-  #view-rules .blue { color: #38bdf8; }
-  #view-rules .card { background: #111927 !important; border: 1px solid #1f2b3d !important; border-radius: 4px !important; box-shadow: none !important; }
-  #view-rules .tier-card, #view-rules .order-step, #view-rules .rule-acc, #view-rules .abbr-row {
-    background: #131c2e !important;
-    border: 1px solid #1f2b3d !important;
-    border-radius: 4px !important;
-    box-shadow: none !important;
-  }
-  #view-rules .tier-card.is-active { border-left: 2.5px solid #fb7185 !important; }
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" crossorigin>
@@ -3592,29 +3524,54 @@
 
     <!-- ==================== VIEW 6: RULES ==================== -->
     <section id="view-rules" class="view">
-      <div class="m1-status tnum">
-        <div class="m1-s1">
-          <span class="m1-st">當前生效規則｜紅燈修正（0%–20%）</span>
-          <span class="m1-ss">全面停新買・凍結加碼</span>
+      <!-- Layer 1: Pinned Active Regime Strip -->
+      <div class="regime-banner">
+        <div class="regime-banner-head">
+          <div class="regime-banner-title">
+            <span>⚡ 當前生效規則｜紅燈修正（0%–20%）</span>
+            <span class="regime-badge-red">全面停新買・凍結加碼</span>
+          </div>
+          <span class="sub-txt">2024–2026 IBD 全書校準版 × Mark SEPA｜$100,000 基準</span>
         </div>
-        <div class="m1-grid">
-          <div class="m1-k"><div class="l">目標持股水位</div><div class="v neg">0%–20%</div></div>
-          <div class="m1-k"><div class="l">單筆初始風險</div><div class="v neg">0%（停新買）</div></div>
-          <div class="m1-k"><div class="l">總 Open Heat 上限</div><div class="v warn">&le; 1.5%（$1,500）</div></div>
-          <div class="m1-k"><div class="l">目前 Open Heat</div><div class="v pos" id="rulesCurHeat">0.73%</div></div>
+        <div class="regime-kpi-grid">
+          <div class="regime-kpi">
+            <div class="regime-kpi-lbl">目標持股水位</div>
+            <div class="regime-kpi-val neg">0%–20%</div>
+            <div class="regime-kpi-sub">只留厚利最強股守盤前停損單</div>
+          </div>
+          <div class="regime-kpi">
+            <div class="regime-kpi-lbl">單筆初始風險</div>
+            <div class="regime-kpi-val neg">0%（停新買）</div>
+            <div class="regime-kpi-sub">專心建觀察名單待 FTD</div>
+          </div>
+          <div class="regime-kpi">
+            <div class="regime-kpi-lbl">總 Open Heat 上限</div>
+            <div class="regime-kpi-val warn">&le; 1.5%（$1,500）</div>
+            <div class="regime-kpi-sub" id="rulesCurHeat">目前 0.73%（安全範圍內）</div>
+          </div>
+          <div class="regime-kpi">
+            <div class="regime-kpi-lbl">單日新增上限（持股 / Heat）</div>
+            <div class="regime-kpi-val neg">0% / 0%</div>
+            <div class="regime-kpi-sub">全面停開新倉與加碼單</div>
+          </div>
         </div>
       </div>
 
-      <div class="m1-tabs" id="m1RuleTabs">
-        <button type="button" class="m1-tab active" data-t="tiers" onclick="switchRuleSubTab('tiers', this)">五檔水位</button>
-        <button type="button" class="m1-tab" data-t="orders" onclick="switchRuleSubTab('orders', this)">5 步掛單</button>
-        <button type="button" class="m1-tab" data-t="pillars" onclick="switchRuleSubTab('pillars', this)">6 大鐵律</button>
-        <button type="button" class="m1-tab" data-t="abbr" onclick="switchRuleSubTab('abbr', this)">簡寫速查</button>
+      <!-- Layer 2: In-Page Quick Jump Bar -->
+      <div class="rules-subnav">
+        <div class="rules-nav-pills">
+          <button type="button" class="rules-nav-btn" onclick="document.getElementById('rules-tiers').scrollIntoView({behavior:'smooth',block:'start'})">🔥 五檔水位節奏</button>
+          <button type="button" class="rules-nav-btn" onclick="document.getElementById('rules-orders').scrollIntoView({behavior:'smooth',block:'start'})">📋 5 步掛單流程</button>
+          <button type="button" class="rules-nav-btn" onclick="document.getElementById('rules-pillars').scrollIntoView({behavior:'smooth',block:'start'})">🛡️ 6 大實戰鐵律</button>
+          <button type="button" class="rules-nav-btn" onclick="document.getElementById('rules-glossary').scrollIntoView({behavior:'smooth',block:'start'})">📖 簡寫速查</button>
+        </div>
+        <button type="button" class="rules-toggle-all" id="rulesToggleAllBtn" onclick="toggleAllRuleAccordions()">展開全部鐵律</button>
       </div>
 
-      <div class="m1-body active" id="m1-tiers"><div class="card" id="rules-tiers">
+      <!-- Layer 3A: 5-Tier Rhythm Cards (replaces 6-column wide table) -->
+      <div class="card" id="rules-tiers">
         <div class="card-title">
-          <span>IBD 五檔持股水位 × Mark 總 Open Heat 漸進式節奏</span>
+          <span>🔥 IBD 五檔持股水位 × Mark 總 Open Heat 漸進式節奏</span>
           <span class="sub-txt">以 $100,000 帳戶為基準｜「向上調升」與「向下調降」操作不同</span>
         </div>
         <div class="tier-cards">
@@ -3702,12 +3659,9 @@
       </div>
 
       <!-- Layer 3B: 5-Step Pre-Market Order Workflow -->
-      </div>
-      <div class="m1-body" id="m1-orders"></div>
-      <div class="m1-body" id="m1-pillars"></div>
-      <div class="m1-body" id="m1-abbr"><div class="card" id="rules-orders" style="margin-top:12px;">
+      <div class="card" id="rules-orders" style="margin-top:12px;">
         <div class="card-title">
-          <span>IBD × Mark 全情境盤前掛單 5 步流程</span>
+          <span>📋 IBD × Mark 全情境盤前掛單 5 步流程</span>
           <span class="sub-txt">100% 盤前預掛單（Set-and-Forget）｜買區 5% 內建倉 → 防守洗盤 → 雙軌階段賣出</span>
         </div>
         <div class="order-flow">
@@ -3865,7 +3819,7 @@
       <!-- Layer 4B: Collapsible Compact Key-Value Glossary -->
       <details class="rule-acc" id="rules-glossary">
         <summary>
-          <span class="rule-acc-left"><span class="rule-acc-caret">▶</span><span>盤前掛單與系統簡寫速查字典</span></span>
+          <span class="rule-acc-left"><span class="rule-acc-caret">▶</span><span>📖 盤前掛單與系統簡寫速查字典</span></span>
           <span class="rule-acc-summary-tag">18 組常用代碼 ＋ 委託範例解讀</span>
         </summary>
         <div class="rule-acc-body">
@@ -3914,7 +3868,6 @@
           </div>
         </div>
       </details>
-    </div>
     </section>
   </main>
   </div>
@@ -4590,7 +4543,7 @@ function renderReports() {
   const heatEl = document.getElementById('reportTotalHeat');
   if (heatEl) heatEl.textContent = `總 Heat ${repHeatPct.toFixed(2)}%`;
   const rulesHeatEl = document.getElementById('rulesCurHeat');
-  if (rulesHeatEl) rulesHeatEl.textContent = `${repHeatPct.toFixed(2)}%（安全）`;
+  if (rulesHeatEl) rulesHeatEl.textContent = `目前 ${repHeatPct.toFixed(2)}%（安全範圍內）`;
 
   document.getElementById('svgRWrap').innerHTML = LEDGER.map(t => {
     const pctW = Math.min(100, Math.abs(t.r) * 80);
@@ -7649,7 +7602,7 @@ renderReports = function() {
   const heatEl = document.getElementById('reportTotalHeat');
   if (heatEl) heatEl.textContent = `總 Heat ${repHeatPct.toFixed(2)}%`;
   const rulesHeatEl = document.getElementById('rulesCurHeat');
-  if (rulesHeatEl) rulesHeatEl.textContent = `${repHeatPct.toFixed(2)}%（安全）`;
+  if (rulesHeatEl) rulesHeatEl.textContent = `目前 ${repHeatPct.toFixed(2)}%（安全範圍內）`;
 
   const rWrap = document.getElementById('svgRWrap');
   if (rWrap) {
@@ -8601,11 +8554,6 @@ renderOpenPositions();
     }
   });
 })();
-
-function switchRuleSubTab(key, btn) {
-  document.querySelectorAll('#m1RuleTabs .m1-tab').forEach(b => b.classList.toggle('active', b === btn));
-  document.querySelectorAll('#view-rules .m1-body').forEach(p => p.classList.toggle('active', p.id === 'm1-' + key));
-}
 </script>
 
 <script type="text/plain" id="aiPicksSource"><!DOCTYPE html>
