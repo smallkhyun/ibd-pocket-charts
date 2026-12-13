@@ -9854,6 +9854,38 @@ renderOpenPositions();
   .tv-scale-btns .tv-log-btn.active, .tv-scale-btns .tv-autofit-btn.active {
     background: #172133 !important;
   }
+
+  /* === Patch 107: 今日動態 header row === */
+  .da-dyn-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid #1f2b3d;
+    padding-top: 8px;
+    margin-top: 8px;
+    margin-bottom: 6px;
+  }
+  .da-dyn-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #e6edf7;
+  }
+  .da-dyn-scope {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: #131c2e;
+    border: 1px solid #263449;
+  }
+  .da-dyn-scope.is-t1 { color: #38bdf8; }
+  .da-dyn-scope.is-t2 { color: #c084fc; }
+  .da-dyn-scope.is-held { color: #34d399; }
+  .da-dyn-head + .da-act {
+    border-top: none !important;
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+  }
 </style>
 </head>
 <body>
@@ -10051,6 +10083,8 @@ function aggregateToWeekly(dailyBars) {
 
 const state = {
   tab: "all",
+  watchTier: "t1",
+  watchZone: "all",
   sort: "rank",
   range: IS_MOBILE ? "3m" : "6m",
   showEma9: true,
@@ -10066,13 +10100,12 @@ const state = {
 };
 
 function filterByTab() {
-  const all = APP_DATA.items || [];
   if (state.tab === "held") return APP_DATA.heldItems || [];
-  if (state.tab === "tier2") return APP_DATA.tier2Items || [];
-  if (state.tab === "pending") return all.filter(x => x.zone === "pending");
-  if (state.tab === "buyzone") return all.filter(x => x.zone === "buyzone" || x.zone === "buy");
-  if (state.tab === "extended") return all.filter(x => x.zone === "extended");
-  return all;
+  const base = state.watchTier === "t2" ? (APP_DATA.tier2Items || []) : (APP_DATA.items || []);
+  if (state.watchZone === "pending") return base.filter(x => x.zone === "pending");
+  if (state.watchZone === "buyzone") return base.filter(x => x.zone === "buyzone" || x.zone === "buy");
+  if (state.watchZone === "extended") return base.filter(x => x.zone === "extended");
+  return base;
 }
 
 function sortItems(items) {
@@ -10123,29 +10156,38 @@ function renderKpis() {
   const tier2All = APP_DATA.tier2Items || [];
   const heldAll = APP_DATA.heldItems || [];
   const removedAll = APP_DATA.removedItems || [];
-  const pendingCount = all.filter(x => x.zone === "pending").length;
-  const buyzoneCount = all.filter(x => x.zone === "buyzone" || x.zone === "buy").length;
-  const extendedCount = all.filter(x => x.zone === "extended").length;
+  const tier2RemovedAll = APP_DATA.tier2RemovedItems || [];
+  const isHeldMode = state.tab === "held";
+  const isT2 = state.watchTier === "t2";
+  const activePool = isT2 ? tier2All : all;
+
+  const pendingCount = activePool.filter(x => x.zone === "pending").length;
+  const buyzoneCount = activePool.filter(x => x.zone === "buyzone" || x.zone === "buy").length;
+  const extendedCount = activePool.filter(x => x.zone === "extended").length;
 
   const heldBreakouts = getTodayBreakouts(heldAll);
   const heldSlMoved = heldAll.filter(x => x.slTitle && x.slTitle.includes("保本"));
-  const watchBreakouts = getTodayBreakouts(all);
-  const watchNew = all.filter(x => x.isNew);
-  const isHeldMode = state.tab === "held";
+  const watchBreakouts = getTodayBreakouts(activePool);
+  const watchNew = activePool.filter(x => x.isNew);
+  const watchRemoved = isT2 ? tier2RemovedAll : removedAll;
 
   document.getElementById("kpiStrip").innerHTML = `
     <div class="da-wrap">
       <div class="da-tabs">
-        <button type="button" class="da-tab ${isHeldMode ? "active-held" : ""}" data-tab="held">
+        <button type="button" class="da-tab ${isHeldMode ? "active-held" : ""}" data-top-mode="held">
           <span>持有部位</span><span class="tab-cnt tnum">${heldAll.length} 檔</span>
         </button>
-        <button type="button" class="da-tab ${!isHeldMode ? "active-watch" : ""}" data-tab="all">
+        <button type="button" class="da-tab ${!isHeldMode ? "active-watch" : ""}" data-top-mode="watch">
           <span>觀察清單</span><span class="tab-cnt tnum">T1 ${all.length} / T2 ${tier2All.length}</span>
         </button>
       </div>
       <div class="da-body">
         ${isHeldMode ? `
           <div class="da-held-desc">顯示全部 ${heldAll.length} 檔現有持倉（含已移出 T1/T2 標的），K 棒圖止損線自動同步最新有效止損掛單。</div>
+          <div class="da-dyn-head">
+            <span class="da-dyn-title">今日動態：</span>
+            <span class="da-dyn-scope is-held">持有部位</span>
+          </div>
           <div class="da-act tnum">
             <span class="rot-grp-lbl" style="color:#34d399;">突破</span>
             ${heldBreakouts.length
@@ -10159,11 +10201,15 @@ function renderKpis() {
           </div>
         ` : `
           <div class="da-filter-row tnum">
-            <button type="button" class="da-pill ${state.tab === "all" ? "act-blue" : ""}" data-tab="all">T1 核心 ${all.length}</button>
-            <button type="button" class="da-pill ${state.tab === "tier2" ? "act-purp" : ""}" data-tab="tier2">T2 候補 ${tier2All.length}</button>
-            <button type="button" class="da-pill ${state.tab === "pending" ? "act-amb" : ""}" data-tab="pending">待突破 ${pendingCount}</button>
-            <button type="button" class="da-pill ${state.tab === "buyzone" ? "act-grn" : ""}" data-tab="buyzone">5%買區 ${buyzoneCount}</button>
-            <button type="button" class="da-pill ${state.tab === "extended" ? "act-pnk" : ""}" data-tab="extended">延伸&gt;5% ${extendedCount}</button>
+            <button type="button" class="da-pill ${!isT2 ? "act-blue" : ""}" data-watch-tier="t1">T1 核心 ${all.length}</button>
+            <button type="button" class="da-pill ${isT2 ? "act-purp" : ""}" data-watch-tier="t2">T2 候補 ${tier2All.length}</button>
+            <button type="button" class="da-pill ${state.watchZone === "pending" ? "act-amb" : ""}" data-watch-zone="pending">待突破 ${pendingCount}</button>
+            <button type="button" class="da-pill ${state.watchZone === "buyzone" ? "act-grn" : ""}" data-watch-zone="buyzone">5%買區 ${buyzoneCount}</button>
+            <button type="button" class="da-pill ${state.watchZone === "extended" ? "act-pnk" : ""}" data-watch-zone="extended">延伸&gt;5% ${extendedCount}</button>
+          </div>
+          <div class="da-dyn-head">
+            <span class="da-dyn-title">今日動態：</span>
+            <span class="da-dyn-scope ${isT2 ? "is-t2" : "is-t1"}">${isT2 ? "T2 候補" : "T1 核心"}</span>
           </div>
           <div class="da-act tnum">
             <span class="rot-grp-lbl" style="color:#34d399;">突破</span>
@@ -10177,8 +10223,8 @@ function renderKpis() {
               : `<span style="color:#64748b;">無</span>`}
             <span class="rot-div">｜</span>
             <span class="rot-grp-lbl" style="color:#fb7185;">汰除</span>
-            ${removedAll.length
-              ? removedAll.map(x => `<button type="button" class="rot-sym-btn is-rem" data-kind="removed" data-sym="${x.symbol}">${x.symbol}</button>`).join("")
+            ${watchRemoved.length
+              ? watchRemoved.map(x => `<button type="button" class="rot-sym-btn is-rem" data-kind="removed" data-sym="${x.symbol}">${x.symbol}</button>`).join("")
               : `<span style="color:#64748b;">無</span>`}
           </div>
         `}
@@ -10195,23 +10241,53 @@ function renderKpis() {
         state.tab = "held";
         renderKpis();
         renderGrid();
-      } else if ((kind === "new" || kind === "breakout") && state.tab !== "all") {
-        state.tab = "all";
-        renderKpis();
-        renderGrid();
+      } else if (kind === "new" || kind === "breakout" || kind === "removed") {
+        if (state.tab === "held" || state.watchZone !== "all") {
+          state.watchZone = "all";
+          state.tab = state.watchTier === "t2" ? "tier2" : "all";
+          renderKpis();
+          renderGrid();
+        }
       }
       const targetId = kind === "removed" ? `card-removed-${sym}` : `card-${sym}`;
       const el = document.getElementById(targetId);
       if (el) {
         el.scrollIntoView({ behavior: "smooth", block: "start" });
-        el.style.outline = kind === "removed" ? "2px solid #fb7185" : (kind === "held" ? "2px solid #34d399" : "2px solid #38bdf8");
+        el.style.outline = kind === "removed" ? "2px solid #fb7185" : (kind === "held" ? "2px solid #34d399" : (state.watchTier === "t2" ? "2px solid #c084fc" : "2px solid #38bdf8"));
         setTimeout(() => { el.style.outline = ""; }, 1800);
       }
     });
   });
-  document.querySelectorAll("#kpiStrip [data-tab]").forEach(btn => {
+
+  document.querySelectorAll("#kpiStrip [data-top-mode]").forEach(btn => {
     btn.addEventListener("click", () => {
-      state.tab = btn.dataset.tab;
+      const m = btn.dataset.topMode;
+      if (m === "held") {
+        state.tab = "held";
+      } else {
+        state.watchZone = "all";
+        state.tab = state.watchTier === "t2" ? "tier2" : "all";
+      }
+      renderKpis();
+      renderGrid();
+    });
+  });
+
+  document.querySelectorAll("#kpiStrip [data-watch-tier]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.watchTier = btn.dataset.watchTier;
+      state.watchZone = "all";
+      state.tab = state.watchTier === "t2" ? "tier2" : "all";
+      renderKpis();
+      renderGrid();
+    });
+  });
+
+  document.querySelectorAll("#kpiStrip [data-watch-zone]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const z = btn.dataset.watchZone;
+      state.watchZone = (state.watchZone === z) ? "all" : z;
+      state.tab = state.watchZone === "all" ? (state.watchTier === "t2" ? "tier2" : "all") : state.watchZone;
       renderKpis();
       renderGrid();
     });
