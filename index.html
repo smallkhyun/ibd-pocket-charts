@@ -2762,7 +2762,6 @@
       <div class="live-bar">
         <span id="liveQuoteStatus" class="live-status">盤後靜態資料</span>
         <button type="button" id="liveQuoteBtn" class="live-btn" onclick="triggerLiveQuoteRefresh()">↻ 即時行情</button>
-        <button type="button" class="live-btn icon-only" title="設定 Cloudflare 即時報價代理網址" onclick="openLiveProxyModal()">⚙</button>
       </div>
     </div>
 
@@ -7783,10 +7782,7 @@ renderOpenPositions();
 
   window.triggerLiveQuoteRefresh = async function() {
     const baseUrl = getProxyUrl();
-    if (!baseUrl) {
-      openLiveProxyModal();
-      return;
-    }
+    if (!baseUrl) return;
     const btn = document.getElementById('liveQuoteBtn');
     if (btn) btn.classList.add('loading');
     setStatus('連線更新中…', '');
@@ -7848,19 +7844,6 @@ renderOpenPositions();
   });
 })();
 </script>
-<div id="liveProxyModal" onclick="if(event.target===this)closeLiveProxyModal()">
-  <div class="lp-box">
-    <div class="lp-title">即時行情代理設定（Cloudflare Worker）</div>
-    <p class="lp-desc">貼上你的 Cloudflare Worker 網址（例如 <code>https://yahoo-proxy.xxx.workers.dev</code>），點擊「即時行情」即可即時更新現有持倉損益與所有 K 棒圖最新一根日 K 與成交量。設定僅儲存在本機瀏覽器。</p>
-    <input id="liveProxyUrlInput" class="lp-input" type="url" placeholder="https://your-worker.workers.dev" />
-    <label class="lp-chk"><input id="liveAuto60Chk" type="checkbox" /> <span>開啟後每 60 秒自動刷新即時行情</span></label>
-    <div class="lp-actions">
-      <button type="button" class="live-btn icon-only" onclick="closeLiveProxyModal()">取消</button>
-      <button type="button" class="live-btn" onclick="saveLiveProxySettings()">儲存並立即更新</button>
-    </div>
-  </div>
-</div>
-
 
 <script type="text/plain" id="aiPicksSource"><!DOCTYPE html>
 <html lang="zh-Hant">
