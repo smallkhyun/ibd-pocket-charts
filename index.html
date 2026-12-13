@@ -6550,8 +6550,20 @@ window.setAiPicksModalOpen = function(isOpen) {
   }
 };
 let _syncAiH_raf = 0;
+let _aiTouchBusy = false;
+let _aiHeightDeferred = false;
+window.addEventListener('touchstart', () => { _aiTouchBusy = true; }, { passive: true });
+window.addEventListener('touchend', () => {
+  _aiTouchBusy = false;
+  if (_aiHeightDeferred) { _aiHeightDeferred = false; setTimeout(syncAiPicksFrameHeight, 120); }
+}, { passive: true });
+window.addEventListener('touchcancel', () => {
+  _aiTouchBusy = false;
+  if (_aiHeightDeferred) { _aiHeightDeferred = false; setTimeout(syncAiPicksFrameHeight, 120); }
+}, { passive: true });
 function syncAiPicksFrameHeight() {
   if (document.body.classList.contains('aipicks-modal-open')) return;
+  if (_aiTouchBusy) { _aiHeightDeferred = true; return; }
   const frame = document.getElementById('aiPicksFrame');
   if (!frame) return;
   if (window.innerWidth > 820) {
@@ -6587,7 +6599,6 @@ function syncAiPicksFrameHeight() {
   frame.addEventListener('load', () => {
     syncAiPicksFrameHeight();
     setTimeout(syncAiPicksFrameHeight, 400);
-    setTimeout(syncAiPicksFrameHeight, 1200);
     try {
       const doc = frame.contentDocument;
       if (doc && doc.body && window.ResizeObserver) {
@@ -8819,6 +8830,10 @@ renderOpenPositions();
     height: 310px;
     touch-action: pan-y;
   }
+  @media (max-width: 820px) {
+    .chart-wrap, .chart-wrap * { touch-action: pan-y !important; }
+    .modal-chart-wrap, .modal-chart-wrap * { touch-action: none !important; }
+  }
   .cols-1 .chart-wrap { height: 420px; }
   .cols-3 .chart-wrap { height: 265px; }
 
@@ -10096,8 +10111,12 @@ function createStockChart(container, overlayEl, item, isModal = false) {
       timeVisible: false,
       rightBarStaysOnScroll: false,
     },
-    handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
-    handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true },
+    handleScroll: (isModal || window.innerWidth > 820)
+      ? { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false }
+      : { mouseWheel: false, pressedMouseMove: false, horzTouchDrag: false, vertTouchDrag: false },
+    handleScale: (isModal || window.innerWidth > 820)
+      ? { axisPressedMouseMove: true, mouseWheel: true, pinch: true }
+      : { axisPressedMouseMove: false, mouseWheel: false, pinch: false },
   });
 
   const candleSeries = chart.addCandlestickSeries({
@@ -10660,15 +10679,32 @@ function renderGrid() {
     if (grid.children.length <= 2 || typeof IntersectionObserver === "undefined") {
       _mountNow();
     } else {
+      if (!state._mountQueue) state._mountQueue = [];
+      if (!state._pumpMountQueue) {
+        state._pumpMountQueue = () => {
+          if (state._pumping) return;
+          state._pumping = true;
+          const step = () => {
+            const fn = state._mountQueue.shift();
+            if (!fn) { state._pumping = false; return; }
+            try { fn(); } catch (e) {}
+            setTimeout(() => requestAnimationFrame(step), 36);
+          };
+          requestAnimationFrame(step);
+        };
+      }
       if (!state._lazyObs) {
         state._lazyObs = new IntersectionObserver((entries) => {
           entries.forEach(en => {
             if (en.isIntersecting && en.target._mountFn) {
-              en.target._mountFn();
+              const fn = en.target._mountFn;
+              en.target._mountFn = null;
               state._lazyObs.unobserve(en.target);
+              state._mountQueue.push(fn);
+              state._pumpMountQueue();
             }
           });
-        }, { rootMargin: "500px 0px" });
+        }, { rootMargin: "350px 0px" });
       }
       card._mountFn = _mountNow;
       state._lazyObs.observe(card);
