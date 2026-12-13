@@ -3012,6 +3012,51 @@
     opacity: 0.55 !important;
     pointer-events: none !important;
   }
+
+  /* === Patch 120: Desktop Readability & Layout Optimization (min-width: 769px) === */
+  @media (min-width: 769px) {
+    body { font-size: 14px; line-height: 1.5; }
+    .topbar .meta, .brand-sub, .sidebar-footer { font-size: 12px !important; }
+    .kpi-label { font-size: 12px !important; }
+    .kpi-sub { font-size: 12px !important; line-height: 1.4 !important; }
+    .sub-txt, .sec-sub { font-size: 12.5px !important; }
+    .badge, .seg-btn, .filter-btn { font-size: 12px !important; }
+    th { font-size: 12.5px !important; }
+    td { font-size: 13px !important; }
+    td.wrap-note { font-size: 12.5px !important; line-height: 1.5 !important; }
+    .ticker-sub { font-size: 11.5px !important; }
+    .cal-head { font-size: 12.5px !important; }
+    .cal-day { font-size: 12.5px !important; }
+    .cal-pnl { font-size: 12px !important; }
+    .cal-note { font-size: 11.5px !important; line-height: 1.4 !important; }
+    .tos-type-tag, .tos-leg-k, .tos-step-tif { font-size: 12px !important; }
+    .ord-s5-br-lbl, .ord-s5-s-lbl { font-size: 12px !important; }
+    .rule-acc-body, .order-col-txt, .tier-dir { font-size: 13px !important; line-height: 1.55 !important; }
+    .abbr-code { font-size: 12.5px !important; }
+    .abbr-desc { font-size: 12.5px !important; line-height: 1.5 !important; }
+  }
+  @media (min-width: 769px) and (max-width: 1199px) {
+    .kpi-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  }
+  @media (min-width: 1200px) {
+    .kpi-grid-6 { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+  }
+  @media (min-width: 1024px) {
+    .tos-list {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+      align-items: start;
+    }
+    #view-rules .order-flow {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+    }
+    #view-rules .order-flow .order-step:last-child {
+      grid-column: 1 / -1;
+    }
+  }
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" crossorigin>
@@ -10173,6 +10218,42 @@ renderOpenPositions();
 
   /* === Patch 116: Live Intraday Label Styling === */
   .s-lbl-live { color: #34d399; font-weight: 700; }
+
+  /* === Patch 120: Desktop Readability & 3-Column Zone Layout (min-width: 769px) === */
+  @media (min-width: 769px) {
+    .da-tab3 { padding: 10px 8px !important; }
+    .da-tab3-lbl { font-size: 13.5px !important; }
+    .da-tab3-num { font-size: 19px !important; }
+    .da-body { padding: 10px 12px !important; }
+    .da-zsec-hd { font-size: 13px !important; margin-bottom: 6px !important; }
+    .da-zcnt { font-size: 12px !important; }
+    .da-mc4 { padding: 6px 4px !important; gap: 2px !important; }
+    .da-mc4 .mc4-sym { font-size: 13px !important; }
+    .da-mc4 .mc4-chg { font-size: 12.5px !important; }
+    .da-mc4 .mc4-dist { font-size: 11.5px !important; }
+    .da-act.is-inline-dyn { font-size: 12.5px !important; padding-top: 8px !important; margin-top: 8px !important; }
+    .da-act.is-inline-dyn .rot-sym-btn { font-size: 12px !important; padding: 2px 8px !important; }
+    .stat-col .s-lbl { font-size: 12px !important; }
+    .stat-col .s-val { font-size: 14px !important; }
+    .ohlc-bar, .card-footer, .footnote, .legend-bar { font-size: 12.5px !important; }
+    .rank-badge, .rank-delta, .sector-tag, .status-badge, .earnings-badge { font-size: 12px !important; }
+    .rs-pill, .vol-pill { font-size: 11.5px !important; }
+    .ctrl-btn { font-size: 12.5px !important; }
+    .analysis-text { font-size: 13px !important; line-height: 1.55 !important; }
+  }
+  @media (min-width: 960px) {
+    .da-zsec-list {
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+      align-items: stretch !important;
+    }
+    .da-zsec.is-empty-row {
+      display: flex;
+      align-items: center;
+      padding: 8px 10px !important;
+    }
+  }
 </style>
 </head>
 <body>
