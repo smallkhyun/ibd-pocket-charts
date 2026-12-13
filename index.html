@@ -7810,9 +7810,14 @@ renderOpenPositions();
   function syncAutoTimer() {
     if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
     if (isAutoOn() && getProxyUrl()) {
-      autoTimer = setInterval(() => triggerLiveQuoteRefresh(), 60000);
+      autoTimer = setInterval(() => {
+        if (!document.hidden) triggerLiveQuoteRefresh();
+      }, 15000);
     }
   }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && isAutoOn() && getProxyUrl()) triggerLiveQuoteRefresh();
+  });
 
   window.addEventListener('DOMContentLoaded', () => {
     let initialAutoDone = false;
