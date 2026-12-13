@@ -7849,16 +7849,25 @@ renderOpenPositions();
     : 100000;
   window._LAST_LIVE_QUOTES = null;
 
+  const US_HOLIDAYS = new Set([
+    '2026-12-25', '2027-01-01', '2027-01-18', '2027-02-15', '2027-03-26',
+    '2027-05-31', '2027-06-18', '2027-07-05', '2027-09-06', '2027-11-25', '2027-12-24'
+  ]);
   function getUsMarketSession() {
     try {
+      const now = new Date();
       const parts = new Intl.DateTimeFormat('en-US', {
         timeZone: 'America/New_York',
+        year: 'numeric', month: '2-digit', day: '2-digit',
         weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
-      }).formatToParts(new Date());
-      const wd = (parts.find(p => p.type === 'weekday') || {}).value || '';
+      }).formatToParts(now);
+      const gp = (t) => (parts.find(p => p.type === t) || {}).value || '';
+      const wd = gp('weekday');
       if (wd === 'Sat' || wd === 'Sun') return 'CLOSED';
-      const h = parseInt((parts.find(p => p.type === 'hour') || {}).value || '0', 10) % 24;
-      const m = parseInt((parts.find(p => p.type === 'minute') || {}).value || '0', 10);
+      const ymd = `${gp('year')}-${gp('month')}-${gp('day')}`;
+      if (US_HOLIDAYS.has(ymd)) return 'CLOSED';
+      const h = parseInt(gp('hour') || '0', 10) % 24;
+      const m = parseInt(gp('minute') || '0', 10);
       const hm = h * 100 + m;
       if (hm >= 930 && hm < 1600) return 'REGULAR';
       if (hm >= 400 && hm < 930) return 'PRE';
@@ -8293,7 +8302,8 @@ renderOpenPositions();
 
   // Also accept pull-to-refresh messages forwarded from inside aiPicksFrame
   window.addEventListener('message', (ev) => {
-    if (!ev.data || ev.data.type !== 'PM_PTR') return;
+    const _af = document.getElementById('aiPicksFrame');
+    if (!_af || ev.source !== _af.contentWindow || !ev.data || ev.data.type !== 'PM_PTR') return;
     if (ev.data.phase === 'move' && window.scrollY <= 2) {
       pulling = true;
       updatePtr(ev.data.dy || 0);
@@ -10797,7 +10807,7 @@ renderGrid();
 
 // === Patch 88: Receive Live Quotes from Parent & Update Last K-Bar + Volume ===
 window.addEventListener('message', (ev) => {
-  if (!ev.data || ev.data.type !== 'PM_LIVE_QUOTES' || typeof APP_DATA === 'undefined') return;
+  if (ev.source !== window.parent || !ev.data || ev.data.type !== 'PM_LIVE_QUOTES' || typeof APP_DATA === 'undefined') return;
   const quotes = ev.data.quotes || {};
   let _anyChanged = false;
   const spxQ = quotes['^GSPC'];
