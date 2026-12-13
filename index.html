@@ -2648,6 +2648,89 @@
       font-size: 12px;
     }
   }
+
+  /* === Patch 88: Live Quote Topbar Controls & Proxy Settings Modal === */
+  .live-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .live-btn {
+    background: #131c2e;
+    border: 1px solid #263449;
+    color: #e6edf7;
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .live-btn:hover { border-color: #38bdf8; color: #38bdf8; }
+  .live-btn.loading { opacity: 0.65; pointer-events: none; }
+  .live-btn.icon-only { padding: 6px 9px; color: #94a3b8; }
+  .live-status {
+    font-size: 12px;
+    color: #94a3b8;
+    background: #111927;
+    border: 1px solid #1f2b3d;
+    border-radius: 999px;
+    padding: 4px 10px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .live-status.ok { color: #34d399; border-color: #1f3a33; }
+  .live-status.err { color: #f87171; border-color: #4c1d24; }
+  #liveProxyModal {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 9, 18, 0.82);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10080;
+    padding: 16px;
+  }
+  #liveProxyModal.open { display: flex; }
+  .lp-box {
+    width: 100%;
+    max-width: 460px;
+    background: #111927;
+    border: 1px solid #263449;
+    border-radius: 12px;
+    padding: 18px;
+    color: #e6edf7;
+  }
+  .lp-title { font-size: 15.5px; font-weight: 800; margin: 0 0 8px; }
+  .lp-desc { font-size: 12.5px; color: #94a3b8; margin: 0 0 12px; line-height: 1.55; }
+  .lp-input {
+    width: 100%;
+    background: #0b1120;
+    border: 1px solid #263449;
+    color: #fff;
+    padding: 9px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 10px;
+  }
+  .lp-chk {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #cbd5e1;
+    margin-bottom: 14px;
+    cursor: pointer;
+  }
+  .lp-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
 </style>
 </head>
 <body>
@@ -2673,6 +2756,11 @@
       <div>
         <h1>AI 選股 × Paper Money 模擬交易整合看板</h1>
         <div class="meta">每日美股盤後 08:00 同步更新</div>
+      </div>
+      <div class="live-bar">
+        <span id="liveQuoteStatus" class="live-status">盤後靜態資料</span>
+        <button type="button" id="liveQuoteBtn" class="live-btn" onclick="triggerLiveQuoteRefresh()">↻ 即時行情</button>
+        <button type="button" class="live-btn icon-only" title="設定 Cloudflare 即時報價代理網址" onclick="openLiveProxyModal()">⚙</button>
       </div>
     </div>
 
@@ -7575,7 +7663,193 @@ renderOpenPositions();
   window.addEventListener('scroll', hidePop, true);
   window.addEventListener('resize', hidePop);
 })();
+
+// === Patch 88: Live Quote Engine (Cloudflare Worker -> Yahoo Finance) ===
+(function() {
+  const LS_URL = 'pm_cf_proxy_url';
+  const LS_AUTO = 'pm_cf_auto_60s';
+  let autoTimer = null;
+  window._LAST_LIVE_QUOTES = null;
+
+  function setStatus(txt, cls) {
+    const el = document.getElementById('liveQuoteStatus');
+    if (!el) return;
+    el.textContent = txt;
+    el.className = 'live-status' + (cls ? ' ' + cls : '');
+  }
+
+  window.openLiveProxyModal = function() {
+    const m = document.getElementById('liveProxyModal');
+    const inp = document.getElementById('liveProxyUrlInput');
+    const chk = document.getElementById('liveAuto60Chk');
+    if (inp) inp.value = localStorage.getItem(LS_URL) || '';
+    if (chk) chk.checked = localStorage.getItem(LS_AUTO) === null ? true : localStorage.getItem(LS_AUTO) === '1';
+    if (m) m.classList.add('open');
+  };
+
+  window.closeLiveProxyModal = function() {
+    const m = document.getElementById('liveProxyModal');
+    if (m) m.classList.remove('open');
+  };
+
+  window.saveLiveProxySettings = function() {
+    const inp = document.getElementById('liveProxyUrlInput');
+    const chk = document.getElementById('liveAuto60Chk');
+    const url = (inp ? inp.value.trim().replace(/\/+$/, '') : '');
+    if (url) localStorage.setItem(LS_URL, url);
+    else localStorage.removeItem(LS_URL);
+    if (chk && chk.checked) localStorage.setItem(LS_AUTO, '1');
+    else localStorage.removeItem(LS_AUTO);
+    closeLiveProxyModal();
+    syncAutoTimer();
+    if (url) triggerLiveQuoteRefresh();
+    else setStatus('盤後靜態資料', '');
+  };
+
+  function collectAllSymbols() {
+    const set = new Set(['^GSPC']);
+    if (typeof LEDGER !== 'undefined') LEDGER.forEach(t => { if (t.status === 'OPEN' && t.ticker) set.add(t.ticker); });
+    if (typeof WATCHLIST !== 'undefined') WATCHLIST.forEach(w => { if (w.ticker) set.add(w.ticker); });
+    try {
+      const f = document.getElementById('aiPicksFrame');
+      const d = f && f.contentWindow && f.contentWindow.APP_DATA;
+      if (d && d.ohlcv) Object.keys(d.ohlcv).forEach(k => set.add(k));
+    } catch (e) {}
+    return Array.from(set);
+  }
+
+  function applyLiveQuotesToOuter(quotes) {
+    if (!quotes || typeof LEDGER === 'undefined') return;
+    let updatedCount = 0;
+    let realized = 0, unrealized = 0;
+    LEDGER.forEach(t => {
+      if (t.status === 'CLOSED') {
+        realized += Number(t.pnl || 0);
+        return;
+      }
+      const q = quotes[t.ticker];
+      if (q && Number(q.close) > 0) {
+        t.close = Number(q.close);
+        if (Number(q.prevClose) > 0) t.prevClose = Number(q.prevClose);
+        const basePrev = Number(t.prevClose || t.entry);
+        t.chg = basePrev > 0 ? +(((t.close - basePrev) / basePrev) * 100).toFixed(2) : Number(q.chgPct || 0);
+        t.pnl = +((t.close - t.entry) * t.qty).toFixed(2);
+        t.pct = t.entry > 0 ? +(((t.close - t.entry) / t.entry) * 100).toFixed(2) : 0;
+        const init1R = Math.max(0, (t.entry - t.sl) * t.qty);
+        t.r = init1R > 0 ? +(t.pnl / init1R).toFixed(2) : 0;
+        updatedCount++;
+      }
+      unrealized += Number(t.pnl || 0);
+    });
+
+    if (updatedCount > 0 && typeof EQUITY_HISTORY !== 'undefined' && EQUITY_HISTORY.length) {
+      const newEq = +(100000 + realized + unrealized).toFixed(2);
+      const last = EQUITY_HISTORY[EQUITY_HISTORY.length - 1];
+      last.eq = newEq;
+      const peak = Math.max(...EQUITY_HISTORY.map(x => Number(x.eq || 100000)));
+      last.dd = peak > 0 ? +(((newEq - peak) / peak) * 100).toFixed(2) : 0;
+    }
+
+    if (typeof WATCHLIST !== 'undefined') {
+      WATCHLIST.forEach(w => {
+        const q = quotes[w.ticker];
+        if (q && Number(q.close) > 0) {
+          w.close = Number(q.close);
+          if (q.chgPct != null) w.chg = Number(q.chgPct);
+        }
+      });
+    }
+
+    ['renderOpenPositions', 'renderWatchlist', 'renderLedger', 'renderReports', 'renderCalendar', 'renderCumPnlAndDd', 'renderDailyPnl', 'renderEdgeKpis', 'renderRadarSvg'].forEach(fn => {
+      try { if (typeof window[fn] === 'function') window[fn](); } catch (e) {}
+    });
+
+    try {
+      const f = document.getElementById('aiPicksFrame');
+      if (f && f.contentWindow) f.contentWindow.postMessage({ type: 'PM_LIVE_QUOTES', quotes }, '*');
+    } catch (e) {}
+  }
+
+  window.triggerLiveQuoteRefresh = async function() {
+    const baseUrl = (localStorage.getItem(LS_URL) || '').trim();
+    if (!baseUrl) {
+      openLiveProxyModal();
+      return;
+    }
+    const btn = document.getElementById('liveQuoteBtn');
+    if (btn) btn.classList.add('loading');
+    setStatus('連線更新中…', '');
+    try {
+      const syms = collectAllSymbols();
+      const resp = await fetch(`${baseUrl}?symbols=${encodeURIComponent(syms.join(','))}`, { cache: 'no-store' });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const data = await resp.json();
+      const quotes = data.quotes || data;
+      window._LAST_LIVE_QUOTES = quotes;
+      applyLiveQuotesToOuter(quotes);
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      setStatus(`即時 ${hh}:${mm}:${ss}`, 'ok');
+    } catch (err) {
+      setStatus('更新失敗（檢查代理）', 'err');
+      console.error('[LiveQuote]', err);
+    } finally {
+      if (btn) btn.classList.remove('loading');
+    }
+  };
+
+  function syncAutoTimer() {
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    if (localStorage.getItem(LS_AUTO) === '1' && localStorage.getItem(LS_URL)) {
+      autoTimer = setInterval(() => triggerLiveQuoteRefresh(), 60000);
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    let initialAutoDone = false;
+    const maybeInitialRefresh = () => {
+      if (initialAutoDone) return;
+      if (localStorage.getItem(LS_URL) && localStorage.getItem(LS_AUTO) === '1') {
+        initialAutoDone = true;
+        triggerLiveQuoteRefresh();
+      }
+    };
+    const f = document.getElementById('aiPicksFrame');
+    if (f) {
+      f.addEventListener('load', () => {
+        if (window._LAST_LIVE_QUOTES) {
+          try { f.contentWindow.postMessage({ type: 'PM_LIVE_QUOTES', quotes: window._LAST_LIVE_QUOTES }, '*'); } catch (e) {}
+        }
+        maybeInitialRefresh();
+      });
+    }
+    syncAutoTimer();
+    if (localStorage.getItem(LS_URL)) {
+      if (localStorage.getItem(LS_AUTO) === '1') {
+        setStatus('自動即時更新中…', '');
+        setTimeout(maybeInitialRefresh, 1200);
+      } else {
+        setStatus('已就緒（點擊即時更新）', '');
+      }
+    }
+  });
+})();
 </script>
+<div id="liveProxyModal" onclick="if(event.target===this)closeLiveProxyModal()">
+  <div class="lp-box">
+    <div class="lp-title">即時行情代理設定（Cloudflare Worker）</div>
+    <p class="lp-desc">貼上你的 Cloudflare Worker 網址（例如 <code>https://yahoo-proxy.xxx.workers.dev</code>），點擊「即時行情」即可即時更新現有持倉損益與所有 K 棒圖最新一根日 K 與成交量。設定僅儲存在本機瀏覽器。</p>
+    <input id="liveProxyUrlInput" class="lp-input" type="url" placeholder="https://your-worker.workers.dev" />
+    <label class="lp-chk"><input id="liveAuto60Chk" type="checkbox" /> <span>開啟後每 60 秒自動刷新即時行情</span></label>
+    <div class="lp-actions">
+      <button type="button" class="live-btn icon-only" onclick="closeLiveProxyModal()">取消</button>
+      <button type="button" class="live-btn" onclick="saveLiveProxySettings()">儲存並立即更新</button>
+    </div>
+  </div>
+</div>
+
 
 <script type="text/plain" id="aiPicksSource"><!DOCTYPE html>
 <html lang="zh-Hant">
@@ -10014,6 +10288,71 @@ document.querySelectorAll("#rangeControls .ctrl-btn").forEach(btn => {
 
 renderKpis();
 renderGrid();
+
+// === Patch 88: Receive Live Quotes from Parent & Update Last K-Bar + Volume ===
+window.addEventListener('message', (ev) => {
+  if (!ev.data || ev.data.type !== 'PM_LIVE_QUOTES' || typeof APP_DATA === 'undefined') return;
+  const quotes = ev.data.quotes || {};
+  const spxQ = quotes['^GSPC'];
+  const spxFactor = (spxQ && spxQ.close > 0 && spxQ.prevClose > 0) ? (spxQ.close / spxQ.prevClose) : 1;
+
+  if (APP_DATA.ohlcv) {
+    Object.keys(APP_DATA.ohlcv).forEach(sym => {
+      const q = quotes[sym];
+      const bars = APP_DATA.ohlcv[sym];
+      if (!q || !bars || !bars.length || !(q.close > 0)) return;
+      const last = bars[bars.length - 1];
+      const dStr = q.date || last.time;
+      if (dStr === last.time) {
+        if (q.open > 0) last.open = q.open;
+        if (q.high > 0) last.high = Math.max(q.high, q.close);
+        if (q.low > 0) last.low = Math.min(q.low, q.close);
+        last.close = q.close;
+        if (q.volume >= 0) last.volume = q.volume;
+      } else if (dStr > last.time) {
+        const prev = last;
+        const ema9 = prev.ema9 ? +(q.close * (2/10) + prev.ema9 * (8/10)).toFixed(2) : q.close;
+        const ema21 = prev.ema21 ? +(q.close * (2/22) + prev.ema21 * (20/22)).toFixed(2) : q.close;
+        const sma50 = bars.length >= 49 ? +((bars.slice(-49).reduce((s, b) => s + b.close, 0) + q.close) / 50).toFixed(2) : (prev.sma50 || q.close);
+        const volMa50 = bars.length >= 49 ? Math.round((bars.slice(-49).reduce((s, b) => s + (b.volume || 0), 0) + (q.volume || 0)) / 50) : (prev.volMa50 || q.volume || 0);
+        const stockFactor = (q.prevClose > 0) ? (q.close / q.prevClose) : (prev.close > 0 ? q.close / prev.close : 1);
+        const newRs = prev.rs ? +(prev.rs * (stockFactor / spxFactor)).toFixed(4) : null;
+        bars.push({
+          time: dStr,
+          open: q.open > 0 ? q.open : q.close,
+          high: q.high > 0 ? Math.max(q.high, q.close) : q.close,
+          low: q.low > 0 ? Math.min(q.low, q.close) : q.close,
+          close: q.close,
+          volume: q.volume || 0,
+          ema9, ema21, sma50, volMa50,
+          rs: newRs,
+          rsDot: null
+        });
+      }
+    });
+  }
+
+  ['items', 'tier2Items', 'heldItems'].forEach(listKey => {
+    const arr = APP_DATA[listKey];
+    if (!Array.isArray(arr)) return;
+    arr.forEach(it => {
+      const q = quotes[it.symbol];
+      if (!q || !(q.close > 0)) return;
+      it.spot = q.close;
+      if (q.date) it.date = q.date;
+      if (it.buyPoint > 0) {
+        const dp = +(((q.close - it.buyPoint) / it.buyPoint) * 100).toFixed(2);
+        it.distPct = dp;
+        if (dp < 0) { it.zone = 'pending'; it.zoneLabel = '待突破'; }
+        else if (dp <= 5) { it.zone = 'buy'; it.zoneLabel = '買點5%內'; }
+        else { it.zone = 'extended'; it.zoneLabel = '已突破>5%'; }
+      }
+    });
+  });
+
+  try { if (typeof renderGrid === 'function') renderGrid(); } catch (e) {}
+  try { if (typeof renderKpis === 'function') renderKpis(); } catch (e) {}
+});
 <\/script>
 </body>
 </html>
