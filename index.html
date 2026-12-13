@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>AI 選股 × Paper Money 模擬交易看板</title>
 <style>
   :root {
@@ -2645,12 +2645,25 @@
       font-size: 12.5px;
     }
     .sym-qty-col-r .sym-qty-num {
-      font-size: 12px;
-    }
-  }
-
+      font-si
   /* === Patch 88: Live Quote Topbar Controls & Proxy Settings Modal === */
   .topbar { flex-wrap: wrap !important; }
+  /* === Patch 92: Mobile Top Nav Breathing Room (Avoid iOS Status Bar / Dynamic Island Crowding) === */
+  @media (max-width: 820px) {
+    .sidebar {
+      padding-top: calc(env(safe-area-inset-top, 0px) + 18px) !important;
+      padding-bottom: 6px !important;
+      background: #0b1120 !important;
+    }
+    .sidebar .nav {
+      padding: 4px 4px 2px !important;
+      gap: 2px !important;
+    }
+    .sidebar .nav-btn {
+      padding: 12px 2px 10px !important;
+      min-height: 54px !important;
+    }
+  }
   .live-bar {
     display: flex;
     align-items: center;
@@ -2732,6 +2745,9 @@
     display: flex;
     justify-content: flex-end;
     gap: 8px;
+  }
+ze: 12px;
+    }
   }
 </style>
 </head>
