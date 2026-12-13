@@ -2781,7 +2781,7 @@
   }
 </style>
 </head>
-<body>
+<body class="mode-aipicks">
   <aside class="sidebar">
     <div class="brand">
       <div class="brand-title">Trade Journal</div>
@@ -2789,12 +2789,12 @@
     </div>
 
     <nav class="nav" id="mainNav">
-      <button class="nav-btn active" data-view="dashboard"><span class="nav-desk-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4-5"/><path d="M3 19h18"/></svg><span>復盤與下單總覽</span></span><span class="nav-tag">0單</span><span class="nav-m-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4-5"/><path d="M3 19h18"/></svg><span class="m-lbl">總覽</span></span></button>
+      <button class="nav-btn active" data-view="aipicks"><span class="nav-desk-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M7 5v14"/><rect x="5" y="9" width="4" height="6" fill="currentColor"/><path d="M17 3v14"/><rect x="15" y="7" width="4" height="6"/></svg><span>AI 選股</span></span><span class="nav-tag">K線</span><span class="nav-m-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M7 5v14"/><rect x="5" y="9" width="4" height="6" fill="currentColor"/><path d="M17 3v14"/><rect x="15" y="7" width="4" height="6"/></svg><span class="m-lbl">選股</span></span></button>
+      <button class="nav-btn" data-view="dashboard"><span class="nav-desk-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4-5"/><path d="M3 19h18"/></svg><span>復盤與下單總覽</span></span><span class="nav-tag">0單</span><span class="nav-m-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4-5"/><path d="M3 19h18"/></svg><span class="m-lbl">總覽</span></span></button>
       <button class="nav-btn" data-view="calendar"><span class="nav-desk-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><rect x="3" y="5" width="18" height="16"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="M8 15h3v3H8z" fill="currentColor"/></svg><span>P&amp;L 月曆日誌</span></span><span class="nav-tag">12月</span><span class="nav-m-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><rect x="3" y="5" width="18" height="16"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="M8 15h3v3H8z" fill="currentColor"/></svg><span class="m-lbl">月曆</span></span></button>
       <button class="nav-btn" data-view="watchlist"><span class="nav-desk-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span>部位與觀察</span></span><span class="nav-tag">6持</span><span class="nav-m-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span class="m-lbl">部位</span></span></button>
       <button class="nav-btn" data-view="ledger"><span class="nav-desk-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 6h16M4 12h12M4 18h8"/><path d="M16 15l2 2 4-4"/></svg><span>流水帳與掛單</span><span class="nav-exec-badge" id="navExecBadge"></span></span><span class="nav-tag">掛單</span><span class="nav-m-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 6h16M4 12h12M4 18h8"/><path d="M16 15l2 2 4-4"/></svg><span class="m-lbl">掛單</span><span class="nav-exec-badge-mob" id="navExecBadgeMob"></span></span></button>
       <button class="nav-btn" data-view="reports"><span class="nav-desk-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 20h16"/><path d="M6 16l4-5 4 3 5-7"/><path d="M16 7h3v3"/></svg><span>績效報表分析</span></span><span class="nav-tag">RPT</span><span class="nav-m-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 20h16"/><path d="M6 16l4-5 4 3 5-7"/><path d="M16 7h3v3"/></svg><span class="m-lbl">報表</span></span></button>
-      <button class="nav-btn" data-view="aipicks"><span class="nav-desk-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M7 5v14"/><rect x="5" y="9" width="4" height="6" fill="currentColor"/><path d="M17 3v14"/><rect x="15" y="7" width="4" height="6"/></svg><span>AI 選股</span></span><span class="nav-tag">K線</span><span class="nav-m-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M7 5v14"/><rect x="5" y="9" width="4" height="6" fill="currentColor"/><path d="M17 3v14"/><rect x="15" y="7" width="4" height="6"/></svg><span class="m-lbl">選股</span></span></button>
       <button class="nav-btn" data-view="rules"><span class="nav-desk-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 2l8 3.5v6c0 4.5-3.2 8.2-8 10.5-4.8-2.3-8-6-8-10.5v-6L12 2z"/><path d="M9 12h6M12 9v6"/></svg><span>IBD × SEPA 規則</span></span><span class="nav-tag">鐵律</span><span class="nav-m-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 2l8 3.5v6c0 4.5-3.2 8.2-8 10.5-4.8-2.3-8-6-8-10.5v-6L12 2z"/><path d="M9 12h6M12 9v6"/></svg><span class="m-lbl">規則</span></span></button>
     </nav>
   </aside>
@@ -2812,7 +2812,7 @@
     </div>
 
     <!-- ==================== VIEW 1: DASHBOARD ==================== -->
-    <section id="view-dashboard" class="view active">
+    <section id="view-dashboard" class="view">
       <div class="card market-pulse-card">
         <div class="card-title" style="margin-bottom:8px;">
           <span>🔴 大盤脈動 × FTD 與當日執行總表</span>
@@ -2931,7 +2931,7 @@
     </section>
 
     <!-- ==================== VIEW: AI PICKS (EMBEDDED 07 LIGHTWEIGHT CHARTS) ==================== -->
-    <section id="view-aipicks" class="view">
+    <section id="view-aipicks" class="view active">
       <div class="aipicks-frame-wrap">
         <iframe id="aiPicksFrame" class="aipicks-frame" title="AI 選股 K 線看板"></iframe>
       </div>
@@ -5253,6 +5253,10 @@ document.querySelectorAll('#mainNav .nav-btn').forEach(btn => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 });
+// Patch 94: Auto-load AI Picks (選股) as default landing view
+loadAiPicksIfNeeded();
+setTimeout(() => { if (typeof syncAiPicksFrameHeight === 'function') syncAiPicksFrameHeight(); }, 180);
+setTimeout(() => { if (typeof syncAiPicksFrameHeight === 'function') syncAiPicksFrameHeight(); }, 650);
 
 document.querySelectorAll('#orderDateFilter .seg-btn').forEach(btn => {
   btn.addEventListener('click', () => {
