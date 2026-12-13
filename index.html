@@ -8295,8 +8295,26 @@ renderOpenPositions();
   @media (max-width: 640px) {
     .da-tab { padding: 10px 8px; font-size: 13px; gap: 5px; }
     .da-body { padding: 10px 12px; gap: 9px; }
-    .da-filter-row { gap: 6px; }
-    .da-pill { padding: 6px 10px; font-size: 12px; }
+    .da-filter-row {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .da-pill {
+      width: 100%;
+      justify-content: center;
+      padding: 8px 6px;
+      font-size: 12.5px;
+      min-height: 36px;
+      white-space: nowrap;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .da-filter-row .da-pill:nth-child(1),
+    .da-filter-row .da-pill:nth-child(2) { grid-column: span 3; }
+    .da-filter-row .da-pill:nth-child(3),
+    .da-filter-row .da-pill:nth-child(4),
+    .da-filter-row .da-pill:nth-child(5) { grid-column: span 2; }
   }
 
   .kpi-pill.active[data-tab="tier2"] { border-color: #c084fc; box-shadow: 0 0 0 1px rgba(192, 132, 252, 0.42); }
