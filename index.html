@@ -2987,6 +2987,25 @@
   .nav-btn[data-view="ledger"].active .nav-exec-badge-mob {
     border-color: #131c2e !important;
   }
+
+  /* === Patch 117: Refresh Button Pill Style Matching .live-status === */
+  .live-btn, #liveQuoteBtn {
+    background: #111927 !important;
+    border: 1px solid #1f2b3d !important;
+    border-radius: 999px !important;
+    padding: 4px 10px !important;
+    min-height: 0 !important;
+    height: auto !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    color: #cbd5e1 !important;
+    line-height: normal !important;
+  }
+  .live-btn:hover, #liveQuoteBtn:hover,
+  .live-btn:active, #liveQuoteBtn:active {
+    border-color: #38bdf8 !important;
+    color: #e6edf7 !important;
+  }
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" crossorigin>
