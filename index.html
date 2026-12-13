@@ -9999,6 +9999,37 @@ renderOpenPositions();
   .da-tab3.act-held { color: #34d399; border-bottom-color: #34d399; background: #131c2e; }
   .da-tab3.act-t1   { color: #38bdf8; border-bottom-color: #38bdf8; background: #131c2e; }
   .da-tab3.act-t2   { color: #c084fc; border-bottom-color: #c084fc; background: #131c2e; }
+
+  /* === Patch 111: Compact Sample 1 Spacing === */
+  .da-tab3 { padding: 8px 4px !important; font-size: 12.5px !important; }
+  .da-body { padding: 6px 7px 7px !important; }
+  .da-zsec-list { gap: 5px !important; margin-top: 0 !important; }
+  .da-zsec { padding: 5px 6px !important; border-radius: 4px !important; }
+  .da-zsec.is-empty-row { padding: 4px 6px !important; }
+  .da-zsec-hd { margin-bottom: 4px !important; font-size: 11.5px !important; }
+  .da-zsec-hd.is-empty { margin-bottom: 0 !important; }
+  .da-zcnt { font-size: 11px !important; }
+  .da-g4 { gap: 4px !important; }
+  .da-mc4 { padding: 4px 2px !important; gap: 1px !important; border-radius: 4px !important; }
+  .da-mc4 .mc4-sym { font-size: 12px !important; line-height: 1.15 !important; }
+  .da-mc4 .mc4-chg { font-size: 11.5px !important; line-height: 1.15 !important; }
+  .da-mc4 .mc4-dist { font-size: 10px !important; line-height: 1.1 !important; }
+  .da-act.is-inline-dyn {
+    margin-top: 6px !important;
+    padding-top: 6px !important;
+    border-top: 1px solid #1f2b3d !important;
+    gap: 4px !important;
+    font-size: 11.5px !important;
+  }
+  .da-dyn-inline-lbl {
+    font-weight: 700;
+    color: #e6edf7;
+    margin-right: 2px;
+  }
+  .da-act.is-inline-dyn .rot-sym-btn {
+    padding: 1px 6px !important;
+    font-size: 11.5px !important;
+  }
 </style>
 </head>
 <body>
@@ -10305,6 +10336,14 @@ function renderZoneMicroBlocks(poolItems, activeZone, zoneAttr) {
         <span class="mc4-dist">買 <span class="${distCls}">${distStr}</span></span>
       </button>`;
     }).join("") + `</div>` : `<div class="da-zempty">無</div>`;
+    if (!g.list.length) {
+      return `<div class="da-zsec ${g.cls} is-empty-row ${isAct ? "is-selected" : ""}">
+        <button type="button" class="da-zsec-hd is-empty tnum" ${zoneAttr}="${g.key}">
+          <span style="color:${g.col};">${g.title}${isAct ? " ✓" : ""}</span>
+          <span class="da-zcnt">0 檔 · 無</span>
+        </button>
+      </div>`;
+    }
     return `<div class="da-zsec ${g.cls} ${isAct ? "is-selected" : ""}">
       <button type="button" class="da-zsec-hd tnum" ${zoneAttr}="${g.key}">
         <span style="color:${g.col};">${g.title}${isAct ? " ✓" : ""}</span>
@@ -10341,11 +10380,8 @@ function renderKpis() {
       <div class="da-body">
         ${isHeldMode ? `
           ${renderZoneMicroBlocks(heldAll, state.heldZone, "data-held-zone")}
-          <div class="da-dyn-head">
-            <span class="da-dyn-title">今日動態：</span>
-            <span class="da-dyn-scope is-held">持倉</span>
-          </div>
-          <div class="da-act tnum">
+          <div class="da-act is-inline-dyn tnum">
+            <span class="da-dyn-inline-lbl">今日動態：</span>
             <span class="rot-grp-lbl" style="color:#34d399;">突破</span>
             ${heldBreakouts.length
               ? heldBreakouts.map(x => `<button type="button" class="rot-sym-btn is-bo" data-kind="held" data-sym="${x.symbol}">${x.symbol}</button>`).join("")
@@ -10358,11 +10394,8 @@ function renderKpis() {
           </div>
         ` : `
           ${renderZoneMicroBlocks(activePool, state.watchZone, "data-watch-zone")}
-          <div class="da-dyn-head">
-            <span class="da-dyn-title">今日動態：</span>
-            <span class="da-dyn-scope ${isT2 ? "is-t2" : "is-t1"}">${isT2 ? "觀察T2" : "觀察T1"}</span>
-          </div>
-          <div class="da-act tnum">
+          <div class="da-act is-inline-dyn tnum">
+            <span class="da-dyn-inline-lbl">今日動態：</span>
             <span class="rot-grp-lbl" style="color:#34d399;">突破</span>
             ${watchBreakouts.length
               ? watchBreakouts.map(x => `<button type="button" class="rot-sym-btn is-bo" data-kind="breakout" data-sym="${x.symbol}">${x.symbol}</button>`).join("")
