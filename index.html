@@ -10030,6 +10030,33 @@ renderOpenPositions();
     padding: 1px 6px !important;
     font-size: 11.5px !important;
   }
+
+  /* === Patch 112: Tab Count Big Always-Colored Numbers (樣本 5) === */
+  .da-tab3 {
+    display: flex !important;
+    align-items: baseline !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    padding: 7px 4px !important;
+  }
+  .da-tab3-lbl {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: #94a3b8 !important;
+  }
+  .da-tab3.act-held .da-tab3-lbl,
+  .da-tab3.act-t1 .da-tab3-lbl,
+  .da-tab3.act-t2 .da-tab3-lbl {
+    color: #e6edf7 !important;
+  }
+  .da-tab3-num {
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+  }
+  .da-tab3-num.n-held { color: #34d399 !important; }
+  .da-tab3-num.n-t1   { color: #38bdf8 !important; }
+  .da-tab3-num.n-t2   { color: #c084fc !important; }
 </style>
 </head>
 <body>
@@ -10373,9 +10400,9 @@ function renderKpis() {
   document.getElementById("kpiStrip").innerHTML = `
     <div class="da-wrap">
       <div class="da-tabs is-3col tnum">
-        <button type="button" class="da-tab3 ${isHeldMode ? "act-held" : ""}" data-top-mode="held">持倉 ${heldAll.length}</button>
-        <button type="button" class="da-tab3 ${(!isHeldMode && !isT2) ? "act-t1" : ""}" data-watch-tier="t1">觀察T1 ${all.length}</button>
-        <button type="button" class="da-tab3 ${(!isHeldMode && isT2) ? "act-t2" : ""}" data-watch-tier="t2">觀察T2 ${tier2All.length}</button>
+        <button type="button" class="da-tab3 ${isHeldMode ? "act-held" : ""}" data-top-mode="held"><span class="da-tab3-lbl">持倉</span><span class="da-tab3-num n-held">${heldAll.length}</span></button>
+        <button type="button" class="da-tab3 ${(!isHeldMode && !isT2) ? "act-t1" : ""}" data-watch-tier="t1"><span class="da-tab3-lbl">觀察T1</span><span class="da-tab3-num n-t1">${all.length}</span></button>
+        <button type="button" class="da-tab3 ${(!isHeldMode && isT2) ? "act-t2" : ""}" data-watch-tier="t2"><span class="da-tab3-lbl">觀察T2</span><span class="da-tab3-num n-t2">${tier2All.length}</span></button>
       </div>
       <div class="da-body">
         ${isHeldMode ? `
