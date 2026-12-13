@@ -8277,7 +8277,7 @@ renderOpenPositions();
 
     try {
       const f = document.getElementById('aiPicksFrame');
-      if (f && f.contentWindow) f.contentWindow.postMessage({ type: 'PM_LIVE_QUOTES', quotes }, '*');
+      if (f && f.contentWindow) f.contentWindow.postMessage({ type: 'PM_LIVE_QUOTES', quotes, session: (typeof getUsMarketSession === 'function' ? getUsMarketSession() : '') }, '*');
     } catch (e) {}
   }
 
@@ -10137,6 +10137,9 @@ renderOpenPositions();
 
   /* === Patch 113: Legend RS Line Swatch (方案 A) === */
   .swatch.rsline { background: #3b82f6 !important; height: 1px !important; }
+
+  /* === Patch 116: Live Intraday Label Styling === */
+  .s-lbl-live { color: #34d399; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -10240,6 +10243,32 @@ if (APP_DATA && APP_DATA.ohlcvPacked && !APP_DATA.ohlcv) {
   APP_DATA.ohlcv = _u;
   delete APP_DATA.ohlcvPacked;
 }
+function isUsIntradayNow() {
+  if (window.__pmMarketSession) return window.__pmMarketSession === 'REGULAR';
+  try {
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York',
+      weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
+    }).formatToParts(now);
+    const gp = (t) => (parts.find(p => p.type === t) || {}).value || '';
+    const wd = gp('weekday');
+    if (wd === 'Sat' || wd === 'Sun') return false;
+    const hm = (parseInt(gp('hour') || '0', 10) % 24) * 100 + parseInt(gp('minute') || '0', 10);
+    return hm >= 930 && hm < 1600;
+  } catch (e) { return false; }
+}
+function getPriceColLabelHtml() {
+  return isUsIntradayNow() ? '<span class="s-lbl-live">盤中</span>' : '收盤';
+}
+function syncPriceColLabels() {
+  const html = getPriceColLabelHtml();
+  document.querySelectorAll('.price-stats .s-lbl[data-price-lbl="1"]').forEach(el => {
+    if (el.innerHTML !== html) el.innerHTML = html;
+  });
+}
+setInterval(syncPriceColLabels, 60000);
+
 function fmtSpotWithChg(item) {
   const px = fmtPrice(item.spot);
   const bars = (APP_DATA.ohlcv || {})[item.symbol] || [];
@@ -11104,7 +11133,7 @@ function openModal(item) {
       <button class="close-btn mobile-only" id="modalCloseBtnMobile">關閉</button>
     </div>
     <div class="price-stats tnum">
-      <div class="stat-col"><div class="s-lbl">收盤</div><div class="s-val">${fmtSpotWithChg(item)}</div></div>
+      <div class="stat-col"><div class="s-lbl" data-price-lbl="1">${getPriceColLabelHtml()}</div><div class="s-val">${fmtSpotWithChg(item)}</div></div>
       <div class="stat-col"><div class="s-lbl">買點</div><div class="s-val bp">${fmtPrice(item.buyPoint)}</div></div>
       <div class="stat-col"><div class="s-lbl">距買點</div><div class="s-val ${distClass(item.distPct)}">${fmtDist(item.distPct)}</div></div>
       <div class="stat-col"><div class="s-lbl">止損</div><div class="s-val sl">${fmtPrice(item.stopLoss)}</div></div>
@@ -11233,7 +11262,7 @@ function renderGrid() {
           <button class="expand-btn mobile-only">放大</button>
         </div>
         <div class="price-stats tnum">
-          <div class="stat-col"><div class="s-lbl">收盤</div><div class="s-val">${fmtSpotWithChg(item)}</div></div>
+          <div class="stat-col"><div class="s-lbl" data-price-lbl="1">${getPriceColLabelHtml()}</div><div class="s-val">${fmtSpotWithChg(item)}</div></div>
           <div class="stat-col"><div class="s-lbl">買點</div><div class="s-val bp">${fmtPrice(item.buyPoint)}</div></div>
           <div class="stat-col"><div class="s-lbl">距買點</div><div class="s-val ${distClass(item.distPct)}">${fmtDist(item.distPct)}</div></div>
           <div class="stat-col"><div class="s-lbl">止損</div><div class="s-val sl">${fmtPrice(item.stopLoss)}</div></div>
@@ -11325,7 +11354,7 @@ function renderGrid() {
               <button class="expand-btn mobile-only">放大</button>
             </div>
             <div class="price-stats tnum">
-              <div class="stat-col"><div class="s-lbl">收盤</div><div class="s-val">${fmtSpotWithChg(tItem)}</div></div>
+              <div class="stat-col"><div class="s-lbl" data-price-lbl="1">${getPriceColLabelHtml()}</div><div class="s-val">${fmtSpotWithChg(tItem)}</div></div>
               <div class="stat-col"><div class="s-lbl">買點</div><div class="s-val bp">${fmtPrice(tItem.buyPoint)}</div></div>
               <div class="stat-col"><div class="s-lbl">距買點</div><div class="s-val ${distClass(tItem.distPct)}">${fmtDist(tItem.distPct)}</div></div>
               <div class="stat-col"><div class="s-lbl">參考止損</div><div class="s-val sl">${fmtPrice(tItem.stopLoss)}</div></div>
@@ -11379,7 +11408,7 @@ function renderGrid() {
               <button class="expand-btn mobile-only">放大</button>
             </div>
             <div class="price-stats tnum">
-              <div class="stat-col"><div class="s-lbl">收盤</div><div class="s-val">${fmtSpotWithChg(rItem)}</div></div>
+              <div class="stat-col"><div class="s-lbl" data-price-lbl="1">${getPriceColLabelHtml()}</div><div class="s-val">${fmtSpotWithChg(rItem)}</div></div>
               <div class="stat-col"><div class="s-lbl">原買點</div><div class="s-val bp">${fmtPrice(rItem.buyPoint)}</div></div>
               <div class="stat-col"><div class="s-lbl">距買點</div><div class="s-val ${distClass(rItem.distPct)}">${fmtDist(rItem.distPct)}</div></div>
               <div class="stat-col"><div class="s-lbl">原止損</div><div class="s-val sl">${fmtPrice(rItem.stopLoss)}</div></div>
@@ -11449,7 +11478,14 @@ renderGrid();
 window.addEventListener('message', (ev) => {
   if (ev.source !== window.parent || !ev.data || ev.data.type !== 'PM_LIVE_QUOTES' || typeof APP_DATA === 'undefined') return;
   const quotes = ev.data.quotes || {};
-  let _anyChanged = false;
+  const prevIntraday = isUsIntradayNow();
+  if (ev.data.session) window.__pmMarketSession = ev.data.session;
+  else {
+    const anyReg = Object.values(quotes).some(q => q && String(q.marketState || '').toUpperCase() === 'REGULAR');
+    if (anyReg) window.__pmMarketSession = 'REGULAR';
+  }
+  syncPriceColLabels();
+  let _anyChanged = (prevIntraday !== isUsIntradayNow());
   const spxQ = quotes['^GSPC'];
   const spxFactor = (spxQ && spxQ.close > 0 && spxQ.prevClose > 0) ? (spxQ.close / spxQ.prevClose) : 1;
 
