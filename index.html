@@ -2650,11 +2650,13 @@
   }
 
   /* === Patch 88: Live Quote Topbar Controls & Proxy Settings Modal === */
+  .topbar { flex-wrap: wrap !important; }
   .live-bar {
     display: flex;
     align-items: center;
     gap: 6px;
     flex-wrap: wrap;
+    width: auto;
   }
   .live-btn {
     background: #131c2e;
@@ -7666,8 +7668,11 @@ renderOpenPositions();
 
 // === Patch 88: Live Quote Engine (Cloudflare Worker -> Yahoo Finance) ===
 (function() {
+  const DEFAULT_PROXY_URL = 'https://gentle-dust-7421.smallkhyun.workers.dev';
   const LS_URL = 'pm_cf_proxy_url';
   const LS_AUTO = 'pm_cf_auto_60s';
+  const getProxyUrl = () => (localStorage.getItem(LS_URL) || DEFAULT_PROXY_URL).trim().replace(/\/+$/, '');
+  const isAutoOn = () => localStorage.getItem(LS_AUTO) !== '0';
   let autoTimer = null;
   window._LAST_LIVE_QUOTES = null;
 
@@ -7682,8 +7687,8 @@ renderOpenPositions();
     const m = document.getElementById('liveProxyModal');
     const inp = document.getElementById('liveProxyUrlInput');
     const chk = document.getElementById('liveAuto60Chk');
-    if (inp) inp.value = localStorage.getItem(LS_URL) || '';
-    if (chk) chk.checked = localStorage.getItem(LS_AUTO) === null ? true : localStorage.getItem(LS_AUTO) === '1';
+    if (inp) inp.value = getProxyUrl();
+    if (chk) chk.checked = isAutoOn();
     if (m) m.classList.add('open');
   };
 
@@ -7699,7 +7704,7 @@ renderOpenPositions();
     if (url) localStorage.setItem(LS_URL, url);
     else localStorage.removeItem(LS_URL);
     if (chk && chk.checked) localStorage.setItem(LS_AUTO, '1');
-    else localStorage.removeItem(LS_AUTO);
+    else localStorage.setItem(LS_AUTO, '0');
     closeLiveProxyModal();
     syncAutoTimer();
     if (url) triggerLiveQuoteRefresh();
@@ -7729,10 +7734,16 @@ renderOpenPositions();
       }
       const q = quotes[t.ticker];
       if (q && Number(q.close) > 0) {
+        if (!t._staticClose) t._staticClose = Number(t.close || 0);
+        if (t._staticChg === undefined) t._staticChg = Number(t.chg || 0);
+        const isNewDay = q.date && q.date > '2026-12-11';
         t.close = Number(q.close);
-        if (Number(q.prevClose) > 0) t.prevClose = Number(q.prevClose);
-        const basePrev = Number(t.prevClose || t.entry);
-        t.chg = basePrev > 0 ? +(((t.close - basePrev) / basePrev) * 100).toFixed(2) : Number(q.chgPct || 0);
+        if (isNewDay) {
+          const basePrev = t._staticClose > 0 ? t._staticClose : Number(q.prevClose || t.entry);
+          t.chg = basePrev > 0 ? +(((t.close - basePrev) / basePrev) * 100).toFixed(2) : Number(q.chgPct || 0);
+        } else {
+          t.chg = t._staticChg;
+        }
         t.pnl = +((t.close - t.entry) * t.qty).toFixed(2);
         t.pct = t.entry > 0 ? +(((t.close - t.entry) / t.entry) * 100).toFixed(2) : 0;
         const init1R = Math.max(0, (t.entry - t.sl) * t.qty);
@@ -7771,7 +7782,7 @@ renderOpenPositions();
   }
 
   window.triggerLiveQuoteRefresh = async function() {
-    const baseUrl = (localStorage.getItem(LS_URL) || '').trim();
+    const baseUrl = getProxyUrl();
     if (!baseUrl) {
       openLiveProxyModal();
       return;
@@ -7802,7 +7813,7 @@ renderOpenPositions();
 
   function syncAutoTimer() {
     if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
-    if (localStorage.getItem(LS_AUTO) === '1' && localStorage.getItem(LS_URL)) {
+    if (isAutoOn() && getProxyUrl()) {
       autoTimer = setInterval(() => triggerLiveQuoteRefresh(), 60000);
     }
   }
@@ -7811,7 +7822,7 @@ renderOpenPositions();
     let initialAutoDone = false;
     const maybeInitialRefresh = () => {
       if (initialAutoDone) return;
-      if (localStorage.getItem(LS_URL) && localStorage.getItem(LS_AUTO) === '1') {
+      if (getProxyUrl() && isAutoOn()) {
         initialAutoDone = true;
         triggerLiveQuoteRefresh();
       }
@@ -7826,8 +7837,8 @@ renderOpenPositions();
       });
     }
     syncAutoTimer();
-    if (localStorage.getItem(LS_URL)) {
-      if (localStorage.getItem(LS_AUTO) === '1') {
+    if (getProxyUrl()) {
+      if (isAutoOn()) {
         setStatus('自動即時更新中…', '');
         setTimeout(maybeInitialRefresh, 1200);
       } else {
