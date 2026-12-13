@@ -7770,7 +7770,64 @@ renderOpenPositions();
       });
     }
 
-    ['renderOpenPositions', 'renderWatchlist', 'renderLedger', 'renderReports', 'renderCalendar', 'renderCumPnlAndDd', 'renderDailyPnl', 'renderEdgeKpis', 'renderRadarSvg'].forEach(fn => {
+    // Update Dashboard Top 6 KPI Cards live (NAV, Cash, Exposure, Open Heat, Net PnL)
+    try {
+      const kpis = document.querySelectorAll('#view-dashboard .kpi-grid-6 .kpi');
+      if (kpis.length >= 6) {
+        const openRows = LEDGER.filter(x => x.status === 'OPEN');
+        const uniqueOpen = new Set(openRows.map(x => x.ticker)).size;
+        const mktVal = openRows.reduce((acc, x) => acc + Number(x.close || 0) * Number(x.qty || 0), 0);
+        const totalCost = openRows.reduce((acc, x) => acc + Number(x.entry || 0) * Number(x.qty || 0), 0);
+        const netPnl = realized + unrealized;
+        const nav = 100000 + netPnl;
+        const cash = nav - mktVal;
+        const navPct = ((nav - 100000) / 100000) * 100;
+        const expPct = nav > 0 ? (mktVal / nav) * 100 : 0;
+        const cashPct = nav > 0 ? (cash / nav) * 100 : 0;
+        const openHeat = openRows.reduce((acc, x) => {
+          const slUse = Number(x.activeSl || x.sl || 0);
+          return acc + Math.max(0, (Number(x.entry || 0) - slUse) * Number(x.qty || 0));
+        }, 0);
+        const heatPct = nav > 0 ? (openHeat / nav) * 100 : 0;
+
+        // Card 1: NAV
+        const c1Tag = kpis[0].querySelector('.kpi-label span:last-child');
+        const c1Val = kpis[0].querySelector('.kpi-val');
+        if (c1Tag) { c1Tag.textContent = (navPct >= 0 ? '+' : '') + navPct.toFixed(2) + '%'; c1Tag.className = (navPct >= 0 ? 'pos' : 'neg') + ' num'; }
+        if (c1Val) c1Val.textContent = '$' + nav.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        // Card 2: Cash
+        const c2Tag = kpis[1].querySelector('.kpi-label span:last-child');
+        const c2Val = kpis[1].querySelector('.kpi-val');
+        if (c2Tag) c2Tag.textContent = cashPct.toFixed(2) + '%';
+        if (c2Val) c2Val.textContent = '$' + cash.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        // Card 3: Exposure
+        const c3Val = kpis[2].querySelector('.kpi-val');
+        const c3Sub = kpis[2].querySelector('.kpi-sub');
+        if (c3Val) c3Val.textContent = expPct.toFixed(2) + '%';
+        if (c3Sub) c3Sub.textContent = `${uniqueOpen} 檔持倉｜市值 $${Math.round(mktVal).toLocaleString('en-US')}`;
+
+        // Card 4: Open Heat
+        const c4Val = kpis[3].querySelector('.kpi-val');
+        if (c4Val) c4Val.textContent = heatPct.toFixed(2) + '%';
+
+        // Card 6: Net PnL
+        const c6Val = kpis[5].querySelector('.kpi-val');
+        const c6Sub = kpis[5].querySelector('.kpi-sub');
+        if (c6Val) {
+          c6Val.textContent = (netPnl < 0 ? '-$' : '+$') + Math.abs(netPnl).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          c6Val.className = 'kpi-val num ' + (netPnl >= 0 ? 'pos' : 'neg');
+        }
+        if (c6Sub) {
+          const rStr = (realized < 0 ? '-$' : '+$') + Math.round(Math.abs(realized)).toLocaleString('en-US');
+          const uStr = (unrealized < 0 ? '-$' : '+$') + Math.round(Math.abs(unrealized)).toLocaleString('en-US');
+          c6Sub.textContent = `已實現 ${rStr}｜浮盈 ${uStr}`;
+        }
+      }
+    } catch (e) {}
+
+    ['renderOpenPositions', 'renderWatchlist', 'renderLedger', 'renderReports', 'renderCalendar', 'renderCumPnlAndDd', 'renderDailyPnl', 'renderEdgeKpis', 'renderRadarSvg', 'renderTosMonitor'].forEach(fn => {
       try { if (typeof window[fn] === 'function') window[fn](); } catch (e) {}
     });
 
