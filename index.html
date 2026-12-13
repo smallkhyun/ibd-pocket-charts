@@ -9886,6 +9886,18 @@ renderOpenPositions();
     padding-top: 0 !important;
     margin-top: 0 !important;
   }
+
+  /* === Patch 108: 3-column even row for 持有部位 zone buttons === */
+  .da-filter-row.is-held-zones {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    margin-top: 8px !important;
+  }
+  .da-filter-row.is-held-zones .da-pill {
+    grid-column: auto !important;
+    width: 100% !important;
+  }
 </style>
 </head>
 <body>
@@ -10085,6 +10097,7 @@ const state = {
   tab: "all",
   watchTier: "t1",
   watchZone: "all",
+  heldZone: "all",
   sort: "rank",
   range: IS_MOBILE ? "3m" : "6m",
   showEma9: true,
@@ -10100,7 +10113,13 @@ const state = {
 };
 
 function filterByTab() {
-  if (state.tab === "held") return APP_DATA.heldItems || [];
+  if (state.tab === "held") {
+    const h = APP_DATA.heldItems || [];
+    if (state.heldZone === "pending") return h.filter(x => x.zone === "pending");
+    if (state.heldZone === "buyzone") return h.filter(x => x.zone === "buyzone" || x.zone === "buy");
+    if (state.heldZone === "extended") return h.filter(x => x.zone === "extended");
+    return h;
+  }
   const base = state.watchTier === "t2" ? (APP_DATA.tier2Items || []) : (APP_DATA.items || []);
   if (state.watchZone === "pending") return base.filter(x => x.zone === "pending");
   if (state.watchZone === "buyzone") return base.filter(x => x.zone === "buyzone" || x.zone === "buy");
@@ -10165,6 +10184,9 @@ function renderKpis() {
   const buyzoneCount = activePool.filter(x => x.zone === "buyzone" || x.zone === "buy").length;
   const extendedCount = activePool.filter(x => x.zone === "extended").length;
 
+  const heldPending = heldAll.filter(x => x.zone === "pending").length;
+  const heldBuyzone = heldAll.filter(x => x.zone === "buyzone" || x.zone === "buy").length;
+  const heldExtended = heldAll.filter(x => x.zone === "extended").length;
   const heldBreakouts = getTodayBreakouts(heldAll);
   const heldSlMoved = heldAll.filter(x => x.slTitle && x.slTitle.includes("保本"));
   const watchBreakouts = getTodayBreakouts(activePool);
@@ -10184,6 +10206,11 @@ function renderKpis() {
       <div class="da-body">
         ${isHeldMode ? `
           <div class="da-held-desc">顯示全部 ${heldAll.length} 檔現有持倉（含已移出 T1/T2 標的），K 棒圖止損線自動同步最新有效止損掛單。</div>
+          <div class="da-filter-row is-held-zones tnum">
+            <button type="button" class="da-pill ${state.heldZone === "pending" ? "act-amb" : ""}" data-held-zone="pending">待突破 ${heldPending}</button>
+            <button type="button" class="da-pill ${state.heldZone === "buyzone" ? "act-grn" : ""}" data-held-zone="buyzone">5%買區 ${heldBuyzone}</button>
+            <button type="button" class="da-pill ${state.heldZone === "extended" ? "act-pnk" : ""}" data-held-zone="extended">延伸&gt;5% ${heldExtended}</button>
+          </div>
           <div class="da-dyn-head">
             <span class="da-dyn-title">今日動態：</span>
             <span class="da-dyn-scope is-held">持有部位</span>
@@ -10237,8 +10264,9 @@ function renderKpis() {
       e.stopPropagation();
       const kind = btn.dataset.kind;
       const sym = btn.dataset.sym;
-      if (kind === "held" && state.tab !== "held") {
+      if (kind === "held" && (state.tab !== "held" || state.heldZone !== "all")) {
         state.tab = "held";
+        state.heldZone = "all";
         renderKpis();
         renderGrid();
       } else if (kind === "new" || kind === "breakout" || kind === "removed") {
@@ -10264,6 +10292,7 @@ function renderKpis() {
       const m = btn.dataset.topMode;
       if (m === "held") {
         state.tab = "held";
+        state.heldZone = "all";
       } else {
         state.watchZone = "all";
         state.tab = state.watchTier === "t2" ? "tier2" : "all";
@@ -10288,6 +10317,16 @@ function renderKpis() {
       const z = btn.dataset.watchZone;
       state.watchZone = (state.watchZone === z) ? "all" : z;
       state.tab = state.watchZone === "all" ? (state.watchTier === "t2" ? "tier2" : "all") : state.watchZone;
+      renderKpis();
+      renderGrid();
+    });
+  });
+
+  document.querySelectorAll("#kpiStrip [data-held-zone]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const z = btn.dataset.heldZone;
+      state.heldZone = (state.heldZone === z) ? "all" : z;
+      state.tab = "held";
       renderKpis();
       renderGrid();
     });
