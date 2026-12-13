@@ -7693,8 +7693,14 @@ renderOpenPositions();
   let inFlight = false;
   const toCents = (n) => Math.round((Number(n) || 0) * 100);
   const fromCents = (c) => +(c / 100).toFixed(2);
+  const toIsoDate = (d) => {
+    const str = String(d || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+    if (/^\d{2}\/\d{2}$/.test(str)) return '2026-' + str.replace('/', '-');
+    return '2026-12-11';
+  };
   const STATIC_BASE_DATE = (typeof EQUITY_HISTORY !== 'undefined' && EQUITY_HISTORY.length)
-    ? String(EQUITY_HISTORY[EQUITY_HISTORY.length - 1].date || '2026-12-11')
+    ? toIsoDate(EQUITY_HISTORY[EQUITY_HISTORY.length - 1].date)
     : '2026-12-11';
   const STATIC_PREV_EQ = (typeof EQUITY_HISTORY !== 'undefined' && EQUITY_HISTORY.length >= 2)
     ? Number(EQUITY_HISTORY[EQUITY_HISTORY.length - 2].eq || 100000)
@@ -7791,11 +7797,12 @@ renderOpenPositions();
     if (updatedCount > 0 && typeof EQUITY_HISTORY !== 'undefined' && EQUITY_HISTORY.length) {
       const newEq = fromCents(toCents(100000) + realizedCents + unrealizedCents);
       const last = EQUITY_HISTORY[EQUITY_HISTORY.length - 1];
+      const liveLabel = liveDate.slice(5).replace('-', '/');
       if (liveDate > STATIC_BASE_DATE) {
-        if (last.date === liveDate) {
+        if (last.date === liveLabel || last.date === liveDate) {
           last.eq = newEq;
         } else {
-          EQUITY_HISTORY.push({ date: liveDate, eq: newEq, dd: 0 });
+          EQUITY_HISTORY.push({ date: liveLabel, eq: newEq, dd: 0 });
         }
       } else {
         last.eq = newEq;
