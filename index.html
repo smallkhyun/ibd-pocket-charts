@@ -2645,13 +2645,16 @@
       font-size: 12.5px;
     }
     .sym-qty-col-r .sym-qty-num {
-      font-si
+      font-size: 12px;
+    }
+  }
+
   /* === Patch 88: Live Quote Topbar Controls & Proxy Settings Modal === */
   .topbar { flex-wrap: wrap !important; }
-  /* === Patch 92: Mobile Top Nav Breathing Room (Avoid iOS Status Bar / Dynamic Island Crowding) === */
+  /* === Patch 92/93: Mobile Top Nav Breathing Room & Flat Dark Live Controls (iOS Safari Safe) === */
   @media (max-width: 820px) {
     .sidebar {
-      padding-top: calc(env(safe-area-inset-top, 0px) + 18px) !important;
+      padding-top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
       padding-bottom: 6px !important;
       background: #0b1120 !important;
     }
@@ -2660,25 +2663,37 @@
       gap: 2px !important;
     }
     .sidebar .nav-btn {
-      padding: 12px 2px 10px !important;
-      min-height: 54px !important;
+      padding: 10px 2px 9px !important;
+      min-height: 52px !important;
+    }
+    .topbar {
+      gap: 8px !important;
+    }
+    .live-bar {
+      width: 100% !important;
+      margin-top: 2px;
+      gap: 8px;
     }
   }
   .live-bar {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     flex-wrap: wrap;
     width: auto;
   }
   .live-btn {
+    -webkit-appearance: none;
+    appearance: none;
     background: #131c2e;
     border: 1px solid #263449;
     color: #e6edf7;
-    padding: 6px 11px;
+    padding: 6px 12px;
+    min-height: 34px;
     border-radius: 8px;
     font-size: 12.5px;
     font-weight: 700;
+    line-height: 1.2;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -2745,9 +2760,6 @@
     display: flex;
     justify-content: flex-end;
     gap: 8px;
-  }
-ze: 12px;
-    }
   }
 </style>
 </head>
