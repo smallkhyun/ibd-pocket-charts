@@ -9975,6 +9975,30 @@ renderOpenPositions();
   .da-mc4 .c-rose { color: #fb7185; }
   .da-mc4 .c-amber { color: #fbbf24; }
   .da-mc4 .c-muted { color: #94a3b8; }
+
+  /* === Patch 110: Single-row 3-column Underline Tabs (樣本 1) === */
+  .da-tabs.is-3col {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    background: #0d1422 !important;
+    border-bottom: 1px solid #1f2b3d !important;
+  }
+  .da-tab3 {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: #94a3b8;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 11px 4px;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .da-tab3.act-held { color: #34d399; border-bottom-color: #34d399; background: #131c2e; }
+  .da-tab3.act-t1   { color: #38bdf8; border-bottom-color: #38bdf8; background: #131c2e; }
+  .da-tab3.act-t2   { color: #c084fc; border-bottom-color: #c084fc; background: #131c2e; }
 </style>
 </head>
 <body>
@@ -10309,21 +10333,17 @@ function renderKpis() {
 
   document.getElementById("kpiStrip").innerHTML = `
     <div class="da-wrap">
-      <div class="da-tabs">
-        <button type="button" class="da-tab ${isHeldMode ? "active-held" : ""}" data-top-mode="held">
-          <span>持有部位</span><span class="tab-cnt tnum">${heldAll.length} 檔</span>
-        </button>
-        <button type="button" class="da-tab ${!isHeldMode ? "active-watch" : ""}" data-top-mode="watch">
-          <span>觀察清單</span><span class="tab-cnt tnum">T1 ${all.length} / T2 ${tier2All.length}</span>
-        </button>
+      <div class="da-tabs is-3col tnum">
+        <button type="button" class="da-tab3 ${isHeldMode ? "act-held" : ""}" data-top-mode="held">持倉 ${heldAll.length}</button>
+        <button type="button" class="da-tab3 ${(!isHeldMode && !isT2) ? "act-t1" : ""}" data-watch-tier="t1">觀察T1 ${all.length}</button>
+        <button type="button" class="da-tab3 ${(!isHeldMode && isT2) ? "act-t2" : ""}" data-watch-tier="t2">觀察T2 ${tier2All.length}</button>
       </div>
       <div class="da-body">
         ${isHeldMode ? `
-          <div class="da-held-desc">顯示全部 ${heldAll.length} 檔現有持倉（含已移出 T1/T2 標的），K 棒圖止損線自動同步最新有效止損掛單。</div>
           ${renderZoneMicroBlocks(heldAll, state.heldZone, "data-held-zone")}
           <div class="da-dyn-head">
             <span class="da-dyn-title">今日動態：</span>
-            <span class="da-dyn-scope is-held">持有部位</span>
+            <span class="da-dyn-scope is-held">持倉</span>
           </div>
           <div class="da-act tnum">
             <span class="rot-grp-lbl" style="color:#34d399;">突破</span>
@@ -10337,14 +10357,10 @@ function renderKpis() {
               : `<span style="color:#64748b;">無</span>`}
           </div>
         ` : `
-          <div class="da-tier-two tnum">
-            <button type="button" class="da-pill ${!isT2 ? "act-blue" : ""}" data-watch-tier="t1">T1 核心 ${all.length}</button>
-            <button type="button" class="da-pill ${isT2 ? "act-purp" : ""}" data-watch-tier="t2">T2 候補 ${tier2All.length}</button>
-          </div>
           ${renderZoneMicroBlocks(activePool, state.watchZone, "data-watch-zone")}
           <div class="da-dyn-head">
             <span class="da-dyn-title">今日動態：</span>
-            <span class="da-dyn-scope ${isT2 ? "is-t2" : "is-t1"}">${isT2 ? "T2 候補" : "T1 核心"}</span>
+            <span class="da-dyn-scope ${isT2 ? "is-t2" : "is-t1"}">${isT2 ? "觀察T2" : "觀察T1"}</span>
           </div>
           <div class="da-act tnum">
             <span class="rot-grp-lbl" style="color:#34d399;">突破</span>
