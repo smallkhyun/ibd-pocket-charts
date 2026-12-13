@@ -3012,6 +3012,84 @@
     opacity: 0.55 !important;
     pointer-events: none !important;
   }
+
+  /* === Patch 119: Minimalist Pure-Text 4-Tab Rule Center (樣本 1) === */
+  .m1-status {
+    background: #111927;
+    border: 1px solid #1f2b3d;
+    border-left: 2.5px solid #fb7185;
+    border-radius: 4px;
+    padding: 9px 11px;
+    margin-bottom: 10px;
+  }
+  .m1-s1 {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 7px;
+    gap: 8px;
+  }
+  .m1-st { font-size: 13px; font-weight: 800; color: #e6edf7; }
+  .m1-ss { font-size: 11px; color: #fb7185; font-weight: 700; white-space: nowrap; }
+  .m1-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    border-top: 1px solid #1f2b3d;
+    padding-top: 7px;
+  }
+  .m1-k .l { font-size: 10.5px; color: #64748b; }
+  .m1-k .v { font-size: 13px; font-weight: 800; margin-top: 1px; }
+  .m1-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-bottom: 1px solid #1f2b3d;
+    margin-bottom: 10px;
+  }
+  .m1-tab {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: #94a3b8;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 8px 2px;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: center;
+  }
+  .m1-tab.active {
+    color: #e6edf7;
+    border-bottom-color: #38bdf8;
+  }
+  .m1-body { display: none; flex-direction: column; gap: 7px; }
+  .m1-body.active { display: flex; }
+  .m1-item {
+    background: #111927;
+    border: 1px solid #1f2b3d;
+    border-radius: 4px;
+    padding: 9px 11px;
+  }
+  .m1-item.on {
+    border-left: 2.5px solid #fb7185;
+    background: #131c2e;
+  }
+  .m1-ih {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 3px;
+    gap: 8px;
+  }
+  .m1-im { font-size: 11.5px; color: #94a3b8; margin-bottom: 3px; }
+  .m1-id { font-size: 12.5px; color: #e6edf7; line-height: 1.5; }
+  #view-rules .neg { color: #fb7185; }
+  #view-rules .pos { color: #34d399; }
+  #view-rules .warn { color: #fbbf24; }
+  #view-rules .blue { color: #38bdf8; }
+  #view-rules .muted { color: #94a3b8; font-size: 11.5px; font-weight: 600; }
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" crossorigin>
@@ -3524,350 +3602,99 @@
 
     <!-- ==================== VIEW 6: RULES ==================== -->
     <section id="view-rules" class="view">
-      <!-- Layer 1: Pinned Active Regime Strip -->
-      <div class="regime-banner">
-        <div class="regime-banner-head">
-          <div class="regime-banner-title">
-            <span>⚡ 當前生效規則｜紅燈修正（0%–20%）</span>
-            <span class="regime-badge-red">全面停新買・凍結加碼</span>
-          </div>
-          <span class="sub-txt">2024–2026 IBD 全書校準版 × Mark SEPA｜$100,000 基準</span>
+      <div class="m1-status tnum">
+        <div class="m1-s1">
+          <span class="m1-st">當前生效：紅燈修正</span>
+          <span class="m1-ss">停新買・凍結加碼</span>
         </div>
-        <div class="regime-kpi-grid">
-          <div class="regime-kpi">
-            <div class="regime-kpi-lbl">目標持股水位</div>
-            <div class="regime-kpi-val neg">0%–20%</div>
-            <div class="regime-kpi-sub">只留厚利最強股守盤前停損單</div>
-          </div>
-          <div class="regime-kpi">
-            <div class="regime-kpi-lbl">單筆初始風險</div>
-            <div class="regime-kpi-val neg">0%（停新買）</div>
-            <div class="regime-kpi-sub">專心建觀察名單待 FTD</div>
-          </div>
-          <div class="regime-kpi">
-            <div class="regime-kpi-lbl">總 Open Heat 上限</div>
-            <div class="regime-kpi-val warn">&le; 1.5%（$1,500）</div>
-            <div class="regime-kpi-sub" id="rulesCurHeat">目前 0.73%（安全範圍內）</div>
-          </div>
-          <div class="regime-kpi">
-            <div class="regime-kpi-lbl">單日新增上限（持股 / Heat）</div>
-            <div class="regime-kpi-val neg">0% / 0%</div>
-            <div class="regime-kpi-sub">全面停開新倉與加碼單</div>
-          </div>
+        <div class="m1-grid">
+          <div class="m1-k"><div class="l">目標水位</div><div class="v neg">0%–20%</div></div>
+          <div class="m1-k"><div class="l">單筆風險</div><div class="v neg">0%</div></div>
+          <div class="m1-k"><div class="l">總 Heat 上限</div><div class="v warn">≤ 1.5%</div></div>
+          <div class="m1-k"><div class="l">目前 Heat</div><div class="v pos" id="rulesCurHeat">0.73%</div></div>
         </div>
       </div>
 
-      <!-- Layer 2: In-Page Quick Jump Bar -->
-      <div class="rules-subnav">
-        <div class="rules-nav-pills">
-          <button type="button" class="rules-nav-btn" onclick="document.getElementById('rules-tiers').scrollIntoView({behavior:'smooth',block:'start'})">🔥 五檔水位節奏</button>
-          <button type="button" class="rules-nav-btn" onclick="document.getElementById('rules-orders').scrollIntoView({behavior:'smooth',block:'start'})">📋 5 步掛單流程</button>
-          <button type="button" class="rules-nav-btn" onclick="document.getElementById('rules-pillars').scrollIntoView({behavior:'smooth',block:'start'})">🛡️ 6 大實戰鐵律</button>
-          <button type="button" class="rules-nav-btn" onclick="document.getElementById('rules-glossary').scrollIntoView({behavior:'smooth',block:'start'})">📖 簡寫速查</button>
-        </div>
-        <button type="button" class="rules-toggle-all" id="rulesToggleAllBtn" onclick="toggleAllRuleAccordions()">展開全部鐵律</button>
+      <div class="m1-tabs" id="m1RuleTabs">
+        <button type="button" class="m1-tab active" data-t="tiers" onclick="switchRuleSubTab('tiers', this)">五檔水位</button>
+        <button type="button" class="m1-tab" data-t="orders" onclick="switchRuleSubTab('orders', this)">掛單流程</button>
+        <button type="button" class="m1-tab" data-t="pillars" onclick="switchRuleSubTab('pillars', this)">六大鐵律</button>
+        <button type="button" class="m1-tab" data-t="abbr" onclick="switchRuleSubTab('abbr', this)">簡寫速查</button>
       </div>
 
-      <!-- Layer 3A: 5-Tier Rhythm Cards (replaces 6-column wide table) -->
-      <div class="card" id="rules-tiers">
-        <div class="card-title">
-          <span>🔥 IBD 五檔持股水位 × Mark 總 Open Heat 漸進式節奏</span>
-          <span class="sub-txt">以 $100,000 帳戶為基準｜「向上調升」與「向下調降」操作不同</span>
+      <div class="m1-body active tnum" id="m1-tiers">
+        <div class="m1-item on">
+          <div class="m1-ih"><span class="neg">0%–20% 紅燈修正</span><span class="neg">生效中</span></div>
+          <div class="m1-im">單筆 0% ｜ 總 Heat ≤ 1.5%（$1,500）｜ 單日新增 0%</div>
+          <div class="m1-id">全面停新買與加碼，只留厚利最強股守盤前停損單，專心建觀察名單待 FTD。</div>
         </div>
-        <div class="tier-cards">
-          <div class="tier-card tier-red is-active">
-            <div class="tier-head">
-              <span class="tier-pct">0%–20%</span>
-              <span class="tier-tag neg">紅燈修正</span>
-            </div>
-            <span class="tier-active-pill">目前生效中</span>
-            <div class="tier-metrics">
-              <div class="tier-kv"><span class="k">單筆風險</span><span class="v neg">0%（停新買）</span></div>
-              <div class="tier-kv"><span class="k">總 Heat 上限</span><span class="v warn">&le; 1.5%（$1,500）</span></div>
-              <div class="tier-kv"><span class="k">單日新增</span><span class="v neg">0% / 0%</span></div>
-            </div>
-            <div class="tier-dir">全面停買、只留厚利最強股守盤前停損單，專心建觀察名單待 FTD。</div>
-          </div>
-
-          <div class="tier-card tier-slate">
-            <div class="tier-head">
-              <span class="tier-pct">20%–40%</span>
-              <span class="tier-tag muted">底部試水</span>
-            </div>
-            <div class="tier-metrics">
-              <div class="tier-kv"><span class="k">單筆風險</span><span class="v">0.50%–0.75%（$500–$750）</span></div>
-              <div class="tier-kv"><span class="k">總 Heat 上限</span><span class="v">1.5%–3.0%</span></div>
-              <div class="tier-kv"><span class="k">單日新增</span><span class="v">&le; 5%–7.5% / &le; 0.50%–0.75%</span></div>
-            </div>
-            <div class="tier-dir"><strong>↑ 調升</strong>：FTD 後開 2–3 檔試單<br><strong>↓ 調降</strong>：單日新增 0%、停止追價轉防守</div>
-          </div>
-
-          <div class="tier-card tier-warn">
-            <div class="tier-head">
-              <span class="tier-pct">40%–60%</span>
-              <span class="tier-tag warn">上升承壓</span>
-            </div>
-            <div class="tier-metrics">
-              <div class="tier-kv"><span class="k">單筆風險</span><span class="v">0.75%–1.00%（$750–$1,000）</span></div>
-              <div class="tier-kv"><span class="k">總 Heat 上限</span><span class="v">2.5%–4.0%（頂 4.5%）</span></div>
-              <div class="tier-kv"><span class="k">單日新增</span><span class="v warn">&le; 10% / &le; 1.00%（調降 0%）</span></div>
-            </div>
-            <div class="tier-dir"><strong>↑ 調升</strong>：試單獲利釋放 Heat 後逐步加碼<br><strong>↓ 調降</strong>：立刻停止新買、拉高現金砍弱股</div>
-          </div>
-
-          <div class="tier-card tier-pos">
-            <div class="tier-head">
-              <span class="tier-pct">60%–80%</span>
-              <span class="tier-tag pos">確認上升</span>
-            </div>
-            <div class="tier-metrics">
-              <div class="tier-kv"><span class="k">單筆風險</span><span class="v pos">1.00%–1.25%（$1,000–$1,250）</span></div>
-              <div class="tier-kv"><span class="k">總 Heat 上限</span><span class="v pos">3.5%–5.0%</span></div>
-              <div class="tier-kv"><span class="k">單日新增</span><span class="v pos">&le; 15% / &le; 1.25%</span></div>
-            </div>
-            <div class="tier-dir"><strong>↑ 調升</strong>：集中 6–8 檔（單股 12.5%–15%），買區 5% 內完成 50/30/20<br><strong>↓ 調降</strong>：減買並部分鎖利</div>
-          </div>
-
-          <div class="tier-card tier-pos">
-            <div class="tier-head">
-              <span class="tier-pct">80%–100%</span>
-              <span class="tier-tag pos">強勢多頭</span>
-            </div>
-            <div class="tier-metrics">
-              <div class="tier-kv"><span class="k">單筆風險</span><span class="v pos">1.25%–1.50%（頂 2.0%）</span></div>
-              <div class="tier-kv"><span class="k">總 Heat 上限</span><span class="v pos">4.0%–5.5%（頂 6.5%）</span></div>
-              <div class="tier-kv"><span class="k">單日新增</span><span class="v pos">&le; 20% / &le; 1.50%</span></div>
-            </div>
-            <div class="tier-dir">Power Trend 全面投入優質龍頭（超級領袖上限 20%）；嚴密監控出貨日堆積。</div>
-          </div>
+        <div class="m1-item">
+          <div class="m1-ih"><span class="warn">20%–40% 黃燈初轉</span><span class="muted">FTD 確認</span></div>
+          <div class="m1-im">單筆 0.25%–0.5% ｜ 總 Heat ≤ 2.5%（$2,500）｜ 單日新增 +20%</div>
+          <div class="m1-id">僅允許 1/4 試單測試新領袖，驗證突破勝率；向上調升須分批確認。</div>
         </div>
-
-        <div class="brake-grid">
-          <div class="brake-box">
-            <div class="brake-box-title">單日進場節奏煞車（防同日團滅）</div>
-            即使大盤轉燈或剩餘總額度充足，單日新增持股曝險與新增 1R 風險仍嚴守上表「單日新增上限」，避免同日一次打滿後遇出貨日同步吃損。
-          </div>
-          <div class="brake-box">
-            <div class="brake-box-title">先釋放 Heat，再開新單</div>
-            前批部位達 2R–3R 啟動 Free Roll（移保本、曝險歸 0%）後，才將騰出的額度分配給新單；總 Open Heat 逼近 6.5% 一律鎖卡停開新倉。
-          </div>
-          <div class="brake-box">
-            <div class="brake-box-title">回撤減半煞車（Drawdown Brake）</div>
-            連續觸損 3 筆或帳戶自高點回撤達 5%–6%，新單風險與倉位立刻砍半；回撤達 10% 降至最低試單規模或空倉停火，直到連續獲利回正再逐階放大。
-          </div>
+        <div class="m1-item">
+          <div class="m1-ih"><span class="blue">40%–70% 綠燈推進</span><span class="muted">震盪推進</span></div>
+          <div class="m1-im">單筆 0.5%–0.75% ｜ 總 Heat ≤ 4.0%（$4,000）｜ 單日新增 +25%</div>
+          <div class="m1-id">依買進規則建半倉，並採 50/30/20 金字塔節奏順勢加碼。</div>
+        </div>
+        <div class="m1-item">
+          <div class="m1-ih"><span class="pos">70%–100% 強勢多頭</span><span class="muted">全速運作</span></div>
+          <div class="m1-im">單筆 0.75%–1.0% ｜ 總 Heat ≤ 5.0%（$5,000）｜ 單日新增 +30%</div>
+          <div class="m1-id">核心領袖股滿倉運作，嚴守 2R–3R 雙軌停利與 21 EMA / 50 SMA 追蹤。</div>
+        </div>
+        <div class="m1-item">
+          <div class="m1-ih"><span class="pos">&gt;100% 融資動態</span><span class="muted">僅限加碼</span></div>
+          <div class="m1-im">單筆僅加碼 ｜ 總 Heat ≤ 5.0%（$5,000）｜ 嚴禁追高開新倉</div>
+          <div class="m1-id">僅限既有帳面厚利（+2R 以上）領袖股進行金字塔加碼，市場轉弱即刻減碼。</div>
         </div>
       </div>
 
-      <!-- Layer 3B: 5-Step Pre-Market Order Workflow -->
-      <div class="card" id="rules-orders" style="margin-top:12px;">
-        <div class="card-title">
-          <span>📋 IBD × Mark 全情境盤前掛單 5 步流程</span>
-          <span class="sub-txt">100% 盤前預掛單（Set-and-Forget）｜買區 5% 內建倉 → 防守洗盤 → 雙軌階段賣出</span>
+      <div class="m1-body tnum" id="m1-orders">
+        <div class="m1-item">
+          <div class="m1-ih"><span>1. 突破進場（買區 0%–5%）</span><span class="blue">BUY STP LMT</span></div>
+          <div class="m1-im">觸發條件：第 1–2 階段基底突破樞紐點</div>
+          <div class="m1-id">盤前預掛 Buy Stop Limit 買 50%（限價 +0.5% 內）；超過買點 +5% 絕對不追。</div>
         </div>
-        <div class="order-flow">
-          <div class="order-step">
-            <div class="order-step-head">
-              <div class="order-step-title"><span class="step-num">01</span><span>首倉建倉 (50%)</span></div>
-              <span class="cmd-pill">BUY STP LMT 50% → SELL STP</span>
-            </div>
-            <div class="order-step-cols">
-              <div><div class="order-col-lbl">觸發條件</div><div class="order-col-txt">第 1–2 階段基底突破樞紐點（0%）</div></div>
-              <div><div class="order-col-lbl">盤前掛單動作</div><div class="order-col-txt">Buy Stop Limit 買 50%（限價 +0.5%）</div></div>
-              <div><div class="order-col-lbl">止損單同步調整</div><div class="order-col-txt">成交即掛 Stop Market（硬限 -7%，單點或分 2–3 段）</div></div>
-            </div>
-          </div>
-
-          <div class="order-step">
-            <div class="order-step-head">
-              <div class="order-step-title"><span class="step-num">02</span><span>5% 內金字塔加碼</span></div>
-              <span class="cmd-pill">BUY STP LMT 30% + 20%</span>
-            </div>
-            <div class="order-step-cols">
-              <div><div class="order-col-lbl">觸發條件</div><div class="order-col-txt">買點 +2.5%～+3%（加 30%）；+4.5%～+5%（加 20%）</div></div>
-              <div><div class="order-col-lbl">盤前掛單動作</div><div class="order-col-txt">Buy Stop Limit 嚴控買區 5% 內補滿（嚴禁超區追高）</div></div>
-              <div><div class="order-col-lbl">止損單同步調整</div><div class="order-col-txt">全倉 Stop Market 同步上移，確保總曝險 &le; 初始風險</div></div>
-            </div>
-          </div>
-
-          <div class="order-step">
-            <div class="order-step-head">
-              <div class="order-step-title"><span class="step-num">03</span><span>假突破／洗盤買回</span></div>
-              <span class="cmd-pill">RE-ENTRY（限 1 次）</span>
-            </div>
-            <div class="order-step-cols">
-              <div><div class="order-col-lbl">觸發條件</div><div class="order-col-txt">破止損或 3–5 日滯漲；掃出後 1–3 日放量站回</div></div>
-              <div><div class="order-col-lbl">盤前掛單動作</div><div class="order-col-txt">嚴禁攤平；站回可再掛 Buy Stop Limit 買回 1 次</div></div>
-              <div><div class="order-col-lbl">止損單同步調整</div><div class="order-col-txt">滯漲移至突破日低；買回設洗盤新低（連洗 2 次放棄）</div></div>
-            </div>
-          </div>
-
-          <div class="order-step">
-            <div class="order-step-head">
-              <div class="order-step-title"><span class="step-num">04</span><span>2R–3R 鎖利保本</span></div>
-              <span class="cmd-pill">SELL LMT 1/2 或 1/3 → BE</span>
-            </div>
-            <div class="order-step-cols">
-              <div><div class="order-col-lbl">觸發條件</div><div class="order-col-txt">股價強勢拉抬至 2R–3R</div></div>
-              <div><div class="order-col-lbl">盤前掛單動作</div><div class="order-col-txt">Limit Sell 賣 1/2（震盪）或 1/3（確認上升／多頭）</div></div>
-              <div><div class="order-col-lbl">止損單同步調整</div><div class="order-col-txt">剩餘全倉 Stop Market 強制移至成本保本（Free Roll）</div></div>
-            </div>
-          </div>
-
-          <div class="order-step">
-            <div class="order-step-head">
-              <div class="order-step-title"><span class="step-num">05</span><span>尾倉波段與避險</span></div>
-              <span class="cmd-pill">SELL LMT / TRAIL 21E・50S</span>
-            </div>
-            <div class="order-step-cols">
-              <div><div class="order-col-lbl">觸發條件</div><div class="order-col-txt">續漲 +20%–25%／高潮頂／性格轉變 &ge; 2 項／財報前</div></div>
-              <div><div class="order-col-lbl">盤前掛單動作</div><div class="order-col-txt">多頭再 Limit Sell 1/3；高潮分批賣；財報緩衝不足減半</div></div>
-              <div><div class="order-col-lbl">止損單同步調整</div><div class="order-col-txt">3 週漲 20% 守 8 週 50MA；慢牛守 21E/50MA；滿 13 週不動換股</div></div>
-            </div>
-          </div>
+        <div class="m1-item">
+          <div class="m1-ih"><span>2. 保護止損（硬止損 ≤ 7%）</span><span class="neg">SELL STP</span></div>
+          <div class="m1-im">觸發條件：建倉成交同步掛單（1st TRG OCO）</div>
+          <div class="m1-id">掛 100% Stop Market 止損於結構下緣（21 EMA／柄部低點）或 -7% 較嚴格者。</div>
+        </div>
+        <div class="m1-item">
+          <div class="m1-ih"><span>3. +2R 雙軌減碼鎖利</span><span class="pos">SELL LMT 1/2</span></div>
+          <div class="m1-im">觸發條件：股價達 +2.0R 目標價</div>
+          <div class="m1-id">限價賣出 1/2 部位鎖定獲利，剩餘 1/2 部位止損立即上移至進場成本價（BE / Free Roll）。</div>
+        </div>
+        <div class="m1-item">
+          <div class="m1-ih"><span>4. 波段追蹤出場</span><span class="warn">21 EMA / 50 SMA</span></div>
+          <div class="m1-im">觸發條件：剩餘 1/2 部位波段持有</div>
+          <div class="m1-id">收盤跌破 21 EMA（短線強勢）或 50 SMA（波段核心）即於次日盤前掛單出清。</div>
+        </div>
+        <div class="m1-item">
+          <div class="m1-ih"><span>5. 財報 T-5 風險封鎖</span><span class="neg">T-5 禁新買</span></div>
+          <div class="m1-im">觸發條件：距離財報公布 ≤ 5 個交易日</div>
+          <div class="m1-id">全面禁止開新倉與加碼；既有持股帳面獲利不足 +10% 須於財報前減碼降風險。</div>
         </div>
       </div>
 
-      <!-- Layer 4A: 6 Core Pillars Grouped into 3 Collapsible Lifecycle Accordions -->
-      <div id="rules-pillars" style="margin-top:12px;">
-        <details class="rule-acc">
-          <summary>
-            <span class="rule-acc-left"><span class="rule-acc-caret">▶</span><span>① 盤勢與進場鐵律（大盤 M 轉折 ＋ 買進門檻與 5% 內金字塔）</span></span>
-            <span class="rule-acc-summary-tag">FTD 第 4 日起 ｜ 買區 0%–5% ｜ 50/30/20</span>
-          </summary>
-          <div class="rule-acc-body">
-            <div class="acc-grid-2">
-              <div class="rule-box">
-                <h4>1. 大盤方向（M）與轉折訊號</h4>
-                <ul>
-                  <li><strong>五檔持股水位＋方向性</strong>：依 0–20%／20–40%／40–60%／60–80%／80–100% 操作；<strong>「向上調升」與「向下調降」指令相反</strong>（降檔至 40–60% 即刻停買收現金）。</li>
-                  <li><strong>底部追蹤日（FTD）</strong>：修正低點首漲為 D1，第 4 天起（最強 D4–7）那指或標普漲 &ge; 1.25% 且量增（或金額量增）；D1–5 出貨日或收破 FTD 低點視為失敗。</li>
-                  <li><strong>強勢趨勢（Power Trend）</strong>：低點連 &ge; 10 日高於 21EMA、21EMA &gt; 50MA 滿 5 日、50MA 上升且收漲，方准推向最高曝險。</li>
-                  <li><strong>頭部與破位警訊</strong>：25 日出貨／停滯日達 4–6 日警戒；出現單日大跌 &ge; 3% 貫穿 50/200MA（垂直跌破）或「打破預期（Expectation Breaker）」立即降曝險。</li>
-                </ul>
-              </div>
-              <div class="rule-box">
-                <h4>2. 買進門檻與 5% 內金字塔加碼（Pyramiding）</h4>
-                <ul>
-                  <li><strong>買區與基底門檻</strong>：限第 <strong>1–2 階段</strong>健康緊密基底（買點在 10 週線上，排除 V 形、楔入柄、寬鬆劇震 &ge; 10%、過深 &gt; 35%、淨派發）；21 日 ATR &le; 5% 理想（5%–7% 可選，&gt; 7% 避開）；主基底買區嚴控 <strong>0%–5%</strong>（三週緊 3WT 縮至 <strong>3%</strong>；跳空 &gt; 5% 守 5 分鐘首根高點）。</li>
-                  <li><strong>標準買點 5% 內金字塔建倉（50% → 30% → 20%）</strong>：
-                    <br>① 突破樞紐首倉買 <strong>50%</strong>（0%）；
-                    <br>② 確認續強至 <strong>+2.5%～+3.0%</strong> 加碼 <strong>30%</strong>（全倉止損同步上移至總曝險 &le; 首倉風險）；
-                    <br>③ 推進至 <strong>+4.5%～+5.0%</strong> 補齊最後 <strong>20%</strong>（均價鎖在樞紐附近 +1.65%～+1.8%，全倉止損上移保護）。<strong>嚴禁超出 5% 買區加碼、嚴禁向下攤平</strong>。</li>
-                  <li><strong>次級小額加碼（僅限獲利後）</strong>：層架（Shelf 5%–25%）、三週緊（&le; 10%，買區限 +3%）、短打（5%）或前 1–2 次縮量回測 21EMA／10 週線反彈（&le; 20%–25%）；單股總倉上限 15%（強牛領袖 20%）。</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </details>
-
-        <details class="rule-acc">
-          <summary>
-            <span class="rule-acc-left"><span class="rule-acc-caret">▶</span><span>② 資金風控與洗盤買回（Mark 股數公式、硬止損與保本）</span></span>
-            <span class="rule-acc-summary-tag">單筆 0.5%–1.5% ｜ 硬止損 &le; -7% ｜ 2R–3R 保本</span>
-          </summary>
-          <div class="rule-acc-body">
-            <div class="rule-box">
-              <h4>3. Mark 資金風控、硬止損與洗盤買回</h4>
-              <ul>
-                <li><strong>股數公式</strong>：<code>股數 = (總資金 × 單筆風險%) ÷ (進場價 − 止損價)</code>；單筆風險試單 <strong>0.50%–0.75%</strong>、多頭 <strong>1.00%–1.50%</strong>（頂 2.0%）。</li>
-                <li><strong>硬性停損（黃金紅線）</strong>：無條件不超過 <strong>-7%</strong>（震盪市收緊至 <strong>-3%～-5%</strong> 維持 3:1），成交即掛 <strong>Stop Market</strong> 或分階段止損（Staggered Stops，拆 2–3 段如 -3%/-5%/-7% 防長下影線全洗）；嚴禁撤單或下移。</li>
-                <li><strong>來回吐回與只上不下</strong>：3–5 日滯漲上移至突破日低；曾獲利 &ge; 10% 絕不走成虧損；達 <strong>2R–3R</strong> 強制上移至成本保本（<strong>Free Roll</strong>）。</li>
-                <li><strong>洗盤買回（Re-entry）</strong>：掃出後 1–3 日放量站回有效買點或收復 10 週線，可再掛 Buy Stop Limit 買回 1 次（止損設本次洗盤新低）；連洗 2 次直接放棄。</li>
-              </ul>
-            </div>
-          </div>
-        </details>
-
-        <details class="rule-acc">
-          <summary>
-            <span class="rule-acc-left"><span class="rule-acc-caret">▶</span><span>③ 賣出與避險鐵律（雙軌鎖利 ＋ 進攻高潮頂 ＋ 防守與財報）</span></span>
-            <span class="rule-acc-summary-tag">1/2 或 1/3 分批 ｜ 8 週持有 ｜ T-5 財報封鎖</span>
-          </summary>
-          <div class="rule-acc-body">
-            <div class="acc-grid-3">
-              <div class="rule-box">
-                <h4>4. 雙軌階段賣出與 8 週持有規則</h4>
-                <ul>
-                  <li><strong>震盪市／承壓市／小倉位（1/2 + 1/2）</strong>：達 <strong>2R–3R</strong> 盤前 Limit Sell 賣 1/2 + 剩餘移保本；後 1/2 於 <strong>+10%–15%／+20%</strong> 逢高鎖利，或沿 <strong>10MA／21EMA</strong> 移動 Stop Market 出場。</li>
-                  <li><strong>確認上升／強勢多頭（1/3 + 1/3 + 1/3）</strong>：達 <strong>2R–3R</strong> 賣 1/3 移保本 → 達 <strong>+20%–25%（3R–4R）</strong> 再 Limit Sell 1/3 → 最後 1/3 尾倉抱波段。</li>
-                  <li><strong>8 週持有規則（例外）</strong>：第 1–2 階段突破後 <strong>&le; 3 週（15 日）內急漲 &ge; 20%</strong>（或確認上升市 IPO 首底突破），鎖倉至少抱滿 <strong>8 週</strong>，期間尾倉只守 <strong>50MA／10 週線</strong> Stop Market（除非獲利瀕臨全吐）。</li>
-                  <li><strong>慢牛尾倉（未觸發 8 週）</strong>：3 週後才達 3R／+20% 者，每週盤前依盤勢沿 <strong>21EMA</strong>（偏震盪）或 <strong>50MA</strong>（強多頭）逐階墊高 Stop Market。</li>
-                </ul>
-              </div>
-              <div class="rule-box">
-                <h4>5. IBD 進攻型賣訊（高潮頂｜賣在上漲途中）</h4>
-                <ul>
-                  <li><strong>高潮式拉升</strong>：突破 &ge; 18 週後（後段底更早）於 2–3 週內急漲 <strong>25%–50%</strong>，或出現 8 天漲 7 天／10 天漲 8 天。</li>
-                  <li><strong>極端乖離與上通道</strong>：股價高出 200 日線 <strong>70%–100%+</strong>（歷史見頂均高 111%），或急穿週線對數上通道線。</li>
-                  <li><strong>耗竭與攪動訊號</strong>：長漲後突現耗竭缺口、最大單日漲點、高檔螞蟻指標（Ants）、連兩週巨量平行線無進展（鐵路軌道）、2 週急跌又 2 週急彈創高、大比例拆股或逼近 <strong>P/E 擴張 2.3×</strong> 目標價。</li>
-                  <li><strong>分批退場法</strong>：群聚出現時不等均線，直接盤前連 5 日每日 Limit Sell 20%（或連 4 週每週 25%），或將 Stop Market 緊貼「前一日最低點」。</li>
-                </ul>
-              </div>
-              <div class="rule-box">
-                <h4>6. IBD 防守型賣訊、時間停損與財報避險</h4>
-                <ul>
-                  <li><strong>性格轉變群聚（&ge; 2 項隔日盤前清倉）</strong>：突破以來最大單日跌幅／最大賣量日、週收低於 10 週線 &ge; 2% 或放量 &ge; 40% 跌破 50MA、跌破 &ge; 18 週上升趨勢線、低量創高或重挫後縮量反彈、單週振幅突變 &ge; 10%、同族群龍頭失守、RS 跌破 70。</li>
-                  <li><strong>時間停損與由下往上賣</strong>：突破後若滿 <strong>13 週</strong>原地踏步判定沉悶股換股；滿倉時優先「由下往上賣」淘汰最弱股。</li>
-                  <li><strong>財報避險（T-5／T-1）</strong>：未來一週（7 日／5 個交易日）內有財報停開新買單並移入 Tier 2；T-1 若帳面緩衝不足（紅／黃燈 &lt; 10%–15%、綠燈 &lt; 5%–10%），盤前主動減半或平倉，杜絕財報跳空重傷。</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </details>
+      <div class="m1-body tnum" id="m1-pillars">
+        <div class="m1-item"><div class="m1-ih"><span>鐵律 1：100% 盤前預掛單</span><span class="muted">Set-and-Forget</span></div><div class="m1-id">所有買單、止損單與停利單皆於開盤前設好，盤中禁止情緒化追價或手動改單。</div></div>
+        <div class="m1-item"><div class="m1-ih"><span>鐵律 2：嚴守 5% 有效買區</span><span class="neg">禁追延伸股</span></div><div class="m1-id">股價距離買點超過 +5% 一律列為延伸區不買，耐心等待量縮回測 21 EMA 或新基底。</div></div>
+        <div class="m1-item"><div class="m1-ih"><span>鐵律 3：單筆止損上限 7%</span><span class="neg">截斷虧損</span></div><div class="m1-id">任何單筆交易最大止損不得超過 -7%（優先採結構下緣），觸價即刻出清絕不凹單。</div></div>
+        <div class="m1-item"><div class="m1-ih"><span>鐵律 4：50 / 30 / 20 金字塔加碼</span><span class="blue">只加賺錢單</span></div><div class="m1-id">僅於黃綠燈以上且既有部位帳面獲利時，依 50% 首倉、30% 二倉、20% 三倉逐階加碼。</div></div>
+        <div class="m1-item"><div class="m1-ih"><span>鐵律 5：財報 T-5 防護牆</span><span class="warn">避開跳空</span></div><div class="m1-id">財報前 5 日停買，無 +10% 獲利緩衝不留全倉賭財報，避免盤後跳空穿過止損。</div></div>
+        <div class="m1-item"><div class="m1-ih"><span>鐵律 6：大盤燈號與 Open Heat 總控</span><span class="pos">順勢控倉</span></div><div class="m1-id">總 Open Heat 永遠不得超過當前燈號上限（紅 1.5% / 黃 2.5% / 綠 4.0% / 強 5.0%）。</div></div>
       </div>
 
-      <!-- Layer 4B: Collapsible Compact Key-Value Glossary -->
-      <details class="rule-acc" id="rules-glossary">
-        <summary>
-          <span class="rule-acc-left"><span class="rule-acc-caret">▶</span><span>📖 盤前掛單與系統簡寫速查字典</span></span>
-          <span class="rule-acc-summary-tag">18 組常用代碼 ＋ 委託範例解讀</span>
-        </summary>
-        <div class="rule-acc-body">
-          <div class="acc-grid-3">
-            <div>
-              <div class="abbr-group-title">1. 盤前掛單指令</div>
-              <div class="abbr-list">
-                <div class="abbr-row"><span class="abbr-code">BUY STP LMT</span><span class="abbr-desc">突破停損限價買單（嚴控於買點 5% 內成交、不追高）</span></div>
-                <div class="abbr-row"><span class="abbr-code">SELL STP</span><span class="abbr-desc">Stop Market 停損市價單（觸價即自動出場保護本金）</span></div>
-                <div class="abbr-row"><span class="abbr-code">SELL LMT</span><span class="abbr-desc">Limit Sell 限價賣單（股價達目標位自動獲利了結）</span></div>
-                <div class="abbr-row"><span class="abbr-code">OCO</span><span class="abbr-desc">二擇一連動單（停利與停損其一成交自動取消另一筆）</span></div>
-                <div class="abbr-row"><span class="abbr-code">BE</span><span class="abbr-desc">損益兩平／保本價（減碼鎖利後將剩餘止損移至成本）</span></div>
-                <div class="abbr-row"><span class="abbr-code">SL</span><span class="abbr-desc">Stop Loss 硬止損價（單筆初始風險上限不超過 -7%）</span></div>
-                <div class="abbr-row"><span class="abbr-code">1/2・1/3</span><span class="abbr-desc">當筆委託執行之部位比例（含 100% 全倉）</span></div>
-              </div>
-            </div>
-
-            <div>
-              <div class="abbr-group-title">2. 風控、均線與大盤</div>
-              <div class="abbr-list">
-                <div class="abbr-row"><span class="abbr-code">1R / 2R / 3R+</span><span class="abbr-desc">以「進場價－止損價」為 1 倍風險；3R+ 為 &ge; 3 倍風險目標</span></div>
-                <div class="abbr-row"><span class="abbr-code">Open Heat</span><span class="abbr-desc">帳戶總風險曝險（所有持股同時觸損合計虧損佔淨值%）</span></div>
-                <div class="abbr-row"><span class="abbr-code">9E / 21E / 50S</span><span class="abbr-desc">9 日 EMA、21 日 EMA、50 日 SMA 均線支撐位</span></div>
-                <div class="abbr-row"><span class="abbr-code">FTD</span><span class="abbr-desc">確認日（修正反彈第 4 日起放量強漲確認轉強）</span></div>
-                <div class="abbr-row"><span class="abbr-code">T-5 / 財報</span><span class="abbr-desc">距財報公布剩餘交易日數（未來一週（7 日內）有財報才移入 Tier 2）</span></div>
-                <div class="abbr-row"><span class="abbr-code">翻漲／轉跌</span><span class="abbr-desc">全站統一漲跌方向用語（翻漲／收漲／轉跌／收跌）</span></div>
-              </div>
-            </div>
-
-            <div>
-              <div class="abbr-group-title">3. 選股型態與相對強度</div>
-              <div class="abbr-list">
-                <div class="abbr-row"><span class="abbr-code">RSNH</span><span class="abbr-desc">Relative Strength New High（相對大盤強度曲線創新高）</span></div>
-                <div class="abbr-row"><span class="abbr-code">RSNHBP</span><span class="abbr-desc">股價突破買點前，RS 線已領先創新高</span></div>
-                <div class="abbr-row"><span class="abbr-code">CWH / FB / DB</span><span class="abbr-desc">杯柄（Cup with Handle）、平底（Flat Base）、雙底</span></div>
-                <div class="abbr-row"><span class="abbr-code">Low Cheat / 3WT</span><span class="abbr-desc">杯身中段縮量早買點；三週緊密整理（買區縮至 3% 內）</span></div>
-                <div class="abbr-row"><span class="abbr-code">Tier 1 / 2</span><span class="abbr-desc">Tier 1 為買區 5% 內核心；Tier 2 為財報近／族群滿／延伸 &gt;5%</span></div>
-              </div>
-            </div>
-          </div>
-
-          <div style="margin-top:10px; padding:9px 12px; background:#0d1422; border:1px solid #1f2b3d; border-left:3px solid var(--accent); border-radius:4px; font-size:12.5px; color:#cbd5e1; line-height:1.5;">
-            <strong style="color:#fff;">範例解讀：</strong>
-            <code style="color:#7dd3fc;">SELL LMT 1/2 @29.20 (+2R) → BE @26.40 | SELL STP 100% @25.00 (SL)</code>
-            ＝ 股價漲至 $29.20（+2R）先限價賣出一半，並將剩餘一半止損上移至成本 $26.40 保本；若未漲先跌破 $25.00 則全數市價停損出場。
-          </div>
-        </div>
-      </details>
+      <div class="m1-body tnum" id="m1-abbr">
+        <div class="m1-item"><div class="m1-ih"><span>RSNH / RSNHBP</span><span class="blue">相對強度創高</span></div><div class="m1-id">RSNH 為 RS 線創高；RSNHBP 為股價尚未突破買點前，RS 相對強度曲線已領先創高。</div></div>
+        <div class="m1-item"><div class="m1-ih"><span>FTD</span><span class="pos">Follow-Through Day</span></div><div class="m1-id">大盤築底反彈第 4 日後放量強漲的確認跟進日，為黃燈試單的啟動訊號。</div></div>
+        <div class="m1-item"><div class="m1-ih"><span>OCO / 1st TRG OCO</span><span class="blue">連動觸發單</span></div><div class="m1-id">進場成交後自動啟動停利與止損二擇一連動單，任一邊成交即自動取消另一邊。</div></div>
+        <div class="m1-item"><div class="m1-ih"><span>BE / Free Roll</span><span class="pos">保本零風險</span></div><div class="m1-id">+2R 減碼一半鎖利後，將剩餘持股止損上移至進場成本價，達成零風險持倉。</div></div>
+        <div class="m1-item"><div class="m1-ih"><span>Open Heat</span><span class="warn">帳面總風險</span></div><div class="m1-id">全部持倉現價／成本距離止損價的總潛在虧損金額，除以帳戶總淨值之百分比。</div></div>
+        <div class="m1-item"><div class="m1-ih"><span>CWH / FB / DB</span><span class="muted">基底型態</span></div><div class="m1-id">Cup with Handle（杯柄）、Flat Base（平底）、Double Bottom（雙底）三大標準基底。</div></div>
+      </div>
     </section>
   </main>
   </div>
@@ -4543,7 +4370,7 @@ function renderReports() {
   const heatEl = document.getElementById('reportTotalHeat');
   if (heatEl) heatEl.textContent = `總 Heat ${repHeatPct.toFixed(2)}%`;
   const rulesHeatEl = document.getElementById('rulesCurHeat');
-  if (rulesHeatEl) rulesHeatEl.textContent = `目前 ${repHeatPct.toFixed(2)}%（安全範圍內）`;
+  if (rulesHeatEl) rulesHeatEl.textContent = `${repHeatPct.toFixed(2)}%`;
 
   document.getElementById('svgRWrap').innerHTML = LEDGER.map(t => {
     const pctW = Math.min(100, Math.abs(t.r) * 80);
@@ -7602,7 +7429,7 @@ renderReports = function() {
   const heatEl = document.getElementById('reportTotalHeat');
   if (heatEl) heatEl.textContent = `總 Heat ${repHeatPct.toFixed(2)}%`;
   const rulesHeatEl = document.getElementById('rulesCurHeat');
-  if (rulesHeatEl) rulesHeatEl.textContent = `目前 ${repHeatPct.toFixed(2)}%（安全範圍內）`;
+  if (rulesHeatEl) rulesHeatEl.textContent = `${repHeatPct.toFixed(2)}%`;
 
   const rWrap = document.getElementById('svgRWrap');
   if (rWrap) {
@@ -8554,6 +8381,11 @@ renderOpenPositions();
     }
   });
 })();
+
+function switchRuleSubTab(key, btn) {
+  document.querySelectorAll('#m1RuleTabs .m1-tab').forEach(b => b.classList.toggle('active', b === btn));
+  document.querySelectorAll('#view-rules .m1-body').forEach(p => p.classList.toggle('active', p.id === 'm1-' + key));
+}
 </script>
 
 <script type="text/plain" id="aiPicksSource"><!DOCTYPE html>
