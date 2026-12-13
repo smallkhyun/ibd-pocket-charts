@@ -9898,6 +9898,83 @@ renderOpenPositions();
     grid-column: auto !important;
     width: 100% !important;
   }
+
+  /* === Patch 109: 4-Column Micro-Card Zone Blocks + Hide old bottom jumpStrip === */
+  .jump-strip, #jumpStrip { display: none !important; }
+  .da-tier-two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .da-tier-two .da-pill { width: 100%; }
+  .da-zsec-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 6px;
+  }
+  .da-zsec {
+    background: #0d1422;
+    border: 1px solid #1f2b3d;
+    border-left: 2.5px solid #fbbf24;
+    border-radius: 5px;
+    padding: 7px 8px;
+  }
+  .da-zsec.is-buy { border-left-color: #34d399; }
+  .da-zsec.is-ext { border-left-color: #fb7185; }
+  .da-zsec.is-selected { border-color: #38bdf8; }
+  .da-zsec.is-pen.is-selected { border-color: #fbbf24; }
+  .da-zsec.is-buy.is-selected { border-color: #34d399; }
+  .da-zsec.is-ext.is-selected { border-color: #fb7185; }
+  .da-zsec-hd {
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .da-zcnt { font-size: 11.5px; color: #94a3b8; font-weight: 600; }
+  .da-zempty { font-size: 12px; color: #64748b; padding: 1px 2px; }
+  .da-g4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+  @media (min-width: 821px) {
+    .da-g4 {
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 6px;
+    }
+  }
+  .da-mc4 {
+    background: #131c2e;
+    border: 1px solid #263449;
+    border-radius: 5px;
+    padding: 6px 4px;
+    text-align: center;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-family: inherit;
+  }
+  .da-mc4:hover { border-color: #38bdf8; background: #172133; }
+  .da-mc4 .mc4-sym { font-size: 12.5px; font-weight: 800; color: #e6edf7; line-height: 1.2; }
+  .da-mc4 .mc4-chg { font-size: 12px; font-weight: 800; line-height: 1.2; }
+  .da-mc4 .mc4-dist { font-size: 10px; font-weight: 600; color: #94a3b8; line-height: 1.15; white-space: nowrap; }
+  .da-mc4 .c-green { color: #34d399; }
+  .da-mc4 .c-rose { color: #fb7185; }
+  .da-mc4 .c-amber { color: #fbbf24; }
+  .da-mc4 .c-muted { color: #94a3b8; }
 </style>
 </head>
 <body>
@@ -10170,6 +10247,50 @@ function sortItems(items) {
   return arr;
 }
 
+function getItemDayChg(item) {
+  const bars = (APP_DATA.ohlcv || {})[item.symbol] || [];
+  if (bars.length >= 2) {
+    const prev = bars[bars.length - 2].close;
+    const last = bars[bars.length - 1].close;
+    if (prev && last != null) return ((last / prev) - 1) * 100;
+  }
+  return null;
+}
+
+function renderZoneMicroBlocks(poolItems, activeZone, zoneAttr) {
+  const pen = poolItems.filter(x => x.zone === "pending");
+  const buy = poolItems.filter(x => x.zone === "buyzone" || x.zone === "buy");
+  const ext = poolItems.filter(x => x.zone === "extended");
+  const groups = [
+    { key: "pending", title: "待突破", cls: "is-pen", col: "#fbbf24", list: pen },
+    { key: "buyzone", title: "5%買區", cls: "is-buy", col: "#34d399", list: buy },
+    { key: "extended", title: "延伸&gt;5%", cls: "is-ext", col: "#fb7185", list: ext },
+  ];
+  return `<div class="da-zsec-list">` + groups.map(g => {
+    const isAct = activeZone === g.key;
+    const cardsHtml = g.list.length ? `<div class="da-g4 tnum">` + g.list.map(x => {
+      const chg = getItemDayChg(x);
+      const chgStr = chg == null ? "—" : `${chg >= 0 ? "+" : ""}${chg.toFixed(1)}%`;
+      const chgCls = chg == null ? "c-muted" : (chg >= 0 ? "c-green" : "c-rose");
+      const dist = x.distPct;
+      const distStr = dist == null ? "—" : `${dist >= 0 ? "+" : ""}${dist.toFixed(1)}%`;
+      const distCls = dist == null ? "c-muted" : (dist >= 0 ? "c-green" : "c-amber");
+      return `<button type="button" class="da-mc4" data-jump-sym="${x.symbol}">
+        <span class="mc4-sym">${x.symbol}</span>
+        <span class="mc4-chg ${chgCls}">${chgStr}</span>
+        <span class="mc4-dist">買 <span class="${distCls}">${distStr}</span></span>
+      </button>`;
+    }).join("") + `</div>` : `<div class="da-zempty">無</div>`;
+    return `<div class="da-zsec ${g.cls} ${isAct ? "is-selected" : ""}">
+      <button type="button" class="da-zsec-hd tnum" ${zoneAttr}="${g.key}">
+        <span style="color:${g.col};">${g.title}${isAct ? " ✓" : ""}</span>
+        <span class="da-zcnt">${g.list.length} 檔</span>
+      </button>
+      ${cardsHtml}
+    </div>`;
+  }).join("") + `</div>`;
+}
+
 function renderKpis() {
   const all = APP_DATA.items || [];
   const tier2All = APP_DATA.tier2Items || [];
@@ -10180,13 +10301,6 @@ function renderKpis() {
   const isT2 = state.watchTier === "t2";
   const activePool = isT2 ? tier2All : all;
 
-  const pendingCount = activePool.filter(x => x.zone === "pending").length;
-  const buyzoneCount = activePool.filter(x => x.zone === "buyzone" || x.zone === "buy").length;
-  const extendedCount = activePool.filter(x => x.zone === "extended").length;
-
-  const heldPending = heldAll.filter(x => x.zone === "pending").length;
-  const heldBuyzone = heldAll.filter(x => x.zone === "buyzone" || x.zone === "buy").length;
-  const heldExtended = heldAll.filter(x => x.zone === "extended").length;
   const heldBreakouts = getTodayBreakouts(heldAll);
   const heldSlMoved = heldAll.filter(x => x.slTitle && x.slTitle.includes("保本"));
   const watchBreakouts = getTodayBreakouts(activePool);
@@ -10206,11 +10320,7 @@ function renderKpis() {
       <div class="da-body">
         ${isHeldMode ? `
           <div class="da-held-desc">顯示全部 ${heldAll.length} 檔現有持倉（含已移出 T1/T2 標的），K 棒圖止損線自動同步最新有效止損掛單。</div>
-          <div class="da-filter-row is-held-zones tnum">
-            <button type="button" class="da-pill ${state.heldZone === "pending" ? "act-amb" : ""}" data-held-zone="pending">待突破 ${heldPending}</button>
-            <button type="button" class="da-pill ${state.heldZone === "buyzone" ? "act-grn" : ""}" data-held-zone="buyzone">5%買區 ${heldBuyzone}</button>
-            <button type="button" class="da-pill ${state.heldZone === "extended" ? "act-pnk" : ""}" data-held-zone="extended">延伸&gt;5% ${heldExtended}</button>
-          </div>
+          ${renderZoneMicroBlocks(heldAll, state.heldZone, "data-held-zone")}
           <div class="da-dyn-head">
             <span class="da-dyn-title">今日動態：</span>
             <span class="da-dyn-scope is-held">持有部位</span>
@@ -10227,13 +10337,11 @@ function renderKpis() {
               : `<span style="color:#64748b;">無</span>`}
           </div>
         ` : `
-          <div class="da-filter-row tnum">
+          <div class="da-tier-two tnum">
             <button type="button" class="da-pill ${!isT2 ? "act-blue" : ""}" data-watch-tier="t1">T1 核心 ${all.length}</button>
             <button type="button" class="da-pill ${isT2 ? "act-purp" : ""}" data-watch-tier="t2">T2 候補 ${tier2All.length}</button>
-            <button type="button" class="da-pill ${state.watchZone === "pending" ? "act-amb" : ""}" data-watch-zone="pending">待突破 ${pendingCount}</button>
-            <button type="button" class="da-pill ${state.watchZone === "buyzone" ? "act-grn" : ""}" data-watch-zone="buyzone">5%買區 ${buyzoneCount}</button>
-            <button type="button" class="da-pill ${state.watchZone === "extended" ? "act-pnk" : ""}" data-watch-zone="extended">延伸&gt;5% ${extendedCount}</button>
           </div>
+          ${renderZoneMicroBlocks(activePool, state.watchZone, "data-watch-zone")}
           <div class="da-dyn-head">
             <span class="da-dyn-title">今日動態：</span>
             <span class="da-dyn-scope ${isT2 ? "is-t2" : "is-t1"}">${isT2 ? "T2 候補" : "T1 核心"}</span>
@@ -10282,6 +10390,30 @@ function renderKpis() {
       if (el) {
         el.scrollIntoView({ behavior: "smooth", block: "start" });
         el.style.outline = kind === "removed" ? "2px solid #fb7185" : (kind === "held" ? "2px solid #34d399" : (state.watchTier === "t2" ? "2px solid #c084fc" : "2px solid #38bdf8"));
+        setTimeout(() => { el.style.outline = ""; }, 1800);
+      }
+    });
+  });
+
+  document.querySelectorAll("#kpiStrip [data-jump-sym]").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const sym = btn.dataset.jumpSym;
+      let el = document.getElementById(`card-${sym}`);
+      if (!el) {
+        if (state.tab === "held") {
+          state.heldZone = "all";
+        } else {
+          state.watchZone = "all";
+          state.tab = state.watchTier === "t2" ? "tier2" : "all";
+        }
+        renderKpis();
+        renderGrid();
+        el = document.getElementById(`card-${sym}`);
+      }
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        el.style.outline = state.tab === "held" ? "2px solid #34d399" : (state.watchTier === "t2" ? "2px solid #c084fc" : "2px solid #38bdf8");
         setTimeout(() => { el.style.outline = ""; }, 1800);
       }
     });
