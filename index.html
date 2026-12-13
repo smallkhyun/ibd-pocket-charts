@@ -7668,6 +7668,7 @@ renderOpenPositions();
 // === Patch 88: Live Quote Engine (Cloudflare Worker -> Yahoo Finance) ===
 (function() {
   const DEFAULT_PROXY_URL = 'https://gentle-dust-7421.smallkhyun.workers.dev';
+  const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbyXBUEhWg4_NdBgmM4hC-98lBtGZu1RpvgJU_t014hmDCuep_kWLBHrNJDxZ6ZYM76s/exec';
   const LS_URL = 'pm_cf_proxy_url';
   const LS_AUTO = 'pm_cf_auto_60s';
   const getProxyUrl = () => (localStorage.getItem(LS_URL) || DEFAULT_PROXY_URL).trim().replace(/\/+$/, '');
@@ -7837,6 +7838,52 @@ renderOpenPositions();
     } catch (e) {}
   }
 
+  function applySheetStateToOuter(sheetData) {
+    if (!sheetData || typeof LEDGER === 'undefined') return;
+    const posList = Array.isArray(sheetData.positions) ? sheetData.positions : [];
+    posList.forEach(p => {
+      if (!p || !p.ticker || String(p.ticker).includes('合計')) return;
+      const st = String(p.status || '').toUpperCase();
+      if (st !== 'OPEN' && st !== 'CLOSED') return;
+      const match = LEDGER.find(t => t.ticker === p.ticker && Math.abs(Number(t.entry || 0) - Number(p.entry || 0)) < 0.05)
+                 || LEDGER.find(t => t.ticker === p.ticker && !t.isAddOn);
+      if (!match) return;
+      const newQty = Math.max(0, Number(p.qty || 0));
+      const initQ = Number(p.initQty || match.filledBuyQty || match.qty || 0);
+      match.qty = newQty;
+      if (initQ > 0) {
+        match.filledBuyQty = initQ;
+        match.soldQty = Math.max(0, initQ - newQty);
+      }
+      if (Number(p.activeSl) > 0) match.activeSl = Number(p.activeSl);
+      if (st === 'CLOSED' || newQty === 0) {
+        match.status = 'CLOSED';
+        match.qty = 0;
+        if (Number(p.realized) !== 0) match.pnl = +Number(p.realized).toFixed(2);
+      } else {
+        match.status = 'OPEN';
+      }
+    });
+
+    const os = sheetData.orderState || {};
+    const filledMap = os.filled || {};
+    const canceledMap = os.canceled || {};
+    if (typeof ORDER_PLANS !== 'undefined' && Array.isArray(ORDER_PLANS)) {
+      ORDER_PLANS.forEach(o => {
+        const oid = o.orderId || o.id;
+        if (!oid) return;
+        if (filledMap[oid]) {
+          o.status = 'FILLED';
+          o.fillPrice = filledMap[oid].fillPx;
+          o.fillTime = filledMap[oid].time;
+        } else if (canceledMap[oid]) {
+          o.status = 'CANCELED';
+          o.cancelReason = canceledMap[oid].reason || 'CANCELED_BY_OCO';
+        }
+      });
+    }
+  }
+
   window.triggerLiveQuoteRefresh = async function() {
     const baseUrl = getProxyUrl();
     if (!baseUrl) return;
@@ -7845,9 +7892,15 @@ renderOpenPositions();
     setStatus('連線更新中…', '');
     try {
       const syms = collectAllSymbols();
-      const resp = await fetch(`${baseUrl}?symbols=${encodeURIComponent(syms.join(','))}`, { cache: 'no-store' });
-      if (!resp.ok) throw new Error('HTTP ' + resp.status);
-      const data = await resp.json();
+      const [qRes, sRes] = await Promise.allSettled([
+        fetch(`${baseUrl}?symbols=${encodeURIComponent(syms.join(','))}`, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }),
+        fetch(SHEET_API_URL, { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
+      ]);
+      if (sRes.status === 'fulfilled' && sRes.value) {
+        applySheetStateToOuter(sRes.value);
+      }
+      if (qRes.status !== 'fulfilled') throw qRes.reason;
+      const data = qRes.value;
       const quotes = data.quotes || data;
       window._LAST_LIVE_QUOTES = quotes;
       applyLiveQuotesToOuter(quotes);
