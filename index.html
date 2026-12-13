@@ -10057,6 +10057,9 @@ renderOpenPositions();
   .da-tab3-num.n-held { color: #34d399 !important; }
   .da-tab3-num.n-t1   { color: #38bdf8 !important; }
   .da-tab3-num.n-t2   { color: #c084fc !important; }
+
+  /* === Patch 113: Legend RS Line Swatch (方案 A) === */
+  .swatch.rsline { background: #3b82f6 !important; height: 1px !important; }
 </style>
 </head>
 <body>
@@ -10095,12 +10098,13 @@ renderOpenPositions();
 </div>
 
 <div class="legend-bar">
-  <div class="legend-item"><span class="swatch bp"></span> 買點線（白細虛線）</div>
-  <div class="legend-item"><span class="swatch sl"></span> 止損線（粉細虛線）</div>
+  <div class="legend-item"><span class="swatch bp"></span> 買點線</div>
+  <div class="legend-item"><span class="swatch sl"></span> 止損線</div>
   <div class="legend-item"><span class="swatch ema9"></span> 9 EMA</div>
   <div class="legend-item"><span class="swatch ema21"></span> 21 EMA</div>
   <div class="legend-item"><span class="swatch sma50"></span> 50 SMA</div>
   <div class="legend-item"><span class="swatch volma"></span> 成交量 MA50</div>
+  <div class="legend-item"><span class="swatch rsline"></span> RS 線</div>
   <div class="legend-item legend-tip">💡 拖曳可平移、滾輪可縮放、點擊右上「放大」可全螢幕檢視</div>
 </div>
 
@@ -10707,7 +10711,7 @@ function createStockChart(container, overlayEl, item, isModal = false) {
       rsSeries = chart.addLineSeries({
         priceScaleId: "rs",
         color: "#3b82f6",
-        lineWidth: 1.5,
+        lineWidth: 1,
         priceLineVisible: false,
         lastValueVisible: false,
         crosshairMarkerVisible: false,
