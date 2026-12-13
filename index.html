@@ -5358,10 +5358,21 @@ document.querySelectorAll('#mainNav .nav-btn').forEach(btn => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 });
-// Patch 94: Auto-load AI Picks (選股) as default landing view
-loadAiPicksIfNeeded();
-setTimeout(() => { if (typeof syncAiPicksFrameHeight === 'function') syncAiPicksFrameHeight(); }, 180);
-setTimeout(() => { if (typeof syncAiPicksFrameHeight === 'function') syncAiPicksFrameHeight(); }, 650);
+// Patch 100: Load AI Picks immediately on DOMContentLoaded (after #aiPicksSource is parsed & load listeners are attached)
+(function _bootAiPicks() {
+  const _run = () => {
+    loadAiPicksIfNeeded();
+    if (typeof syncAiPicksFrameHeight === 'function') {
+      setTimeout(syncAiPicksFrameHeight, 150);
+      setTimeout(syncAiPicksFrameHeight, 600);
+    }
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', _run, { once: true });
+  } else {
+    _run();
+  }
+})();
 
 document.querySelectorAll('#orderDateFilter .seg-btn').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -8322,7 +8333,7 @@ renderOpenPositions();
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>IBD觀察清單</title>
-<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"><\/script>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" crossorigin><\/script>
 <style>
   :root {
     --bg: #0b1326;
