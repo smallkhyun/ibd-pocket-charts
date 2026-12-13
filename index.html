@@ -5936,13 +5936,27 @@ function buildTosTickets() {
     let sideQtyText = '';
     const ocoLegs = [];
 
+    const getBuyPctTag = (ord, ledRow) => {
+      if (ord && ord.buyPct) return `${Number(ord.buyPct)}%`;
+      const lyr = String((ledRow && ledRow.layer) || (ord && ord.rLabel) || (ord && ord.note) || '');
+      if (lyr.includes('1/4') || lyr.includes('25%')) return '25%';
+      if (lyr.includes('30%')) return '30%';
+      if (lyr.includes('20%')) return '20%';
+      if (lyr.includes('1/2') || lyr.includes('50%')) return '50%';
+      return '50%';
+    };
+
     if (fillOrd) {
       const initSl = led ? led.sl : fillOrd.sl;
       const tpRef = pendingTp[0] ? pendingTp[0].trigger : (led ? led.target : null);
       const isBuyLmt = (fillOrd.note || '').includes('BUY LMT');
       const ordCmd = isBuyLmt ? 'BUY LMT' : 'BUY STP LMT';
-      sideQtyText = `BUY 100%(+${fillOrd.qty}) @ ${fmtUsd(fillOrd.trigger)}`;
-      orderTypeTag = (pendingTp.length || pendingSl.length) ? '1st TRG OCO' : (isBuyLmt ? 'LMT' : 'STP LMT');
+      const buyPctStr = getBuyPctTag(fillOrd, led);
+      const hasActiveOco = (pendingTp.length > 0 || pendingSl.length > 0);
+      sideQtyText = hasActiveOco
+        ? `持倉 ${buyPctStr}(${fillOrd.qty}股) · 進場 ${fmtUsd(fillOrd.trigger)}`
+        : `已成交 BUY ${buyPctStr}(+${fillOrd.qty}) @ ${fmtUsd(fillOrd.trigger)}`;
+      orderTypeTag = hasActiveOco ? 'OCO 保護中' : (isBuyLmt ? 'LMT' : 'STP LMT');
       const bracketTxt = (initSl != null && tpRef != null)
         ? `（附 OCO：SL ${fmtUsd(initSl)} / TP ${fmtUsd(tpRef)}）`
         : (initSl != null ? `（附硬止損 SL ${fmtUsd(initSl)}）` : '');
@@ -5952,7 +5966,7 @@ function buildTosTickets() {
         tag: 'SUBMITTED',
         cls: '',
         tif: 'DAY',
-        desc: `${ordCmd} 100%(+${fillOrd.qty}) ${ticker} @ ${fmtUsd(fillOrd.trigger)}${bracketTxt}`
+        desc: `${ordCmd} ${buyPctStr}(+${fillOrd.qty}) ${ticker} @ ${fmtUsd(fillOrd.trigger)}${bracketTxt}`
       });
       steps.push({
         date: startDate,
@@ -5960,7 +5974,7 @@ function buildTosTickets() {
         tag: 'FILLED',
         cls: 'is-filled',
         tif: 'FILL',
-        desc: `成交 100%(+${fillOrd.qty}股) @ ${fmtUsd(fillOrd.trigger)} → OCO 保護單生效`
+        desc: `成交 ${buyPctStr}(+${fillOrd.qty}股) @ ${fmtUsd(fillOrd.trigger)} → OCO 保護單生效`
       });
 
       if (fillOrd.status === 'STOPPED') {
@@ -6030,16 +6044,17 @@ function buildTosTickets() {
         }
       }
     } else if (cxlOrd) {
+      const buyPctStr = getBuyPctTag(cxlOrd, led);
       orderTypeTag = 'STP LMT';
       tifTag = 'DAY';
-      sideQtyText = `BUY 100%(+${cxlOrd.qty}) @ ${fmtUsd(cxlOrd.trigger)}`;
+      sideQtyText = `BUY ${buyPctStr}(+${cxlOrd.qty}) @ ${fmtUsd(cxlOrd.trigger)}`;
       steps.push({
         date: startDate,
         time: `${shortStart} 盤前`,
         tag: 'SUBMITTED',
         cls: '',
         tif: 'DAY',
-        desc: `BUY STP LMT 100%(+${cxlOrd.qty}) ${ticker} @ ${fmtUsd(cxlOrd.trigger)}`
+        desc: `BUY STP LMT ${buyPctStr}(+${cxlOrd.qty}) ${ticker} @ ${fmtUsd(cxlOrd.trigger)}`
       });
       steps.push({
         date: startDate,
@@ -6051,16 +6066,17 @@ function buildTosTickets() {
       });
     } else if (pendingBuy.length > 0) {
       const pb = pendingBuy[0];
-      orderTypeTag = 'STP LMT';
+      const buyPctStr = getBuyPctTag(pb, led);
+      orderTypeTag = '1st TRG OCO';
       tifTag = 'DAY';
-      sideQtyText = `BUY 100%(+${pb.qty}) @ ${fmtUsd(pb.trigger)}`;
+      sideQtyText = `BUY ${buyPctStr}(+${pb.qty}) @ ${fmtUsd(pb.trigger)}`;
       steps.push({
         date: pb.date,
         time: `${fmtShortDate(pb.date)} 盤前`,
         tag: 'WORKING',
         cls: 'is-working',
         tif: 'DAY',
-        desc: pb.note || `BUY STP LMT 100%(+${pb.qty}) ${ticker} @ ${fmtUsd(pb.trigger)}`
+        desc: pb.note || `BUY STP LMT ${buyPctStr}(+${pb.qty}) ${ticker} @ ${fmtUsd(pb.trigger)}`
       });
     }
 
