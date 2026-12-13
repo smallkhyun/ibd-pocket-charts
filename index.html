@@ -7674,6 +7674,18 @@ renderOpenPositions();
   const getProxyUrl = () => (localStorage.getItem(LS_URL) || DEFAULT_PROXY_URL).trim().replace(/\/+$/, '');
   const isAutoOn = () => localStorage.getItem(LS_AUTO) !== '0';
   let autoTimer = null;
+  let inFlight = false;
+  const toCents = (n) => Math.round((Number(n) || 0) * 100);
+  const fromCents = (c) => +(c / 100).toFixed(2);
+  const STATIC_BASE_DATE = (typeof EQUITY_HISTORY !== 'undefined' && EQUITY_HISTORY.length)
+    ? String(EQUITY_HISTORY[EQUITY_HISTORY.length - 1].date || '2026-12-11')
+    : '2026-12-11';
+  const STATIC_PREV_EQ = (typeof EQUITY_HISTORY !== 'undefined' && EQUITY_HISTORY.length >= 2)
+    ? Number(EQUITY_HISTORY[EQUITY_HISTORY.length - 2].eq || 100000)
+    : 100000;
+  const STATIC_LAST_EQ = (typeof EQUITY_HISTORY !== 'undefined' && EQUITY_HISTORY.length)
+    ? Number(EQUITY_HISTORY[EQUITY_HISTORY.length - 1].eq || 100000)
+    : 100000;
   window._LAST_LIVE_QUOTES = null;
 
   function setStatus(txt, cls) {
@@ -7726,39 +7738,55 @@ renderOpenPositions();
   function applyLiveQuotesToOuter(quotes) {
     if (!quotes || typeof LEDGER === 'undefined') return;
     let updatedCount = 0;
-    let realized = 0, unrealized = 0;
+    let realizedCents = 0, unrealizedCents = 0;
+    let liveDate = STATIC_BASE_DATE;
     LEDGER.forEach(t => {
       if (t.status === 'CLOSED') {
-        realized += Number(t.pnl || 0);
+        realizedCents += toCents(t.pnl || 0);
         return;
       }
+      if (t.realizedPnl) realizedCents += toCents(t.realizedPnl);
       const q = quotes[t.ticker];
       if (q && Number(q.close) > 0) {
         if (!t._staticClose) t._staticClose = Number(t.close || 0);
         if (t._staticChg === undefined) t._staticChg = Number(t.chg || 0);
-        const isNewDay = q.date && q.date > '2026-12-11';
-        t.close = Number(q.close);
+        if (q.date && q.date > liveDate) liveDate = q.date;
+        const isNewDay = q.date && q.date > STATIC_BASE_DATE;
+        t.close = +Number(q.close).toFixed(2);
         if (isNewDay) {
           const basePrev = t._staticClose > 0 ? t._staticClose : Number(q.prevClose || t.entry);
           t.chg = basePrev > 0 ? +(((t.close - basePrev) / basePrev) * 100).toFixed(2) : Number(q.chgPct || 0);
         } else {
           t.chg = t._staticChg;
         }
-        t.pnl = +((t.close - t.entry) * t.qty).toFixed(2);
+        const uCents = Math.round((toCents(t.close) - toCents(t.entry)) * Number(t.qty || 0));
+        t.pnl = fromCents(uCents);
         t.pct = t.entry > 0 ? +(((t.close - t.entry) / t.entry) * 100).toFixed(2) : 0;
-        const init1R = Math.max(0, (t.entry - t.sl) * t.qty);
+        const init1R = Math.max(0, (t.entry - t.sl) * Number(t.qty || 0));
         t.r = init1R > 0 ? +(t.pnl / init1R).toFixed(2) : 0;
         updatedCount++;
       }
-      unrealized += Number(t.pnl || 0);
+      unrealizedCents += toCents(t.pnl || 0);
     });
 
+    const realized = fromCents(realizedCents);
+    const unrealized = fromCents(unrealizedCents);
+
     if (updatedCount > 0 && typeof EQUITY_HISTORY !== 'undefined' && EQUITY_HISTORY.length) {
-      const newEq = +(100000 + realized + unrealized).toFixed(2);
+      const newEq = fromCents(toCents(100000) + realizedCents + unrealizedCents);
       const last = EQUITY_HISTORY[EQUITY_HISTORY.length - 1];
-      last.eq = newEq;
+      if (liveDate > STATIC_BASE_DATE) {
+        if (last.date === liveDate) {
+          last.eq = newEq;
+        } else {
+          EQUITY_HISTORY.push({ date: liveDate, eq: newEq, dd: 0 });
+        }
+      } else {
+        last.eq = newEq;
+      }
+      const curLast = EQUITY_HISTORY[EQUITY_HISTORY.length - 1];
       const peak = Math.max(...EQUITY_HISTORY.map(x => Number(x.eq || 100000)));
-      last.dd = peak > 0 ? +(((newEq - peak) / peak) * 100).toFixed(2) : 0;
+      curLast.dd = peak > 0 ? +(((newEq - peak) / peak) * 100).toFixed(2) : 0;
     }
 
     if (typeof WATCHLIST !== 'undefined') {
@@ -7796,6 +7824,15 @@ renderOpenPositions();
         const c1Val = kpis[0].querySelector('.kpi-val');
         if (c1Tag) { c1Tag.textContent = (navPct >= 0 ? '+' : '') + navPct.toFixed(2) + '%'; c1Tag.className = (navPct >= 0 ? 'pos' : 'neg') + ' num'; }
         if (c1Val) c1Val.textContent = '$' + nav.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const c1Sub = kpis[0].querySelector('.kpi-sub');
+        if (c1Sub) {
+          const prevRef = (liveDate > STATIC_BASE_DATE) ? STATIC_LAST_EQ : STATIC_PREV_EQ;
+          const dayDiff = fromCents(toCents(nav) - toCents(prevRef));
+          const dayPct = prevRef > 0 ? (dayDiff / prevRef) * 100 : 0;
+          const dLabel = liveDate.slice(5).replace('-', '/');
+          c1Sub.textContent = `${dLabel} 單日 ${dayPct >= 0 ? '+' : ''}${dayPct.toFixed(2)}% (${dayDiff < 0 ? '-$' : '+$'}${Math.round(Math.abs(dayDiff)).toLocaleString('en-US')})`;
+          c1Sub.className = 'kpi-sub ' + (dayDiff >= 0 ? 'pos' : 'neg');
+        }
 
         // Card 2: Cash
         const c2Tag = kpis[1].querySelector('.kpi-label span:last-child');
@@ -7848,45 +7885,62 @@ renderOpenPositions();
       const match = LEDGER.find(t => t.ticker === p.ticker && Math.abs(Number(t.entry || 0) - Number(p.entry || 0)) < 0.05)
                  || LEDGER.find(t => t.ticker === p.ticker && !t.isAddOn);
       if (!match) return;
-      const newQty = Math.max(0, Number(p.qty || 0));
-      const initQ = Number(p.initQty || match.filledBuyQty || match.qty || 0);
+      const newQty = Math.max(0, Math.round(Number(p.qty || 0)));
+      const initQ = Math.round(Number(p.initQty || match.filledBuyQty || match.qty || 0));
       match.qty = newQty;
       if (initQ > 0) {
         match.filledBuyQty = initQ;
         match.soldQty = Math.max(0, initQ - newQty);
       }
-      if (Number(p.activeSl) > 0) match.activeSl = Number(p.activeSl);
+      if (Number(p.activeSl) > 0) match.activeSl = +Number(p.activeSl).toFixed(2);
+      const rVal = fromCents(toCents(p.realized || 0));
+      match.realizedPnl = rVal; // Preserve partial realized PnL even while OPEN
       if (st === 'CLOSED' || newQty === 0) {
         match.status = 'CLOSED';
         match.qty = 0;
-        if (Number(p.realized) !== 0) match.pnl = +Number(p.realized).toFixed(2);
+        if (rVal !== 0) match.pnl = rVal;
       } else {
         match.status = 'OPEN';
       }
     });
 
+    // Match filled/canceled orders even when ORDER_PLANS lacks explicit orderId
     const os = sheetData.orderState || {};
-    const filledMap = os.filled || {};
-    const canceledMap = os.canceled || {};
+    const filledList = Object.values(os.filled || {});
+    const canceledList = Object.values(os.canceled || {});
     if (typeof ORDER_PLANS !== 'undefined' && Array.isArray(ORDER_PLANS)) {
       ORDER_PLANS.forEach(o => {
-        const oid = o.orderId || o.id;
-        if (!oid) return;
-        if (filledMap[oid]) {
+        const isPending = String(o.status || '').includes('PENDING') || o.status === 'WORKING';
+        if (!isPending) return;
+        const fHit = filledList.find(x =>
+          (o.orderId && x.orderId === o.orderId) ||
+          (x.symbol === o.ticker && Math.abs(Number(x.trigger || x.fillPx || 0) - Number(o.trigger || 0)) <= Math.max(0.15, Number(o.trigger || 0) * 0.005) &&
+           ((o.isTp && String(x.type || '').toUpperCase().includes('LMT')) || (!o.isTp && String(x.type || '').toUpperCase().includes('STP'))))
+        );
+        if (fHit) {
           o.status = 'FILLED';
-          o.fillPrice = filledMap[oid].fillPx;
-          o.fillTime = filledMap[oid].time;
-        } else if (canceledMap[oid]) {
+          o.statusLabel = `✅ 盤中成交 @ $${Number(fHit.fillPx).toFixed(2)}`;
+          o.fillPrice = Number(fHit.fillPx);
+          o.fillTime = fHit.time || '';
+          return;
+        }
+        const cHit = canceledList.find(x =>
+          (o.orderId && x.orderId === o.orderId) ||
+          (x.symbol && x.symbol === o.ticker && x.reason === 'CANCELED_BY_OCO')
+        );
+        if (cHit) {
           o.status = 'CANCELED';
-          o.cancelReason = canceledMap[oid].reason || 'CANCELED_BY_OCO';
+          o.statusLabel = '⊘ OCO 自動撤單';
         }
       });
     }
   }
 
   window.triggerLiveQuoteRefresh = async function() {
+    if (inFlight) return;
     const baseUrl = getProxyUrl();
     if (!baseUrl) return;
+    inFlight = true;
     const btn = document.getElementById('liveQuoteBtn');
     if (btn) btn.classList.add('loading');
     setStatus('連線更新中…', '');
@@ -7913,6 +7967,7 @@ renderOpenPositions();
       setStatus('更新失敗（檢查代理）', 'err');
       console.error('[LiveQuote]', err);
     } finally {
+      inFlight = false;
       if (btn) btn.classList.remove('loading');
     }
   };
