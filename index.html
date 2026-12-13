@@ -2857,11 +2857,35 @@
       border-bottom: 1px solid #1f2b3d !important;
     }
   }
+
+  /* === Patch 98: iOS Pull-to-Refresh Support === */
+  .main { overflow-x: clip !important; }
+  #ptrIndicator {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 8px);
+    left: 50%;
+    transform: translate(-50%, -64px);
+    z-index: 12000;
+    background: #131c2e;
+    border: 1px solid #38bdf8;
+    color: #e6edf7;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 999px;
+    pointer-events: none;
+    transition: transform 0.14s ease-out, opacity 0.14s ease-out;
+    opacity: 0;
+    white-space: nowrap;
+  }
+  #ptrIndicator.show { opacity: 1; }
+  #ptrIndicator.ready { border-color: #34d399; color: #34d399; }
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" crossorigin>
 </head>
 <body class="mode-aipicks">
+  <div id="ptrIndicator">↓ 下拉重新整理</div>
   <header id="globalTopbar" class="topbar">
       <div style="width:100%;">
         <h1>AI 選股 × Paper Money 模擬交易整合看板</h1>
@@ -8203,6 +8227,83 @@ renderOpenPositions();
     }
   });
 })();
+
+// === Patch 98: iOS Pull-to-Refresh (Works in Safari & Home Screen Standalone PWA) ===
+(function() {
+  const ptr = document.getElementById('ptrIndicator');
+  if (!ptr) return;
+  let startY = 0, startX = 0, pulling = false, ready = false;
+  const THRESHOLD = 82;
+
+  function updatePtr(dy) {
+    if (dy <= 12) {
+      ptr.classList.remove('show', 'ready');
+      ptr.style.transform = 'translate(-50%, -64px)';
+      ready = false;
+      return;
+    }
+    const clamped = Math.min(dy * 0.55, 58);
+    ptr.style.transform = `translate(-50%, ${clamped - 24}px)`;
+    ptr.classList.add('show');
+    if (dy >= THRESHOLD) {
+      ready = true;
+      ptr.classList.add('ready');
+      ptr.textContent = '↻ 放開重新載入網頁';
+    } else {
+      ready = false;
+      ptr.classList.remove('ready');
+      ptr.textContent = '↓ 下拉重新整理';
+    }
+  }
+
+  function endPtr() {
+    if (pulling && ready) {
+      ptr.textContent = '↻ 重新載入中…';
+      setTimeout(() => window.location.reload(), 80);
+    } else {
+      ptr.classList.remove('show', 'ready');
+      ptr.style.transform = 'translate(-50%, -64px)';
+    }
+    pulling = false;
+    ready = false;
+  }
+
+  window.addEventListener('touchstart', (e) => {
+    if (window.scrollY > 2 || e.touches.length !== 1) return;
+    if (document.body.classList.contains('aipicks-modal-open')) return;
+    startY = e.touches[0].clientY;
+    startX = e.touches[0].clientX;
+    pulling = true;
+    ready = false;
+  }, { passive: true });
+
+  window.addEventListener('touchmove', (e) => {
+    if (!pulling || e.touches.length !== 1) return;
+    const dy = e.touches[0].clientY - startY;
+    const dx = e.touches[0].clientX - startX;
+    if (dy < 0 || Math.abs(dx) > Math.abs(dy) * 0.8) {
+      if (dy < -10) { pulling = false; updatePtr(0); }
+      return;
+    }
+    if (window.scrollY <= 2) updatePtr(dy);
+  }, { passive: true });
+
+  window.addEventListener('touchend', endPtr, { passive: true });
+  window.addEventListener('touchcancel', () => { pulling = false; ready = false; updatePtr(0); }, { passive: true });
+
+  // Also accept pull-to-refresh messages forwarded from inside aiPicksFrame
+  window.addEventListener('message', (ev) => {
+    if (!ev.data || ev.data.type !== 'PM_PTR') return;
+    if (ev.data.phase === 'move' && window.scrollY <= 2) {
+      pulling = true;
+      updatePtr(ev.data.dy || 0);
+    } else if (ev.data.phase === 'end') {
+      endPtr();
+    } else if (ev.data.phase === 'cancel') {
+      pulling = false; ready = false; updatePtr(0);
+    }
+  });
+})();
 </script>
 
 <script type="text/plain" id="aiPicksSource"><!DOCTYPE html>
@@ -10762,6 +10863,34 @@ window.addEventListener('message', (ev) => {
   try { if (typeof renderGrid === 'function') renderGrid(); } catch (e) {}
   try { if (typeof renderKpis === 'function') renderKpis(); } catch (e) {}
 });
+
+// === Patch 98: Forward top-of-page pull-down from AI Picks iframe to parent ===
+(function() {
+  let sy = 0, sx = 0, active = false;
+  window.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    if (e.target && e.target.closest && e.target.closest('.chart-wrap, .modal-overlay')) return;
+    sy = e.touches[0].clientY;
+    sx = e.touches[0].clientX;
+    active = true;
+  }, { passive: true });
+  window.addEventListener('touchmove', (e) => {
+    if (!active || e.touches.length !== 1) return;
+    const dy = e.touches[0].clientY - sy;
+    const dx = e.touches[0].clientX - sx;
+    if (dy > 14 && Math.abs(dy) > Math.abs(dx) * 1.3) {
+      try { window.parent.postMessage({ type: 'PM_PTR', phase: 'move', dy }, '*'); } catch (err) {}
+    } else if (dy < -8) {
+      active = false;
+      try { window.parent.postMessage({ type: 'PM_PTR', phase: 'cancel' }, '*'); } catch (err) {}
+    }
+  }, { passive: true });
+  window.addEventListener('touchend', () => {
+    if (!active) return;
+    active = false;
+    try { window.parent.postMessage({ type: 'PM_PTR', phase: 'end' }, '*'); } catch (err) {}
+  }, { passive: true });
+})();
 <\/script>
 </body>
 </html>
