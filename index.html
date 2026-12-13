@@ -2671,16 +2671,34 @@
     }
     .live-bar {
       width: 100% !important;
-      margin-top: 2px;
-      gap: 8px;
+      margin-top: 8px;
+      gap: 6px;
+    }
+    .live-status {
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+    .live-btn {
+      padding: 5px 10px;
+      min-height: 30px;
+      font-size: 12px;
     }
   }
   .live-bar {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     flex-wrap: wrap;
-    width: auto;
+    width: 100%;
+    margin-top: 8px;
+  }
+  .ls-lbl {
+    color: #64748b;
+    font-weight: 600;
+    margin-right: 3px;
+  }
+  .live-status.static-badge {
+    color: #cbd5e1;
   }
   .live-btn {
     -webkit-appearance: none;
@@ -2688,16 +2706,16 @@
     background: #131c2e;
     border: 1px solid #263449;
     color: #e6edf7;
-    padding: 6px 12px;
-    min-height: 34px;
+    padding: 5px 11px;
+    min-height: 32px;
     border-radius: 8px;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     line-height: 1.2;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     white-space: nowrap;
   }
   .live-btn:hover { border-color: #38bdf8; color: #38bdf8; }
@@ -2783,13 +2801,13 @@
 
   <main class="main">
     <div class="topbar">
-      <div>
+      <div style="width:100%;">
         <h1>AI 選股 × Paper Money 模擬交易整合看板</h1>
-        <div class="meta">每日美股盤後 08:00 同步更新</div>
-      </div>
-      <div class="live-bar">
-        <span id="liveQuoteStatus" class="live-status">盤後靜態資料</span>
-        <button type="button" id="liveQuoteBtn" class="live-btn" onclick="triggerLiveQuoteRefresh()">↻ 即時行情</button>
+        <div class="live-bar">
+          <span class="live-status static-badge"><span class="ls-lbl">盤後建檔</span>08:00</span>
+          <span id="liveQuoteStatus" class="live-status"><span class="ls-lbl">即時報價</span>待連線</span>
+          <button type="button" id="liveQuoteBtn" class="live-btn" onclick="triggerLiveQuoteRefresh()">↻ 刷新</button>
+        </div>
       </div>
     </div>
 
@@ -7725,7 +7743,7 @@ renderOpenPositions();
   function setStatus(txt, cls) {
     const el = document.getElementById('liveQuoteStatus');
     if (!el) return;
-    el.textContent = txt;
+    el.innerHTML = `<span class="ls-lbl">即時報價</span>${txt}`;
     el.className = 'live-status' + (cls ? ' ' + cls : '');
   }
 
@@ -7754,7 +7772,7 @@ renderOpenPositions();
     closeLiveProxyModal();
     syncAutoTimer();
     if (url) triggerLiveQuoteRefresh();
-    else setStatus('盤後靜態資料', '');
+    else setStatus('待連線', '');
   };
 
   function collectAllSymbols() {
@@ -7978,7 +7996,7 @@ renderOpenPositions();
     inFlight = true;
     const btn = document.getElementById('liveQuoteBtn');
     if (btn) btn.classList.add('loading');
-    setStatus('連線更新中…', '');
+    setStatus('更新中…', '');
     try {
       const syms = collectAllSymbols();
       const [qRes, sRes] = await Promise.allSettled([
@@ -7997,9 +8015,9 @@ renderOpenPositions();
       const hh = String(now.getHours()).padStart(2, '0');
       const mm = String(now.getMinutes()).padStart(2, '0');
       const ss = String(now.getSeconds()).padStart(2, '0');
-      setStatus(`即時 ${hh}:${mm}:${ss}`, 'ok');
+      setStatus(`${hh}:${mm}:${ss}`, 'ok');
     } catch (err) {
-      setStatus('更新失敗（檢查代理）', 'err');
+      setStatus('離線', 'err');
       console.error('[LiveQuote]', err);
     } finally {
       inFlight = false;
@@ -8040,10 +8058,10 @@ renderOpenPositions();
     syncAutoTimer();
     if (getProxyUrl()) {
       if (isAutoOn()) {
-        setStatus('自動即時更新中…', '');
+        setStatus('更新中…', '');
         setTimeout(maybeInitialRefresh, 1200);
       } else {
-        setStatus('已就緒（點擊即時更新）', '');
+        setStatus('待連線', '');
       }
     }
   });
