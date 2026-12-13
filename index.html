@@ -3006,6 +3006,12 @@
     border-color: #38bdf8 !important;
     color: #e6edf7 !important;
   }
+
+  /* === Patch 118: Refresh Button Loading Visual Feedback === */
+  .live-btn.loading, #liveQuoteBtn.loading {
+    opacity: 0.55 !important;
+    pointer-events: none !important;
+  }
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" crossorigin>
@@ -6259,7 +6265,8 @@ function renderExecAlerts() {
   const shortLatest = fmtShortDate(d.latestDate);
 
   window.__syncOrderNavBadge = function() {
-    const baseTrigs = (d && Array.isArray(d.latestTriggers)) ? d.latestTriggers : [];
+    const latestD = (typeof getExecSummaryData === 'function') ? getExecSummaryData() : d;
+    const baseTrigs = (latestD && Array.isArray(latestD.latestTriggers)) ? latestD.latestTriggers : [];
     const liveTrigs = Array.isArray(window.__liveOrderTriggers) ? window.__liveOrderTriggers : [];
     const mergedKeys = new Set();
     baseTrigs.forEach(o => mergedKeys.add(`${o.date || ''}|${o.ticker || ''}|${o.status || ''}|${o.trigger || ''}`));
@@ -8204,18 +8211,24 @@ renderOpenPositions();
       if (kpis.length >= 6) {
         const openRows = LEDGER.filter(x => x.status === 'OPEN');
         const uniqueOpen = new Set(openRows.map(x => x.ticker)).size;
-        const mktVal = openRows.reduce((acc, x) => acc + Number(x.close || 0) * Number(x.qty || 0), 0);
-        const totalCost = openRows.reduce((acc, x) => acc + Number(x.entry || 0) * Number(x.qty || 0), 0);
-        const netPnl = realized + unrealized;
-        const nav = 100000 + netPnl;
-        const cash = nav - mktVal;
+        const mktValCents = openRows.reduce((acc, x) => acc + Math.round(toCents(x.close || 0) * Number(x.qty || 0)), 0);
+        const totalCostCents = openRows.reduce((acc, x) => acc + Math.round(toCents(x.entry || 0) * Number(x.qty || 0)), 0);
+        const netPnlCents = realizedCents + unrealizedCents;
+        const navCents = 10000000 + netPnlCents;
+        const cashCents = navCents - mktValCents;
+        const mktVal = mktValCents / 100;
+        const totalCost = totalCostCents / 100;
+        const netPnl = netPnlCents / 100;
+        const nav = navCents / 100;
+        const cash = cashCents / 100;
         const navPct = ((nav - 100000) / 100000) * 100;
         const expPct = nav > 0 ? (mktVal / nav) * 100 : 0;
         const cashPct = nav > 0 ? (cash / nav) * 100 : 0;
-        const openHeat = openRows.reduce((acc, x) => {
+        const openHeatCents = openRows.reduce((acc, x) => {
           const slUse = Number(x.activeSl || x.sl || 0);
-          return acc + Math.max(0, (Number(x.entry || 0) - slUse) * Number(x.qty || 0));
+          return acc + Math.round(Math.max(0, toCents(x.entry || 0) - toCents(slUse)) * Number(x.qty || 0));
         }, 0);
+        const openHeat = openHeatCents / 100;
         const heatPct = nav > 0 ? (openHeat / nav) * 100 : 0;
 
         // Card 1: NAV
@@ -8270,13 +8283,14 @@ renderOpenPositions();
 
     try {
       const liveHits = [];
-      if (typeof ORDER_PLANS !== 'undefined' && Array.isArray(ORDER_PLANS)) {
+      const curSess = (typeof getUsMarketSession === 'function') ? getUsMarketSession() : 'CLOSED';
+      if (curSess === 'REGULAR' && typeof ORDER_PLANS !== 'undefined' && Array.isArray(ORDER_PLANS)) {
         ORDER_PLANS.forEach(o => {
           const st = String(o.status || '').toUpperCase();
           const trig = Number(o.trigger || 0);
           if (!(trig > 0)) return;
           const q = quotes[o.ticker];
-          if (!q) return;
+          if (!q || (q.date && o.date && q.date < o.date)) return;
           const px = Number(q.close || 0);
           const hi = Number(q.high || px);
           const lo = Number(q.low || px);
@@ -10262,17 +10276,23 @@ if (APP_DATA && APP_DATA.ohlcvPacked && !APP_DATA.ohlcv) {
   APP_DATA.ohlcv = _u;
   delete APP_DATA.ohlcvPacked;
 }
+const US_HOLIDAYS_INNER = new Set([
+  '2026-01-01','2026-01-19','2026-02-16','2026-04-03','2026-05-25',
+  '2026-06-19','2026-07-03','2026-09-07','2026-11-26','2026-12-25'
+]);
 function isUsIntradayNow() {
-  if (window.__pmMarketSession) return window.__pmMarketSession === 'REGULAR';
   try {
     const now = new Date();
     const parts = new Intl.DateTimeFormat('en-US', {
       timeZone: 'America/New_York',
+      year: 'numeric', month: '2-digit', day: '2-digit',
       weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
     }).formatToParts(now);
     const gp = (t) => (parts.find(p => p.type === t) || {}).value || '';
     const wd = gp('weekday');
     if (wd === 'Sat' || wd === 'Sun') return false;
+    const ymd = `${gp('year')}-${gp('month')}-${gp('day')}`;
+    if (US_HOLIDAYS_INNER.has(ymd)) return false;
     const hm = (parseInt(gp('hour') || '0', 10) % 24) * 100 + parseInt(gp('minute') || '0', 10);
     return hm >= 930 && hm < 1600;
   } catch (e) { return false; }
