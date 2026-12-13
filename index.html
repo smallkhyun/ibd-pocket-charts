@@ -2731,7 +2731,13 @@
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
+  .live-status { display: inline-flex; align-items: center; }
+  .ls-dot { width: 6px; height: 6px; border-radius: 50%; background: #64748b; margin-right: 5px; flex-shrink: 0; }
+  .ls-dot.ok { background: #34d399; }
+  .ls-dot.warn { background: #fbbf24; }
+  .ls-dot.err { background: #f87171; }
   .live-status.ok { color: #34d399; border-color: #1f3a33; }
+  .live-status.warn { color: #fbbf24; border-color: #423418; }
   .live-status.err { color: #f87171; border-color: #4c1d24; }
   #liveProxyModal {
     position: fixed;
@@ -2860,9 +2866,9 @@
       <div style="width:100%;">
         <h1>AI 選股 × Paper Money 模擬交易整合看板</h1>
         <div class="live-bar">
-          <span class="live-status static-badge" title="最新美股收盤 2026-12-11｜每日 08:00 盤後建檔"><span class="ls-lbl">盤後收盤</span>12/11</span>
-          <span id="liveQuoteStatus" class="live-status"><span class="ls-lbl">即時報價</span>待連線</span>
-          <button type="button" id="liveQuoteBtn" class="live-btn" onclick="triggerLiveQuoteRefresh()">↻ 刷新</button>
+          <span class="live-status static-badge" title="最新美股收盤 2026-12-11｜每日 08:00 盤後建檔"><span class="ls-lbl">名單</span>12/11</span>
+          <span id="liveQuoteStatus" class="live-status"><span class="ls-dot"></span>美股休盤</span>
+          <button type="button" id="liveQuoteBtn" class="live-btn" onclick="triggerLiveQuoteRefresh(true)">↻ 刷新</button>
         </div>
       </div>
     </header>
@@ -7819,10 +7825,38 @@ renderOpenPositions();
     : 100000;
   window._LAST_LIVE_QUOTES = null;
 
+  function getUsMarketSession() {
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York',
+        weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(new Date());
+      const wd = (parts.find(p => p.type === 'weekday') || {}).value || '';
+      if (wd === 'Sat' || wd === 'Sun') return 'CLOSED';
+      const h = parseInt((parts.find(p => p.type === 'hour') || {}).value || '0', 10) % 24;
+      const m = parseInt((parts.find(p => p.type === 'minute') || {}).value || '0', 10);
+      const hm = h * 100 + m;
+      if (hm >= 930 && hm < 1600) return 'REGULAR';
+      if (hm >= 400 && hm < 930) return 'PRE';
+      if (hm >= 1600 && hm < 2000) return 'POST';
+      return 'CLOSED';
+    } catch (e) { return 'REGULAR'; }
+  }
+
   function setStatus(txt, cls) {
     const el = document.getElementById('liveQuoteStatus');
     if (!el) return;
-    el.innerHTML = `<span class="ls-lbl">即時報價</span>${txt}`;
+    if (cls === 'closed') {
+      el.innerHTML = `<span class="ls-dot"></span>美股休盤`;
+      el.className = 'live-status';
+      return;
+    }
+    const sess = getUsMarketSession();
+    const lbl = (cls === 'warn')
+      ? (sess === 'PRE' ? '盤前報價' : '盤後報價')
+      : '即時';
+    const dotCls = cls ? (' ' + cls) : '';
+    el.innerHTML = `<span class="ls-dot${dotCls}"></span><span class="ls-lbl">${lbl}</span>${txt}`;
     el.className = 'live-status' + (cls ? ' ' + cls : '');
   }
 
@@ -8068,14 +8102,19 @@ renderOpenPositions();
     }
   }
 
-  window.triggerLiveQuoteRefresh = async function() {
+  window.triggerLiveQuoteRefresh = async function(isManual) {
     if (inFlight) return;
     const baseUrl = getProxyUrl();
     if (!baseUrl) return;
+    const sess = getUsMarketSession();
     inFlight = true;
     const btn = document.getElementById('liveQuoteBtn');
     if (btn) btn.classList.add('loading');
-    setStatus('更新中…', '');
+    if (sess === 'CLOSED' && !isManual) {
+      setStatus('', 'closed');
+    } else {
+      setStatus('更新中…', sess === 'PRE' || sess === 'POST' ? 'warn' : '');
+    }
     try {
       const syms = collectAllSymbols();
       const [qRes, sRes] = await Promise.allSettled([
@@ -8094,7 +8133,14 @@ renderOpenPositions();
       const hh = String(now.getHours()).padStart(2, '0');
       const mm = String(now.getMinutes()).padStart(2, '0');
       const ss = String(now.getSeconds()).padStart(2, '0');
-      setStatus(`${hh}:${mm}:${ss}`, 'ok');
+      const curSess = getUsMarketSession();
+      if (curSess === 'CLOSED') {
+        setStatus('', 'closed');
+      } else if (curSess === 'PRE' || curSess === 'POST') {
+        setStatus(`${hh}:${mm}`, 'warn');
+      } else {
+        setStatus(`${hh}:${mm}:${ss}`, 'ok');
+      }
     } catch (err) {
       setStatus('離線', 'err');
       console.error('[LiveQuote]', err);
@@ -8106,14 +8152,26 @@ renderOpenPositions();
 
   function syncAutoTimer() {
     if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
-    if (isAutoOn() && getProxyUrl()) {
-      autoTimer = setInterval(() => {
-        if (!document.hidden) triggerLiveQuoteRefresh();
-      }, 15000);
-    }
+    if (!isAutoOn() || !getProxyUrl()) return;
+    const sess = getUsMarketSession();
+    if (sess === 'CLOSED') return; // 休盤暫停自動輪詢省電
+    const ms = (sess === 'REGULAR') ? 15000 : 60000;
+    autoTimer = setInterval(() => {
+      if (document.hidden) return;
+      if (getUsMarketSession() === 'CLOSED') {
+        setStatus('', 'closed');
+        clearInterval(autoTimer);
+        autoTimer = null;
+        return;
+      }
+      triggerLiveQuoteRefresh(false);
+    }, ms);
   }
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && isAutoOn() && getProxyUrl()) triggerLiveQuoteRefresh();
+    if (!document.hidden && isAutoOn() && getProxyUrl()) {
+      syncAutoTimer();
+      if (getUsMarketSession() !== 'CLOSED') triggerLiveQuoteRefresh(false);
+    }
   });
 
   window.addEventListener('DOMContentLoaded', () => {
@@ -8137,7 +8195,7 @@ renderOpenPositions();
     syncAutoTimer();
     if (getProxyUrl()) {
       if (isAutoOn()) {
-        setStatus('更新中…', '');
+        if (getUsMarketSession() === 'CLOSED') setStatus('', 'closed'); else setStatus('更新中…', '');
         setTimeout(maybeInitialRefresh, 1200);
       } else {
         setStatus('待連線', '');
