@@ -2860,7 +2860,7 @@
       <div style="width:100%;">
         <h1>AI 選股 × Paper Money 模擬交易整合看板</h1>
         <div class="live-bar">
-          <span class="live-status static-badge"><span class="ls-lbl">盤後建檔</span>08:00</span>
+          <span class="live-status static-badge" title="最新美股收盤 2026-12-11｜每日 08:00 盤後建檔"><span class="ls-lbl">盤後收盤</span>12/11</span>
           <span id="liveQuoteStatus" class="live-status"><span class="ls-lbl">即時報價</span>待連線</span>
           <button type="button" id="liveQuoteBtn" class="live-btn" onclick="triggerLiveQuoteRefresh()">↻ 刷新</button>
         </div>
@@ -9752,7 +9752,6 @@ function renderKpis() {
   const isHeldMode = state.tab === "held";
 
   document.getElementById("kpiStrip").innerHTML = `
-    <div class="da-ts-line tnum" style="text-align:right;font-size:12px;color:#64748b;margin-bottom:6px;">最新收盤 ${APP_DATA.lastMarketDate}｜更新 ${APP_DATA.generatedAt}</div>
     <div class="da-wrap">
       <div class="da-tabs">
         <button type="button" class="da-tab ${isHeldMode ? "active-held" : ""}" data-tab="held">
