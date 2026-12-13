@@ -6552,7 +6552,14 @@ window.setAiPicksModalOpen = function(isOpen) {
 let _syncAiH_raf = 0;
 let _aiTouchBusy = false;
 let _aiHeightDeferred = false;
-window.addEventListener('touchstart', () => { _aiTouchBusy = true; }, { passive: true });
+window._setAiTouchBusy = function(v) {
+  _aiTouchBusy = !!v;
+  if (!_aiTouchBusy && _aiHeightDeferred) {
+    _aiHeightDeferred = false;
+    setTimeout(syncAiPicksFrameHeight, 140);
+  }
+};
+window.addEventListener('touchstart', () => window._setAiTouchBusy(true), { passive: true });
 window.addEventListener('touchend', () => {
   _aiTouchBusy = false;
   if (_aiHeightDeferred) { _aiHeightDeferred = false; setTimeout(syncAiPicksFrameHeight, 120); }
@@ -9680,6 +9687,13 @@ renderOpenPositions();
       white-space: nowrap !important;
     }
   }
+
+  @media (max-width: 820px) {
+    html, body {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+    }
+  }
 </style>
 </head>
 <body>
@@ -10881,7 +10895,7 @@ window.addEventListener('message', (ev) => {
       const last = bars[bars.length - 1];
       const dStr = q.date || last.time;
       if (dStr === last.time) {
-        if (last.close !== q.close || (q.volume > 0 && last.volume !== q.volume)) _anyChanged = true;
+        if (Math.abs((last.close || 0) - q.close) >= 0.01) _anyChanged = true;
         if (q.open > 0) last.open = q.open;
         if (q.high > 0) last.high = Math.max(q.high, q.close);
         if (q.low > 0) last.low = Math.min(q.low, q.close);
@@ -10959,6 +10973,19 @@ window.addEventListener('message', (ev) => {
     if (!active) return;
     active = false;
     try { window.parent.postMessage({ type: 'PM_PTR', phase: 'end' }, '*'); } catch (err) {}
+  }, { passive: true });
+})();
+
+// === Patch 103: Notify parent window of touch state inside iframe ===
+(function() {
+  window.addEventListener('touchstart', () => {
+    try { if (window.parent && window.parent._setAiTouchBusy) window.parent._setAiTouchBusy(true); } catch (e) {}
+  }, { passive: true });
+  window.addEventListener('touchend', () => {
+    try { if (window.parent && window.parent._setAiTouchBusy) window.parent._setAiTouchBusy(false); } catch (e) {}
+  }, { passive: true });
+  window.addEventListener('touchcancel', () => {
+    try { if (window.parent && window.parent._setAiTouchBusy) window.parent._setAiTouchBusy(false); } catch (e) {}
   }, { passive: true });
 })();
 <\/script>
