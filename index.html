@@ -6552,6 +6552,7 @@ window.setAiPicksModalOpen = function(isOpen) {
     }
   }
 };
+let _syncAiH_raf = 0;
 function syncAiPicksFrameHeight() {
   if (document.body.classList.contains('aipicks-modal-open')) return;
   const frame = document.getElementById('aiPicksFrame');
@@ -6560,12 +6561,28 @@ function syncAiPicksFrameHeight() {
     frame.style.height = '';
     return;
   }
-  try {
-    const doc = frame.contentDocument;
-    if (!doc || !doc.body) return;
-    const h = Math.max(doc.body.scrollHeight, doc.documentElement.scrollHeight);
-    if (h > 300) frame.style.height = (h + 24) + 'px';
-  } catch (e) {}
+  if (_syncAiH_raf) cancelAnimationFrame(_syncAiH_raf);
+  _syncAiH_raf = requestAnimationFrame(() => {
+    _syncAiH_raf = 0;
+    try {
+      const doc = frame.contentDocument;
+      if (!doc || !doc.body) return;
+      let maxBottom = 0;
+      const kids = doc.body.children;
+      for (let i = 0; i < kids.length; i++) {
+        const el = kids[i];
+        const cs = doc.defaultView ? doc.defaultView.getComputedStyle(el) : null;
+        if (cs && (cs.display === 'none' || cs.position === 'fixed')) continue;
+        const b = el.offsetTop + el.offsetHeight;
+        if (b > maxBottom) maxBottom = b;
+      }
+      const targetH = Math.max(420, Math.ceil(maxBottom + 36));
+      const curH = parseInt(frame.style.height, 10) || 0;
+      if (Math.abs(targetH - curH) > 4) {
+        frame.style.height = targetH + 'px';
+      }
+    } catch (e) {}
+  });
 }
 (function initAiPicksAutoHeight() {
   const frame = document.getElementById('aiPicksFrame');
@@ -8364,7 +8381,7 @@ renderOpenPositions();
     background: var(--bg);
     color: var(--text);
     font-family: var(--font);
-    min-height: 100vh;
+    min-height: 0; height: auto;
     padding: 20px 24px 48px;
   }
 
