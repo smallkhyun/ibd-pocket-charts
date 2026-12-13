@@ -2880,6 +2880,88 @@
   }
   #ptrIndicator.show { opacity: 1; }
   #ptrIndicator.ready { border-color: #34d399; color: #34d399; }
+
+  /* === Patch 106: Pure Flat Solid-Color Purification (Outer) === */
+  .nav-btn.active {
+    background: #172133 !important;
+    background-image: none !important;
+    border-color: #38bdf8 !important;
+    border-left: 2.5px solid #38bdf8 !important;
+    box-shadow: none !important;
+  }
+  .nav-tag, .nav-btn.active .nav-tag {
+    background: #131c2e !important;
+    border: 1px solid #263449 !important;
+    box-shadow: none !important;
+  }
+  .sidebar-footer {
+    background: #111927 !important;
+    border: 1px solid #1f2b3d !important;
+    border-left: 2.5px solid #fb7185 !important;
+    box-shadow: none !important;
+  }
+  .badge.rose, .badge.emerald, .badge.amber, .badge.sky,
+  .pill-open, .pill-squat, .pill-red, .pill-sky, .pill-closed {
+    background: #131c2e !important;
+    border: 1px solid #263449 !important;
+    box-shadow: none !important;
+  }
+  .alert-banner {
+    background: #111927 !important;
+    background-image: none !important;
+    border: 1px solid #1f2b3d !important;
+    border-left: 2.5px solid #fb7185 !important;
+    box-shadow: none !important;
+  }
+  .plan-box.pb-rose, .plan-box.pb-amber, .plan-box.pb-emerald {
+    background: #111927 !important;
+    background-image: none !important;
+    border: 1px solid #1f2b3d !important;
+    box-shadow: none !important;
+  }
+  .plan-box.pb-rose { border-left: 2.5px solid #fb7185 !important; }
+  .plan-box.pb-amber { border-left: 2.5px solid #fbbf24 !important; }
+  .plan-box.pb-emerald { border-left: 2.5px solid #34d399 !important; }
+  .seg-btn.active, .filter-btn.active,
+  .th-sort-btn:hover, .th-sort-btn.active,
+  .pnl-help-btn:hover, .pnl-help-btn.active {
+    background: #172133 !important;
+    border-color: #38bdf8 !important;
+    box-shadow: none !important;
+  }
+  .gauge-fill { background: #38bdf8 !important; background-image: none !important; }
+  .gauge-fill-emerald { background: #34d399 !important; background-image: none !important; }
+  .gauge-fill-rose { background: #fb7185 !important; background-image: none !important; }
+  .cal-cell.empty {
+    background: #0d1422 !important;
+    border-color: #1b2436 !important;
+    box-shadow: none !important;
+  }
+  .cal-cell.win-day, .cal-cell.loss-day, .cal-cell.plan-day {
+    background: #111927 !important;
+    background-image: none !important;
+    border: 1px solid #1f2b3d !important;
+    box-shadow: none !important;
+  }
+  .cal-cell.win-day { border-left: 2.5px solid #34d399 !important; }
+  .cal-cell.loss-day { border-left: 2.5px solid #fb7185 !important; }
+  .cal-cell.plan-day { border-left: 2.5px solid #fbbf24 !important; }
+  .cal-cell.week-sum {
+    background: #131c2e !important;
+    background-image: none !important;
+    border: 1px solid #263449 !important;
+    box-shadow: none !important;
+  }
+  .journal-item.j-rose, .journal-item.j-amber {
+    background: #111927 !important;
+    background-image: none !important;
+    border-left-width: 2.5px !important;
+    box-shadow: none !important;
+  }
+  tfoot tr.total-row td {
+    background: #172133 !important;
+    border-top: 1.5px solid #2b3a52 !important;
+  }
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" crossorigin>
@@ -9703,6 +9785,74 @@ renderOpenPositions();
 
   @media (max-width: 820px) {
     body { padding-bottom: 16px !important; }
+  }
+
+  /* === Patch 106: Pure Flat Solid-Color Purification (Inner) === */
+  .kpi-pill.active,
+  .kpi-pill.active[data-tab="pending"],
+  .kpi-pill.active[data-tab="buyzone"],
+  .kpi-pill.active[data-tab="extended"],
+  .kpi-pill.active[data-tab="tier2"],
+  .kpi-pill.kpi-tier-box.active[data-tier-active="all"],
+  .kpi-pill.kpi-tier-box.active[data-tier-active="tier2"],
+  .tab-btn.active {
+    background: #172133 !important;
+    box-shadow: none !important;
+  }
+  .tier-seg-btn:hover { background: #131c2e !important; }
+  .tier-seg-btn.active {
+    background: #172133 !important;
+    border-color: #38bdf8 !important;
+    box-shadow: none !important;
+  }
+  .tier-seg-btn.tier-seg-t2.active {
+    background: #172133 !important;
+    border-color: #c084fc !important;
+    box-shadow: none !important;
+  }
+  .rank-badge, .rank-delta.up, .rank-delta.dn, .rank-delta.new,
+  .sector-tag, .earnings-badge,
+  .badge-unbroken, .badge-holding, .badge-extended {
+    background: #131c2e !important;
+    border: 1px solid #263449 !important;
+    box-shadow: none !important;
+  }
+  .vol-pill, .ohlc-in-chart {
+    background: #0d1422 !important;
+    border-color: #1f2b3d !important;
+    box-shadow: none !important;
+  }
+  .card-footer {
+    background: #0d1422 !important;
+    border-top-color: #1f2b3d !important;
+  }
+  .modal-backdrop {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .modal-box {
+    background: #111927 !important;
+    border: 1px solid #263449 !important;
+    box-shadow: none !important;
+  }
+  .modal-box .card-header, .modal-box .card-footer, .modal-nav {
+    background: #131c2e !important;
+    border-color: #1f2b3d !important;
+  }
+  .modal-box .ohlc-bar {
+    background: #0b1120 !important;
+    border-color: #1f2b3d !important;
+  }
+  .close-btn, .modal-nav-btn,
+  .tv-autofit-btn, .tv-scale-btns .tv-autofit-btn, .tv-scale-btns .tv-log-btn {
+    background: #131c2e !important;
+    border: 1px solid #263449 !important;
+    box-shadow: none !important;
+  }
+  .close-btn:hover, .modal-nav-btn:hover,
+  .tv-autofit-btn:hover, .tv-scale-btns .tv-log-btn:hover, .tv-scale-btns .tv-autofit-btn:hover,
+  .tv-scale-btns .tv-log-btn.active, .tv-scale-btns .tv-autofit-btn.active {
+    background: #172133 !important;
   }
 </style>
 </head>
