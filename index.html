@@ -8820,11 +8820,12 @@ renderOpenPositions();
     if (!sheetData || typeof LEDGER === 'undefined') return;
     const posList = Array.isArray(sheetData.positions) ? sheetData.positions : [];
     posList.forEach(p => {
-      if (!p || !p.ticker || String(p.ticker).includes('合計')) return;
+      const sym = p && (p.symbol || p.ticker);
+      if (!sym || String(sym).includes('合計')) return;
       const st = String(p.status || '').toUpperCase();
       if (st !== 'OPEN' && st !== 'CLOSED') return;
-      const match = LEDGER.find(t => t.ticker === p.ticker && Math.abs(Number(t.entry || 0) - Number(p.entry || 0)) < 0.05)
-                 || LEDGER.find(t => t.ticker === p.ticker && !t.isAddOn);
+      const match = LEDGER.find(t => t.ticker === sym && Math.abs(Number(t.entry || 0) - Number(p.entry || 0)) < 0.05)
+                 || LEDGER.find(t => t.ticker === sym && !t.isAddOn);
       if (!match) return;
       const newQty = Math.max(0, Math.round(Number(p.qty || 0)));
       const initQ = Math.round(Number(p.initQty || match.filledBuyQty || match.qty || 0));
@@ -8849,28 +8850,53 @@ renderOpenPositions();
       }
     });
 
-    // Match filled/canceled orders even when ORDER_PLANS lacks explicit orderId
+    // Match filled/canceled orders from BOTH v6 doGet() orders[] AND legacy orderState
     const os = sheetData.orderState || {};
-    const filledList = Object.values(os.filled || {});
-    const canceledList = Object.values(os.canceled || {});
+    const rawOrders = Array.isArray(sheetData.orders) ? sheetData.orders : [];
+    const _normOrd = x => ({
+      orderId: x.orderId || '',
+      symbol: x.symbol || x.ticker || '',
+      type: String(x.type || '').toUpperCase(),
+      trigger: Number(x.stopPrice || x.limitPrice || x.trigger || x.fillPx || 0),
+      fillPx: Number(x.fillPx || x.limitPrice || x.stopPrice || x.trigger || 0),
+      time: x.time || '',
+      reason: x.reason || '',
+      status: String(x.status || '').toUpperCase()
+    });
+    const filledList = [
+      ...Object.values(os.filled || {}).map(_normOrd),
+      ...rawOrders.filter(x => String(x.status || '').toUpperCase() === 'FILLED').map(_normOrd)
+    ];
+    const canceledList = [
+      ...Object.values(os.canceled || {}).map(_normOrd),
+      ...rawOrders.filter(x => {
+        const s = String(x.status || '').toUpperCase();
+        return s === 'CANCELED' || s === 'CANCELED_BY_OCO';
+      }).map(_normOrd)
+    ];
+    const _matchOrdLeg = (o, x) => {
+      if (o.orderId && x.orderId && x.orderId === o.orderId) return true;
+      if (!x.symbol || x.symbol !== o.ticker) return false;
+      const typeMatch = (o.isTp && x.type.includes('LMT')) || (!o.isTp && (x.type.includes('STP') || x.type.includes('STOP')));
+      if (!typeMatch) return false;
+      const pxRef = x.trigger || x.fillPx || 0;
+      return pxRef > 0 && Math.abs(pxRef - Number(o.trigger || 0)) <= Math.max(0.15, Number(o.trigger || 0) * 0.005);
+    };
     if (typeof ORDER_PLANS !== 'undefined' && Array.isArray(ORDER_PLANS)) {
       ORDER_PLANS.forEach(o => {
         const isPending = String(o.status || '').includes('PENDING') || o.status === 'WORKING';
         if (!isPending) return;
-        const fHit = filledList.find(x =>
-          (o.orderId && x.orderId === o.orderId) ||
-          (x.symbol === o.ticker && Math.abs(Number(x.trigger || x.fillPx || 0) - Number(o.trigger || 0)) <= Math.max(0.15, Number(o.trigger || 0) * 0.005) &&
-           ((o.isTp && String(x.type || '').toUpperCase().includes('LMT')) || (!o.isTp && String(x.type || '').toUpperCase().includes('STP'))))
-        );
+        const fHit = filledList.find(x => _matchOrdLeg(o, x));
         if (fHit) {
           o.status = 'FILLED';
-          o.statusLabel = `✅ 盤中成交 @ $${Number(fHit.fillPx).toFixed(2)}`;
-          o.fillPrice = Number(fHit.fillPx);
+          const fPx = fHit.fillPx > 0 ? fHit.fillPx : Number(o.trigger || 0);
+          o.statusLabel = `✅ 盤中成交 @ $${fPx.toFixed(2)}`;
+          o.fillPrice = fPx;
           o.fillTime = fHit.time || '';
           return;
         }
         const cHit = canceledList.find(x =>
-          (o.orderId && x.orderId === o.orderId) ||
+          _matchOrdLeg(o, x) ||
           (x.symbol && x.symbol === o.ticker && x.reason === 'CANCELED_BY_OCO')
         );
         if (cHit) {
