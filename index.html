@@ -6964,15 +6964,18 @@ function toggleAllTosSteps() {
 
 function renderTosMonitor() {
   const allTickets = buildTosTickets();
-  const workingCnt = allTickets.filter(t => t.status === 'WORKING').length;
-  const filledCnt = allTickets.filter(t => t.status === 'FILLED' || t.status === 'STOPPED').length;
-  const cxlCnt = allTickets.filter(t => t.status === 'CANCELED').length;
+  const dateScopedTickets = (tosDateVal === 'ALL')
+    ? allTickets
+    : allTickets.filter(t => t.dates.includes(tosDateVal));
+  const workingCnt = dateScopedTickets.filter(t => t.status === 'WORKING').length;
+  const filledCnt = dateScopedTickets.filter(t => t.status === 'FILLED' || t.status === 'STOPPED').length;
+  const cxlCnt = dateScopedTickets.filter(t => t.status === 'CANCELED').length;
 
-  // 1) Status 4-column segmented bar (no orphan wrap)
+  // 1) Status 4-column segmented bar (synced with active date filter)
   const stWrap = document.getElementById('tosStatusFilters');
   if (stWrap) {
     const stDefs = [
-      ['ALL', 'ALL', allTickets.length],
+      ['ALL', 'ALL', dateScopedTickets.length],
       ['WORKING', 'WORKING', workingCnt],
       ['FILLED', 'FILLED', filledCnt],
       ['CANCELED', 'CANCELED', cxlCnt]
@@ -7016,6 +7019,7 @@ function renderTosMonitor() {
     return true;
   });
 
+  if (typeof updateOrderLiveSummary === 'function') updateOrderLiveSummary(tosDateVal);
   const listEl = document.getElementById('tosOrderList');
   if (!listEl) return;
   if (!filtered.length) {
@@ -9761,12 +9765,15 @@ function renderTosOcoBrackets(t) {
 
 
 
-function updateOrderLiveSummary() {
+function updateOrderLiveSummary(forceDate) {
   const el = document.getElementById('orderLiveSummary');
   if (!el || typeof ORDER_PLANS === 'undefined' || !ORDER_PLANS.length) return;
+  const activeDt = forceDate !== undefined ? forceDate : (typeof tosDateVal !== 'undefined' ? tosDateVal : 'ALL');
   const dates = Array.from(new Set(ORDER_PLANS.map(o => o.date).filter(Boolean))).sort((a, b) => b.localeCompare(a));
   const latestDate = dates[0] || '';
-  const todayList = latestDate ? ORDER_PLANS.filter(o => o.date === latestDate) : ORDER_PLANS;
+  const scopeDate = (activeDt && activeDt !== 'ALL') ? activeDt : '';
+  const todayList = scopeDate ? ORDER_PLANS.filter(o => o.date === scopeDate) : ORDER_PLANS;
+  const scopeLabel = scopeDate ? `${scopeDate.slice(5).replace('-', '/')} 動態` : (latestDate ? `全部動態（最新 ${latestDate.slice(5).replace('-', '/')}）` : '全部動態');
   const filled = todayList.filter(o => o.status === 'FILLED' || o.status === 'STOPPED');
   const active = todayList.filter(o => o.status === 'PENDING' || o.status === 'TP_PENDING' || o.status === 'SL_PENDING' || o.status === 'WORKING');
   const beCnt = active.filter(o => o.isDynamicBe || String(o.orderId || '').includes('BE')).length;
@@ -9794,7 +9801,7 @@ function updateOrderLiveSummary() {
   if (nearest && Math.abs(nearest.dist) <= 2.5) {
     parts.push(`<span class="ols-item ols-warn">最近警戒：${escHtml(nearest.ticker)} 距止損 ${nearest.dist.toFixed(1)}%（$${nearest.px.toFixed(2)}）</span>`);
   }
-  el.innerHTML = `<span class="ols-item"><strong>${escHtml(latestDate.slice(5).replace('-', '/'))} 動態</strong></span>` + parts.join('<span class="ols-muted">｜</span>');
+  el.innerHTML = `<span class="ols-item"><strong>${escHtml(scopeLabel)}</strong></span>` + parts.join('<span class="ols-muted">｜</span>');
   el.style.display = 'flex';
 }
 
