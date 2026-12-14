@@ -6933,7 +6933,7 @@ renderOpenPositions = function() {
       <td class="r num">${(() => { const initSl = t.sl; const actSl = (t.activeSl != null) ? t.activeSl : t.sl; const curHeat = Math.max(0, (t.entry - actSl) * t.qty); const curHeatPct = navNow > 0 ? (curHeat / navNow) * 100 : 0; const initHeat = Math.max(0, (t.entry - initSl) * t.qty); const initPct = t.entry > 0 ? ((initSl - t.entry) / t.entry) * 100 : 0; const moved = actSl > initSl + 0.005; const mainCls = curHeat <= 0.005 ? 'pos' : (moved ? 'warn' : ''); const subTxt = moved ? `原風險 $${Math.round(initHeat)} (${fmtUsd(initSl)})` : `初始 ${initPct.toFixed(1)}%`; return `<span class="${mainCls}" style="font-weight:700;">$${Math.round(curHeat)} (${curHeatPct.toFixed(2)}%)</span><div style="font-size:12px;color:#94a3b8;">${subTxt}</div>`; })()}</td>
       <td class="r num">${(() => { const rPerSh = Math.max(0, t.entry - t.sl); if (rPerSh <= 0) return '—'; const p2r = t.entry + 2 * rPerSh; const pctTo2r = t.close > 0 ? ((p2r - t.close) / t.close) * 100 : 0; const hit = t.close >= p2r; return `<strong class="${hit ? 'pos' : 'sky'}">${fmtUsd(p2r)}</strong><div style="font-size:12px;color:${hit ? '#34d399' : '#94a3b8'};">${hit ? '已達 2R' : '+' + pctTo2r.toFixed(1) + '%'}</div>`; })()}</td>
       <td class="r num">${(() => { const rPerSh = Math.max(0, t.entry - t.sl); if (rPerSh <= 0) return '—'; const p3r = t.entry + 3 * rPerSh; const pctTo3r = t.close > 0 ? ((p3r - t.close) / t.close) * 100 : 0; const hit = t.close >= p3r; return `<strong class="${hit ? 'pos' : 'sky'}">${fmtUsd(p3r)}</strong><div style="font-size:12px;color:${hit ? '#34d399' : '#94a3b8'};">${hit ? '已達 3R' : '+' + pctTo3r.toFixed(1) + '%'}</div>`; })()}</td>
-      <td class="r num">${(() => { const mktUtc = Date.UTC(2026, 11, 11); let earnHtml = '<div style="font-size:12px;color:#94a3b8;">財報 —</div>'; if (t.earn && /^\d{4}-\d{2}-\d{2}$/.test(t.earn)) { const [ey, em, ed] = t.earn.split('-').map(Number); const dLeft = Math.round((Date.UTC(ey, em - 1, ed) - mktUtc) / 86400000); const eCls = dLeft <= 7 ? 'warn' : ''; const eStyle = dLeft <= 7 ? 'font-size:12px;font-weight:700;' : 'font-size:12px;color:#94a3b8;'; earnHtml = `<div class="${eCls}" style="${eStyle}">${escHtml(t.earn.slice(5).replace('-', '/'))} (D${dLeft >= 0 ? '-' + dLeft : '+' + Math.abs(dLeft)})</div>`; } return `<strong>${Number(t.days || 0)} 天</strong>` + earnHtml; })()}</td>
+      <td class="r num">${(() => { const _eIso = (EQUITY_HISTORY.length && EQUITY_HISTORY[EQUITY_HISTORY.length - 1].fullDate) || '2026-12-11'; const [_ly, _lm, _ld] = _eIso.split('-').map(Number); const mktUtc = Date.UTC(_ly, _lm - 1, _ld); let earnHtml = '<div style="font-size:12px;color:#94a3b8;">財報 —</div>'; if (t.earn && /^\d{4}-\d{2}-\d{2}$/.test(t.earn)) { const [ey, em, ed] = t.earn.split('-').map(Number); const dLeft = Math.round((Date.UTC(ey, em - 1, ed) - mktUtc) / 86400000); const eCls = dLeft <= 7 ? 'warn' : ''; const eStyle = dLeft <= 7 ? 'font-size:12px;font-weight:700;' : 'font-size:12px;color:#94a3b8;'; earnHtml = `<div class="${eCls}" style="${eStyle}">${escHtml(t.earn.slice(5).replace('-', '/'))} (D${dLeft >= 0 ? '-' + dLeft : '+' + Math.abs(dLeft)})</div>`; } return `<strong>${Number(t.days || 0)} 天</strong>` + earnHtml; })()}</td>
       <td>${renderOrderGroupsHtml(t)}</td>
       <td class="r num">${(() => { const e21 = (t.ma21 && t.ma21 > 0) ? ((t.close - t.ma21) / t.ma21) * 100 : null; const m50 = (t.ma50 && t.ma50 > 0) ? ((t.close - t.ma50) / t.ma50) * 100 : null; const s21 = e21 !== null ? `<span class="${clsNum(e21)}" style="font-weight:700;">21E ${fmtPct(e21)}</span>` : '<span style="color:#94a3b8;">21E —</span>'; const s50 = m50 !== null ? `<div style="font-size:12px;" class="${clsNum(m50)}">50M ${fmtPct(m50)}</div>` : '<div style="font-size:12px;color:#94a3b8;">50M —</div>'; return s21 + s50; })()}</td>
       <td class="r num pos">${fmtUsd(t.target)} (${Number(t.rr || 0).toFixed(1)}R)</td>
@@ -8134,6 +8134,9 @@ renderReports = function() {
       } else {
         bucket.openCnt++;
         bucket.unrealized = _cleanZero(_sumCents([{ v: bucket.unrealized }, { v: t.pnl }], x => x.v));
+        if (Number(t.realizedPnl) !== 0) {
+          bucket.realized = _cleanZero(_sumCents([{ v: bucket.realized }, { v: t.realizedPnl }], x => x.v));
+        }
       }
     }
     const baseEq = (EQUITY_HISTORY[0] && EQUITY_HISTORY[0].eq) ? EQUITY_HISTORY[0].eq : 100000;
@@ -8148,13 +8151,13 @@ renderReports = function() {
     let ytdClosed = 0, ytdOpen = 0, ytdReal = 0, ytdUnreal = 0;
     const mRows = months.map(ym => {
       const b = monthMap[ym];
-      const net = _cleanZero(b.realized + b.unrealized);
+      const net = _cleanZero(_sumCents([{ v: b.realized }, { v: b.unrealized }], x => x.v));
       const startEq = monthStartEq[ym] || baseEq;
       const retPct = startEq > 0 ? (net / startEq) * 100 : 0;
       if (ym.startsWith(curYr)) {
         ytdClosed += b.closedCnt; ytdOpen += b.openCnt;
-        ytdReal = _cleanZero(ytdReal + b.realized);
-        ytdUnreal = _cleanZero(ytdUnreal + b.unrealized);
+        ytdReal = _cleanZero(_sumCents([{ v: ytdReal }, { v: b.realized }], x => x.v));
+        ytdUnreal = _cleanZero(_sumCents([{ v: ytdUnreal }, { v: b.unrealized }], x => x.v));
       }
       return `
         <tr>
@@ -8167,8 +8170,10 @@ renderReports = function() {
         </tr>
       `;
     }).join('');
-    const ytdNet = _cleanZero(ytdReal + ytdUnreal);
-    const ytdRet = baseEq > 0 ? (ytdNet / baseEq) * 100 : 0;
+    const firstYrMonth = months.find(ym => ym.startsWith(curYr));
+    const ytdStartEq = (firstYrMonth && monthStartEq[firstYrMonth]) ? monthStartEq[firstYrMonth] : baseEq;
+    const ytdNet = _cleanZero(_sumCents([{ v: ytdReal }, { v: ytdUnreal }], x => x.v));
+    const ytdRet = ytdStartEq > 0 ? (ytdNet / ytdStartEq) * 100 : 0;
     mTbody.innerHTML = mRows + `
       <tr>
         <td class="muted">${escHtml(curYr)} YTD</td>
@@ -8191,7 +8196,7 @@ renderReports = function() {
       const sAll = computeStats(subAll);
       const sCl = computeStats(subClosed);
       const wlTxt = subClosed.length > 0
-        ? `${sCl.winCount}W / ${sCl.lossCount}L`
+        ? `${sCl.winCount}W / ${sCl.lossCount}L${sCl.beCount > 0 ? ` / ${sCl.beCount}BE` : ''}`
         : `<span class="muted">0平 (${subAll.length}持)</span>`;
       return `
         <tr>
@@ -8276,15 +8281,20 @@ renderCalendar = function() {
   const baseEq = (EQUITY_HISTORY[0] && EQUITY_HISTORY[0].eq) ? EQUITY_HISTORY[0].eq : 100000;
   let html = heads.map((h, i) => `<div class="cal-head ${i === 5 ? 'wk-head' : ''}">${h}</div>`).join('');
   weeks.forEach((days, wi) => {
-    let wkSum = 0, hasTradeDay = false;
+    let wkSum = 0, hasTradeDay = false, wkStartEq = baseEq, wkStartFound = false;
     for (const d of days) {
       if (!d) {
         html += `<div class="cal-cell empty"></div>`;
       } else {
         const fd = `${yrStr}-${moStr}-${String(d).padStart(2, '0')}`;
+        if (!wkStartFound) {
+          const eqIdx = EQUITY_HISTORY.findIndex(x => x.fullDate === fd);
+          if (eqIdx > 0) { wkStartEq = EQUITY_HISTORY[eqIdx - 1].eq; wkStartFound = true; }
+          else if (eqIdx === 0) { wkStartEq = EQUITY_HISTORY[0].eq; wkStartFound = true; }
+        }
         const info = eqByDay[fd];
         if (info && typeof info.pnlNum === 'number' && fd !== EQUITY_HISTORY[0]?.fullDate) {
-          wkSum = _cleanZero(wkSum + info.pnlNum);
+          wkSum = _cleanZero(_sumCents([{ v: wkSum }, { v: info.pnlNum }], x => x.v));
           hasTradeDay = true;
         }
         html += `
@@ -8298,7 +8308,7 @@ renderCalendar = function() {
     const wkRounded = Math.round(wkSum);
     const wkStr = !hasTradeDay ? '—' : (wkRounded > 0 ? `+$${wkRounded}` : (wkRounded < 0 ? `-$${Math.abs(wkRounded)}` : '$0'));
     const wkCls = !hasTradeDay ? 'muted' : (wkSum > 0 ? 'pos' : (wkSum < 0 ? 'neg' : 'muted'));
-    const wkPct = (hasTradeDay && baseEq > 0) ? fmtPct((wkSum / baseEq) * 100) : (wi === 0 ? '未開倉' : '待更新');
+    const wkPct = (hasTradeDay && wkStartEq > 0) ? fmtPct((wkSum / wkStartEq) * 100) : (wi === 0 ? '未開倉' : '待更新');
     html += `
       <div class="cal-cell week-sum">
         <div class="cal-day sky">W${wi + 1}</div>
@@ -8673,10 +8683,11 @@ renderOpenPositions();
       const last = EQUITY_HISTORY[EQUITY_HISTORY.length - 1];
       const liveLabel = liveDate.slice(5).replace('-', '/');
       if (liveDate > STATIC_BASE_DATE) {
-        if (last.date === liveLabel || last.date === liveDate) {
+        if (last.fullDate === liveDate || last.date === liveLabel || last.date === liveDate) {
           last.eq = newEq;
+          if (!last.fullDate) last.fullDate = liveDate;
         } else {
-          EQUITY_HISTORY.push({ date: liveLabel, eq: newEq, dd: 0 });
+          EQUITY_HISTORY.push({ date: liveLabel, fullDate: liveDate, eq: newEq, dd: 0 });
         }
       } else {
         last.eq = newEq;
@@ -8827,10 +8838,14 @@ renderOpenPositions();
       match.realizedPnl = rVal; // Preserve partial realized PnL even while OPEN
       if (st === 'CLOSED' || newQty === 0) {
         match.status = 'CLOSED';
-        match.qty = 0;
-        if (rVal !== 0) match.pnl = rVal;
+        match.remainingQty = 0;
+        match.qty = initQ > 0 ? initQ : match.qty;
+        match.pnl = rVal;
+        const _init1R = Math.max(0, (Number(match.entry || 0) - Number(match.sl || 0)) * Number(match.qty || 0));
+        match.r = _init1R > 0 ? +(rVal / _init1R).toFixed(2) : 0;
       } else {
         match.status = 'OPEN';
+        match.remainingQty = newQty;
       }
     });
 
