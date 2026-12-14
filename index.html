@@ -8838,7 +8838,6 @@ renderOpenPositions();
       const m = parseInt(gp('minute') || '0', 10);
       const hm = h * 100 + m;
       if (hm >= 930 && hm < 1600) return 'REGULAR';
-      if (hm >= 400 && hm < 930) return 'PRE';
       if (hm >= 1600 && hm < 2000) return 'POST';
       return 'CLOSED';
     } catch (e) { return 'REGULAR'; }
@@ -9260,8 +9259,12 @@ renderOpenPositions();
     syncAutoTimer();
     if (getProxyUrl()) {
       if (isAutoOn()) {
-        if (getUsMarketSession() === 'CLOSED') setStatus('', 'closed'); else setStatus('更新中…', '');
-        setTimeout(maybeInitialRefresh, 1200);
+        if (getUsMarketSession() === 'CLOSED') {
+          setStatus('', 'closed');
+        } else {
+          setStatus('更新中…', '');
+          setTimeout(maybeInitialRefresh, 1200);
+        }
       } else {
         setStatus('待連線', '');
       }
