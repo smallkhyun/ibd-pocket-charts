@@ -9184,7 +9184,61 @@ renderOpenPositions();
       const liveHits = [];
       const curSess = (typeof getUsMarketSession === 'function') ? getUsMarketSession() : 'CLOSED';
       if (curSess === 'REGULAR' && typeof ORDER_PLANS !== 'undefined' && Array.isArray(ORDER_PLANS)) {
-        ORDER_PLANS.forEach(o => {
+        // Patch 138: Sync LEDGER open positions' cmdTp/cmdSl/orderGroups with live rawOrders (e.g., after 2R TP1 fills)
+      LEDGER.forEach(t => {
+        if (t.status !== 'OPEN') return;
+        const sym = t.ticker;
+        const symActive = rawOrders.filter(x => {
+          const xs = String(x.status || '').toUpperCase();
+          return (x.symbol || x.ticker) === sym && (xs === 'WORKING' || xs === 'PENDING');
+        });
+        const symFilledTp = rawOrders.filter(x => {
+          const xs = String(x.status || '').toUpperCase();
+          return (x.symbol || x.ticker) === sym && xs === 'FILLED' && String(x.type || '').toUpperCase().includes('LMT');
+        });
+        if (!symActive.length && !symFilledTp.length) return;
+        const tpOrds = symActive.filter(x => String(x.type || '').toUpperCase().includes('LMT'));
+        const slOrds = symActive.filter(x => {
+          const xt = String(x.type || '').toUpperCase();
+          return xt.includes('STP') || xt.includes('STOP');
+        });
+        const isFreeRoll = (Number(t.soldQty || 0) > 0 || symFilledTp.length > 0) && Number(t.activeSl || 0) >= Number(t.entry || 0) - 0.02;
+        if (isFreeRoll) t.tag = 'Free Roll';
+        if (symFilledTp.length > 0 && tpOrds.length === 0) {
+          t.cmdTp = '';
+        } else if (tpOrds.length > 0) {
+          const tp0 = tpOrds[0];
+          const tpPx = Number(tp0.limitPrice || tp0.stopPrice || 0);
+          if (tpPx > 0) {
+            const rPerSh = Math.max(0, Number(t.entry || 0) - Number(t.sl || 0));
+            const rMult = rPerSh > 0 ? Math.round((tpPx - Number(t.entry || 0)) / rPerSh) : 2;
+            t.cmdTp = `SELL LMT 1/2 @${tpPx.toFixed(2)} (+${rMult}R)`;
+          }
+        }
+        if (slOrds.length > 0) {
+          t.cmdSl = slOrds.map((s, idx) => {
+            const spx = Number(s.stopPrice || s.limitPrice || 0);
+            const isBe = String(s.orderId || '').includes('BE') || Math.abs(spx - Number(t.entry || 0)) <= 0.02;
+            const lbl = isBe ? 'BE' : (slOrds.length >= 2 && idx === 0 ? '21E' : 'SL');
+            const pctStr = slOrds.length === 1 ? '100%' : '1/2';
+            return `SELL STP ${pctStr} @${spx.toFixed(2)} (${lbl})`;
+          }).join(' | ');
+          if (tpOrds.length === 0 && slOrds.length === 1) {
+            const s0 = slOrds[0];
+            const spx = Number(s0.stopPrice || s0.limitPrice || 0);
+            const isBe = String(s0.orderId || '').includes('BE') || Math.abs(spx - Number(t.entry || 0)) <= 0.02;
+            t.orderGroups = [{
+              frac: '100%',
+              qty: Number(s0.qty || t.qty || 0),
+              type: '單掛',
+              sl: `@${spx.toFixed(2)} (${isBe ? 'BE' : 'SL'})`
+            }];
+          } else {
+            delete t.orderGroups;
+          }
+        }
+      });
+      ORDER_PLANS.forEach(o => {
           const st = String(o.status || '').toUpperCase();
           const trig = Number(o.trigger || 0);
           if (!(trig > 0)) return;
