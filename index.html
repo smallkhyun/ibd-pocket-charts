@@ -3289,6 +3289,95 @@
   .tos-leg-row.c-be { color: #fbbf24; }
   .live-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
+
+
+  /* Patch 129: Minimalist Typography, Tabular Numerals, Breathing Room & Sticky Table Edge */
+  body {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+  .num, td.r, th.r, .kpi-val, .kpi-sub, .cal-pnl, .tos-leg-row {
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-grid-6 { gap: 12px; margin-bottom: 16px; }
+  .kpi-grid-4 { gap: 12px; margin-bottom: 16px; }
+  .kpi {
+    padding: 14px 16px;
+    border-color: #1f2b3d;
+    transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .kpi:hover { border-color: #2d3e57; }
+  .kpi-label { font-size: 12.5px; color: #94a3b8; margin-bottom: 6px; }
+  .kpi-val { font-size: 22px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; }
+  .kpi-sub { font-size: 12.5px; margin-top: 6px; line-height: 1.4; }
+
+  .card {
+    padding: 16px 18px;
+    border-color: #1f2b3d;
+  }
+  .pnl-card-head { margin-bottom: 12px; }
+  .pnl-card-title { font-size: 14.5px; letter-spacing: -0.01em; }
+
+  /* Sticky First Column + Horizontal Scroll Polish */
+  .table-wrap {
+    border: 1px solid #1f2b3d;
+    border-radius: 8px;
+    background: #111927;
+  }
+  .table-wrap th {
+    padding: 10px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #94a3b8;
+    border-bottom: 1px solid #1f2b3d;
+    background: #111927;
+  }
+  .table-wrap td {
+    padding: 11px 11px;
+    font-size: 12.5px;
+    border-bottom: 1px solid #192436;
+  }
+  .table-wrap tbody tr:last-child td { border-bottom: 0; }
+  .table-wrap tbody tr:hover td { background: #151f30; }
+  .table-wrap th:first-child,
+  .table-wrap td:first-child,
+  .table-wrap tfoot td:first-child {
+    border-right: 1px solid #263449;
+  }
+  .table-wrap tbody tr:hover td:first-child { background: #151f30; }
+  .table-wrap tfoot td {
+    background: #131c2e;
+    border-top: 1px solid #263449;
+    padding: 11px 11px;
+  }
+  .table-wrap tfoot td:first-child { background: #131c2e; }
+
+  /* Crisp non-all transitions */
+  .nav-btn {
+    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .live-btn {
+    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Mobile Readability Refinement (<= 820px) */
+  @media (max-width: 820px) {
+    .kpi-grid-6, .kpi-grid-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+    .kpi { padding: 12px 13px; }
+    .kpi-val { font-size: 19px; }
+    .card { padding: 13px 14px; }
+    .table-wrap th { padding: 9px 9px; }
+    .table-wrap td { padding: 10px 9px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" crossorigin>
@@ -9284,6 +9373,48 @@ function renderTosOcoBrackets(t) {
     }
   };
   window.__refreshLocked125 = true;
+})();
+
+
+
+// === Patch 129: Desktop Drag-to-Scroll on Horizontal Tables ===
+(function initDragScrollTables129() {
+  document.querySelectorAll('.table-wrap').forEach(wrap => {
+    if (wrap.dataset.dragBound129) return;
+    wrap.dataset.dragBound129 = '1';
+    let down = false, startX = 0, scrollStart = 0, moved = false;
+    wrap.style.cursor = 'grab';
+    wrap.addEventListener('mousedown', e => {
+      if (e.button !== 0 || e.target.closest('button, a, input, select')) return;
+      down = true; moved = false;
+      startX = e.pageX - wrap.offsetLeft;
+      scrollStart = wrap.scrollLeft;
+      wrap.style.cursor = 'grabbing';
+    });
+    window.addEventListener('mouseup', () => {
+      if (!down) return;
+      down = false;
+      wrap.style.cursor = 'grab';
+      if (moved) {
+        wrap.dataset.justDragged129 = '1';
+        setTimeout(() => { delete wrap.dataset.justDragged129; }, 80);
+      }
+    });
+    wrap.addEventListener('mousemove', e => {
+      if (!down) return;
+      const dx = (e.pageX - wrap.offsetLeft) - startX;
+      if (Math.abs(dx) > 4) moved = true;
+      if (!moved) return;
+      e.preventDefault();
+      wrap.scrollLeft = scrollStart - dx;
+    });
+    wrap.addEventListener('click', e => {
+      if (wrap.dataset.justDragged129) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+    }, true);
+  });
 })();
 
 </script>
