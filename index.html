@@ -6788,9 +6788,10 @@ function buildTosTickets() {
       const isBuyLmt = (fillOrd.note || '').includes('BUY LMT');
       const ordCmd = isBuyLmt ? 'BUY LMT' : 'BUY STP LMT';
       const buyPctStr = getBuyPctTag(fillOrd, led);
+      const curOpenQty = (led && led.status === 'OPEN' && Number(led.qty) > 0) ? Number(led.qty) : fillOrd.qty;
       const hasActiveOco = (pendingTp.length > 0 || pendingSl.length > 0);
       sideQtyText = hasActiveOco
-        ? `持倉 ${buyPctStr}(${fillOrd.qty}股) · 進場 ${fmtUsd(fillOrd.trigger)}`
+        ? `持倉 ${curOpenQty}股 · 進場 ${fmtUsd(fillOrd.trigger)}`
         : `已成交 BUY ${buyPctStr}(+${fillOrd.qty}) @ ${fmtUsd(fillOrd.trigger)}`;
       orderTypeTag = hasActiveOco ? 'OCO 保護中' : (isBuyLmt ? 'LMT' : 'STP LMT');
       const bracketTxt = (initSl != null && tpRef != null)
@@ -6887,15 +6888,15 @@ function buildTosTickets() {
         });
         if (pendingTp.length > 0 || pendingSl.length > 0) {
           pendingTp.forEach(x => {
-            const rt = getQtyRatioTag(x, fillOrd.qty, '1/2');
+            const rt = getQtyRatioTag(x, curOpenQty, '1/2');
             ocoLegs.push({ side: 'TP', txt: `SELL LMT ${rt}(-${x.qty}) @ ${fmtUsd(x.trigger)} (${x.rLabel})` });
           });
           pendingSl.forEach((x, idx) => {
-            const rt = getQtyRatioTag(x, fillOrd.qty, pendingSl.length >= 2 ? (idx === 0 ? '1/2' : '1/2') : '100%');
+            const rt = getQtyRatioTag(x, curOpenQty, pendingSl.length >= 2 ? (idx === 0 ? '1/2' : '1/2') : '100%');
             ocoLegs.push({ side: 'SL', txt: `SELL STP ${rt}(-${x.qty}) @ ${fmtUsd(x.sl != null ? x.sl : x.trigger)}` });
           });
-          const tpStr = pendingTp.map(x => `SELL LMT ${getQtyRatioTag(x, fillOrd.qty, '1/2')}(-${x.qty}) @ ${fmtUsd(x.trigger)} (${x.rLabel})`).join(' / ');
-          const slStr = pendingSl.map((x, idx) => `SELL STP ${getQtyRatioTag(x, fillOrd.qty, pendingSl.length >= 2 ? (idx === 0 ? '1/2' : '1/2') : '100%')}(-${x.qty}) @ ${fmtUsd(x.sl != null ? x.sl : x.trigger)}`).join(' / ');
+          const tpStr = pendingTp.map(x => `SELL LMT ${getQtyRatioTag(x, curOpenQty, '1/2')}(-${x.qty}) @ ${fmtUsd(x.trigger)} (${x.rLabel})`).join(' / ');
+          const slStr = pendingSl.map((x, idx) => `SELL STP ${getQtyRatioTag(x, curOpenQty, pendingSl.length >= 2 ? (idx === 0 ? '1/2' : '1/2') : '100%')}(-${x.qty}) @ ${fmtUsd(x.sl != null ? x.sl : x.trigger)}`).join(' / ');
           steps.push({
             date: latestDate,
             time: `${fmtShortDate(latestDate)} 盤前`,
@@ -7083,9 +7084,13 @@ function renderTosMonitor() {
       ? fmtShortDate(t.startDate)
       : `${fmtShortDate(t.startDate)} → ${fmtShortDate(t.latestDate)}`;
     const ocoBarHtml = renderTosOcoBrackets(t);
-    const visibleSteps = (tosDateVal !== 'ALL' && tosStatusVal !== 'ALL')
-      ? t.steps.filter(s => s.date === tosDateVal)
-      : t.steps;
+    const visibleSteps = t.steps.filter(s => {
+      if (tosDateVal !== 'ALL' && s.date !== tosDateVal) return false;
+      if (tosStatusVal === 'FILLED') return s.tag === 'FILLED' || s.tag === 'STOPPED';
+      if (tosStatusVal === 'CANCELED') return s.tag === 'CANCELED';
+      if (tosStatusVal === 'WORKING') return s.tag === 'WORKING';
+      return true;
+    });
     const stepsHtml = (visibleSteps.length ? visibleSteps : t.steps).map(s => {
       const tagTone = s.tag === 'FILLED' ? 'pos' : (s.tag === 'MODIFIED' ? 'sky' : (s.tag === 'WORKING' ? 'warn' : (s.tag === 'STOPPED' ? 'neg' : '')));
       const matchCls = (tosDateVal !== 'ALL' && s.date === tosDateVal) ? 'is-date-match' : '';
