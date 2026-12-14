@@ -6745,8 +6745,11 @@ function buildTosTickets() {
   const tickets = [];
   byTicker.forEach((items, ticker) => {
     const led = ledgerByTicker.get(ticker);
-    const fillOrd = items.find(x => x.status === 'FILLED' || x.status === 'STOPPED');
-    const cxlOrd = items.find(x => x.status === 'CANCELED' || x.status === 'CANCELED_BY_OCO');
+    const fillOrds = items.filter(x => x.status === 'FILLED' || x.status === 'STOPPED');
+    const fillOrd = fillOrds.find(x => !String(x.action || '').startsWith('SELL')) || fillOrds[0];
+    const extraFills = fillOrd ? fillOrds.filter(x => x !== fillOrd) : [];
+    const cxlOrds = items.filter(x => x.status === 'CANCELED' || x.status === 'CANCELED_BY_OCO');
+    const cxlOrd = cxlOrds[0];
     const pendingTp = items.filter(x => x.status === 'TP_PENDING');
     const pendingSl = items.filter(x => x.status === 'SL_PENDING');
     const expiredOrders = items.filter(x => x.status === 'EXPIRED');
@@ -6849,6 +6852,30 @@ function buildTosTickets() {
             desc: `當日未觸發 TP／SL，GTC OCO 單延續有效`
           });
         }
+        extraFills.forEach(fx => {
+          const fPx = Number(fx.fillPrice || fx.trigger || 0);
+          const fDt = fx.date || latestDate;
+          const fTime = fx.fillTime ? `${fmtShortDate(fDt)} ${fx.fillTime}` : `${fmtShortDate(fDt)} 盤中`;
+          steps.push({
+            date: fDt,
+            time: fTime,
+            tag: 'FILLED',
+            cls: 'is-filled',
+            tif: String(fx.action || '').includes('LMT') ? 'LMT' : 'MKT',
+            desc: `已成交 ${fx.action || 'SELL LMT'} (-${fx.qty}股) ${ticker} @ ${fmtUsd(fPx)}${fx.rLabel ? ' (' + fx.rLabel + ')' : ''}`
+          });
+        });
+        cxlOrds.forEach(cx => {
+          const cDt = cx.date || latestDate;
+          steps.push({
+            date: cDt,
+            time: `${fmtShortDate(cDt)} 盤中`,
+            tag: 'CANCELED',
+            cls: '',
+            tif: 'OCO CXL',
+            desc: `OCO 連動撤單：${cx.action || 'SELL STP'} (-${cx.qty}股) @ ${fmtUsd(cx.trigger)}`
+          });
+        });
         if (pendingTp.length > 0 || pendingSl.length > 0) {
           pendingTp.forEach(x => {
             const rt = getQtyRatioTag(x, fillOrd.qty, '1/2');
@@ -6968,9 +6995,22 @@ function renderTosMonitor() {
   const dateScopedTickets = (tosDateVal === 'ALL')
     ? allTickets
     : allTickets.filter(t => t.dates.includes(tosDateVal));
-  const workingCnt = dateScopedTickets.filter(t => t.status === 'WORKING').length;
-  const filledCnt = dateScopedTickets.filter(t => t.status === 'FILLED' || t.status === 'STOPPED').length;
-  const cxlCnt = dateScopedTickets.filter(t => t.status === 'CANCELED').length;
+  const ticketMatchesStatus = (t, stKey, dtVal) => {
+    if (stKey === 'ALL') return true;
+    if (stKey === 'WORKING') return t.status === 'WORKING';
+    if (stKey === 'FILLED') {
+      return (t.status === 'FILLED' || t.status === 'STOPPED') ||
+        t.steps.some(s => (s.tag === 'FILLED' || s.tag === 'STOPPED') && (dtVal === 'ALL' || s.date === dtVal));
+    }
+    if (stKey === 'CANCELED') {
+      return t.status === 'CANCELED' ||
+        t.steps.some(s => s.tag === 'CANCELED' && (dtVal === 'ALL' || s.date === dtVal));
+    }
+    return true;
+  };
+  const workingCnt = dateScopedTickets.filter(t => ticketMatchesStatus(t, 'WORKING', tosDateVal)).length;
+  const filledCnt = dateScopedTickets.filter(t => ticketMatchesStatus(t, 'FILLED', tosDateVal)).length;
+  const cxlCnt = dateScopedTickets.filter(t => ticketMatchesStatus(t, 'CANCELED', tosDateVal)).length;
 
   // 1) Status 4-column segmented bar (synced with active date filter)
   const stWrap = document.getElementById('tosStatusFilters');
@@ -7011,9 +7051,7 @@ function renderTosMonitor() {
 
   // Filter tickets by Status x Symbol/Search x Date
   const filtered = allTickets.filter(t => {
-    if (tosStatusVal === 'WORKING' && t.status !== 'WORKING') return false;
-    if (tosStatusVal === 'FILLED' && t.status !== 'FILLED' && t.status !== 'STOPPED') return false;
-    if (tosStatusVal === 'CANCELED' && t.status !== 'CANCELED') return false;
+    if (!ticketMatchesStatus(t, tosStatusVal, tosDateVal)) return false;
     if (tosSymbolVal !== 'ALL' && t.ticker !== tosSymbolVal) return false;
     if (tosSearchVal && !t.ticker.toUpperCase().includes(tosSearchVal)) return false;
     if (tosDateVal !== 'ALL' && !t.dates.includes(tosDateVal)) return false;
@@ -7030,7 +7068,7 @@ function renderTosMonitor() {
 
   listEl.innerHTML = filtered.map(t => {
     const tone = t.status === 'WORKING' ? 'pos' : (t.status === 'STOPPED' ? 'neg' : (t.status === 'FILLED' ? 'pos' : ''));
-    const isCollapsed = !tosExpandedSet.has(t.ordId);
+    const isCollapsed = !tosExpandedSet.has(t.ordId) && !(tosStatusVal !== 'ALL' && tosDateVal !== 'ALL');
     const dateSpan = t.startDate === t.latestDate
       ? fmtShortDate(t.startDate)
       : `${fmtShortDate(t.startDate)} → ${fmtShortDate(t.latestDate)}`;
