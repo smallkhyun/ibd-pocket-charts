@@ -3259,6 +3259,36 @@
     .full-search-stat { margin-left: auto; }
   }
 
+
+
+  /* Patch 125: Bracketed OCO + Standalone Leg Layout in toS Order Monitor */
+  .tos-leg-box {
+    background: #0d1422; border: 1px solid #1f2b3d; border-radius: 8px;
+    padding: 8px 10px; margin: 6px 12px 8px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .tos-oco-grp { display: grid; grid-template-columns: 60px 1fr; align-items: center; gap: 6px; }
+  .tos-oco-lbl { font-size: 12px; font-weight: 800; color: #38bdf8; white-space: nowrap; }
+  .tos-oco-brk {
+    border-left: 2px solid #38bdf8; border-top: 1px solid #263449; border-bottom: 1px solid #263449;
+    border-top-left-radius: 6px; border-bottom-left-radius: 6px;
+    padding: 4px 0 4px 9px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .tos-solo-grp {
+    display: grid; grid-template-columns: 60px 1fr; align-items: center; gap: 6px;
+    padding-top: 5px; border-top: 1px dashed #1f2b3d;
+  }
+  .tos-solo-lbl { font-size: 12px; font-weight: 700; color: #94a3b8; white-space: nowrap; }
+  .tos-solo-line { padding-left: 11px; display: flex; flex-direction: column; gap: 4px; }
+  .tos-leg-row {
+    font-size: 12.5px; font-weight: 700; line-height: 1.4;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .tos-leg-row.c-tp { color: #34d399; }
+  .tos-leg-row.c-sl { color: #fb7185; }
+  .tos-leg-row.c-be { color: #fbbf24; }
+  .live-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" crossorigin>
@@ -4626,9 +4656,10 @@ function computeStats(trades) {
   const total = trades.length;
   const wins = trades.filter(t => t.pnl > 0);
   const losses = trades.filter(t => t.pnl < 0);
-  const grossWin = wins.reduce((a, b) => a + b.pnl, 0);
-  const grossLoss = Math.abs(losses.reduce((a, b) => a + b.pnl, 0));
-  const netPnl = grossWin - grossLoss;
+  const _toCents125 = v => Math.round((Number(v) || 0) * 100);
+  const grossWin = wins.reduce((a, b) => a + _toCents125(b.pnl), 0) / 100;
+  const grossLoss = Math.abs(losses.reduce((a, b) => a + _toCents125(b.pnl), 0)) / 100;
+  const netPnl = Math.round((grossWin - grossLoss) * 100) / 100;
   const winRate = total ? (wins.length / total) * 100 : 0;
   const avgWin = wins.length ? grossWin / wins.length : 0;
   const avgLoss = losses.length ? grossLoss / losses.length : 0;
@@ -6540,7 +6571,7 @@ function toggleAllTosSteps() {
 function renderTosMonitor() {
   const allTickets = buildTosTickets();
   const workingCnt = allTickets.filter(t => t.status === 'WORKING').length;
-  const filledCnt = allTickets.filter(t => t.hasFilled).length;
+  const filledCnt = allTickets.filter(t => t.status === 'FILLED' || t.status === 'STOPPED').length;
   const cxlCnt = allTickets.filter(t => t.status === 'CANCELED').length;
 
   // 1) Status 4-column segmented bar (no orphan wrap)
@@ -6583,7 +6614,7 @@ function renderTosMonitor() {
   // Filter tickets by Status x Symbol/Search x Date
   const filtered = allTickets.filter(t => {
     if (tosStatusVal === 'WORKING' && t.status !== 'WORKING') return false;
-    if (tosStatusVal === 'FILLED' && !t.hasFilled) return false;
+    if (tosStatusVal === 'FILLED' && t.status !== 'FILLED' && t.status !== 'STOPPED') return false;
     if (tosStatusVal === 'CANCELED' && t.status !== 'CANCELED') return false;
     if (tosSymbolVal !== 'ALL' && t.ticker !== tosSymbolVal) return false;
     if (tosSearchVal && !t.ticker.toUpperCase().includes(tosSearchVal)) return false;
@@ -6604,9 +6635,7 @@ function renderTosMonitor() {
     const dateSpan = t.startDate === t.latestDate
       ? fmtShortDate(t.startDate)
       : `${fmtShortDate(t.startDate)} → ${fmtShortDate(t.latestDate)}`;
-    const ocoBarHtml = t.ocoLegs.length
-      ? `<div class="tos-oco-bar">${t.ocoLegs.map(l => `<span class="tos-oco-leg"><span class="tos-leg-k ${l.side === 'TP' ? 'tp' : 'sl'}">${l.side}</span><span>${escHtml(l.txt)}</span></span>`).join('')}</div>`
-      : '';
+    const ocoBarHtml = renderTosOcoBrackets(t);
     const stepsHtml = t.steps.map(s => {
       const tagTone = s.tag === 'FILLED' ? 'pos' : (s.tag === 'MODIFIED' ? 'sky' : (s.tag === 'WORKING' ? 'warn' : (s.tag === 'STOPPED' ? 'neg' : '')));
       const matchCls = (tosDateVal !== 'ALL' && s.date === tosDateVal) ? 'is-date-match' : '';
@@ -9087,7 +9116,7 @@ renderOpenPositions();
 
   applyRulesView(true);
 
-  const todayKey = 'ibd_sop_chk_' + new Date().toISOString().slice(0, 10);
+  const todayKey = 'ibd_sop_chk_' + new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   const sopBoxes = Array.from(document.querySelectorAll('#sopChkList input[type="checkbox"]'));
   const sopProg = document.getElementById('sopProg');
   const btnSopReset = document.getElementById('btnSopReset');
@@ -9114,6 +9143,106 @@ renderOpenPositions();
     }
     renderSop();
   }
+})();
+
+
+
+// Patch 125: Safe Group 1 OCO Bracket + Group 2 Standalone Renderer & Refresh Lock
+function renderTosOcoBrackets(t) {
+  if (!t || !Array.isArray(t.ocoLegs) || !t.ocoLegs.length) return '';
+  const tpLegs = t.ocoLegs.filter(l => l.side === 'TP');
+  const slLegs = t.ocoLegs.filter(l => l.side === 'SL');
+  const entryM = String(t.sideQtyText || '').match(/進場\s*\$([0-9.]+)/);
+  const entryPx = entryM ? Number(entryM[1]) : null;
+
+  const parseLeg = (l) => {
+    const mQty = String(l.txt || '').match(/\(-?(\d+)\)/);
+    const mPx = String(l.txt || '').match(/@\s*\$?([0-9.]+)/);
+    const mTag = String(l.txt || '').match(/\(([^()]+)\)\s*$/);
+    const qty = mQty ? Number(mQty[1]) : 0;
+    const px = mPx ? Number(mPx[1]) : null;
+    const tag = mTag ? mTag[1] : '';
+    return { side: l.side, qty, px, tag, raw: l.txt };
+  };
+
+  const tps = tpLegs.map(parseLeg);
+  const sls = slLegs.map(parseLeg);
+  const fmtPx = (px) => px != null ? '@' + Number(px).toFixed(2) : '';
+  const slLabel = (px, idx, totalSl) => {
+    if (entryPx != null && px != null && Math.abs(px - entryPx) <= 0.02) return { tag: '(BE)', cls: 'c-be' };
+    if (totalSl >= 2 && idx === 0) return { tag: '(21E)', cls: 'c-sl' };
+    return { tag: '(SL)', cls: 'c-sl' };
+  };
+
+  // Case 1: 1 TP (half) + 1 full-size SL -> Split safely into Group 1 OCO (half TP + half SL) & Group 2 Standalone (half SL)
+  if (tps.length === 1 && sls.length === 1 && tps[0].qty > 0 && sls[0].qty > tps[0].qty) {
+    const tp = tps[0], sl = sls[0];
+    const q1 = tp.qty;
+    const q2 = sl.qty - q1;
+    const slInfo = slLabel(sl.px, 0, 1);
+    const tpTag = tp.tag ? ' (' + tp.tag + ')' : '';
+    return `<div class="tos-leg-box">
+      <div class="tos-oco-grp">
+        <span class="tos-oco-lbl">組1 OCO</span>
+        <div class="tos-oco-brk">
+          <div class="tos-leg-row c-tp">${escHtml('SELL LMT 1/2(' + q1 + ') ' + fmtPx(tp.px) + tpTag)}</div>
+          <div class="tos-leg-row ${slInfo.cls}">${escHtml('SELL STP 1/2(' + q1 + ') ' + fmtPx(sl.px) + ' ' + slInfo.tag)}</div>
+        </div>
+      </div>
+      <div class="tos-solo-grp">
+        <span class="tos-solo-lbl">組2 單掛</span>
+        <div class="tos-solo-line">
+          <div class="tos-leg-row ${slInfo.cls}">${escHtml('SELL STP 1/2(' + q2 + ') ' + fmtPx(sl.px) + ' ' + slInfo.tag)}</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // Case 2: 1 TP + 2 staggered SL -> Group 1 OCO (TP + 1st SL), Group 2 Standalone (2nd SL)
+  if (tps.length === 1 && sls.length >= 2) {
+    const tp = tps[0], sl1 = sls[0], sl2 = sls[1];
+    const s1 = slLabel(sl1.px, 0, sls.length);
+    const s2 = slLabel(sl2.px, 1, sls.length);
+    const tpTag = tp.tag ? ' (' + tp.tag + ')' : '';
+    return `<div class="tos-leg-box">
+      <div class="tos-oco-grp">
+        <span class="tos-oco-lbl">組1 OCO</span>
+        <div class="tos-oco-brk">
+          <div class="tos-leg-row c-tp">${escHtml('SELL LMT 1/2(' + tp.qty + ') ' + fmtPx(tp.px) + tpTag)}</div>
+          <div class="tos-leg-row ${s1.cls}">${escHtml('SELL STP 1/2(' + sl1.qty + ') ' + fmtPx(sl1.px) + ' ' + s1.tag)}</div>
+        </div>
+      </div>
+      <div class="tos-solo-grp">
+        <span class="tos-solo-lbl">組2 單掛</span>
+        <div class="tos-solo-line">
+          <div class="tos-leg-row ${s2.cls}">${escHtml('SELL STP 1/2(' + sl2.qty + ') ' + fmtPx(sl2.px) + ' ' + s2.tag)}</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  return `<div class="tos-leg-box">${t.ocoLegs.map(l =>
+    `<div class="tos-leg-row ${l.side === 'TP' ? 'c-tp' : 'c-sl'}">${escHtml(l.side + ' ' + l.txt)}</div>`
+  ).join('')}</div>`;
+}
+
+(function wrapRefreshLock() {
+  if (typeof window.triggerLiveQuoteRefresh !== 'function' || window.__refreshLocked125) return;
+  const origFn = window.triggerLiveQuoteRefresh;
+  let inFlight = false;
+  window.triggerLiveQuoteRefresh = async function() {
+    if (inFlight) return;
+    inFlight = true;
+    const btn = document.getElementById('liveQuoteBtn');
+    if (btn) { btn.disabled = true; btn.textContent = '更新中…'; }
+    try {
+      return await origFn.apply(this, arguments);
+    } finally {
+      inFlight = false;
+      if (btn) { btn.disabled = false; btn.textContent = '↻ 刷新'; }
+    }
+  };
+  window.__refreshLocked125 = true;
 })();
 
 </script>
