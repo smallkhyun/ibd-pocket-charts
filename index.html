@@ -6746,7 +6746,13 @@ function buildTosTickets() {
   byTicker.forEach((items, ticker) => {
     const led = ledgerByTicker.get(ticker);
     const fillOrds = items.filter(x => x.status === 'FILLED' || x.status === 'STOPPED');
-    const fillOrd = fillOrds.find(x => !String(x.action || '').startsWith('SELL')) || fillOrds[0];
+    const isBuyOrder = x => {
+      const act = String(x.action || '');
+      const tg = String(x.tag || '');
+      if (act.includes('停利') || act.includes('止損') || act.includes('Sell') || act.includes('SELL')) return false;
+      return act.includes('買進') || act.includes('BUY') || tg.includes('建倉') || tg.includes('加碼');
+    };
+    const fillOrd = fillOrds.find(isBuyOrder) || fillOrds.slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')))[0];
     const extraFills = fillOrd ? fillOrds.filter(x => x !== fillOrd) : [];
     const cxlOrds = items.filter(x => x.status === 'CANCELED' || x.status === 'CANCELED_BY_OCO');
     const cxlOrd = cxlOrds[0];
@@ -6856,24 +6862,27 @@ function buildTosTickets() {
           const fPx = Number(fx.fillPrice || fx.trigger || 0);
           const fDt = fx.date || latestDate;
           const fTime = fx.fillTime ? `${fmtShortDate(fDt)} ${fx.fillTime}` : `${fmtShortDate(fDt)} 盤中`;
+          const isLmt = String(fx.action || '').includes('LMT') || String(fx.action || '').includes('Limit') || fx.isTp;
+          const cmdLbl = isLmt ? 'SELL LMT' : 'SELL STP';
           steps.push({
             date: fDt,
             time: fTime,
             tag: 'FILLED',
             cls: 'is-filled',
-            tif: String(fx.action || '').includes('LMT') ? 'LMT' : 'MKT',
-            desc: `已成交 ${fx.action || 'SELL LMT'} (-${fx.qty}股) ${ticker} @ ${fmtUsd(fPx)}${fx.rLabel ? ' (' + fx.rLabel + ')' : ''}`
+            tif: isLmt ? 'LMT' : 'STP',
+            desc: `已成交 ${cmdLbl} (-${fx.qty}股) ${ticker} @ ${fmtUsd(fPx)}${fx.rLabel ? ' (' + fx.rLabel + ')' : ''}`
           });
         });
         cxlOrds.forEach(cx => {
           const cDt = cx.date || latestDate;
+          const cmdLbl = String(cx.action || '').includes('Limit') ? 'SELL LMT' : 'SELL STP';
           steps.push({
             date: cDt,
             time: `${fmtShortDate(cDt)} 盤中`,
             tag: 'CANCELED',
             cls: '',
             tif: 'OCO CXL',
-            desc: `OCO 連動撤單：${cx.action || 'SELL STP'} (-${cx.qty}股) @ ${fmtUsd(cx.trigger)}`
+            desc: `OCO 連動撤單：${cmdLbl} (${cx.qty}股) @ ${fmtUsd(cx.trigger)}`
           });
         });
         if (pendingTp.length > 0 || pendingSl.length > 0) {
@@ -6942,6 +6951,7 @@ function buildTosTickets() {
           ? 'CANCELED'
           : 'FILLED';
     const hasFilled = Boolean(fillOrd);
+    steps.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
     const sortRank = status === 'WORKING' ? 0 : (status === 'STOPPED' ? 1 : 2);
     tickets.push({
       ticker, ordId, startDate, latestDate, dates: Array.from(datesSet),
@@ -7073,7 +7083,10 @@ function renderTosMonitor() {
       ? fmtShortDate(t.startDate)
       : `${fmtShortDate(t.startDate)} → ${fmtShortDate(t.latestDate)}`;
     const ocoBarHtml = renderTosOcoBrackets(t);
-    const stepsHtml = t.steps.map(s => {
+    const visibleSteps = (tosDateVal !== 'ALL' && tosStatusVal !== 'ALL')
+      ? t.steps.filter(s => s.date === tosDateVal)
+      : t.steps;
+    const stepsHtml = (visibleSteps.length ? visibleSteps : t.steps).map(s => {
       const tagTone = s.tag === 'FILLED' ? 'pos' : (s.tag === 'MODIFIED' ? 'sky' : (s.tag === 'WORKING' ? 'warn' : (s.tag === 'STOPPED' ? 'neg' : '')));
       const matchCls = (tosDateVal !== 'ALL' && s.date === tosDateVal) ? 'is-date-match' : '';
       return `<div class="tos-step ${s.cls} ${matchCls}">
