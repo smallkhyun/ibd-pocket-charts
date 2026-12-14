@@ -6793,7 +6793,15 @@ function buildTosTickets() {
       sideQtyText = hasActiveOco
         ? `POS ${curOpenQty}sh · ENTRY ${fmtUsd(fillOrd.trigger)}`
         : `FILLED BUY ${buyPctStr}(+${fillOrd.qty}) @ ${fmtUsd(fillOrd.trigger)}`;
-      orderTypeTag = hasActiveOco ? '1st TRG OCO' : (isBuyLmt ? 'LMT' : 'STP LMT');
+      orderTypeTag = (pendingTp.length > 0 && pendingSl.length > 0)
+        ? 'OCO'
+        : (pendingSl.length >= 2)
+          ? 'SPLIT STP'
+          : (pendingSl.length === 1)
+            ? 'STP'
+            : (pendingTp.length === 1)
+              ? 'LMT'
+              : (isBuyLmt ? 'LMT' : 'STP LMT');
       const bracketTxt = (initSl != null && tpRef != null)
         ? ` (OCO: SL ${fmtUsd(initSl)} / TP ${fmtUsd(tpRef)})`
         : (initSl != null ? ` (SL ${fmtUsd(initSl)})` : '');
@@ -7078,12 +7086,10 @@ function renderTosMonitor() {
   }
 
   listEl.innerHTML = filtered.map(t => {
-    const tone = t.status === 'WORKING' ? 'pos' : (t.status === 'STOPPED' ? 'neg' : (t.status === 'FILLED' ? 'pos' : ''));
     const isCollapsed = !tosExpandedSet.has(t.ordId) && !(tosStatusVal !== 'ALL' && tosDateVal !== 'ALL');
     const dateSpan = t.startDate === t.latestDate
       ? fmtShortDate(t.startDate)
       : `${fmtShortDate(t.startDate)} → ${fmtShortDate(t.latestDate)}`;
-    const ocoBarHtml = renderTosOcoBrackets(t);
     const visibleSteps = t.steps.filter(s => {
       if (tosDateVal !== 'ALL' && s.date !== tosDateVal) return false;
       if (tosStatusVal === 'FILLED') return s.tag === 'FILLED' || s.tag === 'STOPPED';
@@ -7091,7 +7097,39 @@ function renderTosMonitor() {
       if (tosStatusVal === 'WORKING') return s.tag === 'WORKING';
       return true;
     });
-    const stepsHtml = (visibleSteps.length ? visibleSteps : t.steps).map(s => {
+    const stepsToShow = visibleSteps.length ? visibleSteps : t.steps;
+
+    // Authentic toS view isolation: FILLED / CANCELED tabs show ONLY executed/canceled order status & details
+    let dispStatus = t.status;
+    let dispSide = t.sideQtyText;
+    let dispType = t.orderTypeTag;
+    let dispTif = t.tifTag;
+    let dispDate = dateSpan;
+    let showOcoBar = true;
+
+    if (tosStatusVal === 'FILLED') {
+      const fStep = stepsToShow[stepsToShow.length - 1];
+      dispStatus = (fStep && fStep.tag === 'STOPPED') ? 'STOPPED' : 'FILLED';
+      dispType = (fStep && fStep.tif && fStep.tif !== 'FILL') ? fStep.tif : 'LMT';
+      dispTif = 'DAY';
+      if (fStep && fStep.date) dispDate = fmtShortDate(fStep.date);
+      dispSide = fStep ? fStep.desc.replace(/^FILLED\s+/, '').replace(/^STOPPED\s+/, '') : t.sideQtyText;
+      showOcoBar = false;
+    } else if (tosStatusVal === 'CANCELED') {
+      const cStep = stepsToShow[0];
+      dispStatus = 'CANCELED';
+      dispType = (cStep && cStep.tif) ? cStep.tif : 'CXL';
+      dispTif = 'DAY';
+      if (cStep && cStep.date) dispDate = fmtShortDate(cStep.date);
+      dispSide = stepsToShow.length > 1
+        ? `${stepsToShow.length} CANCELED LEGS`
+        : (cStep ? cStep.desc.replace(/^OCO CANCELED:\s*/, '') : t.sideQtyText);
+      showOcoBar = false;
+    }
+
+    const tone = dispStatus === 'WORKING' ? 'pos' : (dispStatus === 'STOPPED' ? 'neg' : (dispStatus === 'FILLED' ? 'pos' : ''));
+    const ocoBarHtml = showOcoBar ? renderTosOcoBrackets(t) : '';
+    const stepsHtml = stepsToShow.map(s => {
       const tagTone = s.tag === 'FILLED' ? 'pos' : (s.tag === 'MODIFIED' ? 'sky' : (s.tag === 'WORKING' ? 'warn' : (s.tag === 'STOPPED' ? 'neg' : '')));
       const matchCls = (tosDateVal !== 'ALL' && s.date === tosDateVal) ? 'is-date-match' : '';
       return `<div class="tos-step ${s.cls} ${matchCls}">
@@ -7108,14 +7146,14 @@ function renderTosMonitor() {
     return `<div class="tos-ticket" data-ticker="${escHtml(t.ticker)}">
       <div class="tos-ticket-hd" onclick="toggleTosTicket('${escHtml(t.ordId)}')">
         <div class="tos-hd-left">
-          <span class="exec-pill ${tone}">${escHtml(t.status)}</span>
+          <span class="exec-pill ${tone}">${escHtml(dispStatus)}</span>
           <span class="tos-sym">${escHtml(t.ticker)}</span>
-          <span class="tos-side">${escHtml(t.sideQtyText)}</span>
-          <span class="tos-type-tag">${escHtml(t.orderTypeTag)}</span>
+          <span class="tos-side">${escHtml(dispSide)}</span>
+          <span class="tos-type-tag">${escHtml(dispType)}</span>
         </div>
         <div class="tos-hd-right">
-          <span>TIF: ${escHtml(t.tifTag)}</span>
-          <span>${escHtml(dateSpan)}</span>
+          <span>TIF: ${escHtml(dispTif)}</span>
+          <span>${escHtml(dispDate)}</span>
           <span>${escHtml(t.ordId)}</span>
           <span>${isCollapsed ? '▸' : '▾'}</span>
         </div>
