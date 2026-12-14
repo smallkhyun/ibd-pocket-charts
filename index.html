@@ -8192,17 +8192,14 @@ function renderOrderGroupsHtml(t) {
         if (it.cls === 'ord-lmt') {
           it.cls = 'ord-done';
           it.txt += ' ✓ 已成交';
-        } else if (it.cls === 'ord-stp' && (_isPxCanceled(it.txt) || gi === 0)) {
+        } else if (it.cls === 'ord-stp' && gi === 0) {
           it.cls = 'ord-cxl';
           it.txt += ' (OCO 取消)';
         }
       });
     });
   }
-  const remQty = Number(t.qty || 0);
-  const nextNote = (exec && exec.tpFilled)
-    ? `<div class="ord-next">→ 剩餘 ${remQty} 股 · 明日盤前上移 BE @${Number(t.entry || 0).toFixed(2)}</div>`
-    : '';
+  const nextNote = '';
   return `<div class="ord-s5-wrap">${groups.map(g => {
     const lbl = `組${g.idx} ${escHtml(g.type)}`;
     if (g.items.length >= 2) {
