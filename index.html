@@ -9991,9 +9991,7 @@ function updateOrderLiveSummary(forceDate) {
     const bSyms = Array.from(new Set(beList.map(x => escHtml(x.ticker)))).join(', ');
     parts.push(`<span class="ols-item"><span class="ols-sky">BE_TRAIL ${beList.length} (${bSyms})</span></span>`);
   }
-  if (nearest && Math.abs(nearest.dist) <= 2.5) {
-    parts.push(`<span class="ols-item ols-warn">ALERT: ${escHtml(nearest.ticker)} STOP ${nearest.dist.toFixed(1)}% ($${nearest.px.toFixed(2)})</span>`);
-  }
+
   if (!parts.length) {
     parts.push(`<span class="ols-item ols-muted">NO TRIGGERED UPDATES</span>`);
   }
