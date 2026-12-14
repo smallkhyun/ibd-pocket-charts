@@ -7091,13 +7091,14 @@ function renderTosMonitor() {
       ? fmtShortDate(t.startDate)
       : `${fmtShortDate(t.startDate)} → ${fmtShortDate(t.latestDate)}`;
     const visibleSteps = t.steps.filter(s => {
+      if (s.tag === 'WORKING') return false;
       if (tosDateVal !== 'ALL' && s.date !== tosDateVal) return false;
       if (tosStatusVal === 'FILLED') return s.tag === 'FILLED' || s.tag === 'STOPPED';
       if (tosStatusVal === 'CANCELED') return s.tag === 'CANCELED';
-      if (tosStatusVal === 'WORKING') return s.tag === 'WORKING';
+      if (tosStatusVal === 'WORKING') return false;
       return true;
     });
-    const stepsToShow = visibleSteps.length ? visibleSteps : t.steps;
+    const stepsToShow = (tosStatusVal === 'WORKING') ? [] : (visibleSteps.length ? visibleSteps : t.steps.filter(s => s.tag !== 'WORKING'));
 
     // Authentic toS view isolation: FILLED / CANCELED tabs show ONLY executed/canceled order status & details
     let dispStatus = t.status;
@@ -7159,7 +7160,7 @@ function renderTosMonitor() {
         </div>
       </div>
       ${ocoBarHtml}
-      <div class="tos-steps ${isCollapsed ? 'is-collapsed' : ''}">${stepsHtml}</div>
+      ${stepsHtml ? `<div class="tos-steps ${isCollapsed ? 'is-collapsed' : ''}">${stepsHtml}</div>` : ''}
     </div>`;
   }).join('');
 }
@@ -9851,7 +9852,7 @@ function renderTosOcoBrackets(t) {
   if (!t || !Array.isArray(t.ocoLegs) || !t.ocoLegs.length) return '';
   const tpLegs = t.ocoLegs.filter(l => l.side === 'TP');
   const slLegs = t.ocoLegs.filter(l => l.side === 'SL');
-  const entryM = String(t.sideQtyText || '').match(/進場\s*\$([0-9.]+)/);
+  const entryM = String(t.sideQtyText || '').match(/(?:ENTRY|進場)\s*\$([0-9.]+)/);
   const entryPx = entryM ? Number(entryM[1]) : null;
 
   const parseLeg = (l) => {
@@ -9882,14 +9883,14 @@ function renderTosOcoBrackets(t) {
     const tpTag = tp.tag ? ' (' + tp.tag + ')' : '';
     return `<div class="tos-leg-box">
       <div class="tos-oco-grp">
-        <span class="tos-oco-lbl">組1 OCO</span>
+        <span class="tos-oco-lbl">OCO 1</span>
         <div class="tos-oco-brk">
           <div class="tos-leg-row c-tp">${escHtml('SELL LMT 1/2(' + q1 + ') ' + fmtPx(tp.px) + tpTag)}</div>
           <div class="tos-leg-row ${slInfo.cls}">${escHtml('SELL STP 1/2(' + q1 + ') ' + fmtPx(sl.px) + ' ' + slInfo.tag)}</div>
         </div>
       </div>
       <div class="tos-solo-grp">
-        <span class="tos-solo-lbl">組2 單掛</span>
+        <span class="tos-solo-lbl">STP 2</span>
         <div class="tos-solo-line">
           <div class="tos-leg-row ${slInfo.cls}">${escHtml('SELL STP 1/2(' + q2 + ') ' + fmtPx(sl.px) + ' ' + slInfo.tag)}</div>
         </div>
@@ -9905,14 +9906,14 @@ function renderTosOcoBrackets(t) {
     const tpTag = tp.tag ? ' (' + tp.tag + ')' : '';
     return `<div class="tos-leg-box">
       <div class="tos-oco-grp">
-        <span class="tos-oco-lbl">組1 OCO</span>
+        <span class="tos-oco-lbl">OCO 1</span>
         <div class="tos-oco-brk">
           <div class="tos-leg-row c-tp">${escHtml('SELL LMT 1/2(' + tp.qty + ') ' + fmtPx(tp.px) + tpTag)}</div>
           <div class="tos-leg-row ${s1.cls}">${escHtml('SELL STP 1/2(' + sl1.qty + ') ' + fmtPx(sl1.px) + ' ' + s1.tag)}</div>
         </div>
       </div>
       <div class="tos-solo-grp">
-        <span class="tos-solo-lbl">組2 單掛</span>
+        <span class="tos-solo-lbl">STP 2</span>
         <div class="tos-solo-line">
           <div class="tos-leg-row ${s2.cls}">${escHtml('SELL STP 1/2(' + sl2.qty + ') ' + fmtPx(sl2.px) + ' ' + s2.tag)}</div>
         </div>
