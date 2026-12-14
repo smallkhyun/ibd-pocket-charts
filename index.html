@@ -3058,7 +3058,7 @@
     }
   }
 
-.tl-new { display:inline-block; font-size:11px; font-weight:700; padding:1px 6px; border-radius:4px; background:#0e2436; border:1px solid #0284c7; color:#22d3ee; margin-right:6px; vertical-align:middle; }
+.tl-new { display:inline-block; font-size:12px; font-weight:700; padding:1px 6px; border-radius:4px; background:#0e2436; border:1px solid #0284c7; color:#22d3ee; margin-right:6px; vertical-align:middle; }
 
   
 
@@ -3146,13 +3146,13 @@
     margin-bottom: 12px;
   }
   .wf-step {
-    background: #111927; border: 1px solid #1f2b3d; border-top: 2.5px solid #263449;
+    background: #111927; border: 1px solid #1f2b3d; border-left: 2.5px solid #263449;
     border-radius: 8px; padding: 10px 11px; cursor: pointer; text-align: left;
     transition: border-color .15s ease, background-color .15s ease;
   }
   .wf-step:hover { background: #141e30; border-color: #2b3b52; }
-  .wf-step.active { background: #172338; border-color: #22d3ee; border-top-color: #22d3ee; }
-  .wf-step .wf-k { font-size: 11.5px; color: #94a3b8; font-weight: 800; letter-spacing: .04em; }
+  .wf-step.active { background: #172338; border-color: #22d3ee; border-left-color: #22d3ee; }
+  .wf-step .wf-k { font-size: 12px; color: #94a3b8; font-weight: 800; letter-spacing: .04em; }
   .wf-step.active .wf-k { color: #22d3ee; }
   .wf-step .wf-t { font-size: 14px; color: #f8fafc; font-weight: 800; margin-top: 2px; }
   .wf-step .wf-s { font-size: 12px; color: #94a3b8; margin-top: 3px; line-height: 1.35; }
@@ -3167,7 +3167,7 @@
     .wf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
     .wf-step { padding: 9px 10px; }
     .wf-step .wf-t { font-size: 13.5px; }
-    .wf-step .wf-s { font-size: 11.5px; }
+    .wf-step .wf-s { font-size: 12px; }
   }
 
   /* Finalized 5-Tier Two-Way Flat Dark Cards (2.5px Left Accent, Zero Top Bar) */
@@ -3190,7 +3190,7 @@
   .tcard-pct { font-size: 16.5px; font-weight: 800; color: #f8fafc; }
   .badge-live {
     background: #131c2e; border: 1px solid #fb7185; color: #fb7185;
-    font-size: 11.5px; font-weight: 800; padding: 1px 7px; border-radius: 4px;
+    font-size: 12px; font-weight: 800; padding: 1px 7px; border-radius: 4px;
   }
   .badge-tier {
     background: #131c2e; border: 1px solid #263449;
@@ -3219,6 +3219,44 @@
   .tcard .dir-hold .dir-tag { color: #94a3b8; }
   @media (max-width: 760px) {
     .tcard-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Mobile-First Typography, Divider & Sub-Point Polish (Patch 125) */
+  .full-acc-body .rlist {
+    padding-left: 16px; display: flex; flex-direction: column; gap: 10px;
+    font-size: 13.5px; line-height: 1.58; color: #e2e8f0;
+  }
+  .full-acc-body .rlist > li {
+    padding-bottom: 8px; border-bottom: 1px solid #182234;
+  }
+  .full-acc-body .rlist > li:last-child {
+    padding-bottom: 0; border-bottom: none;
+  }
+  .li-lead { display: block; margin-bottom: 4px; color: #f8fafc; font-weight: 700; }
+  .sub-pts {
+    margin-top: 5px; padding-left: 10px; list-style: none;
+    border-left: 2px solid #263449;
+    display: flex; flex-direction: column; gap: 5px;
+    font-size: 13px; line-height: 1.55; color: #cbd5e1;
+  }
+  .sub-pts li { margin: 0; padding: 0; border: none; }
+  .pm-ol { font-size: 13.5px; line-height: 1.55; gap: 8px; }
+  .brake-box { font-size: 13px; line-height: 1.55; }
+  .sop-chk { font-size: 13px; line-height: 1.52; }
+  @media (max-width: 680px) {
+    .full-acc summary, details.full-acc > summary {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 4px !important;
+    }
+    .full-acc summary .acc-sub, details.full-acc > summary .acc-sub {
+      text-align: left !important;
+      font-size: 12px !important;
+      line-height: 1.4 !important;
+      padding-left: 16px;
+    }
+    .full-search-input { flex: 1 1 100% !important; width: 100%; }
+    .full-search-stat { margin-left: auto; }
   }
 
 </style>
@@ -3974,9 +4012,9 @@
 <div class="lead-note">📌 <b>五檔持股水位 × Open Heat × 三大煞車</b>唯一主表已置頂於上方 <b>STEP 1 實戰看板</b>，本章聚焦大盤轉折與市場廣度訊號。</div>
 <h4>1. 關鍵大盤轉折訊號</h4>
 <ul class="rlist">
-  <li><b>底部追蹤日（Follow-Through Day, FTD）：</b>反彈嘗試第 1 日（Rally Attempt Day 1）＝修正低點後首度收漲（低點未破即持續有效）。第 4 日起（最強為第 4–7 日）：Nasdaq 或 S&amp;P 500 收漲 ≥ 1.25%，且成交股數高於前一日（若股數失真則以成交金額高於前一日為準）。<b>失效規則：</b>若 FTD 後第 1–5 日內出現出貨日，或指數收盤跌破 FTD 當日低點，失敗率極高；若高評級領袖股放量突破家數寥寥無幾亦屬存疑；僅回檔 5% 後的 FTD 強度遠弱於 ≥ 10% 修正後的 FTD。</li>
-  <li><b>強勢趨勢（Power Trend）：</b>主要指數同時滿足 4 條件：(1) 日低點連續 ≥ 10 個交易日高於或等於 21 EMA；(2) 21 EMA 高於 50 日 SMA 連續 ≥ 5 日；(3) 50 日 SMA 向上揚升；(4) 指數當日收漲。<b>終止條件：</b>21 EMA 跌破 50 日 SMA 時結束；亦可能因斷路器提前終止（Nasdaq 自高點回落 &gt; 10% 且跌破 50 日 SMA）或 FTD 失效。</li>
-  <li><b>出貨日（Distribution Day）：</b>Nasdaq（看 Nasdaq 成交量）或 S&amp;P 500（看 NYSE 成交量）收跌 ≥ 0.2%（不四捨五入）且成交量高於前一日；跌幅 ≥ 1% 的出貨日權重遠重於 0.2%–0.4%。<b>過期規則：</b>25 個交易日內累積 4–6 日（或密集堆積）為頭部風險訊號；滿 25 個交易日或指數盤中／收盤自該日收盤價上漲 5%（高波動市為 6%）即過期消除；三巫／四巫日與節日後首日之放量須打折解讀。</li>
+  <li><span class="li-lead"><b>底部追蹤日（Follow-Through Day, FTD）：</b></span><ul class="sub-pts"><li>反彈嘗試第 1 日（Rally Attempt Day 1）＝修正低點後首度收漲（低點未破即持續有效）。第 4 日起（最強為第 4–7 日）：Nasdaq 或 S&amp;P 500 收漲 ≥ 1.25%，且成交股數高於前一日（若股數失真則以成交金額高於前一日為準）。<b>失效規則：</b>若 FTD 後第 1–5 日內出現出貨日，或指數收盤跌破 FTD 當日低點，失敗率極高</li><li>若高評級領袖股放量突破家數寥寥無幾亦屬存疑</li><li>僅回檔 5% 後的 FTD 強度遠弱於 ≥ 10% 修正後的 FTD。</li></ul></li>
+  <li><span class="li-lead"><b>強勢趨勢（Power Trend）：</b> 主要指數同時滿足 4 條件：</span><ul class="sub-pts"><li>(1) 日低點連續 ≥ 10 個交易日高於或等於 21 EMA</li><li>(2) 21 EMA 高於 50 日 SMA 連續 ≥ 5 日</li><li>(3) 50 日 SMA 向上揚升</li><li>(4) 指數當日收漲。<b>終止條件：</b>21 EMA 跌破 50 日 SMA 時結束；亦可能因斷路器提前終止（Nasdaq 自高點回落 &gt; 10% 且跌破 50 日 SMA）或 FTD 失效。</li></ul></li>
+  <li><span class="li-lead"><b>出貨日（Distribution Day）：</b></span><ul class="sub-pts"><li>Nasdaq（看 Nasdaq 成交量）或 S&amp;P 500（看 NYSE 成交量）收跌 ≥ 0.2%（不四捨五入）且成交量高於前一日</li><li>跌幅 ≥ 1% 的出貨日權重遠重於 0.2%–0.4%。<b>過期規則：</b>25 個交易日內累積 4–6 日（或密集堆積）為頭部風險訊號</li><li>滿 25 個交易日或指數盤中／收盤自該日收盤價上漲 5%（高波動市為 6%）即過期消除</li><li>三巫／四巫日與節日後首日之放量須打折解讀。</li></ul></li>
   <li><b>停滯日（Stalling Day）：</b>指數收漲 ≤ 0.4%、收在當日區間下半部、成交量高於前一日（或 ≥ 前一日 95%），且前 2 日至少有 1 日收漲 ≥ 0.2%。計入出貨日總數，但停滯日數不得超過一般出貨日數；放量下跌但收在當日區間上半部屬機構承接支撐，不計為出貨日。</li>
   <li><b>垂直跌破（Vertical Violation）：</b>頭部後陡峭拋售，下跌日數遠多於上漲日數，至少出現 1 日單日重挫 ≥ 3%，猛烈貫穿 50 日線或 200 日線。通常導致 ≥ 2 個月的震盪或空頭走勢；隨後最初 1–2 次 FTD 往往容易失敗。</li>
 </ul>
@@ -4013,7 +4051,7 @@
   <li><b>突破成交量：</b>突破當日須 ≥ 50 日均量 +40%–50%（或於隨後 1–2 個交易日補量確認）。</li>
   <li><b>基底週線量能平衡與 60% 支撐週規則：</b>週線圖上，高於均量的上漲週數應 ≥ 放量下跌週數。在基底左側／築底階段，放量下跌週若自低點反彈並收在當週區間<b>上方 60%</b> 內，視為機構承接支撐（吸籌）。</li>
   <li><b>RS 線與藍點（Blue Dot）：</b>藍線繪製個股相對 S&amp;P 500 強度。RS 線在股價突破前或突破當下創 52 週新高觸發藍點（頂級多頭訊號）；股價逼近高點而 RS 線落後或下滑屬空頭背離。</li>
-  <li><b>螞蟻指標（Ants Indicator｜David Ryan）：</b>滾動 15 個交易日同時滿足 (1) ≥ 12 天收漲、(2) 均量較起點 ≥ +20%、(3) 股價較起點 ≥ +20%。早期基底／突破初期＝機構大舉進駐（等整理／買點）；後期延伸段＝高潮警訊（分批鎖利）。</li>
+  <li><span class="li-lead"><b>螞蟻指標（Ants Indicator｜David Ryan）：</b> 滾動 15 個交易日同時滿足</span><ul class="sub-pts"><li>(1) ≥ 12 天收漲</li><li>(2) 均量較起點 ≥ +20%</li><li>(3) 股價較起點 ≥ +20%。早期基底／突破初期＝機構大舉進駐（等整理／買點）；後期延伸段＝高潮警訊（分批鎖利）。</li></ul></li>
   <li><b>IBD 篩選表色彩規則與核心清單：</b>52 週高點藍色粗體＝距高點 10% 內；量變動%藍色粗體＝高於 50 日均量 ≥ 50%。核心清單：Sector Leaders（最嚴格）、IBD 50、Big Cap 20（市值 ≥ $15B、量 ≥ 30 萬股）、IPO Leaders、RS Line at New High、Your Weekly Review（EPS/RS ≥ 85、距高點 15% 內）、Stocks on the Move（EPS/RS ≥ 70）。</li>
 </ul>
 
@@ -4042,7 +4080,7 @@
   <li><b>三週緊／四週緊（3WT / 4WT）：</b>突破上漲 +5%–10% 後，連 2 週週收盤落在前週 ±1.5% 內且量縮；買點＝緊密區最高價（+$0.10）；<b>買區縮至 +3%</b>；加碼初始倉 1/10 至 1/8。</li>
   <li><b>短打（Short Stroke）：</b>2 週型態——第 1 週急漲 10%–20%+，第 2 週未創新高且極緊密整理（收盤差約 1% 內）；買點＝第 1 週高點（+$0.10）；小額加碼約滿倉 5%。</li>
   <li><b>層架（Shelf）：</b>基底間 5 日至 4 週平靜停頓，深度 &lt; 10%、波動明顯收斂；突破高點或內部下降趨勢線，加碼初始股數 5%–25%（絕不超過首倉）。</li>
-  <li><b>均線反彈（Moving Average Bounce）：</b>第 1 或第 2 次健康縮量回測上升中之 21 EMA（強多頭）或 50 日／10 週線後放量反彈；於原突破價上方加碼 ≤ 初始倉 20%–25%；避開第 3 次以上後期回測。</li>
+  <li><span class="li-lead"><b>均線反彈（Moving Average Bounce）：</b></span><ul class="sub-pts"><li>第 1 或第 2 次健康縮量回測上升中之 21 EMA（強多頭）或 50 日／10 週線後放量反彈</li><li>於原突破價上方加碼 ≤ 初始倉 20%–25%；避開第 3 次以上後期回測。</li></ul></li>
   <li><b>下降趨勢線／早期進場：</b>連接健康基底或柄部內 ≥ 3 個遞減高點，放量突破（RS 線近高點）；縮小試單部位，適用標準 -7% 或更緊止損。</li>
   <li><b>突破性跳空（Breakaway Gap）：</b>重大催化劑巨量開高 &gt; 原買點 5%；切至 5 分鐘（或 15 分鐘）K 線，若守住第 1 根 K 線低點，以第 1 根 K 線高點作錨定買點（+5% 買區、進場價下 -7% 止損）。</li>
 </ul>
@@ -4050,7 +4088,7 @@
 <h4>3. 基底階段計數、重置與七大結構缺陷</h4>
 <ul class="rlist">
   <li><b>階段累進與重置：</b>僅自有效買點上漲 <b>≥ 20%</b> 後再構築新基底，階段才 +1（第 1–2 階段風報比最佳，第 3–4+ 階段失敗率高）。週線跌破前基底低點（undercut）清洗賣壓後，下一有效基底重置為第 1 階段。</li>
-  <li><b>七大結構缺陷：</b>(1) 寬鬆劇震（週振幅 ≥ 10%）；(2) V 型底（缺乏洗盤時間）；(3) 底部直線衝頂（1–2 週衝高無柄）；(4) 過深 &gt; 35%（極端 &gt; 50%）；(5) 下半部柄或向上楔入柄；(6) 近期崩跌殘留上方賣壓（約 18 個月消退）；(7) 無法辨識／叫不出名字的基底（「叫不出名字就別買」）。</li>
+  <li><span class="li-lead"><b>七大結構缺陷：</b></span><ul class="sub-pts"><li>(1) 寬鬆劇震（週振幅 ≥ 10%）</li><li>(2) V 型底（缺乏洗盤時間）</li><li>(3) 底部直線衝頂（1–2 週衝高無柄）</li><li>(4) 過深 &gt; 35%（極端 &gt; 50%）</li><li>(5) 下半部柄或向上楔入柄</li><li>(6) 近期崩跌殘留上方賣壓（約 18 個月消退）</li><li>(7) 無法辨識／叫不出名字的基底（「叫不出名字就別買」）。</li></ul></li>
 </ul>
 
           </div>
@@ -4061,36 +4099,35 @@
 <h4>1. 俄羅斯套娃順序、Weinstein 4 階段與大盤精細化</h4>
 <ul class="rlist">
   <li><b>由上而下（Russian Nesting Dolls）：</b>嚴守 <b>大盤 → 板塊 → 細分族群 → 個股</b> 順序，每一層皆套用 Stan Weinstein 4 階段濾網，只做 <b>Stage 2（多頭上升階段）</b>，全面排除 Stage 3（做頭震盪）與 Stage 4（空頭下跌）。</li>
-  <li><b>FTD 分級與失敗率：</b>反彈第 4 日起漲幅 <b>≥ 1.25%</b>（搭配量增）觸發 20%–40% 試水；<b>≥ 1.75%</b> 屬高確信 FTD。FTD 後若第 1–2 日出現出貨日失敗率 <b>95%</b>、第 3 日 <b>70%</b>、第 4–5 日 <b>30%</b>；收破 FTD 低點即失效。</li>
+  <li><span class="li-lead"><b>FTD 分級與失敗率：</b></span><ul class="sub-pts"><li>反彈第 4 日起漲幅 <b>≥ 1.25%</b>（搭配量增）觸發 20%–40% 試水</li><li><b>≥ 1.75%</b> 屬高確信 FTD。FTD 後若第 1–2 日出現出貨日失敗率 <b>95%</b>、第 3 日 <b>70%</b>、第 4–5 日 <b>30%</b>；收破 FTD 低點即失效。</li></ul></li>
   <li><b>QQQ 21E 波段循環：</b>當 QQQ 與 ≥ 2/3 機構領袖指標同日收站上 21 EMA 啟動波段多頭循環；連 2 日收破 21 EMA 且第 2 日低點低於前日低點時循環結束。</li>
   <li><b>News Failure 底部確認：</b>極度恐慌期間（VIX、Put/Call、McClellan 同步極端），重大利空（如 CPI／宏觀壞消息）公布後指數盤中殺低卻不再破底並收漲，確認重要波段底部。</li>
 </ul>
 
 <h4>2. 合唱團法則（Group Chorus）、RS 三級排名與雙重排序</h4>
 <ul class="rlist">
-  <li><b>合唱團法則（Group Chorus）：</b>Top 40 族群中必須有 <b>≥ 3–4 檔</b>高 RS 個股（半導體／生技等大族群須 5–10 檔）同步在 Stage 1→2 或第 1–2 階段構築緊密基底；少於 3–4 檔屬「獨唱而非合唱」→ 拒絕該族群。每族群僅集中持有最強的 <b>1 檔（最多 2 檔）</b>領袖。</li>
-  <li><b>RS 三級排名：</b>① <b>領袖（RSNHBP）</b>：RS 線在股價突破前率先創 52 週新高且量價呈「大藍小紅」→ 最高優先；② <b>合格（RSNH）</b>：RS 線隨股價突破同步創高 → 最低買進門檻；③ <b>落後</b>：股價突破但 RS 線滯後 → 絕不買進。</li>
+  <li><span class="li-lead"><b>合唱團法則（Group Chorus）：</b></span><ul class="sub-pts"><li>Top 40 族群中必須有 <b>≥ 3–4 檔</b>高 RS 個股（半導體／生技等大族群須 5–10 檔）同步在 Stage 1→2 或第 1–2 階段構築緊密基底；少於 3–4 檔屬「獨唱而非合唱」→ 拒絕該族群。</li><li>每族群僅集中持有最強的 <b>1 檔（最多 2 檔）</b>領袖。</li></ul></li>
+  <li><span class="li-lead"><b>RS 三級排名：</b></span><ul class="sub-pts"><li>① <b>領袖（RSNHBP）</b>：RS 線在股價突破前率先創 52 週新高且量價呈「大藍小紅」→ 最高優先</li><li>② <b>合格（RSNH）</b>：RS 線隨股價突破同步創高 → 最低買進門檻</li><li>③ <b>落後</b>：股價突破但 RS 線滯後 → 絕不買進。</li></ul></li>
   <li><b>雙重排序篩選（Dual-Pass Sorting）：</b>週末篩選先依 12 個月 RS 降冪排序，再依「股價」降冪重排，補足 12 個月 RS 仍落於 60–80 但 RS 線已強勢噴出之高流動性機構龍頭（市值 ≥ $2B、日均量 ≥ 40–100 萬股）。</li>
   <li><b>機構巨量足跡（HVE / HV1 / HVIPO）與壓縮：</b>鎖定創史上最大量（HVE）、近一年最大量（HV1）或上市以來最大量（HVIPO）之強勢表態；波動度採 21 日 ATR <b>≤ 5%</b> 理想（5%–7% 精選、&gt; 7% 避開），<b>RMV 5 &lt; 8</b> 標記爆發前極致壓縮。</li>
 </ul>
 
 <h4>3. 盤前相容進場戰術（與原版 5m 跳空並存）</h4>
 <ul class="rlist">
-  <li><b>Line → Launchpad → Level（Ross Haber）：</b>盤後畫出 ≥ 3 個遞減高點之下降趨勢線；突破僅為「通行證」，須搭配下方 <b>Launchpad</b>（10/21/50/200S 與 23/65E 糾結上彎，止損可收緊至 ≤ 3%）並確認週線處於 Stage 2。絕不買進位於長期下降趨勢線下方的低位整理樞紐。</li>
+  <li><span class="li-lead"><b>Line → Launchpad → Level（Ross Haber）：</b></span><ul class="sub-pts"><li>盤後畫出 ≥ 3 個遞減高點之下降趨勢線；突破僅為「通行證」，須搭配下方 <b>Launchpad</b>（10/21/50/200S 與 23/65E 糾結上彎，止損可收緊至 ≤ 3%）並確認週線處於 Stage 2。</li><li>絕不買進位於長期下降趨勢線下方的低位整理樞紐。</li></ul></li>
   <li><b>Pocket Pivot 與 Power of 3：</b><b>Pocket Pivot</b>＝盤後確認上漲日成交量高於前 10 日最大下跌日成交量（發生於健康基底內或 8E 附近）；<b>Power of 3</b>＝股價在水平 10/21/50S 下方緊密量縮整理後放量站回。</li>
-  <li><b>財報跳空 DRE 延遲反應進場 × Gap Day Low（與原版 5m 突破性跳空並存）：</b>重大催化劑巨量跳空（MAGNA 53 + CAP 10×10、跳空 &gt; 10%、HVE/HV1/HVIPO 或 900 萬股以上、收盤位 &gt; 75%）：若能盯盤可採原版 5m/15m 首根高點法；採 100% 盤前掛單時則**首日不追價**，立即標定 **Gap Day Low** 為絕對底線，待跳空上方形成數日緊密量縮區間後，盤前於區間上緣掛 <code>BUY STP LMT</code>（止損設區間低點，硬上限 -7%）。盤後收盤跌破 Gap Day Low → 次日盤前立即出場。</li>
+  <li><span class="li-lead"><b>財報跳空 DRE 延遲反應進場 × Gap Day Low（與原版 5m 突破性跳空並存）：</b></span><ul class="sub-pts"><li>重大催化劑巨量跳空（MAGNA 53 + CAP 10×10、跳空 &gt; 10%、HVE/HV1/HVIPO 或 900 萬股以上、收盤位 &gt; 75%）：若能盯盤可採原版 5m/15m 首根高點法；採 100% 盤前掛單時則**首日不追價**，立即標定 **Gap Day Low** 為絕對底線，待跳空上方形成數日緊密量縮區間後，盤前於區間上緣掛 <code>BUY STP LMT</code>（止損設區間低點，硬上限 -7%）。</li><li>盤後收盤跌破 Gap Day Low → 次日盤前立即出場。</li></ul></li>
 </ul>
 
 <h4>4. 盤後 2-Close MA、4 種關鍵反轉 K、雙時間停損與 Anti-Tilt</h4>
 <ul class="rlist">
-  <li><b>盤後 2-Close MA 出場（輔佐而非取代 -7% 硬停損）：</b>盤後確認、次日盤前掛單執行（雙位數 20d ADR 高波股跳過短均線規則；收站回即歸零計數）：
-    <br>• <b>連 2 日收盤 &lt; 21S（或個股慣性 23E）</b>：早期領袖首次回檔次日盤前賣 1/3–1/2；成熟／後期領袖直接全出 100%。
-    <br>• <b>連 2 日收盤 &lt; 50S</b>：次日盤前 100% 出場，並將同細分族群全面轉為防守。
-  </li>
-  <li><b>4 種關鍵反轉 K 線與 RS 破位：</b>防守賣訊補入 ① 放量沖高回落（Downside Reversal）、② 楔形跌破（Wedge Drop）、③ 大幅未回補向下跳空（Large Unfilled Gap Down）、④ 上影線 ≥ 實體 2 倍之射擊之星（Shooting Star），以及 <b>RS 線跌破自身 21 日均線</b>；盤後出現 ≥ 2 項性格轉變群聚 → 次日盤前離場。</li>
+  <li><span class="li-lead"><b>盤後 2-Close MA 出場（輔佐而非取代 -7% 硬停損）：</b> 盤後確認、次日盤前掛單執行（雙位數 20d ADR 高波股跳過短均線規則；收站回即歸零計數）：
+    <br></span><ul class="sub-pts"><li><b>連 2 日收盤 &lt; 21S（或個股慣性 23E）</b>：早期領袖首次回檔次日盤前賣 1/3–1/2；成熟／後期領袖直接全出 100%。
+    <br></li><li><b>連 2 日收盤 &lt; 50S</b>：次日盤前 100% 出場，並將同細分族群全面轉為防守。</li></ul></li>
+  <li><span class="li-lead"><b>4 種關鍵反轉 K 線與 RS 破位：</b> 防守賣訊補入</span><ul class="sub-pts"><li>① 放量沖高回落（Downside Reversal）</li><li>② 楔形跌破（Wedge Drop）</li><li>③ 大幅未回補向下跳空（Large Unfilled Gap Down）</li><li>④ 上影線 ≥ 實體 2 倍之射擊之星（Shooting Star），以及 <b>RS 線跌破自身 21 日均線</b>；盤後出現 ≥ 2 項性格轉變群聚 → 次日盤前離場。</li></ul></li>
   <li><b>雙時間停損與由下而上換股：</b>試單／波段倉 <b>10–14 個交易日</b>原地踏步且有更強 A+ 標的時檢討換股；核心倉滿 <b>13 週</b>不動強制換股。滿倉換股一律先砍最弱持股。</li>
   <li><b>20 筆交易覆盤循環（PTA）：</b>絕不因 3–4 筆虧損就亂改系統規則。每滿 <b>≥ 20 筆已平倉交易</b>依「執行流程（非盈虧）」評分，抓出單一最燒錢的重複錯誤，寫下 1 條具體修正並嚴格跑完下一個 20 筆循環。</li>
-  <li><b>Anti-Tilt 防失控協議：</b>情緒波動虧損後強制離開螢幕 10 分鐘（Swing Reset）；單筆虧損 <b>&gt; 2R</b> 強制<b>冷凍新買 24 小時</b>且接下來 3 筆單筆風險砍半；連損 4–5 筆或回撤 10% 進入試單／現金模式、回撤 <b>15%</b> 強制 100% 現金。每次盤前備單必過 <b>清晰度測試</b>：「若本月盈虧歸零，我還會下這張單嗎？」</li>
+  <li><span class="li-lead"><b>Anti-Tilt 防失控協議：</b></span><ul class="sub-pts"><li>情緒波動虧損後強制離開螢幕 10 分鐘（Swing Reset）</li><li>單筆虧損 <b>&gt; 2R</b> 強制<b>冷凍新買 24 小時</b>且接下來 3 筆單筆風險砍半</li><li>連損 4–5 筆或回撤 10% 進入試單／現金模式、回撤 <b>15%</b> 強制 100% 現金。每次盤前備單必過 <b>清晰度測試</b>：「若本月盈虧歸零，我還會下這張單嗎？」</li></ul></li>
 </ul>
 
           </div>
@@ -4108,7 +4145,7 @@
   <li><b>持股集中度：</b>$20K–$200K 帳戶聚焦 4–5 檔；$5K–$20K 最多 3 檔；$3K 最多 1–2 檔；Leaderboard 模型採單檔滿倉 10%–12.5%（最多 8–10 檔）。</li>
   <li><b>向上金字塔加碼（50% / 30% / 20%）：</b>樞紐點首倉 50% → 上漲 +2% 至 +2.5% 加 30% → 上漲 +4% 至 +5% 補最後 20%（全程嚴守 5% 買區）；絕不向下攤平虧損倉。</li>
   <li><b>突破後回測現實：</b>約 40% 贏家股突破後會回測買點；只要未觸及 -7% 止損，勿因縮量 -2% 至 -3% 回檔恐慌殺出。</li>
-  <li><b>虧損回本不對稱性：</b>-7% 需漲 +7.5%；-8% 需 +8.7%；-10% 需 +11.1%；-20% 需 +25%；-25% 需 +33.3%；-50% 需 +100%；-72%（領袖見頂平均跌幅）需漲 +257%。</li>
+  <li><span class="li-lead"><b>虧損回本不對稱性：</b></span><ul class="sub-pts"><li>-7% 需漲 +7.5%；-8% 需 +8.7%；-10% 需 +11.1%；-20% 需 +25%；-25% 需 +33.3%；-50% 需 +100%</li><li>-72%（領袖見頂平均跌幅）需漲 +257%。</li></ul></li>
 </ul>
 
 <h4>2. 核心持有與時間規則</h4>
@@ -4116,7 +4153,7 @@
   <li><b>20%–25% 獲利了結規則：</b>自買點上漲 +20% 至 +25% 鎖定全部或部分獲利（1/3 至 1/2），多數股票會在此停頓築新底。</li>
   <li><b>8 週持有規則（8-Week Hold Rule）：</b>健康上升趨勢中，第 1–2 階段突破後於 <b>1 至 3 週（15 個交易日）內急漲 ≥ 20%</b>，自突破日起鎖倉抱滿至少 <b>8 週</b>再評估（除非獲利瀕臨全數蒸發）。</li>
   <li><b>IPO 8 週規則：</b>確認上升趨勢中之 IPO 突破抱至第 8 週；屆時獲利 ≥ 5%–10% 且守住 10 週線，續抱至明確跌破 10 週線為止。</li>
-  <li><b>雙時間停損（10–14 日／13 週）：</b>80% 突破股會於第 2 至第 6 週回測；<b>試單／波段倉 10–14 個交易日</b>原地踏步且有更強 A+ 標的時檢討換股；<b>核心倉滿 13 週</b>原地踏步視為沉悶落後股強制換股（滿倉一律先砍最弱持股）。</li>
+  <li><span class="li-lead"><b>雙時間停損（10–14 日／13 週）：</b></span><ul class="sub-pts"><li>80% 突破股會於第 2 至第 6 週回測</li><li><b>試單／波段倉 10–14 個交易日</b>原地踏步且有更強 A+ 標的時檢討換股</li><li><b>核心倉滿 13 週</b>原地踏步視為沉悶落後股強制換股（滿倉一律先砍最弱持股）。</li></ul></li>
 </ul>
 
           </div>
@@ -4143,10 +4180,10 @@
 
 <h4>3. 盤前指令、簡寫標準與模擬單撮合稽核（Anti-Look-Ahead）</h4>
 <ul class="rlist">
-  <li><b>標準指令與簡寫：</b><code>BUY STP LMT</code>、<code>SELL STP</code>、<code>SELL LMT</code>、<code>OCO</code>、<code>BE</code>、<code>SL</code>、<code>1/2・1/3・100%</code>、<code>1R / 2R / 3R+</code>、<code>Open Heat</code>、<code>9E / 21E / 50S</code>、<code>FTD</code>、<code>T-5</code>、<code>RSNH / RSNHBP</code>、<code>CWH / FB / DB / Low Cheat / 3WT</code>、<code>Tier 1 / 2</code>；統一使用「曝險」與「翻漲／收漲／轉跌／收跌」。範例：<code>SELL LMT 1/2 @29.20 (+2R) → BE @26.40 | SELL STP 100% @25.00 (SL)</code>。</li>
+  <li><span class="li-lead"><b>標準指令與簡寫：</b></span><ul class="sub-pts"><li><code>BUY STP LMT</code>、<code>SELL STP</code>、<code>SELL LMT</code>、<code>OCO</code>、<code>BE</code>、<code>SL</code>、<code>1/2・1/3・100%</code>、<code>1R / 2R / 3R+</code>、<code>Open Heat</code>、<code>9E / 21E / 50S</code>、<code>FTD</code>、<code>T-5</code>、<code>RSNH / RSNHBP</code>、<code>CWH / FB / DB / Low Cheat / 3WT</code>、<code>Tier 1 / 2</code>；統一使用「曝險」與「翻漲／收漲／轉跌／收跌」。</li><li>範例：<code>SELL LMT 1/2 @29.20 (+2R) → BE @26.40 | SELL STP 100% @25.00 (SL)</code>。</li></ul></li>
   <li><b>盤前時間戳鎖定（Pre-Market Lock）：</b>開盤前將當日 <code>ORDER_PLANS</code>（含 <code>orderId</code>、<code>ocoGroupId</code> 與美東時間 <code>America/New_York</code>）封存為 <code>orders_YYYY-MM-DD_premarket.json</code>（附 SHA-256）；盤後結算僅允許核銷該份快照。</li>
-  <li><b>真實 OHLC 跳空與滑價撮合（Python Decimal）：</b><code>BUY STP LMT</code>（+0.5%）開高逾限價須 <code>Low ≤ limit</code> 始成交否則標 <code>UNFILLED_GAP_OVER_LIMIT</code>，盤中加計 0.05% 滑價；<code>SELL STP</code> 跳空低於止損<b>強制以真實 Open 成交</b>（絕不美化），盤中扣 0.05% 滑價；<code>SELL LMT</code> 開高於限價以 <code>Open</code> 成交。</li>
-  <li><b>同日雙觸發 5m 驗證、OCO 與平帳斷言：</b>同日同時觸及買點與止損／停利須以 <code>5m</code> K 線驗證 <code>t_buy &lt; t_sell</code>；同 <code>ocoGroupId</code> 一腿成交另一腿標 <code>CANCELED_BY_OCO</code>；發布前強制驗證 <code>初始資金 + 已實現 + 未實現 == 最新 NAV == 現金 + 持倉市值</code>（誤差 ≤ $0.02）。</li>
+  <li><span class="li-lead"><b>真實 OHLC 跳空與滑價撮合（Python Decimal）：</b></span><ul class="sub-pts"><li><code>BUY STP LMT</code>（+0.5%）開高逾限價須 <code>Low ≤ limit</code> 始成交否則標 <code>UNFILLED_GAP_OVER_LIMIT</code>，盤中加計 0.05% 滑價</li><li><code>SELL STP</code> 跳空低於止損<b>強制以真實 Open 成交</b>（絕不美化），盤中扣 0.05% 滑價</li><li><code>SELL LMT</code> 開高於限價以 <code>Open</code> 成交。</li></ul></li>
+  <li><span class="li-lead"><b>同日雙觸發 5m 驗證、OCO 與平帳斷言：</b></span><ul class="sub-pts"><li>同日同時觸及買點與止損／停利須以 <code>5m</code> K 線驗證 <code>t_buy &lt; t_sell</code></li><li>同 <code>ocoGroupId</code> 一腿成交另一腿標 <code>CANCELED_BY_OCO</code></li><li>發布前強制驗證 <code>初始資金 + 已實現 + 未實現 == 最新 NAV == 現金 + 持倉市值</code>（誤差 ≤ $0.02）。</li></ul></li>
 </ul>
 
           </div>
@@ -4214,7 +4251,7 @@
   <li><b>硬性停損（黃金紅線）：</b>自實際買進價無條件於 <b>-7%</b> 停損出場（舊版上限 7%–8%）。</li>
   <li><b>震盪市收緊規則（3:1 風報比）：</b>當盤勢將獲利壓縮至 10%–15%（或 5%–10%），停損收緊至 <b>3%–5%</b>（或 2%–3%）維持 3:1 風報比。</li>
   <li><b>來回吐回規則（Round-Trip Rule）：</b>絕不讓曾達 ≥ 10%（或 15%–20%）的獲利反轉成虧損；動能破壞須在跌回成本前離場。</li>
-  <li><b>四道均線防守：</b><b>10 日 SMA</b>（高潮／快漲股；明確跌破＝收低 ≥ 1% 或盤中低 ≥ 2%）；<b>21 日 EMA</b>（早期領袖黃金追蹤線；連破分批鎖利）；<b>50 日 SMA／10 週線</b>（核心機構支撐；明確跌破＝週收低 ≥ 2% 或放量 ≥ +40% 跌破）；<b>200 日 SMA／40 週線</b>（厚利超大型領袖最後防線）。</li>
+  <li><span class="li-lead"><b>四道均線防守：</b></span><ul class="sub-pts"><li><b>10 日 SMA</b>（高潮／快漲股</li><li>明確跌破＝收低 ≥ 1% 或盤中低 ≥ 2%）</li><li><b>21 日 EMA</b>（早期領袖黃金追蹤線；連破分批鎖利）</li><li><b>50 日 SMA／10 週線</b>（核心機構支撐</li><li>明確跌破＝週收低 ≥ 2% 或放量 ≥ +40% 跌破）</li><li><b>200 日 SMA／40 週線</b>（厚利超大型領袖最後防線）。</li></ul></li>
   <li><b>雙時間停損（機會成本防線）：</b><b>試單／波段倉 10–14 個交易日</b>原地踏步且有更強 A+ 標的時檢討換股；<b>核心倉突破滿 13 週</b>仍原地踏步強制換股，滿倉換股一律由下而上先砍最弱持股。</li>
 </ul>
 
@@ -4254,14 +4291,12 @@
           <div class="rule-acc-body full-acc-body">
             
 <ul class="rlist">
-  <li><b>財報季規則：</b>掌握每檔持股財報日；市場反應重於帳面數字。若財報前剛突破：(a) 僅買 50% 部位，待正向反應再補齊；(b) 滿倉抱過財報須具 ≥ 5%–10% 獲利緩衝；(c) <b>IBD 財報買權策略</b>：買略價外週／月 Call，控制 <code>(權利金 ÷ 股價) × 100 ≤ 4%</code> 作為最大下檔風險。</li>
+  <li><span class="li-lead"><b>財報季規則：</b></span><ul class="sub-pts"><li>掌握每檔持股財報日</li><li>市場反應重於帳面數字。若財報前剛突破：(a) 僅買 50% 部位，待正向反應再補齊</li><li>(b) 滿倉抱過財報須具 ≥ 5%–10% 獲利緩衝</li><li>(c) <b>IBD 財報買權策略</b>：買略價外週／月 Call，控制 <code>(權利金 ÷ 股價) × 100 ≤ 4%</code> 作為最大下檔風險。</li></ul></li>
   <li><b>ETF 交易：</b>套用相同基底型態（杯柄、平底、雙底、50 日線反彈）與賣出規則（-7% 停損、破 50 日線、破趨勢線）。適合板塊 Top 10 但個股缺乏乾淨基底，或降單股財報跳空風險時使用；ETF 不須位於 52 週高點 15% 內。</li>
   <li><b>生技與股息股：</b>生技 Phase 2 正向試驗常觸發機構吸籌，須區分已獲利生技與無營收研發型生技；絕不可單憑殖利率買股息股，須檢核基本面與線型健康度（避開接刀）。</li>
-  <li><b>放空規則（僅限空頭／修正市）：</b>
-    <br>• <b>標的：</b>前波大漲 +300%–400%+ 出現耗竭之舊領袖，且日均量 ≥ 70 萬股防軋空。
-    <br>• <b>三種型態：</b>(1) <b>頭肩頂</b>（構築 5–7 月、右肩低於左肩、2–3 次反彈 10 週線失敗、放量破 10 週線放空）；(2) <b>後期基底失敗</b>（第 3–4+ 階段跌破）；(3) <b>魚雷／L 型</b>（巨量崩破 50 日線後縮量弱勢橫盤）。
-    <br>• <b>五大放空致命錯誤：</b>絕不逆勢猜頭；絕不在跌勢已過度延伸時追空；絕不在見頂數年後放空；絕不放空低量股（&lt; 70 萬股）；嚴守 7%–8% 止損並於獲利 20%–25% 回補。
-  </li>
+  <li><span class="li-lead"><b>放空規則（僅限空頭／修正市）：</b> <br></span><ul class="sub-pts"><li><b>標的：</b>前波大漲 +300%–400%+ 出現耗竭之舊領袖，且日均量 ≥ 70 萬股防軋空。
+    <br></li><li><b>三種型態：</b>(1) <b>頭肩頂</b>（構築 5–7 月、右肩低於左肩、2–3 次反彈 10 週線失敗、放量破 10 週線放空）；(2) <b>後期基底失敗</b>（第 3–4+ 階段跌破）；(3) <b>魚雷／L 型</b>（巨量崩破 50 日線後縮量弱勢橫盤）。
+    <br></li><li><b>五大放空致命錯誤：</b>絕不逆勢猜頭；絕不在跌勢已過度延伸時追空；絕不在見頂數年後放空；絕不放空低量股（&lt; 70 萬股）；嚴守 7%–8% 止損並於獲利 20%–25% 回補。</li></ul></li>
 </ul>
 
           </div>
@@ -4270,10 +4305,10 @@
           <div class="rule-acc-body full-acc-body">
             
 <ul class="rlist">
-  <li><b>核心心理陷阱：</b>「希望（Hope）」（交易中最危險的詞——抱虧損股祈禱回本）；恐懼（FTD 時癱瘓或遇 -2% 正常回檔洗出）；貪婪／過度自信（連勝後主動退一步提現金）；向下攤平；板塊偏見與愛上舊領袖；分析癱瘓（忽略與量價突破衝突的 RSI／MACD／KD 雜訊指標）。</li>
-  <li><b>每日例行（15–30 分鐘）：</b>(1) 檢查 Market Pulse 曝險水位與出貨日數；(2) 掃描放量領漲／領跌股（Stocks on the Move、RS New High、Sector Leaders、IBD 50）；(3) 核對持股相對 10 日／21 EMA／50 日線位置與近期財報日。</li>
-  <li><b>週末例行（1 小時）：</b>(1) 檢視主要指數週線圖與 Top 40 族群排名變化（對比 3 週與 6 週前）；(2) 依基底階段（第 1–2 階段）、族群 #1–#2 排名、流動性與週線緊密度精簡觀察名單；(3) 週一開盤前標定精確買點、5% 買區與股數。</li>
-  <li><b>年度覆盤五問：</b>列印所有贏家與輸家日／週線圖、標註買賣箭頭並自問：(1) 買進時大盤是否處於確認上升趨勢？(2) 是否買進 Top 40 族群且 EPS／營收 ≥ 25% 之領袖？(3) 是否於健康基底買點 5% 內進場？(4) 是否嚴守 7% 止損、20%–25% 獲利規則、8 週持有與來回吐回規則？(5) 哪一個重複壞習慣讓我賠最多錢，該用什麼具體規則根除？</li>
+  <li><span class="li-lead"><b>核心心理陷阱：</b></span><ul class="sub-pts"><li>「希望（Hope）」（交易中最危險的詞——抱虧損股祈禱回本）</li><li>恐懼（FTD 時癱瘓或遇 -2% 正常回檔洗出）</li><li>貪婪／過度自信（連勝後主動退一步提現金）；向下攤平；板塊偏見與愛上舊領袖</li><li>分析癱瘓（忽略與量價突破衝突的 RSI／MACD／KD 雜訊指標）。</li></ul></li>
+  <li><span class="li-lead"><b>每日例行（15–30 分鐘）：</b></span><ul class="sub-pts"><li>(1) 檢查 Market Pulse 曝險水位與出貨日數</li><li>(2) 掃描放量領漲／領跌股（Stocks on the Move、RS New High、Sector Leaders、IBD 50）</li><li>(3) 核對持股相對 10 日／21 EMA／50 日線位置與近期財報日。</li></ul></li>
+  <li><span class="li-lead"><b>週末例行（1 小時）：</b></span><ul class="sub-pts"><li>(1) 檢視主要指數週線圖與 Top 40 族群排名變化（對比 3 週與 6 週前）</li><li>(2) 依基底階段（第 1–2 階段）、族群 #1–#2 排名、流動性與週線緊密度精簡觀察名單</li><li>(3) 週一開盤前標定精確買點、5% 買區與股數。</li></ul></li>
+  <li><span class="li-lead"><b>年度覆盤五問：</b> 列印所有贏家與輸家日／週線圖、標註買賣箭頭並自問：</span><ul class="sub-pts"><li>(1) 買進時大盤是否處於確認上升趨勢？</li><li>(2) 是否買進 Top 40 族群且 EPS／營收 ≥ 25% 之領袖？</li><li>(3) 是否於健康基底買點 5% 內進場？</li><li>(4) 是否嚴守 7% 止損、20%–25% 獲利規則、8 週持有與來回吐回規則？</li><li>(5) 哪一個重複壞習慣讓我賠最多錢，該用什麼具體規則根除？</li></ul></li>
 </ul>
 
           </div>
