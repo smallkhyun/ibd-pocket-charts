@@ -2337,6 +2337,7 @@
   .ord-stp { color: #f87171; font-weight: 600; white-space: nowrap; }
   .ord-s5-result { color: #34d399; font-size: 12px; font-weight: 600; white-space: nowrap; margin-bottom: 2px; }
   .ord-done { color: #34d399; font-weight: 700; white-space: nowrap; }
+  .ord-sl-done { color: #f87171; font-weight: 700; white-space: nowrap; }
   .ord-cxl { color: #64748b; text-decoration: line-through; font-weight: 500; white-space: nowrap; }
   .ord-next { color: #38bdf8; font-size: 12px; font-weight: 600; white-space: nowrap; margin-top: 2px; }
 
@@ -8238,6 +8239,13 @@ function renderOrderGroupsHtml(t) {
     groups.push({ idx: 1, type: items.length > 1 ? 'OCO' : '單掛', items });
   }
 
+  const _isPxIn = (tagStr, arr) => {
+    if (!arr || !arr.length) return false;
+    const m = String(tagStr || '').match(/@\$?([0-9.]+)/);
+    if (!m) return false;
+    const px = Number(m[1]);
+    return arr.some(p => Math.abs(p - px) <= 0.05);
+  };
   if (exec && exec.tpFilled) {
     groups.forEach((g, gi) => {
       g.items.forEach(it => {
@@ -8245,6 +8253,18 @@ function renderOrderGroupsHtml(t) {
           it.cls = 'ord-done';
           it.txt += ' ✓ 已成交';
         } else if (it.cls === 'ord-stp' && gi === 0) {
+          it.cls = 'ord-cxl';
+          it.txt += ' (OCO 取消)';
+        }
+      });
+    });
+  } else if (exec && exec.slFilled) {
+    groups.forEach((g, gi) => {
+      g.items.forEach(it => {
+        if (it.cls === 'ord-stp' && (gi === 0 || _isPxIn(it.txt, exec.slFilledPrices))) {
+          it.cls = 'ord-sl-done';
+          it.txt += ' ✓ 已成交';
+        } else if (it.cls === 'ord-lmt' && (exec.tpCanceled || gi === 0)) {
           it.cls = 'ord-cxl';
           it.txt += ' (OCO 取消)';
         }
@@ -9557,10 +9577,20 @@ renderOpenPositions();
         const symOrds = rawOrders.filter(x => (x.symbol || x.ticker) === sym);
         if (!symOrds.length) return;
         const filledTp = symOrds.find(x => String(x.status || '').toUpperCase() === 'FILLED' && String(x.type || '').toUpperCase().includes('LMT'));
+        const filledSls = symOrds.filter(x => {
+          const st = String(x.status || '').toUpperCase();
+          const tp = String(x.type || '').toUpperCase();
+          return st === 'FILLED' && (tp.includes('STP') || tp.includes('STOP'));
+        });
         const cxlSls = symOrds.filter(x => {
           const st = String(x.status || '').toUpperCase();
           const tp = String(x.type || '').toUpperCase();
           return (st === 'CANCELED' || st === 'CANCELED_BY_OCO') && (tp.includes('STP') || tp.includes('STOP'));
+        });
+        const cxlTps = symOrds.filter(x => {
+          const st = String(x.status || '').toUpperCase();
+          const tp = String(x.type || '').toUpperCase();
+          return (st === 'CANCELED' || st === 'CANCELED_BY_OCO') && tp.includes('LMT');
         });
         const activeSls = symOrds.filter(x => {
           const st = String(x.status || '').toUpperCase();
@@ -9572,8 +9602,11 @@ renderOpenPositions();
           tpFilled: Boolean(filledTp),
           tpQty: filledTp ? Number(filledTp.qty || 0) : 0,
           tpPx: filledTp ? Number(filledTp.fillPx || filledTp.limitPrice || 0) : 0,
-          cxlCount: cxlSls.length,
-          cxlPrices: cxlSls.map(x => Number(x.stopPrice || x.limitPrice || 0)).filter(v => v > 0),
+          slFilled: filledSls.length > 0,
+          slFilledPrices: filledSls.map(x => Number(x.fillPx || x.stopPrice || 0)).filter(v => v > 0),
+          tpCanceled: cxlTps.length > 0,
+          cxlCount: cxlSls.length + cxlTps.length,
+          cxlPrices: cxlSls.concat(cxlTps).map(x => Number(x.stopPrice || x.limitPrice || 0)).filter(v => v > 0),
           activeSlCount: activeSls.length,
           beStopPx: beOrd ? Number(beOrd.stopPrice || 0) : 0
         };
