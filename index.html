@@ -3941,14 +3941,14 @@
     <section id="view-ledger" class="view">
       <div class="card" style="margin-bottom:14px;">
         <div class="card-title">
-          <span>📋 訂單監控與委託歷程（toS Order Monitor）</span>
+          <span>toS Order Monitor</span>
         </div>
         <div class="tos-toolbar" id="tosToolbar">
           <div class="tos-top-bar">
-            <input type="text" class="tos-search" id="tosSymbolSearch" placeholder="搜尋代號 (如 CPA)" oninput="onTosSearchInput(this.value)" />
+            <input type="text" class="tos-search" id="tosSymbolSearch" placeholder="Symbol (e.g. CPA)" oninput="onTosSearchInput(this.value)" />
             <div class="tos-actions">
-              <button type="button" class="tos-act-btn" id="tosToggleAllBtn" onclick="toggleAllTosSteps()">展開 ▾</button>
-              <button type="button" class="tos-act-btn" id="tosResetBtn" onclick="resetTosFilters()">重設</button>
+              <button type="button" class="tos-act-btn" id="tosToggleAllBtn" onclick="toggleAllTosSteps()">Expand ▾</button>
+              <button type="button" class="tos-act-btn" id="tosResetBtn" onclick="resetTosFilters()">Reset</button>
             </div>
           </div>
           <div class="tos-seg-track" id="tosStatusFilters"></div>
@@ -6791,15 +6791,15 @@ function buildTosTickets() {
       const curOpenQty = (led && led.status === 'OPEN' && Number(led.qty) > 0) ? Number(led.qty) : fillOrd.qty;
       const hasActiveOco = (pendingTp.length > 0 || pendingSl.length > 0);
       sideQtyText = hasActiveOco
-        ? `持倉 ${curOpenQty}股 · 進場 ${fmtUsd(fillOrd.trigger)}`
-        : `已成交 BUY ${buyPctStr}(+${fillOrd.qty}) @ ${fmtUsd(fillOrd.trigger)}`;
-      orderTypeTag = hasActiveOco ? 'OCO 保護中' : (isBuyLmt ? 'LMT' : 'STP LMT');
+        ? `POS ${curOpenQty}sh · ENTRY ${fmtUsd(fillOrd.trigger)}`
+        : `FILLED BUY ${buyPctStr}(+${fillOrd.qty}) @ ${fmtUsd(fillOrd.trigger)}`;
+      orderTypeTag = hasActiveOco ? '1st TRG OCO' : (isBuyLmt ? 'LMT' : 'STP LMT');
       const bracketTxt = (initSl != null && tpRef != null)
-        ? `（附 OCO：SL ${fmtUsd(initSl)} / TP ${fmtUsd(tpRef)}）`
-        : (initSl != null ? `（附硬止損 SL ${fmtUsd(initSl)}）` : '');
+        ? ` (OCO: SL ${fmtUsd(initSl)} / TP ${fmtUsd(tpRef)})`
+        : (initSl != null ? ` (SL ${fmtUsd(initSl)})` : '');
       steps.push({
         date: startDate,
-        time: `${shortStart} 盤前`,
+        time: `${shortStart} PRE`,
         tag: 'SUBMITTED',
         cls: '',
         tif: 'DAY',
@@ -6807,11 +6807,11 @@ function buildTosTickets() {
       });
       steps.push({
         date: startDate,
-        time: `${shortStart} 開收盤`,
+        time: `${shortStart} RTH`,
         tag: 'FILLED',
         cls: 'is-filled',
         tif: 'FILL',
-        desc: `成交 ${buyPctStr}(+${fillOrd.qty}股) @ ${fmtUsd(fillOrd.trigger)} → OCO 保護單生效`
+        desc: `FILLED ${buyPctStr}(+${fillOrd.qty}sh) @ ${fmtUsd(fillOrd.trigger)} → OCO WORKING`
       });
 
       if (fillOrd.status === 'STOPPED') {
@@ -6824,7 +6824,7 @@ function buildTosTickets() {
           tag: 'STOPPED',
           cls: 'is-stopped',
           tif: 'STP MKT',
-          desc: `觸發硬止損 SELL STP 100%(-${fillOrd.qty}) ${ticker} @ ${fmtUsd(exitPx)} 全清（${pnlStr}）`
+          desc: `STOPPED SELL STP 100%(-${fillOrd.qty}) ${ticker} @ ${fmtUsd(exitPx)} (${pnlStr})`
         });
       } else {
         const expDate = expiredOrders[0] ? expiredOrders[0].date : '';
@@ -6832,37 +6832,37 @@ function buildTosTickets() {
         if (led && led.activeSl != null && led.sl != null && Math.abs(led.activeSl - led.sl) > 0.005) {
           steps.push({
             date: modDate,
-            time: `${fmtShortDate(modDate)} 盤前`,
+            time: `${fmtShortDate(modDate)} PRE`,
             tag: 'MODIFIED',
             cls: 'is-modified',
             tif: 'GTC',
-            desc: `達 +${Number(led.r).toFixed(2)}R 啟動 Free Roll，修改止損 ${fmtUsd(led.sl)} → ${fmtUsd(led.activeSl)} (BE)`
+            desc: `+${Number(led.r).toFixed(2)}R Free Roll · TRAIL SL ${fmtUsd(led.sl)} → ${fmtUsd(led.activeSl)} (BE)`
           });
         } else if (pendingSl.length >= 2) {
-          const slParts = pendingSl.map((x, idx) => `${getQtyRatioTag(x, fillOrd.qty, idx === 0 ? '1/2' : '1/2')}(-${x.qty}) @ ${fmtUsd(x.sl != null ? x.sl : x.trigger)}`).join(' ＋ ');
+          const slParts = pendingSl.map((x, idx) => `${getQtyRatioTag(x, fillOrd.qty, idx === 0 ? '1/2' : '1/2')}(-${x.qty}) @ ${fmtUsd(x.sl != null ? x.sl : x.trigger)}`).join(' + ');
           steps.push({
             date: modDate,
             time: `${fmtShortDate(modDate)} 盤前`,
             tag: 'MODIFIED',
             cls: 'is-modified',
             tif: 'GTC',
-            desc: `止損拆為兩段保護：${slParts}`
+            desc: `SPLIT SL: ${slParts}`
           });
         }
         if (expiredOrders.length > 0) {
           steps.push({
             date: expDate,
-            time: `${fmtShortDate(expDate)} 收盤`,
+            time: `${fmtShortDate(expDate)} EOD`,
             tag: 'WORKING',
             cls: 'is-working',
             tif: 'GTC',
-            desc: `當日未觸發 TP／SL，GTC OCO 單延續有效`
+            desc: `UNFILLED EOD · GTC OCO WORKING`
           });
         }
         extraFills.forEach(fx => {
           const fPx = Number(fx.fillPrice || fx.trigger || 0);
           const fDt = fx.date || latestDate;
-          const fTime = fx.fillTime ? `${fmtShortDate(fDt)} ${fx.fillTime}` : `${fmtShortDate(fDt)} 盤中`;
+          const fTime = fx.fillTime ? `${fmtShortDate(fDt)} ${fx.fillTime}` : `${fmtShortDate(fDt)} RTH`;
           const isLmt = String(fx.action || '').includes('LMT') || String(fx.action || '').includes('Limit') || fx.isTp;
           const cmdLbl = isLmt ? 'SELL LMT' : 'SELL STP';
           steps.push({
@@ -6871,7 +6871,7 @@ function buildTosTickets() {
             tag: 'FILLED',
             cls: 'is-filled',
             tif: isLmt ? 'LMT' : 'STP',
-            desc: `已成交 ${cmdLbl} (-${fx.qty}股) ${ticker} @ ${fmtUsd(fPx)}${fx.rLabel ? ' (' + fx.rLabel + ')' : ''}`
+            desc: `FILLED ${cmdLbl} (-${fx.qty}sh) ${ticker} @ ${fmtUsd(fPx)}${fx.rLabel ? ' (' + fx.rLabel + ')' : ''}`
           });
         });
         cxlOrds.forEach(cx => {
@@ -6879,11 +6879,11 @@ function buildTosTickets() {
           const cmdLbl = String(cx.action || '').includes('Limit') ? 'SELL LMT' : 'SELL STP';
           steps.push({
             date: cDt,
-            time: `${fmtShortDate(cDt)} 盤中`,
+            time: `${fmtShortDate(cDt)} RTH`,
             tag: 'CANCELED',
             cls: '',
             tif: 'OCO CXL',
-            desc: `OCO 連動撤單：${cmdLbl} (${cx.qty}股) @ ${fmtUsd(cx.trigger)}`
+            desc: `OCO CANCELED: ${cmdLbl} (${cx.qty}sh) @ ${fmtUsd(cx.trigger)}`
           });
         });
         if (pendingTp.length > 0 || pendingSl.length > 0) {
@@ -6899,11 +6899,11 @@ function buildTosTickets() {
           const slStr = pendingSl.map((x, idx) => `SELL STP ${getQtyRatioTag(x, curOpenQty, pendingSl.length >= 2 ? (idx === 0 ? '1/2' : '1/2') : '100%')}(-${x.qty}) @ ${fmtUsd(x.sl != null ? x.sl : x.trigger)}`).join(' / ');
           steps.push({
             date: latestDate,
-            time: `${fmtShortDate(latestDate)} 盤前`,
+            time: `${fmtShortDate(latestDate)} PRE`,
             tag: 'WORKING',
             cls: 'is-working',
             tif: 'GTC',
-            desc: `OCO 掛單中：${[tpStr, slStr].filter(Boolean).join(' ｜ ')}`
+            desc: `WORKING OCO: ${[tpStr, slStr].filter(Boolean).join(' | ')}`
           });
         }
       }
@@ -6922,11 +6922,11 @@ function buildTosTickets() {
       });
       steps.push({
         date: startDate,
-        time: `${shortStart} 收盤`,
+        time: `${shortStart} EOD`,
         tag: 'CANCELED',
         cls: '',
         tif: 'CXL',
-        desc: cxlOrd.note || '未觸發買點，主動撤單（CXL）'
+        desc: 'UNTRIGGERED EOD · CANCELED (DAY)'
       });
     } else if (pendingBuy.length > 0) {
       const pb = pendingBuy[0];
@@ -6936,7 +6936,7 @@ function buildTosTickets() {
       sideQtyText = `BUY ${buyPctStr}(+${pb.qty}) @ ${fmtUsd(pb.trigger)}`;
       steps.push({
         date: pb.date,
-        time: `${fmtShortDate(pb.date)} 盤前`,
+        time: `${fmtShortDate(pb.date)} PRE`,
         tag: 'WORKING',
         cls: 'is-working',
         tif: 'DAY',
@@ -6997,7 +6997,7 @@ function toggleAllTosSteps() {
   tosExpandedSet.clear();
   if (tosAllExpanded) allTickets.forEach(t => tosExpandedSet.add(t.ordId));
   const btn = document.getElementById('tosToggleAllBtn');
-  if (btn) btn.textContent = tosAllExpanded ? '收合 ▴' : '展開 ▾';
+  if (btn) btn.textContent = tosAllExpanded ? 'Collapse ▴' : 'Expand ▾';
   renderTosMonitor();
 }
 
@@ -7046,7 +7046,7 @@ function renderTosMonitor() {
   const symWrap = document.getElementById('tosSymbolFilters');
   if (symWrap) {
     const syms = allTickets.map(t => t.ticker);
-    symWrap.innerHTML = `<span class="tos-lbl">股票</span>` +
+    symWrap.innerHTML = `<span class="tos-lbl">SYM</span>` +
       `<button type="button" class="tos-chip ${tosSymbolVal === 'ALL' && !tosSearchVal ? 'active' : ''}" onclick="setTosSymbol('ALL')">ALL</button>` +
       syms.map(s => `<button type="button" class="tos-chip ${tosSymbolVal === s ? 'active' : ''}" onclick="setTosSymbol('${escHtml(s)}')">${escHtml(s)}</button>`).join('');
   }
@@ -7055,7 +7055,7 @@ function renderTosMonitor() {
   const dtWrap = document.getElementById('tosDateFilters');
   if (dtWrap) {
     const allDates = Array.from(new Set(ORDER_PLANS.map(o => o.date).filter(Boolean))).sort((a, b) => b.localeCompare(a));
-    dtWrap.innerHTML = `<span class="tos-lbl">日期</span>` +
+    dtWrap.innerHTML = `<span class="tos-lbl">DATE</span>` +
       `<button type="button" class="tos-chip ${tosDateVal === 'ALL' ? 'active' : ''}" onclick="setTosDate('ALL')">ALL</button>` +
       allDates.map(d => `<button type="button" class="tos-chip ${tosDateVal === d ? 'active' : ''}" onclick="setTosDate('${escHtml(d)}')">${fmtShortDate(d)}</button>`).join('');
   }
@@ -7073,7 +7073,7 @@ function renderTosMonitor() {
   const listEl = document.getElementById('tosOrderList');
   if (!listEl) return;
   if (!filtered.length) {
-    listEl.innerHTML = `<div class="tos-empty">目前篩選條件無符合之委託單（可點「重設篩選」顯示全部 ${allTickets.length} 筆）</div>`;
+    listEl.innerHTML = `<div class="tos-empty">No matching orders (Click "Reset" to show all ${allTickets.length})</div>`;
     return;
   }
 
@@ -9893,7 +9893,7 @@ function updateOrderLiveSummary(forceDate) {
   const latestDate = dates[0] || '';
   const scopeDate = (activeDt && activeDt !== 'ALL') ? activeDt : '';
   const todayList = scopeDate ? ORDER_PLANS.filter(o => o.date === scopeDate) : ORDER_PLANS;
-  const scopeLabel = scopeDate ? `${scopeDate.slice(5).replace('-', '/')} 動態` : (latestDate ? `全部動態（最新 ${latestDate.slice(5).replace('-', '/')}）` : '全部動態');
+  const scopeLabel = scopeDate ? `${scopeDate.slice(5).replace('-', '/')} LIVE` : (latestDate ? `ALL LIVE (Latest ${latestDate.slice(5).replace('-', '/')})` : 'ALL LIVE');
   const filled = todayList.filter(o => o.status === 'FILLED' || o.status === 'STOPPED');
   const active = todayList.filter(o => o.status === 'PENDING' || o.status === 'TP_PENDING' || o.status === 'SL_PENDING' || o.status === 'WORKING');
   const beCnt = active.filter(o => o.isDynamicBe || String(o.orderId || '').includes('BE')).length;
@@ -9913,13 +9913,13 @@ function updateOrderLiveSummary(forceDate) {
 
   const parts = [];
   const filledTxt = filled.length
-    ? `<span class="ols-ok">已成交 ${filled.length}（${Array.from(new Set(filled.map(x => escHtml(x.ticker)))).join(', ')}）</span>`
-    : `<span class="ols-muted">已成交 0</span>`;
+    ? `<span class="ols-ok">FILLED ${filled.length} (${Array.from(new Set(filled.map(x => escHtml(x.ticker)))).join(', ')})</span>`
+    : `<span class="ols-muted">FILLED 0</span>`;
   parts.push(`<span class="ols-item">${filledTxt}</span>`);
-  parts.push(`<span class="ols-item"><span class="ols-sky">生效中 ${active.length}</span>${beCnt ? `<span class="ols-muted">（含保本補單 ${beCnt}）</span>` : ''}</span>`);
-  if (cxlCnt > 0) parts.push(`<span class="ols-item ols-muted">OCO 撤單 ${cxlCnt}</span>`);
+  parts.push(`<span class="ols-item"><span class="ols-sky">WORKING ${active.length}</span>${beCnt ? `<span class="ols-muted"> (${beCnt} BE_TRAIL)</span>` : ''}</span>`);
+  if (cxlCnt > 0) parts.push(`<span class="ols-item ols-muted">OCO CXL ${cxlCnt}</span>`);
   if (nearest && Math.abs(nearest.dist) <= 2.5) {
-    parts.push(`<span class="ols-item ols-warn">最近警戒：${escHtml(nearest.ticker)} 距止損 ${nearest.dist.toFixed(1)}%（$${nearest.px.toFixed(2)}）</span>`);
+    parts.push(`<span class="ols-item ols-warn">ALERT: ${escHtml(nearest.ticker)} STOP ${nearest.dist.toFixed(1)}% ($${nearest.px.toFixed(2)})</span>`);
   }
   el.innerHTML = `<span class="ols-item"><strong>${escHtml(scopeLabel)}</strong></span>` + parts.join('<span class="ols-muted">｜</span>');
   el.style.display = 'flex';
