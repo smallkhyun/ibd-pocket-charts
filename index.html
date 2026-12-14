@@ -2028,8 +2028,11 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    width: 100%;
+    min-width: 0;
   }
+  .tos-leg-row.c-cxl { color: #94a3b8; font-weight: 600; }
   .tos-hd-right {
     display: flex;
     align-items: center;
@@ -2050,9 +2053,15 @@
     font-weight: 700;
     color: #cbd5e1;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .tos-type-tag {
-    font-size: 11.5px;
+    margin-left: auto;
+    flex-shrink: 0;
+    font-size: 12px;
     font-weight: 700;
     color: #cbd5e1;
     background: #172133;
@@ -7111,29 +7120,64 @@ function renderTosMonitor() {
     let dispDate = dateSpan;
     let showOcoBar = true;
 
+    let customLegBoxHtml = '';
+    const _fmtExecHeader = (desc) => {
+      const mQ = String(desc || '').match(/\(([+-]?\d+)(?:sh)?\)/);
+      const mP = String(desc || '').match(/@\s*\$([0-9.]+)/);
+      const qStr = mQ ? `${mQ[1]}sh` : '';
+      const pStr = mP ? `@ $${Number(mP[1]).toFixed(2)}` : '';
+      return [qStr, pStr].filter(Boolean).join(' · ');
+    };
+    const _cleanLegDesc = (desc, tickerSym) => {
+      return String(desc || '')
+        .replace(/^(?:FILLED|STOPPED|OCO CANCELED:?)\s+/i, '')
+        .replace(new RegExp(`\\s+${tickerSym}\\s+`, 'g'), ' ')
+        .trim();
+    };
+
     if (tosStatusVal === 'FILLED') {
       const fStep = stepsToShow[stepsToShow.length - 1];
       dispStatus = (fStep && fStep.tag === 'STOPPED') ? 'STOPPED' : 'FILLED';
       dispType = (fStep && fStep.tif && fStep.tif !== 'FILL') ? fStep.tif : 'LMT';
       dispTif = 'DAY';
       if (fStep && fStep.date) dispDate = fmtShortDate(fStep.date);
-      dispSide = fStep ? fStep.desc.replace(/^FILLED\s+/, '').replace(/^STOPPED\s+/, '') : t.sideQtyText;
+      const hdrMeta = _fmtExecHeader(fStep ? fStep.desc : '');
+      dispSide = hdrMeta ? `EXEC ${hdrMeta}` : t.sideQtyText;
       showOcoBar = false;
+      customLegBoxHtml = `<div class="tos-leg-box">${stepsToShow.map((s, idx) => {
+        const cleanTxt = _cleanLegDesc(s.desc, t.ticker);
+        const isStp = cleanTxt.includes('SELL STP') || s.tag === 'STOPPED';
+        const rowCls = isStp ? 'c-sl' : 'c-tp';
+        const lbl = stepsToShow.length > 1 ? `FILL ${idx + 1}` : 'FILL';
+        return `<div class="tos-solo-grp" style="${idx === 0 ? 'border-top:none;padding-top:0;margin-top:0;' : ''}">
+          <span class="tos-solo-lbl">${lbl}</span>
+          <div class="tos-solo-line"><div class="tos-leg-row ${rowCls}">${escHtml(cleanTxt)}</div></div>
+        </div>`;
+      }).join('')}</div>`;
     } else if (tosStatusVal === 'CANCELED') {
       const cStep = stepsToShow[0];
       dispStatus = 'CANCELED';
-      dispType = (cStep && cStep.tif) ? cStep.tif : 'CXL';
+      dispType = (cStep && String(cStep.tif || '').includes('OCO')) ? 'OCO' : 'CXL';
       dispTif = 'DAY';
       if (cStep && cStep.date) dispDate = fmtShortDate(cStep.date);
+      const hdrMeta = _fmtExecHeader(cStep ? cStep.desc : '');
       dispSide = stepsToShow.length > 1
-        ? `${stepsToShow.length} CANCELED LEGS`
-        : (cStep ? cStep.desc.replace(/^OCO CANCELED:\s*/, '') : t.sideQtyText);
+        ? `CXL ${stepsToShow.length} LEGS`
+        : (hdrMeta ? `CXL ${hdrMeta}` : 'CXL ORDER');
       showOcoBar = false;
+      customLegBoxHtml = `<div class="tos-leg-box">${stepsToShow.map((s, idx) => {
+        const cleanTxt = _cleanLegDesc(s.desc, t.ticker);
+        const lbl = stepsToShow.length > 1 ? `CXL ${idx + 1}` : 'CXL';
+        return `<div class="tos-solo-grp" style="${idx === 0 ? 'border-top:none;padding-top:0;margin-top:0;' : ''}">
+          <span class="tos-solo-lbl">${lbl}</span>
+          <div class="tos-solo-line"><div class="tos-leg-row c-cxl">${escHtml(cleanTxt)}</div></div>
+        </div>`;
+      }).join('')}</div>`;
     }
 
     const tone = dispStatus === 'WORKING' ? 'pos' : (dispStatus === 'STOPPED' ? 'neg' : (dispStatus === 'FILLED' ? 'pos' : ''));
-    const ocoBarHtml = showOcoBar ? renderTosOcoBrackets(t) : '';
-    const stepsHtml = stepsToShow.map(s => {
+    const ocoBarHtml = showOcoBar ? renderTosOcoBrackets(t) : customLegBoxHtml;
+    const stepsHtml = (tosStatusVal === 'FILLED' || tosStatusVal === 'CANCELED') ? '' : stepsToShow.map(s => {
       const tagTone = s.tag === 'FILLED' ? 'pos' : (s.tag === 'MODIFIED' ? 'sky' : (s.tag === 'WORKING' ? 'warn' : (s.tag === 'STOPPED' ? 'neg' : '')));
       const matchCls = (tosDateVal !== 'ALL' && s.date === tosDateVal) ? 'is-date-match' : '';
       return `<div class="tos-step ${s.cls} ${matchCls}">
