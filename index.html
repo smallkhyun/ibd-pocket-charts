@@ -9962,7 +9962,9 @@ function updateOrderLiveSummary(forceDate) {
   const filled = todayList.filter(o => o.status === 'FILLED' || o.status === 'STOPPED');
   const active = todayList.filter(o => o.status === 'PENDING' || o.status === 'TP_PENDING' || o.status === 'SL_PENDING' || o.status === 'WORKING');
   const beCnt = active.filter(o => o.isDynamicBe || String(o.orderId || '').includes('BE')).length;
-  const cxlCnt = todayList.filter(o => o.status === 'CANCELED' || o.status === 'CANCELED_BY_OCO').length;
+  const beList = active.filter(o => o.isDynamicBe || String(o.orderId || '').includes('BE'));
+  const cxlList = todayList.filter(o => o.status === 'CANCELED' || o.status === 'CANCELED_BY_OCO');
+  const cxlCnt = cxlList.length;
 
   let nearest = null;
   active.filter(o => !o.isTp).forEach(o => {
@@ -9977,14 +9979,23 @@ function updateOrderLiveSummary(forceDate) {
   });
 
   const parts = [];
-  const filledTxt = filled.length
-    ? `<span class="ols-ok">FILLED ${filled.length} (${Array.from(new Set(filled.map(x => escHtml(x.ticker)))).join(', ')})</span>`
-    : `<span class="ols-muted">FILLED 0</span>`;
-  parts.push(`<span class="ols-item">${filledTxt}</span>`);
-  parts.push(`<span class="ols-item"><span class="ols-sky">WORKING ${active.length}</span>${beCnt ? `<span class="ols-muted"> (${beCnt} BE_TRAIL)</span>` : ''}</span>`);
-  if (cxlCnt > 0) parts.push(`<span class="ols-item ols-muted">OCO CXL ${cxlCnt}</span>`);
+  if (filled.length > 0) {
+    const fSyms = Array.from(new Set(filled.map(x => escHtml(x.ticker)))).join(', ');
+    parts.push(`<span class="ols-item"><span class="ols-ok">FILLED ${filled.length} (${fSyms})</span></span>`);
+  }
+  if (cxlCnt > 0) {
+    const cSyms = Array.from(new Set(cxlList.map(x => escHtml(x.ticker)))).join(', ');
+    parts.push(`<span class="ols-item ols-muted">OCO CXL ${cxlCnt} (${cSyms})</span>`);
+  }
+  if (beList.length > 0) {
+    const bSyms = Array.from(new Set(beList.map(x => escHtml(x.ticker)))).join(', ');
+    parts.push(`<span class="ols-item"><span class="ols-sky">BE_TRAIL ${beList.length} (${bSyms})</span></span>`);
+  }
   if (nearest && Math.abs(nearest.dist) <= 2.5) {
     parts.push(`<span class="ols-item ols-warn">ALERT: ${escHtml(nearest.ticker)} STOP ${nearest.dist.toFixed(1)}% ($${nearest.px.toFixed(2)})</span>`);
+  }
+  if (!parts.length) {
+    parts.push(`<span class="ols-item ols-muted">NO TRIGGERED UPDATES</span>`);
   }
   el.innerHTML = `<span class="ols-item"><strong>${escHtml(scopeLabel)}</strong></span>` + parts.join('<span class="ols-muted">｜</span>');
   el.style.display = 'flex';
