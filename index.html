@@ -2326,6 +2326,7 @@
   .ord-s5-dot { width: 10px; flex-shrink: 0; text-align: center; color: #64748b; font-weight: 900; }
   .ord-lmt { color: #34d399; font-weight: 600; white-space: nowrap; }
   .ord-stp { color: #f87171; font-weight: 600; white-space: nowrap; }
+  .ord-s5-result { color: #34d399; font-size: 12px; font-weight: 600; white-space: nowrap; margin-bottom: 2px; }
 
   /* Patch 68: Journal trading rationale + synced grouped order instructions underneath */
   #journalPreMarketOrders .j-row { align-items: flex-start; padding-bottom: 8px; border-bottom: 1px solid rgba(31,43,61,0.55); }
@@ -8078,7 +8079,8 @@ function renderOrderGroupsHtml(t) {
     groups.push({ idx: 1, type: items.length > 1 ? 'OCO' : '單掛', items });
   }
 
-  return `<div class="ord-s5-wrap">${groups.map(g => {
+  const resHtml = t.orderResultNote ? `<div class="ord-s5-result">${escHtml(t.orderResultNote)}</div>` : '';
+  return `<div class="ord-s5-wrap">${resHtml}${groups.map(g => {
     const lbl = `組${g.idx} ${escHtml(g.type)}`;
     if (g.items.length >= 2) {
       return `<div class="ord-s5-oco">
@@ -9206,6 +9208,14 @@ renderOpenPositions();
         if (isFreeRoll) t.tag = 'Free Roll';
         if (symFilledTp.length > 0 && tpOrds.length === 0) {
           t.cmdTp = '';
+          const ftp = symFilledTp[0];
+          const fQty = Number(ftp.qty || 0);
+          const fPx = Number(ftp.filledPrice || ftp.limitPrice || 0);
+          const rPerSh = Math.max(0, Number(t.entry || 0) - Number(t.sl || 0));
+          const rMult = rPerSh > 0 && fPx > 0 ? Math.round((fPx - Number(t.entry || 0)) / rPerSh) : 2;
+          t.orderResultNote = fPx > 0
+            ? `✓ +${rMult}R 已成交 ${fQty}股 @${fPx.toFixed(2)}（原 OCO 取消）`
+            : `✓ 已成交 ${fQty}股（原 OCO 取消）`;
         } else if (tpOrds.length > 0) {
           const tp0 = tpOrds[0];
           const tpPx = Number(tp0.limitPrice || tp0.stopPrice || 0);
