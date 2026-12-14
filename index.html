@@ -2581,7 +2581,10 @@
       min-width: 0 !important;
     }
     #journalPreMarketOrders .ord-lmt,
-    #journalPreMarketOrders .ord-stp {
+    #journalPreMarketOrders .ord-stp,
+    #journalPreMarketOrders .ord-done,
+    #journalPreMarketOrders .ord-sl-done,
+    #journalPreMarketOrders .ord-cxl {
       white-space: normal !important;
       overflow-wrap: anywhere !important;
       font-size: 12px !important;
@@ -4065,7 +4068,7 @@
             <div class="j-row"><span class="j-sym t-shop">SHOP</span><div class="j-txt">爆量收漲 <strong>+10.31%</strong>（+1.38R），依延伸留任規則續留觀察</div></div>
           </div>
           <div class="j-sec-lbl">12/14 盤前交易想法與防守邏輯（紅燈新買 0 筆・加碼凍結）</div>
-          <div class="j-ticker-list" id="journalPreMarketOrders">
+          <div class="j-ticker-list" id="journalPreMarketOrders" data-j-order-date="2026-12-14">
             <div class="j-row"><span class="j-sym t-cpa">CPA</span><div class="j-txt"><div class="j-thought">已拉開安全墊（+2.10R），把全部 16 股止損上移到成本 <strong>$149.43</strong> 鎖定保本、讓風險歸零；上方預留 1/2 在 <strong>$161.91（+3R）</strong> 等逢高收割，另一半繼續跟著趨勢跑。</div><div class="j-ord-sub" data-j-order-ticker="CPA"></div></div></div>
             <div class="j-row"><span class="j-sym t-shop">SHOP</span><div class="j-txt"><div class="j-thought">前日爆量漲逾 10%，離 +2R（<strong>$165.96</strong>）只差一步，先排好 1/2 停利準備入袋；下方刻意分兩段守——跌破 21 EMA（<strong>$146.33</strong>）先減半降壓，真破初始防線 <strong>$143.19</strong> 才全清，避免被盤中洗盤一次掃出。</div><div class="j-ord-sub" data-j-order-ticker="SHOP"></div></div></div>
             <div class="j-row"><span class="j-sym t-docu">DOCU</span><div class="j-txt"><div class="j-thought">目前最貼近止損區（距 21 EMA 與硬止損都很近），屬於優先警戒部位；規劃跌破 <strong>$81.43</strong> 先砍 1/2 止血、破 <strong>$79.89</strong> 徹底退場，若能轉強反彈到 <strong>$97.92（+2R）</strong> 再減半保本。</div><div class="j-ord-sub" data-j-order-ticker="DOCU"></div></div></div>
@@ -8169,10 +8172,10 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // === Patch 67: Style 5 OCO Bracket Tree Formatter (Supports 1 / 2 / 3+ Order Groups) ===
-function renderOrderGroupsHtml(t) {
+function renderOrderGroupsHtml(t, execOverride) {
   const preQty = Math.max(Number(t.filledBuyQty || 0), Number(t.qty || 0));
   const totalQty = Math.max(0, preQty);
-  const exec = t.preMarketExec || null;
+  const exec = (execOverride !== undefined) ? execOverride : (t.preMarketExec || null);
   const _isPxCanceled = (tagStr) => {
     if (!exec || !exec.cxlPrices || !exec.cxlPrices.length) return false;
     const m = String(tagStr || '').match(/@([0-9.]+)/);
@@ -8259,9 +8262,10 @@ function renderOrderGroupsHtml(t) {
       });
     });
   } else if (exec && exec.slFilled) {
+    const isFullSl = Boolean(exec.fullSlFilled || (exec.slFilledQty && totalQty > 0 && exec.slFilledQty >= totalQty));
     groups.forEach((g, gi) => {
       g.items.forEach(it => {
-        if (it.cls === 'ord-stp' && (gi === 0 || _isPxIn(it.txt, exec.slFilledPrices))) {
+        if (it.cls === 'ord-stp' && (isFullSl || gi === 0 || _isPxIn(it.txt, exec.slFilledPrices))) {
           it.cls = 'ord-sl-done';
           it.txt += ' ✓ 已成交';
         } else if (it.cls === 'ord-lmt' && (exec.tpCanceled || gi === 0)) {
@@ -8294,12 +8298,19 @@ function renderOrderGroupsHtml(t) {
 // === Patch 68: Inject synced grouped order instructions below each journal trading thought ===
 function renderJournalOrderSubs() {
   if (typeof renderOrderGroupsHtml !== 'function') return;
-  const openMap = {};
-  LEDGER.filter(t => t.status === 'OPEN').forEach(t => { openMap[t.ticker] = t; });
+  const allMap = {};
+  LEDGER.forEach(t => {
+    if (!allMap[t.ticker] || t.status === 'OPEN') allMap[t.ticker] = t;
+  });
+  const byDate = (typeof window !== 'undefined' && window.__PREMARKET_EXEC_BY_DATE) ? window.__PREMARKET_EXEC_BY_DATE : {};
   document.querySelectorAll('[data-j-order-ticker]').forEach(el => {
     const tk = el.getAttribute('data-j-order-ticker');
-    const item = openMap[tk];
-    if (item) el.innerHTML = renderOrderGroupsHtml(item);
+    const item = allMap[tk];
+    if (!item) return;
+    const host = el.closest('[data-j-order-date]');
+    const planDate = (host && host.getAttribute('data-j-order-date')) || el.getAttribute('data-j-order-date') || '';
+    const dayExec = (planDate && byDate[planDate] && byDate[planDate][tk]) ? byDate[planDate][tk] : null;
+    el.innerHTML = renderOrderGroupsHtml(item, dayExec);
   });
 }
 renderJournalOrderSubs();
@@ -9370,7 +9381,7 @@ renderOpenPositions();
       }
     } catch (e) {}
 
-    ['renderOpenPositions', 'renderWatchlist', 'renderLedger', 'renderReports', 'renderCalendar', 'renderCumPnlAndDd', 'renderDailyPnl', 'renderEdgeKpis', 'renderRadarSvg', 'renderTosMonitor'].forEach(fn => {
+    ['renderOpenPositions', 'renderJournalOrderSubs', 'renderWatchlist', 'renderLedger', 'renderReports', 'renderCalendar', 'renderCumPnlAndDd', 'renderDailyPnl', 'renderEdgeKpis', 'renderRadarSvg', 'renderTosMonitor'].forEach(fn => {
       try { if (typeof window[fn] === 'function') window[fn](); } catch (e) {}
     });
 
@@ -9570,12 +9581,16 @@ renderOpenPositions();
           });
         }
       });
-      // Patch 151: Annotate pre-market plan execution state (locked to pre-market qty, no intraday order mutation)
-      LEDGER.forEach(t => {
-        if (t.status !== 'OPEN') return;
-        const sym = t.ticker;
-        const symOrds = rawOrders.filter(x => (x.symbol || x.ticker) === sym);
-        if (!symOrds.length) return;
+      // Patch 158: Build date-scoped pre-market execution map (strict same-date isolation; future dates never mutate past journal entries)
+      const _extractOrderDate = (o) => {
+        const oid = String(o.orderId || o.id || '');
+        const mId = oid.match(/(20\d{2})(\d{2})(\d{2})/);
+        if (mId) return `${mId[1]}-${mId[2]}-${mId[3]}`;
+        const rawD = String(o.date || o.orderDate || o.tradeDate || '').slice(0, 10);
+        return /^20\d{2}-\d{2}-\d{2}$/.test(rawD) ? rawD : '';
+      };
+      const _buildPreExec = (symOrds, preQty, entryPx) => {
+        if (!symOrds || !symOrds.length) return null;
         const filledTp = symOrds.find(x => String(x.status || '').toUpperCase() === 'FILLED' && String(x.type || '').toUpperCase().includes('LMT'));
         const filledSls = symOrds.filter(x => {
           const st = String(x.status || '').toUpperCase();
@@ -9597,12 +9612,15 @@ renderOpenPositions();
           const tp = String(x.type || '').toUpperCase();
           return (st === 'WORKING' || st === 'PENDING') && (tp.includes('STP') || tp.includes('STOP'));
         });
-        const beOrd = activeSls.find(x => String(x.orderId || '').includes('BE') || Math.abs(Number(x.stopPrice || 0) - Number(t.entry || 0)) <= 0.05);
-        t.preMarketExec = {
+        const slFilledQty = filledSls.reduce((acc, x) => acc + Number(x.qty || 0), 0);
+        const beOrd = activeSls.find(x => String(x.orderId || '').includes('BE') || Math.abs(Number(x.stopPrice || 0) - Number(entryPx || 0)) <= 0.05);
+        return {
           tpFilled: Boolean(filledTp),
           tpQty: filledTp ? Number(filledTp.qty || 0) : 0,
           tpPx: filledTp ? Number(filledTp.fillPx || filledTp.limitPrice || 0) : 0,
           slFilled: filledSls.length > 0,
+          slFilledQty: slFilledQty,
+          fullSlFilled: Boolean(preQty > 0 && slFilledQty >= preQty),
           slFilledPrices: filledSls.map(x => Number(x.fillPx || x.stopPrice || 0)).filter(v => v > 0),
           tpCanceled: cxlTps.length > 0,
           cxlCount: cxlSls.length + cxlTps.length,
@@ -9610,8 +9628,44 @@ renderOpenPositions();
           activeSlCount: activeSls.length,
           beStopPx: beOrd ? Number(beOrd.stopPrice || 0) : 0
         };
-        if (filledTp) t.tag = 'Free Roll';
+      };
+      const _execByDate = {};
+      const _ordersByDateSym = {};
+      rawOrders.forEach(o => {
+        const dt = _extractOrderDate(o);
+        const sym = o.symbol || o.ticker;
+        if (!dt || !sym) return;
+        if (!_ordersByDateSym[dt]) _ordersByDateSym[dt] = {};
+        if (!_ordersByDateSym[dt][sym]) _ordersByDateSym[dt][sym] = [];
+        _ordersByDateSym[dt][sym].push(o);
       });
+      const _ledgerBySym = {};
+      LEDGER.forEach(t => { _ledgerBySym[t.ticker] = t; });
+      Object.keys(_ordersByDateSym).forEach(dt => {
+        _execByDate[dt] = {};
+        Object.keys(_ordersByDateSym[dt]).forEach(sym => {
+          const lt = _ledgerBySym[sym];
+          const preQty = lt ? Math.max(Number(lt.filledBuyQty || 0), Number(lt.qty || 0)) : 0;
+          const entryPx = lt ? Number(lt.entry || 0) : 0;
+          _execByDate[dt][sym] = _buildPreExec(_ordersByDateSym[dt][sym], preQty, entryPx);
+        });
+      });
+      window.__PREMARKET_EXEC_BY_DATE = _execByDate;
+      const _allOrderDates = Object.keys(_ordersByDateSym).sort();
+      const _latestOrderDate = _allOrderDates.length ? _allOrderDates[_allOrderDates.length - 1] : '';
+
+      LEDGER.forEach(t => {
+        if (t.status !== 'OPEN') return;
+        const sym = t.ticker;
+        const latestOrds = (_latestOrderDate && _ordersByDateSym[_latestOrderDate] && _ordersByDateSym[_latestOrderDate][sym])
+          ? _ordersByDateSym[_latestOrderDate][sym]
+          : rawOrders.filter(x => (x.symbol || x.ticker) === sym);
+        if (!latestOrds.length) return;
+        const preQty = Math.max(Number(t.filledBuyQty || 0), Number(t.qty || 0));
+        t.preMarketExec = _buildPreExec(latestOrds, preQty, t.entry);
+        if (t.preMarketExec && t.preMarketExec.tpFilled) t.tag = 'Free Roll';
+      });
+      try { if (typeof renderJournalOrderSubs === 'function') renderJournalOrderSubs(); } catch (e) {}
       ORDER_PLANS.forEach(o => {
         const isPending = String(o.status || '').includes('PENDING') || o.status === 'WORKING';
         if (!isPending) return;
