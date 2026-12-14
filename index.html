@@ -11172,7 +11172,7 @@ function renderTosOcoBrackets(t) {
   }
 
 
-  /* Patch 131: Style C — Left Timeline Guide (.card-footer & .modal-box .card-footer) */
+  /* Patch 131: Style C Refined — Left Timeline Guide (.card-footer & .modal-box .card-footer) */
   .card-footer,
   .cols-1 .card-footer,
   .cols-2 .card-footer,
@@ -11187,40 +11187,55 @@ function renderTosOcoBrackets(t) {
     font-variant-numeric: tabular-nums;
   }
   .modal-box .card-footer {
-    background: #131c2e !important;
-    max-height: none !important;
-    overflow-y: visible !important;
+    background: #0d1422 !important;
+    max-height: 28dvh !important;
+    overflow-y: auto !important;
   }
   .fc-list {
     border-left: 2px solid #263449;
     padding-left: 14px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 11px;
   }
   .fc-item { position: relative; }
   .fc-dot {
     position: absolute;
     left: -19px;
-    top: 5px;
+    top: 7px;
     width: 8px;
     height: 8px;
     border-radius: 50%;
     background: #60a5fa;
   }
-  .fc-dot.stop { background: #fb7185; }
-  .fc-kicker {
+  .fc-dot.stop {
+    top: 6px;
+    background: #f472b6;
+  }
+  .fc-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    margin-bottom: 6px;
+  }
+  .fc-sector {
+    display: inline-flex;
+    align-items: center;
     font-size: 12px !important;
-    font-weight: 700;
+    font-weight: 600;
     color: #94a3b8;
-    margin-bottom: 3px;
-    line-height: 1.45;
+    background: #131c2e;
+    border: 1px solid #263449;
+    border-radius: 4px;
+    padding: 1px 7px;
+    line-height: 1.4;
+    white-space: nowrap;
   }
   .fc-title {
     font-size: 14px !important;
     font-weight: 700;
     color: #f8fafc;
-    margin-bottom: 4px;
     line-height: 1.45;
   }
   .fc-body {
@@ -11230,11 +11245,15 @@ function renderTosOcoBrackets(t) {
     color: #cbd5e1;
     max-width: 72ch;
   }
-  .fc-stop-txt {
+  .fc-stop-line {
     font-size: 13.5px !important;
     font-weight: 700;
-    color: #fda4af;
+    color: #f472b6;
     line-height: 1.5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px;
   }
   @media (max-width: 640px) {
     .card-footer,
@@ -12213,20 +12232,21 @@ function renderCardFooterHtml(rawText) {
       titlePart = tagRaw;
     }
   }
-  const kickerLabel = kickerPart ? `${esc(kickerPart)} · 型態觀察` : "型態觀察";
   return `
     <div class="fc-list">
       <div class="fc-item">
         <span class="fc-dot"></span>
-        <div class="fc-kicker">${kickerLabel}</div>
-        ${titlePart ? `<div class="fc-title">${esc(titlePart)}</div>` : ""}
+        ${(kickerPart || titlePart) ? `
+        <div class="fc-head">
+          ${kickerPart ? `<span class="fc-sector">${esc(kickerPart)}</span>` : ""}
+          ${titlePart ? `<span class="fc-title">${esc(titlePart)}</span>` : ""}
+        </div>` : ""}
         ${bodyPart ? `<p class="fc-body">${esc(bodyPart)}</p>` : ""}
       </div>
       ${stopPart ? `
       <div class="fc-item">
         <span class="fc-dot stop"></span>
-        <div class="fc-kicker">止損防線</div>
-        <div class="fc-stop-txt">${esc(stopPart)}</div>
+        <div class="fc-stop-line">止損防線｜${esc(stopPart)}</div>
       </div>` : ""}
     </div>
   `;
@@ -12274,7 +12294,7 @@ function openModal(item) {
       <button class="close-btn desktop-only" id="modalCloseBtn">關閉 ESC</button>
     </div>
   `;
-  footer.textContent = item.analysis || "—";
+  footer.innerHTML = renderCardFooterHtml(item.analysis);
   state.modalSymbol = item.symbol;
 
   const list = state.currentItems && state.currentItems.length ? state.currentItems : (APP_DATA.items || []);
