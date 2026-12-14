@@ -7135,14 +7135,20 @@ function renderTosMonitor() {
         .trim();
     };
 
+    const _ledForHdr = (typeof LEDGER !== 'undefined') ? LEDGER.find(x => x.ticker === t.ticker) : null;
+    const _posCtxText = _ledForHdr
+      ? (_ledForHdr.status === 'OPEN'
+          ? `POS ${Number(_ledForHdr.qty || 0)}sh · ENTRY ${fmtUsd(_ledForHdr.entry)}`
+          : `CLOSED · ENTRY ${fmtUsd(_ledForHdr.entry)}`)
+      : t.sideQtyText;
+
     if (tosStatusVal === 'FILLED') {
       const fStep = stepsToShow[stepsToShow.length - 1];
       dispStatus = (fStep && fStep.tag === 'STOPPED') ? 'STOPPED' : 'FILLED';
       dispType = (fStep && fStep.tif && fStep.tif !== 'FILL') ? fStep.tif : 'LMT';
       dispTif = 'DAY';
       if (fStep && fStep.date) dispDate = fmtShortDate(fStep.date);
-      const hdrMeta = _fmtExecHeader(fStep ? fStep.desc : '');
-      dispSide = hdrMeta ? `EXEC ${hdrMeta}` : t.sideQtyText;
+      dispSide = _posCtxText;
       showOcoBar = false;
       customLegBoxHtml = `<div class="tos-leg-box">${stepsToShow.map((s, idx) => {
         const cleanTxt = _cleanLegDesc(s.desc, t.ticker);
@@ -7160,10 +7166,7 @@ function renderTosMonitor() {
       dispType = (cStep && String(cStep.tif || '').includes('OCO')) ? 'OCO' : 'CXL';
       dispTif = 'DAY';
       if (cStep && cStep.date) dispDate = fmtShortDate(cStep.date);
-      const hdrMeta = _fmtExecHeader(cStep ? cStep.desc : '');
-      dispSide = stepsToShow.length > 1
-        ? `CXL ${stepsToShow.length} LEGS`
-        : (hdrMeta ? `CXL ${hdrMeta}` : 'CXL ORDER');
+      dispSide = _posCtxText;
       showOcoBar = false;
       customLegBoxHtml = `<div class="tos-leg-box">${stepsToShow.map((s, idx) => {
         const cleanTxt = _cleanLegDesc(s.desc, t.ticker);
@@ -10059,15 +10062,12 @@ function updateOrderLiveSummary(forceDate) {
     const cSyms = Array.from(new Set(cxlList.map(x => escHtml(x.ticker)))).join(', ');
     parts.push(`<span class="ols-item ols-muted">OCO CXL ${cxlCnt} (${cSyms})</span>`);
   }
-  if (beList.length > 0) {
-    const bSyms = Array.from(new Set(beList.map(x => escHtml(x.ticker)))).join(', ');
-    parts.push(`<span class="ols-item"><span class="ols-sky">BE_TRAIL ${beList.length} (${bSyms})</span></span>`);
-  }
+
 
   if (!parts.length) {
     parts.push(`<span class="ols-item ols-muted">NO TRIGGERED UPDATES</span>`);
   }
-  el.innerHTML = `<span class="ols-item"><strong>${escHtml(scopeLabel)}</strong></span>` + parts.join('<span class="ols-muted">｜</span>');
+  el.innerHTML = `<span class="ols-item"><strong>${escHtml(scopeLabel)}</strong></span>` + parts.join('');
   el.style.display = 'flex';
 }
 
