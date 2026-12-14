@@ -3170,6 +3170,57 @@
     .wf-step .wf-s { font-size: 11.5px; }
   }
 
+  /* Finalized 5-Tier Two-Way Flat Dark Cards (2.5px Left Accent, Zero Top Bar) */
+  .tcard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .tcard {
+    background: #111927; border: 1px solid #1f2b3d; border-left: 2.5px solid #64748b;
+    border-radius: 10px; padding: 12px 13px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .tcard.t-red  { border-left-color: #fb7185; }
+  .tcard.t-org  { border-left-color: #fb923c; }
+  .tcard.t-yel  { border-left-color: #fbbf24; }
+  .tcard.t-grn  { border-left-color: #34d399; }
+  .tcard.t-deep { border-left-color: #10b981; }
+  .tcard.is-active { border-color: #fb7185; border-left-width: 3px; }
+  .tcard-hd {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding-bottom: 8px; border-bottom: 1px solid #1f2b3d;
+  }
+  .tcard-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tcard-pct { font-size: 16.5px; font-weight: 800; color: #f8fafc; }
+  .badge-live {
+    background: #131c2e; border: 1px solid #fb7185; color: #fb7185;
+    font-size: 11.5px; font-weight: 800; padding: 1px 7px; border-radius: 4px;
+  }
+  .badge-tier {
+    background: #131c2e; border: 1px solid #263449;
+    font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 5px; white-space: nowrap;
+  }
+  .tcard .c-red  { color: #fb7185; }
+  .tcard .c-org  { color: #fb923c; }
+  .tcard .c-yel  { color: #fbbf24; }
+  .tcard .c-grn  { color: #34d399; }
+  .tcard .c-deep { color: #10b981; }
+  .tcard .kv-list { display: flex; flex-direction: column; gap: 5px; }
+  .tcard .kv-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; }
+  .tcard .kv-k { color: #94a3b8; font-weight: 500; white-space: nowrap; }
+  .tcard .kv-v { font-weight: 700; text-align: right; color: #f1f5f9; white-space: nowrap; }
+  .tcard .dir-wrap { display: flex; flex-direction: column; gap: 6px; padding-top: 2px; }
+  .tcard .dir-box {
+    background: #131c2e; border: 1px solid #263449; border-left: 2.5px solid #475569;
+    border-radius: 6px; padding: 7px 9px; font-size: 12.5px; line-height: 1.45; color: #cbd5e1;
+  }
+  .tcard .dir-box.dir-up   { border-left-color: #34d399; }
+  .tcard .dir-box.dir-down { border-left-color: #fb7185; }
+  .tcard .dir-box.dir-hold { border-left-color: #94a3b8; }
+  .tcard .dir-tag { display: inline-block; font-weight: 800; margin-right: 6px; font-size: 12.5px; }
+  .tcard .dir-up .dir-tag   { color: #34d399; }
+  .tcard .dir-down .dir-tag { color: #fb7185; }
+  .tcard .dir-hold .dir-tag { color: #94a3b8; }
+  @media (max-width: 760px) {
+    .tcard-grid { grid-template-columns: 1fr; }
+  }
+
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" crossorigin>
@@ -3753,78 +3804,90 @@
       <div class="card" id="rules-tiers">
         <div class="card-title">
           <span>🔥 IBD 五檔持股水位 × Mark 總 Open Heat 漸進式節奏</span>
-          <span class="sub-txt">以 $100,000 帳戶為基準｜「向上調升」與「向下調降」操作不同</span>
+          <span class="sub-txt">以 $100,000 基準（1% = $1,000）｜每檔皆區分「↑ 調升」與「↓ 調降」指令</span>
         </div>
-        <div class="tier-cards">
-          <div class="tier-card tier-red is-active">
-            <div class="tier-head">
-              <span class="tier-pct">0%–20%</span>
-              <span class="tier-tag neg">紅燈修正</span>
+        <div class="tcard-grid">
+          <div class="tcard t-red is-active">
+            <div class="tcard-hd">
+              <div class="tcard-left">
+                <span class="tcard-pct num">0%–20%</span>
+                <span class="badge-live">目前生效中</span>
+              </div>
+              <span class="badge-tier c-red">紅燈｜全面防守</span>
             </div>
-            <span class="tier-active-pill">目前生效中</span>
-            <div class="tier-metrics">
-              <div class="tier-kv"><span class="k">單筆風險</span><span class="v neg">0%（停新買）</span></div>
-              <div class="tier-kv"><span class="k">總 Heat 上限</span><span class="v warn">&le; 1.5%（$1,500）</span></div>
-              <div class="tier-kv"><span class="k">單日新增買進</span><span class="v neg">0%（$0）</span></div>
-              <div class="tier-kv"><span class="k">單日新增 Heat</span><span class="v neg">0%（$0）</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-k">單筆風險</span><span class="kv-v c-red num">0%（全面停新買）</span></div>
+              <div class="kv-row"><span class="kv-k">總 Heat 上限</span><span class="kv-v num">&le; 1.5%</span></div>
+              <div class="kv-row"><span class="kv-k">單日新增（持股／Heat）</span><span class="kv-v c-red num">0% / 0%</span></div>
             </div>
-            <div class="tier-dir">全面停買、只留厚利最強股守盤前停損單，專心建觀察名單待 FTD。</div>
+            <div class="dir-wrap">
+              <div class="dir-box dir-down"><span class="dir-tag">↓ 修正防守</span>全面停買，只留厚利最強股守盤前停損單，專心建觀察名單。</div>
+              <div class="dir-box dir-hold"><span class="dir-tag">↑ 轉升條件</span>靜待 FTD（第 4 日起指數放量漲 &ge; 1.25%）確認才上切 20%–40%。</div>
+            </div>
           </div>
 
-          <div class="tier-card tier-slate">
-            <div class="tier-head">
-              <span class="tier-pct">20%–40%</span>
-              <span class="tier-tag muted">底部試水</span>
+          <div class="tcard t-org">
+            <div class="tcard-hd">
+              <div class="tcard-left"><span class="tcard-pct num">20%–40%</span></div>
+              <span class="badge-tier c-org">橘燈｜試探區間</span>
             </div>
-            <div class="tier-metrics">
-              <div class="tier-kv"><span class="k">單筆風險</span><span class="v">0.50%–0.75%（$500–$750）</span></div>
-              <div class="tier-kv"><span class="k">總 Heat 上限</span><span class="v">1.5%–3.0%</span></div>
-              <div class="tier-kv"><span class="k">單日新增買進</span><span class="v">&le; 5%–7.5%（$5k–$7.5k）</span></div>
-              <div class="tier-kv"><span class="k">單日新增 Heat</span><span class="v">&le; 0.50%–0.75%（$500–$750）</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-k">單筆風險</span><span class="kv-v num">0.50%–0.75%</span></div>
+              <div class="kv-row"><span class="kv-k">總 Heat 上限</span><span class="kv-v num">1.5%–3.0%</span></div>
+              <div class="kv-row"><span class="kv-k">單日新增（持股／Heat）</span><span class="kv-v num">&le; 5%–7.5% / &le; 0.75%</span></div>
             </div>
-            <div class="tier-dir"><strong>↑ 調升</strong>：FTD 後開 2–3 檔試單<br><strong>↓ 調降</strong>：單日新增 0%、停止追價轉防守</div>
+            <div class="dir-wrap">
+              <div class="dir-box dir-up"><span class="dir-tag">↑ 調升｜底部試水</span>FTD 確認後開 2–3 檔小倉試單，嚴守單日節奏。</div>
+              <div class="dir-box dir-down"><span class="dir-tag">↓ 調降｜轉弱防守</span>單日新增降為 <b class="c-red">0%</b>、停止追價，縮緊停損轉入防守。</div>
+            </div>
           </div>
 
-          <div class="tier-card tier-warn">
-            <div class="tier-head">
-              <span class="tier-pct">40%–60%</span>
-              <span class="tier-tag warn">上升承壓</span>
+          <div class="tcard t-yel">
+            <div class="tcard-hd">
+              <div class="tcard-left"><span class="tcard-pct num">40%–60%</span></div>
+              <span class="badge-tier c-yel">黃燈｜雙向過渡</span>
             </div>
-            <div class="tier-metrics">
-              <div class="tier-kv"><span class="k">單筆風險</span><span class="v">0.75%–1.00%（$750–$1,000）</span></div>
-              <div class="tier-kv"><span class="k">總 Heat 上限</span><span class="v">2.5%–4.0%（頂 4.5%）</span></div>
-              <div class="tier-kv"><span class="k">單日新增買進</span><span class="v warn">&le; 10%（$10,000｜調降 0%）</span></div>
-              <div class="tier-kv"><span class="k">單日新增 Heat</span><span class="v warn">&le; 1.00%（$1,000｜調降 0%）</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-k">單筆風險</span><span class="kv-v num">0.75%–1.00%</span></div>
+              <div class="kv-row"><span class="kv-k">總 Heat 上限</span><span class="kv-v num">2.5%–4.0%（頂 4.5%）</span></div>
+              <div class="kv-row"><span class="kv-k">單日新增（持股／Heat）</span><span class="kv-v num">&le; 10% / &le; 1.00%</span></div>
             </div>
-            <div class="tier-dir"><strong>↑ 調升</strong>：試單獲利釋放 Heat 後逐步加碼<br><strong>↓ 調降</strong>：立刻停止新買、拉高現金砍弱股</div>
+            <div class="dir-wrap">
+              <div class="dir-box dir-up"><span class="dir-tag">↑ 調升｜復甦推進</span>試單獲利移 BE 釋放 Heat 後，逐步加碼推進持股。</div>
+              <div class="dir-box dir-down"><span class="dir-tag">↓ 調降｜上升承壓</span>單日新增降為 <b class="c-red">0%</b>、立刻停新買，拉高現金由下而上砍弱股。</div>
+            </div>
           </div>
 
-          <div class="tier-card tier-pos">
-            <div class="tier-head">
-              <span class="tier-pct">60%–80%</span>
-              <span class="tier-tag pos">確認上升</span>
+          <div class="tcard t-grn">
+            <div class="tcard-hd">
+              <div class="tcard-left"><span class="tcard-pct num">60%–80%</span></div>
+              <span class="badge-tier c-grn">綠燈｜多頭確認</span>
             </div>
-            <div class="tier-metrics">
-              <div class="tier-kv"><span class="k">單筆風險</span><span class="v pos">1.00%–1.25%（$1,000–$1,250）</span></div>
-              <div class="tier-kv"><span class="k">總 Heat 上限</span><span class="v pos">3.5%–5.0%</span></div>
-              <div class="tier-kv"><span class="k">單日新增買進</span><span class="v pos">&le; 15%（$15,000）</span></div>
-              <div class="tier-kv"><span class="k">單日新增 Heat</span><span class="v pos">&le; 1.25%（$1,250）</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-k">單筆風險</span><span class="kv-v num">1.00%–1.25%</span></div>
+              <div class="kv-row"><span class="kv-k">總 Heat 上限</span><span class="kv-v num">3.5%–5.0%</span></div>
+              <div class="kv-row"><span class="kv-k">單日新增（持股／Heat）</span><span class="kv-v num">&le; 15% / &le; 1.25%</span></div>
             </div>
-            <div class="tier-dir"><strong>↑ 調升</strong>：集中 6–8 檔（單股 12.5%–15%），買區 5% 內完成 50/30/20<br><strong>↓ 調降</strong>：減買並部分鎖利</div>
+            <div class="dir-wrap">
+              <div class="dir-box dir-up"><span class="dir-tag">↑ 調升｜確認上升</span>集中 6–8 檔（單股 12.5%–15%），買區 5% 內完成 50/30/20。</div>
+              <div class="dir-box dir-down"><span class="dir-tag">↓ 調降｜動能降溫</span>單日新增減半、暫緩追高，收緊追蹤停損並逢強分批鎖利。</div>
+            </div>
           </div>
 
-          <div class="tier-card tier-pos">
-            <div class="tier-head">
-              <span class="tier-pct">80%–100%</span>
-              <span class="tier-tag pos">強勢多頭</span>
+          <div class="tcard t-deep">
+            <div class="tcard-hd">
+              <div class="tcard-left"><span class="tcard-pct num">80%–100%</span></div>
+              <span class="badge-tier c-deep">深綠｜強勢多頭</span>
             </div>
-            <div class="tier-metrics">
-              <div class="tier-kv"><span class="k">單筆風險</span><span class="v pos">1.25%–1.50%（頂 2.0%）</span></div>
-              <div class="tier-kv"><span class="k">總 Heat 上限</span><span class="v pos">4.0%–5.5%（頂 6.5%）</span></div>
-              <div class="tier-kv"><span class="k">單日新增買進</span><span class="v pos">&le; 20%（$20,000）</span></div>
-              <div class="tier-kv"><span class="k">單日新增 Heat</span><span class="v pos">&le; 1.50%（$1,500）</span></div>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-k">單筆風險</span><span class="kv-v num">1.25%–1.50%（特例 2.0%）</span></div>
+              <div class="kv-row"><span class="kv-k">總 Heat 上限</span><span class="kv-v num">4.0%–5.5%（頂 6.5%）</span></div>
+              <div class="kv-row"><span class="kv-k">單日新增（持股／Heat）</span><span class="kv-v num">&le; 20% / &le; 1.50%</span></div>
             </div>
-            <div class="tier-dir">Power Trend 全面投入優質龍頭（超級領袖上限 20%）；嚴密監控出貨日堆積。</div>
+            <div class="dir-wrap">
+              <div class="dir-box dir-up"><span class="dir-tag">↑ 強勢滿倉</span>Power Trend 全面投入龍頭（超級領袖上限 20%）。</div>
+              <div class="dir-box dir-down"><span class="dir-tag">↓ 警戒訊號</span>嚴控 25 日出貨日堆積，出現領袖集體破位即下切 60%–80%。</div>
+            </div>
           </div>
         </div>
 
