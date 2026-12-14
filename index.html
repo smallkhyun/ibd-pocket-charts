@@ -2338,7 +2338,6 @@
   .ord-s5-result { color: #34d399; font-size: 12px; font-weight: 600; white-space: nowrap; margin-bottom: 2px; }
   .ord-done { color: #34d399; font-weight: 700; white-space: nowrap; }
   .ord-sl-done { color: #f87171; font-weight: 700; white-space: nowrap; }
-  .ord-buy { color: #38bdf8; font-weight: 700; white-space: nowrap; }
   .ord-cxl { color: #64748b; text-decoration: line-through; font-weight: 500; white-space: nowrap; }
   .ord-next { color: #38bdf8; font-size: 12px; font-weight: 600; white-space: nowrap; margin-top: 2px; }
 
@@ -8198,15 +8197,10 @@ function renderOrderGroupsHtml(t, execOverride) {
   });
 
   const groups = [];
-  if (t.buyCmd) {
-    const bItems = [{ cls: 'ord-buy', txt: String(t.buyCmd).trim() }];
-    if (slStages[0]) bItems.push({ cls: 'ord-stp', txt: `SELL STP 100%(${totalQty}) ${slStages[0]}` });
-    groups.push({ idx: 1, type: bItems.length > 1 ? 'OCO' : '單掛', items: bItems });
-  } else if (Array.isArray(t.orderGroups) && t.orderGroups.length) {
+  if (Array.isArray(t.orderGroups) && t.orderGroups.length) {
     t.orderGroups.forEach((g, i) => {
       const frac = `${g.frac || '1/2'}(${Number(g.qty || 0)}股)`;
       const items = [];
-      if (g.buy) items.push({ cls: 'ord-buy', txt: String(g.buy).trim() });
       if (g.tp) items.push({ cls: 'ord-lmt', txt: `SELL LMT ${frac} ${g.tp}` });
       if (g.sl) items.push({ cls: 'ord-stp', txt: `SELL STP ${frac} ${g.sl}` });
       groups.push({ idx: i + 1, type: g.type || (items.length > 1 ? 'OCO' : '單掛'), items });
@@ -8255,24 +8249,6 @@ function renderOrderGroupsHtml(t, execOverride) {
     const px = Number(m[1]);
     return arr.some(p => Math.abs(p - px) <= 0.05);
   };
-  if (exec && (exec.buyFilled || exec.buyCanceled)) {
-    groups.forEach(g => {
-      g.items.forEach(it => {
-        if (it.cls === 'ord-buy') {
-          if (exec.buyFilled) {
-            it.cls = 'ord-done';
-            it.txt += ' ✓ 已成交';
-          } else {
-            it.cls = 'ord-cxl';
-            it.txt += ` (${exec.buyCancelReason || '已撤單'})`;
-          }
-        } else if (exec.buyCanceled && it.cls === 'ord-stp') {
-          it.cls = 'ord-cxl';
-          it.txt += ' (未觸發取消)';
-        }
-      });
-    });
-  }
   if (exec && exec.tpFilled) {
     groups.forEach((g, gi) => {
       g.items.forEach(it => {
@@ -8329,27 +8305,10 @@ function renderJournalOrderSubs() {
   const byDate = (typeof window !== 'undefined' && window.__PREMARKET_EXEC_BY_DATE) ? window.__PREMARKET_EXEC_BY_DATE : {};
   document.querySelectorAll('[data-j-order-ticker]').forEach(el => {
     const tk = el.getAttribute('data-j-order-ticker');
+    const item = allMap[tk];
+    if (!item) return;
     const host = el.closest('[data-j-order-date]');
     const planDate = (host && host.getAttribute('data-j-order-date')) || el.getAttribute('data-j-order-date') || '';
-    let item = allMap[tk];
-    if (!item && typeof ORDER_PLANS !== 'undefined') {
-      const planOrd = ORDER_PLANS.find(o => o.ticker === tk && (!planDate || o.date === planDate) && /BUY|買進|新建倉/i.test(String(o.action || o.tag || '')));
-      if (planOrd) {
-        const isStpLmt = /STP\s*LMT|突破/i.test(String(planOrd.action || planOrd.note || ''));
-        const pxStr = Number(planOrd.trigger || planOrd.entry || 0).toFixed(2);
-        const slStr = Number(planOrd.sl || 0) > 0 ? `@${Number(planOrd.sl).toFixed(2)} (SL)` : '';
-        item = {
-          ticker: tk,
-          qty: Number(planOrd.qty || 0),
-          filledBuyQty: Number(planOrd.qty || 0),
-          entry: Number(planOrd.trigger || planOrd.entry || 0),
-          buyCmd: `BUY ${isStpLmt ? 'STP LMT' : 'LMT'} ${Number(planOrd.qty || 0)}股 @${pxStr}`,
-          cmdSl: slStr,
-          cmdTp: ''
-        };
-      }
-    }
-    if (!item) return;
     const dayExec = (planDate && byDate[planDate] && byDate[planDate][tk]) ? byDate[planDate][tk] : null;
     el.innerHTML = renderOrderGroupsHtml(item, dayExec);
   });
@@ -9632,35 +9591,23 @@ renderOpenPositions();
       };
       const _buildPreExec = (symOrds, preQty, entryPx) => {
         if (!symOrds || !symOrds.length) return null;
-        const isBuyOrd = (x) => String(x.side || '').toUpperCase() === 'BUY' || /(?:-BUY|-ENTRY|-NEW)/i.test(String(x.orderId || ''));
-        const buyOrds = symOrds.filter(isBuyOrd);
-        const sellOrds = symOrds.filter(x => !isBuyOrd(x));
-
-        const filledBuy = buyOrds.find(x => String(x.status || '').toUpperCase() === 'FILLED');
-        const cxlBuy = buyOrds.find(x => {
-          const st = String(x.status || '').toUpperCase();
-          return st === 'CANCELED' || st === 'CANCELED_BY_OCO' || st === 'EXPIRED' || st === 'UNFILLED_GAP_OVER_LIMIT';
-        });
-        const cxlBuySt = cxlBuy ? String(cxlBuy.status || '').toUpperCase() : '';
-        const buyCancelReason = cxlBuySt === 'UNFILLED_GAP_OVER_LIMIT' ? '跳空未成交' : (cxlBuySt === 'EXPIRED' ? '未觸發到期' : '已撤單');
-
-        const filledTp = sellOrds.find(x => String(x.status || '').toUpperCase() === 'FILLED' && String(x.type || '').toUpperCase().includes('LMT'));
-        const filledSls = sellOrds.filter(x => {
+        const filledTp = symOrds.find(x => String(x.status || '').toUpperCase() === 'FILLED' && String(x.type || '').toUpperCase().includes('LMT'));
+        const filledSls = symOrds.filter(x => {
           const st = String(x.status || '').toUpperCase();
           const tp = String(x.type || '').toUpperCase();
           return st === 'FILLED' && (tp.includes('STP') || tp.includes('STOP'));
         });
-        const cxlSls = sellOrds.filter(x => {
+        const cxlSls = symOrds.filter(x => {
           const st = String(x.status || '').toUpperCase();
           const tp = String(x.type || '').toUpperCase();
           return (st === 'CANCELED' || st === 'CANCELED_BY_OCO') && (tp.includes('STP') || tp.includes('STOP'));
         });
-        const cxlTps = sellOrds.filter(x => {
+        const cxlTps = symOrds.filter(x => {
           const st = String(x.status || '').toUpperCase();
           const tp = String(x.type || '').toUpperCase();
           return (st === 'CANCELED' || st === 'CANCELED_BY_OCO') && tp.includes('LMT');
         });
-        const activeSls = sellOrds.filter(x => {
+        const activeSls = symOrds.filter(x => {
           const st = String(x.status || '').toUpperCase();
           const tp = String(x.type || '').toUpperCase();
           return (st === 'WORKING' || st === 'PENDING') && (tp.includes('STP') || tp.includes('STOP'));
@@ -9668,11 +9615,6 @@ renderOpenPositions();
         const slFilledQty = filledSls.reduce((acc, x) => acc + Number(x.qty || 0), 0);
         const beOrd = activeSls.find(x => String(x.orderId || '').includes('BE') || Math.abs(Number(x.stopPrice || 0) - Number(entryPx || 0)) <= 0.05);
         return {
-          buyFilled: Boolean(filledBuy),
-          buyQty: filledBuy ? Number(filledBuy.qty || 0) : 0,
-          buyPx: filledBuy ? Number(filledBuy.fillPx || filledBuy.limitPrice || filledBuy.stopPrice || 0) : 0,
-          buyCanceled: Boolean(!filledBuy && cxlBuy),
-          buyCancelReason: buyCancelReason,
           tpFilled: Boolean(filledTp),
           tpQty: filledTp ? Number(filledTp.qty || 0) : 0,
           tpPx: filledTp ? Number(filledTp.fillPx || filledTp.limitPrice || 0) : 0,
@@ -9681,7 +9623,7 @@ renderOpenPositions();
           fullSlFilled: Boolean(preQty > 0 && slFilledQty >= preQty),
           slFilledPrices: filledSls.map(x => Number(x.fillPx || x.stopPrice || 0)).filter(v => v > 0),
           tpCanceled: cxlTps.length > 0,
-          cxlCount: cxlSls.length + cxlTps.length + (!filledBuy && cxlBuy ? 1 : 0),
+          cxlCount: cxlSls.length + cxlTps.length,
           cxlPrices: cxlSls.concat(cxlTps).map(x => Number(x.stopPrice || x.limitPrice || 0)).filter(v => v > 0),
           activeSlCount: activeSls.length,
           beStopPx: beOrd ? Number(beOrd.stopPrice || 0) : 0
