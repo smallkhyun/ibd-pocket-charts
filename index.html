@@ -6711,6 +6711,17 @@ let dashExecExpanded = false;
 let tosStatusVal = 'ALL';
 let tosSymbolVal = 'ALL';
 let tosDateVal = 'ALL';
+let tosDateUserPicked = false;
+function getLatestTosDate(tickets) {
+  const dts = [];
+  if (Array.isArray(tickets) && tickets.length) {
+    tickets.forEach(t => (t.dates || []).forEach(d => { if (d) dts.push(d); }));
+  } else if (typeof ORDER_PLANS !== 'undefined' && ORDER_PLANS.length) {
+    ORDER_PLANS.forEach(o => { if (o.date) dts.push(o.date); });
+  }
+  const uniq = Array.from(new Set(dts)).sort((a, b) => b.localeCompare(a));
+  return uniq[0] || 'ALL';
+}
 let tosSearchVal = '';
 let tosAllExpanded = false;
 const tosExpandedSet = new Set();
@@ -6998,7 +7009,7 @@ function setTosSymbol(val) {
   if (inp && val === 'ALL') { inp.value = ''; tosSearchVal = ''; }
   renderTosMonitor();
 }
-function setTosDate(val) { tosDateVal = val; renderTosMonitor(); }
+function setTosDate(val) { tosDateUserPicked = true; tosDateVal = val; renderTosMonitor(); }
 function onTosSearchInput(val) {
   tosSearchVal = (val || '').trim().toUpperCase();
   if (tosSearchVal) tosSymbolVal = 'ALL';
@@ -7007,7 +7018,8 @@ function onTosSearchInput(val) {
 function resetTosFilters() {
   tosStatusVal = 'ALL';
   tosSymbolVal = 'ALL';
-  tosDateVal = 'ALL';
+  tosDateUserPicked = false;
+  tosDateVal = getLatestTosDate(buildTosTickets());
   tosSearchVal = '';
   const inp = document.getElementById('tosSymbolSearch');
   if (inp) inp.value = '';
@@ -7030,6 +7042,10 @@ function toggleAllTosSteps() {
 
 function renderTosMonitor() {
   const allTickets = buildTosTickets();
+  const latestTosDt = getLatestTosDate(allTickets);
+  if (!tosDateUserPicked && latestTosDt && latestTosDt !== 'ALL') {
+    tosDateVal = latestTosDt;
+  }
   const dateScopedTickets = (tosDateVal === 'ALL')
     ? allTickets
     : allTickets.filter(t => t.dates.includes(tosDateVal));
@@ -7065,7 +7081,7 @@ function renderTosMonitor() {
   }
   const rstBtn = document.getElementById('tosResetBtn');
   if (rstBtn) {
-    const isDirty = (tosStatusVal !== 'ALL' || tosSymbolVal !== 'ALL' || !!tosSearchVal || tosDateVal !== 'ALL');
+    const isDirty = (tosStatusVal !== 'ALL' || tosSymbolVal !== 'ALL' || !!tosSearchVal || (latestTosDt && tosDateVal !== latestTosDt));
     rstBtn.classList.toggle('is-dirty', isDirty);
   }
 
