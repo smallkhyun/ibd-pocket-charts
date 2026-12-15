@@ -3697,6 +3697,68 @@
       white-space: nowrap !important;
     }
   }
+
+  /* === Patch 182: Editorial card-stack typography for Calendar 重要記事 === */
+  .j-notes, .j-bullets {
+    list-style: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  .j-notes li, .j-bullets li {
+    list-style: none !important;
+    margin: 0 !important;
+    padding: 10px 12px !important;
+    background: #0c1422 !important;
+    border: 1px solid #1b273a !important;
+    border-left: 2.5px solid #3b82f6 !important;
+    border-radius: 5px !important;
+    color: #cbd5e1 !important;
+    font-size: 13.5px !important;
+    line-height: 1.65 !important;
+    font-variant-numeric: tabular-nums;
+  }
+  .j-notes li::marker, .j-bullets li::marker {
+    content: "" !important;
+    display: none !important;
+  }
+  .j-note-head {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: #f1f5f9 !important;
+    line-height: 1.35 !important;
+    margin-bottom: 4px !important;
+    letter-spacing: 0.015em !important;
+  }
+  .j-note-body {
+    font-size: 13.5px !important;
+    line-height: 1.66 !important;
+    color: #cbd5e1 !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+  }
+  .j-notes strong, .j-bullets strong, .j-note-body strong {
+    color: #f8fafc !important;
+    font-weight: 600 !important;
+  }
+  @media (max-width: 640px) {
+    .j-notes, .j-bullets {
+      gap: 9px !important;
+    }
+    .j-notes li, .j-bullets li {
+      padding: 10px 12px !important;
+    }
+    .j-note-head {
+      font-size: 13px !important;
+      margin-bottom: 5px !important;
+    }
+    .j-note-body {
+      font-size: 13.5px !important;
+      line-height: 1.68 !important;
+    }
+  }
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" crossorigin>
@@ -4134,11 +4196,19 @@
             <span class="pill pill-red">🔴 紅燈停買</span>
           </div>
             <div class="j-sec-lbl">重要記事</div>
-            <ul class="j-bullets">
-              <li><strong>大盤脈動與總經催化</strong>：四大指數全面收在日內最低點——那斯達克 <strong>-1.18%</strong>（23,308.75，日內位階 0.5%）、標普 500 <strong>-1.15%</strong> 失守 7,000（6,984.58）、道瓊連四跌破 200 日線；IBD 維持 <strong>0%–20% 紅燈修正</strong>，嚴守新買 0 筆、凍結加碼。</li>
-              <li><strong>明日關鍵事件</strong>：週二 12/15 盤前 <strong>11 月 PPI</strong> 數據與 <strong>HEI 財報</strong>（已列 T-5 封鎖），高波動環境維持高現金防禦。</li>
-              <li><strong>選股與池內輪動</strong>：逆勢篩選 <strong>BBIO、GDYN、EXPO、WMG、LYV</strong> 等 10 檔 Tier 1 核心與 5 檔 Tier 2 候補；汰除跌破 21 EMA 或轉弱的 <strong>CHH、RCL、GE、GEN、ATAT</strong>，留待 FTD 轉燈後啟動試單。</li>
-              <li><strong>持倉與風控總結</strong>：盤前 OCO 自動執行 4 筆（<strong>SHOP</strong> +2R 減半鎖利移保本、<strong>DOCU</strong> 21E 減半降壓、<strong>VIK／U</strong> 觸損全清），現金水位拉升至 <strong>92.48%（$92,218.20）</strong>，總 Open Heat 驟降至 <strong>0.22%（$221.75）</strong>，帳戶淨值 <strong>$99,720.96（單日 -0.27%）</strong>。</li>
+            <ul class="j-notes">
+              <li>
+                <div class="j-note-head">大盤脈動與總經催化</div>
+                <div class="j-note-body">四大指數全面收在日內最低點：那斯達克 <strong>-1.18%</strong>（23,308.75，日內位階 0.5%）、標普 500 <strong>-1.15%</strong> 失守 7,000（6,984.58）、道瓊連四跌破 200 日線；IBD 維持 <strong>0%–20% 紅燈修正</strong>，嚴守新買 0 筆、凍結加碼。</div>
+              </li>
+              <li>
+                <div class="j-note-head">明日關鍵事件</div>
+                <div class="j-note-body">週二 12/15 盤前公布 <strong>11 月 PPI</strong> 數據，高波動環境維持高現金防禦。</div>
+              </li>
+              <li>
+                <div class="j-note-head">持倉與風控總結</div>
+                <div class="j-note-body">盤前 OCO 自動執行 4 筆（<strong>SHOP</strong> +2R 減半鎖利移保本、<strong>DOCU</strong> 21E 減半降壓、<strong>VIK／U</strong> 觸損全清），現金水位拉升至 <strong>92.48%（$92,218.20）</strong>，總 Open Heat 驟降至 <strong>0.22%（$221.75）</strong>，帳戶淨值 <strong>$99,720.96（單日 -0.27%）</strong>。</div>
+              </li>
             </ul>
             <div class="j-sec-lbl">個股異動</div>
             <div class="j-ticker-list">
@@ -4167,10 +4237,18 @@
           </div>
           <div class="j-sec-lbl">重要記事</div>
           <ul class="j-notes">
-            <li><strong>總經催化與轉折</strong>：WTI 原油重挫 <strong>-6.06%</strong>（$76.95）、10 年期美債回落至 <strong>4.88%</strong>，帶動航空（JETS +7.23%）與航太國防領漲；大盤續守那指防線 <strong>22,617</strong>，待放量 <strong>FTD</strong> 才解除停買。</li>
-            <li><strong>下週關鍵事件</strong>：週一 12/14 <strong>ORCL 財報</strong>、週二 12/15 <strong>11 月 PPI</strong> 與 Lutnick 聽證、週三 12/16 <strong>11 月零售銷售</strong>、週四 12/17 <strong>MU／NKE／HEI 財報</strong>。</li>
-            <li><strong>選股與新建倉想法</strong>：篩選池汰除轉弱的 <strong>RRC／MSGE／OSW</strong>，<strong>HEI</strong> 因 12/17 財報進入 T-5 封鎖；若出現 FTD 轉燈，第一批試單優先鎖定紅燈觀察前段（<strong>BBIO、CHH、WMG</strong>）突破買點。</li>
-            <li><strong>持倉與內控</strong>：<strong>CPA</strong> 達 <strong>+2.10R</strong> 上移保本止損至 <strong>$149.43</strong>（Free Roll），總 Open Heat 降至 <strong>0.73%</strong>；<strong>SHOP</strong> 延伸 5% 外不追，<strong>VIK／U／DOCU／PRVA</strong> 守原止損觀望。當日 14 筆盤前單零觸發，未實現損益由虧轉盈至 <strong>+$157.52</strong>。</li>
+            <li>
+              <div class="j-note-head">總經催化與轉折</div>
+              <div class="j-note-body">WTI 原油重挫 <strong>-6.06%</strong>（$76.95）、10 年期美債回落至 <strong>4.88%</strong>，帶動航空（JETS +7.23%）與航太國防領漲；大盤續守那指防線 <strong>22,617</strong>，待放量 <strong>FTD</strong> 才解除停買。</div>
+            </li>
+            <li>
+              <div class="j-note-head">下週關鍵事件</div>
+              <div class="j-note-body">週一 12/14 <strong>ORCL 財報</strong>、週二 12/15 <strong>11 月 PPI</strong> 與 Lutnick 聽證、週三 12/16 <strong>11 月零售銷售</strong>、週四 12/17 <strong>MU／NKE 財報</strong>。</div>
+            </li>
+            <li>
+              <div class="j-note-head">持倉與內控</div>
+              <div class="j-note-body"><strong>CPA</strong> 達 <strong>+2.10R</strong> 上移保本止損至 <strong>$149.43</strong>（Free Roll），總 Open Heat 降至 <strong>0.73%</strong>；<strong>SHOP</strong> 延伸 5% 外不追，<strong>VIK／U／DOCU／PRVA</strong> 守原止損觀望。當日 14 筆盤前單零觸發，未實現損益由虧轉盈至 <strong>+$157.52</strong>。</div>
+            </li>
           </ul>
           <div class="j-sec-lbl">個股異動</div>
           <div class="j-ticker-list">
@@ -4199,7 +4277,7 @@
           </div>
           <div class="j-sec-lbl">重要記事</div>
           <ul class="j-notes">
-            <li><strong>燈號切換</strong>：系統下調至紅燈 0%–20%，啟動全面停買與加碼凍結；未觸價預掛單即刻撤單。</li>
+            <li><div class="j-note-head">燈號切換</div><div class="j-note-body">系統下調至紅燈 0%–20%，啟動全面停買與加碼凍結；未觸價預掛單即刻撤單。</div></li>
           </ul>
           <div class="j-sec-lbl">個股異動</div>
           <div class="j-ticker-list">
@@ -4223,7 +4301,7 @@
           </div>
           <div class="j-sec-lbl">重要記事</div>
           <ul class="j-notes">
-            <li><strong>系統啟動</strong>：依 20%–40% 試水規則建倉 3 檔 1/4 試單；嚴守 -7% 硬止損紀律，首筆觸損當日果斷平倉、零攤平。</li>
+            <li><div class="j-note-head">系統啟動</div><div class="j-note-body">依 20%–40% 試水規則建倉 3 檔 1/4 試單；嚴守 -7% 硬止損紀律，首筆觸損當日果斷平倉、零攤平。</div></li>
           </ul>
           <div class="j-sec-lbl">個股異動</div>
           <div class="j-ticker-list">
@@ -10263,7 +10341,7 @@ renderOpenPositions();
       }
       if (initSnap) _hydrateSheetIfChanged(initSnap, false);
     } catch (e) {}
-    const __BAKED_QUOTES_SNAPSHOT = {"BBIO":{"open":90.13999938964844,"high":92.37,"low":89.18,"close":90.625,"prevClose":88.98,"volume":3012133,"chgPct":1.85,"date":"2026-12-14"},"ABNB":{"open":190.1750030517578,"high":190.67,"low":185.75,"close":185.78,"prevClose":184.07,"volume":4433606,"chgPct":0.93,"date":"2026-12-14"},"ATAT":{"open":42.369998931884766,"high":42.17,"low":40.745,"close":40.96,"prevClose":40.8,"volume":1704701,"chgPct":0.39,"date":"2026-12-14"},"ALKS":{"open":54.04999923706055,"high":54.65,"low":53.235,"close":53.34,"prevClose":50.6,"volume":1650342,"chgPct":5.42,"date":"2026-12-14"},"CPA":{"open":160.99000549316406,"high":159.42,"low":152.97,"close":153.29,"prevClose":147.29,"volume":270830,"chgPct":4.07,"date":"2026-12-14"},"CHH":{"open":126.33999633789062,"high":126.34,"low":118.83,"close":119.36,"prevClose":121.48,"volume":499026,"chgPct":-1.75,"date":"2026-12-14"},"ELAN":{"open":28.219999313354492,"high":28.43,"low":27.785,"close":27.96,"prevClose":28.03,"volume":4376932,"chgPct":-0.25,"date":"2026-12-14"},"DOCU":{"open":82.70999908447266,"high":84.695,"low":80.52,"close":80.7,"prevClose":83.27,"volume":2621961,"chgPct":-3.09,"date":"2026-12-14"},"GEN":{"open":31.420000076293945,"high":31.87,"low":30.97,"close":31,"prevClose":31.83,"volume":6889391,"chgPct":-2.61,"date":"2026-12-14"},"H":{"open":194.4499969482422,"high":195.115,"low":190.25,"close":190.42,"prevClose":191.09,"volume":704097,"chgPct":-0.35,"date":"2026-12-14"},"GE":{"open":340,"high":346.328,"low":337.1,"close":338.4,"prevClose":335,"volume":5364481,"chgPct":1.01,"date":"2026-12-14"},"HAE":{"open":126.51000213623047,"high":127.43,"low":125.555,"close":127,"prevClose":124.96,"volume":425027,"chgPct":1.63,"date":"2026-12-14"},"LIVN":{"open":98.19999694824219,"high":99.12,"low":96.94,"close":98.195,"prevClose":97.47,"volume":618264,"chgPct":0.74,"date":"2026-12-14"},"INTA":{"open":41.9900016784668,"high":42.855,"low":41.05,"close":42.6,"prevClose":43.81,"volume":860579,"chgPct":-2.76,"date":"2026-12-14"},"HEI":{"open":364.1000061035156,"high":369.135,"low":362.228,"close":364.99,"prevClose":353.9,"volume":536723,"chgPct":3.13,"date":"2026-12-14"},"NOC":{"open":567.0700073242188,"high":577.91,"low":566.3,"close":574.49,"prevClose":573.97,"volume":743479,"chgPct":0.09,"date":"2026-12-14"},"OSW":{"open":31.68000030517578,"high":31.86,"low":30.92,"close":31.68,"prevClose":32.32,"volume":839627,"chgPct":-1.98,"date":"2026-12-14"},"PRVA":{"open":27.049999237060547,"high":27.2,"low":26.76,"close":26.87,"prevClose":26.88,"volume":1688574,"chgPct":-0.04,"date":"2026-12-14"},"SHOP":{"open":161.25,"high":167.85,"low":160.19,"close":164.23,"prevClose":146.2,"volume":17460519,"chgPct":12.33,"date":"2026-12-14"},"RRC":{"open":48.16999816894531,"high":48.68,"low":47.64,"close":47.64,"prevClose":50.05,"volume":4340237,"chgPct":-4.82,"date":"2026-12-14"},"U":{"open":52.970001220703125,"high":54.14,"low":49.615,"close":49.65,"prevClose":52.49,"volume":10862894,"chgPct":-5.41,"date":"2026-12-14"},"VIK":{"open":99.67500305175781,"high":101.34,"low":94.97,"close":95.18,"prevClose":100.04,"volume":5380529,"chgPct":-4.86,"date":"2026-12-14"},"WMG":{"open":33.939998626708984,"high":34.3,"low":33.295,"close":33.3,"prevClose":33.42,"volume":1997240,"chgPct":-0.36,"date":"2026-12-14"},"^GSPC":{"open":7081.4599609375,"high":7126.6,"low":6983.69,"close":6984.58,"prevClose":7046.57,"volume":3395065000,"chgPct":-0.88,"date":"2026-12-14"},"RCL":{"open":333,"high":334.05,"low":315.84,"close":316,"prevClose":326.47,"volume":1841739,"chgPct":-3.21,"date":"2026-12-14"},"^IXIC":{"open":23623.197265625,"high":23914.219,"low":23305.498,"close":23308.75,"prevClose":23334.34,"volume":7579645000,"chgPct":-0.11,"date":"2026-12-14"}};
+    const __BAKED_QUOTES_SNAPSHOT = {"ATAT":{"open":42.369998931884766,"high":42.17,"low":40.745,"close":40.96,"prevClose":40.8,"volume":1704701,"chgPct":0.39,"date":"2026-12-14"},"CPA":{"open":160.99000549316406,"high":159.42,"low":152.97,"close":153.29,"prevClose":147.29,"volume":270830,"chgPct":4.07,"date":"2026-12-14"},"ALKS":{"open":54.04999923706055,"high":54.65,"low":53.235,"close":53.34,"prevClose":50.6,"volume":1650342,"chgPct":5.42,"date":"2026-12-14"},"BBIO":{"open":90.13999938964844,"high":92.37,"low":89.18,"close":90.625,"prevClose":88.98,"volume":3012133,"chgPct":1.85,"date":"2026-12-14"},"DOCU":{"open":82.70999908447266,"high":84.695,"low":80.52,"close":80.7,"prevClose":83.27,"volume":2621961,"chgPct":-3.09,"date":"2026-12-14"},"CHH":{"open":126.33999633789062,"high":126.34,"low":118.83,"close":119.36,"prevClose":121.48,"volume":499026,"chgPct":-1.75,"date":"2026-12-14"},"ABNB":{"open":190.1750030517578,"high":190.67,"low":185.75,"close":185.78,"prevClose":184.07,"volume":4433606,"chgPct":0.93,"date":"2026-12-14"},"H":{"open":194.4499969482422,"high":195.115,"low":190.25,"close":190.42,"prevClose":191.09,"volume":704097,"chgPct":-0.35,"date":"2026-12-14"},"GE":{"open":340,"high":346.328,"low":337.1,"close":338.4,"prevClose":335,"volume":5364481,"chgPct":1.01,"date":"2026-12-14"},"ELAN":{"open":28.219999313354492,"high":28.43,"low":27.785,"close":27.96,"prevClose":28.03,"volume":4376932,"chgPct":-0.25,"date":"2026-12-14"},"GEN":{"open":31.420000076293945,"high":31.87,"low":30.97,"close":31,"prevClose":31.83,"volume":6889391,"chgPct":-2.61,"date":"2026-12-14"},"HAE":{"open":126.51000213623047,"high":127.43,"low":125.555,"close":127,"prevClose":124.96,"volume":425027,"chgPct":1.63,"date":"2026-12-14"},"HEI":{"open":364.1000061035156,"high":369.135,"low":362.228,"close":364.99,"prevClose":353.9,"volume":536723,"chgPct":3.13,"date":"2026-12-14"},"INTA":{"open":41.9900016784668,"high":42.855,"low":41.05,"close":42.6,"prevClose":43.81,"volume":860579,"chgPct":-2.76,"date":"2026-12-14"},"LIVN":{"open":98.19999694824219,"high":99.12,"low":96.94,"close":98.195,"prevClose":97.47,"volume":618264,"chgPct":0.74,"date":"2026-12-14"},"PRVA":{"open":27.049999237060547,"high":27.2,"low":26.76,"close":26.87,"prevClose":26.88,"volume":1688574,"chgPct":-0.04,"date":"2026-12-14"},"OSW":{"open":31.68000030517578,"high":31.86,"low":30.92,"close":31.68,"prevClose":32.32,"volume":839627,"chgPct":-1.98,"date":"2026-12-14"},"RCL":{"open":333,"high":334.05,"low":315.84,"close":316,"prevClose":326.47,"volume":1841739,"chgPct":-3.21,"date":"2026-12-14"},"NOC":{"open":567.0700073242188,"high":577.91,"low":566.3,"close":574.49,"prevClose":573.97,"volume":743479,"chgPct":0.09,"date":"2026-12-14"},"SHOP":{"open":161.25,"high":167.85,"low":160.19,"close":164.23,"prevClose":146.2,"volume":17460519,"chgPct":12.33,"date":"2026-12-14"},"U":{"open":52.970001220703125,"high":54.14,"low":49.615,"close":49.65,"prevClose":52.49,"volume":10862894,"chgPct":-5.41,"date":"2026-12-14"},"VIK":{"open":99.67500305175781,"high":101.34,"low":94.97,"close":95.18,"prevClose":100.04,"volume":5380529,"chgPct":-4.86,"date":"2026-12-14"},"^GSPC":{"open":7081.4599609375,"high":7126.6,"low":6983.69,"close":6984.58,"prevClose":7046.57,"volume":3395065000,"chgPct":-0.88,"date":"2026-12-14"},"^IXIC":{"open":23623.197265625,"high":23914.219,"low":23305.498,"close":23308.75,"prevClose":23334.34,"volume":7579645000,"chgPct":-0.11,"date":"2026-12-14"},"RRC":{"open":48.16999816894531,"high":48.68,"low":47.64,"close":47.64,"prevClose":50.05,"volume":4340237,"chgPct":-4.82,"date":"2026-12-14"},"WMG":{"open":33.939998626708984,"high":34.3,"low":33.295,"close":33.3,"prevClose":33.42,"volume":1997240,"chgPct":-0.36,"date":"2026-12-14"}};
     const _hydrateQuotesIfChanged = (qObj, saveToCache) => {
       if (!qObj || typeof qObj !== 'object' || !Object.keys(qObj).length) return false;
       let qSig = '';
@@ -12478,9 +12556,9 @@ function updateOrderLiveSummary(forceDate) {
   }
   @media (max-width: 640px) {
     .fc-stop-line {
-      font-size: 12.2px !important;
-      line-height: 1.45 !important;
-      letter-spacing: -0.015em !important;
+      font-size: 13.5px !important;
+      line-height: 1.62 !important;
+      letter-spacing: -0.01em !important;
     }
   }
 </style>
