@@ -1911,7 +1911,7 @@
   .tos-act-btn.is-dirty { border-color: #f59e0b; color: #fbbf24; }
   .tos-seg-track {
     display: grid;
-    grid-template-columns: 0.72fr 1.15fr 0.96fr 1.17fr;
+    grid-template-columns: repeat(3, 1fr);
     gap: 4px;
     padding: 3px;
     background: #0b1120;
@@ -6727,7 +6727,7 @@ renderPendingNewEntries();
 // thinkorswim (toS) Order Monitor + Synced Dashboard Execution Alert
 // =========================================================================
 let dashExecExpanded = false;
-let tosStatusVal = 'ALL';
+let tosStatusVal = 'WORKING';
 let tosSymbolVal = 'ALL';
 let tosDateVal = 'ALL';
 let tosDateUserPicked = false;
@@ -7035,7 +7035,7 @@ function onTosSearchInput(val) {
   renderTosMonitor();
 }
 function resetTosFilters() {
-  tosStatusVal = 'ALL';
+  tosStatusVal = 'WORKING';
   tosSymbolVal = 'ALL';
   tosDateUserPicked = false;
   tosDateVal = getLatestTosDate(buildTosTickets());
@@ -7088,8 +7088,8 @@ function renderTosMonitor() {
   // 1) Status 4-column segmented bar (synced with active date filter)
   const stWrap = document.getElementById('tosStatusFilters');
   if (stWrap) {
+    if (tosStatusVal === 'ALL') tosStatusVal = 'WORKING';
     const stDefs = [
-      ['ALL', 'ALL', dateScopedTickets.length],
       ['WORKING', 'WORKING', workingCnt],
       ['FILLED', 'FILLED', filledCnt],
       ['CANCELED', 'CANCELED', cxlCnt]
@@ -7100,7 +7100,7 @@ function renderTosMonitor() {
   }
   const rstBtn = document.getElementById('tosResetBtn');
   if (rstBtn) {
-    const isDirty = (tosStatusVal !== 'ALL' || tosSymbolVal !== 'ALL' || !!tosSearchVal || (latestTosDt && tosDateVal !== latestTosDt));
+    const isDirty = (tosStatusVal !== 'WORKING' || tosSymbolVal !== 'ALL' || !!tosSearchVal || (latestTosDt && tosDateVal !== latestTosDt));
     rstBtn.classList.toggle('is-dirty', isDirty);
   }
 
@@ -7307,9 +7307,10 @@ function toggleDashExec() {
 function openTosFilledView() {
   const ledgerBtn = document.querySelector('.nav-btn[data-view="ledger"]');
   if (ledgerBtn && !ledgerBtn.classList.contains('active')) ledgerBtn.click();
-  tosStatusVal = 'ALL';
+  tosStatusVal = 'FILLED';
   tosSymbolVal = 'ALL';
-  tosDateVal = 'ALL';
+  tosDateUserPicked = false;
+  tosDateVal = getLatestTosDate(buildTosTickets());
   tosSearchVal = '';
   renderTosMonitor();
 }
@@ -7317,7 +7318,7 @@ function openTosFilledView() {
 function jumpToTosOrder(dateStr, ticker) {
   const ledgerBtn = document.querySelector('.nav-btn[data-view="ledger"]');
   if (ledgerBtn && !ledgerBtn.classList.contains('active')) ledgerBtn.click();
-  tosStatusVal = 'ALL';
+  tosStatusVal = 'FILLED';
   tosSymbolVal = 'ALL';
   tosDateVal = 'ALL';
   tosSearchVal = (ticker || '').toUpperCase();
