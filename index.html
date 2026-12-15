@@ -2339,7 +2339,9 @@
   .ord-done { color: #34d399; font-weight: 700; white-space: nowrap; }
   .ord-sl-done { color: #f87171; font-weight: 700; white-space: nowrap; }
   .ord-buy { color: #38bdf8; font-weight: 700; white-space: nowrap; }
-  .ord-cxl { color: #64748b; text-decoration: line-through; font-weight: 500; white-space: nowrap; }
+  .ord-cxl { color: #64748b; font-weight: 500; white-space: nowrap; }
+  .ord-cxl-main { text-decoration: line-through; }
+  .ord-ev-note { color: #ffffff; font-weight: 700; text-decoration: none !important; display: inline-block; }
   .ord-next { color: #38bdf8; font-size: 12px; font-weight: 600; white-space: nowrap; margin-top: 2px; }
 
   /* Patch 68: Journal trading rationale + synced grouped order instructions underneath */
@@ -8294,14 +8296,14 @@ function renderOrderGroupsHtml(t, execOverride) {
         if (it.cls === 'ord-buy') {
           if (exec.buyFilled) {
             it.cls = 'ord-done';
-            it.txt += ' ✓ 已成交';
+            it.note = '✓ 已成交';
           } else {
             it.cls = 'ord-cxl';
-            it.txt += ` (${exec.buyCancelReason || '已撤單'})`;
+            it.note = `(${exec.buyCancelReason || '已撤單'})`;
           }
         } else if (exec.buyCanceled && it.cls === 'ord-stp') {
           it.cls = 'ord-cxl';
-          it.txt += ' (未觸發取消)';
+          it.note = '(未觸發取消)';
         }
       });
     });
@@ -8311,10 +8313,10 @@ function renderOrderGroupsHtml(t, execOverride) {
       g.items.forEach(it => {
         if (it.cls === 'ord-lmt') {
           it.cls = 'ord-done';
-          it.txt += ' ✓ 已成交';
+          it.note = '✓ 已成交';
         } else if (it.cls === 'ord-stp' && gi === 0) {
           it.cls = 'ord-cxl';
-          it.txt += ' (OCO 取消)';
+          it.note = '(OCO 取消)';
         }
       });
     });
@@ -8324,14 +8326,23 @@ function renderOrderGroupsHtml(t, execOverride) {
       g.items.forEach(it => {
         if (it.cls === 'ord-stp' && (isFullSl || gi === 0 || _isPxIn(it.txt, exec.slFilledPrices))) {
           it.cls = 'ord-sl-done';
-          it.txt += ' ✓ 已成交';
+          it.note = '✓ 已成交';
         } else if (it.cls === 'ord-lmt' && (exec.tpCanceled || gi === 0)) {
           it.cls = 'ord-cxl';
-          it.txt += ' (OCO 取消)';
+          it.note = '(OCO 取消)';
         }
       });
     });
   }
+  const _renderOrdItem = (it) => {
+    if (it.note) {
+      if (it.cls === 'ord-cxl') {
+        return `<div class="${it.cls}"><span class="ord-cxl-main">${escHtml(it.txt)}</span> <span class="ord-ev-note">${escHtml(it.note)}</span></div>`;
+      }
+      return `<div class="${it.cls}">${escHtml(it.txt)} <span class="ord-ev-note">${escHtml(it.note)}</span></div>`;
+    }
+    return `<div class="${it.cls}">${escHtml(it.txt)}</div>`;
+  };
   const nextNote = '';
   return `<div class="ord-s5-wrap">${groups.map(g => {
     const lbl = `組${g.idx} ${escHtml(g.type)}`;
@@ -8339,7 +8350,7 @@ function renderOrderGroupsHtml(t, execOverride) {
       return `<div class="ord-s5-oco">
         <div class="ord-s5-br-lbl">${lbl}</div>
         <div class="ord-s5-br-line"></div>
-        <div class="ord-s5-br-lines">${g.items.map(it => `<div class="${it.cls}">${escHtml(it.txt)}</div>`).join('')}</div>
+        <div class="ord-s5-br-lines">${g.items.map(_renderOrdItem).join('')}</div>
       </div>`;
     }
     const it = g.items[0] || { cls: 'ord-stp', txt: '' };
@@ -8347,7 +8358,7 @@ function renderOrderGroupsHtml(t, execOverride) {
     return `<div class="ord-s5-single">
       <div class="${lblCls}">${lbl}</div>
       <div class="ord-s5-dot">•</div>
-      <div class="${it.cls}">${escHtml(it.txt)}</div>
+      ${_renderOrdItem(it)}
     </div>`;
   }).join('')}${nextNote}</div>`;
 }
@@ -9255,7 +9266,6 @@ renderOpenPositions();
       const m = parseInt(gp('minute') || '0', 10);
       const hm = h * 100 + m;
       if (hm >= 930 && hm < 1600) return 'REGULAR';
-      if (hm >= 1600 && hm < 2000) return 'POST';
       return 'CLOSED';
     } catch (e) { return 'REGULAR'; }
   }
