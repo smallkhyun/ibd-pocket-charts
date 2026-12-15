@@ -6364,19 +6364,36 @@ function loadAiPicksIfNeeded() {
     aiPicksLoaded = true;
   }
 }
+function activateMainTab(v, opts) {
+  const target = document.getElementById('view-' + v);
+  const btn = document.querySelector(`#mainNav .nav-btn[data-view="${v}"]`);
+  if (!target || !btn) return false;
+  document.querySelectorAll('#mainNav .nav-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.view').forEach(sec => sec.classList.remove('active'));
+  target.classList.add('active');
+  document.body.classList.toggle('mode-aipicks', v === 'aipicks');
+  try { localStorage.setItem('pm_active_tab_v1', v); } catch (e) {}
+  try { if (window.history && window.history.replaceState) window.history.replaceState(null, '', '#' + v); } catch (e) {}
+  if (v === 'aipicks') { loadAiPicksIfNeeded(); setTimeout(syncAiPicksFrameHeight, 120); }
+  if (!opts || !opts.silent) window.scrollTo({ top: 0, behavior: 'smooth' });
+  return true;
+}
 document.querySelectorAll('#mainNav .nav-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('#mainNav .nav-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    const v = btn.dataset.view;
-    document.querySelectorAll('.view').forEach(sec => sec.classList.remove('active'));
-    const target = document.getElementById('view-' + v);
-    if (target) target.classList.add('active');
-    document.body.classList.toggle('mode-aipicks', v === 'aipicks');
-    if (v === 'aipicks') { loadAiPicksIfNeeded(); setTimeout(syncAiPicksFrameHeight, 120); }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
+  btn.addEventListener('click', () => { activateMainTab(btn.dataset.view); });
 });
+(function _restoreSavedTab() {
+  let hashView = '';
+  try { hashView = (window.location.hash || '').replace(/^#/, '').trim(); } catch (e) {}
+  let savedView = '';
+  try { savedView = localStorage.getItem('pm_active_tab_v1') || ''; } catch (e) {}
+  const initView = (hashView && document.getElementById('view-' + hashView))
+    ? hashView
+    : ((savedView && document.getElementById('view-' + savedView)) ? savedView : 'aipicks');
+  if (initView !== 'aipicks') {
+    activateMainTab(initView, { silent: true });
+  }
+})();
 // Patch 100: Load AI Picks immediately on DOMContentLoaded (after #aiPicksSource is parsed & load listeners are attached)
 (function _bootAiPicks() {
   const _run = () => {
