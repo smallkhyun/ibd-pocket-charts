@@ -12485,7 +12485,7 @@ function renderKpis() {
         ` : `
           ${renderZoneMicroBlocks(activePool, state.watchZone, "data-watch-zone")}
           <div class="da-act is-inline-dyn tnum">
-            <span class="da-dyn-inline-lbl">${(APP_DATA && APP_DATA.date) ? String(APP_DATA.date).slice(5).replace('-', '/') : '12/11'} 名單動態：</span>
+            <span class="da-dyn-inline-lbl">${(window.__PM_LIVE_DYN && window.__PM_LIVE_DYN.latestDate) ? String(window.__PM_LIVE_DYN.latestDate).slice(5).replace('-', '/') : ((APP_DATA && APP_DATA.date) ? String(APP_DATA.date).slice(5).replace('-', '/') : '12/11')} 動態：</span>
             <span class="rot-grp-lbl" style="color:#34d399;">突破</span>
             ${watchBreakouts.length
               ? watchBreakouts.map(x => `<button type="button" class="rot-sym-btn is-bo" data-kind="breakout" data-sym="${x.symbol}">${x.symbol}</button>`).join("")
