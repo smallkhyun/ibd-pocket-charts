@@ -2365,6 +2365,25 @@
     font-variant-numeric: tabular-nums;
   }
   .j-ord-hd strong { color: #e2e8f0; font-weight: 700; }
+  .cal-cell.is-jumpable { cursor: pointer; transition: border-color .15s, background-color .15s; }
+  .cal-cell.is-jumpable:hover { border-color: #38bdf8; background: #132033; }
+  .cal-cell.is-selected { border-color: #38bdf8 !important; background: #12243b !important; }
+  .cal-cell.is-jumpable .cal-day::after {
+    content: '';
+    display: inline-block;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: #38bdf8;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+  .journal-item, .j-sec-lbl { scroll-margin-top: 76px; }
+  .j-jump-flash {
+    outline: 1.5px solid #38bdf8 !important;
+    outline-offset: 3px;
+    border-radius: 8px;
+    transition: outline-color .4s ease;
+  }
   #journalPreMarketOrders .ord-grp-stack { min-width: 0; gap: 4px; }
   #journalPreMarketOrders .ord-grp-row { flex-wrap: wrap; white-space: normal; }
 
@@ -6265,6 +6284,36 @@ function renderLedger() {
   if (typeof applyTableCols === 'function') applyTableCols('ledgerTable');
 }
 
+function findJournalTargetByDate(isoDate) {
+  if (!isoDate || typeof document === 'undefined') return null;
+  const items = document.querySelectorAll('.journal-item');
+  for (const item of items) {
+    const dtEl = item.querySelector('.journal-date');
+    if (dtEl && String(dtEl.textContent || '').trim().startsWith(isoDate)) {
+      return item;
+    }
+  }
+  const planEl = document.querySelector(`[data-j-order-date="${isoDate}"]`);
+  if (planEl) {
+    const prev = planEl.previousElementSibling;
+    return (prev && prev.classList && prev.classList.contains('j-sec-lbl')) ? prev : planEl;
+  }
+  return null;
+}
+
+function jumpToJournalDate(isoDate, cellEl) {
+  const target = findJournalTargetByDate(isoDate);
+  if (!target) return;
+  document.querySelectorAll('#calGrid .cal-cell.is-selected').forEach(el => el.classList.remove('is-selected'));
+  if (cellEl) cellEl.classList.add('is-selected');
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const flashEl = target.classList.contains('j-sec-lbl') ? (target.nextElementSibling || target) : target;
+  flashEl.classList.remove('j-jump-flash');
+  void flashEl.offsetWidth;
+  flashEl.classList.add('j-jump-flash');
+  setTimeout(() => flashEl.classList.remove('j-jump-flash'), 1600);
+}
+
 function renderCalendar() {
   const heads = ['一', '二', '三', '四', '五', '週結'];
   const weeks = [
@@ -6290,10 +6339,14 @@ function renderCalendar() {
         html += `<div class="cal-cell empty"></div>`;
       } else {
         const info = dayData[d];
+        const isoDate = `2026-12-${String(d).padStart(2, '0')}`;
+        const hasTarget = Boolean(findJournalTargetByDate(isoDate));
+        const jumpAttr = hasTarget ? ` onclick="jumpToJournalDate('${isoDate}', this)"` : '';
+        const jumpCls = hasTarget ? ' is-jumpable' : '';
         html += `
-          <div class="cal-cell ${info ? info.dayCls : ''}">
+          <div class="cal-cell ${info ? info.dayCls : ''}${jumpCls}" data-cal-date="${isoDate}"${jumpAttr}>
             <div class="cal-day">${d}</div>
-            ${info ? `<div class="cal-pnl num ${info.cls}">${info.pnl}</div><div class="cal-note">${escHtml(info.note)}</div>` : `<div class="cal-note muted">&nbsp;</div>`}
+            ${info ? `<div class="cal-pnl num ${info.cls}">${info.pnl}</div><div class="cal-note">${escHtml(info.note)}</div>` : (hasTarget ? `<div class="cal-note sky">盤前計劃</div>` : `<div class="cal-note muted">&nbsp;</div>`)}
           </div>
         `;
       }
