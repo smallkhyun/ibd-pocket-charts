@@ -6306,7 +6306,9 @@ function jumpToJournalDate(isoDate, cellEl) {
   if (!target) return;
   document.querySelectorAll('#calGrid .cal-cell.is-selected').forEach(el => el.classList.remove('is-selected'));
   if (cellEl) cellEl.classList.add('is-selected');
-  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const rect = target.getBoundingClientRect();
+  const topY = Math.max(0, window.pageYOffset + rect.top - 78);
+  window.scrollTo({ top: topY, behavior: 'smooth' });
   const flashEl = target.classList.contains('j-sec-lbl') ? (target.nextElementSibling || target) : target;
   flashEl.classList.remove('j-jump-flash');
   void flashEl.offsetWidth;
@@ -9065,10 +9067,13 @@ renderCalendar = function() {
           wkSum = _cleanZero(_sumCents([{ v: wkSum }, { v: info.pnlNum }], x => x.v));
           hasTradeDay = true;
         }
+        const hasTarget = (typeof findJournalTargetByDate === 'function') && Boolean(findJournalTargetByDate(fd));
+        const jumpAttr = hasTarget ? ` onclick="jumpToJournalDate('${fd}', this)"` : '';
+        const jumpCls = hasTarget ? ' is-jumpable' : '';
         html += `
-          <div class="cal-cell ${info ? info.dayCls : ''}">
+          <div class="cal-cell ${info ? info.dayCls : ''}${jumpCls}" data-cal-date="${fd}"${jumpAttr}>
             <div class="cal-day">${d}</div>
-            ${info ? `<div class="cal-pnl num ${info.cls}">${info.pnl}</div><div class="cal-note">${escHtml(info.note)}</div>` : `<div class="cal-note muted">&nbsp;</div>`}
+            ${info ? `<div class="cal-pnl num ${info.cls}">${info.pnl}</div><div class="cal-note">${escHtml(info.note)}</div>` : (hasTarget ? `<div class="cal-note sky">盤前計劃</div>` : `<div class="cal-note muted">&nbsp;</div>`)}
           </div>
         `;
       }
@@ -9913,6 +9918,11 @@ renderOpenPositions();
         fetch(SHEET_API_URL, { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
       ]);
       if (sRes.status === 'fulfilled' && sRes.value) {
+        try {
+          const _sig = JSON.stringify(sRes.value);
+          localStorage.setItem('pm_sheet_cache_v1', _sig);
+          window.__LAST_SHEET_SIG = _sig;
+        } catch (e) {}
         applySheetStateToOuter(sRes.value);
       }
       if (qRes.status !== 'fulfilled') throw qRes.reason;
@@ -9965,7 +9975,37 @@ renderOpenPositions();
     }
   });
 
+  const __BAKED_SHEET_SNAPSHOT = {"ok":true,"date":"2026-12-14","positions":[{"id":"1","symbol":"PRVA","entry":26.4,"initQty":94,"price":26.87,"qty":94,"soldQty":0,"activeSl":25,"status":"OPEN","realized":0,"unrealized":44.18},{"id":"2","symbol":"INTA","entry":48.49,"initQty":51,"price":43.86,"qty":0,"soldQty":51,"activeSl":45.27,"status":"CLOSED","realized":-164.22,"unrealized":0},{"id":"3","symbol":"DOCU","entry":85.9,"initQty":29,"price":80.7,"qty":15,"soldQty":14,"activeSl":79.89,"status":"OPEN","realized":-63.14,"unrealized":-78},{"id":"4","symbol":"U","entry":54.31,"initQty":46,"price":50.48,"qty":0,"soldQty":46,"activeSl":50.51,"status":"CLOSED","realized":-176.18,"unrealized":0},{"id":"5","symbol":"VIK","entry":102.03,"initQty":24,"price":96.51,"qty":0,"soldQty":24,"activeSl":96.56,"status":"CLOSED","realized":-132.48,"unrealized":0},{"id":"6","symbol":"SHOP","entry":150.78,"initQty":16,"price":164.23,"qty":8,"soldQty":8,"activeSl":150.78,"status":"OPEN","realized":121.44,"unrealized":107.6},{"id":"7","symbol":"CPA","entry":149.43,"initQty":16,"price":153.25,"qty":16,"soldQty":0,"activeSl":149.43,"status":"OPEN","realized":0,"unrealized":61.12}],"orders":[{"orderId":"PM-20261214-PRVA-TP1","symbol":"PRVA","side":"SELL","type":"LMT","qty":47,"stopPrice":0,"limitPrice":29.2,"status":"PENDING"},{"orderId":"PM-20261214-PRVA-SL1","symbol":"PRVA","side":"SELL","type":"STP","qty":94,"stopPrice":25,"limitPrice":0,"status":"PENDING"},{"orderId":"PM-20261214-VIK-TP1","symbol":"VIK","side":"SELL","type":"LMT","qty":12,"stopPrice":0,"limitPrice":112.97,"status":"CANCELED"},{"orderId":"PM-20261214-VIK-SL1","symbol":"VIK","side":"SELL","type":"STP","qty":24,"stopPrice":96.56,"limitPrice":0,"status":"FILLED"},{"orderId":"PM-20261214-CPA-TP1","symbol":"CPA","side":"SELL","type":"LMT","qty":8,"stopPrice":0,"limitPrice":161.91,"status":"PENDING"},{"orderId":"PM-20261214-CPA-SL1","symbol":"CPA","side":"SELL","type":"STP","qty":16,"stopPrice":149.43,"limitPrice":0,"status":"PENDING"},{"orderId":"PM-20261214-DOCU-TP1","symbol":"DOCU","side":"SELL","type":"LMT","qty":14,"stopPrice":0,"limitPrice":97.92,"status":"CANCELED"},{"orderId":"PM-20261214-DOCU-SL1","symbol":"DOCU","side":"SELL","type":"STP","qty":14,"stopPrice":81.43,"limitPrice":0,"status":"FILLED"},{"orderId":"PM-20261214-DOCU-SL2","symbol":"DOCU","side":"SELL","type":"STP","qty":15,"stopPrice":79.89,"limitPrice":0,"status":"PENDING"},{"orderId":"PM-20261214-U-TP1","symbol":"U","side":"SELL","type":"LMT","qty":23,"stopPrice":0,"limitPrice":61.91,"status":"CANCELED"},{"orderId":"PM-20261214-U-SL1","symbol":"U","side":"SELL","type":"STP","qty":46,"stopPrice":50.51,"limitPrice":0,"status":"FILLED"},{"orderId":"PM-20261214-SHOP-TP1","symbol":"SHOP","side":"SELL","type":"LMT","qty":8,"stopPrice":0,"limitPrice":165.96,"status":"FILLED"},{"orderId":"PM-20261214-SHOP-SL1","symbol":"SHOP","side":"SELL","type":"STP","qty":8,"stopPrice":146.33,"limitPrice":0,"status":"CANCELED"},{"orderId":"PM-20261214-SHOP-SL2","symbol":"SHOP","side":"SELL","type":"STP","qty":8,"stopPrice":143.19,"limitPrice":0,"status":"CANCELED"},{"orderId":"PM-20261214-SHOP-TP1-BE-TRAIL","symbol":"SHOP","side":"SELL","type":"STP","qty":8,"stopPrice":150.78,"limitPrice":0,"status":"WORKING"}]};
+  const _hydrateSheetIfChanged = (sd, saveToCache) => {
+    if (!sd || typeof sd !== 'object') return false;
+    let sig = '';
+    try { sig = JSON.stringify(sd); } catch (e) {}
+    if (sig && sig === window.__LAST_SHEET_SIG) return false;
+    if (sig) window.__LAST_SHEET_SIG = sig;
+    if (saveToCache && sig) {
+      try { localStorage.setItem('pm_sheet_cache_v1', sig); } catch (e) {}
+    }
+    applySheetStateToOuter(sd);
+    ['renderOpenPositions', 'renderJournalOrderSubs', 'renderWatchlist', 'renderLedger', 'renderReports', 'renderCalendar', 'renderCumPnlAndDd', 'renderDailyPnl', 'renderEdgeKpis', 'renderRadarSvg', 'renderTosMonitor'].forEach(fn => {
+      try { if (typeof window[fn] === 'function') window[fn](); } catch (e) {}
+    });
+    return true;
+  };
+
   window.addEventListener('DOMContentLoaded', () => {
+    // 0ms Instant Hydrate from localStorage cache or baked snapshot (zero 2-second stale flash)
+    try {
+      const cachedRaw = localStorage.getItem('pm_sheet_cache_v1');
+      const cachedObj = cachedRaw ? JSON.parse(cachedRaw) : null;
+      const bakedObj = __BAKED_SHEET_SNAPSHOT;
+      let initSnap = cachedObj || bakedObj;
+      if (cachedObj && bakedObj) {
+        const cTs = String(cachedObj.updatedAt || cachedObj.ts || '');
+        const bTs = String(bakedObj.updatedAt || bakedObj.ts || '');
+        if (bTs && (!cTs || bTs > cTs)) initSnap = bakedObj;
+      }
+      if (initSnap) _hydrateSheetIfChanged(initSnap, false);
+    } catch (e) {}
     let initialAutoDone = false;
     const maybeInitialRefresh = () => {
       if (initialAutoDone) return;
@@ -9993,13 +10033,7 @@ renderOpenPositions();
           setStatus('', 'closed');
           fetch(SHEET_API_URL, { cache: 'no-store' })
             .then(r => r.ok ? r.json() : null)
-            .then(sd => {
-              if (!sd) return;
-              applySheetStateToOuter(sd);
-              ['renderOpenPositions', 'renderJournalOrderSubs', 'renderWatchlist', 'renderLedger', 'renderReports', 'renderCalendar', 'renderCumPnlAndDd', 'renderDailyPnl', 'renderEdgeKpis', 'renderRadarSvg', 'renderTosMonitor'].forEach(fn => {
-                try { if (typeof window[fn] === 'function') window[fn](); } catch (e) {}
-              });
-            })
+            .then(sd => { if (sd) _hydrateSheetIfChanged(sd, true); })
             .catch(() => {});
         } else {
           setStatus('更新中…', '');
