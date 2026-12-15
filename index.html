@@ -12486,10 +12486,6 @@ function renderKpis() {
           ${renderZoneMicroBlocks(activePool, state.watchZone, "data-watch-zone")}
           ${(() => {
             const listDt = (APP_DATA && APP_DATA.date) ? String(APP_DATA.date).slice(5).replace('-', '/') : '12/11';
-            const closeDt = (window.__PM_LIVE_DYN && window.__PM_LIVE_DYN.latestDate)
-              ? String(window.__PM_LIVE_DYN.latestDate).slice(5).replace('-', '/')
-              : listDt;
-            const watchExt = activePool.filter(x => x.zone === 'extended');
             return `
               <div class="da-act is-inline-dyn tnum">
                 <span class="da-dyn-inline-lbl">${listDt} 名單更新：</span>
@@ -12501,18 +12497,6 @@ function renderKpis() {
                 <span class="rot-grp-lbl" style="color:#fb7185;">汰除</span>
                 ${watchRemoved.length
                   ? watchRemoved.map(x => `<button type="button" class="rot-sym-btn is-rem" data-kind="removed" data-sym="${x.symbol}">${x.symbol}</button>`).join("")
-                  : `<span style="color:#64748b;">無</span>`}
-              </div>
-              <div class="da-act is-inline-dyn tnum" style="margin-top:4px;padding-top:5px;border-top:1px dashed #1f2b3d;">
-                <span class="da-dyn-inline-lbl">${closeDt} 收盤狀態：</span>
-                <span class="rot-grp-lbl" style="color:#34d399;">突破</span>
-                ${watchBreakouts.length
-                  ? watchBreakouts.map(x => `<button type="button" class="rot-sym-btn is-bo" data-kind="breakout" data-sym="${x.symbol}">${x.symbol}</button>`).join("")
-                  : `<span style="color:#64748b;">無</span>`}
-                <span class="rot-div">｜</span>
-                <span class="rot-grp-lbl" style="color:#fb7185;">延伸&gt;5%</span>
-                ${watchExt.length
-                  ? watchExt.map(x => `<button type="button" class="rot-sym-btn is-rem" data-kind="breakout" data-sym="${x.symbol}">${x.symbol}</button>`).join("")
                   : `<span style="color:#64748b;">無</span>`}
               </div>`;
           })()}
