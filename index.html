@@ -9073,12 +9073,12 @@ renderCalendar = function() {
     const wkRounded = Math.round(wkSum);
     const wkStr = !hasTradeDay ? '—' : (wkRounded > 0 ? `+$${wkRounded}` : (wkRounded < 0 ? `-$${Math.abs(wkRounded)}` : '$0'));
     const wkCls = !hasTradeDay ? 'muted' : (wkSum > 0 ? 'pos' : (wkSum < 0 ? 'neg' : 'muted'));
-    const wkPct = (hasTradeDay && wkStartEq > 0) ? fmtPct((wkSum / wkStartEq) * 100) : (wi === 0 ? '未開倉' : '');
+    const wkPct = (hasTradeDay && wkStartEq > 0) ? fmtPct((wkSum / wkStartEq) * 100) : (wi === 0 ? '未開倉' : '待更新');
     html += `
       <div class="cal-cell week-sum">
         <div class="cal-day sky">W${wi + 1}</div>
         <div class="cal-pnl num ${wkCls}">${wkStr}</div>
-        <div class="cal-note">${wkPct ? escHtml(wkPct) : '&nbsp;'}</div>
+        <div class="cal-note">${escHtml(wkPct)}</div>
       </div>
     `;
   });
@@ -9921,11 +9921,6 @@ renderOpenPositions();
       const data = qRes.value;
       const quotes = data.quotes || data;
       window._LAST_LIVE_QUOTES = quotes;
-      try {
-        const _qSig = JSON.stringify(quotes);
-        localStorage.setItem('pm_quotes_cache_v1', _qSig);
-        window.__LAST_QUOTES_SIG = _qSig;
-      } catch (e) {}
       applyLiveQuotesToOuter(quotes);
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, '0');
@@ -10003,30 +9998,6 @@ renderOpenPositions();
       }
       if (initSnap) _hydrateSheetIfChanged(initSnap, false);
     } catch (e) {}
-    const __BAKED_QUOTES_SNAPSHOT = {"BBIO":{"open":90.13999938964844,"high":92.37,"low":89.18,"close":90.625,"prevClose":88.98,"volume":3012133,"chgPct":1.85,"date":"2026-12-14"},"DOCU":{"open":82.70999908447266,"high":84.695,"low":80.52,"close":80.7,"prevClose":83.27,"volume":2621961,"chgPct":-3.09,"date":"2026-12-14"},"GEN":{"open":31.420000076293945,"high":31.87,"low":30.97,"close":31,"prevClose":31.83,"volume":6889391,"chgPct":-2.61,"date":"2026-12-14"},"CPA":{"open":160.99000549316406,"high":159.42,"low":152.97,"close":153.29,"prevClose":147.29,"volume":270830,"chgPct":4.07,"date":"2026-12-14"},"CHH":{"open":126.33999633789062,"high":126.34,"low":118.83,"close":119.36,"prevClose":121.48,"volume":499026,"chgPct":-1.75,"date":"2026-12-14"},"GE":{"open":340,"high":346.328,"low":337.1,"close":338.4,"prevClose":335,"volume":5364481,"chgPct":1.01,"date":"2026-12-14"},"INTA":{"open":41.9900016784668,"high":42.855,"low":41.05,"close":42.6,"prevClose":43.81,"volume":860579,"chgPct":-2.76,"date":"2026-12-14"},"MSGE":{"open":87.8499984741211,"high":87.58,"low":83.52,"close":84,"prevClose":86.53,"volume":859849,"chgPct":-2.92,"date":"2026-12-14"},"HEI":{"open":364.1000061035156,"high":369.135,"low":362.228,"close":364.99,"prevClose":353.9,"volume":536723,"chgPct":3.13,"date":"2026-12-14"},"PRVA":{"open":27.049999237060547,"high":27.2,"low":26.76,"close":26.87,"prevClose":26.88,"volume":1688574,"chgPct":-0.04,"date":"2026-12-14"},"OSW":{"open":31.68000030517578,"high":31.86,"low":30.92,"close":31.68,"prevClose":32.32,"volume":839627,"chgPct":-1.98,"date":"2026-12-14"},"NOC":{"open":567.0700073242188,"high":577.91,"low":566.3,"close":574.49,"prevClose":573.97,"volume":743479,"chgPct":0.09,"date":"2026-12-14"},"SHOP":{"open":161.00999450683594,"high":167.85,"low":160.19,"close":164.23,"prevClose":146.2,"volume":17460519,"chgPct":12.33,"date":"2026-12-14"},"RRC":{"open":48.16999816894531,"high":48.68,"low":47.64,"close":47.64,"prevClose":50.05,"volume":4340237,"chgPct":-4.82,"date":"2026-12-14"},"WMG":{"open":33.939998626708984,"high":34.3,"low":33.295,"close":33.3,"prevClose":33.42,"volume":1997240,"chgPct":-0.36,"date":"2026-12-14"},"U":{"open":52.970001220703125,"high":54.14,"low":49.615,"close":49.65,"prevClose":52.49,"volume":10862894,"chgPct":-5.41,"date":"2026-12-14"},"^GSPC":{"open":7081.4599609375,"high":7126.6,"low":6983.69,"close":6984.58,"prevClose":7046.57,"volume":3395065000,"chgPct":-0.88,"date":"2026-12-14"},"VIK":{"open":99.67500305175781,"high":101.34,"low":94.97,"close":95.18,"prevClose":100.04,"volume":5380529,"chgPct":-4.86,"date":"2026-12-14"},"^IXIC":{"open":23623.197265625,"high":23914.219,"low":23305.498,"close":23308.75,"prevClose":23334.34,"volume":7579645000,"chgPct":-0.11,"date":"2026-12-14"}};
-    const _hydrateQuotesIfChanged = (qObj, saveToCache) => {
-      if (!qObj || typeof qObj !== 'object' || !Object.keys(qObj).length) return false;
-      let qSig = '';
-      try { qSig = JSON.stringify(qObj); } catch (e) {}
-      if (qSig && qSig === window.__LAST_QUOTES_SIG) return false;
-      if (qSig) window.__LAST_QUOTES_SIG = qSig;
-      if (saveToCache && qSig) {
-        try { localStorage.setItem('pm_quotes_cache_v1', qSig); } catch (e) {}
-      }
-      window._LAST_LIVE_QUOTES = qObj;
-      applyLiveQuotesToOuter(qObj);
-      const fr = document.getElementById('aiPicksFrame');
-      if (fr && fr.contentWindow) {
-        try { fr.contentWindow.postMessage({ type: 'PM_LIVE_QUOTES', quotes: qObj }, '*'); } catch (e) {}
-      }
-      return true;
-    };
-    try {
-      const cachedQRaw = localStorage.getItem('pm_quotes_cache_v1');
-      const cachedQ = cachedQRaw ? JSON.parse(cachedQRaw) : null;
-      const initQ = __BAKED_QUOTES_SNAPSHOT || cachedQ;
-      if (initQ) _hydrateQuotesIfChanged(initQ, false);
-    } catch (e) {}
     let initialAutoDone = false;
     const maybeInitialRefresh = () => {
       if (initialAutoDone) return;
@@ -10053,17 +10024,10 @@ renderOpenPositions();
       if (isAutoOn()) {
         if (getUsMarketSession() === 'CLOSED') {
           setStatus('', 'closed');
-          const _symsCls = collectAllSymbols();
-          Promise.allSettled([
-            fetch(SHEET_API_URL, { cache: 'no-store' }).then(r => r.ok ? r.json() : null),
-            fetch(`${getProxyUrl()}?symbols=${encodeURIComponent(_symsCls.join(','))}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
-          ]).then(([sRes, qRes]) => {
-            if (sRes.status === 'fulfilled' && sRes.value) _hydrateSheetIfChanged(sRes.value, true);
-            if (qRes.status === 'fulfilled' && qRes.value) {
-              const qObj = qRes.value.quotes || qRes.value;
-              _hydrateQuotesIfChanged(qObj, true);
-            }
-          }).catch(() => {});
+          fetch(SHEET_API_URL, { cache: 'no-store' })
+            .then(r => r.ok ? r.json() : null)
+            .then(sd => { if (sd) _hydrateSheetIfChanged(sd, true); })
+            .catch(() => {});
         } else {
           setStatus('更新中…', '');
           setTimeout(maybeInitialRefresh, 1200);
