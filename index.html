@@ -2335,6 +2335,7 @@
   .ord-s5-dot { width: 10px; flex-shrink: 0; text-align: center; color: #64748b; font-weight: 900; }
   .ord-lmt { color: #34d399; font-weight: 600; white-space: nowrap; }
   .ord-stp { color: #f87171; font-weight: 600; white-space: nowrap; }
+  .ord-stp.is-be, .ord-sl-done.is-be { color: #fbbf24; }
   .ord-s5-result { color: #34d399; font-size: 12px; font-weight: 600; white-space: nowrap; margin-bottom: 2px; }
   .ord-done { color: #34d399; font-weight: 700; white-space: nowrap; }
   .ord-sl-done { color: #f87171; font-weight: 700; white-space: nowrap; }
@@ -8336,13 +8337,15 @@ function renderOrderGroupsHtml(t, execOverride) {
     });
   }
   const _renderOrdItem = (it) => {
+    const isBe = (it.cls === 'ord-stp' || it.cls === 'ord-sl-done') && /\(BE\)|\bBE\b/i.test(String(it.txt || ''));
+    const cls = isBe ? `${it.cls} is-be` : it.cls;
     if (it.note) {
       if (it.cls === 'ord-cxl') {
-        return `<div class="${it.cls}"><span class="ord-cxl-main">${escHtml(it.txt)}</span> <span class="ord-ev-note">${escHtml(it.note)}</span></div>`;
+        return `<div class="${cls}"><span class="ord-cxl-main">${escHtml(it.txt)}</span> <span class="ord-ev-note">${escHtml(it.note)}</span></div>`;
       }
-      return `<div class="${it.cls}">${escHtml(it.txt)} <span class="ord-ev-note">${escHtml(it.note)}</span></div>`;
+      return `<div class="${cls}">${escHtml(it.txt)} <span class="ord-ev-note">${escHtml(it.note)}</span></div>`;
     }
-    return `<div class="${it.cls}">${escHtml(it.txt)}</div>`;
+    return `<div class="${cls}">${escHtml(it.txt)}</div>`;
   };
   const nextNote = '';
   return `<div class="ord-s5-wrap">${groups.map(g => {
