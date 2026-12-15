@@ -10009,6 +10009,7 @@ renderOpenPositions();
     let initialAutoDone = false;
     const maybeInitialRefresh = () => {
       if (initialAutoDone) return;
+      if (getUsMarketSession() === 'CLOSED') return;
       if (getProxyUrl() && isAutoOn()) {
         initialAutoDone = true;
         triggerLiveQuoteRefresh();
@@ -10312,6 +10313,11 @@ function renderTosOcoBrackets(t) {
     if (inFlight) return;
     inFlight = true;
     const btn = document.getElementById('liveQuoteBtn');
+    const _isManualArg = arguments.length ? Boolean(arguments[0]) : false;
+    if (!_isManualArg && typeof getUsMarketSession === 'function' && getUsMarketSession() === 'CLOSED') {
+      inFlight = false;
+      return;
+    }
     if (btn) { btn.disabled = true; btn.textContent = '更新中…'; }
     try {
       return await origFn.apply(this, arguments);
