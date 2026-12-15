@@ -12315,7 +12315,8 @@ function filterByTab() {
     if (state.heldZone === "pending") return h.filter(x => x.zone === "pending");
     if (state.heldZone === "buyzone") return h.filter(x => x.zone === "buyzone" || x.zone === "buy");
     if (state.heldZone === "extended") return h.filter(x => x.zone === "extended");
-    return h;
+    const cToday = Array.isArray(window.__TODAY_CLOSED_ITEMS) ? window.__TODAY_CLOSED_ITEMS : [];
+    return h.concat(cToday);
   }
   const base = state.watchTier === "t2" ? (APP_DATA.tier2Items || []) : (APP_DATA.items || []);
   if (state.watchZone === "pending") return base.filter(x => x.zone === "pending");
@@ -12461,7 +12462,7 @@ function renderKpis() {
               }
               if (ld.slExits.length) {
                 parts.push(`<span class="rot-grp-lbl" style="color:#f87171;">停損</span>` +
-                  ld.slExits.map(s => `<span class="rot-sym-btn" style="color:#f87171;border-color:#7f1d1d;background:#231217;cursor:default;">${s}</span>`).join(""));
+                  ld.slExits.map(s => `<button type="button" class="rot-sym-btn" data-kind="held" data-sym="${s}" style="color:#f87171;border-color:#7f1d1d;background:#231217;">${s}</button>`).join(""));
               }
               return `<div class="da-act is-inline-dyn tnum">
                 <span class="da-dyn-inline-lbl">${dtLbl} 動態：</span>
@@ -13198,7 +13199,7 @@ function renderGrid() {
   const jumpStrip = document.getElementById("jumpStrip");
   jumpStrip.innerHTML = items.map(item => `
     <button class="jump-chip tnum" data-target="card-${item.symbol}">
-      <span style="color:${item.pool === 'held' ? '#34d399' : (item.pool === 'tier2' ? '#d8b4fe' : (item.pool === 'extended_watch' ? '#f9a8d4' : '#7dd3fc'))};font-size:11px;">${item.pool === "held" ? "" : (item.pool === "tier2" ? `T2 #${item.rank || ""}` : (item.pool === "extended_watch" ? "觀察" : `#${item.rank || ""}`))}</span><span>${item.symbol}</span>
+      <span style="color:${item._closedTodayDate ? '#f87171' : (item.pool === 'held' ? '#34d399' : (item.pool === 'tier2' ? '#d8b4fe' : (item.pool === 'extended_watch' ? '#f9a8d4' : '#7dd3fc')))};font-size:11px;">${item._closedTodayDate ? "已平" : (item.pool === "held" ? "" : (item.pool === "tier2" ? `T2 #${item.rank || ""}` : (item.pool === "extended_watch" ? "觀察" : `#${item.rank || ""}`)))}</span><span>${item.symbol}</span>
       <span class="j-dist ${distClass(item.distPct)}">${item.distPct !== null ? (item.distPct >= 0 ? "+" : "") + item.distPct.toFixed(1) + "%" : ""}</span>
     </button>
   `).join("");
@@ -13215,6 +13216,7 @@ function renderGrid() {
     card.id = `card-${item.symbol}`;
 
     const metaParts = [];
+    if (item._closedTodayDate) metaParts.push(`${item._closedTodayDate} 已平倉（當日復盤保留）`);
         if (item.buyDate) metaParts.push(`買入 ${item.buyDate}`);
     if (item.tvSection) metaParts.push(item.tvSection);
 
@@ -13449,9 +13451,16 @@ renderGrid();
 window.addEventListener('message', (ev) => {
   if (ev.source !== window.parent || !ev.data || ev.data.type !== 'PM_LIVE_SHEET' || typeof APP_DATA === 'undefined') return;
   if (!window.__ORIG_HELD_ITEMS) window.__ORIG_HELD_ITEMS = (APP_DATA.heldItems || []).slice();
+  const _closedTodaySet = new Set(Array.isArray(ev.data.slExits) ? ev.data.slExits : []);
+  const _dtShort = ev.data.latestDate ? String(ev.data.latestDate).slice(5).replace('-', '/') : '';
   if (Array.isArray(ev.data.openSymbols)) {
     const openSet = new Set(ev.data.openSymbols);
     APP_DATA.heldItems = window.__ORIG_HELD_ITEMS.filter(x => openSet.has(x.symbol));
+    window.__TODAY_CLOSED_ITEMS = window.__ORIG_HELD_ITEMS
+      .filter(x => !openSet.has(x.symbol) && _closedTodaySet.has(x.symbol))
+      .map(x => Object.assign({}, x, { _closedTodayDate: _dtShort || '當日' }));
+  } else {
+    window.__TODAY_CLOSED_ITEMS = [];
   }
   window.__PM_LIVE_DYN = {
     latestDate: ev.data.latestDate || '',
