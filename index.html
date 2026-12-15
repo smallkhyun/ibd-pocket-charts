@@ -7141,7 +7141,7 @@ function renderTosMonitor() {
   }
 
   listEl.innerHTML = filtered.map(t => {
-    const isCollapsed = !tosExpandedSet.has(t.ordId) && !(tosStatusVal !== 'ALL' && tosDateVal !== 'ALL');
+    const isCollapsed = !tosExpandedSet.has(t.ordId);
     const dateSpan = t.startDate === t.latestDate
       ? fmtShortDate(t.startDate)
       : `${fmtShortDate(t.startDate)} → ${fmtShortDate(t.latestDate)}`;
@@ -7226,7 +7226,8 @@ function renderTosMonitor() {
     const _isStopFillCard = (tosStatusVal === 'FILLED') && stepsToShow.some(s => String(s.desc || '').includes('SELL STP') || s.tag === 'STOPPED');
     const tone = (dispStatus === 'STOPPED' || _isStopFillCard) ? 'neg' : (dispStatus === 'WORKING' || dispStatus === 'FILLED' ? 'pos' : '');
     const ocoBarHtml = showOcoBar ? renderTosOcoBrackets(t) : customLegBoxHtml;
-    const stepsHtml = (tosStatusVal === 'FILLED' || tosStatusVal === 'CANCELED') ? '' : stepsToShow.map(s => {
+    const historySteps = t.steps.filter(s => s.tag !== 'WORKING');
+    const stepsHtml = (!isCollapsed && historySteps.length) ? historySteps.map(s => {
       const tagTone = s.tag === 'FILLED' ? 'pos' : (s.tag === 'MODIFIED' ? 'sky' : (s.tag === 'WORKING' ? 'warn' : (s.tag === 'STOPPED' ? 'neg' : '')));
       const matchCls = (tosDateVal !== 'ALL' && s.date === tosDateVal) ? 'is-date-match' : '';
       return `<div class="tos-step ${s.cls} ${matchCls}">
@@ -7239,7 +7240,7 @@ function renderTosMonitor() {
         </div>
         <div class="tos-step-desc">${escHtml(s.desc)}</div>
       </div>`;
-    }).join('');
+    }).join('') : '';
     return `<div class="tos-ticket" data-ticker="${escHtml(t.ticker)}">
       <div class="tos-ticket-hd" onclick="toggleTosTicket('${escHtml(t.ordId)}')">
         <div class="tos-hd-left">
@@ -7252,11 +7253,11 @@ function renderTosMonitor() {
           <span>TIF: ${escHtml(dispTif)}</span>
           <span>${escHtml(dispDate)}</span>
           <span>${escHtml(t.ordId)}</span>
-          <span>${(!stepsHtml || isCollapsed) ? '▸' : '▾'}</span>
+          <span>${(!historySteps.length || isCollapsed) ? '▸' : '▾'}</span>
         </div>
       </div>
       ${ocoBarHtml}
-      ${stepsHtml ? `<div class="tos-steps ${isCollapsed ? 'is-collapsed' : ''}">${stepsHtml}</div>` : ''}
+      ${stepsHtml ? `<div class="tos-steps">${stepsHtml}</div>` : ''}
     </div>`;
   }).join('');
 }
