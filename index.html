@@ -2351,6 +2351,20 @@
   #journalPreMarketOrders .j-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
   #journalPreMarketOrders .j-thought { line-height: 1.5; color: #cbd5e1; }
   #journalPreMarketOrders .j-ord-sub { padding-top: 2px; }
+  .j-ord-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+    border-bottom: 1px dashed #1f2b3d;
+    font-size: 12px;
+    font-weight: 600;
+    color: #94a3b8;
+    font-variant-numeric: tabular-nums;
+  }
+  .j-ord-hd strong { color: #e2e8f0; font-weight: 700; }
   #journalPreMarketOrders .ord-grp-stack { min-width: 0; gap: 4px; }
   #journalPreMarketOrders .ord-grp-row { flex-wrap: wrap; white-space: normal; }
 
@@ -8400,7 +8414,15 @@ function renderJournalOrderSubs() {
     }
     if (!item) return;
     const dayExec = (planDate && byDate[planDate] && byDate[planDate][tk]) ? byDate[planDate][tk] : null;
-    el.innerHTML = renderOrderGroupsHtml(item, dayExec);
+    const preQtyAttr = Number(el.getAttribute('data-j-pre-qty') || 0);
+    const preCostAttr = Number(el.getAttribute('data-j-pre-cost') || 0);
+    const preQty = preQtyAttr > 0 ? preQtyAttr : Math.max(Number(item.filledBuyQty || 0), Number(item.qty || 0));
+    const preCost = preCostAttr > 0 ? preCostAttr : Number(item.entry || 0);
+    const isNewBuy = Boolean(item.buyCmd);
+    const hdHtml = (preQty > 0 && preCost > 0)
+      ? `<div class="j-ord-hd"><span>${isNewBuy ? '盤前預掛' : '盤前持股'} <strong>${preQty} 股</strong></span><span>${isNewBuy ? '買點' : '成本'} <strong>$${preCost.toFixed(2)}</strong></span></div>`
+      : '';
+    el.innerHTML = hdHtml + renderOrderGroupsHtml(item, dayExec);
   });
 }
 renderJournalOrderSubs();
