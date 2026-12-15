@@ -2341,7 +2341,7 @@
   .ord-buy { color: #38bdf8; font-weight: 700; white-space: nowrap; }
   .ord-cxl { color: #64748b; font-weight: 500; white-space: nowrap; }
   .ord-cxl-main { text-decoration: line-through; }
-  .ord-ev-note { color: #ffffff; font-weight: 700; text-decoration: none !important; display: inline-block; }
+  .ord-ev-note { color: #e2e8f0; font-weight: 600; text-decoration: none !important; display: inline-block; }
   .ord-next { color: #38bdf8; font-size: 12px; font-weight: 600; white-space: nowrap; margin-top: 2px; }
 
   /* Patch 68: Journal trading rationale + synced grouped order instructions underneath */
@@ -9886,6 +9886,16 @@ renderOpenPositions();
       if (isAutoOn()) {
         if (getUsMarketSession() === 'CLOSED') {
           setStatus('', 'closed');
+          fetch(SHEET_API_URL, { cache: 'no-store' })
+            .then(r => r.ok ? r.json() : null)
+            .then(sd => {
+              if (!sd) return;
+              applySheetStateToOuter(sd);
+              ['renderOpenPositions', 'renderJournalOrderSubs', 'renderWatchlist', 'renderLedger', 'renderReports', 'renderCalendar', 'renderCumPnlAndDd', 'renderDailyPnl', 'renderEdgeKpis', 'renderRadarSvg', 'renderTosMonitor'].forEach(fn => {
+                try { if (typeof window[fn] === 'function') window[fn](); } catch (e) {}
+              });
+            })
+            .catch(() => {});
         } else {
           setStatus('更新中…', '');
           setTimeout(maybeInitialRefresh, 1200);
