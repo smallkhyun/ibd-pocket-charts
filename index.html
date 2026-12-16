@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 218 -->
+<!-- BUILD_REV: 219 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -14411,12 +14411,15 @@ function renderMetaT3Grid() {
 }
 
 let _t3ModalChart = null;
+let _t3ModalRo = null;
 let _t3ModalSym = null;
 let _t3ModalTf = "daily";
 
 function closeMetaT3Modal() {
   const m = document.getElementById("metaT3Modal");
   if (m) m.classList.remove("open");
+  try { if (window.parent && window.parent.setAiPicksModalOpen) window.parent.setAiPicksModalOpen(false); } catch (e) {}
+  if (_t3ModalRo) { try { _t3ModalRo.disconnect(); } catch(_) {} _t3ModalRo = null; }
   if (_t3ModalChart) { try { _t3ModalChart.remove(); } catch(_) {} _t3ModalChart = null; }
 }
 
@@ -14471,6 +14474,7 @@ function openMetaT3Modal(sym, tf) {
     window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMetaT3Modal(); });
   }
 
+  try { if (window.parent && window.parent.setAiPicksModalOpen) window.parent.setAiPicksModalOpen(true); } catch (e) {}
   modal.classList.add("open");
   document.getElementById("t3BtnDaily").classList.toggle("act", _t3ModalTf === "daily");
   document.getElementById("t3BtnWeekly").classList.toggle("act", _t3ModalTf === "weekly");
@@ -14539,6 +14543,22 @@ function openMetaT3Modal(sym, tf) {
     ch.priceScale("mvol").applyOptions({ scaleMargins: { top: 0.80, bottom: 0 } });
     vs.setData(item.weekly.volume || []);
   }
+  if (_t3ModalRo) { try { _t3ModalRo.disconnect(); } catch(_) {} }
+  _t3ModalRo = new ResizeObserver(() => {
+    const w = chartEl.clientWidth, h = chartEl.clientHeight;
+    if (w > 50 && h > 50 && _t3ModalChart) {
+      _t3ModalChart.applyOptions({ width: w, height: h });
+      _t3ModalChart.timeScale().fitContent();
+    }
+  });
+  _t3ModalRo.observe(chartEl);
+  requestAnimationFrame(() => {
+    const w = chartEl.clientWidth, h = chartEl.clientHeight;
+    if (w > 50 && h > 50 && _t3ModalChart) {
+      _t3ModalChart.applyOptions({ width: w, height: h });
+      _t3ModalChart.timeScale().fitContent();
+    }
+  });
   ch.timeScale().fitContent();
 }
 
