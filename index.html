@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 220 -->
+<!-- BUILD_REV: 221 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -14312,7 +14312,7 @@ function attachMetaZones(series, item, includeSwingLow) {
       border: "rgba(251, 113, 133, 0.45)",
       textColor: "#fda4af",
       dash: [4, 4],
-      label: `壓力帶 $${item.resZone[0].toFixed(2)}–$${item.resZone[1].toFixed(2)}`
+      label: "壓力帶"
     });
   }
   if (item.srFlipZone && item.srFlipZone.length === 2) {
@@ -14322,7 +14322,7 @@ function attachMetaZones(series, item, includeSwingLow) {
       border: "rgba(74, 222, 128, 0.65)",
       textColor: "#86efac",
       dash: [],
-      label: `壓力轉支撐帶 $${item.srFlipZone[0].toFixed(2)}–$${item.srFlipZone[1].toFixed(2)}`
+      label: "壓力轉支撐帶"
     });
   }
   if (includeSwingLow && item.swingLowZone && item.swingLowZone.length === 2) {
@@ -14332,7 +14332,7 @@ function attachMetaZones(series, item, includeSwingLow) {
       border: "rgba(96, 165, 250, 0.55)",
       textColor: "#93c5fd",
       dash: [3, 3],
-      label: `前低支撐帶 $${item.swingLowZone[0].toFixed(2)}–$${item.swingLowZone[1].toFixed(2)}`
+      label: "前低支撐帶"
     });
   }
   if (zones.length) series.attachPrimitive(new MetaZonePrimitive(series, zones));
