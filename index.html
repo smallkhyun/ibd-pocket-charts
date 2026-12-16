@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 223 -->
+<!-- BUILD_REV: 224 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -12742,7 +12742,6 @@ requestAnimationFrame(alignJournalOrderCostNums);
   .meta-t3-panel { background:#0b1120; border:1px solid #1f2b3d; border-radius:6px; overflow:hidden; min-width:0; }
   .meta-t3-ptitle { font-size:12px; font-weight:700; color:#cbd5e1; padding:6px 10px; background:#131c2e; border-bottom:1px solid #1f2b3d; display:flex; justify-content:space-between; gap:6px; }
   .meta-t3-tv { width:100%; height:360px; position:relative; }
-  .meta-t3-vol-hud { position:absolute; left:8px; bottom:30px; z-index:6; pointer-events:none; background:rgba(11,17,32,0.84); border:1px solid rgba(148,163,184,0.24); border-radius:4px; padding:2px 8px; font-size:11px; font-weight:700; color:#cbd5e1; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .meta-t3-note { margin-top:8px; padding:8px 10px; background:#0d1422; border-left:3px solid #f59e0b; border-radius:4px; font-size:13px; color:#f8fafc; line-height:1.55; }
   body.t3-active .legend-bar { display:none !important; }
   .meta-t3-zoom-btn { background:#131c2e; color:#f8fafc; border:1px solid #334155; border-radius:4px; padding:2px 8px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
@@ -14344,30 +14343,44 @@ function attachT3DailyVolHud(chart, containerEl, dailyData) {
     if (v >= 1e3) return (v / 1e3).toFixed(0) + "K";
     return String(Math.round(v));
   };
-  const hud = document.createElement("div");
-  hud.className = "meta-t3-vol-hud";
-  containerEl.appendChild(hud);
+  const vPill = document.createElement("div");
+  vPill.className = "vol-pill tnum";
+  containerEl.appendChild(vPill);
+
+  const syncPos = () => {
+    try {
+      const axisW = chart.priceScale("right").width() || 60;
+      vPill.style.right = `${Math.ceil(axisW) + 2}px`;
+    } catch (_) {}
+  };
+
   const lastPt = dailyData.volume[dailyData.volume.length - 1];
-  const renderTime = (t, showDate) => {
+  const renderTime = (t) => {
     const v = volMap.get(t);
     const ma = vmaMap.get(t);
-    if (v == null || !ma || ma <= 0) {
-      hud.innerHTML = `${showDate ? `<span style="color:#94a3b8;margin-right:4px;">${t}</span>` : ""}量 ${fmtVol(v)}`;
-      return;
+    const volText = fmtVol(v);
+    let diffHtml = "";
+    if (v != null && ma && ma > 0) {
+      const diffPct = Math.round(((v / ma) - 1) * 100);
+      const sign = diffPct >= 0 ? "+" : "";
+      const cls = diffPct >= 0 ? "vp-up" : "vp-dn";
+      diffHtml = `<span class="${cls}">${sign}${diffPct}%</span>`;
     }
-    const pct = Math.round((v / ma) * 100);
-    const clr = pct >= 150 ? "#fbbf24" : (pct <= 75 ? "#38bdf8" : "#e2e8f0");
-    const prefix = showDate ? `<span style="color:#94a3b8;margin-right:5px;">${t}</span>` : "";
-    hud.innerHTML = `${prefix}量 ${fmtVol(v)} · 相對50日均量 <span style="color:${clr};">${pct}%</span>`;
+    vPill.innerHTML = `<span>${volText}</span>${diffHtml}`;
   };
-  renderTime(lastPt.time, false);
+  renderTime(lastPt.time);
   chart.subscribeCrosshairMove((param) => {
     if (!param || !param.time || !volMap.has(param.time)) {
-      renderTime(lastPt.time, false);
+      renderTime(lastPt.time);
       return;
     }
-    renderTime(param.time, true);
+    renderTime(param.time);
   });
+  try {
+    chart.timeScale().subscribeVisibleLogicalRangeChange(() => requestAnimationFrame(syncPos));
+  } catch (_) {}
+  requestAnimationFrame(() => { syncPos(); requestAnimationFrame(syncPos); });
+  setTimeout(syncPos, 80);
 }
 
 function renderMetaT3Grid() {
