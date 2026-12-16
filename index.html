@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 225 -->
+<!-- BUILD_REV: 226 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -14383,7 +14383,7 @@ function attachT3DailyVolHud(chart, containerEl, dailyData) {
   setTimeout(syncPos, 80);
 }
 
-function attachT3ScaleControls(chart, containerEl, volScaleId) {
+function attachT3ScaleControls(chart, containerEl, volScaleId, resetRangeFn) {
   if (!chart || !containerEl) return;
   let isLogScale = true;
   chart.priceScale("right").applyOptions({
@@ -14404,7 +14404,8 @@ function attachT3ScaleControls(chart, containerEl, volScaleId) {
     e.stopPropagation();
     chart.priceScale("right").applyOptions({ autoScale: true });
     if (volScaleId) { try { chart.priceScale(volScaleId).applyOptions({ autoScale: true }); } catch (_) {} }
-    chart.timeScale().fitContent();
+    if (typeof resetRangeFn === "function") resetRangeFn();
+    else chart.timeScale().fitContent();
     autoFitBtn.classList.add("active");
   });
 
@@ -14429,8 +14430,31 @@ function attachT3ScaleControls(chart, containerEl, volScaleId) {
   containerEl.appendChild(scaleBtnGroup);
 }
 
+let _t3RangeDefaulted = false;
+function applyT3LogicalRange(chart, totalBars, targetBars, rightPad) {
+  if (!chart || !totalBars) return;
+  const pad = rightPad || 5;
+  chart.timeScale().applyOptions({ rightOffset: pad });
+  chart.timeScale().setVisibleLogicalRange({
+    from: Math.max(0, totalBars - Math.min(totalBars, targetBars)),
+    to: totalBars - 1 + pad,
+  });
+}
+
 function renderMetaT3Grid() {
   document.body.classList.add("t3-active");
+  if (!_t3RangeDefaulted) {
+    _t3RangeDefaulted = true;
+    state.range = "3m";
+    document.querySelectorAll("#rangeControls .ctrl-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.range === "3m");
+    });
+  }
+  const activeRange = state.range || "3m";
+  const is1YWeekly = activeRange === "1y";
+  const dailyTargetBars = activeRange === "3m" ? 63 : 120;
+  const dailyRangeLabel = activeRange === "3m" ? "日線 Daily（3M · 63 根）" : "日線 Daily（6M · 120 根）";
+  const weeklyRangeLabel = is1YWeekly ? "週線 Weekly（1Y · 52 週）" : "週線 Weekly（80 週）";
   const grid = document.getElementById("chartGrid");
   grid.className = "chart-grid cols-1";
   grid.innerHTML = "";
@@ -14501,13 +14525,13 @@ function renderMetaT3Grid() {
         <span class="meta-t3-lg"><span class="meta-t3-dot" style="background:#fb7185"></span>停損</span>
         <span class="meta-t3-lg"><span class="meta-t3-dot" style="background:#34d399"></span>3R目標</span>
       </div>
-      <div class="meta-t3-charts">
-        <div class="meta-t3-panel">
-          <div class="meta-t3-ptitle"><span>日線 Daily（120 根）</span><span style="display:inline-flex;align-items:center;gap:8px;"><span>52W高 $${Number(item.high52w).toFixed(2)}</span><button type="button" class="meta-t3-zoom-btn" data-t3-zoom="${item.symbol}" data-t3-tf="daily">⛶ 放大</button></span></div>
+      <div class="meta-t3-charts" style="${is1YWeekly ? "grid-template-columns:1fr;" : ""}">
+        <div class="meta-t3-panel" style="${is1YWeekly ? "display:none;" : ""}">
+          <div class="meta-t3-ptitle"><span>${dailyRangeLabel}</span><span style="display:inline-flex;align-items:center;gap:8px;"><span>52W高 $${Number(item.high52w).toFixed(2)}</span><button type="button" class="meta-t3-zoom-btn" data-t3-zoom="${item.symbol}" data-t3-tf="daily">⛶ 放大</button></span></div>
           <div class="meta-t3-tv" id="t3-daily-${item.symbol}"></div>
         </div>
         <div class="meta-t3-panel">
-          <div class="meta-t3-ptitle"><span>週線 Weekly（80 週）</span><span style="display:inline-flex;align-items:center;gap:8px;"><span>${item.lastDate || ""}</span><button type="button" class="meta-t3-zoom-btn" data-t3-zoom="${item.symbol}" data-t3-tf="weekly">⛶ 放大</button></span></div>
+          <div class="meta-t3-ptitle"><span>${weeklyRangeLabel}</span><span style="display:inline-flex;align-items:center;gap:8px;"><span>${item.lastDate || ""}</span><button type="button" class="meta-t3-zoom-btn" data-t3-zoom="${item.symbol}" data-t3-tf="weekly">⛶ 放大</button></span></div>
           <div class="meta-t3-tv" id="t3-weekly-${item.symbol}"></div>
         </div>
       </div>
@@ -14527,9 +14551,9 @@ function renderMetaT3Grid() {
     });
 
     const dEl = document.getElementById(`t3-daily-${item.symbol}`);
-    if (dEl && item.daily) {
+    if (dEl && item.daily && !is1YWeekly) {
       const dc = mkChart(dEl);
-      const dro = new ResizeObserver(() => { if (dEl.clientWidth > 0) dc.applyOptions({ width: dEl.clientWidth }); }); dro.observe(dEl); state.charts.push({ chart: dc, ro: dro });
+      const dro = new ResizeObserver(() => { if (dEl.clientWidth > 0) { dc.applyOptions({ width: dEl.clientWidth }); applyT3LogicalRange(dc, (item.daily.candles || []).length, dailyTargetBars, 5); } }); dro.observe(dEl); state.charts.push({ chart: dc, ro: dro });
       const cs = dc.addCandlestickSeries({
         upColor: "#10b981", downColor: "#e11d48",
         borderUpColor: "#10b981", borderDownColor: "#e11d48",
@@ -14557,14 +14581,16 @@ function renderMetaT3Grid() {
       vs.setData(item.daily.volume || []);
       dc.addLineSeries({ color: "#f8fafc", lineWidth: 1, priceScaleId: "vol", priceLineVisible: false, lastValueVisible: false }).setData(item.daily.vma50 || []);
       attachT3DailyVolHud(dc, dEl, item.daily);
-      dc.timeScale().fitContent();
-      attachT3ScaleControls(dc, dEl, "vol");
+      const dTotal = (item.daily.candles || []).length;
+      const resetDailyRange = () => applyT3LogicalRange(dc, dTotal, dailyTargetBars, 5);
+      resetDailyRange();
+      attachT3ScaleControls(dc, dEl, "vol", resetDailyRange);
     }
 
     const wEl = document.getElementById(`t3-weekly-${item.symbol}`);
     if (wEl && item.weekly) {
       const wc = mkChart(wEl);
-      const wro = new ResizeObserver(() => { if (wEl.clientWidth > 0) wc.applyOptions({ width: wEl.clientWidth }); }); wro.observe(wEl); state.charts.push({ chart: wc, ro: wro });
+      const wro = new ResizeObserver(() => { if (wEl.clientWidth > 0) { wc.applyOptions({ width: wEl.clientWidth }); if (is1YWeekly) applyT3LogicalRange(wc, (item.weekly.candles || []).length, 52, 5); } }); wro.observe(wEl); state.charts.push({ chart: wc, ro: wro });
       const wcs = wc.addCandlestickSeries({
         upColor: "#10b981", downColor: "#e11d48",
         borderUpColor: "#10b981", borderDownColor: "#e11d48",
@@ -14578,8 +14604,13 @@ function renderMetaT3Grid() {
       const wvs = wc.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "wvol" });
       wc.priceScale("wvol").applyOptions({ scaleMargins: { top: 0.80, bottom: 0 } });
       wvs.setData(item.weekly.volume || []);
-      wc.timeScale().fitContent();
-      attachT3ScaleControls(wc, wEl, "wvol");
+      const wTotal = (item.weekly.candles || []).length;
+      const resetWeeklyRange = () => {
+        if (is1YWeekly) applyT3LogicalRange(wc, wTotal, 52, 5);
+        else wc.timeScale().fitContent();
+      };
+      resetWeeklyRange();
+      attachT3ScaleControls(wc, wEl, "wvol", resetWeeklyRange);
     }
   });
 
