@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 227 -->
+<!-- BUILD_REV: 228 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -15235,11 +15235,12 @@ window.addEventListener('message', (ev) => {
 /* === Patch 187: Horizontal swipe to switch 持倉 <-> 觀察T1 <-> 觀察T2 (excludes K-line chart & jumpStrip) === */
 (function initAiPicksHorizontalSwipe() {
   let sx = 0, sy = 0, tracking = false;
-  const EXCLUDE_SEL = '.chart-wrap, .modal-chart-wrap, #jumpStrip, select, input, textarea';
+  const EXCLUDE_SEL = '.chart-wrap, .modal-chart-wrap, .meta-t3-tv, .meta-t3-panel, .meta-t3-modal, #t3ModalChartEl, #jumpStrip, select, input, textarea';
   document.addEventListener('touchstart', (e) => {
     if (!e.touches || e.touches.length !== 1) { tracking = false; return; }
     const modal = document.getElementById('chartModal');
-    if (modal && modal.classList.contains('open')) { tracking = false; return; }
+    const t3Modal = document.getElementById('metaT3Modal');
+    if ((modal && modal.classList.contains('open')) || (t3Modal && t3Modal.classList.contains('open'))) { tracking = false; return; }
     const t = e.touches[0];
     if (t.clientX < 24) { tracking = false; return; } // Preserve iOS edge back-swipe
     if (e.target && e.target.closest && e.target.closest(EXCLUDE_SEL)) { tracking = false; return; }
