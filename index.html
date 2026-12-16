@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 217 -->
+<!-- BUILD_REV: 218 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -12743,6 +12743,19 @@ requestAnimationFrame(alignJournalOrderCostNums);
   .meta-t3-ptitle { font-size:12px; font-weight:700; color:#cbd5e1; padding:6px 10px; background:#131c2e; border-bottom:1px solid #1f2b3d; display:flex; justify-content:space-between; gap:6px; }
   .meta-t3-tv { width:100%; height:360px; }
   .meta-t3-note { margin-top:8px; padding:8px 10px; background:#0d1422; border-left:3px solid #f59e0b; border-radius:4px; font-size:13px; color:#f8fafc; line-height:1.55; }
+  body.t3-active .legend-bar { display:none !important; }
+  .meta-t3-zoom-btn { background:#131c2e; color:#f8fafc; border:1px solid #334155; border-radius:4px; padding:2px 8px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
+  .meta-t3-zoom-btn:hover { background:#1e3a8a; border-color:#3b82f6; }
+  .meta-t3-modal { position:fixed; inset:0; z-index:99999; background:rgba(6,10,20,0.92); display:none; flex-direction:column; padding:12px; }
+  .meta-t3-modal.open { display:flex; }
+  .meta-t3-mbox-wrap { flex:1; display:flex; flex-direction:column; background:#111927; border:1px solid #1f2b3d; border-radius:8px; overflow:hidden; min-height:0; }
+  .meta-t3-mhead { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px 14px; background:#131c2e; border-bottom:1px solid #1f2b3d; }
+  .meta-t3-mctrl { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .meta-t3-mbtn { background:#0d1422; color:#cbd5e1; border:1px solid #263449; border-radius:5px; padding:5px 10px; font-size:12.5px; font-weight:700; cursor:pointer; }
+  .meta-t3-mbtn.act { background:#1e3a8a; color:#f8fafc; border-color:#3b82f6; }
+  .meta-t3-mbody { flex:1; position:relative; background:#0b1120; min-height:320px; }
+  .meta-t3-mchart { position:absolute; inset:0; }
+  .meta-t3-autofit { position:absolute; right:8px; bottom:6px; z-index:10; width:36px; height:26px; background:#131c2e; color:#f8fafc; border:1px solid #334155; border-radius:4px; font-size:12px; font-weight:800; cursor:pointer; }
   @media (max-width: 900px) {
     .meta-t3-metrics { grid-template-columns:repeat(2, minmax(0, 1fr)); }
     .meta-t3-charts { grid-template-columns:1fr; }
@@ -14240,6 +14253,7 @@ function scrollCardIntoViewSafe(el) {
   try { window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + (window.scrollY || document.documentElement.scrollTop || 0) - 14), behavior: "smooth" }); } catch (e2) { el.scrollIntoView({ behavior: "smooth", block: "start" }); }
 }
 function renderMetaT3Grid() {
+  document.body.classList.add("t3-active");
   const grid = document.getElementById("chartGrid");
   grid.className = "chart-grid cols-1";
   grid.innerHTML = "";
@@ -14312,11 +14326,11 @@ function renderMetaT3Grid() {
       </div>
       <div class="meta-t3-charts">
         <div class="meta-t3-panel">
-          <div class="meta-t3-ptitle"><span>日線 Daily（120 根｜M.E.T.A. v2.4 全疊層）</span><span>52W高 $${Number(item.high52w).toFixed(2)}</span></div>
+          <div class="meta-t3-ptitle"><span>日線 Daily（120 根）</span><span style="display:inline-flex;align-items:center;gap:8px;"><span>52W高 $${Number(item.high52w).toFixed(2)}</span><button type="button" class="meta-t3-zoom-btn" data-t3-zoom="${item.symbol}" data-t3-tf="daily">⛶ 放大</button></span></div>
           <div class="meta-t3-tv" id="t3-daily-${item.symbol}"></div>
         </div>
         <div class="meta-t3-panel">
-          <div class="meta-t3-ptitle"><span>週線 Weekly（80 週｜10W / 40W）</span><span>${item.lastDate || ""}</span></div>
+          <div class="meta-t3-ptitle"><span>週線 Weekly（80 週）</span><span style="display:inline-flex;align-items:center;gap:8px;"><span>${item.lastDate || ""}</span><button type="button" class="meta-t3-zoom-btn" data-t3-zoom="${item.symbol}" data-t3-tf="weekly">⛶ 放大</button></span></div>
           <div class="meta-t3-tv" id="t3-weekly-${item.symbol}"></div>
         </div>
       </div>
@@ -14338,7 +14352,7 @@ function renderMetaT3Grid() {
     const dEl = document.getElementById(`t3-daily-${item.symbol}`);
     if (dEl && item.daily) {
       const dc = mkChart(dEl);
-      state.charts.push(dc);
+      const dro = new ResizeObserver(() => { if (dEl.clientWidth > 0) dc.applyOptions({ width: dEl.clientWidth }); }); dro.observe(dEl); state.charts.push({ chart: dc, ro: dro });
       const cs = dc.addCandlestickSeries({
         upColor: "#10b981", downColor: "#e11d48",
         borderUpColor: "#10b981", borderDownColor: "#e11d48",
@@ -14372,7 +14386,7 @@ function renderMetaT3Grid() {
     const wEl = document.getElementById(`t3-weekly-${item.symbol}`);
     if (wEl && item.weekly) {
       const wc = mkChart(wEl);
-      state.charts.push(wc);
+      const wro = new ResizeObserver(() => { if (wEl.clientWidth > 0) wc.applyOptions({ width: wEl.clientWidth }); }); wro.observe(wEl); state.charts.push({ chart: wc, ro: wro });
       const wcs = wc.addCandlestickSeries({
         upColor: "#10b981", downColor: "#e11d48",
         borderUpColor: "#10b981", borderDownColor: "#e11d48",
@@ -14389,6 +14403,143 @@ function renderMetaT3Grid() {
       wc.timeScale().fitContent();
     }
   });
+
+  // Bind ⛶ 放大 buttons to full-screen M.E.T.A. TV modal
+  grid.querySelectorAll("[data-t3-zoom]").forEach(btn => {
+    btn.addEventListener("click", () => openMetaT3Modal(btn.dataset.t3Zoom, btn.dataset.t3Tf || "daily"));
+  });
+}
+
+let _t3ModalChart = null;
+let _t3ModalSym = null;
+let _t3ModalTf = "daily";
+
+function closeMetaT3Modal() {
+  const m = document.getElementById("metaT3Modal");
+  if (m) m.classList.remove("open");
+  if (_t3ModalChart) { try { _t3ModalChart.remove(); } catch(_) {} _t3ModalChart = null; }
+}
+
+function openMetaT3Modal(sym, tf) {
+  const items = Array.isArray(APP_DATA.metaT3Items) ? APP_DATA.metaT3Items : [];
+  const idx = items.findIndex(x => x.symbol === sym);
+  if (idx < 0) return;
+  const item = items[idx];
+  _t3ModalSym = sym;
+  _t3ModalTf = tf || "daily";
+
+  let modal = document.getElementById("metaT3Modal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "metaT3Modal";
+    modal.className = "meta-t3-modal";
+    modal.innerHTML = `
+      <div class="meta-t3-mbox-wrap">
+        <div class="meta-t3-mhead tnum">
+          <div id="t3ModalTitle" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"></div>
+          <div class="meta-t3-mctrl">
+            <button type="button" class="meta-t3-mbtn" id="t3BtnDaily">日K</button>
+            <button type="button" class="meta-t3-mbtn" id="t3BtnWeekly">週K</button>
+            <button type="button" class="meta-t3-mbtn" id="t3BtnPrev">◀ 上一檔</button>
+            <button type="button" class="meta-t3-mbtn" id="t3BtnNext">下一檔 ▶</button>
+            <button type="button" class="meta-t3-mbtn" id="t3BtnClose" style="color:#fb7185;border-color:#7f1d1d;">✕ 關閉</button>
+          </div>
+        </div>
+        <div class="meta-t3-mbody">
+          <div class="meta-t3-mchart" id="t3ModalChartEl"></div>
+          <button type="button" class="meta-t3-autofit" id="t3BtnAutoFit" title="Auto fit">A</button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeMetaT3Modal(); });
+    document.getElementById("t3BtnClose").addEventListener("click", closeMetaT3Modal);
+    document.getElementById("t3BtnDaily").addEventListener("click", () => openMetaT3Modal(_t3ModalSym, "daily"));
+    document.getElementById("t3BtnWeekly").addEventListener("click", () => openMetaT3Modal(_t3ModalSym, "weekly"));
+    document.getElementById("t3BtnPrev").addEventListener("click", () => {
+      const arr = Array.isArray(APP_DATA.metaT3Items) ? APP_DATA.metaT3Items : [];
+      const cur = arr.findIndex(x => x.symbol === _t3ModalSym);
+      if (arr.length) openMetaT3Modal(arr[(cur - 1 + arr.length) % arr.length].symbol, _t3ModalTf);
+    });
+    document.getElementById("t3BtnNext").addEventListener("click", () => {
+      const arr = Array.isArray(APP_DATA.metaT3Items) ? APP_DATA.metaT3Items : [];
+      const cur = arr.findIndex(x => x.symbol === _t3ModalSym);
+      if (arr.length) openMetaT3Modal(arr[(cur + 1) % arr.length].symbol, _t3ModalTf);
+    });
+    document.getElementById("t3BtnAutoFit").addEventListener("click", () => {
+      if (_t3ModalChart) _t3ModalChart.timeScale().fitContent();
+    });
+    window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMetaT3Modal(); });
+  }
+
+  modal.classList.add("open");
+  document.getElementById("t3BtnDaily").classList.toggle("act", _t3ModalTf === "daily");
+  document.getElementById("t3BtnWeekly").classList.toggle("act", _t3ModalTf === "weekly");
+  const srTxt = item.srFlip != null ? `壓力轉支撐 $${Number(item.srFlip).toFixed(2)}` : "";
+  document.getElementById("t3ModalTitle").innerHTML = `
+    <span style="font-size:18px;font-weight:800;color:#f8fafc;">${item.symbol}</span>
+    <span class="meta-t3-pill ${item.grade==='A'?'is-a':'is-bp'}">J Law ${item.grade}</span>
+    <span class="meta-t3-pill">BUY LMT $${Number(item.trigger).toFixed(2)}</span>
+    <span class="meta-t3-pill" style="color:#fb7185;">SL $${Number(item.slPrice).toFixed(2)} (${item.slPct}%)</span>
+    ${srTxt ? `<span class="meta-t3-pill" style="color:#4ade80;">${srTxt}</span>` : ""}
+    <span class="meta-t3-pill" style="color:#34d399;">3R $${Number(item.target3R).toFixed(2)}</span>
+  `;
+
+  if (_t3ModalChart) { try { _t3ModalChart.remove(); } catch(_) {} _t3ModalChart = null; }
+  const chartEl = document.getElementById("t3ModalChartEl");
+  chartEl.innerHTML = "";
+  if (typeof LightweightCharts === "undefined") return;
+
+  const ch = LightweightCharts.createChart(chartEl, {
+    width: chartEl.clientWidth || 900,
+    height: chartEl.clientHeight || 520,
+    layout: { background: { color: "#0b1120" }, textColor: "#cbd5e1", fontSize: 12 },
+    grid: { vertLines: { color: "#152033" }, horzLines: { color: "#152033" } },
+    rightPriceScale: { borderColor: "#1f2b3d", scaleMargins: { top: 0.08, bottom: 0.22 } },
+    timeScale: { borderColor: "#1f2b3d", rightOffset: 8 },
+    crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+  });
+  _t3ModalChart = ch;
+
+  const cs = ch.addCandlestickSeries({
+    upColor: "#10b981", downColor: "#e11d48",
+    borderUpColor: "#10b981", borderDownColor: "#e11d48",
+    wickUpColor: "#10b981", wickDownColor: "#e11d48",
+  });
+
+  if (_t3ModalTf === "daily" && item.daily) {
+    cs.setData(item.daily.candles || []);
+    if (item.daily.markers && item.daily.markers.length) cs.setMarkers(item.daily.markers);
+    ch.addLineSeries({ color: "#38bdf8", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false }).setData(item.daily.ema10 || []);
+    ch.addLineSeries({ color: "rgba(56,189,248,0.55)", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false }).setData(item.daily.sma10 || []);
+    ch.addLineSeries({ color: "#f59e0b", lineWidth: 2, priceLineVisible: false, lastValueVisible: false }).setData(item.daily.ema20 || []);
+    ch.addLineSeries({ color: "rgba(245,158,11,0.60)", lineWidth: 1.2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false }).setData(item.daily.sma20 || []);
+    ch.addLineSeries({ color: "#ef4444", lineWidth: 1.6, priceLineVisible: false, lastValueVisible: false }).setData(item.daily.sma50 || []);
+    ch.addLineSeries({ color: "#a855f7", lineWidth: 1.6, priceLineVisible: false, lastValueVisible: false }).setData(item.daily.sma200 || []);
+    if (item.daily.utl && item.daily.utl.length >= 2) {
+      ch.addLineSeries({ color: "#22d3ee", lineWidth: 2, priceLineVisible: false, lastValueVisible: false }).setData(item.daily.utl);
+      ch.addLineSeries({ color: "rgba(34,211,238,0.75)", lineWidth: 1.5, lineStyle: 2, priceLineVisible: false, lastValueVisible: false }).setData(item.daily.upper || []);
+    }
+    cs.createPriceLine({ price: item.high52w, color: "#94a3b8", lineWidth: 1, lineStyle: 3, axisLabelVisible: true, title: "52W高" });
+    if (item.srFlip != null) cs.createPriceLine({ price: item.srFlip, color: "#4ade80", lineWidth: 1.5, lineStyle: 0, axisLabelVisible: true, title: "壓力轉支撐" });
+    if (item.swingLowSup != null) cs.createPriceLine({ price: item.swingLowSup, color: "#60a5fa", lineWidth: 1.2, lineStyle: 2, axisLabelVisible: true, title: "前低支撐" });
+    cs.createPriceLine({ price: item.trigger, color: "#f8fafc", lineWidth: 1.5, lineStyle: 2, axisLabelVisible: true, title: "BUY LMT" });
+    cs.createPriceLine({ price: item.slPrice, color: "#fb7185", lineWidth: 1.5, lineStyle: 2, axisLabelVisible: true, title: `SL (${item.slPct}%)` });
+    cs.createPriceLine({ price: item.target3R, color: "#34d399", lineWidth: 1.2, lineStyle: 2, axisLabelVisible: true, title: "3R目標" });
+    const vs = ch.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "mvol" });
+    ch.priceScale("mvol").applyOptions({ scaleMargins: { top: 0.78, bottom: 0 } });
+    vs.setData(item.daily.volume || []);
+    ch.addLineSeries({ color: "#f8fafc", lineWidth: 1, priceScaleId: "mvol", priceLineVisible: false, lastValueVisible: false }).setData(item.daily.vma50 || []);
+  } else if (item.weekly) {
+    cs.setData(item.weekly.candles || []);
+    ch.addLineSeries({ color: "#ef4444", lineWidth: 1.8, priceLineVisible: false, lastValueVisible: false }).setData(item.weekly.wma10 || []);
+    ch.addLineSeries({ color: "#a855f7", lineWidth: 1.8, priceLineVisible: false, lastValueVisible: false }).setData(item.weekly.wma40 || []);
+    cs.createPriceLine({ price: item.high52w, color: "#94a3b8", lineWidth: 1, lineStyle: 3, axisLabelVisible: true, title: "52W高" });
+    if (item.srFlip != null) cs.createPriceLine({ price: item.srFlip, color: "#4ade80", lineWidth: 1.5, lineStyle: 0, axisLabelVisible: true, title: "壓力轉支撐" });
+    const vs = ch.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "mvol" });
+    ch.priceScale("mvol").applyOptions({ scaleMargins: { top: 0.80, bottom: 0 } });
+    vs.setData(item.weekly.volume || []);
+  }
+  ch.timeScale().fitContent();
 }
 
 function renderGrid() {
@@ -14397,6 +14548,7 @@ function renderGrid() {
     renderMetaT3Grid();
     return;
   }
+  document.body.classList.remove("t3-active");
   const grid = document.getElementById("chartGrid");
   grid.className = `chart-grid cols-${state.cols}`;
   grid.innerHTML = "";
