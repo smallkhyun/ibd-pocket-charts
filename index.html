@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 224 -->
+<!-- BUILD_REV: 225 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -14383,6 +14383,52 @@ function attachT3DailyVolHud(chart, containerEl, dailyData) {
   setTimeout(syncPos, 80);
 }
 
+function attachT3ScaleControls(chart, containerEl, volScaleId) {
+  if (!chart || !containerEl) return;
+  let isLogScale = true;
+  chart.priceScale("right").applyOptions({
+    mode: LightweightCharts.PriceScaleMode.Logarithmic,
+  });
+  const oldGroup = containerEl.querySelector(".tv-scale-btns");
+  if (oldGroup) oldGroup.remove();
+
+  const scaleBtnGroup = document.createElement("div");
+  scaleBtnGroup.className = "tv-scale-btns";
+
+  const autoFitBtn = document.createElement("button");
+  autoFitBtn.type = "button";
+  autoFitBtn.className = "tv-autofit-btn active";
+  autoFitBtn.textContent = "A";
+  autoFitBtn.title = "自動縮放畫面（Auto fits data to screen）";
+  autoFitBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    chart.priceScale("right").applyOptions({ autoScale: true });
+    if (volScaleId) { try { chart.priceScale(volScaleId).applyOptions({ autoScale: true }); } catch (_) {} }
+    chart.timeScale().fitContent();
+    autoFitBtn.classList.add("active");
+  });
+
+  const logBtn = document.createElement("button");
+  logBtn.type = "button";
+  logBtn.className = "tv-log-btn active";
+  logBtn.textContent = "L";
+  logBtn.title = "對數座標切換（Logarithmic Scale，預設啟用）";
+  logBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    isLogScale = !isLogScale;
+    chart.priceScale("right").applyOptions({
+      mode: isLogScale
+        ? LightweightCharts.PriceScaleMode.Logarithmic
+        : LightweightCharts.PriceScaleMode.Normal,
+    });
+    logBtn.classList.toggle("active", isLogScale);
+  });
+
+  scaleBtnGroup.appendChild(autoFitBtn);
+  scaleBtnGroup.appendChild(logBtn);
+  containerEl.appendChild(scaleBtnGroup);
+}
+
 function renderMetaT3Grid() {
   document.body.classList.add("t3-active");
   const grid = document.getElementById("chartGrid");
@@ -14475,7 +14521,7 @@ function renderMetaT3Grid() {
       height: el.clientHeight || 340,
       layout: { background: { color: "#0b1120" }, textColor: "#cbd5e1", fontSize: 11 },
       grid: { vertLines: { color: "#152033" }, horzLines: { color: "#152033" } },
-      rightPriceScale: { borderColor: "#1f2b3d", scaleMargins: { top: 0.08, bottom: 0.24 } },
+      rightPriceScale: { borderColor: "#1f2b3d", mode: LightweightCharts.PriceScaleMode.Logarithmic, scaleMargins: { top: 0.08, bottom: 0.24 } },
       timeScale: { borderColor: "#1f2b3d", rightOffset: 5 },
       crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
     });
@@ -14512,6 +14558,7 @@ function renderMetaT3Grid() {
       dc.addLineSeries({ color: "#f8fafc", lineWidth: 1, priceScaleId: "vol", priceLineVisible: false, lastValueVisible: false }).setData(item.daily.vma50 || []);
       attachT3DailyVolHud(dc, dEl, item.daily);
       dc.timeScale().fitContent();
+      attachT3ScaleControls(dc, dEl, "vol");
     }
 
     const wEl = document.getElementById(`t3-weekly-${item.symbol}`);
@@ -14532,6 +14579,7 @@ function renderMetaT3Grid() {
       wc.priceScale("wvol").applyOptions({ scaleMargins: { top: 0.80, bottom: 0 } });
       wvs.setData(item.weekly.volume || []);
       wc.timeScale().fitContent();
+      attachT3ScaleControls(wc, wEl, "wvol");
     }
   });
 
@@ -14581,7 +14629,6 @@ function openMetaT3Modal(sym, tf) {
         </div>
         <div class="meta-t3-mbody">
           <div class="meta-t3-mchart" id="t3ModalChartEl"></div>
-          <button type="button" class="meta-t3-autofit" id="t3BtnAutoFit" title="Auto fit">A</button>
         </div>
       </div>`;
     document.body.appendChild(modal);
@@ -14599,9 +14646,7 @@ function openMetaT3Modal(sym, tf) {
       const cur = arr.findIndex(x => x.symbol === _t3ModalSym);
       if (arr.length) openMetaT3Modal(arr[(cur + 1) % arr.length].symbol, _t3ModalTf);
     });
-    document.getElementById("t3BtnAutoFit").addEventListener("click", () => {
-      if (_t3ModalChart) _t3ModalChart.timeScale().fitContent();
-    });
+
     window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMetaT3Modal(); });
   }
 
@@ -14629,7 +14674,7 @@ function openMetaT3Modal(sym, tf) {
     height: chartEl.clientHeight || 520,
     layout: { background: { color: "#0b1120" }, textColor: "#cbd5e1", fontSize: 12 },
     grid: { vertLines: { color: "#152033" }, horzLines: { color: "#152033" } },
-    rightPriceScale: { borderColor: "#1f2b3d", scaleMargins: { top: 0.08, bottom: 0.22 } },
+    rightPriceScale: { borderColor: "#1f2b3d", mode: LightweightCharts.PriceScaleMode.Logarithmic, scaleMargins: { top: 0.08, bottom: 0.22 } },
     timeScale: { borderColor: "#1f2b3d", rightOffset: 8 },
     crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
   });
@@ -14691,6 +14736,7 @@ function openMetaT3Modal(sym, tf) {
     }
   });
   ch.timeScale().fitContent();
+  attachT3ScaleControls(ch, chartEl, "mvol");
 }
 
 function renderGrid() {
