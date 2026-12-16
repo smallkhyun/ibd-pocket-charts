@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 222 -->
+<!-- BUILD_REV: 223 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -12741,7 +12741,8 @@ requestAnimationFrame(alignJournalOrderCostNums);
   .meta-t3-charts { display:grid; grid-template-columns:1.35fr 1fr; gap:10px; }
   .meta-t3-panel { background:#0b1120; border:1px solid #1f2b3d; border-radius:6px; overflow:hidden; min-width:0; }
   .meta-t3-ptitle { font-size:12px; font-weight:700; color:#cbd5e1; padding:6px 10px; background:#131c2e; border-bottom:1px solid #1f2b3d; display:flex; justify-content:space-between; gap:6px; }
-  .meta-t3-tv { width:100%; height:360px; }
+  .meta-t3-tv { width:100%; height:360px; position:relative; }
+  .meta-t3-vol-hud { position:absolute; left:8px; bottom:30px; z-index:6; pointer-events:none; background:rgba(11,17,32,0.84); border:1px solid rgba(148,163,184,0.24); border-radius:4px; padding:2px 8px; font-size:11px; font-weight:700; color:#cbd5e1; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .meta-t3-note { margin-top:8px; padding:8px 10px; background:#0d1422; border-left:3px solid #f59e0b; border-radius:4px; font-size:13px; color:#f8fafc; line-height:1.55; }
   body.t3-active .legend-bar { display:none !important; }
   .meta-t3-zoom-btn { background:#131c2e; color:#f8fafc; border:1px solid #334155; border-radius:4px; padding:2px 8px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
@@ -14331,6 +14332,44 @@ function attachMetaZones(series, item, includeSwingLow) {
   if (zones.length) series.attachPrimitive(new MetaZonePrimitive(series, zones));
 }
 
+function attachT3DailyVolHud(chart, containerEl, dailyData) {
+  if (!chart || !containerEl || !dailyData || !Array.isArray(dailyData.volume) || !dailyData.volume.length) return;
+  const volMap = new Map();
+  const vmaMap = new Map();
+  dailyData.volume.forEach(p => volMap.set(p.time, Number(p.value)));
+  (dailyData.vma50 || []).forEach(p => vmaMap.set(p.time, Number(p.value)));
+  const fmtVol = (v) => {
+    if (!Number.isFinite(v)) return "—";
+    if (v >= 1e6) return (v / 1e6).toFixed(2) + "M";
+    if (v >= 1e3) return (v / 1e3).toFixed(0) + "K";
+    return String(Math.round(v));
+  };
+  const hud = document.createElement("div");
+  hud.className = "meta-t3-vol-hud";
+  containerEl.appendChild(hud);
+  const lastPt = dailyData.volume[dailyData.volume.length - 1];
+  const renderTime = (t, showDate) => {
+    const v = volMap.get(t);
+    const ma = vmaMap.get(t);
+    if (v == null || !ma || ma <= 0) {
+      hud.innerHTML = `${showDate ? `<span style="color:#94a3b8;margin-right:4px;">${t}</span>` : ""}量 ${fmtVol(v)}`;
+      return;
+    }
+    const pct = Math.round((v / ma) * 100);
+    const clr = pct >= 150 ? "#fbbf24" : (pct <= 75 ? "#38bdf8" : "#e2e8f0");
+    const prefix = showDate ? `<span style="color:#94a3b8;margin-right:5px;">${t}</span>` : "";
+    hud.innerHTML = `${prefix}量 ${fmtVol(v)} · 相對50日均量 <span style="color:${clr};">${pct}%</span>`;
+  };
+  renderTime(lastPt.time, false);
+  chart.subscribeCrosshairMove((param) => {
+    if (!param || !param.time || !volMap.has(param.time)) {
+      renderTime(lastPt.time, false);
+      return;
+    }
+    renderTime(param.time, true);
+  });
+}
+
 function renderMetaT3Grid() {
   document.body.classList.add("t3-active");
   const grid = document.getElementById("chartGrid");
@@ -14458,6 +14497,7 @@ function renderMetaT3Grid() {
       dc.priceScale("vol").applyOptions({ scaleMargins: { top: 0.78, bottom: 0 } });
       vs.setData(item.daily.volume || []);
       dc.addLineSeries({ color: "#f8fafc", lineWidth: 1, priceScaleId: "vol", priceLineVisible: false, lastValueVisible: false }).setData(item.daily.vma50 || []);
+      attachT3DailyVolHud(dc, dEl, item.daily);
       dc.timeScale().fitContent();
     }
 
@@ -14610,6 +14650,7 @@ function openMetaT3Modal(sym, tf) {
     ch.priceScale("mvol").applyOptions({ scaleMargins: { top: 0.78, bottom: 0 } });
     vs.setData(item.daily.volume || []);
     ch.addLineSeries({ color: "#f8fafc", lineWidth: 1, priceScaleId: "mvol", priceLineVisible: false, lastValueVisible: false }).setData(item.daily.vma50 || []);
+    attachT3DailyVolHud(ch, chartEl, item.daily);
   } else if (item.weekly) {
     cs.setData(item.weekly.candles || []);
     ch.addLineSeries({ color: "#ef4444", lineWidth: 1.8, priceLineVisible: false, lastValueVisible: false }).setData(item.weekly.wma10 || []);
