@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 230 -->
+<!-- BUILD_REV: 231 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -12742,7 +12742,7 @@ requestAnimationFrame(alignJournalOrderCostNums);
   .meta-t3-charts { display:grid; grid-template-columns:1.35fr 1fr; gap:10px; }
   .meta-t3-panel { background:#0b1120; border:1px solid #1f2b3d; border-radius:6px; overflow:hidden; min-width:0; }
   .meta-t3-ptitle { font-size:12px; font-weight:700; color:#cbd5e1; padding:6px 10px; background:#131c2e; border-bottom:1px solid #1f2b3d; display:flex; justify-content:space-between; gap:6px; }
-  .meta-t3-tv { width:100%; height:360px; position:relative; }
+  .meta-t3-tv { width:100%; height:310px; position:relative; }
   .meta-t3-note { margin-top:8px; padding:8px 10px; background:#0d1422; border-left:3px solid #f59e0b; border-radius:4px; font-size:13px; color:#f8fafc; line-height:1.55; }
   body.t3-active .legend-bar { display:none !important; }
   .meta-t3-zoom-btn { background:#131c2e; color:#f8fafc; border:1px solid #334155; border-radius:4px; padding:2px 8px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
@@ -12760,7 +12760,7 @@ requestAnimationFrame(alignJournalOrderCostNums);
   @media (max-width: 900px) {
     .meta-t3-metrics { grid-template-columns:repeat(2, minmax(0, 1fr)); }
     .meta-t3-charts { grid-template-columns:1fr; }
-    .meta-t3-tv { height:300px; }
+    .meta-t3-tv { height:290px; }
   }
 
   /* === Patch 111: Compact Sample 1 Spacing === */
@@ -14593,11 +14593,11 @@ function renderMetaT3Grid() {
     if (typeof LightweightCharts === "undefined") return;
     const mkChart = (el) => LightweightCharts.createChart(el, {
       width: el.clientWidth || 320,
-      height: el.clientHeight || 340,
+      height: el.clientHeight || 310,
       layout: { background: { color: "#0b1120" }, textColor: "#cbd5e1", fontSize: 11 },
       grid: { vertLines: { color: "#152033" }, horzLines: { color: "#152033" } },
-      rightPriceScale: { borderColor: "#1f2b3d", mode: LightweightCharts.PriceScaleMode.Logarithmic, scaleMargins: { top: 0.08, bottom: 0.24 } },
-      timeScale: { borderColor: "#1f2b3d", rightOffset: 5 },
+      rightPriceScale: { borderColor: "#1f2b3d", mode: LightweightCharts.PriceScaleMode.Logarithmic, scaleMargins: { top: 0.15, bottom: 0.24 } },
+      timeScale: { borderColor: "#1f2b3d", rightOffset: 6, barSpacing: 7, minBarSpacing: 0.25, timeVisible: false },
       crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
     });
 
@@ -14628,7 +14628,7 @@ function renderMetaT3Grid() {
       cs.createPriceLine({ price: item.slPrice, color: "#fb7185", lineWidth: 1.5, lineStyle: 2, axisLabelVisible: true, title: `SL (${item.slPct}%)` });
       cs.createPriceLine({ price: item.target3R, color: "#34d399", lineWidth: 1.2, lineStyle: 2, axisLabelVisible: true, title: "3R目標" });
       const vs = dc.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "vol" });
-      dc.priceScale("vol").applyOptions({ scaleMargins: { top: 0.78, bottom: 0 } });
+      dc.priceScale("vol").applyOptions({ scaleMargins: { top: 0.80, bottom: 0 } });
       vs.setData(item.daily.volume || []);
       dc.addLineSeries({ color: "#f8fafc", lineWidth: 1, priceScaleId: "vol", priceLineVisible: false, lastValueVisible: false }).setData(item.daily.vma50 || []);
       attachT3DailyVolHud(dc, dEl, item.daily);
@@ -14757,8 +14757,8 @@ function openMetaT3Modal(sym, tf) {
     height: chartEl.clientHeight || 520,
     layout: { background: { color: "#0b1120" }, textColor: "#cbd5e1", fontSize: 12 },
     grid: { vertLines: { color: "#152033" }, horzLines: { color: "#152033" } },
-    rightPriceScale: { borderColor: "#1f2b3d", mode: LightweightCharts.PriceScaleMode.Logarithmic, scaleMargins: { top: 0.08, bottom: 0.22 } },
-    timeScale: { borderColor: "#1f2b3d", rightOffset: 8 },
+    rightPriceScale: { borderColor: "#1f2b3d", mode: LightweightCharts.PriceScaleMode.Logarithmic, scaleMargins: { top: 0.18, bottom: 0.24 } },
+    timeScale: { borderColor: "#1f2b3d", rightOffset: 8, barSpacing: 9, minBarSpacing: 0.25, timeVisible: false },
     crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
   });
   _t3ModalChart = ch;
@@ -14788,7 +14788,7 @@ function openMetaT3Modal(sym, tf) {
     cs.createPriceLine({ price: item.slPrice, color: "#fb7185", lineWidth: 1.5, lineStyle: 2, axisLabelVisible: true, title: `SL (${item.slPct}%)` });
     cs.createPriceLine({ price: item.target3R, color: "#34d399", lineWidth: 1.2, lineStyle: 2, axisLabelVisible: true, title: "3R目標" });
     const vs = ch.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "mvol" });
-    ch.priceScale("mvol").applyOptions({ scaleMargins: { top: 0.78, bottom: 0 } });
+    ch.priceScale("mvol").applyOptions({ scaleMargins: { top: 0.80, bottom: 0 } });
     vs.setData(item.daily.volume || []);
     ch.addLineSeries({ color: "#f8fafc", lineWidth: 1, priceScaleId: "mvol", priceLineVisible: false, lastValueVisible: false }).setData(item.daily.vma50 || []);
     attachT3DailyVolHud(ch, chartEl, item.daily);
