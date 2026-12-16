@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 228 -->
+<!-- BUILD_REV: 229 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -10032,6 +10032,7 @@ renderOpenPositions();
       const f = document.getElementById('aiPicksFrame');
       const d = f && f.contentWindow && f.contentWindow.APP_DATA;
       if (d && d.ohlcv) Object.keys(d.ohlcv).forEach(k => set.add(k));
+      if (d && Array.isArray(d.metaT3Items)) d.metaT3Items.forEach(it => { if (it && it.symbol) set.add(it.symbol); });
     } catch (e) {}
     return Array.from(set);
   }
@@ -14331,6 +14332,54 @@ function attachMetaZones(series, item, includeSwingLow) {
   if (zones.length) series.attachPrimitive(new MetaZonePrimitive(series, zones));
 }
 
+function attachT3OhlcHud(chart, containerEl, candles, volArr) {
+  if (!chart || !containerEl || !Array.isArray(candles) || !candles.length) return;
+  const volMap = new Map();
+  (volArr || []).forEach(v => volMap.set(v.time, Number(v.value || 0)));
+  const bars = candles.map(c => ({
+    time: c.time,
+    open: Number(c.open),
+    high: Number(c.high),
+    low: Number(c.low),
+    close: Number(c.close),
+    volume: volMap.get(c.time) || 0,
+  }));
+  const atrArr = [];
+  let sumTr = 0;
+  for (let i = 0; i < bars.length; i++) {
+    const b = bars[i];
+    const pc = i > 0 ? bars[i - 1].close : b.open;
+    const tr = Math.max(b.high - b.low, Math.abs(b.high - pc), Math.abs(b.low - pc));
+    sumTr += tr;
+    if (i >= 14) {
+      const p14 = i > 14 ? bars[i - 15].close : bars[i - 14].open;
+      const oldTr = Math.max(bars[i - 14].high - bars[i - 14].low, Math.abs(bars[i - 14].high - p14), Math.abs(bars[i - 14].low - p14));
+      sumTr -= oldTr;
+    }
+    const atr = i >= 13 ? sumTr / 14 : sumTr / (i + 1);
+    atrArr.push(b.close > 0 ? (atr / b.close) * 100 : null);
+  }
+  const byTime = new Map();
+  bars.forEach((b, i) => byTime.set(b.time, { bar: b, prev: i > 0 ? bars[i - 1].close : b.open, atrPct: atrArr[i] }));
+  const oldEl = containerEl.querySelector(".ohlc-in-chart");
+  if (oldEl) oldEl.remove();
+  const el = document.createElement("div");
+  el.className = "ohlc-in-chart tnum";
+  containerEl.appendChild(el);
+  const last = bars[bars.length - 1];
+  const lastPrev = bars.length > 1 ? bars[bars.length - 2].close : last.open;
+  const lastAtr = atrArr[bars.length - 1];
+  el.innerHTML = formatOhlcText(last, lastPrev, lastAtr);
+  chart.subscribeCrosshairMove((param) => {
+    if (!param || !param.time || !byTime.has(param.time)) {
+      el.innerHTML = formatOhlcText(last, lastPrev, lastAtr);
+      return;
+    }
+    const e = byTime.get(param.time);
+    el.innerHTML = formatOhlcText(e.bar, e.prev, e.atrPct);
+  });
+}
+
 function attachT3DailyVolHud(chart, containerEl, dailyData) {
   if (!chart || !containerEl || !dailyData || !Array.isArray(dailyData.volume) || !dailyData.volume.length) return;
   const volMap = new Map();
@@ -14590,6 +14639,7 @@ function renderMetaT3Grid() {
       vs.setData(item.daily.volume || []);
       dc.addLineSeries({ color: "#f8fafc", lineWidth: 1, priceScaleId: "vol", priceLineVisible: false, lastValueVisible: false }).setData(item.daily.vma50 || []);
       attachT3DailyVolHud(dc, dEl, item.daily);
+      attachT3OhlcHud(dc, dEl, item.daily.candles, item.daily.volume);
       const dTotal = (item.daily.candles || []).length;
       const resetDailyRange = () => applyT3LogicalRange(dc, dTotal, dailyTargetBars, dEl, 102);
       resetDailyRange();
@@ -14613,6 +14663,7 @@ function renderMetaT3Grid() {
       const wvs = wc.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "wvol" });
       wc.priceScale("wvol").applyOptions({ scaleMargins: { top: 0.80, bottom: 0 } });
       wvs.setData(item.weekly.volume || []);
+      attachT3OhlcHud(wc, wEl, item.weekly.candles, item.weekly.volume);
       const wTotal = (item.weekly.candles || []).length;
       const resetWeeklyRange = () => {
         applyT3LogicalRange(wc, wTotal, is1YWeekly ? 52 : wTotal, wEl, 66);
@@ -14748,6 +14799,7 @@ function openMetaT3Modal(sym, tf) {
     vs.setData(item.daily.volume || []);
     ch.addLineSeries({ color: "#f8fafc", lineWidth: 1, priceScaleId: "mvol", priceLineVisible: false, lastValueVisible: false }).setData(item.daily.vma50 || []);
     attachT3DailyVolHud(ch, chartEl, item.daily);
+    attachT3OhlcHud(ch, chartEl, item.daily.candles, item.daily.volume);
   } else if (item.weekly) {
     cs.setData(item.weekly.candles || []);
     ch.addLineSeries({ color: "#ef4444", lineWidth: 1.8, priceLineVisible: false, lastValueVisible: false }).setData(item.weekly.wma10 || []);
@@ -14757,6 +14809,7 @@ function openMetaT3Modal(sym, tf) {
     const vs = ch.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "mvol" });
     ch.priceScale("mvol").applyOptions({ scaleMargins: { top: 0.80, bottom: 0 } });
     vs.setData(item.weekly.volume || []);
+    attachT3OhlcHud(ch, chartEl, item.weekly.candles, item.weekly.volume);
   }
   const mTotal = _t3ModalTf === "daily" ? ((item.daily && item.daily.candles) || []).length : ((item.weekly && item.weekly.candles) || []).length;
   const mMinPx = _t3ModalTf === "daily" ? 102 : 66;
@@ -15162,9 +15215,113 @@ window.addEventListener('message', (ev) => {
     });
   });
 
+  if (Array.isArray(APP_DATA.metaT3Items)) {
+    const _pushOrUpdateMa = (arr, t, val) => {
+      if (!Array.isArray(arr) || !Number.isFinite(val)) return;
+      const v = +val.toFixed(2);
+      if (arr.length && arr[arr.length - 1].time === t) arr[arr.length - 1].value = v;
+      else arr.push({ time: t, value: v });
+    };
+    const _calcSma = (candles, n) => {
+      if (!candles.length) return 0;
+      const sl = candles.slice(-n);
+      return sl.reduce((s, c) => s + Number(c.close || 0), 0) / sl.length;
+    };
+    const _calcEmaNext = (arr, close, n) => {
+      const k = 2 / (n + 1);
+      const prev = arr && arr.length ? Number(arr[arr.length - 1].value) : close;
+      return close * k + prev * (1 - k);
+    };
+    const _weekMon = (ds) => {
+      const d = new Date(ds + 'T00:00:00Z');
+      const diff = (d.getUTCDay() + 6) % 7;
+      d.setUTCDate(d.getUTCDate() - diff);
+      return d.toISOString().slice(0, 10);
+    };
+    APP_DATA.metaT3Items.forEach(it => {
+      const q = quotes[it.symbol];
+      if (!q || !(q.close > 0)) return;
+      const px = +Number(q.close).toFixed(2);
+      if (Math.abs((it.close || 0) - px) >= 0.01) _anyChanged = true;
+      it.close = px;
+      if (q.prevClose > 0) it.chgPct = +(((px - q.prevClose) / q.prevClose) * 100).toFixed(2);
+      else if (q.chgPct != null && Number.isFinite(Number(q.chgPct))) it.chgPct = +Number(q.chgPct).toFixed(2);
+
+      const d = it.daily;
+      if (d && Array.isArray(d.candles) && d.candles.length) {
+        const lastC = d.candles[d.candles.length - 1];
+        const dStr = q.date || lastC.time;
+        it.lastDate = dStr;
+        const oPx = q.open > 0 ? +Number(q.open).toFixed(2) : px;
+        const hPx = q.high > 0 ? +Math.max(q.high, px).toFixed(2) : px;
+        const lPx = q.low > 0 ? +Math.min(q.low, px).toFixed(2) : px;
+        const volVal = q.volume >= 0 ? Math.round(Number(q.volume)) : (d.volume && d.volume.length ? d.volume[d.volume.length - 1].value : 0);
+        const isNewDay = dStr > lastC.time;
+        if (dStr === lastC.time) {
+          if (q.open > 0) lastC.open = oPx;
+          lastC.high = +Math.max(lastC.high, hPx).toFixed(2);
+          lastC.low = +Math.min(lastC.low, lPx).toFixed(2);
+          lastC.close = px;
+          if (d.volume && d.volume.length) {
+            const lv = d.volume[d.volume.length - 1];
+            if (q.volume >= 0) lv.value = volVal;
+            lv.color = lastC.close >= lastC.open ? 'rgba(16,185,129,0.55)' : 'rgba(225,29,72,0.55)';
+          }
+        } else if (isNewDay) {
+          _anyChanged = true;
+          d.candles.push({ time: dStr, open: oPx, high: hPx, low: lPx, close: px });
+          if (Array.isArray(d.volume)) {
+            d.volume.push({ time: dStr, value: volVal, color: px >= oPx ? 'rgba(16,185,129,0.55)' : 'rgba(225,29,72,0.55)' });
+          }
+        }
+        _pushOrUpdateMa(d.ema10, dStr, _calcEmaNext(d.ema10, px, 10));
+        _pushOrUpdateMa(d.sma10, dStr, _calcSma(d.candles, 10));
+        _pushOrUpdateMa(d.ema20, dStr, _calcEmaNext(d.ema20, px, 20));
+        _pushOrUpdateMa(d.sma20, dStr, _calcSma(d.candles, 20));
+        _pushOrUpdateMa(d.sma50, dStr, _calcSma(d.candles, 50));
+        _pushOrUpdateMa(d.sma200, dStr, _calcSma(d.candles, 200));
+        if (Array.isArray(d.vma50) && Array.isArray(d.volume) && d.volume.length) {
+          const vsl = d.volume.slice(-50);
+          const vma = vsl.reduce((s, x) => s + Number(x.value || 0), 0) / vsl.length;
+          _pushOrUpdateMa(d.vma50, dStr, vma);
+        }
+      }
+
+      const w = it.weekly;
+      if (w && Array.isArray(w.candles) && w.candles.length) {
+        const lw = w.candles[w.candles.length - 1];
+        const dStr = q.date || lw.time;
+        const sameWeek = _weekMon(dStr) === _weekMon(lw.time);
+        const hPx = q.high > 0 ? +Math.max(q.high, px).toFixed(2) : px;
+        const lPx = q.low > 0 ? +Math.min(q.low, px).toFixed(2) : px;
+        if (sameWeek) {
+          lw.high = +Math.max(lw.high, hPx).toFixed(2);
+          lw.low = +Math.min(lw.low, lPx).toFixed(2);
+          lw.close = px;
+          if (w.volume && w.volume.length) {
+            const lwv = w.volume[w.volume.length - 1];
+            lwv.color = lw.close >= lw.open ? 'rgba(16,185,129,0.55)' : 'rgba(225,29,72,0.55)';
+          }
+        } else if (dStr > lw.time) {
+          const oPx = q.open > 0 ? +Number(q.open).toFixed(2) : px;
+          w.candles.push({ time: dStr, open: oPx, high: hPx, low: lPx, close: px });
+          if (Array.isArray(w.volume)) {
+            w.volume.push({ time: dStr, value: q.volume >= 0 ? Math.round(Number(q.volume)) : 0, color: px >= oPx ? 'rgba(16,185,129,0.55)' : 'rgba(225,29,72,0.55)' });
+          }
+          _pushOrUpdateMa(w.wma10, dStr, _calcSma(w.candles, 10));
+          _pushOrUpdateMa(w.wma40, dStr, _calcSma(w.candles, 40));
+        }
+      }
+    });
+  }
+
   if (!_anyChanged) return;
   try { if (typeof renderGrid === 'function') renderGrid(); } catch (e) {}
   try { if (typeof renderKpis === 'function') renderKpis(); } catch (e) {}
+  try {
+    const t3m = document.getElementById('metaT3Modal');
+    if (t3m && t3m.classList.contains('open') && _t3ModalSym) openMetaT3Modal(_t3ModalSym, _t3ModalTf);
+  } catch (e) {}
 });
 
 // === Patch 98 + Patch 180: Forward top-of-page pull-down from AI Picks iframe to parent (iOS screenY + capture) ===
