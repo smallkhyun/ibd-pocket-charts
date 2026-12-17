@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 256 -->
+<!-- BUILD_REV: 257 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -4084,6 +4084,12 @@
 .journal-item { scroll-margin-top: 84px; }
 #view-watchlist .table-wrap table { font-size: 12.5px; }
 #view-watchlist .table-wrap th, #view-watchlist .table-wrap td { padding: 8px 8px; }
+#watchPoolCard td.wrap-note { max-width: 280px; min-width: 200px; white-space: normal; }
+#watchPoolCard td.wrap-note .wl-note-clamp, #watchPoolCard td.wrap-note { line-height: 1.4; }
+@media (max-width: 768px) {
+  #watchPoolCard td.wrap-note { max-width: 240px; min-width: 200px; font-size: 11.5px; line-height: 1.35; }
+  #watchPoolCard td.wrap-note > div, #watchPoolCard td.wrap-note { max-height: 5.8em; overflow: hidden; }
+}
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" crossorigin>
@@ -4343,7 +4349,7 @@
 
       <div class="card" id="pendingNewCard">
         <div class="card-title">
-          <span>盤前新建倉預掛單（PENDING｜<span id="pendingNewCount">0</span> 筆）</span>
+          <span>新建倉待成交掛單（ORDERED｜<span id="pendingNewCount">0</span> 筆）</span>
           <span class="sub-txt">僅顯示尚未成交之新買單，不計入持倉合計</span>
         </div>
         <div id="pendingNewZeroBar" class="pending-zero-bar" style="display:none;">
@@ -6183,7 +6189,7 @@ function renderWatchlist() {
       <td class="r num pos">${fmtUsd(w.target)}</td>
       <td class="r num sky">${w.rr.toFixed(2)}:1</td>
       <td class="num ${w.earn === '2026-12-15' ? 'neg' : ''}">${escHtml(w.earn)}</td>
-      <td class="wrap-note">${escHtml(w.note)}</td>
+      <td class="wrap-note"><div style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">${escHtml(w.note)}</div></td>
     </tr>
   `).join('');
 }
@@ -8682,7 +8688,7 @@ renderPendingNewEntries = function() {
     const chg = w.chg || 0;
     return `
       <tr>
-        <td><span class="ticker">${escHtml(o.ticker)}</span><span class="ticker-sub">${LEDGER.some(x => x.status === 'OPEN' && x.ticker === o.ticker) ? '加碼預掛 (不計檔數)' : '待突破新單'}</span></td>
+        <td><span class="ticker">${escHtml(o.ticker)}</span><span class="ticker-sub">${LEDGER.some(x => x.status === 'OPEN' && x.ticker === o.ticker) ? '加碼預掛 (不計檔數)' : '盤中待成交'}</span></td>
         <td class="num"><strong>${fmtUsd(pivot)}</strong><div style="font-size:12px;color:#64748b;">${escHtml((o.date || '').slice(5).replace('-', '/'))}</div></td>
         <td class="r num">${qty}</td>
         <td class="r num ${clsNum(chg)}">${fmtUsd(closePx)} (${fmtPct(chg)})</td>
@@ -8807,7 +8813,7 @@ function renderPendingNewEntries() {
       <td class="r num">${estExpPct.toFixed(2)}% / ${fmtUsd(estRisk)}</td>
       <td class="r num neg">${sl ? `${fmtUsd(sl)} (${slPct.toFixed(1)}%)` : '—'}</td>
       <td class="r num pos">${target3R ? fmtUsd(target3R) : '—'}</td>
-      <td class="wrap-note">${escHtml(o.note || o.action || '')}</td>
+      <td class="wrap-note"><div style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">${escHtml(o.note || o.action || '')}</div></td>
     </tr>`;
   }).join('');
   if (_dVal) _dVal.textContent = `${pendingBuys.length} 筆`;
@@ -10725,7 +10731,7 @@ renderOpenPositions();
           date: sheetData.date || '2026-12-17',
           ticker: sym,
           tag: '盤中成交',
-          layer: '1/2 試單',
+          layer: '1/4 試單',
           setup: (_wlRef && _wlRef.tag && _wlRef.tag.includes('Tier')) ? '主買點突破' : '盤中買點突破',
           qty: _qtyN,
           initQty: _initQ,
