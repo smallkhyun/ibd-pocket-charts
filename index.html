@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 251 -->
+<!-- BUILD_REV: 252 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -14387,10 +14387,9 @@ function renderCardFooterHtml(rawText) {
     <div class="fc-list">
       <div class="fc-item">
         <span class="fc-dot"></span>
-        ${(kickerPart || titlePart) ? `
+        ${titlePart ? `
         <div class="fc-head">
-          ${kickerPart ? `<span class="fc-sector">${esc(kickerPart)}</span>` : ""}
-          ${titlePart ? `<span class="fc-title">${esc(titlePart)}</span>` : ""}
+          <span class="fc-title">${esc(titlePart)}</span>
         </div>` : ""}
         ${bodyPart ? `<p class="fc-body">${esc(bodyPart)}</p>` : ""}
       </div>
