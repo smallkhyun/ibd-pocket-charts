@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 233 -->
+<!-- BUILD_REV: 234 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -14735,15 +14735,15 @@ function renderMetaT3Grid() {
       });
       cs.setData(item.daily.candles || []);
       if (item.daily.markers && item.daily.markers.length) cs.setMarkers(item.daily.markers);
-      dc.addLineSeries({ color: "#38bdf8", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, autoscaleInfoProvider: _noAuto }).setData(item.daily.ema10 || []);
-      dc.addLineSeries({ color: "rgba(56,189,248,0.55)", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, autoscaleInfoProvider: _noAuto }).setData(item.daily.sma10 || []);
-      dc.addLineSeries({ color: "#f59e0b", lineWidth: 1.8, priceLineVisible: false, lastValueVisible: false, autoscaleInfoProvider: _noAuto }).setData(item.daily.ema20 || []);
-      dc.addLineSeries({ color: "rgba(245,158,11,0.60)", lineWidth: 1.2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, autoscaleInfoProvider: _noAuto }).setData(item.daily.sma20 || []);
-      dc.addLineSeries({ color: "#ef4444", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, autoscaleInfoProvider: _noAuto }).setData(item.daily.sma50 || []);
-      dc.addLineSeries({ color: "#a855f7", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, autoscaleInfoProvider: _noAuto }).setData(item.daily.sma200 || []);
+      dc.addLineSeries({ color: "#38bdf8", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, autoscaleInfoProvider: _noAuto , crosshairMarkerVisible: false}).setData(item.daily.ema10 || []);
+      dc.addLineSeries({ color: "rgba(56,189,248,0.55)", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, autoscaleInfoProvider: _noAuto , crosshairMarkerVisible: false}).setData(item.daily.sma10 || []);
+      dc.addLineSeries({ color: "#f59e0b", lineWidth: 1.8, priceLineVisible: false, lastValueVisible: false, autoscaleInfoProvider: _noAuto , crosshairMarkerVisible: false}).setData(item.daily.ema20 || []);
+      dc.addLineSeries({ color: "rgba(245,158,11,0.60)", lineWidth: 1.2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, autoscaleInfoProvider: _noAuto , crosshairMarkerVisible: false}).setData(item.daily.sma20 || []);
+      dc.addLineSeries({ color: "#ef4444", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, autoscaleInfoProvider: _noAuto , crosshairMarkerVisible: false}).setData(item.daily.sma50 || []);
+      dc.addLineSeries({ color: "#a855f7", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, autoscaleInfoProvider: _noAuto , crosshairMarkerVisible: false}).setData(item.daily.sma200 || []);
       if (item.daily.utl && item.daily.utl.length >= 2) {
-        dc.addLineSeries({ color: "#22d3ee", lineWidth: 2, priceLineVisible: false, lastValueVisible: false, autoscaleInfoProvider: _noAuto }).setData(item.daily.utl);
-        dc.addLineSeries({ color: "rgba(34,211,238,0.75)", lineWidth: 1.5, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, autoscaleInfoProvider: _noAuto }).setData(item.daily.upper || []);
+        dc.addLineSeries({ color: "#22d3ee", lineWidth: 2, priceLineVisible: false, lastValueVisible: false, autoscaleInfoProvider: _noAuto , crosshairMarkerVisible: false}).setData(item.daily.utl);
+        dc.addLineSeries({ color: "rgba(34,211,238,0.75)", lineWidth: 1.5, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, autoscaleInfoProvider: _noAuto , crosshairMarkerVisible: false}).setData(item.daily.upper || []);
       }
       attachMetaZones(cs, item, true);
       cs.createPriceLine({ price: item.high52w, color: "#94a3b8", lineWidth: 1, lineStyle: 3, axisLabelVisible: true, title: "52W高" });
@@ -14753,7 +14753,7 @@ function renderMetaT3Grid() {
       const vs = dc.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "vol" });
       dc.priceScale("vol").applyOptions({ scaleMargins: { top: 0.80, bottom: 0 } });
       vs.setData(item.daily.volume || []);
-      dc.addLineSeries({ color: "#f8fafc", lineWidth: 1, priceScaleId: "vol", priceLineVisible: false, lastValueVisible: false }).setData(item.daily.vma50 || []);
+      dc.addLineSeries({ color: "#f8fafc", lineWidth: 1, priceScaleId: "vol", priceLineVisible: false, lastValueVisible: false , crosshairMarkerVisible: false}).setData(item.daily.vma50 || []);
       attachT3DailyVolHud(dc, dEl, item.daily);
       attachT3OhlcHud(dc, dEl, item.daily.candles, item.daily.volume);
       const dTotal = (item.daily.candles || []).length;
@@ -14772,8 +14772,8 @@ function renderMetaT3Grid() {
         wickUpColor: "#22c55e", wickDownColor: "#ef4444",
       });
       wcs.setData(item.weekly.candles || []);
-      wc.addLineSeries({ color: "#ef4444", lineWidth: 1.6, priceLineVisible: false, lastValueVisible: false, autoscaleInfoProvider: () => null }).setData(item.weekly.wma10 || []);
-      wc.addLineSeries({ color: "#a855f7", lineWidth: 1.6, priceLineVisible: false, lastValueVisible: false, autoscaleInfoProvider: () => null }).setData(item.weekly.wma40 || []);
+      wc.addLineSeries({ color: "#ef4444", lineWidth: 1.6, priceLineVisible: false, lastValueVisible: false, autoscaleInfoProvider: () => null , crosshairMarkerVisible: false}).setData(item.weekly.wma10 || []);
+      wc.addLineSeries({ color: "#a855f7", lineWidth: 1.6, priceLineVisible: false, lastValueVisible: false, autoscaleInfoProvider: () => null , crosshairMarkerVisible: false}).setData(item.weekly.wma40 || []);
       attachMetaZones(wcs, item, false);
       wcs.createPriceLine({ price: item.high52w, color: "#94a3b8", lineWidth: 1, lineStyle: 3, axisLabelVisible: true, title: "52W高" });
       const wvs = wc.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "wvol" });
@@ -14895,15 +14895,15 @@ function openMetaT3Modal(sym, tf) {
   if (_t3ModalTf === "daily" && item.daily) {
     cs.setData(item.daily.candles || []);
     if (item.daily.markers && item.daily.markers.length) cs.setMarkers(item.daily.markers);
-    ch.addLineSeries({ color: "#38bdf8", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false }).setData(item.daily.ema10 || []);
-    ch.addLineSeries({ color: "rgba(56,189,248,0.55)", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false }).setData(item.daily.sma10 || []);
-    ch.addLineSeries({ color: "#f59e0b", lineWidth: 2, priceLineVisible: false, lastValueVisible: false }).setData(item.daily.ema20 || []);
-    ch.addLineSeries({ color: "rgba(245,158,11,0.60)", lineWidth: 1.2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false }).setData(item.daily.sma20 || []);
-    ch.addLineSeries({ color: "#ef4444", lineWidth: 1.6, priceLineVisible: false, lastValueVisible: false }).setData(item.daily.sma50 || []);
-    ch.addLineSeries({ color: "#a855f7", lineWidth: 1.6, priceLineVisible: false, lastValueVisible: false }).setData(item.daily.sma200 || []);
+    ch.addLineSeries({ color: "#38bdf8", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false , crosshairMarkerVisible: false}).setData(item.daily.ema10 || []);
+    ch.addLineSeries({ color: "rgba(56,189,248,0.55)", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false , crosshairMarkerVisible: false}).setData(item.daily.sma10 || []);
+    ch.addLineSeries({ color: "#f59e0b", lineWidth: 2, priceLineVisible: false, lastValueVisible: false , crosshairMarkerVisible: false}).setData(item.daily.ema20 || []);
+    ch.addLineSeries({ color: "rgba(245,158,11,0.60)", lineWidth: 1.2, lineStyle: 2, priceLineVisible: false, lastValueVisible: false , crosshairMarkerVisible: false}).setData(item.daily.sma20 || []);
+    ch.addLineSeries({ color: "#ef4444", lineWidth: 1.6, priceLineVisible: false, lastValueVisible: false , crosshairMarkerVisible: false}).setData(item.daily.sma50 || []);
+    ch.addLineSeries({ color: "#a855f7", lineWidth: 1.6, priceLineVisible: false, lastValueVisible: false , crosshairMarkerVisible: false}).setData(item.daily.sma200 || []);
     if (item.daily.utl && item.daily.utl.length >= 2) {
-      ch.addLineSeries({ color: "#22d3ee", lineWidth: 2, priceLineVisible: false, lastValueVisible: false }).setData(item.daily.utl);
-      ch.addLineSeries({ color: "rgba(34,211,238,0.75)", lineWidth: 1.5, lineStyle: 2, priceLineVisible: false, lastValueVisible: false }).setData(item.daily.upper || []);
+      ch.addLineSeries({ color: "#22d3ee", lineWidth: 2, priceLineVisible: false, lastValueVisible: false , crosshairMarkerVisible: false}).setData(item.daily.utl);
+      ch.addLineSeries({ color: "rgba(34,211,238,0.75)", lineWidth: 1.5, lineStyle: 2, priceLineVisible: false, lastValueVisible: false , crosshairMarkerVisible: false}).setData(item.daily.upper || []);
     }
     attachMetaZones(cs, item, true);
     cs.createPriceLine({ price: item.high52w, color: "#94a3b8", lineWidth: 1, lineStyle: 3, axisLabelVisible: true, title: "52W高" });
@@ -14913,13 +14913,13 @@ function openMetaT3Modal(sym, tf) {
     const vs = ch.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "mvol" });
     ch.priceScale("mvol").applyOptions({ scaleMargins: { top: 0.80, bottom: 0 } });
     vs.setData(item.daily.volume || []);
-    ch.addLineSeries({ color: "#f8fafc", lineWidth: 1, priceScaleId: "mvol", priceLineVisible: false, lastValueVisible: false }).setData(item.daily.vma50 || []);
+    ch.addLineSeries({ color: "#f8fafc", lineWidth: 1, priceScaleId: "mvol", priceLineVisible: false, lastValueVisible: false , crosshairMarkerVisible: false}).setData(item.daily.vma50 || []);
     attachT3DailyVolHud(ch, chartEl, item.daily);
     attachT3OhlcHud(ch, chartEl, item.daily.candles, item.daily.volume);
   } else if (item.weekly) {
     cs.setData(item.weekly.candles || []);
-    ch.addLineSeries({ color: "#ef4444", lineWidth: 1.8, priceLineVisible: false, lastValueVisible: false }).setData(item.weekly.wma10 || []);
-    ch.addLineSeries({ color: "#a855f7", lineWidth: 1.8, priceLineVisible: false, lastValueVisible: false }).setData(item.weekly.wma40 || []);
+    ch.addLineSeries({ color: "#ef4444", lineWidth: 1.8, priceLineVisible: false, lastValueVisible: false , crosshairMarkerVisible: false}).setData(item.weekly.wma10 || []);
+    ch.addLineSeries({ color: "#a855f7", lineWidth: 1.8, priceLineVisible: false, lastValueVisible: false , crosshairMarkerVisible: false}).setData(item.weekly.wma40 || []);
     attachMetaZones(cs, item, false);
     cs.createPriceLine({ price: item.high52w, color: "#94a3b8", lineWidth: 1, lineStyle: 3, axisLabelVisible: true, title: "52W高" });
     const vs = ch.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "mvol" });
