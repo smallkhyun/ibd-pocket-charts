@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 252 -->
+<!-- BUILD_REV: 253 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -7925,16 +7925,39 @@ function buildTosTickets() {
     } else if (pendingBuy.length > 0) {
       const pb = pendingBuy[0];
       const buyPctStr = getBuyPctTag(pb, led);
+      const pbNote = String(pb.note || '');
+      const isBuyLmt = pbNote.includes('BUY LMT') || String(pb.type || '').toUpperCase() === 'LMT';
+      const ordCmd = isBuyLmt ? 'BUY LMT' : 'BUY STP LMT';
+      const buyPx = (pb.trigger != null && Number(pb.trigger) > 0) ? Number(pb.trigger) : ((pb.limitPrice != null && Number(pb.limitPrice) > 0) ? Number(pb.limitPrice) : null);
+      const lmtM = pbNote.match(/限\s*\$([0-9.]+)/);
+      const lmtPx = (pb.limitPrice != null && Number(pb.limitPrice) > 0 && pb.stopPrice != null && Number(pb.stopPrice) > 0)
+        ? Number(pb.limitPrice)
+        : (lmtM ? Number(lmtM[1]) : null);
+      const slM = pbNote.match(/SL\s*\$([0-9.]+)/i);
+      const slPx = (pb.sl != null && Number(pb.sl) > 0) ? Number(pb.sl) : ((pb.initialStopLoss != null && Number(pb.initialStopLoss) > 0) ? Number(pb.initialStopLoss) : (slM ? Number(slM[1]) : null));
+      const slPctM = pbNote.match(/SL\s*\$[0-9.]+\s*\((-[0-9.]+%)\)/i);
+      const slPctStr = slPctM ? slPctM[1] : (buyPx && slPx ? `${((slPx / buyPx - 1) * 100).toFixed(2)}%` : '');
+      const tpM = pbNote.match(/2R\s*\$([0-9.]+)/i);
+      const tpPx = (pb.target != null && Number(pb.target) > 0) ? Number(pb.target) : (tpM ? Number(tpM[1]) : null);
+      const qtyNum = Number(pb.qty || (led && led.planQty) || 0);
       orderTypeTag = '1st TRG OCO';
       tifTag = 'DAY';
-      sideQtyText = `BUY ${buyPctStr}(+${pb.qty}) @ ${fmtUsd(pb.trigger)}`;
+      sideQtyText = `BUY ${buyPctStr}(+${qtyNum}) @ ${buyPx != null ? fmtUsd(buyPx) : '—'}`;
+      const buyTxt = `${ordCmd} (+${qtyNum}) ${buyPx != null ? '@$' + buyPx.toFixed(2) : ''}${(lmtPx != null && !isBuyLmt) ? ' (LMT $' + lmtPx.toFixed(2) + ')' : ''}`.trim();
+      ocoLegs.push({ side: 'BUY', txt: buyTxt });
+      if (tpPx != null) {
+        ocoLegs.push({ side: 'TP', txt: `SELL LMT (-${qtyNum}) @${'$' + tpPx.toFixed(2)} (2R)` });
+      }
+      if (slPx != null) {
+        ocoLegs.push({ side: 'SL', txt: `SELL STP (-${qtyNum}) @${'$' + slPx.toFixed(2)} (${slPctStr ? 'SL ' + slPctStr : 'SL'})` });
+      }
       steps.push({
         date: pb.date,
-        time: `${fmtShortDate(pb.date)} PRE`,
+        time: `${fmtShortDate(pb.date)} ${pb.orderSession === 'INTRADAY' ? 'RTH' : 'PRE'}`,
         tag: 'WORKING',
         cls: 'is-working',
         tif: 'DAY',
-        desc: pb.note || `BUY STP LMT ${buyPctStr}(+${pb.qty}) ${ticker} @ ${fmtUsd(pb.trigger)}`
+        desc: pbNote || `${ordCmd} ${buyPctStr}(+${qtyNum}) ${ticker} @ ${buyPx != null ? fmtUsd(buyPx) : '—'}`
       });
     }
 
@@ -11201,8 +11224,36 @@ renderOpenPositions();
 // Patch 125: Safe Group 1 OCO Bracket + Group 2 Standalone Renderer & Refresh Lock
 function renderTosOcoBrackets(t) {
   if (!t || !Array.isArray(t.ocoLegs) || !t.ocoLegs.length) return '';
+  const buyLegs = t.ocoLegs.filter(l => l.side === 'BUY');
   const tpLegs = t.ocoLegs.filter(l => l.side === 'TP');
   const slLegs = t.ocoLegs.filter(l => l.side === 'SL');
+  if (buyLegs.length > 0) {
+    const buyRows = buyLegs.map(l => `<div class="tos-solo-grp" style="border-top:none;padding-top:0;margin-top:0;">
+      <span class="tos-solo-lbl" style="color:#38bdf8;">BUY</span>
+      <div class="tos-solo-line"><div class="tos-leg-row" style="color:#e0f2fe;">${escHtml(l.txt)}</div></div>
+    </div>`).join('');
+    let trigHtml = '';
+    if (tpLegs.length > 0 && slLegs.length > 0) {
+      trigHtml = `<div class="tos-oco-grp" style="margin-top:6px;">
+        <span class="tos-oco-lbl">OCO</span>
+        <div class="tos-oco-brk">
+          ${tpLegs.map(l => `<div class="tos-leg-row c-tp">${escHtml(l.txt)}</div>`).join('')}
+          ${slLegs.map(l => `<div class="tos-leg-row c-sl">${escHtml(l.txt)}</div>`).join('')}
+        </div>
+      </div>`;
+    } else if (slLegs.length > 0) {
+      trigHtml = slLegs.map(l => `<div class="tos-solo-grp">
+        <span class="tos-solo-lbl c-sl">STP</span>
+        <div class="tos-solo-line"><div class="tos-leg-row c-sl">${escHtml(l.txt)}</div></div>
+      </div>`).join('');
+    } else if (tpLegs.length > 0) {
+      trigHtml = tpLegs.map(l => `<div class="tos-solo-grp">
+        <span class="tos-solo-lbl c-tp">LMT</span>
+        <div class="tos-solo-line"><div class="tos-leg-row c-tp">${escHtml(l.txt)}</div></div>
+      </div>`).join('');
+    }
+    return `<div class="tos-leg-box">${buyRows}${trigHtml}</div>`;
+  }
   const entryM = String(t.sideQtyText || '').match(/(?:ENTRY|進場)\s*\$([0-9.]+)/);
   const entryPx = entryM ? Number(entryM[1]) : null;
 
