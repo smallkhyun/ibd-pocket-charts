@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 253 -->
+<!-- BUILD_REV: 254 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -6135,6 +6135,10 @@ function renderWatchlist() {
 }
 
 const ORDER_PLANS = [
+  {"orderId": "PM-20261217-LIVN-B1", "date": "2026-12-17", "ticker": "LIVN", "side": "BUY", "type": "STP_LMT", "orderSession": "INTRADAY", "tag": "盤中買單", "action": "BUY STP LMT", "qty": 25, "entry": 99.38, "trigger": 99.38, "stopPrice": 99.38, "limitPrice": 99.88, "sl": 96.84, "target": 104.46, "isTp": false, "status": "PENDING", "statusLabel": "● 盤中待成交", "note": "盤中掛 BUY STP LMT @$99.38（限$99.88），SL $96.84(-2.56%)，2R $104.46減半移BE"},
+  {"orderId": "PM-20261217-FFIV-B1", "date": "2026-12-17", "ticker": "FFIV", "side": "BUY", "type": "LMT", "orderSession": "INTRADAY", "tag": "盤中買單", "action": "BUY LMT", "qty": 5, "entry": 436.95, "trigger": 436.95, "stopPrice": 0, "limitPrice": 436.95, "sl": 406.36, "target": 498.13, "isTp": false, "status": "PENDING", "statusLabel": "● 盤中待成交", "note": "盤中掛 BUY LMT @$436.95（限$439.13），SL $406.36(-7.00%)，2R $498.13減半移BE"},
+  {"orderId": "PM-20261217-BBIO-B1", "date": "2026-12-17", "ticker": "BBIO", "side": "BUY", "type": "STP_LMT", "orderSession": "INTRADAY", "tag": "盤中買單", "action": "BUY STP LMT", "qty": 27, "entry": 92.25, "trigger": 92.25, "stopPrice": 92.25, "limitPrice": 92.71, "sl": 87.51, "target": 101.73, "isTp": false, "status": "PENDING", "statusLabel": "● 盤中待成交", "note": "盤中掛 BUY STP LMT @$92.25（限$92.71），SL $87.51(-5.14%)，2R $101.73減半移BE"},
+  {"orderId": "PM-20261217-ANET-B1", "date": "2026-12-17", "ticker": "ANET", "side": "BUY", "type": "STP_LMT", "orderSession": "INTRADAY", "tag": "盤中買單", "action": "BUY STP LMT", "qty": 11, "entry": 212.15, "trigger": 212.15, "stopPrice": 212.15, "limitPrice": 213.21, "sl": 197.3, "target": 241.85, "isTp": false, "status": "PENDING", "statusLabel": "● 盤中待成交", "note": "盤中掛 BUY STP LMT @$212.15（限$213.21），SL $197.30(-7.00%)，2R $241.85減半移BE"},
   {
     "date": "2026-12-17",
     "ticker": "SHOP",
@@ -10618,7 +10622,13 @@ renderOpenPositions();
     const _normOrd = x => ({
       orderId: x.orderId || '',
       symbol: x.symbol || x.ticker || '',
+      side: String(x.side || '').toUpperCase(),
       type: String(x.type || '').toUpperCase(),
+      qty: Number(x.qty || 0),
+      stopPrice: Number(x.stopPrice || 0),
+      limitPrice: Number(x.limitPrice || 0),
+      initialStopLoss: Number(x.initialStopLoss || x.sl || 0),
+      orderSession: String(x.orderSession || ''),
       trigger: Number(x.stopPrice || x.limitPrice || x.trigger || x.fillPx || 0),
       fillPx: Number(x.fillPx || x.limitPrice || x.stopPrice || x.trigger || 0),
       time: x.time || '',
@@ -10658,8 +10668,38 @@ renderOpenPositions();
         );
         if (!exists) {
           const ledMatch = LEDGER.find(t => t.ticker === w.symbol && t.status === 'OPEN') || LEDGER.find(t => t.ticker === w.symbol);
-          const isBe = String(w.orderId || '').includes('BE') || (ledMatch && Math.abs(w.trigger - Number(ledMatch.entry || 0)) < 0.08);
+          const isBuySide = w.side === 'BUY' || /-B\d+$|-BUY|-ENTRY/i.test(String(w.orderId || ''));
           const latestDt = sheetData.date || (ORDER_PLANS[0] && ORDER_PLANS[0].date) || '';
+          if (isBuySide) {
+            const ordTypeStr = w.type === 'LMT' ? 'BUY LMT' : 'BUY STP LMT';
+            const wlRef = (typeof WATCHLIST !== 'undefined' && Array.isArray(WATCHLIST)) ? WATCHLIST.find(x => x.ticker === w.symbol) : null;
+            const refSl = w.initialStopLoss > 0 ? w.initialStopLoss : (wlRef && wlRef.sl ? Number(wlRef.sl) : 0);
+            const refTp = (wlRef && wlRef.entry && wlRef.sl) ? +(Number(wlRef.entry) + 2 * (Number(wlRef.entry) - Number(wlRef.sl))).toFixed(2) : 0;
+            ORDER_PLANS.unshift({
+              orderId: w.orderId,
+              ticker: w.symbol,
+              tag: '盤中買單',
+              date: latestDt,
+              side: 'BUY',
+              type: w.type,
+              orderSession: w.orderSession || 'INTRADAY',
+              action: ordTypeStr,
+              qty: w.qty,
+              entry: +w.trigger.toFixed(2),
+              trigger: +w.trigger.toFixed(2),
+              stopPrice: w.stopPrice,
+              limitPrice: w.limitPrice,
+              sl: refSl > 0 ? +refSl.toFixed(2) : null,
+              target: refTp > 0 ? refTp : null,
+              isTp: false,
+              isDynamicBe: false,
+              status: 'PENDING',
+              statusLabel: '● 盤中待成交',
+              note: `${ordTypeStr} @${'$' + w.trigger.toFixed(2)}${w.limitPrice > 0 && w.stopPrice > 0 ? '（限$' + w.limitPrice.toFixed(2) + '）' : ''}${refSl > 0 ? '，SL $' + refSl.toFixed(2) : ''}`
+            });
+            return;
+          }
+          const isBe = String(w.orderId || '').includes('BE') || (ledMatch && Math.abs(w.trigger - Number(ledMatch.entry || 0)) < 0.08);
           ORDER_PLANS.unshift({
             orderId: w.orderId,
             ticker: w.symbol,
