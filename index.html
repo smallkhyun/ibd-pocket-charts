@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 255 -->
+<!-- BUILD_REV: 256 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -5674,9 +5674,13 @@ function calcModalShares(item) {
 function _getRealizedVal(t) {
   return Number(t && (t.realizedPnl != null ? t.realizedPnl : (t.realized || 0))) || 0;
 }
+function _getUnrealizedVal(t) {
+  if (!t || t.status !== 'OPEN') return 0;
+  return Math.round((Number(t.close || 0) - Number(t.entry || 0)) * Number(t.qty || 0) * 100) / 100;
+}
 function _getEffectivePnl(t) {
   if (!t) return 0;
-  if (t.status === 'OPEN') return Math.round(((Number(t.pnl) || 0) + _getRealizedVal(t)) * 100) / 100;
+  if (t.status === 'OPEN') return Math.round((_getUnrealizedVal(t) + _getRealizedVal(t)) * 100) / 100;
   return Number(t.pnl) || 0;
 }
 function _getClosedWithPartials(ledgerArr) {
@@ -6099,7 +6103,7 @@ function renderReports() {
   const mTbody = document.getElementById('monthlyTbody');
   if (mTbody) {
     const realizedPnl = Math.round(LEDGER.reduce((s, t) => s + (t.status === 'CLOSED' ? (Number(t.pnl) || 0) : _getRealizedVal(t)), 0) * 100) / 100;
-    const unrealizedPnl = Math.round(opens.reduce((s, t) => s + (Number(t.pnl) || 0), 0) * 100) / 100;
+    const unrealizedPnl = Math.round(opens.reduce((s, t) => s + _getUnrealizedVal(t), 0) * 100) / 100;
     const netPnl = +(realizedPnl + unrealizedPnl).toFixed(2);
     const baseEq = (EQUITY_HISTORY[0] && EQUITY_HISTORY[0].eq) ? EQUITY_HISTORY[0].eq : 100000;
     const retPct = baseEq > 0 ? (netPnl / baseEq) * 100 : 0;
@@ -7240,7 +7244,7 @@ function renderCalendar() {
     { label: 'W2', days: [7, 8, 9, 10, 11],      sum: '-$7',      sumCls: 'neg',   note: '-0.01%' },
     (() => {
       const _rP = (typeof LEDGER !== 'undefined') ? LEDGER.reduce((s, t) => s + (t.status === 'CLOSED' ? (Number(t.pnl) || 0) : _getRealizedVal(t)), 0) : -505.33;
-      const _uP = (typeof LEDGER !== 'undefined') ? LEDGER.filter(t => t.status === 'OPEN').reduce((s, t) => s + (Number(t.pnl) || 0), 0) : 245.30;
+      const _uP = (typeof LEDGER !== 'undefined') ? LEDGER.filter(t => t.status === 'OPEN').reduce((s, t) => s + _getUnrealizedVal(t), 0) : 245.30;
       const _w3 = Math.round((_rP + _uP - (-7)) * 100) / 100;
       const _w3Pct = (_w3 / 100000) * 100;
       return { label: 'W3', days: [14, 15, 16, 17, 18], sum: `${_w3 >= 0 ? '+' : '-'}$${Math.round(Math.abs(_w3))}`, sumCls: _w3 >= 0 ? 'pos' : 'neg', note: `${_w3Pct >= 0 ? '+' : ''}${_w3Pct.toFixed(2)}%` };
@@ -7290,7 +7294,7 @@ function renderCalendar() {
   const _mb = document.getElementById('calMonthBadge');
   if (_mb && typeof LEDGER !== 'undefined') {
     const _rPnl = LEDGER.reduce((s, t) => s + (t.status === 'CLOSED' ? (Number(t.pnl) || 0) : _getRealizedVal(t)), 0);
-    const _uPnl = LEDGER.filter(t => t.status === 'OPEN').reduce((s, t) => s + (Number(t.pnl) || 0), 0);
+    const _uPnl = LEDGER.filter(t => t.status === 'OPEN').reduce((s, t) => s + _getUnrealizedVal(t), 0);
     const _net = Math.round((_rPnl + _uPnl) * 100) / 100;
     const _base = (typeof EQUITY_HISTORY !== 'undefined' && EQUITY_HISTORY[0] && EQUITY_HISTORY[0].eq) ? EQUITY_HISTORY[0].eq : 100000;
     const _pct = _base > 0 ? (_net / _base) * 100 : 0;
@@ -11139,6 +11143,9 @@ renderOpenPositions();
           window.__LAST_SHEET_SIG = _sig;
         } catch (e) {}
         applySheetStateToOuter(sRes.value);
+        ['renderOpenPositions', 'renderPendingNewEntries', 'renderEdgeKpis', 'renderReports', 'renderCalendar', 'renderTosMonitor'].forEach(fn => {
+          try { if (typeof window[fn] === 'function') window[fn](); } catch (e) {}
+        });
       }
       if (qRes.status !== 'fulfilled') throw qRes.reason;
       const data = qRes.value;
@@ -14850,9 +14857,7 @@ function scrollCardIntoViewSafe(el) {
   const _syncT3LayoutVis = () => {
     const lc = document.getElementById('layoutControls');
     if (!lc) return;
-    const activeTab = document.querySelector('.tab-btn.active, .seg-tab.active, [data-tier].active');
-    const txt = activeTab ? (activeTab.textContent || '') : '';
-    const isT3 = /T3|底部|翻轉/i.test(txt) || (activeTab && activeTab.dataset && String(activeTab.dataset.tier || '').toUpperCase() === 'T3');
+    const isT3 = Boolean(document.querySelector('.da-tab3.act-t3, [data-watch-tier="t3"].act-t3, [data-watch-tier="t3"].active'));
     lc.style.display = isT3 ? 'none' : '';
   };
   document.addEventListener('click', () => setTimeout(_syncT3LayoutVis, 30));
