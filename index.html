@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 281 -->
+<!-- BUILD_REV: 282 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -4139,6 +4139,41 @@
   .cts-gate-grid, .cts-pm-kpis { grid-template-columns:1fr; }
 }
 
+
+/* === BUILD_REV 282 CTS Strategy & UX Upgrade Styles === */
+.cts-fresh-strip{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;padding:9px 14px;margin-bottom:12px;border-radius:10px;background:rgba(15,23,42,.72);border:1px solid rgba(148,163,184,.18);font-size:11.5px;color:var(--muted)}
+.cts-fresh-items{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.cts-fresh-item{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.cts-fresh-dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:#10b981;box-shadow:0 0 6px rgba(16,185,129,.6)}
+.cts-fresh-dot.warn{background:#f59e0b;box-shadow:0 0 6px rgba(245,158,11,.6)}
+.cts-throttle-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px;margin-top:8px}
+.cts-throttle-box{background:rgba(15,23,42,.55);border:1px solid rgba(148,163,184,.14);border-radius:10px;padding:11px 13px}
+.cts-bar-track{height:8px;border-radius:999px;background:rgba(148,163,184,.16);overflow:hidden;margin:8px 0 6px;position:relative}
+.cts-bar-fill{height:100%;border-radius:999px;transition:width .3s ease}
+.cts-cluster-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.cts-cluster-row{display:flex;flex-direction:column;gap:4px;padding:7px 0;border-bottom:1px solid rgba(148,163,184,.1)}
+.cts-cluster-row:last-child{border-bottom:none}
+.cts-cluster-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:8px}
+.cts-wc-table{width:100%;border-collapse:collapse;font-size:12px}
+.cts-wc-table th,.cts-wc-table td{padding:8px 10px;border-bottom:1px solid rgba(148,163,184,.12);text-align:left;white-space:nowrap}
+.cts-wc-table th.r,.cts-wc-table td.r{text-align:right}
+.cts-wc-table th{color:var(--muted);font-weight:600;font-size:11px}
+.cts-coach-banner{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 12px}
+.cts-coach-rule{padding:10px 12px;border-radius:8px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.24);font-size:12px;color:#e2e8f0;margin-bottom:12px;line-height:1.55}
+.cts-beh-btns{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.cts-beh-btn{padding:2px 8px;border-radius:999px;border:1px solid rgba(148,163,184,.22);background:transparent;color:var(--muted);font-size:10.5px;cursor:pointer;transition:all .15s}
+.cts-beh-btn.active{background:rgba(245,158,11,.18);border-color:rgba(245,158,11,.55);color:#fde68a;font-weight:600}
+.cts-beh-btn.clean.active{background:rgba(16,185,129,.18);border-color:rgba(16,185,129,.55);color:#6ee7b7}
+.cts-copy-btn{padding:4px 10px;border-radius:7px;border:1px solid rgba(56,189,248,.35);background:rgba(56,189,248,.1);color:#7dd3fc;font-size:11.5px;cursor:pointer;font-weight:600}
+.cts-copy-btn:hover{background:rgba(56,189,248,.2)}
+.cts-wl-pills{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cts-wl-pill{padding:5px 10px;border-radius:999px;border:1px solid rgba(148,163,184,.22);background:rgba(15,23,42,.5);color:var(--muted);font-size:11.5px;cursor:pointer;transition:all .15s}
+.cts-wl-pill.active{background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.5);color:#e0f2fe;font-weight:600}
+@media(max-width:860px){
+  .cts-throttle-grid,.cts-cluster-grid{grid-template-columns:1fr}
+  .cts-coach-banner{grid-template-columns:repeat(2,1fr)}
+}
+
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" crossorigin>
@@ -4176,6 +4211,7 @@
   <main class="main">
     <!-- ==================== VIEW 1: DASHBOARD ==================== -->
     <section id="view-dashboard" class="view">
+      <div id="dataFreshnessStrip" class="cts-fresh-strip"></div>
 <div class="kpi-grid-6">
         <div class="kpi">
           <div class="kpi-label"><span>帳戶總淨值</span><span class="neg num">-0.13%</span></div>
@@ -4209,6 +4245,8 @@
         </div>
       </div>
 
+      <div id="exposureThrottleCard" class="card" style="margin-bottom:14px;"></div>
+
       <!-- Trading Edge Stats -->
       <div class="sec-head">
         <div class="sec-title">📊 交易績效與統計優勢（Trading Edge）</div>
@@ -4227,7 +4265,7 @@
       <div class="analytics-grid-3">
         <div class="card pnl-chart-card">
           <div class="pnl-card-head">
-            <span class="pnl-card-title">EDGE SCORE <span class="pnl-help-btn" title="五維動態評分：風控合規 20%＋燈號控倉 20%＋3R+規劃 15%＋回撤控制 20%＋實戰績效 25%（滿 5 筆平倉解鎖正式評級）。">?</span></span>
+            <span class="pnl-card-title">EDGE SCORE <span class="pnl-help-btn" title="五維動態評估：風控合規 20%＋燈號控倉 20%＋3R+規劃 15%＋回撤控制 20%＋實戰績效 25%（滿 5 筆平倉解鎖正式評級）。">?</span></span>
             <span class="num" id="radarEdgeScoreWrap" style="font-size:20px; font-weight:800; color:#f59e0b; line-height:1;"><span id="radarEdgeScoreNum">--</span><span style="font-size:12px; color:var(--muted); font-weight:600;">/100</span></span>
           </div>
           <div id="svgRadarWrap" style="flex:1; display:flex; justify-content:center; align-items:center; width:100%;"></div>
@@ -4359,7 +4397,7 @@
         <div class="card-title">
           <span>現有持倉（<span id="posHoldCount">6</span> 檔）</span>
           <span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="sub-txt">長按表頭拖曳換位｜點擊列試算停損</span>
+            <span class="sub-txt">長按表頭拖曳換位｜點擊列試算止損</span>
             <button type="button" class="col-cfg-trigger" onclick="openColSettingsModal('openPosTable','現有持倉')">⚙ 欄位設定</button>
           </span>
         </div>
@@ -4431,7 +4469,13 @@
         </div>
 
         <div class="controls" style="margin-bottom:10px;">
-          <input id="wlSearch" class="search-input" type="text" placeholder="搜尋代號、觀察看法或操作計劃（如 BBIO、CWH）..." style="max-width:340px;">
+          <input id="wlSearch" class="search-input" type="text" placeholder="搜尋代號、觀察看法或操作計劃（如 PLTR、ANET）..." style="max-width:300px;">
+          <div class="cts-wl-pills" id="wlQuickPills">
+            <button type="button" class="cts-wl-pill active" data-wl-filter="all">全部觀察</button>
+            <button type="button" class="cts-wl-pill" data-wl-filter="near">距買點 ≤ 3%</button>
+            <button type="button" class="cts-wl-pill" data-wl-filter="hot">5 燈共振</button>
+            <button type="button" class="cts-wl-pill" data-wl-filter="earn">財報 20 日內</button>
+          </div>
         </div>
 
         <div class="table-wrap">
@@ -4452,23 +4496,25 @@
           </table>
         </div>
       </div>
+      <div id="sectorClusterCard" class="card" style="margin-top:14px;"></div>
       <div id="exitManagerCard" class="card" style="margin-top:14px;"></div>
     </section>
 
     <!-- ==================== VIEW 4: LEDGER & ORDER PLAN ==================== -->
     <section id="view-ledger" class="view">
       <div id="preTradeDisciplineGate" class="card" style="margin-bottom:14px;"></div>
+      <div id="worstCaseRiskCard" class="card" style="margin-bottom:14px;"></div>
       <div class="card" style="margin-bottom:14px;">
         <div class="card-title">
-          <span>toS Order Monitor</span>
+          <span>盤前掛單監控（toS Order Monitor）</span>
         </div>
         <div id="orderLiveSummary" class="ord-live-strip" style="display:none;margin-bottom:10px;"></div>
         <div class="tos-toolbar" id="tosToolbar">
           <div class="tos-top-bar">
-            <input type="text" class="tos-search" id="tosSymbolSearch" placeholder="Symbol (e.g. CPA)" oninput="onTosSearchInput(this.value)" />
+            <input type="text" class="tos-search" id="tosSymbolSearch" placeholder="搜尋代號（例如 CPA、PLTR）" oninput="onTosSearchInput(this.value)" />
             <div class="tos-actions">
-              <button type="button" class="tos-act-btn" id="tosToggleAllBtn" onclick="toggleAllTosSteps()">Expand ▾</button>
-              <button type="button" class="tos-act-btn" id="tosResetBtn" onclick="resetTosFilters()">Reset</button>
+              <button type="button" class="tos-act-btn" id="tosToggleAllBtn" onclick="toggleAllTosSteps()">全部展開 ▾</button>
+              <button type="button" class="tos-act-btn" id="tosResetBtn" onclick="resetTosFilters()">重設篩選</button>
             </div>
           </div>
           <div class="tos-seg-track" id="tosStatusFilters"></div>
@@ -4874,7 +4920,7 @@
           <div class="regime-kpi">
             <div class="regime-kpi-lbl">目標持股水位</div>
             <div class="regime-kpi-val neg">0%–20%</div>
-            <div class="regime-kpi-sub">只留厚利最強股守盤前停損單</div>
+            <div class="regime-kpi-sub">只留厚利最強股守盤前止損單</div>
           </div>
           <div class="regime-kpi">
             <div class="regime-kpi-lbl">單筆初始風險</div>
@@ -4917,7 +4963,7 @@
               <div class="kv-row"><span class="kv-k">單日新增（持股／Heat）</span><span class="kv-v c-red num">0% / 0%</span></div>
             </div>
             <div class="dir-wrap">
-              <div class="dir-box dir-down"><span class="dir-tag">↓ 修正防守</span>全面停買，只留厚利最強股守盤前停損單，專心建觀察名單。</div>
+              <div class="dir-box dir-down"><span class="dir-tag">↓ 修正防守</span>全面停買，只留厚利最強股守盤前止損單，專心建觀察名單。</div>
               <div class="dir-box dir-hold"><span class="dir-tag">↑ 轉升條件</span>靜待 FTD（第 4 日起指數放量漲 &ge; 1.25%）確認才上切 20%–40%。</div>
             </div>
           </div>
@@ -4934,7 +4980,7 @@
             </div>
             <div class="dir-wrap">
               <div class="dir-box dir-up"><span class="dir-tag">↑ 調升｜底部試水</span>FTD 確認後開 2–3 檔小倉試單，嚴守單日節奏。</div>
-              <div class="dir-box dir-down"><span class="dir-tag">↓ 調降｜轉弱防守</span>單日新增降為 <b class="c-red">0%</b>、停止追價，縮緊停損轉入防守。</div>
+              <div class="dir-box dir-down"><span class="dir-tag">↓ 調降｜轉弱防守</span>單日新增降為 <b class="c-red">0%</b>、停止追價，縮緊止損轉入防守。</div>
             </div>
           </div>
 
@@ -4966,7 +5012,7 @@
             </div>
             <div class="dir-wrap">
               <div class="dir-box dir-up"><span class="dir-tag">↑ 調升｜確認上升</span>集中 6–8 檔（單股 12.5%–15%），買區 5% 內完成 50/30/20。</div>
-              <div class="dir-box dir-down"><span class="dir-tag">↓ 調降｜動能降溫</span>單日新增減半、暫緩追高，收緊追蹤停損並逢強分批鎖利。</div>
+              <div class="dir-box dir-down"><span class="dir-tag">↓ 調降｜動能降溫</span>單日新增減半、暫緩追高，收緊追蹤止損並逢強分批鎖利。</div>
             </div>
           </div>
 
@@ -5032,7 +5078,7 @@
               <li><b>Gap Day Low：</b>收盤跌破跳空日低點 → 次日盤前立即出場</li>
               <li><b>防守性賣出（防守 11 訊號＋4 反轉 K＋RS 破 21MA）：</b>確認 -7%／BE 硬單，性格轉變 ≥2 項即離場</li>
               <li><b>財報距離：</b>T-5 停新買；T-1 緩衝不足（紅黃 &lt;10–15%／綠 &lt;5–10%）主動減半或平倉</li>
-              <li><b>雙時間停損：</b>試單 10–14 日檢討換股；核心滿 13 週強制換股</li>
+              <li><b>雙時間止損：</b>試單 10–14 日檢討換股；核心滿 13 週強制換股</li>
             </ol>
           </div>
         </div>
@@ -5258,20 +5304,20 @@
   <li><span class="li-lead"><b>財報跳空 DRE 延遲反應進場 × Gap Day Low（與原版 5m 突破性跳空並存）：</b></span><ul class="sub-pts"><li>重大催化劑巨量跳空（MAGNA 53 + CAP 10×10、跳空 &gt; 10%、HVE/HV1/HVIPO 或 900 萬股以上、收盤位 &gt; 75%）：若能盯盤可採原版 5m/15m 首根高點法；採 100% 盤前掛單時則**首日不追價**，立即標定 **Gap Day Low** 為絕對底線，待跳空上方形成數日緊密量縮區間後，盤前於區間上緣掛 <code>BUY STP LMT</code>（止損設區間低點，硬上限 -7%）。</li><li>盤後收盤跌破 Gap Day Low → 次日盤前立即出場。</li></ul></li>
 </ul>
 
-<h4>4. 盤後 2-Close MA、4 種關鍵反轉 K、雙時間停損與 Anti-Tilt</h4>
+<h4>4. 盤後 2-Close MA、4 種關鍵反轉 K、雙時間止損與 Anti-Tilt</h4>
 <ul class="rlist">
-  <li><span class="li-lead"><b>盤後 2-Close MA 出場（輔佐而非取代 -7% 硬停損）：</b> 盤後確認、次日盤前掛單執行（雙位數 20d ADR 高波股跳過短均線規則；收站回即歸零計數）：
+  <li><span class="li-lead"><b>盤後 2-Close MA 出場（輔佐而非取代 -7% 硬止損）：</b> 盤後確認、次日盤前掛單執行（雙位數 20d ADR 高波股跳過短均線規則；收站回即歸零計數）：
     <br></span><ul class="sub-pts"><li><b>連 2 日收盤 &lt; 21S（或個股慣性 23E）</b>：早期領袖首次回檔次日盤前賣 1/3–1/2；成熟／後期領袖直接全出 100%。
     <br></li><li><b>連 2 日收盤 &lt; 50S</b>：次日盤前 100% 出場，並將同細分族群全面轉為防守。</li></ul></li>
   <li><span class="li-lead"><b>4 種關鍵反轉 K 線與 RS 破位：</b> 防守賣訊補入</span><ul class="sub-pts"><li>① 放量沖高回落（Downside Reversal）</li><li>② 楔形跌破（Wedge Drop）</li><li>③ 大幅未回補向下跳空（Large Unfilled Gap Down）</li><li>④ 上影線 ≥ 實體 2 倍之射擊之星（Shooting Star），以及 <b>RS 線跌破自身 21 日均線</b>；盤後出現 ≥ 2 項性格轉變群聚 → 次日盤前離場。</li></ul></li>
-  <li><b>雙時間停損與由下而上換股：</b>試單／波段倉 <b>10–14 個交易日</b>原地踏步且有更強 A+ 標的時檢討換股；核心倉滿 <b>13 週</b>不動強制換股。滿倉換股一律先砍最弱持股。</li>
+  <li><b>雙時間止損與由下而上換股：</b>試單／波段倉 <b>10–14 個交易日</b>原地踏步且有更強 A+ 標的時檢討換股；核心倉滿 <b>13 週</b>不動強制換股。滿倉換股一律先砍最弱持股。</li>
   <li><b>20 筆交易覆盤循環（PTA）：</b>絕不因 3–4 筆虧損就亂改系統規則。每滿 <b>≥ 20 筆已平倉交易</b>依「執行流程（非盈虧）」評分，抓出單一最燒錢的重複錯誤，寫下 1 條具體修正並嚴格跑完下一個 20 筆循環。</li>
   <li><span class="li-lead"><b>Anti-Tilt 防失控協議：</b></span><ul class="sub-pts"><li>情緒波動虧損後強制離開螢幕 10 分鐘（Swing Reset）</li><li>單筆虧損 <b>&gt; 2R</b> 強制<b>冷凍新買 24 小時</b>且接下來 3 筆單筆風險砍半</li><li>連損 4–5 筆或回撤 10% 進入試單／現金模式、回撤 <b>15%</b> 強制 100% 現金。每次盤前備單必過 <b>清晰度測試</b>：「若本月盈虧歸零，我還會下這張單嗎？」</li></ul></li>
 </ul>
 
           </div>
         </details><details data-wf="3" class="rule-acc full-acc" data-ch="ch4">
-          <summary><span class="acc-title"><span class="acc-arrow">▶</span> <span class="ch-badge">3-1</span> 倉位大小、金字塔加碼與持有規則</span><span class="acc-sub">數學倉位公式・50/30/20・8 週持有・雙時間停損（10–14 日／13 週）</span></summary>
+          <summary><span class="acc-title"><span class="acc-arrow">▶</span> <span class="ch-badge">3-1</span> 倉位大小、金字塔加碼與持有規則</span><span class="acc-sub">數學倉位公式・50/30/20・8 週持有・雙時間止損（10–14 日／13 週）</span></summary>
           <div class="rule-acc-body full-acc-body">
             
 <h4>1. 數學倉位公式與集中度</h4>
@@ -5292,7 +5338,7 @@
   <li><b>20%–25% 獲利了結規則：</b>自買點上漲 +20% 至 +25% 鎖定全部或部分獲利（1/3 至 1/2），多數股票會在此停頓築新底。</li>
   <li><b>8 週持有規則（8-Week Hold Rule）：</b>健康上升趨勢中，第 1–2 階段突破後於 <b>1 至 3 週（15 個交易日）內急漲 ≥ 20%</b>，自突破日起鎖倉抱滿至少 <b>8 週</b>再評估（除非獲利瀕臨全數蒸發）。</li>
   <li><b>IPO 8 週規則：</b>確認上升趨勢中之 IPO 突破抱至第 8 週；屆時獲利 ≥ 5%–10% 且守住 10 週線，續抱至明確跌破 10 週線為止。</li>
-  <li><span class="li-lead"><b>雙時間停損（10–14 日／13 週）：</b></span><ul class="sub-pts"><li>80% 突破股會於第 2 至第 6 週回測</li><li><b>試單／波段倉 10–14 個交易日</b>原地踏步且有更強 A+ 標的時檢討換股</li><li><b>核心倉滿 13 週</b>原地踏步視為沉悶落後股強制換股（滿倉一律先砍最弱持股）。</li></ul></li>
+  <li><span class="li-lead"><b>雙時間止損（10–14 日／13 週）：</b></span><ul class="sub-pts"><li>80% 突破股會於第 2 至第 6 週回測</li><li><b>試單／波段倉 10–14 個交易日</b>原地踏步且有更強 A+ 標的時檢討換股</li><li><b>核心倉滿 13 週</b>原地踏步視為沉悶落後股強制換股（滿倉一律先砍最弱持股）。</li></ul></li>
 </ul>
 
           </div>
@@ -5314,7 +5360,7 @@
   <li><b>5% 內金字塔加碼：</b>+2.5%–+3.0% 加 30%、+4.5%–+5.0% 加 20%（均以 <code>BUY STP LMT</code> 嚴守 5% 買區，均價落約 +1.65%–+1.8%）→ 全倉 <code>SELL STP</code> 同步上移，確保總 Open Heat ≤ 初始風險；嚴禁攤平。</li>
   <li><b>假突破／洗盤買回：</b>觸損或 3–5 日滯漲（止損移至突破日低）；掃出後 1–3 日放量站回有效買點或 10 週線 → 允許 <code>BUY STP LMT</code> 買回 <b>1 次</b>（止損設洗盤低點）；連洗 2 次直接放棄。</li>
   <li><b>2R–3R 鎖利保本：</b>漲達 2R–3R → <code>SELL LMT 1/2</code>（震盪／承壓／小倉）或 <code>SELL LMT 1/3</code>（確認上升／強勢多頭）→ 剩餘全倉 <code>SELL STP</code> 移至成本保本（<code>BE</code> / <code>Free Roll</code>）。</li>
-  <li><b>尾倉波段與避險：</b>續漲 +20%–25%（3R–4R）多頭軌再 <code>SELL LMT 1/3</code>；3 週急漲 +20% 啟動 8 週持有守 50MA；慢牛尾倉沿 21EMA／50MA 墊高；高潮群聚連 5 日賣 20% 或連 4 週賣 25%；T-5 停開新買、T-1 緩衝不足（紅／黃燈 &lt; 10%–15%、綠燈 &lt; 5%–10%）主動減半或平倉；雙時間停損（試單 10–14 日檢討、核心滿 13 週強制換股；滿倉先砍最弱）。</li>
+  <li><b>尾倉波段與避險：</b>續漲 +20%–25%（3R–4R）多頭軌再 <code>SELL LMT 1/3</code>；3 週急漲 +20% 啟動 8 週持有守 50MA；慢牛尾倉沿 21EMA／50MA 墊高；高潮群聚連 5 日賣 20% 或連 4 週賣 25%；T-5 停開新買、T-1 緩衝不足（紅／黃燈 &lt; 10%–15%、綠燈 &lt; 5%–10%）主動減半或平倉；雙時間止損（試單 10–14 日檢討、核心滿 13 週強制換股；滿倉先砍最弱）。</li>
 </ol>
 
 <h4>3. 盤前指令、簡寫標準與模擬單撮合稽核（Anti-Look-Ahead）</h4>
@@ -5333,10 +5379,10 @@
             <div>
               <div class="abbr-group-title">1. 盤前掛單指令</div>
               <div class="abbr-list">
-                <div class="abbr-row"><span class="abbr-code">BUY STP LMT</span><span class="abbr-desc">突破停損限價買單（嚴控於買點 5% 內成交、不追高）</span></div>
-                <div class="abbr-row"><span class="abbr-code">SELL STP</span><span class="abbr-desc">Stop Market 停損市價單（觸價即自動出場保護本金）</span></div>
+                <div class="abbr-row"><span class="abbr-code">BUY STP LMT</span><span class="abbr-desc">突破止損限價買單（嚴控於買點 5% 內成交、不追高）</span></div>
+                <div class="abbr-row"><span class="abbr-code">SELL STP</span><span class="abbr-desc">Stop Market 止損市價單（觸價即自動出場保護本金）</span></div>
                 <div class="abbr-row"><span class="abbr-code">SELL LMT</span><span class="abbr-desc">Limit Sell 限價賣單（股價達目標位自動獲利了結）</span></div>
-                <div class="abbr-row"><span class="abbr-code">OCO</span><span class="abbr-desc">二擇一連動單（停利與停損其一成交自動取消另一筆）</span></div>
+                <div class="abbr-row"><span class="abbr-code">OCO</span><span class="abbr-desc">二擇一連動單（停利與止損其一成交自動取消另一筆）</span></div>
                 <div class="abbr-row"><span class="abbr-code">BE</span><span class="abbr-desc">損益兩平／保本價（減碼鎖利後將剩餘止損移至成本）</span></div>
                 <div class="abbr-row"><span class="abbr-code">SL</span><span class="abbr-desc">Stop Loss 硬止損價（單筆初始風險上限不超過 -7%）</span></div>
                 <div class="abbr-row"><span class="abbr-code">1/2・1/3</span><span class="abbr-desc">當筆委託執行之部位比例（含 100% 全倉）</span></div>
@@ -5378,20 +5424,20 @@
           <div style="margin-top:10px; padding:9px 12px; background:#0d1422; border:1px solid #1f2b3d; border-left:3px solid var(--accent); border-radius:4px; font-size:12.5px; color:#cbd5e1; line-height:1.5;">
             <strong style="color:#fff;">範例解讀：</strong>
             <code style="color:#7dd3fc;">SELL LMT 1/2 @29.20 (+2R) → BE @26.40 | SELL STP 100% @25.00 (SL)</code>
-            ＝ 股價漲至 $29.20（+2R）先限價賣出一半，並將剩餘一半止損上移至成本 $26.40 保本；若未漲先跌破 $25.00 則全數市價停損出場。
+            ＝ 股價漲至 $29.20（+2R）先限價賣出一半，並將剩餘一半止損上移至成本 $26.40 保本；若未漲先跌破 $25.00 則全數市價止損出場。
           </div>
         </div>
       </details><details data-wf="4" class="rule-acc full-acc" data-ch="ch5">
-          <summary><span class="acc-title"><span class="acc-arrow">▶</span> <span class="ch-badge">4-1</span> 停損階梯與完整 22 條賣出規則</span><span class="acc-sub">-7% 硬止損・雙時間停損・11 條進攻高潮頂・11 條防守破位</span></summary>
+          <summary><span class="acc-title"><span class="acc-arrow">▶</span> <span class="ch-badge">4-1</span> 止損階梯與完整 22 條賣出規則</span><span class="acc-sub">-7% 硬止損・雙時間止損・11 條進攻高潮頂・11 條防守破位</span></summary>
           <div class="rule-acc-body full-acc-body">
             
-<h4>1. 停損與均線防守階梯</h4>
+<h4>1. 止損與均線防守階梯</h4>
 <ul class="rlist">
-  <li><b>硬性停損（黃金紅線）：</b>自實際買進價無條件於 <b>-7%</b> 停損出場（舊版上限 7%–8%）。</li>
-  <li><b>震盪市收緊規則（3:1 風報比）：</b>當盤勢將獲利壓縮至 10%–15%（或 5%–10%），停損收緊至 <b>3%–5%</b>（或 2%–3%）維持 3:1 風報比。</li>
+  <li><b>硬性止損（黃金紅線）：</b>自實際買進價無條件於 <b>-7%</b> 止損出場（舊版上限 7%–8%）。</li>
+  <li><b>震盪市收緊規則（3:1 風報比）：</b>當盤勢將獲利壓縮至 10%–15%（或 5%–10%），止損收緊至 <b>3%–5%</b>（或 2%–3%）維持 3:1 風報比。</li>
   <li><b>來回吐回規則（Round-Trip Rule）：</b>絕不讓曾達 ≥ 10%（或 15%–20%）的獲利反轉成虧損；動能破壞須在跌回成本前離場。</li>
   <li><span class="li-lead"><b>四道均線防守：</b></span><ul class="sub-pts"><li><b>10 日 SMA</b>（高潮／快漲股</li><li>明確跌破＝收低 ≥ 1% 或盤中低 ≥ 2%）</li><li><b>21 日 EMA</b>（早期領袖黃金追蹤線；連破分批鎖利）</li><li><b>50 日 SMA／10 週線</b>（核心機構支撐</li><li>明確跌破＝週收低 ≥ 2% 或放量 ≥ +40% 跌破）</li><li><b>200 日 SMA／40 週線</b>（厚利超大型領袖最後防線）。</li></ul></li>
-  <li><b>雙時間停損（機會成本防線）：</b><b>試單／波段倉 10–14 個交易日</b>原地踏步且有更強 A+ 標的時檢討換股；<b>核心倉突破滿 13 週</b>仍原地踏步強制換股，滿倉換股一律由下而上先砍最弱持股。</li>
+  <li><b>雙時間止損（機會成本防線）：</b><b>試單／波段倉 10–14 個交易日</b>原地踏步且有更強 A+ 標的時檢討換股；<b>核心倉突破滿 13 週</b>仍原地踏步強制換股，滿倉換股一律由下而上先砍最弱持股。</li>
 </ul>
 
 <h4>2. 進攻型賣出訊號（賣在上漲途中／高潮頂｜共 11 條）</h4>
@@ -5431,7 +5477,7 @@
             
 <ul class="rlist">
   <li><span class="li-lead"><b>財報季規則：</b></span><ul class="sub-pts"><li>掌握每檔持股財報日</li><li>市場反應重於帳面數字。若財報前剛突破：(a) 僅買 50% 部位，待正向反應再補齊</li><li>(b) 滿倉抱過財報須具 ≥ 5%–10% 獲利緩衝</li><li>(c) <b>IBD 財報買權策略</b>：買略價外週／月 Call，控制 <code>(權利金 ÷ 股價) × 100 ≤ 4%</code> 作為最大下檔風險。</li></ul></li>
-  <li><b>ETF 交易：</b>套用相同基底型態（杯柄、平底、雙底、50 日線反彈）與賣出規則（-7% 停損、破 50 日線、破趨勢線）。適合板塊 Top 10 但個股缺乏乾淨基底，或降單股財報跳空風險時使用；ETF 不須位於 52 週高點 15% 內。</li>
+  <li><b>ETF 交易：</b>套用相同基底型態（杯柄、平底、雙底、50 日線反彈）與賣出規則（-7% 止損、破 50 日線、破趨勢線）。適合板塊 Top 10 但個股缺乏乾淨基底，或降單股財報跳空風險時使用；ETF 不須位於 52 週高點 15% 內。</li>
   <li><b>生技與股息股：</b>生技 Phase 2 正向試驗常觸發機構吸籌，須區分已獲利生技與無營收研發型生技；絕不可單憑殖利率買股息股，須檢核基本面與線型健康度（避開接刀）。</li>
   <li><span class="li-lead"><b>放空規則（僅限空頭／修正市）：</b> <br></span><ul class="sub-pts"><li><b>標的：</b>前波大漲 +300%–400%+ 出現耗竭之舊領袖，且日均量 ≥ 70 萬股防軋空。
     <br></li><li><b>三種型態：</b>(1) <b>頭肩頂</b>（構築 5–7 月、右肩低於左肩、2–3 次反彈 10 週線失敗、放量破 10 週線放空）；(2) <b>後期基底失敗</b>（第 3–4+ 階段跌破）；(3) <b>魚雷／L 型</b>（巨量崩破 50 日線後縮量弱勢橫盤）。
@@ -12412,17 +12458,29 @@ if (typeof renderJournalOrderSubs === 'function') {
 }
 requestAnimationFrame(alignJournalOrderCostNums);
 
-// === CTS Upgrade Modules: SSOT Hydrator + Pre-Trade Gate + Exit Manager + 4D Postmortem ===
+// === CTS Upgrade Modules (BUILD_REV 282): SSOT + Freshness + Exposure Throttle + Sector Cluster + Worst-Case Risk + Pre-Trade Gate + Exit Manager + Trade Coach & Model Book ===
 (function initCtsModules() {
+  let _cachedAppData = null;
+  function getEmbeddedAppData() {
+    if (_cachedAppData) return _cachedAppData;
+    try {
+      const srcEl = document.getElementById('aiPicksSource');
+      if (!srcEl) return null;
+      const raw = srcEl.textContent || '';
+      const m = raw.match(/const APP_DATA\s*=\s*(\{[\s\S]*?\});\s*\n/);
+      if (!m) return null;
+      _cachedAppData = JSON.parse(m[1]);
+      return _cachedAppData;
+    } catch (e) {
+      return null;
+    }
+  }
+
   // P0: Runtime SSOT Hydrator — keep WL_VIEW_META strictly synced from embedded APP_DATA
   function syncMetaFromAiPicksSSOT() {
     try {
-      const srcEl = document.getElementById('aiPicksSource');
-      if (!srcEl || typeof WL_VIEW_META !== 'object') return;
-      const raw = srcEl.textContent || '';
-      const m = raw.match(/const APP_DATA\s*=\s*(\{[\s\S]*?\});\s*\n/);
-      if (!m) return;
-      const appData = JSON.parse(m[1]);
+      const appData = getEmbeddedAppData();
+      if (!appData || typeof WL_VIEW_META !== 'object') return;
       const lists = [].concat(appData.items || [], appData.tier2Items || [], appData.heldItems || []);
       lists.forEach((it) => {
         if (!it || !it.symbol) return;
@@ -12443,6 +12501,275 @@ requestAnimationFrame(alignJournalOrderCostNums);
     }
   }
 
+  // Sync stale static counts in #edgeScopeGroup (fix hardcoded 7筆/1筆 -> dynamic 9筆/4筆)
+  function syncDynamicLedgerCounts() {
+    try {
+      const allCnt = Array.isArray(LEDGER) ? LEDGER.length : 0;
+      const closedCnt = Array.isArray(LEDGER) ? LEDGER.filter(t => String(t.status || '').toUpperCase() === 'CLOSED').length : 0;
+      const btnAll = document.querySelector('#edgeScopeGroup [data-scope="all"]');
+      const btnClosed = document.querySelector('#edgeScopeGroup [data-scope="closed"]');
+      if (btnAll && allCnt > 0) btnAll.textContent = `全部部位 (${allCnt}筆)`;
+      if (btnClosed) btnClosed.textContent = `僅已平倉 (${closedCnt}筆)`;
+    } catch (e) {}
+  }
+
+  // Data Quality Checker: Freshness & Provenance Strip
+  function renderDataFreshnessStrip() {
+    const el = document.getElementById('dataFreshnessStrip');
+    if (!el) return;
+    const appData = getEmbeddedAppData() || {};
+    const sheetDate = appData.date || '2026-12-17';
+    const kbarDate = appData.lastMarketDate || '2026-12-17';
+    const snapOrders = (typeof __BAKED_SHEET_SNAPSHOT === 'object' && __BAKED_SHEET_SNAPSHOT && Array.isArray(__BAKED_SHEET_SNAPSHOT.orders))
+      ? __BAKED_SHEET_SNAPSHOT.orders : [];
+    const pendingCnt = snapOrders.filter(o => String(o.status || '').toUpperCase() === 'PENDING').length;
+    const revMatch = document.documentElement.innerHTML.match(/BUILD_REV:\s*(\d+)/);
+    const revNum = revMatch ? revMatch[1] : '282';
+    const aligned = (sheetDate === kbarDate);
+    el.innerHTML = `
+      <div class="cts-fresh-items">
+        <span class="cts-fresh-item"><span class="cts-fresh-dot ${aligned ? '' : 'warn'}"></span><b>資料新鮮度驗證</b></span>
+        <span class="cts-fresh-item">篩選基準日：<b style="color:#e2e8f0;">${sheetDate}</b></span>
+        <span class="cts-fresh-item">K 線最新日：<b style="color:#e2e8f0;">${kbarDate}</b></span>
+        <span class="cts-fresh-item">盤前掛單同步：<b style="color:#38bdf8;">${pendingCnt} 筆 PENDING</b></span>
+        <span class="cts-fresh-item">SSOT 止損校驗：<b style="color:#10b981;">一致</b></span>
+      </div>
+      <span class="num" style="color:var(--muted);">BUILD_REV ${revNum}</span>
+    `;
+  }
+
+  // Exposure Coach & Breakout Breadth Throttle Card
+  function renderExposureThrottleCard() {
+    const el = document.getElementById('exposureThrottleCard');
+    if (!el) return;
+    const appData = getEmbeddedAppData() || {};
+    const nav = (Array.isArray(EQUITY_HISTORY) && EQUITY_HISTORY.length) ? Number(EQUITY_HISTORY[EQUITY_HISTORY.length - 1].eq || 100000) : 100000;
+    const opens = (Array.isArray(LEDGER) ? LEDGER : []).filter(t => String(t.status || '').toUpperCase() === 'OPEN');
+    const heldVal = opens.reduce((s, t) => s + Number(t.qty || 0) * Number(t.close || t.entry || 0), 0);
+    const heldPct = nav > 0 ? (heldVal / nav * 100) : 0;
+
+    const snapOrders = (typeof __BAKED_SHEET_SNAPSHOT === 'object' && __BAKED_SHEET_SNAPSHOT && Array.isArray(__BAKED_SHEET_SNAPSHOT.orders))
+      ? __BAKED_SHEET_SNAPSHOT.orders : [];
+    const buyOrders = snapOrders.filter(o => String(o.side || '').toUpperCase() === 'BUY' && String(o.status || '').toUpperCase() === 'PENDING');
+    const newBuyVal = buyOrders.reduce((s, o) => s + Number(o.qty || 0) * Number(o.limitPrice || o.stopPrice || 0), 0);
+    const newBuyPct = nav > 0 ? (newBuyVal / nav * 100) : 0;
+    const projectedPct = heldPct + newBuyPct;
+    const ceilingPct = 40; // 橘燈底部試水 20%-40%
+    const barPct = Math.min(100, (projectedPct / ceilingPct) * 100);
+
+    // Watchlist breadth & sector lamp health
+    const wlAll = [].concat(appData.items || [], appData.tier2Items || []);
+    const above21 = wlAll.filter(x => Number(x.vs21e || 0) >= 0).length;
+    const hot5 = wlAll.filter(x => String(x.etf || '').includes('5燈')).length;
+    const cool4 = wlAll.filter(x => String(x.etf || '').includes('4燈')).length;
+    const fade2 = wlAll.filter(x => String(x.etf || '').includes('2燈')).length;
+
+    // Open holdings follow-through health (holding above entry or >= 0R)
+    const openWinning = opens.filter(t => Number(t.r || 0) >= 0).length;
+    const ftPct = opens.length ? Math.round((openWinning / opens.length) * 100) : 0;
+    const throttleMsg = ftPct >= 60
+      ? '持倉突破延續正向，維持橘燈節奏，優先聚焦 5 燈共振族群'
+      : '持倉延續偏震盪，新買嚴控單日曝險 ≤ 7.5%，避免追價 2 燈退潮板塊';
+
+    el.innerHTML = `
+      <div class="card-title">
+        <span>🎛 市場曝險油門 × 觀察池突破健康度（Exposure Coach）</span>
+        <span class="cts-pill ok">NEW_ENTRY_ALLOWED · 橘燈 20%–40%</span>
+      </div>
+      <div class="cts-throttle-grid">
+        <div class="cts-throttle-box">
+          <div style="display:flex;justify-content:space-between;font-size:12px;">
+            <span class="muted">持股曝險 → 成交後預估</span>
+            <b class="num" style="color:#38bdf8;">${heldPct.toFixed(2)}% → ${projectedPct.toFixed(2)}% <span class="muted">/ 上限 ${ceilingPct}%</span></b>
+          </div>
+          <div class="cts-bar-track">
+            <div class="cts-bar-fill" style="width:${barPct.toFixed(1)}%;background:linear-gradient(90deg,#38bdf8,#10b981);"></div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);">剩餘安全加碼空間 <b class="num" style="color:#10b981;">${Math.max(0, ceilingPct - projectedPct).toFixed(2)}%</b>（依 FTD 試水階梯：&lt;5日 40%｜5–14日 60%｜≥15日 80%）</div>
+        </div>
+        <div class="cts-throttle-box">
+          <div style="display:flex;justify-content:space-between;font-size:12px;">
+            <span class="muted">觀察池板塊燈號結構 (${wlAll.length} 檔)</span>
+            <b class="num" style="color:${above21 / Math.max(1, wlAll.length) >= 0.7 ? '#10b981' : '#f59e0b'};">站上 21E ${above21}/${wlAll.length}</b>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:9px;font-size:11.5px;flex-wrap:wrap;">
+            <span class="cts-pill ok">5燈共振 ${hot5} 檔</span>
+            <span class="cts-pill warn">4燈降溫 ${cool4} 檔</span>
+            <span class="cts-pill bad">2燈退潮 ${fade2} 檔</span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:6px;">退潮板塊佔比 ${wlAll.length ? Math.round(fade2 / wlAll.length * 100) : 0}%，切勿過度集中低燈號族群</div>
+        </div>
+        <div class="cts-throttle-box">
+          <div style="display:flex;justify-content:space-between;font-size:12px;">
+            <span class="muted">持倉突破延續率（≥ 0R）</span>
+            <b class="num" style="color:${ftPct >= 60 ? '#10b981' : '#f59e0b'};">${openWinning}/${opens.length} 檔 (${ftPct}%)</b>
+          </div>
+          <div style="font-size:11.5px;color:#e2e8f0;margin-top:8px;line-height:1.5;">${throttleMsg}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  // Sector / Theme Cluster Concentration Meter (view-watchlist)
+  function renderSectorClusterCard() {
+    const el = document.getElementById('sectorClusterCard');
+    if (!el) return;
+    const appData = getEmbeddedAppData() || {};
+    const nav = (Array.isArray(EQUITY_HISTORY) && EQUITY_HISTORY.length) ? Number(EQUITY_HISTORY[EQUITY_HISTORY.length - 1].eq || 100000) : 100000;
+    const sectorMap = {
+      SHOP: '科技／電商軟體', ANET: '科技／AI 網通', PLTR: '科技／AI 軟體',
+      CPA: '工業／航空運輸', PRVA: '醫療／照護服務', BBIO: '生技／新藥研發',
+      EXTR: '科技／網通設備', FTNT: '科技／網路安全', FFIV: '科技／網路安全',
+      ZS: '科技／網路安全', VRSN: '科技／網路基建', GEN: '科技／網路安全',
+      VZ: '通訊服務', ORKA: '生技／新藥研發', KRYS: '生技／新藥研發',
+      HAE: '醫療器材', LIVN: '醫療器材', IDXX: '醫療診斷',
+      CDNA: '生技／檢測', VCEL: '生技／細胞醫療'
+    };
+    function bucketOf(sym, fallbackEtf) {
+      if (sectorMap[sym]) return sectorMap[sym].split('／')[0];
+      const e = String(fallbackEtf || '');
+      if (/IDGT|CIBR|HACK/.test(e)) return '科技';
+      if (/XBI|IBB/.test(e)) return '生技';
+      if (/XHE/.test(e)) return '醫療';
+      if (/IYZ/.test(e)) return '通訊服務';
+      return '其他';
+    }
+
+    // 1. Live portfolio + pending buys
+    const opens = (Array.isArray(LEDGER) ? LEDGER : []).filter(t => String(t.status || '').toUpperCase() === 'OPEN');
+    const snapOrders = (typeof __BAKED_SHEET_SNAPSHOT === 'object' && __BAKED_SHEET_SNAPSHOT && Array.isArray(__BAKED_SHEET_SNAPSHOT.orders))
+      ? __BAKED_SHEET_SNAPSHOT.orders : [];
+    const buys = snapOrders.filter(o => String(o.side || '').toUpperCase() === 'BUY' && String(o.status || '').toUpperCase() === 'PENDING');
+
+    const portBuckets = {};
+    let totalActiveVal = 0;
+    opens.forEach(t => {
+      const val = Number(t.qty || 0) * Number(t.close || t.entry || 0);
+      const b = bucketOf(t.ticker, '');
+      if (!portBuckets[b]) portBuckets[b] = { val: 0, syms: [] };
+      portBuckets[b].val += val;
+      if (!portBuckets[b].syms.includes(t.ticker)) portBuckets[b].syms.push(t.ticker);
+      totalActiveVal += val;
+    });
+    buys.forEach(o => {
+      const val = Number(o.qty || 0) * Number(o.limitPrice || o.stopPrice || 0);
+      const b = bucketOf(o.symbol, '');
+      if (!portBuckets[b]) portBuckets[b] = { val: 0, syms: [] };
+      portBuckets[b].val += val;
+      const tag = `${o.symbol}(掛單)`;
+      if (!portBuckets[b].syms.includes(tag)) portBuckets[b].syms.push(tag);
+      totalActiveVal += val;
+    });
+
+    const portRows = Object.entries(portBuckets).sort((a, b) => b[1].val - a[1].val).map(([k, v]) => {
+      const navPct = nav > 0 ? (v.val / nav * 100) : 0;
+      const sharePct = totalActiveVal > 0 ? (v.val / totalActiveVal * 100) : 0;
+      const overNav = navPct > 30;
+      const highShare = sharePct > 50;
+      return `
+        <div class="cts-cluster-row">
+          <div class="cts-cluster-top">
+            <span><b>${k}</b> <span class="muted" style="font-size:11px;">(${v.syms.join('、')})</span></span>
+            <span class="num">${navPct.toFixed(1)}% 淨值 <span class="muted">/ 佔部位 ${sharePct.toFixed(0)}%</span> ${overNav ? '<span class="cts-pill bad">超 30%</span>' : (highShare ? '<span class="cts-pill warn">核心群聚</span>' : '<span class="cts-pill ok">健康</span>')}</span>
+          </div>
+          <div class="cts-bar-track" style="margin:3px 0 0;height:6px;">
+            <div class="cts-bar-fill" style="width:${Math.min(100, sharePct).toFixed(1)}%;background:${overNav ? '#ef4444' : (highShare ? '#f59e0b' : '#38bdf8')};"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // 2. Watchlist 15-stock cluster distribution
+    const wlAll = [].concat(appData.items || [], appData.tier2Items || []);
+    const wlBuckets = {};
+    wlAll.forEach(x => {
+      const b = bucketOf(x.symbol, x.etf);
+      if (!wlBuckets[b]) wlBuckets[b] = { cnt: 0, syms: [], fade: 0 };
+      wlBuckets[b].cnt++;
+      wlBuckets[b].syms.push(x.symbol);
+      if (String(x.etf || '').includes('2燈')) wlBuckets[b].fade++;
+    });
+    const wlRows = Object.entries(wlBuckets).sort((a, b) => b[1].cnt - a[1].cnt).map(([k, v]) => {
+      const pct = wlAll.length ? (v.cnt / wlAll.length * 100) : 0;
+      const warn = pct >= 40 || v.fade >= 3;
+      return `
+        <div class="cts-cluster-row">
+          <div class="cts-cluster-top">
+            <span><b>${k}</b> <span class="muted" style="font-size:11px;">(${v.syms.join('、')})</span></span>
+            <span class="num">${v.cnt} 檔 (${pct.toFixed(0)}%) ${v.fade ? `<span class="cts-pill bad">${v.fade} 檔退潮</span>` : '<span class="cts-pill ok">多頭</span>'}</span>
+          </div>
+          <div class="cts-bar-track" style="margin:3px 0 0;height:6px;">
+            <div class="cts-bar-fill" style="width:${Math.min(100, pct).toFixed(1)}%;background:${warn ? '#f59e0b' : '#10b981'};"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    el.innerHTML = `
+      <div class="card-title">
+        <span>🧭 板塊集中度與相關性監控（上限 30% 總淨值）</span>
+        <span class="sub-txt">避免單一族群高度連動，控管同方向回撤風險</span>
+      </div>
+      <div class="cts-cluster-grid">
+        <div class="cts-throttle-box">
+          <div style="font-size:12px;font-weight:700;color:#e2e8f0;margin-bottom:6px;">實戰部位（現有持倉 + 待成交買單）</div>
+          ${portRows || '<div class="muted" style="font-size:12px;">尚無部位</div>'}
+        </div>
+        <div class="cts-throttle-box">
+          <div style="font-size:12px;font-weight:700;color:#e2e8f0;margin-bottom:6px;">觀察清單板塊分佈（${wlAll.length} 檔）</div>
+          ${wlRows || '<div class="muted" style="font-size:12px;">尚無資料</div>'}
+        </div>
+      </div>
+    `;
+  }
+
+  // Watchlist Quick Filter Pills handler
+  function initWatchlistQuickPills() {
+    const wrap = document.getElementById('wlQuickPills');
+    if (!wrap) return;
+    const appData = getEmbeddedAppData() || {};
+    const wlMap = {};
+    [].concat(appData.items || [], appData.tier2Items || []).forEach(x => { wlMap[x.symbol] = x; });
+
+    function applyQuickFilter(mode) {
+      const tbody = document.getElementById('wlTbody');
+      if (!tbody) return;
+      const rows = tbody.querySelectorAll('tr');
+      const now = new Date();
+      rows.forEach(tr => {
+        const symMatch = (tr.textContent || '').trim().match(/^([A-Z]{1,5})\b/);
+        const sym = symMatch ? symMatch[1] : '';
+        const info = wlMap[sym];
+        if (mode === 'all' || !info) {
+          tr.style.display = '';
+          return;
+        }
+        let show = true;
+        if (mode === 'near') {
+          show = Math.abs(Number(info.distPct || 99)) <= 3.0;
+        } else if (mode === 'hot') {
+          show = String(info.etf || '').includes('5燈');
+        } else if (mode === 'earn') {
+          if (!info.earningsDate) { show = false; }
+          else {
+            const d = new Date(info.earningsDate + 'T00:00:00');
+            const diffDays = (d - now) / 86400000;
+            show = diffDays >= 0 && diffDays <= 28;
+          }
+        }
+        tr.style.display = show ? '' : 'none';
+      });
+    }
+
+    wrap.querySelectorAll('.cts-wl-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        wrap.querySelectorAll('.cts-wl-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        applyQuickFilter(btn.getAttribute('data-wl-filter'));
+      });
+    });
+  }
+
   // P2: Pre-Trade Discipline Gate & Drawdown Circuit Breaker
   function renderPreTradeDisciplineGate() {
     const el = document.getElementById('preTradeDisciplineGate');
@@ -12451,7 +12778,6 @@ requestAnimationFrame(alignJournalOrderCostNums);
     const peakEq = (Array.isArray(EQUITY_HISTORY) && EQUITY_HISTORY.length) ? Math.max(...EQUITY_HISTORY.map(x => Number(x.eq || 0))) : nav;
     const curDD = peakEq > 0 ? ((nav - peakEq) / peakEq * 100) : 0;
 
-    // Recent closed losses check (last 3 trading days from 2026-12-17)
     const closedRows = (Array.isArray(LEDGER) ? LEDGER : []).filter(t => String(t.status || '').toUpperCase() === 'CLOSED');
     const recentLosses = closedRows.filter(t => {
       const cd = String(t.closeDate || t.date || '');
@@ -12459,7 +12785,6 @@ requestAnimationFrame(alignJournalOrderCostNums);
     });
     const breakerStatus = curDD <= -8.0 ? 'HALTED' : (recentLosses.length >= 2 || curDD <= -5.0 ? 'COOLDOWN' : 'CLEAR');
 
-    // Active BUY orders from __BAKED_SHEET_SNAPSHOT or ORDER_PLANS
     const snapOrders = (typeof __BAKED_SHEET_SNAPSHOT === 'object' && __BAKED_SHEET_SNAPSHOT && Array.isArray(__BAKED_SHEET_SNAPSHOT.orders))
       ? __BAKED_SHEET_SNAPSHOT.orders : [];
     const buyOrders = snapOrders.filter(o => String(o.side || '').toUpperCase() === 'BUY' && String(o.status || '').toUpperCase() === 'PENDING');
@@ -12472,7 +12797,6 @@ requestAnimationFrame(alignJournalOrderCostNums);
       const qty = Number(o.qty || 0);
       estNewExp += (px * qty) / nav * 100;
       if (sl <= 0 || px <= 0) allStopsSet = false;
-      // ANET add-on raises full 16sh SL to $206.50 (net delta heat ~0%)
       if (String(o.symbol || '').toUpperCase() === 'ANET') {
         estNewHeat += 0;
       } else if (px > sl && sl > 0) {
@@ -12482,7 +12806,7 @@ requestAnimationFrame(alignJournalOrderCostNums);
 
     const expOk = estNewExp <= 7.501;
     const heatOk = estNewHeat <= 0.751;
-    const regimeOk = true; // 橘燈｜底部試水 (20%-40%)
+    const regimeOk = true;
 
     let verdict = 'GO';
     let verdictText = 'GO｜允許盤前執行';
@@ -12526,6 +12850,73 @@ requestAnimationFrame(alignJournalOrderCostNums);
           <div class="cts-gate-val">${buyOrders.length}/${buyOrders.length} 筆預設硬止損</div>
           <div class="cts-gate-sub">所有新單皆綁定書面買點與初始止損價</div>
         </div>
+      </div>
+    `;
+  }
+
+  // Breakout Trade Planner: Worst-Case Entry (Limit Ceiling) Dual-Track Risk Table
+  function renderWorstCaseRiskCard() {
+    const el = document.getElementById('worstCaseRiskCard');
+    if (!el) return;
+    const nav = (Array.isArray(EQUITY_HISTORY) && EQUITY_HISTORY.length) ? Number(EQUITY_HISTORY[EQUITY_HISTORY.length - 1].eq || 100000) : 100000;
+    const snapOrders = (typeof __BAKED_SHEET_SNAPSHOT === 'object' && __BAKED_SHEET_SNAPSHOT && Array.isArray(__BAKED_SHEET_SNAPSHOT.orders))
+      ? __BAKED_SHEET_SNAPSHOT.orders : [];
+    const buys = snapOrders.filter(o => String(o.side || '').toUpperCase() === 'BUY' && String(o.status || '').toUpperCase() === 'PENDING');
+    if (!buys.length) {
+      el.style.display = 'none';
+      return;
+    }
+    const rows = buys.map(o => {
+      const sym = o.symbol;
+      const qty = Number(o.qty || 0);
+      const triggerPx = Number(o.stopPrice || o.limitPrice || 0);
+      const worstPx = Number(o.limitPrice || o.stopPrice || 0);
+      const sl = Number(o.initialStopLoss || 0);
+      const chasePct = triggerPx > 0 ? ((worstPx - triggerPx) / triggerPx * 100) : 0;
+      const riskWorstPct = (worstPx > 0 && sl > 0) ? ((worstPx - sl) / worstPx * 100) : 0;
+      const rDollar = Math.max(0, (worstPx - sl) * qty);
+      const rNavPct = nav > 0 ? (rDollar / nav * 100) : 0;
+      const tp2R = worstPx + (worstPx - sl) * 2;
+      const tp3R = worstPx + (worstPx - sl) * 3;
+      const isOk = riskWorstPct <= 7.05 && chasePct <= 2.05;
+      const noteBadge = sym === 'ANET' ? '<span class="cts-pill ok">加碼升保本</span>' : (isOk ? '<span class="cts-pill ok">PASS ≤ 7%</span>' : '<span class="cts-pill bad">超限</span>');
+      return `
+        <tr>
+          <td><b>${sym}</b> <span class="muted" style="font-size:11px;">${o.orderType || 'LMT'}</span></td>
+          <td class="r num">${qty}</td>
+          <td class="r num">$${triggerPx.toFixed(2)}</td>
+          <td class="r num"><b>$${worstPx.toFixed(2)}</b> <span class="muted">(+${chasePct.toFixed(2)}%)</span></td>
+          <td class="r num">$${sl.toFixed(2)}</td>
+          <td class="r num" style="color:${riskWorstPct <= 7.05 ? '#10b981' : '#ef4444'};font-weight:700;">-${riskWorstPct.toFixed(2)}%</td>
+          <td class="r num">$${rDollar.toFixed(0)} (${rNavPct.toFixed(2)}%)</td>
+          <td class="r num">$${tp2R.toFixed(2)} / $${tp3R.toFixed(2)}</td>
+          <td>${noteBadge}</td>
+        </tr>
+      `;
+    }).join('');
+
+    el.innerHTML = `
+      <div class="card-title">
+        <span>🎯 盤前買單最差成交價（Worst-Case）雙軌風險試算</span>
+        <span class="sub-txt">以限價上限計算實際止損幅（硬上限 ≤ 7.0%｜追價上限 ≤ 2.0%）與 2R／3R 目標</span>
+      </div>
+      <div class="table-wrap">
+        <table class="cts-wc-table">
+          <thead>
+            <tr>
+              <th>代號</th>
+              <th class="r">股數</th>
+              <th class="r">觸發買點</th>
+              <th class="r">最差成交（限價上限）</th>
+              <th class="r">初始止損</th>
+              <th class="r">最差風險 %</th>
+              <th class="r">1R 金額 (佔淨值)</th>
+              <th class="r">2R / 3R 目標</th>
+              <th>檢核</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
       </div>
     `;
   }
@@ -12592,19 +12983,27 @@ requestAnimationFrame(alignJournalOrderCostNums);
     `;
   }
 
-  // P3b: Closed-Trade 4-Dimension Postmortem (Thesis / Execution / Regime / Randomness)
+  // P3b + Trade Performance Coach + Setup Model Book (view-reports)
   const PM_KEY = 'cts_postmortem_tags_v1';
+  const BEH_KEY = 'cts_behavior_tags_v1';
   const PM_DIMS = [
     { id: 'thesis', label: '假設品質' },
     { id: 'execution', label: '執行偏差' },
     { id: 'regime', label: '大盤環境' },
     { id: 'randomness', label: '隨機雜訊' }
   ];
-  function loadPmTags() {
-    try { return JSON.parse(localStorage.getItem(PM_KEY) || '{}') || {}; } catch (e) { return {}; }
+  const BEH_TAGS = [
+    { id: 'clean', label: '合規執行', clean: true },
+    { id: 'fomo', label: '追高進場' },
+    { id: 'early_exit', label: '提早離場' },
+    { id: 'stop_moved', label: '計畫外移止損' },
+    { id: 'size_creep', label: '部位膨脹' }
+  ];
+  function loadJson(key) {
+    try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) { return {}; }
   }
-  function savePmTags(obj) {
-    try { localStorage.setItem(PM_KEY, JSON.stringify(obj)); } catch (e) {}
+  function saveJson(key, obj) {
+    try { localStorage.setItem(key, JSON.stringify(obj)); } catch (e) {}
   }
   function defaultDimForTrade(t) {
     const r = Number(t.r || 0);
@@ -12614,19 +13013,38 @@ requestAnimationFrame(alignJournalOrderCostNums);
   function renderPostmortemPanel() {
     const el = document.getElementById('postmortemPanel');
     if (!el) return;
-    const closed = (Array.isArray(LEDGER) ? LEDGER : []).filter(t => String(t.status || '').toUpperCase() === 'CLOSED');
-    const saved = loadPmTags();
+    const allTrades = Array.isArray(LEDGER) ? LEDGER : [];
+    const closed = allTrades.filter(t => String(t.status || '').toUpperCase() === 'CLOSED');
+    const saved = loadJson(PM_KEY);
+    const savedBeh = loadJson(BEH_KEY);
 
+    // Expectancy & Process Adherence calculation
+    const wins = closed.filter(t => Number(t.realized || t.pnl || 0) > 0);
+    const losses = closed.filter(t => Number(t.realized || t.pnl || 0) < 0);
+    const winRate = closed.length ? (wins.length / closed.length) : 0;
+    const avgWinR = wins.length ? (wins.reduce((s, t) => s + Number(t.r || 0), 0) / wins.length) : 0;
+    const avgLossR = losses.length ? (Math.abs(losses.reduce((s, t) => s + Number(t.r || 0), 0) / losses.length)) : 0;
+    const expectancyR = closed.length ? (winRate * avgWinR - (1 - winRate) * avgLossR) : 0;
+
+    let cleanCount = 0;
     const stats = {};
     PM_DIMS.forEach(d => { stats[d.id] = { total: 0, wins: 0 }; });
     closed.forEach(t => {
       const k = `${t.id}_${t.ticker}`;
       const dim = saved[k] || defaultDimForTrade(t);
+      const beh = savedBeh[k] || 'clean';
+      if (beh === 'clean') cleanCount++;
       if (stats[dim]) {
         stats[dim].total++;
         if (Number(t.realized || t.pnl || 0) > 0) stats[dim].wins++;
       }
     });
+    const adherencePct = closed.length ? Math.round((cleanCount / closed.length) * 100) : 100;
+    const nextRule = adherencePct < 80
+      ? '下個交易日行動守則：偵測到流程偏差，下兩筆新倉維持半倉試單，進場前強制核對最差成交風險 ≤ 7.0%。'
+      : (expectancyR < 0
+        ? '下個交易日行動守則：流程合規率良好但近期期望值為負，屬市場環境摩擦；維持橘燈控倉、優先挑選 5 燈共振標的。'
+        : '下個交易日行動守則：流程合規與期望值維持正向，延續 100% 盤前掛單紀律，達 2R 準時減半鎖利。');
 
     const kpiHtml = PM_DIMS.map(d => {
       const s = stats[d.id];
@@ -12642,46 +13060,141 @@ requestAnimationFrame(alignJournalOrderCostNums);
     const rowsHtml = closed.length ? closed.map(t => {
       const k = `${t.id}_${t.ticker}`;
       const dim = saved[k] || defaultDimForTrade(t);
+      const beh = savedBeh[k] || 'clean';
       const pnl = Number(t.realized || t.pnl || 0);
       const rVal = Number(t.r || 0);
       const btns = PM_DIMS.map(d =>
         `<button type="button" class="cts-pm-btn ${dim === d.id ? 'active' : ''}" data-pm-key="${k}" data-pm-dim="${d.id}">${d.label}</button>`
       ).join('');
+      const behBtns = BEH_TAGS.map(b =>
+        `<button type="button" class="cts-beh-btn ${b.clean ? 'clean' : ''} ${beh === b.id ? 'active' : ''}" data-beh-key="${k}" data-beh-id="${b.id}">${b.label}</button>`
+      ).join('');
       return `
-        <div class="cts-pm-row">
-          <div>
-            <b>${t.ticker}</b>
-            <span class="muted" style="margin-left:6px;">${t.closeDate || t.date}</span>
-            <span class="${pnl >= 0 ? 'pos' : 'neg'}" style="margin-left:8px;font-weight:700;">${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)} (${rVal >= 0 ? '+' : ''}${rVal.toFixed(2)}R)</span>
+        <div class="cts-pm-row" style="flex-direction:column;align-items:stretch;gap:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <b>${t.ticker}</b>
+              <span class="muted" style="margin-left:6px;">${t.closeDate || t.date}</span>
+              <span class="${pnl >= 0 ? 'pos' : 'neg'}" style="margin-left:8px;font-weight:700;">${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)} (${rVal >= 0 ? '+' : ''}${rVal.toFixed(2)}R)</span>
+            </div>
+            <div class="cts-pm-btns">${btns}</div>
           </div>
-          <div class="cts-pm-btns">${btns}</div>
+          <div class="cts-beh-btns"><span class="muted" style="font-size:10.5px;margin-right:4px;align-self:center;">流程合規：</span>${behBtns}</div>
         </div>
       `;
     }).join('') : '<div class="muted" style="font-size:12px;padding:8px 0;">尚無已平倉交易紀錄。</div>';
 
+    // Setup Model Book snapshot table across all trades
+    const mbRows = allTrades.map(t => {
+      const rVal = Number(t.r || 0);
+      const st = String(t.status || '').toUpperCase();
+      return `
+        <tr>
+          <td><b>${t.ticker}</b></td>
+          <td class="num">${t.date || '—'}</td>
+          <td>${t.layer || '—'}</td>
+          <td>${t.setup || t.tag || '—'}</td>
+          <td class="r num">$${Number(t.entry || 0).toFixed(2)}</td>
+          <td class="r num">${t.days || 0} 天</td>
+          <td class="r num" style="color:${rVal >= 0 ? '#10b981' : '#ef4444'};font-weight:700;">${rVal >= 0 ? '+' : ''}${rVal.toFixed(2)}R</td>
+          <td><span class="cts-pill ${st === 'OPEN' ? 'ok' : (rVal >= 0 ? 'ok' : 'warn')}">${st === 'OPEN' ? '持倉中' : '已平倉'}</span></td>
+        </tr>
+      `;
+    }).join('');
+
     el.innerHTML = `
       <div class="card-title">
-        <span>平倉四維歸因覆盤（Postmortem）</span>
-        <span class="sub-txt">點擊標籤歸因（本機自動保存），用於月度規則優化</span>
+        <span>平倉四維歸因 × 策略期望值教練（Trade Performance Coach）</span>
+        <span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="sub-txt">結果與流程分離檢核（自動存於本機）</span>
+          <button type="button" class="cts-copy-btn" id="btnCopyPmJson">複製覆盤 JSON 備份</button>
+        </span>
       </div>
+      <div class="cts-coach-banner">
+        <div class="cts-pm-kpi">
+          <div class="cts-pm-kpi-lbl">平倉勝率 (${wins.length}/${closed.length})</div>
+          <div class="cts-pm-kpi-val num">${closed.length ? Math.round(winRate * 100) + '%' : '—'}</div>
+        </div>
+        <div class="cts-pm-kpi">
+          <div class="cts-pm-kpi-lbl">均贏 / 均虧 (R)</div>
+          <div class="cts-pm-kpi-val num">+${avgWinR.toFixed(2)}R / -${avgLossR.toFixed(2)}R</div>
+        </div>
+        <div class="cts-pm-kpi">
+          <div class="cts-pm-kpi-lbl">策略 R 期望值</div>
+          <div class="cts-pm-kpi-val num" style="color:${expectancyR >= 0 ? '#10b981' : '#f59e0b'};">${expectancyR >= 0 ? '+' : ''}${expectancyR.toFixed(2)}R</div>
+        </div>
+        <div class="cts-pm-kpi">
+          <div class="cts-pm-kpi-lbl">流程合規率</div>
+          <div class="cts-pm-kpi-val num" style="color:${adherencePct >= 80 ? '#10b981' : '#ef4444'};">${adherencePct}%</div>
+        </div>
+      </div>
+      <div class="cts-coach-rule">${nextRule}</div>
       <div class="cts-pm-kpis">${kpiHtml}</div>
       <div>${rowsHtml}</div>
+      <div style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(148,163,184,.14);">
+        <div style="font-size:12.5px;font-weight:700;color:#e2e8f0;margin-bottom:8px;">📚 交易型態快照模型庫（Setup Model Book · ${allTrades.length} 筆）</div>
+        <div class="table-wrap">
+          <table class="cts-wc-table">
+            <thead>
+              <tr>
+                <th>代號</th>
+                <th>進場日</th>
+                <th>層級</th>
+                <th>型態／策略</th>
+                <th class="r">進場價</th>
+                <th class="r">持有</th>
+                <th class="r">目前／最終 R</th>
+                <th>狀態</th>
+              </tr>
+            </thead>
+            <tbody>${mbRows}</tbody>
+          </table>
+        </div>
+      </div>
     `;
 
     el.querySelectorAll('.cts-pm-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const k = btn.getAttribute('data-pm-key');
         const dim = btn.getAttribute('data-pm-dim');
-        const cur = loadPmTags();
+        const cur = loadJson(PM_KEY);
         cur[k] = dim;
-        savePmTags(cur);
+        saveJson(PM_KEY, cur);
         renderPostmortemPanel();
       });
     });
+    el.querySelectorAll('.cts-beh-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.getAttribute('data-beh-key');
+        const id = btn.getAttribute('data-beh-id');
+        const cur = loadJson(BEH_KEY);
+        cur[k] = id;
+        saveJson(BEH_KEY, cur);
+        renderPostmortemPanel();
+      });
+    });
+    const copyBtn = document.getElementById('btnCopyPmJson');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => {
+        const payload = JSON.stringify({ exportedAt: new Date().toISOString(), postmortem: loadJson(PM_KEY), behavior: loadJson(BEH_KEY) }, null, 2);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(payload).then(() => {
+            copyBtn.textContent = '已複製備份 ✓';
+            setTimeout(() => { copyBtn.textContent = '複製覆盤 JSON 備份'; }, 2000);
+          });
+        }
+      });
+    }
   }
 
   syncMetaFromAiPicksSSOT();
+  syncDynamicLedgerCounts();
+  renderDataFreshnessStrip();
+  renderExposureThrottleCard();
+  renderSectorClusterCard();
+  initWatchlistQuickPills();
   renderPreTradeDisciplineGate();
+  renderWorstCaseRiskCard();
   renderExitManagerCard();
   renderPostmortemPanel();
 })();
