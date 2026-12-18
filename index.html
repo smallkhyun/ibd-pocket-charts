@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 289 -->
+<!-- BUILD_REV: 290 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -4242,8 +4242,8 @@
     </div>
 
     <nav class="nav" id="mainNav">
-      <button class="nav-btn" data-view="dashboard"><span class="nav-desk-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4-5"/><path d="M3 19h18"/></svg><span>大盤與戰情</span></span><span class="nav-tag">FTD</span><span class="nav-m-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4-5"/><path d="M3 19h18"/></svg><span class="m-lbl">戰情</span></span></button>
       <button class="nav-btn active" data-view="aipicks"><span class="nav-desk-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M7 5v14"/><rect x="5" y="9" width="4" height="6" fill="currentColor"/><path d="M17 3v14"/><rect x="15" y="7" width="4" height="6"/></svg><span>AI選股</span></span><span class="nav-tag">K線</span><span class="nav-m-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M7 5v14"/><rect x="5" y="9" width="4" height="6" fill="currentColor"/><path d="M17 3v14"/><rect x="15" y="7" width="4" height="6"/></svg><span class="m-lbl">選股</span></span></button>
+      <button class="nav-btn" data-view="dashboard"><span class="nav-desk-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4-5"/><path d="M3 19h18"/></svg><span>大盤與戰情</span></span><span class="nav-tag">FTD</span><span class="nav-m-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4-5"/><path d="M3 19h18"/></svg><span class="m-lbl">戰情</span></span></button>
       <button class="nav-btn" data-view="watchlist"><span class="nav-desk-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span>部位與觀察</span></span><span class="nav-tag">5持</span><span class="nav-m-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span class="m-lbl">部位</span></span></button>
       <button class="nav-btn" data-view="ledger"><span class="nav-desk-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 6h16M4 12h12M4 18h8"/><path d="M16 15l2 2 4-4"/></svg><span>盤前掛單</span><span class="nav-exec-badge" id="navExecBadge"></span></span><span class="nav-tag">掛單</span><span class="nav-m-only"><span class="nav-ico-wrap"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 6h16M4 12h12M4 18h8"/><path d="M16 15l2 2 4-4"/></svg><span class="nav-exec-badge-mob" id="navExecBadgeMob"></span></span><span class="m-lbl">掛單</span></span></button>
       <button class="nav-btn" data-view="calendar"><span class="nav-desk-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><rect x="3" y="5" width="18" height="16"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="M8 15h3v3H8z" fill="currentColor"/></svg><span>交易日誌</span></span><span class="nav-tag">12月</span><span class="nav-m-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><rect x="3" y="5" width="18" height="16"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="M8 15h3v3H8z" fill="currentColor"/></svg><span class="m-lbl">月曆</span></span></button>
@@ -4524,6 +4524,9 @@
       </div>
 
 
+      <div id="exitManagerCard" class="card" style="margin-bottom:14px;"></div>
+      <div id="sectorClusterCard" class="card" style="margin-bottom:14px;"></div>
+
       <div class="card" id="watchPoolCard">
         <div class="card-title">
           <span>觀察名單（<span id="wlActiveCount">6</span> 檔）</span>
@@ -4558,8 +4561,6 @@
           </table>
         </div>
       </div>
-      <div id="sectorClusterCard" class="card" style="margin-top:14px;"></div>
-      <div id="exitManagerCard" class="card" style="margin-top:14px;"></div>
     </section>
 
     <!-- ==================== VIEW 4: LEDGER & ORDER PLAN ==================== -->
@@ -9056,7 +9057,7 @@ renderReports = function() {
 
   const rWrap = document.getElementById('svgRWrap');
   if (rWrap) {
-    rWrap.innerHTML = LEDGER.map(t => {
+    rWrap.innerHTML = opens.map(t => {
       const pctW = Math.min(100, Math.abs(t.r) * 80);
       const fillCls = t.r >= 0 ? 'gauge-fill-emerald' : 'gauge-fill-rose';
       const init1R = _cleanZero(Math.max(0, (t.entry - t.sl) * t.qty));
@@ -10349,7 +10350,7 @@ renderOpenPositions();
 
   const __BAKED_SHEET_SNAPSHOT = {"ok": true, "date": "2026-12-18", "positions": [{"id": "1", "symbol": "PRVA", "entry": 26.4, "initQty": 94, "price": 27.22, "qty": 94, "soldQty": 0, "activeSl": 25.0, "status": "OPEN", "realized": 0, "unrealized": 77.08}, {"id": "6", "symbol": "SHOP", "entry": 150.78, "initQty": 16, "price": 166.63, "qty": 8, "soldQty": 8, "activeSl": 150.78, "status": "OPEN", "realized": 121.44, "unrealized": 126.8}, {"id": "7", "symbol": "CPA", "entry": 149.43, "initQty": 16, "price": 155.51, "qty": 16, "soldQty": 0, "activeSl": 149.43, "status": "OPEN", "realized": 0, "unrealized": 97.28}, {"id": "PM-20261217-ANET-B1", "symbol": "ANET", "entry": 212.26, "initQty": 11, "price": 219.67, "qty": 11, "soldQty": 0, "activeSl": 199.52, "status": "OPEN", "realized": 0, "unrealized": 81.51}, {"id": "PM-20261217-BBIO-B1", "symbol": "BBIO", "entry": 92.3, "initQty": 27, "price": 92.11, "qty": 27, "soldQty": 0, "activeSl": 87.51, "status": "OPEN", "realized": 0, "unrealized": -5.13}], "orders": [{"orderId": "PM-20261218-SHOP-TP2", "symbol": "SHOP", "side": "SELL", "type": "LMT", "qty": 4, "limitPrice": 180.94, "stopPrice": 0, "ocoGroup": "SHOP-OCO-1218", "status": "PENDING", "note": "獲利 +20% 減半鎖利"}, {"orderId": "PM-20261218-SHOP-SL1", "symbol": "SHOP", "side": "SELL", "type": "STP", "qty": 8, "limitPrice": 0, "stopPrice": 150.78, "ocoGroup": "SHOP-OCO-1218", "status": "PENDING", "note": "保本止損"}, {"orderId": "PM-20261218-CPA-TP1", "symbol": "CPA", "side": "SELL", "type": "LMT", "qty": 8, "limitPrice": 161.91, "stopPrice": 0, "ocoGroup": "CPA-OCO-1218", "status": "PENDING", "note": "3.0R 減半鎖利"}, {"orderId": "PM-20261218-CPA-SL1", "symbol": "CPA", "side": "SELL", "type": "STP", "qty": 16, "limitPrice": 0, "stopPrice": 149.43, "ocoGroup": "CPA-OCO-1218", "status": "PENDING", "note": "保本止損"}, {"orderId": "PM-20261218-PRVA-TP1", "symbol": "PRVA", "side": "SELL", "type": "LMT", "qty": 47, "limitPrice": 29.2, "stopPrice": 0, "ocoGroup": "PRVA-OCO-1218", "status": "PENDING", "note": "2.0R 減半鎖利"}, {"orderId": "PM-20261218-PRVA-SL1", "symbol": "PRVA", "side": "SELL", "type": "STP", "qty": 94, "limitPrice": 0, "stopPrice": 25.0, "ocoGroup": "PRVA-OCO-1218", "status": "PENDING", "note": "結構止損(-5.3%)"}, {"orderId": "PM-20261218-ANET-TP1", "symbol": "ANET", "side": "SELL", "type": "LMT", "qty": 5, "limitPrice": 254.71, "stopPrice": 0, "ocoGroup": "ANET-OCO-1218", "status": "PENDING", "note": "+20% (3.33R) 減半鎖利"}, {"orderId": "PM-20261218-ANET-SL1", "symbol": "ANET", "side": "SELL", "type": "STP", "qty": 11, "limitPrice": 0, "stopPrice": 199.52, "ocoGroup": "ANET-OCO-1218", "status": "PENDING", "note": "初始止損(-6.0%)"}, {"orderId": "PM-20261218-BBIO-TP1", "symbol": "BBIO", "side": "SELL", "type": "LMT", "qty": 13, "limitPrice": 110.76, "stopPrice": 0, "ocoGroup": "BBIO-OCO-1218", "status": "PENDING", "note": "+20% (3.85R) 減半鎖利"}, {"orderId": "PM-20261218-BBIO-SL1", "symbol": "BBIO", "side": "SELL", "type": "STP", "qty": 27, "limitPrice": 0, "stopPrice": 87.51, "ocoGroup": "BBIO-OCO-1218", "status": "PENDING", "note": "結構止損(-5.2%)"}, {"orderId": "PM-20261218-ANET-ADD1", "symbol": "ANET", "side": "BUY", "type": "STP_LMT", "qty": 5, "stopPrice": 221.81, "limitPrice": 222.87, "initialStopLoss": 207.3, "ocoGroup": "ANET-ADD-1218", "orderSession": "PREMARKET", "status": "PENDING", "note": "贏家加碼+30%｜+4.5%續強觸價（限$222.87嚴守+5%買區），成交後全倉16股SL升至$207.30(最差-6.99%)"}, {"orderId": "PM-20261218-PLTR-B1", "symbol": "PLTR", "side": "BUY", "type": "STP_LMT", "qty": 20, "stopPrice": 195.1, "limitPrice": 196.06, "initialStopLoss": 182.34, "ocoGroup": "PLTR-ENTRY-1218", "orderSession": "PREMARKET", "status": "PENDING", "note": "四巫日橘燈試水(3.93%/Heat 0.27%)｜轉強觸價$195.10限$196.06(買點+2%內)，SL $182.34(-7.00%)"}], "updatedAt": "2026-12-18T07:00:00Z", "newBuyEstExposurePct": 5.04, "newBuyEstHeatPct": 0.27, "sha256": "f3a231d32f203af896fd41513a6ec0bc20a0064f0209ec64501b510af9ead024"};
 window.__BAKED_SHEET_SNAPSHOT = __BAKED_SHEET_SNAPSHOT;
-window.BUILD_REV = '289';
+window.BUILD_REV = '290';
   const _hydrateSheetIfChanged = (sd, saveToCache) => {
     if (!sd || typeof sd !== 'object') return false;
     let sig = '';
