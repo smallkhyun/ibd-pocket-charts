@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 292 -->
+<!-- BUILD_REV: 293 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -4177,7 +4177,7 @@
 
 
 
-/* === BUILD_REV 292: Light Slimming (Collapsible 1-Line Summary Bars) === */
+/* === BUILD_REV 293: Light Slimming (Collapsible 1-Line Summary Bars) === */
 .slim-host{padding:0 !important;overflow:hidden}
 .slim-host.cts-fresh-strip{display:block !important;padding:0 !important}
 .slim-bar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:transparent;border:0;color:#e2e8f0;font-family:inherit;font-size:12.5px;cursor:pointer;text-align:left;transition:background .15s ease}
@@ -4964,30 +4964,30 @@
         <div class="regime-banner-head">
           <div class="regime-banner-title">
             <span>⚡ 當前生效規則｜橘燈底部試水（20%–40%）</span>
-            <span class="regime-badge-red">全面停新買・凍結加碼</span>
+            <span class="regime-badge-red" style="background:rgba(245,158,11,.18);color:#fbbf24;border-color:rgba(245,158,11,.45)">常態檔 0.50%・自動升降檔</span>
           </div>
           <span class="sub-txt">2024–2026 IBD 全書校準版 × Mark SEPA × TraderLion 整合準則｜$100,000 基準</span>
         </div>
         <div class="regime-kpi-grid">
           <div class="regime-kpi">
             <div class="regime-kpi-lbl">目標持股水位</div>
-            <div class="regime-kpi-val neg">0%–20%</div>
-            <div class="regime-kpi-sub">只留厚利最強股守盤前止損單</div>
+            <div class="regime-kpi-val warn">20%–40%</div>
+            <div class="regime-kpi-sub">FTD 確認後底部試水，優先加碼贏家</div>
           </div>
           <div class="regime-kpi">
             <div class="regime-kpi-lbl">單筆初始風險</div>
-            <div class="regime-kpi-val neg">0%（停新買）</div>
-            <div class="regime-kpi-sub">專心建觀察名單待 FTD</div>
+            <div class="regime-kpi-val warn">0.50%（常態檔）</div>
+            <div class="regime-kpi-sub">橘燈標準 0.50%–0.75%・自動升降檔判定</div>
           </div>
           <div class="regime-kpi">
             <div class="regime-kpi-lbl">總 Open Heat 上限</div>
-            <div class="regime-kpi-val warn">&le; 1.5%（$1,500）</div>
-            <div class="regime-kpi-sub">目前 0.73%（安全範圍內）</div>
+            <div class="regime-kpi-val warn">1.5%–3.0%（$1,500–$3,000）</div>
+            <div class="regime-kpi-sub">目前 0.70%（安全範圍內）</div>
           </div>
           <div class="regime-kpi">
             <div class="regime-kpi-lbl">單日新增上限（持股 / Heat）</div>
-            <div class="regime-kpi-val neg">0% / 0%</div>
-            <div class="regime-kpi-sub">全面停開新倉與加碼單</div>
+            <div class="regime-kpi-val warn">&le; 5%–7.5% / &le; 0.75%</div>
+            <div class="regime-kpi-sub">嚴守單日節奏・優先向上加碼既有贏家</div>
           </div>
         </div>
       </div>
@@ -5001,11 +5001,10 @@
           <span class="sub-txt">以 $100,000 基準（1% = $1,000）｜每檔皆區分「↑ 調升」與「↓ 調降」指令</span>
         </div>
         <div class="tcard-grid">
-          <div class="tcard t-red is-active">
+          <div class="tcard t-red">
             <div class="tcard-hd">
               <div class="tcard-left">
                 <span class="tcard-pct num">0%–20%</span>
-                <span class="badge-live">目前生效中</span>
               </div>
               <span class="badge-tier c-red">紅燈｜全面防守</span>
             </div>
@@ -5020,9 +5019,12 @@
             </div>
           </div>
 
-          <div class="tcard t-org">
+          <div class="tcard t-org is-active">
             <div class="tcard-hd">
-              <div class="tcard-left"><span class="tcard-pct num">20%–40%</span></div>
+              <div class="tcard-left">
+                <span class="tcard-pct num">20%–40%</span>
+                <span class="badge-live">目前生效中</span>
+              </div>
               <span class="badge-tier c-org">橘燈｜試探區間</span>
             </div>
             <div class="kv-list">
@@ -5095,8 +5097,9 @@
             前批部位達 2R–3R 啟動 Free Roll（移保本、曝險歸 0%）後，才將騰出的額度分配給新單；總 Open Heat 逼近 6.5% 一律鎖卡停開新倉。
           </div>
           <div class="brake-box">
-            <div class="brake-box-title">回撤減半煞車（Drawdown Brake）</div>
-            連續觸損 3 筆或帳戶自高點回撤達 5%–6%，新單風險與倉位立刻砍半；回撤達 10% 降至最低試單規模或空倉停火，直到連續獲利回正再逐階放大。 <span class="tl-new">NEW</span>另若淨值曲線跌破下彎之 10 日／20 日均線亦同步砍半；回撤達 <strong>15% 強制 100% 現金</strong>。鐵律：只縮部位、檔數與節奏，絕不放寬止損或更改賣出規則。
+            <div class="brake-box-title">回撤減半煞車 × 自動升降檔狀態機（全自動判定）</div>
+            <strong>自動降檔（減半檔 50%，如橘燈 0.25%）</strong>：觸發任一項即自動砍半——① 連續 3 筆已平倉止損（或常態檔新倉連吃 2 筆止損）、② 帳戶總淨值自高點回撤 &ge; 5%、③ 淨值曲線跌破下彎之 10 日／20 日均線、④ 大盤出現出貨日堆積轉弱；回撤達 10% 降至最低試單規模，<strong>15% 強制 100% 現金</strong>。<br>
+            <span class="tl-new">AUTO</span><strong>自動解鎖（恢復 100% 常態檔，如橘燈 0.50%）</strong>：處於減半檔時，盤後同時滿足① 總淨值站回近 10 日高點或大於初始資金、② 至少 2 檔持倉移至 BE（Free Roll）或出現新已實現獲利單打破連敗、③ 大盤維持橘燈以上且無出貨日堆積，系統自動升回常態檔，無須人工拍板。鐵律：只縮部位、檔數與節奏，絕不放寬止損或更改賣出規則。
           </div>
         </div>
       </div>
@@ -12442,7 +12445,7 @@ window.INDEX_OHLCV = {"^IXIC":[["2024-12-19",19565.66,19623.02,19357.76,19372.77
 })();
 
 
-/* === BUILD_REV 292: Light Slimming Collapsible Summary Bars === */
+/* === BUILD_REV 293: Light Slimming Collapsible Summary Bars === */
 (function(){
   window._slimCardState = window._slimCardState || {};
 
