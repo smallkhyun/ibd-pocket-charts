@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 291 -->
+<!-- BUILD_REV: 292 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -4175,6 +4175,27 @@
 }
 
 
+
+
+/* === BUILD_REV 292: Light Slimming (Collapsible 1-Line Summary Bars) === */
+.slim-host{padding:0 !important;overflow:hidden}
+.slim-host.cts-fresh-strip{display:block !important;padding:0 !important}
+.slim-bar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:transparent;border:0;color:#e2e8f0;font-family:inherit;font-size:12.5px;cursor:pointer;text-align:left;transition:background .15s ease}
+.slim-bar:hover{background:rgba(56,189,248,.06)}
+.slim-bar-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.slim-bar-title{font-weight:700;color:#e2e8f0;white-space:nowrap}
+.slim-bar-meta{font-size:12px;color:var(--muted)}
+.slim-bar-right{display:inline-flex;align-items:center;gap:8px;flex-shrink:0}
+.slim-chev{font-size:11px;color:var(--muted);transition:transform .18s ease;display:inline-block}
+.slim-host.slim-open .slim-chev{transform:rotate(180deg);color:#38bdf8}
+.slim-body{display:none;padding:0 14px 14px 14px;border-top:1px solid rgba(148,163,184,.12)}
+.slim-host.cts-fresh-strip .slim-body{padding:10px 14px;display:none}
+.slim-host.slim-open .slim-body{display:block}
+.slim-host.cts-fresh-strip.slim-open .slim-body{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.slim-tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.slim-tag.ok{background:rgba(16,185,129,.14);color:#34d399;border:1px solid rgba(16,185,129,.3)}
+.slim-tag.warn{background:rgba(245,158,11,.14);color:#fbbf24;border:1px solid rgba(245,158,11,.32)}
+.slim-tag.bad{background:rgba(244,63,94,.16);color:#fb7185;border:1px solid rgba(244,63,94,.35)}
 
 /* === BUILD_REV 287: Plan B Tab Reorganization (Reports Sub-Tabs) === */
 .rep-subnav{display:inline-flex;gap:6px;padding:4px;border:1px solid var(--border);border-radius:10px;background:rgba(15,23,42,.55);margin-bottom:14px;flex-wrap:wrap}
@@ -10350,7 +10371,7 @@ renderOpenPositions();
 
   const __BAKED_SHEET_SNAPSHOT = {"ok": true, "date": "2026-12-18", "positions": [{"id": "1", "symbol": "PRVA", "entry": 26.4, "initQty": 94, "price": 27.22, "qty": 94, "soldQty": 0, "activeSl": 25.0, "status": "OPEN", "realized": 0, "unrealized": 77.08}, {"id": "6", "symbol": "SHOP", "entry": 150.78, "initQty": 16, "price": 166.63, "qty": 8, "soldQty": 8, "activeSl": 150.78, "status": "OPEN", "realized": 121.44, "unrealized": 126.8}, {"id": "7", "symbol": "CPA", "entry": 149.43, "initQty": 16, "price": 155.51, "qty": 16, "soldQty": 0, "activeSl": 149.43, "status": "OPEN", "realized": 0, "unrealized": 97.28}, {"id": "PM-20261217-ANET-B1", "symbol": "ANET", "entry": 212.26, "initQty": 11, "price": 219.67, "qty": 11, "soldQty": 0, "activeSl": 199.52, "status": "OPEN", "realized": 0, "unrealized": 81.51}, {"id": "PM-20261217-BBIO-B1", "symbol": "BBIO", "entry": 92.3, "initQty": 27, "price": 92.11, "qty": 27, "soldQty": 0, "activeSl": 87.51, "status": "OPEN", "realized": 0, "unrealized": -5.13}], "orders": [{"orderId": "PM-20261218-SHOP-TP2", "symbol": "SHOP", "side": "SELL", "type": "LMT", "qty": 4, "limitPrice": 180.94, "stopPrice": 0, "ocoGroup": "SHOP-OCO-1218", "status": "PENDING", "note": "獲利 +20% 減半鎖利"}, {"orderId": "PM-20261218-SHOP-SL1", "symbol": "SHOP", "side": "SELL", "type": "STP", "qty": 8, "limitPrice": 0, "stopPrice": 150.78, "ocoGroup": "SHOP-OCO-1218", "status": "PENDING", "note": "保本止損"}, {"orderId": "PM-20261218-CPA-TP1", "symbol": "CPA", "side": "SELL", "type": "LMT", "qty": 8, "limitPrice": 161.91, "stopPrice": 0, "ocoGroup": "CPA-OCO-1218", "status": "PENDING", "note": "3.0R 減半鎖利"}, {"orderId": "PM-20261218-CPA-SL1", "symbol": "CPA", "side": "SELL", "type": "STP", "qty": 16, "limitPrice": 0, "stopPrice": 149.43, "ocoGroup": "CPA-OCO-1218", "status": "PENDING", "note": "保本止損"}, {"orderId": "PM-20261218-PRVA-TP1", "symbol": "PRVA", "side": "SELL", "type": "LMT", "qty": 47, "limitPrice": 29.2, "stopPrice": 0, "ocoGroup": "PRVA-OCO-1218", "status": "PENDING", "note": "2.0R 減半鎖利"}, {"orderId": "PM-20261218-PRVA-SL1", "symbol": "PRVA", "side": "SELL", "type": "STP", "qty": 94, "limitPrice": 0, "stopPrice": 25.0, "ocoGroup": "PRVA-OCO-1218", "status": "PENDING", "note": "結構止損(-5.3%)"}, {"orderId": "PM-20261218-ANET-TP1", "symbol": "ANET", "side": "SELL", "type": "LMT", "qty": 5, "limitPrice": 254.71, "stopPrice": 0, "ocoGroup": "ANET-OCO-1218", "status": "PENDING", "note": "+20% (3.33R) 減半鎖利"}, {"orderId": "PM-20261218-ANET-SL1", "symbol": "ANET", "side": "SELL", "type": "STP", "qty": 11, "limitPrice": 0, "stopPrice": 199.52, "ocoGroup": "ANET-OCO-1218", "status": "PENDING", "note": "初始止損(-6.0%)"}, {"orderId": "PM-20261218-BBIO-TP1", "symbol": "BBIO", "side": "SELL", "type": "LMT", "qty": 13, "limitPrice": 110.76, "stopPrice": 0, "ocoGroup": "BBIO-OCO-1218", "status": "PENDING", "note": "+20% (3.85R) 減半鎖利"}, {"orderId": "PM-20261218-BBIO-SL1", "symbol": "BBIO", "side": "SELL", "type": "STP", "qty": 27, "limitPrice": 0, "stopPrice": 87.51, "ocoGroup": "BBIO-OCO-1218", "status": "PENDING", "note": "結構止損(-5.2%)"}, {"orderId": "PM-20261218-ANET-ADD1", "symbol": "ANET", "side": "BUY", "type": "STP_LMT", "qty": 5, "stopPrice": 221.81, "limitPrice": 222.87, "initialStopLoss": 207.3, "ocoGroup": "ANET-ADD-1218", "orderSession": "PREMARKET", "status": "PENDING", "note": "贏家加碼+30%｜+4.5%續強觸價（限$222.87嚴守+5%買區），成交後全倉16股SL升至$207.30(最差-6.99%)"}, {"orderId": "PM-20261218-PLTR-B1", "symbol": "PLTR", "side": "BUY", "type": "STP_LMT", "qty": 20, "stopPrice": 195.1, "limitPrice": 196.06, "initialStopLoss": 182.34, "ocoGroup": "PLTR-ENTRY-1218", "orderSession": "PREMARKET", "status": "PENDING", "note": "四巫日橘燈試水(3.93%/Heat 0.27%)｜轉強觸價$195.10限$196.06(買點+2%內)，SL $182.34(-7.00%)"}], "updatedAt": "2026-12-18T07:00:00Z", "newBuyEstExposurePct": 5.04, "newBuyEstHeatPct": 0.27, "sha256": "f3a231d32f203af896fd41513a6ec0bc20a0064f0209ec64501b510af9ead024"};
 window.__BAKED_SHEET_SNAPSHOT = __BAKED_SHEET_SNAPSHOT;
-window.BUILD_REV = '291';
+window.BUILD_REV = '292';
   const _hydrateSheetIfChanged = (sd, saveToCache) => {
     if (!sd || typeof sd !== 'object') return false;
     let sig = '';
@@ -12418,6 +12439,152 @@ window.INDEX_OHLCV = {"^IXIC":[["2024-12-19",19565.66,19623.02,19357.76,19372.77
     };
     renderOpenPositions._ctsWrapped = true;
   }
+})();
+
+
+/* === BUILD_REV 292: Light Slimming Collapsible Summary Bars === */
+(function(){
+  window._slimCardState = window._slimCardState || {};
+
+  function wrapSlim(id, cfg) {
+    const el = document.getElementById(id);
+    if (!el || el.style.display === 'none') return;
+    if (!el.innerHTML.trim()) return;
+    // Unwrap if already wrapped before re-reading (shouldn't happen on fresh render, safe guard)
+    const rawBody = el.querySelector(':scope > .slim-body')
+      ? el.querySelector(':scope > .slim-body').innerHTML
+      : el.innerHTML;
+
+    const autoOpen = !!cfg.autoOpen;
+    const isOpen = (id in window._slimCardState) ? !!window._slimCardState[id] : autoOpen;
+
+    el.classList.add('slim-host');
+    el.classList.toggle('slim-open', isOpen);
+
+    const pillCls = cfg.pillCls || 'ok';
+    const pillHtml = cfg.pillText ? `<span class="slim-tag ${pillCls}">${cfg.pillText}</span>` : '';
+    const metaHtml = cfg.meta ? `<span class="slim-bar-meta">${cfg.meta}</span>` : '';
+
+    el.innerHTML = `
+      <button type="button" class="slim-bar" aria-expanded="${isOpen ? 'true' : 'false'}">
+        <span class="slim-bar-left">
+          <span class="slim-bar-title">${cfg.title}</span>
+          ${pillHtml}
+          ${metaHtml}
+        </span>
+        <span class="slim-bar-right">
+          <span style="font-size:11px;color:var(--muted);">${isOpen ? '收合' : '展開'}</span>
+          <span class="slim-chev">▾</span>
+        </span>
+      </button>
+      <div class="slim-body">${rawBody}</div>
+    `;
+
+    const btn = el.querySelector(':scope > .slim-bar');
+    if (btn) {
+      btn.addEventListener('click', function(){
+        const nowOpen = !el.classList.contains('slim-open');
+        el.classList.toggle('slim-open', nowOpen);
+        window._slimCardState[id] = nowOpen;
+        btn.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+        const lbl = btn.querySelector('.slim-bar-right span:first-child');
+        if (lbl) lbl.textContent = nowOpen ? '收合' : '展開';
+      });
+    }
+  }
+
+  function applyAllSlimBars() {
+    // 1. Data Freshness Strip (#dataFreshnessStrip)
+    const df = document.getElementById('dataFreshnessStrip');
+    if (df && !df.querySelector(':scope > .slim-bar') && df.innerHTML.trim()) {
+      const hasWarn = !!df.querySelector('.cts-fresh-dot.warn');
+      const txt = (df.textContent || '').replace(/\s+/g, ' ').trim();
+      const mRev = txt.match(/BUILD_REV\s*\d+/);
+      const mDate = txt.match(/篩選基準日：\s*([0-9-]+)/);
+      const mPend = txt.match(/(\d+)\s*筆\s*PENDING/);
+      wrapSlim('dataFreshnessStrip', {
+        title: hasWarn ? '🟡 資料新鮮度驗證' : '🟢 資料新鮮度驗證',
+        pillCls: hasWarn ? 'warn' : 'ok',
+        pillText: hasWarn ? '需核對日期' : 'SSOT 一致',
+        meta: [mDate ? `基準 ${mDate[1]}` : '', mPend ? `${mPend[1]} 筆掛單` : '', mRev ? mRev[0] : ''].filter(Boolean).join(' · '),
+        autoOpen: hasWarn
+      });
+    }
+
+    // 2. Exit Manager (#exitManagerCard)
+    const em = document.getElementById('exitManagerCard');
+    if (em && !em.querySelector(':scope > .slim-bar') && em.innerHTML.trim()) {
+      const cnt = em.querySelectorAll('.cts-exit-row').length;
+      const hasAnetHint = (em.textContent || '').includes('207.30');
+      wrapSlim('exitManagerCard', {
+        title: '🧭 持倉出場管理進度（Exit Manager）',
+        pillCls: hasAnetHint ? 'warn' : 'ok',
+        pillText: `${cnt} 檔監控中`,
+        meta: hasAnetHint ? '條件提示：ANET 加碼後止損上移 $207.30' : '點擊展開各檔止損與減半目標進度',
+        autoOpen: false
+      });
+    }
+
+    // 3. Sector Cluster (#sectorClusterCard)
+    const sc = document.getElementById('sectorClusterCard');
+    if (sc && !sc.querySelector(':scope > .slim-bar') && sc.innerHTML.trim()) {
+      const over = (sc.textContent || '').includes('超限') || !!sc.querySelector('.cts-pill.bad');
+      const firstRow = sc.querySelector('.cts-sec-row');
+      const topSummary = firstRow ? (firstRow.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 48) : '板塊分佈正常';
+      wrapSlim('sectorClusterCard', {
+        title: '🧩 板塊集中度與相關性監控（上限 30%）',
+        pillCls: over ? 'bad' : 'ok',
+        pillText: over ? '超過 30% 上限' : '安全範圍內',
+        meta: topSummary,
+        autoOpen: over
+      });
+    }
+
+    // 4. Pre-Trade Discipline Gate (#preTradeDisciplineGate)
+    const gd = document.getElementById('preTradeDisciplineGate');
+    if (gd && !gd.querySelector(':scope > .slim-bar') && gd.innerHTML.trim()) {
+      const txt = (gd.textContent || '');
+      const blocked = txt.includes('BLOCKED') || txt.includes('HALTED') || !!gd.querySelector('.cts-pill.bad');
+      const cooldown = txt.includes('COOLDOWN');
+      wrapSlim('preTradeDisciplineGate', {
+        title: blocked ? '⛔ 盤前紀律閘門 × 回撤熔斷' : '✅ 盤前紀律閘門 × 回撤熔斷',
+        pillCls: blocked ? 'bad' : (cooldown ? 'warn' : 'ok'),
+        pillText: blocked ? '需處理違規' : (cooldown ? '降溫模式（COOLDOWN）' : '全數通過（TRADING_ALLOWED）'),
+        meta: '點擊檢視 6 關盤前紀律與回撤明細',
+        autoOpen: blocked
+      });
+    }
+
+    // 5. Worst-Case Risk Card (#worstCaseRiskCard)
+    const wc = document.getElementById('worstCaseRiskCard');
+    if (wc && !wc.querySelector(':scope > .slim-bar') && wc.innerHTML.trim()) {
+      const rowCnt = wc.querySelectorAll('tbody tr').length;
+      const hasBad = !!wc.querySelector('.cts-pill.bad');
+      wrapSlim('worstCaseRiskCard', {
+        title: '⚖️ 盤前買單最差成交價（Worst-Case）雙軌風險試算',
+        pillCls: hasBad ? 'bad' : 'ok',
+        pillText: `${rowCnt} 筆買單`,
+        meta: '點擊展開觸發價 vs 限價上限風險試算',
+        autoOpen: hasBad
+      });
+    }
+  }
+
+  // Wrap refreshCtsDynamicCards so live API updates re-apply slim bars while preserving user toggle state
+  function hookSlim() {
+    applyAllSlimBars();
+    if (typeof window.refreshCtsDynamicCards === 'function' && !window.refreshCtsDynamicCards._slimWrapped) {
+      const _origRefresh = window.refreshCtsDynamicCards;
+      window.refreshCtsDynamicCards = function() {
+        _origRefresh.apply(this, arguments);
+        setTimeout(applyAllSlimBars, 80);
+      };
+      window.refreshCtsDynamicCards._slimWrapped = true;
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(hookSlim, 30));
+  else setTimeout(hookSlim, 30);
 })();
 
 </script>
