@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 296 -->
+<!-- BUILD_REV: 297 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -4177,7 +4177,7 @@
 
 
 
-/* === BUILD_REV 296: Light Slimming (Collapsible 1-Line Summary Bars) === */
+/* === BUILD_REV 297: Light Slimming (Collapsible 1-Line Summary Bars) === */
 .slim-host{padding:0 !important;overflow:hidden}
 .slim-host.cts-fresh-strip{display:block !important;padding:0 !important}
 .slim-bar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:transparent;border:0;color:#e2e8f0;font-family:inherit;font-size:12.5px;cursor:pointer;text-align:left;transition:background .15s ease}
@@ -12034,7 +12034,7 @@ requestAnimationFrame(alignJournalOrderCostNums);
   }
 
 
-  window.FAST_EXPOSURE_SNAPSHOT = {"asOf": "2026-12-18", "qqq": {"close": 677.9, "ema21": 654.66, "vsEma21Pct": 3.55, "above21e": true, "twoCloseBreak": false, "prevClose": 667.39, "prevEma21": 652.34, "prevLow": 650.19, "lastLow": 663.34}, "rotation20d": {"defensiveAvgPct": -0.19, "offensiveAvgPct": 3.79, "spreadDefMinusOffPct": -3.97, "defensiveWarning": false, "tickers": {"XLU": -0.09, "XLP": -0.8, "XLV": 0.33, "XLK": 4.72, "XLY": 1.54, "QQQ": 5.09, "SPY": 1.61}}, "policy": "LONG_ONLY_CASH_FIRST"};
+  window.FAST_EXPOSURE_SNAPSHOT = {"asOf": "2026-12-18", "qqq": {"close": 677.9, "ema21": 654.66, "vsEma21Pct": 3.55, "above21e": true, "twoCloseBreak": false, "prevClose": 667.39, "prevEma21": 652.34, "prevLow": 650.19, "lastLow": 663.34}, "rotation20d": {"defensiveAvgPct": -0.19, "offensiveAvgPct": 3.79, "spreadDefMinusOffPct": -3.97, "defensiveWarning": false, "tickers": {"XLU": -0.09, "XLP": -0.8, "XLV": 0.33, "XLK": 4.72, "XLY": 1.54, "QQQ": 5.09, "SPY": 1.61}}, "policy": "LONG_ONLY_CASH_FIRST", "officialIbdRange": "20%–40%", "officialIbdCap": 40, "ftdDate": "2026-12-16"};
   function renderFastExposureModelCard() {
     const el = document.getElementById('fastExposureModelCard');
     if (!el) return;
@@ -12064,9 +12064,11 @@ requestAnimationFrame(alignJournalOrderCostNums);
       else break;
     }
 
-    // FTD cap overlay from self-computing engine
-    let ftdCap = 40;
-    let ibdTierLabel = '橘燈 20%–40%';
+    // Official IBD cap overlay (snapshot SSOT) + self-calc DD warning flag
+    const officialRange = String(snap.officialIbdRange || '20%–40%');
+    const officialCap = Number(snap.officialIbdCap || 40);
+    let ftdCap = officialCap;
+    let ibdTierLabel = '橘燈 ' + officialRange;
     let ddCluster = false;
     try {
       if (typeof window.computeMarketPulseEngine === 'function' && window.INDEX_OHLCV) {
@@ -12077,12 +12079,14 @@ requestAnimationFrame(alignJournalOrderCostNums);
           const ftdAge = best && best.ftd && best.ftd.ftd ? Number(best.ftd.ftd.daysSince || best.ftd.daysSinceFtd || 0) : 0;
           const st = res.combinedStatus;
           ddCluster = ((ix && ix.dd && (ix.dd.risk === 'HIGH' || ix.dd.risk === 'SEVERE')) || (sp && sp.dd && (sp.dd.risk === 'HIGH' || sp.dd.risk === 'SEVERE')));
-          if (st === 'market_in_correction') { ftdCap = 20; ibdTierLabel = '紅燈 0%–20%'; }
-          else if (st === 'uptrend_under_pressure') { ftdCap = ddCluster ? 20 : 40; ibdTierLabel = ddCluster ? '承壓轉防守 0%–20%' : '橘燈承壓 20%–40%'; }
-          else if (st === 'confirmed_uptrend') {
-            if (ftdAge >= 15) { ftdCap = 80; ibdTierLabel = '綠燈 60%–80%'; }
-            else if (ftdAge >= 5) { ftdCap = 60; ibdTierLabel = '黃燈 40%–60%'; }
-            else { ftdCap = 40; ibdTierLabel = '橘燈 20%–40%'; }
+          if (!snap.officialIbdRange) {
+            if (st === 'market_in_correction') { ftdCap = 20; ibdTierLabel = '紅燈 0%–20%'; }
+            else if (st === 'uptrend_under_pressure') { ftdCap = 40; ibdTierLabel = '橘燈承壓 20%–40%'; }
+            else if (st === 'confirmed_uptrend') {
+              if (ftdAge >= 15) { ftdCap = 80; ibdTierLabel = '綠燈 60%–80%'; }
+              else if (ftdAge >= 5) { ftdCap = 60; ibdTierLabel = '黃燈 40%–60%'; }
+              else { ftdCap = 40; ibdTierLabel = '橘燈 20%–40%'; }
+            }
           }
         }
       }
@@ -12119,7 +12123,7 @@ requestAnimationFrame(alignJournalOrderCostNums);
     } else if (qqqAbove && !defWarn && beCount >= 2 && followRate >= 60) {
       modeTitle = '領先轉強・加速推進';
       modeColor = '#38bdf8';
-      targetMax = Math.min(60, Math.max(ftdCap, 40));
+      targetMax = ftdCap;
       hedgeLvl = '解除（成長領漲）';
       actionTxt = 'QQQ 站穩 21E、攻擊板塊領先、持倉延續率佳：可依單日節奏向上加碼既有贏家（不做空、純多頭＋現金）。';
     }
@@ -12141,7 +12145,7 @@ requestAnimationFrame(alignJournalOrderCostNums);
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0;">
         <div style="background:#0d1422;border:1px solid #1f2b3d;border-radius:8px;padding:10px;">
           <div style="font-size:11px;color:#94a3b8;">自算目標上限 / IBD 官方</div>
-          <div style="font-size:18px;font-weight:800;color:${modeColor};margin-top:2px;">${targetMax}% <span style="font-size:12px;color:#94a3b8;font-weight:600;">vs ${ibdTierLabel}</span></div>
+          <div style="font-size:18px;font-weight:800;color:${modeColor};margin-top:2px;line-height:1.3;">${targetMax}% <span style="font-size:12px;color:#94a3b8;font-weight:600;white-space:nowrap;">vs ${ibdTierLabel}</span></div>
           <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">目前持股 ${heldPct.toFixed(1)}%｜現金 ${cashPct.toFixed(1)}%</div>
         </div>
         <div style="background:#0d1422;border:1px solid #1f2b3d;border-radius:8px;padding:10px;">
@@ -12715,7 +12719,7 @@ window.INDEX_OHLCV = {"^IXIC":[["2024-12-19",19565.66,19623.02,19357.76,19372.77
 })();
 
 
-/* === BUILD_REV 296: Light Slimming Collapsible Summary Bars === */
+/* === BUILD_REV 297: Light Slimming Collapsible Summary Bars === */
 (function(){
   window._slimCardState = window._slimCardState || {};
 
