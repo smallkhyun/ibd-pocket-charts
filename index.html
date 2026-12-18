@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 273 -->
+<!-- BUILD_REV: 274 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -3784,7 +3784,12 @@
   }
   .jn-kv:last-child { border-bottom: 0; padding-bottom: 1px; }
   .jn-kv-k { color: #94a3b8; white-space: nowrap; flex-shrink: 0; }
-  .jn-kv-v { color: #f8fafc; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  .jn-kv-v { color: #f8fafc; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .jn-box-head, .jn-list-head { flex-wrap: wrap; gap: 6px; }
+  .jn-scen-row { padding: 7px 0; border-bottom: 1px solid #172133; font-size: 12.5px; line-height: 1.5; }
+  .jn-scen-row:last-child { border-bottom: 0; padding-bottom: 1px; }
+  .jn-scen-ttl { font-weight: 700; color: #f8fafc; margin-bottom: 3px; }
+  .jn-scen-txt { color: #cbd5e1; word-break: break-word; }
 
   /* Block 2: 持倉與風控 (Sample 1: 2x2 KPI Grid, No Holdings List) */
   .jn-risk-card {
@@ -4532,14 +4537,23 @@
                   <span class="jn-item-price">BUY LMT @$196.06</span>
                 </div>
               </div>
-              <div class="jn-box" style="margin-top:8px;">
+              <div class="jn-box">
                 <div class="jn-box-head">
-                  <span class="jn-box-ttl">12/18 → 下週大盤三劇本預案（轉強 / 震盪 / 轉弱）</span>
+                  <span class="jn-box-ttl">12/18 → 下週大盤三劇本預案</span>
                   <span class="jn-pill jn-warn">橘燈 20%–40% 應變</span>
                 </div>
-                <div class="jn-kv"><span class="jn-kv-k">🟢 轉強（守住 FTD 無 D1–3 出貨）</span><span class="jn-kv-v">下週一動用新 7.5% 額度推升曝險 18.7% → 25%–26%（優先 PLTR +2.5% 加碼 30%；PRVA 滿 10–14 日滯漲則汰弱換 T1 非 IDGT 領袖；上切黃燈則分批推向 35%–45%）</span></div>
-                <div class="jn-kv"><span class="jn-kv-k">🟠 震盪（量縮回測買點、FTD 未破）</span><span class="jn-kv-v">暫停開新檔、曝險停 18%–22% 觀察；嚴守既有硬止損，連 3–5 日滯漲則上移止損至突破日低點</span></div>
-                <div class="jn-kv"><span class="jn-kv-k">🔴 轉弱（D1–3 出貨 / 破 FTD 低點 / QQQ 連 2 日破 21E）</span><span class="jn-kv-v">立即降回紅燈：撤銷所有未成交買單（單日新增歸 0%）、優先清弱勢股（BBIO/PRVA）收回現金 90%+，僅留 SHOP/CPA 保本單守 BE</span></div>
+                <div class="jn-scen-row">
+                  <div class="jn-scen-ttl">🟢 轉強｜守住 FTD、D1–3 無出貨日</div>
+                  <div class="jn-scen-txt">下週一動用新 7.5% 額度，曝險由 18.7% 推升至 25%–26%（優先 PLTR +2.5% 加碼 30%；PRVA 滿 10–14 日滯漲則汰弱換 T1 非 IDGT 領袖；上切黃燈再分批推向 35%–45%）。</div>
+                </div>
+                <div class="jn-scen-row">
+                  <div class="jn-scen-ttl">🟠 震盪｜FTD 未破、個股量縮回測買點</div>
+                  <div class="jn-scen-txt">暫停開新檔、曝險停 18%–22% 觀察；嚴守既有硬止損，連 3–5 日滯漲則上移止損至突破日低點。</div>
+                </div>
+                <div class="jn-scen-row">
+                  <div class="jn-scen-ttl">🔴 轉弱｜D1–3 出貨 / 破 FTD 低點 / QQQ 連 2 日破 21E</div>
+                  <div class="jn-scen-txt">立即降回紅燈：撤銷全部未成交買單（單日新增歸 0%）、優先清弱勢股（BBIO / PRVA）收回現金 90%+，僅留 SHOP / CPA 保本單守 BE。</div>
+                </div>
               </div>
             </div>
             <div class="j-sec-lbl">12/18 盤前交易想法與防守邏輯（橘燈 20%–40%・加碼 1 筆＋集中主倉 1 筆）</div>
