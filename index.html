@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 261 -->
+<!-- BUILD_REV: 262 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -15068,6 +15068,8 @@ function createStockChart(container, overlayEl, item, isModal = false) {
   let rsPill = null;
   let autoFitBtn = null;
   const syncVolPillPos = () => {
+    if (!container || !container.isConnected) return;
+    try {
     const axisW = chart.priceScale("right").width() || 60;
     const rPx = `${Math.ceil(axisW) + 2}px`;
     if (vPill) vPill.style.right = rPx;
@@ -15093,6 +15095,7 @@ function createStockChart(container, overlayEl, item, isModal = false) {
         rsPill.style.right = rPx;
       }
     }
+    } catch (_e) {}
   };
   if (lastBar) {
     const volText = lastBar.volume >= 1e6
