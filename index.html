@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 295 -->
+<!-- BUILD_REV: 296 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -9519,6 +9519,7 @@ renderOpenPositions();
 (function() {
   const DEFAULT_PROXY_URL = 'https://gentle-dust-7421.smallkhyun.workers.dev';
   const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbyXBUEhWg4_NdBgmM4hC-98lBtGZu1RpvgJU_t014hmDCuep_kWLBHrNJDxZ6ZYM76s/exec';
+  let lastSheetFetchAt = 0;
   const LS_URL = 'pm_cf_proxy_url';
   const LS_AUTO = 'pm_cf_auto_60s';
   const getProxyUrl = () => (localStorage.getItem(LS_URL) || DEFAULT_PROXY_URL).trim().replace(/\/+$/, '');
@@ -10302,11 +10303,15 @@ renderOpenPositions();
     }
     try {
       const syms = collectAllSymbols();
+      const shouldFetchSheet = isManual === true || Date.now() - lastSheetFetchAt >= 60000;
       const [qRes, sRes] = await Promise.allSettled([
         fetch(`${baseUrl}?symbols=${encodeURIComponent(syms.join(','))}`, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }),
-        fetch(SHEET_API_URL, { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
+        shouldFetchSheet
+          ? fetch(SHEET_API_URL, { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
+          : Promise.resolve(null)
       ]);
       if (sRes.status === 'fulfilled' && sRes.value) {
+        lastSheetFetchAt = Date.now();
         try {
           const _sig = JSON.stringify(sRes.value);
           localStorage.setItem('pm_sheet_cache_v1', _sig);
@@ -10353,7 +10358,7 @@ renderOpenPositions();
     if (!isAutoOn() || !getProxyUrl()) return;
     const sess = getUsMarketSession();
     if (sess === 'CLOSED') return; // 休盤暫停自動輪詢省電
-    const ms = (sess === 'REGULAR') ? 15000 : 60000;
+    const ms = (sess === 'REGULAR') ? 3000 : 60000;
     autoTimer = setInterval(() => {
       if (document.hidden) return;
       if (getUsMarketSession() === 'CLOSED') {
