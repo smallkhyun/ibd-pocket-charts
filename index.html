@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 287 -->
+<!-- BUILD_REV: 288 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -4531,7 +4531,7 @@
         </div>
 
         <div class="controls" style="margin-bottom:10px;">
-          <input id="wlSearch" class="search-input" type="text" placeholder="搜尋代號、觀察看法或操作計劃（如 PLTR、ANET）..." style="max-width:300px;">
+          <input id="wlSearch" class="search-input" type="text" placeholder="搜尋代號、看法或計畫..." style="max-width:300px;">
           <div class="cts-wl-pills" id="wlQuickPills">
             <button type="button" class="cts-wl-pill active" data-wl-filter="all">全部觀察</button>
             <button type="button" class="cts-wl-pill" data-wl-filter="near">距買點 ≤ 3%</button>
@@ -4551,7 +4551,7 @@
                 <th class="r">初始止損（%）</th>
                 <th class="r sortable" data-sort="rr">3R+ 目標 / R:R ↕</th>
                 <th>觀察看法</th>
-                <th>操作計劃</th>
+                <th>操作計畫</th>
               </tr>
             </thead>
             <tbody id="wlTbody"></tbody>
@@ -6064,7 +6064,7 @@ function renderReports() {
   const rulesHeatEl = document.getElementById('rulesCurHeat');
   if (rulesHeatEl) rulesHeatEl.textContent = `目前 ${repHeatPct.toFixed(2)}%（安全範圍內）`;
 
-  document.getElementById('svgRWrap').innerHTML = LEDGER.map(t => {
+  document.getElementById('svgRWrap').innerHTML = opens.map(t => {
     const pctW = Math.min(100, Math.abs(t.r) * 80);
     const fillCls = t.r >= 0 ? 'gauge-fill-emerald' : 'gauge-fill-rose';
     const init1R = Math.max(0, (t.entry - t.sl) * t.qty);
@@ -7868,7 +7868,7 @@ renderWatchlist = function() {
     const dist = w.entry > 0 ? ((w.close - w.entry) / w.entry) * 100 : 0;
     const slPct = w.entry > 0 ? ((w.sl - w.entry) / w.entry) * 100 : 0;
     const viewTxt = vm.view || w.note || '—';
-    const planTxt = vm.plan || `紅燈停買(0股)；轉燈後距買點 5% 內掛 BUY STP LMT 試單，止損守 ${fmtUsd(w.sl)}。`;
+    const planTxt = vm.plan || `橘燈控倉(20%–40%)；距買點 5% 內評估 BUY STP LMT 試單，止損守 ${fmtUsd(w.sl)}。`;
     return `
       <tr class="clickable" data-ticker="${escHtml(w.ticker)}">
         <td><span class="ticker">${escHtml(w.ticker)}</span><span class="ticker-sub">${escHtml(vm.meta || w.tag)}</span></td>
@@ -10340,7 +10340,7 @@ renderOpenPositions();
 
   const __BAKED_SHEET_SNAPSHOT = {"ok": true, "date": "2026-12-18", "positions": [{"id": "1", "symbol": "PRVA", "entry": 26.4, "initQty": 94, "price": 27.22, "qty": 94, "soldQty": 0, "activeSl": 25.0, "status": "OPEN", "realized": 0, "unrealized": 77.08}, {"id": "6", "symbol": "SHOP", "entry": 150.78, "initQty": 16, "price": 166.63, "qty": 8, "soldQty": 8, "activeSl": 150.78, "status": "OPEN", "realized": 121.44, "unrealized": 126.8}, {"id": "7", "symbol": "CPA", "entry": 149.43, "initQty": 16, "price": 155.51, "qty": 16, "soldQty": 0, "activeSl": 149.43, "status": "OPEN", "realized": 0, "unrealized": 97.28}, {"id": "PM-20261217-ANET-B1", "symbol": "ANET", "entry": 212.26, "initQty": 11, "price": 219.67, "qty": 11, "soldQty": 0, "activeSl": 199.52, "status": "OPEN", "realized": 0, "unrealized": 81.51}, {"id": "PM-20261217-BBIO-B1", "symbol": "BBIO", "entry": 92.3, "initQty": 27, "price": 92.11, "qty": 27, "soldQty": 0, "activeSl": 87.51, "status": "OPEN", "realized": 0, "unrealized": -5.13}], "orders": [{"orderId": "PM-20261218-SHOP-TP2", "symbol": "SHOP", "side": "SELL", "type": "LMT", "qty": 4, "limitPrice": 180.94, "stopPrice": 0, "ocoGroup": "SHOP-OCO-1218", "status": "PENDING", "note": "獲利 +20% 減半鎖利"}, {"orderId": "PM-20261218-SHOP-SL1", "symbol": "SHOP", "side": "SELL", "type": "STP", "qty": 8, "limitPrice": 0, "stopPrice": 150.78, "ocoGroup": "SHOP-OCO-1218", "status": "PENDING", "note": "保本止損"}, {"orderId": "PM-20261218-CPA-TP1", "symbol": "CPA", "side": "SELL", "type": "LMT", "qty": 8, "limitPrice": 161.91, "stopPrice": 0, "ocoGroup": "CPA-OCO-1218", "status": "PENDING", "note": "3.0R 減半鎖利"}, {"orderId": "PM-20261218-CPA-SL1", "symbol": "CPA", "side": "SELL", "type": "STP", "qty": 16, "limitPrice": 0, "stopPrice": 149.43, "ocoGroup": "CPA-OCO-1218", "status": "PENDING", "note": "保本止損"}, {"orderId": "PM-20261218-PRVA-TP1", "symbol": "PRVA", "side": "SELL", "type": "LMT", "qty": 47, "limitPrice": 29.2, "stopPrice": 0, "ocoGroup": "PRVA-OCO-1218", "status": "PENDING", "note": "2.0R 減半鎖利"}, {"orderId": "PM-20261218-PRVA-SL1", "symbol": "PRVA", "side": "SELL", "type": "STP", "qty": 94, "limitPrice": 0, "stopPrice": 25.0, "ocoGroup": "PRVA-OCO-1218", "status": "PENDING", "note": "結構止損(-5.3%)"}, {"orderId": "PM-20261218-ANET-TP1", "symbol": "ANET", "side": "SELL", "type": "LMT", "qty": 5, "limitPrice": 254.71, "stopPrice": 0, "ocoGroup": "ANET-OCO-1218", "status": "PENDING", "note": "+20% (3.33R) 減半鎖利"}, {"orderId": "PM-20261218-ANET-SL1", "symbol": "ANET", "side": "SELL", "type": "STP", "qty": 11, "limitPrice": 0, "stopPrice": 199.52, "ocoGroup": "ANET-OCO-1218", "status": "PENDING", "note": "初始止損(-6.0%)"}, {"orderId": "PM-20261218-BBIO-TP1", "symbol": "BBIO", "side": "SELL", "type": "LMT", "qty": 13, "limitPrice": 110.76, "stopPrice": 0, "ocoGroup": "BBIO-OCO-1218", "status": "PENDING", "note": "+20% (3.85R) 減半鎖利"}, {"orderId": "PM-20261218-BBIO-SL1", "symbol": "BBIO", "side": "SELL", "type": "STP", "qty": 27, "limitPrice": 0, "stopPrice": 87.51, "ocoGroup": "BBIO-OCO-1218", "status": "PENDING", "note": "結構止損(-5.2%)"}, {"orderId": "PM-20261218-ANET-ADD1", "symbol": "ANET", "side": "BUY", "type": "STP_LMT", "qty": 5, "stopPrice": 221.81, "limitPrice": 222.87, "initialStopLoss": 207.3, "ocoGroup": "ANET-ADD-1218", "orderSession": "PREMARKET", "status": "PENDING", "note": "贏家加碼+30%｜+4.5%續強觸價（限$222.87嚴守+5%買區），成交後全倉16股SL升至$207.30(最差-6.99%)"}, {"orderId": "PM-20261218-PLTR-B1", "symbol": "PLTR", "side": "BUY", "type": "STP_LMT", "qty": 20, "stopPrice": 195.1, "limitPrice": 196.06, "initialStopLoss": 182.34, "ocoGroup": "PLTR-ENTRY-1218", "orderSession": "PREMARKET", "status": "PENDING", "note": "四巫日橘燈試水(3.93%/Heat 0.27%)｜轉強觸價$195.10限$196.06(買點+2%內)，SL $182.34(-7.00%)"}], "updatedAt": "2026-12-18T07:00:00Z", "newBuyEstExposurePct": 5.04, "newBuyEstHeatPct": 0.27, "sha256": "f3a231d32f203af896fd41513a6ec0bc20a0064f0209ec64501b510af9ead024"};
 window.__BAKED_SHEET_SNAPSHOT = __BAKED_SHEET_SNAPSHOT;
-window.BUILD_REV = '287';
+window.BUILD_REV = '288';
   const _hydrateSheetIfChanged = (sd, saveToCache) => {
     if (!sd || typeof sd !== 'object') return false;
     let sig = '';
@@ -11299,7 +11299,13 @@ requestAnimationFrame(alignJournalOrderCostNums);
     const opens = (Array.isArray(LEDGER) ? LEDGER : []).filter(t => String(t.status || '').toUpperCase() === 'OPEN');
     const snapOrders = (window.__BAKED_SHEET_SNAPSHOT && Array.isArray(window.__BAKED_SHEET_SNAPSHOT.orders))
       ? window.__BAKED_SHEET_SNAPSHOT.orders : [];
-    const buys = snapOrders.filter(o => String(o.side || '').toUpperCase() === 'BUY' && String(o.status || '').toUpperCase() === 'PENDING');
+    const openBySym = {};
+    opens.forEach(t => { openBySym[t.ticker] = (openBySym[t.ticker] || 0) + Number(t.qty || 0); });
+    const buys = snapOrders.filter(o => {
+      if (String(o.side || '').toUpperCase() !== 'BUY' || String(o.status || '').toUpperCase() !== 'PENDING') return false;
+      if (String(o.note || '').includes('加碼') || String(o.orderId || '').includes('B2')) return true;
+      return !openBySym[o.symbol];
+    });
 
     const portBuckets = {};
     let totalActiveVal = 0;
@@ -11316,7 +11322,7 @@ requestAnimationFrame(alignJournalOrderCostNums);
       const b = bucketOf(o.symbol, '');
       if (!portBuckets[b]) portBuckets[b] = { val: 0, syms: [] };
       portBuckets[b].val += val;
-      const tag = `${o.symbol}(掛單)`;
+      const tag = openBySym[o.symbol] ? `${o.symbol}(加碼單)` : `${o.symbol}(掛單)`;
       if (!portBuckets[b].syms.includes(tag)) portBuckets[b].syms.push(tag);
       totalActiveVal += val;
     });
@@ -11376,7 +11382,7 @@ requestAnimationFrame(alignJournalOrderCostNums);
           ${portRows || '<div class="muted" style="font-size:12px;">尚無部位</div>'}
         </div>
         <div class="cts-throttle-box">
-          <div style="font-size:12px;font-weight:700;color:#e2e8f0;margin-bottom:6px;">觀察清單板塊分佈（${wlAll.length} 檔）</div>
+          <div style="font-size:12px;font-weight:700;color:#e2e8f0;margin-bottom:6px;">篩選池板塊結構（T1+T2 共 ${wlAll.length} 檔）</div>
           ${wlRows || '<div class="muted" style="font-size:12px;">尚無資料</div>'}
         </div>
       </div>
@@ -11859,6 +11865,19 @@ requestAnimationFrame(alignJournalOrderCostNums);
     renderExitManagerCard();
     renderPostmortemPanel();
   }
+  window.refreshCtsDynamicCards = function() {
+    if (window._ctsRafPending) return;
+    window._ctsRafPending = true;
+    requestAnimationFrame(() => {
+      window._ctsRafPending = false;
+      try {
+        renderDataFreshnessStrip();
+        renderExposureThrottleCard();
+        renderSectorClusterCard();
+        renderExitManagerCard();
+      } catch (e) {}
+    });
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', runCtsHydrators);
   else runCtsHydrators();
 })();
@@ -12375,6 +12394,20 @@ window.INDEX_OHLCV = {"^IXIC":[["2024-12-19",19565.66,19623.02,19357.76,19372.77
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindRepSubTabs);
   else bindRepSubTabs();
+})();
+
+
+/* === BUILD_REV 288: Keep CTS Dynamic Cards Synced After Live API Refresh === */
+(function(){
+  if (typeof renderOpenPositions === 'function' && !renderOpenPositions._ctsWrapped) {
+    const _origROP = renderOpenPositions;
+    renderOpenPositions = function() {
+      const r = _origROP.apply(this, arguments);
+      if (typeof window.refreshCtsDynamicCards === 'function') window.refreshCtsDynamicCards();
+      return r;
+    };
+    renderOpenPositions._ctsWrapped = true;
+  }
 })();
 
 </script>
