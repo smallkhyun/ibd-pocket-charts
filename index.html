@@ -4177,7 +4177,7 @@
 
 
 
-/* === BUILD_REV 295: Light Slimming (Collapsible 1-Line Summary Bars) === */
+/* === BUILD_REV 296: Light Slimming (Collapsible 1-Line Summary Bars) === */
 .slim-host{padding:0 !important;overflow:hidden}
 .slim-host.cts-fresh-strip{display:block !important;padding:0 !important}
 .slim-bar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:transparent;border:0;color:#e2e8f0;font-family:inherit;font-size:12.5px;cursor:pointer;text-align:left;transition:background .15s ease}
@@ -4311,6 +4311,7 @@
       </div>
 
       <div id="marketPulseSelfCalcCard" class="mp-card"></div>
+        <div id="fastExposureModelCard" class="card" style="margin-bottom:14px;"></div>
         <div id="exposureThrottleCard" class="card" style="margin-bottom:14px;"></div>
     </section>
 
@@ -9519,7 +9520,6 @@ renderOpenPositions();
 (function() {
   const DEFAULT_PROXY_URL = 'https://gentle-dust-7421.smallkhyun.workers.dev';
   const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbyXBUEhWg4_NdBgmM4hC-98lBtGZu1RpvgJU_t014hmDCuep_kWLBHrNJDxZ6ZYM76s/exec';
-  let lastSheetFetchAt = 0;
   const LS_URL = 'pm_cf_proxy_url';
   const LS_AUTO = 'pm_cf_auto_60s';
   const getProxyUrl = () => (localStorage.getItem(LS_URL) || DEFAULT_PROXY_URL).trim().replace(/\/+$/, '');
@@ -10303,15 +10303,11 @@ renderOpenPositions();
     }
     try {
       const syms = collectAllSymbols();
-      const shouldFetchSheet = isManual === true || Date.now() - lastSheetFetchAt >= 60000;
       const [qRes, sRes] = await Promise.allSettled([
         fetch(`${baseUrl}?symbols=${encodeURIComponent(syms.join(','))}`, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }),
-        shouldFetchSheet
-          ? fetch(SHEET_API_URL, { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
-          : Promise.resolve(null)
+        fetch(SHEET_API_URL, { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
       ]);
       if (sRes.status === 'fulfilled' && sRes.value) {
-        lastSheetFetchAt = Date.now();
         try {
           const _sig = JSON.stringify(sRes.value);
           localStorage.setItem('pm_sheet_cache_v1', _sig);
@@ -10358,7 +10354,7 @@ renderOpenPositions();
     if (!isAutoOn() || !getProxyUrl()) return;
     const sess = getUsMarketSession();
     if (sess === 'CLOSED') return; // 休盤暫停自動輪詢省電
-    const ms = (sess === 'REGULAR') ? 3000 : 60000;
+    const ms = (sess === 'REGULAR') ? 15000 : 60000;
     autoTimer = setInterval(() => {
       if (document.hidden) return;
       if (getUsMarketSession() === 'CLOSED') {
@@ -11904,6 +11900,7 @@ requestAnimationFrame(alignJournalOrderCostNums);
     renderExitManagerCard();
     renderPostmortemPanel();
     renderRulesLiveBanner();
+    renderFastExposureModelCard();
   }
 
   function renderRulesLiveBanner() {
@@ -12036,6 +12033,140 @@ requestAnimationFrame(alignJournalOrderCostNums);
     });
   }
 
+
+  window.FAST_EXPOSURE_SNAPSHOT = {"asOf": "2026-12-18", "qqq": {"close": 677.9, "ema21": 654.66, "vsEma21Pct": 3.55, "above21e": true, "twoCloseBreak": false, "prevClose": 667.39, "prevEma21": 652.34, "prevLow": 650.19, "lastLow": 663.34}, "rotation20d": {"defensiveAvgPct": -0.19, "offensiveAvgPct": 3.79, "spreadDefMinusOffPct": -3.97, "defensiveWarning": false, "tickers": {"XLU": -0.09, "XLP": -0.8, "XLV": 0.33, "XLK": 4.72, "XLY": 1.54, "QQQ": 5.09, "SPY": 1.61}}, "policy": "LONG_ONLY_CASH_FIRST"};
+  function renderFastExposureModelCard() {
+    const el = document.getElementById('fastExposureModelCard');
+    if (!el) return;
+    const snap = window.FAST_EXPOSURE_SNAPSHOT || {};
+    const qqq = snap.qqq || {};
+    const rot = snap.rotation20d || {};
+
+    // Account metrics from live LEDGER
+    const ledger = Array.isArray(window.LEDGER) ? window.LEDGER : (typeof LEDGER !== 'undefined' && Array.isArray(LEDGER) ? LEDGER : []);
+    const opens = ledger.filter(t => String(t.status || '').toUpperCase() === 'OPEN');
+    const closed = ledger.filter(t => String(t.status || '').toUpperCase() === 'CLOSED');
+    const totRealized = ledger.reduce((s, t) => s + Number(t.realized || 0), 0);
+    const totUnrealized = opens.reduce((s, t) => s + Number(t.unrealized || 0), 0);
+    const nav = 100000 + totRealized + totUnrealized;
+    const heldVal = opens.reduce((s, t) => s + Number(t.qty || 0) * Number(t.close || t.price || t.entry || 0), 0);
+    const heldPct = nav > 0 ? (heldVal / nav * 100) : 0;
+    const cashPct = Math.max(0, 100 - heldPct);
+    const winCount = opens.filter(t => Number(t.unrealized || 0) > 0).length;
+    const beCount = opens.filter(t => {
+      const e = Number(t.entry || 0), sl = Number(t.activeSl || t.sl || 0);
+      return e > 0 && sl >= e - 0.02;
+    }).length;
+    const followRate = opens.length > 0 ? (winCount / opens.length * 100) : 0;
+    let consecLosses = 0;
+    for (let i = closed.length - 1; i >= 0; i--) {
+      if (Number(closed[i].realized || 0) < 0) consecLosses++;
+      else break;
+    }
+
+    // FTD cap overlay from self-computing engine
+    let ftdCap = 40;
+    let ibdTierLabel = '橘燈 20%–40%';
+    let ddCluster = false;
+    try {
+      if (typeof window.computeMarketPulseEngine === 'function' && window.INDEX_OHLCV) {
+        const res = window.computeMarketPulseEngine(window.INDEX_OHLCV);
+        if (!res.dataGap && res.indices) {
+          const ix = res.indices['^IXIC'], sp = res.indices['^GSPC'];
+          const best = (ix && ix.ftd && ix.ftd.state === 'FTD_CONFIRMED') ? ix : (sp || ix);
+          const ftdAge = best && best.ftd && best.ftd.ftd ? Number(best.ftd.ftd.daysSince || best.ftd.daysSinceFtd || 0) : 0;
+          const st = res.combinedStatus;
+          ddCluster = ((ix && ix.dd && (ix.dd.risk === 'HIGH' || ix.dd.risk === 'SEVERE')) || (sp && sp.dd && (sp.dd.risk === 'HIGH' || sp.dd.risk === 'SEVERE')));
+          if (st === 'market_in_correction') { ftdCap = 20; ibdTierLabel = '紅燈 0%–20%'; }
+          else if (st === 'uptrend_under_pressure') { ftdCap = ddCluster ? 20 : 40; ibdTierLabel = ddCluster ? '承壓轉防守 0%–20%' : '橘燈承壓 20%–40%'; }
+          else if (st === 'confirmed_uptrend') {
+            if (ftdAge >= 15) { ftdCap = 80; ibdTierLabel = '綠燈 60%–80%'; }
+            else if (ftdAge >= 5) { ftdCap = 60; ibdTierLabel = '黃燈 40%–60%'; }
+            else { ftdCap = 40; ibdTierLabel = '橘燈 20%–40%'; }
+          }
+        }
+      }
+    } catch (e) {}
+
+    // Cash-first fast-twitch defense tier (LONG ONLY, ZERO SHORTING)
+    const defWarn = Boolean(rot.defensiveWarning); // Def - Off >= +3%
+    const qqqBreak = Boolean(qqq.twoCloseBreak);
+    const qqqAbove = Boolean(qqq.above21e);
+    const eqHist = typeof EQUITY_HISTORY !== 'undefined' && Array.isArray(EQUITY_HISTORY) ? EQUITY_HISTORY : [];
+    const peakEq = eqHist.reduce((m, x) => Math.max(m, Number(x.eq || 100000)), Math.max(100000, nav));
+    const ddPct = peakEq > 0 ? Math.max(0, (peakEq - nav) / peakEq * 100) : 0;
+    const unlockOk = (nav >= 100000) && (beCount >= 2 || consecLosses === 0) && !ddCluster;
+    const isHalved = ddPct >= 5 || ddCluster || (consecLosses >= 3 && !unlockOk);
+
+    let modeTitle = '常態試水・允許加碼贏家';
+    let modeColor = '#34d399';
+    let targetMax = ftdCap;
+    let actionTxt = '純多頭配置：可依單筆 0.50% 風險優先向上加碼既有贏家，嚴守 6.5% 總 Open Heat。';
+    let hedgeLvl = '無避險警報';
+
+    if (qqqBreak) {
+      modeTitle = '二級避險・拉高現金防守';
+      modeColor = '#fb7185';
+      targetMax = Math.min(ftdCap, 20);
+      hedgeLvl = '二級（拉高現金至 80%+）';
+      actionTxt = 'QQQ 連 2 日收盤低於 21E 且破前低：停止新買、砍弱留強，將總曝險壓回 0%–20%（不做空）。';
+    } else if (defWarn || (opens.length >= 3 && followRate < 40)) {
+      modeTitle = '一級避險・先關水龍頭';
+      modeColor = '#fbbf24';
+      targetMax = Math.min(ftdCap, Math.max(20, Math.round(heldPct)));
+      hedgeLvl = '一級（凍結新買・取消買單）';
+      actionTxt = '領先轉弱訊號觸發：單日新增降為 0%，收緊無獲利墊持倉止損，保留既有厚利股。';
+    } else if (qqqAbove && !defWarn && beCount >= 2 && followRate >= 60) {
+      modeTitle = '領先轉強・加速推進';
+      modeColor = '#38bdf8';
+      targetMax = Math.min(60, Math.max(ftdCap, 40));
+      hedgeLvl = '解除（成長領漲）';
+      actionTxt = 'QQQ 站穩 21E、攻擊板塊領先、持倉延續率佳：可依單日節奏向上加碼既有贏家（不做空、純多頭＋現金）。';
+    }
+
+    if (isHalved) {
+      actionTxt = '⚠️ 帳戶觸發自動減半檔（0.25% 風險）｜' + actionTxt;
+    }
+
+    const spreadVal = Number(rot.spreadDefMinusOffPct || 0);
+    const spreadStr = (spreadVal >= 0 ? '+' : '') + spreadVal.toFixed(2) + '%';
+    const qqqVsStr = (Number(qqq.vsEma21Pct || 0) >= 0 ? '+' : '') + Number(qqq.vsEma21Pct || 0).toFixed(2) + '%';
+    const barW = Math.min(100, targetMax > 0 ? (heldPct / targetMax * 100) : 0);
+
+    el.innerHTML = `
+      <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span>⚡ 自算快慢雙速 Exposure 模型 <span style="font-size:11px;font-weight:600;color:#94a3b8;margin-left:6px;">純多頭＋拉高現金（零做空）</span></span>
+        <span style="font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(15,23,42,.8);border:1px solid ${modeColor};color:${modeColor};">${modeTitle}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0;">
+        <div style="background:#0d1422;border:1px solid #1f2b3d;border-radius:8px;padding:10px;">
+          <div style="font-size:11px;color:#94a3b8;">自算目標上限 / IBD 官方</div>
+          <div style="font-size:18px;font-weight:800;color:${modeColor};margin-top:2px;">${targetMax}% <span style="font-size:12px;color:#94a3b8;font-weight:600;">vs ${ibdTierLabel}</span></div>
+          <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">目前持股 ${heldPct.toFixed(1)}%｜現金 ${cashPct.toFixed(1)}%</div>
+        </div>
+        <div style="background:#0d1422;border:1px solid #1f2b3d;border-radius:8px;padding:10px;">
+          <div style="font-size:11px;color:#94a3b8;">QQQ 21E 短週期開關</div>
+          <div style="font-size:16px;font-weight:700;color:${qqqBreak ? '#fb7185' : (qqqAbove ? '#34d399' : '#fbbf24')};margin-top:2px;">${qqqBreak ? '破位防守' : (qqqAbove ? '多頭站穩' : '跌破觀察')} (${qqqVsStr})</div>
+          <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">收盤 $${Number(qqq.close || 0).toFixed(2)} / 21E $${Number(qqq.ema21 || 0).toFixed(2)}</div>
+        </div>
+        <div style="background:#0d1422;border:1px solid #1f2b3d;border-radius:8px;padding:10px;">
+          <div style="font-size:11px;color:#94a3b8;">防禦 vs 攻擊 20日輪動</div>
+          <div style="font-size:16px;font-weight:700;color:${defWarn ? '#fb7185' : '#34d399'};margin-top:2px;">${spreadStr} <span style="font-size:11px;font-weight:600;">${defWarn ? '防禦警戒' : '攻擊領漲'}</span></div>
+          <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">防禦 ${Number(rot.defensiveAvgPct || 0).toFixed(2)}% vs 攻擊 ${Number(rot.offensiveAvgPct || 0).toFixed(2)}%</div>
+        </div>
+        <div style="background:#0d1422;border:1px solid #1f2b3d;border-radius:8px;padding:10px;">
+          <div style="font-size:11px;color:#94a3b8;">避險燈 / 持倉延續率</div>
+          <div style="font-size:15px;font-weight:700;color:${modeColor};margin-top:2px;">${hedgeLvl}</div>
+          <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">獲利 ${winCount}/${opens.length} (${followRate.toFixed(0)}%)｜BE ${beCount} 檔｜${isHalved ? '減半檔' : '常態檔'}</div>
+        </div>
+      </div>
+      <div style="height:6px;background:#1e293b;border-radius:999px;overflow:hidden;margin-bottom:8px;">
+        <div style="height:100%;width:${barW}%;background:${modeColor};transition:width .3s ease;"></div>
+      </div>
+      <div style="font-size:12px;color:#e2e8f0;line-height:1.5;">${actionTxt} <span style="color:#64748b;margin-left:6px;">資料日：${snap.asOf || '—'}</span></div>
+    `;
+  }
+
   window.refreshCtsDynamicCards = function() {
     if (window._ctsRafPending) return;
     window._ctsRafPending = true;
@@ -12047,6 +12178,7 @@ requestAnimationFrame(alignJournalOrderCostNums);
         renderSectorClusterCard();
         renderExitManagerCard();
         renderRulesLiveBanner();
+        renderFastExposureModelCard();
       } catch (e) {}
     });
   };
@@ -12583,7 +12715,7 @@ window.INDEX_OHLCV = {"^IXIC":[["2024-12-19",19565.66,19623.02,19357.76,19372.77
 })();
 
 
-/* === BUILD_REV 295: Light Slimming Collapsible Summary Bars === */
+/* === BUILD_REV 296: Light Slimming Collapsible Summary Bars === */
 (function(){
   window._slimCardState = window._slimCardState || {};
 
