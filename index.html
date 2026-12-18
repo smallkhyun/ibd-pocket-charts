@@ -11898,7 +11898,139 @@ requestAnimationFrame(alignJournalOrderCostNums);
     renderWorstCaseRiskCard();
     renderExitManagerCard();
     renderPostmortemPanel();
+    renderRulesLiveBanner();
   }
+
+  function renderRulesLiveBanner() {
+    const view = document.getElementById('view-rules');
+    if (!view) return;
+    const banner = view.querySelector('.regime-banner');
+    const tcards = Array.from(view.querySelectorAll('#rules-tiers .tcard'));
+    if (!banner || tcards.length < 5) return;
+
+    // 1. Live account metrics from LEDGER (auto-refreshed by Apps Script Live API)
+    const ledger = Array.isArray(window.LEDGER) ? window.LEDGER : (typeof LEDGER !== 'undefined' && Array.isArray(LEDGER) ? LEDGER : []);
+    const opens = ledger.filter(t => String(t.status || '').toUpperCase() === 'OPEN');
+    const closed = ledger.filter(t => String(t.status || '').toUpperCase() === 'CLOSED');
+    const totRealized = ledger.reduce((s, t) => s + Number(t.realized || 0), 0);
+    const totUnrealized = opens.reduce((s, t) => s + Number(t.unrealized || 0), 0);
+    const nav = 100000 + totRealized + totUnrealized;
+    const openHeatUsd = opens.reduce((s, t) => {
+      const e = Number(t.entry || 0), sl = Number(t.activeSl || t.sl || 0), q = Number(t.qty || 0);
+      return s + (e > sl && sl > 0 ? (e - sl) * q : 0);
+    }, 0);
+    const openHeatPct = nav > 0 ? (openHeatUsd / nav * 100) : 0;
+    const beCount = opens.filter(t => {
+      const e = Number(t.entry || 0), sl = Number(t.activeSl || t.sl || 0);
+      return e > 0 && sl >= e - 0.02;
+    }).length;
+    let consecLosses = 0;
+    for (let i = closed.length - 1; i >= 0; i--) {
+      if (Number(closed[i].realized || 0) < 0) consecLosses++;
+      else break;
+    }
+    const eqHist = typeof EQUITY_HISTORY !== 'undefined' && Array.isArray(EQUITY_HISTORY) ? EQUITY_HISTORY : [];
+    const peakEq = eqHist.reduce((m, x) => Math.max(m, Number(x.eq || 100000)), Math.max(100000, nav));
+    const ddPct = peakEq > 0 ? Math.max(0, (peakEq - nav) / peakEq * 100) : 0;
+
+    // 2. Live market regime from self-computing FTD & DD engine
+    let tierIdx = 1; // default Orange Light 20%-40%
+    let ddCluster = false;
+    try {
+      if (typeof window.computeMarketPulseEngine === 'function' && window.INDEX_OHLCV) {
+        const res = window.computeMarketPulseEngine(window.INDEX_OHLCV);
+        if (!res.dataGap && res.indices) {
+          const ix = res.indices['^IXIC'], sp = res.indices['^GSPC'];
+          const best = (ix && ix.ftd && ix.ftd.state === 'FTD_CONFIRMED') ? ix : (sp || ix);
+          const st = res.combinedStatus;
+          const riskIx = ix && ix.dd ? ix.dd.risk : 'NORMAL';
+          const riskSp = sp && sp.dd ? sp.dd.risk : 'NORMAL';
+          ddCluster = (riskIx === 'HIGH' || riskIx === 'SEVERE' || riskSp === 'HIGH' || riskSp === 'SEVERE');
+          const ptOn = Boolean((ix && ix.dd && ix.dd.powerTrend && ix.dd.powerTrend.active) || (sp && sp.dd && sp.dd.powerTrend && sp.dd.powerTrend.active));
+          const ftdAge = best && best.ftd && best.ftd.ftd ? Number(best.ftd.ftd.daysSince || best.ftd.daysSinceFtd || 0) : 0;
+          if (st === 'market_in_correction') tierIdx = 0;
+          else if (st === 'uptrend_under_pressure') tierIdx = ddCluster ? 0 : 1;
+          else if (st === 'confirmed_uptrend') {
+            if (ptOn && !ddCluster && ftdAge >= 15) tierIdx = 4;
+            else if (ftdAge >= 15) tierIdx = 3;
+            else if (ftdAge >= 5) tierIdx = 2;
+            else tierIdx = 1;
+          }
+        }
+      }
+    } catch (e) {}
+
+    // 3. Auto-Scaling State Machine (Normal 100% vs Half-Size 50%)
+    const tiers = [
+      { label: '紅燈全面防守（0%–20%）', pct: '0%–20%', baseRisk: 0, riskRange: '0%（停新買）', heatCap: '≤ 1.5%（$1,500）', heatMax: 1.5, daily: '0% / 0%', subPct: '只留厚利最強股守盤前止損單', subDaily: '全面停開新倉與加碼單', cls: 'neg' },
+      { label: '橘燈底部試水（20%–40%）', pct: '20%–40%', baseRisk: 0.50, riskRange: '0.50%–0.75%', heatCap: '1.5%–3.0%（$1,500–$3,000）', heatMax: 3.0, daily: '≤ 5%–7.5% / ≤ 0.75%', subPct: 'FTD 確認後底部試水，優先加碼贏家', subDaily: '嚴守單日節奏・優先向上加碼既有贏家', cls: 'warn' },
+      { label: '黃燈雙向過渡（40%–60%）', pct: '40%–60%', baseRisk: 0.75, riskRange: '0.75%–1.00%', heatCap: '2.5%–4.0%（頂 4.5%）', heatMax: 4.5, daily: '≤ 10% / ≤ 1.00%', subPct: '試單獲利移 BE 釋放 Heat 後逐步加碼', subDaily: '單日新增不超 10%・獲利推進', cls: 'warn' },
+      { label: '綠燈多頭確認（60%–80%）', pct: '60%–80%', baseRisk: 1.00, riskRange: '1.00%–1.25%', heatCap: '3.5%–5.0%（$3,500–$5,000）', heatMax: 5.0, daily: '≤ 15% / ≤ 1.25%', subPct: '集中 6–8 檔，買區 5% 內完成 50/30/20', subDaily: '嚴守單日 15% 上限・重倉領袖', cls: 'pos' },
+      { label: '深綠強勢多頭（80%–100%）', pct: '80%–100%', baseRisk: 1.25, riskRange: '1.25%–1.50%', heatCap: '4.0%–5.5%（頂 6.5%）', heatMax: 6.5, daily: '≤ 20% / ≤ 1.50%', subPct: 'Power Trend 全面投入龍頭', subDaily: '嚴控 25 日出貨日堆積', cls: 'pos' }
+    ];
+    const cur = tiers[tierIdx] || tiers[1];
+    const unlockOk = (nav >= 100000) && (beCount >= 2 || consecLosses === 0) && (tierIdx >= 1) && !ddCluster;
+    const isHalved = (tierIdx >= 1) && (ddPct >= 5 || ddCluster || (consecLosses >= 3 && !unlockOk));
+    const effRisk = cur.baseRisk > 0 ? (isHalved ? cur.baseRisk * 0.5 : cur.baseRisk) : 0;
+    const riskTxt = cur.baseRisk === 0 ? '0%（停新買）' : (effRisk.toFixed(2) + '%（' + (isHalved ? '減半檔' : '常態檔') + '）');
+    const badgeTxt = cur.baseRisk === 0
+      ? '全面停新買・凍結加碼'
+      : (isHalved
+          ? ('減半檔 ' + effRisk.toFixed(2) + '%・自動回撤保護中')
+          : ('常態檔 ' + effRisk.toFixed(2) + '%・自動升降檔'));
+    const badgeStyle = cur.baseRisk === 0
+      ? 'background:rgba(244,63,94,.18);color:#fda4af;border-color:rgba(244,63,94,.45)'
+      : (isHalved
+          ? 'background:rgba(244,63,94,.16);color:#fda4af;border-color:rgba(244,63,94,.4)'
+          : 'background:rgba(245,158,11,.18);color:#fbbf24;border-color:rgba(245,158,11,.45)');
+
+    // 4. Patch banner DOM
+    const titleSpan = banner.querySelector('.regime-banner-title > span:first-child');
+    const badgeSpan = banner.querySelector('.regime-banner-title > span:nth-child(2)');
+    if (titleSpan) titleSpan.textContent = '⚡ 當前生效規則｜' + cur.label;
+    if (badgeSpan) {
+      badgeSpan.textContent = badgeTxt;
+      badgeSpan.setAttribute('style', badgeStyle);
+    }
+    const kpis = banner.querySelectorAll('.regime-kpi');
+    if (kpis.length >= 4) {
+      kpis[0].querySelector('.regime-kpi-val').textContent = cur.pct;
+      kpis[0].querySelector('.regime-kpi-val').className = 'regime-kpi-val ' + cur.cls;
+      kpis[0].querySelector('.regime-kpi-sub').textContent = cur.subPct;
+
+      kpis[1].querySelector('.regime-kpi-val').textContent = riskTxt;
+      kpis[1].querySelector('.regime-kpi-val').className = 'regime-kpi-val ' + (isHalved ? 'neg' : cur.cls);
+      kpis[1].querySelector('.regime-kpi-sub').textContent = cur.baseRisk === 0
+        ? '專心建觀察名單待 FTD'
+        : ('標準 ' + cur.riskRange + '｜淨值 $' + Math.round(nav).toLocaleString() + '・BE ' + beCount + ' 檔');
+
+      kpis[2].querySelector('.regime-kpi-val').textContent = cur.heatCap;
+      kpis[2].querySelector('.regime-kpi-sub').textContent = '目前 ' + openHeatPct.toFixed(2) + '%（' + (openHeatPct <= cur.heatMax ? '安全範圍內' : '已達上限') + '）';
+
+      kpis[3].querySelector('.regime-kpi-val').textContent = cur.daily;
+      kpis[3].querySelector('.regime-kpi-val').className = 'regime-kpi-val ' + cur.cls;
+      kpis[3].querySelector('.regime-kpi-sub').textContent = cur.subDaily;
+    }
+
+    // 5. Auto-move active highlight in 5-tier cards
+    tcards.forEach((card, idx) => {
+      const left = card.querySelector('.tcard-left');
+      const oldLive = card.querySelector('.badge-live');
+      if (oldLive) oldLive.remove();
+      if (idx === tierIdx) {
+        card.classList.add('is-active');
+        if (left) {
+          const b = document.createElement('span');
+          b.className = 'badge-live';
+          b.textContent = '目前生效中';
+          left.appendChild(b);
+        }
+      } else {
+        card.classList.remove('is-active');
+      }
+    });
+  }
+
   window.refreshCtsDynamicCards = function() {
     if (window._ctsRafPending) return;
     window._ctsRafPending = true;
@@ -11909,6 +12041,7 @@ requestAnimationFrame(alignJournalOrderCostNums);
         renderExposureThrottleCard();
         renderSectorClusterCard();
         renderExitManagerCard();
+        renderRulesLiveBanner();
       } catch (e) {}
     });
   };
