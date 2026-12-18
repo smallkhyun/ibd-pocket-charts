@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 286 -->
+<!-- BUILD_REV: 287 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -4175,6 +4175,16 @@
 }
 
 
+
+/* === BUILD_REV 287: Plan B Tab Reorganization (Reports Sub-Tabs) === */
+.rep-subnav{display:inline-flex;gap:6px;padding:4px;border:1px solid var(--border);border-radius:10px;background:rgba(15,23,42,.55);margin-bottom:14px;flex-wrap:wrap}
+.rep-subtab{border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:700;padding:7px 14px;border-radius:8px;cursor:pointer;transition:all .15s ease;font-family:inherit}
+.rep-subtab:hover{color:#e2e8f0}
+.rep-subtab.active{background:rgba(56,189,248,.16);color:#38bdf8;box-shadow:inset 0 0 0 1px rgba(56,189,248,.35)}
+.rep-pane{display:none}
+.rep-pane.active{display:block}
+#view-watchlist .grid-2-eq{margin-bottom:14px}
+
 /* === BUILD_REV 285: Self-Computing FTD & Distribution Day Card === */
 .mp-card { padding: 14px 16px; border: 1px solid rgba(148,163,184,0.22); border-radius: 12px; background: rgba(15,23,42,0.78); margin-bottom: 14px; }
 .mp-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
@@ -4232,12 +4242,12 @@
     </div>
 
     <nav class="nav" id="mainNav">
+      <button class="nav-btn" data-view="dashboard"><span class="nav-desk-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4-5"/><path d="M3 19h18"/></svg><span>大盤與戰情</span></span><span class="nav-tag">FTD</span><span class="nav-m-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4-5"/><path d="M3 19h18"/></svg><span class="m-lbl">戰情</span></span></button>
       <button class="nav-btn active" data-view="aipicks"><span class="nav-desk-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M7 5v14"/><rect x="5" y="9" width="4" height="6" fill="currentColor"/><path d="M17 3v14"/><rect x="15" y="7" width="4" height="6"/></svg><span>AI選股</span></span><span class="nav-tag">K線</span><span class="nav-m-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M7 5v14"/><rect x="5" y="9" width="4" height="6" fill="currentColor"/><path d="M17 3v14"/><rect x="15" y="7" width="4" height="6"/></svg><span class="m-lbl">選股</span></span></button>
-      <button class="nav-btn" data-view="dashboard"><span class="nav-desk-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4-5"/><path d="M3 19h18"/></svg><span>績效總覽</span></span><span class="nav-tag">3單</span><span class="nav-m-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4-5"/><path d="M3 19h18"/></svg><span class="m-lbl">總覽</span></span></button>
-      <button class="nav-btn" data-view="calendar"><span class="nav-desk-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><rect x="3" y="5" width="18" height="16"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="M8 15h3v3H8z" fill="currentColor"/></svg><span>交易日誌</span></span><span class="nav-tag">12月</span><span class="nav-m-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><rect x="3" y="5" width="18" height="16"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="M8 15h3v3H8z" fill="currentColor"/></svg><span class="m-lbl">月曆</span></span></button>
       <button class="nav-btn" data-view="watchlist"><span class="nav-desk-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span>部位與觀察</span></span><span class="nav-tag">5持</span><span class="nav-m-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span class="m-lbl">部位</span></span></button>
-      <button class="nav-btn" data-view="ledger"><span class="nav-desk-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 6h16M4 12h12M4 18h8"/><path d="M16 15l2 2 4-4"/></svg><span>掛單與流水帳</span><span class="nav-exec-badge" id="navExecBadge"></span></span><span class="nav-tag">掛單</span><span class="nav-m-only"><span class="nav-ico-wrap"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 6h16M4 12h12M4 18h8"/><path d="M16 15l2 2 4-4"/></svg><span class="nav-exec-badge-mob" id="navExecBadgeMob"></span></span><span class="m-lbl">掛單</span></span></button>
-      <button class="nav-btn" data-view="reports"><span class="nav-desk-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 20h16"/><path d="M6 16l4-5 4 3 5-7"/><path d="M16 7h3v3"/></svg><span>績效報表分析</span></span><span class="nav-tag">RPT</span><span class="nav-m-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 20h16"/><path d="M6 16l4-5 4 3 5-7"/><path d="M16 7h3v3"/></svg><span class="m-lbl">報表</span></span></button>
+      <button class="nav-btn" data-view="ledger"><span class="nav-desk-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 6h16M4 12h12M4 18h8"/><path d="M16 15l2 2 4-4"/></svg><span>盤前掛單</span><span class="nav-exec-badge" id="navExecBadge"></span></span><span class="nav-tag">掛單</span><span class="nav-m-only"><span class="nav-ico-wrap"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 6h16M4 12h12M4 18h8"/><path d="M16 15l2 2 4-4"/></svg><span class="nav-exec-badge-mob" id="navExecBadgeMob"></span></span><span class="m-lbl">掛單</span></span></button>
+      <button class="nav-btn" data-view="calendar"><span class="nav-desk-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><rect x="3" y="5" width="18" height="16"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="M8 15h3v3H8z" fill="currentColor"/></svg><span>交易日誌</span></span><span class="nav-tag">12月</span><span class="nav-m-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><rect x="3" y="5" width="18" height="16"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="M8 15h3v3H8z" fill="currentColor"/></svg><span class="m-lbl">月曆</span></span></button>
+      <button class="nav-btn" data-view="reports"><span class="nav-desk-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 20h16"/><path d="M6 16l4-5 4 3 5-7"/><path d="M16 7h3v3"/></svg><span>績效與復盤</span></span><span class="nav-tag">RPT</span><span class="nav-m-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 20h16"/><path d="M6 16l4-5 4 3 5-7"/><path d="M16 7h3v3"/></svg><span class="m-lbl">復盤</span></span></button>
       <button class="nav-btn" data-view="rules"><span class="nav-desk-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 2l8 3.5v6c0 4.5-3.2 8.2-8 10.5-4.8-2.3-8-6-8-10.5v-6L12 2z"/><path d="M9 12h6M12 9v6"/></svg><span>規則</span></span><span class="nav-tag">鐵律</span><span class="nav-m-only"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 2l8 3.5v6c0 4.5-3.2 8.2-8 10.5-4.8-2.3-8-6-8-10.5v-6L12 2z"/><path d="M9 12h6M12 9v6"/></svg><span class="m-lbl">規則</span></span></button>
     </nav>
   </aside>
@@ -4281,8 +4291,23 @@
 
       <div id="marketPulseSelfCalcCard" class="mp-card"></div>
         <div id="exposureThrottleCard" class="card" style="margin-bottom:14px;"></div>
+    </section>
 
-      <!-- Trading Edge Stats -->
+    <!-- ==================== VIEW: AI PICKS (EMBEDDED 07 LIGHTWEIGHT CHARTS) ==================== -->
+    <section id="view-aipicks" class="view active">
+      <div class="aipicks-frame-wrap">
+        <iframe id="aiPicksFrame" class="aipicks-frame" scrolling="no" title="AI 選股 K 線看板"></iframe>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: REPORTS ==================== -->
+    <section id="view-reports" class="view">
+      <div class="rep-subnav" id="repSubNav" role="tablist" aria-label="績效與復盤子頁籤">
+        <button type="button" class="rep-subtab active" data-reptab="stats" role="tab" aria-selected="true">統計報表</button>
+        <button type="button" class="rep-subtab" data-reptab="postmortem" role="tab" aria-selected="false">4D 復盤與流水帳</button>
+      </div>
+      <div class="rep-pane active" id="repPaneStats">
+        <!-- Trading Edge Stats -->
       <div class="sec-head">
         <div class="sec-title">📊 交易績效與統計優勢（Trading Edge）</div>
         <div class="seg-group" id="edgeScopeGroup">
@@ -4336,18 +4361,8 @@
           </div>
         </div>
       </div>
-    </section>
-
-    <!-- ==================== VIEW: AI PICKS (EMBEDDED 07 LIGHTWEIGHT CHARTS) ==================== -->
-    <section id="view-aipicks" class="view active">
-      <div class="aipicks-frame-wrap">
-        <iframe id="aiPicksFrame" class="aipicks-frame" scrolling="no" title="AI 選股 K 線看板"></iframe>
-      </div>
-    </section>
-
-    <!-- ==================== VIEW 2: REPORTS ==================== -->
-    <section id="view-reports" class="view">
-      <div class="card">
+        <div style="margin-top:16px;">
+          <div class="card">
         <div class="card-title">
           <span>📈 滾動近期績效（Rolling 10 / 20 / 50）</span>
           <span class="sub-txt">左右滑動檢視（已凍結首欄）</span>
@@ -4373,16 +4388,7 @@
         </div>
       </div>
 
-      <div class="grid-2-eq">
-        <div class="card">
-          <div class="card-title"><span>⚖️ 各檔持倉權重 vs 15% 上限</span><span class="sub-txt" id="reportTotalExp">總曝險 14.88%</span></div>
-          <div id="svgWeightWrap"></div>
-        </div>
-        <div class="card">
-          <div class="card-title"><span>🎯 1R 風險預算與當前 R 倍數</span><span class="sub-txt" id="reportTotalHeat">總 Heat 0.73%</span></div>
-          <div id="svgRWrap"></div>
-        </div>
-      </div>
+      
 
       <div class="grid-2-eq">
         <div class="card">
@@ -4423,7 +4429,44 @@
           </div>
         </div>
       </div>
-      <div id="postmortemPanel" class="card" style="margin-top:14px;"></div>
+        </div>
+      </div>
+      <div class="rep-pane" id="repPanePostmortem">
+        <div id="postmortemPanel" class="card" style="margin-top:14px;"></div>
+        <div style="margin-top:14px;">
+          <div class="card">
+        <div class="card-title">
+          <span>📒 成交與持倉流水帳（9 筆）</span>
+          <span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="sub-txt">長按表頭拖曳換位（已凍結代號欄）</span>
+            <button type="button" class="col-cfg-trigger" onclick="openColSettingsModal('ledgerTable','成交與持倉流水帳')">⚙ 欄位設定</button>
+          </span>
+        </div>
+        <div class="table-wrap">
+          <table class="sticky-first" id="ledgerTable">
+            <thead>
+              <tr>
+                <th><button type="button" class="th-sort-btn" id="sortLedgerTicker" data-ledger-sort="ticker" onclick="toggleLedgerSort('ticker')">Symbol <span class="sort-ico">⇅</span></button></th>
+                <th><button type="button" class="th-sort-btn active" id="sortLedgerDate" data-ledger-sort="date" onclick="toggleLedgerSort('date')">日期 <span class="sort-ico">▼</span></button></th>
+                <th><button type="button" class="th-sort-btn" data-ledger-sort="layer" onclick="toggleLedgerSort('layer')">層級 / 策略 <span class="sort-ico">⇅</span></button></th>
+                <th class="r"><button type="button" class="th-sort-btn" data-ledger-sort="qty" onclick="toggleLedgerSort('qty')">股數 <span class="sort-ico">⇅</span></button></th>
+                <th class="r"><button type="button" class="th-sort-btn" data-ledger-sort="entry" onclick="toggleLedgerSort('entry')">進場價 <span class="sort-ico">⇅</span></button></th>
+                <th class="r"><button type="button" class="th-sort-btn" data-ledger-sort="sl" onclick="toggleLedgerSort('sl')">初始止損（％） <span class="sort-ico">⇅</span></button></th>
+                <th class="r"><button type="button" class="th-sort-btn" data-ledger-sort="risk" onclick="toggleLedgerSort('risk')">1R 風險 <span class="sort-ico">⇅</span></button></th>
+                <th class="r"><button type="button" class="th-sort-btn" data-ledger-sort="close" onclick="toggleLedgerSort('close')">現價 / 出場 <span class="sort-ico">⇅</span></button></th>
+                <th class="r"><button type="button" class="th-sort-btn" data-ledger-sort="pnl" onclick="toggleLedgerSort('pnl')">損益 ($) <span class="sort-ico">⇅</span></button></th>
+                <th class="r"><button type="button" class="th-sort-btn" data-ledger-sort="pct" onclick="toggleLedgerSort('pct')">損益 (%) <span class="sort-ico">⇅</span></button></th>
+                <th class="r"><button type="button" class="th-sort-btn" data-ledger-sort="r" onclick="toggleLedgerSort('r')">R 倍數 <span class="sort-ico">⇅</span></button></th>
+                <th class="r"><button type="button" class="th-sort-btn" data-ledger-sort="days" onclick="toggleLedgerSort('days')">天數 <span class="sort-ico">⇅</span></button></th>
+                <th><button type="button" class="th-sort-btn" data-ledger-sort="status" onclick="toggleLedgerSort('status')">狀態 <span class="sort-ico">⇅</span></button></th>
+              </tr>
+            </thead>
+            <tbody id="ledgerTbody"></tbody>
+          </table>
+        </div>
+      </div>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== VIEW 3: WATCHLIST ==================== -->
@@ -4468,34 +4511,18 @@
         <div id="openPosMobileCards" class="pos-mobile-cards" style="display:none !important;"></div>
       </div>
 
-      <div class="card" id="pendingNewCard">
-        <div class="card-title">
-          <span>新建倉待成交掛單（ORDERED｜<span id="pendingNewCount">0</span> 筆）</span>
-          <span class="sub-txt">僅顯示尚未成交之新買單，不計入持倉合計</span>
+      
+      <div class="grid-2-eq">
+        <div class="card">
+          <div class="card-title"><span>⚖️ 各檔持倉權重 vs 15% 上限</span><span class="sub-txt" id="reportTotalExp">總曝險 14.88%</span></div>
+          <div id="svgWeightWrap"></div>
         </div>
-        <div id="pendingNewZeroBar" class="pending-zero-bar" style="display:none;">
-          <span>目前無盤前新建倉預掛單（大盤紅燈 0%–20% 凍結新買，轉燈後顯示 BUY STP LMT 計畫）</span>
-          <span class="pending-zero-tag">0 筆</span>
-        </div>
-        <div class="table-wrap" id="pendingNewTableWrap">
-          <table class="sticky-first">
-            <thead>
-              <tr>
-                <th>Symbol</th>
-                <th>買入水位</th>
-                <th class="r">股數</th>
-                <th class="r">帳面現價 (單日%)</th>
-                <th class="r">預估曝險 / 1R</th>
-                <th class="r">初始止損（%）</th>
-                <th class="r">3R+ 目標</th>
-                <th>12/18 盤前掛單指令</th>
-              </tr>
-            </thead>
-            <tbody id="pendingNewTbody"></tbody>
-            <tfoot id="pendingNewTfoot"></tfoot>
-          </table>
+        <div class="card">
+          <div class="card-title"><span>🎯 1R 風險預算與當前 R 倍數</span><span class="sub-txt" id="reportTotalHeat">總 Heat 0.73%</span></div>
+          <div id="svgRWrap"></div>
         </div>
       </div>
+
 
       <div class="card" id="watchPoolCard">
         <div class="card-title">
@@ -4574,38 +4601,6 @@
           </table>
         </div>
         <div class="order-mobile-cards" id="orderPlanMobileCards" style="display:none;"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">
-          <span>📒 成交與持倉流水帳（9 筆）</span>
-          <span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="sub-txt">長按表頭拖曳換位（已凍結代號欄）</span>
-            <button type="button" class="col-cfg-trigger" onclick="openColSettingsModal('ledgerTable','成交與持倉流水帳')">⚙ 欄位設定</button>
-          </span>
-        </div>
-        <div class="table-wrap">
-          <table class="sticky-first" id="ledgerTable">
-            <thead>
-              <tr>
-                <th><button type="button" class="th-sort-btn" id="sortLedgerTicker" data-ledger-sort="ticker" onclick="toggleLedgerSort('ticker')">Symbol <span class="sort-ico">⇅</span></button></th>
-                <th><button type="button" class="th-sort-btn active" id="sortLedgerDate" data-ledger-sort="date" onclick="toggleLedgerSort('date')">日期 <span class="sort-ico">▼</span></button></th>
-                <th><button type="button" class="th-sort-btn" data-ledger-sort="layer" onclick="toggleLedgerSort('layer')">層級 / 策略 <span class="sort-ico">⇅</span></button></th>
-                <th class="r"><button type="button" class="th-sort-btn" data-ledger-sort="qty" onclick="toggleLedgerSort('qty')">股數 <span class="sort-ico">⇅</span></button></th>
-                <th class="r"><button type="button" class="th-sort-btn" data-ledger-sort="entry" onclick="toggleLedgerSort('entry')">進場價 <span class="sort-ico">⇅</span></button></th>
-                <th class="r"><button type="button" class="th-sort-btn" data-ledger-sort="sl" onclick="toggleLedgerSort('sl')">初始止損（％） <span class="sort-ico">⇅</span></button></th>
-                <th class="r"><button type="button" class="th-sort-btn" data-ledger-sort="risk" onclick="toggleLedgerSort('risk')">1R 風險 <span class="sort-ico">⇅</span></button></th>
-                <th class="r"><button type="button" class="th-sort-btn" data-ledger-sort="close" onclick="toggleLedgerSort('close')">現價 / 出場 <span class="sort-ico">⇅</span></button></th>
-                <th class="r"><button type="button" class="th-sort-btn" data-ledger-sort="pnl" onclick="toggleLedgerSort('pnl')">損益 ($) <span class="sort-ico">⇅</span></button></th>
-                <th class="r"><button type="button" class="th-sort-btn" data-ledger-sort="pct" onclick="toggleLedgerSort('pct')">損益 (%) <span class="sort-ico">⇅</span></button></th>
-                <th class="r"><button type="button" class="th-sort-btn" data-ledger-sort="r" onclick="toggleLedgerSort('r')">R 倍數 <span class="sort-ico">⇅</span></button></th>
-                <th class="r"><button type="button" class="th-sort-btn" data-ledger-sort="days" onclick="toggleLedgerSort('days')">天數 <span class="sort-ico">⇅</span></button></th>
-                <th><button type="button" class="th-sort-btn" data-ledger-sort="status" onclick="toggleLedgerSort('status')">狀態 <span class="sort-ico">⇅</span></button></th>
-              </tr>
-            </thead>
-            <tbody id="ledgerTbody"></tbody>
-          </table>
-        </div>
       </div>
     </section>
 
@@ -10345,7 +10340,7 @@ renderOpenPositions();
 
   const __BAKED_SHEET_SNAPSHOT = {"ok": true, "date": "2026-12-18", "positions": [{"id": "1", "symbol": "PRVA", "entry": 26.4, "initQty": 94, "price": 27.22, "qty": 94, "soldQty": 0, "activeSl": 25.0, "status": "OPEN", "realized": 0, "unrealized": 77.08}, {"id": "6", "symbol": "SHOP", "entry": 150.78, "initQty": 16, "price": 166.63, "qty": 8, "soldQty": 8, "activeSl": 150.78, "status": "OPEN", "realized": 121.44, "unrealized": 126.8}, {"id": "7", "symbol": "CPA", "entry": 149.43, "initQty": 16, "price": 155.51, "qty": 16, "soldQty": 0, "activeSl": 149.43, "status": "OPEN", "realized": 0, "unrealized": 97.28}, {"id": "PM-20261217-ANET-B1", "symbol": "ANET", "entry": 212.26, "initQty": 11, "price": 219.67, "qty": 11, "soldQty": 0, "activeSl": 199.52, "status": "OPEN", "realized": 0, "unrealized": 81.51}, {"id": "PM-20261217-BBIO-B1", "symbol": "BBIO", "entry": 92.3, "initQty": 27, "price": 92.11, "qty": 27, "soldQty": 0, "activeSl": 87.51, "status": "OPEN", "realized": 0, "unrealized": -5.13}], "orders": [{"orderId": "PM-20261218-SHOP-TP2", "symbol": "SHOP", "side": "SELL", "type": "LMT", "qty": 4, "limitPrice": 180.94, "stopPrice": 0, "ocoGroup": "SHOP-OCO-1218", "status": "PENDING", "note": "獲利 +20% 減半鎖利"}, {"orderId": "PM-20261218-SHOP-SL1", "symbol": "SHOP", "side": "SELL", "type": "STP", "qty": 8, "limitPrice": 0, "stopPrice": 150.78, "ocoGroup": "SHOP-OCO-1218", "status": "PENDING", "note": "保本止損"}, {"orderId": "PM-20261218-CPA-TP1", "symbol": "CPA", "side": "SELL", "type": "LMT", "qty": 8, "limitPrice": 161.91, "stopPrice": 0, "ocoGroup": "CPA-OCO-1218", "status": "PENDING", "note": "3.0R 減半鎖利"}, {"orderId": "PM-20261218-CPA-SL1", "symbol": "CPA", "side": "SELL", "type": "STP", "qty": 16, "limitPrice": 0, "stopPrice": 149.43, "ocoGroup": "CPA-OCO-1218", "status": "PENDING", "note": "保本止損"}, {"orderId": "PM-20261218-PRVA-TP1", "symbol": "PRVA", "side": "SELL", "type": "LMT", "qty": 47, "limitPrice": 29.2, "stopPrice": 0, "ocoGroup": "PRVA-OCO-1218", "status": "PENDING", "note": "2.0R 減半鎖利"}, {"orderId": "PM-20261218-PRVA-SL1", "symbol": "PRVA", "side": "SELL", "type": "STP", "qty": 94, "limitPrice": 0, "stopPrice": 25.0, "ocoGroup": "PRVA-OCO-1218", "status": "PENDING", "note": "結構止損(-5.3%)"}, {"orderId": "PM-20261218-ANET-TP1", "symbol": "ANET", "side": "SELL", "type": "LMT", "qty": 5, "limitPrice": 254.71, "stopPrice": 0, "ocoGroup": "ANET-OCO-1218", "status": "PENDING", "note": "+20% (3.33R) 減半鎖利"}, {"orderId": "PM-20261218-ANET-SL1", "symbol": "ANET", "side": "SELL", "type": "STP", "qty": 11, "limitPrice": 0, "stopPrice": 199.52, "ocoGroup": "ANET-OCO-1218", "status": "PENDING", "note": "初始止損(-6.0%)"}, {"orderId": "PM-20261218-BBIO-TP1", "symbol": "BBIO", "side": "SELL", "type": "LMT", "qty": 13, "limitPrice": 110.76, "stopPrice": 0, "ocoGroup": "BBIO-OCO-1218", "status": "PENDING", "note": "+20% (3.85R) 減半鎖利"}, {"orderId": "PM-20261218-BBIO-SL1", "symbol": "BBIO", "side": "SELL", "type": "STP", "qty": 27, "limitPrice": 0, "stopPrice": 87.51, "ocoGroup": "BBIO-OCO-1218", "status": "PENDING", "note": "結構止損(-5.2%)"}, {"orderId": "PM-20261218-ANET-ADD1", "symbol": "ANET", "side": "BUY", "type": "STP_LMT", "qty": 5, "stopPrice": 221.81, "limitPrice": 222.87, "initialStopLoss": 207.3, "ocoGroup": "ANET-ADD-1218", "orderSession": "PREMARKET", "status": "PENDING", "note": "贏家加碼+30%｜+4.5%續強觸價（限$222.87嚴守+5%買區），成交後全倉16股SL升至$207.30(最差-6.99%)"}, {"orderId": "PM-20261218-PLTR-B1", "symbol": "PLTR", "side": "BUY", "type": "STP_LMT", "qty": 20, "stopPrice": 195.1, "limitPrice": 196.06, "initialStopLoss": 182.34, "ocoGroup": "PLTR-ENTRY-1218", "orderSession": "PREMARKET", "status": "PENDING", "note": "四巫日橘燈試水(3.93%/Heat 0.27%)｜轉強觸價$195.10限$196.06(買點+2%內)，SL $182.34(-7.00%)"}], "updatedAt": "2026-12-18T07:00:00Z", "newBuyEstExposurePct": 5.04, "newBuyEstHeatPct": 0.27, "sha256": "f3a231d32f203af896fd41513a6ec0bc20a0064f0209ec64501b510af9ead024"};
 window.__BAKED_SHEET_SNAPSHOT = __BAKED_SHEET_SNAPSHOT;
-window.BUILD_REV = '286';
+window.BUILD_REV = '287';
   const _hydrateSheetIfChanged = (sd, saveToCache) => {
     if (!sd || typeof sd !== 'object') return false;
     let sig = '';
@@ -12354,6 +12349,32 @@ window.INDEX_OHLCV = {"^IXIC":[["2024-12-19",19565.66,19623.02,19357.76,19372.77
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderMarketPulseSelfCalcCard);
   else renderMarketPulseSelfCalcCard();
+})();
+
+
+/* === BUILD_REV 287: Reports Sub-Tabs Controller === */
+(function(){
+  function bindRepSubTabs(){
+    var nav = document.getElementById('repSubNav');
+    if (!nav || nav.dataset.bound) return;
+    nav.dataset.bound = '1';
+    nav.addEventListener('click', function(e){
+      var btn = e.target.closest('.rep-subtab');
+      if (!btn) return;
+      var target = btn.dataset.reptab;
+      nav.querySelectorAll('.rep-subtab').forEach(function(b){
+        var on = (b === btn);
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      var s = document.getElementById('repPaneStats');
+      var p = document.getElementById('repPanePostmortem');
+      if (s) s.classList.toggle('active', target === 'stats');
+      if (p) p.classList.toggle('active', target === 'postmortem');
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindRepSubTabs);
+  else bindRepSubTabs();
 })();
 
 </script>
