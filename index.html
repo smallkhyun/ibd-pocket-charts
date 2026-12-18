@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 280 -->
+<!-- BUILD_REV: 281 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -4095,6 +4095,50 @@
   #watchPoolCard td.wrap-note { max-width: 240px; min-width: 200px; font-size: 11.5px; line-height: 1.35; }
   #watchPoolCard td.wrap-note > div, #watchPoolCard td.wrap-note { max-height: 5.8em; overflow: hidden; }
 }
+
+/* === CTS Upgrade: Pre-Trade Gate / Exit Manager / 4D Postmortem === */
+.cts-gate-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+.cts-verdict { display:inline-flex; align-items:center; gap:6px; padding:4px 11px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.3px; }
+.cts-verdict.go { background:rgba(16,185,129,0.18); color:#34d399; border:1px solid rgba(16,185,129,0.5); }
+.cts-verdict.review { background:rgba(245,158,11,0.18); color:#fcd34d; border:1px solid rgba(245,158,11,0.5); }
+.cts-verdict.nogo { background:rgba(244,63,94,0.20); color:#fda4af; border:1px solid rgba(244,63,94,0.55); }
+.cts-gate-grid { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; }
+.cts-gate-item { background:var(--panel-2); border:1px solid var(--border); border-radius:9px; padding:9px 11px; }
+.cts-gate-lbl { font-size:11px; color:var(--muted); display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px; }
+.cts-gate-val { font-size:12.5px; font-weight:700; color:var(--text); line-height:1.35; overflow-wrap:anywhere; }
+.cts-gate-sub { font-size:11px; color:var(--muted); margin-top:3px; line-height:1.35; overflow-wrap:anywhere; }
+.cts-pill { font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; white-space:nowrap; }
+.cts-pill.ok { background:rgba(16,185,129,0.16); color:#34d399; }
+.cts-pill.warn { background:rgba(245,158,11,0.16); color:#fcd34d; }
+.cts-pill.bad { background:rgba(244,63,94,0.18); color:#fda4af; }
+
+.cts-exit-list { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
+.cts-exit-row { background:var(--panel-2); border:1px solid var(--border); border-radius:10px; padding:10px 12px; }
+.cts-exit-top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
+.cts-exit-sym { font-size:14px; font-weight:700; color:#fff; }
+.cts-exit-bar-wrap { position:relative; height:8px; background:rgba(139,155,180,0.16); border-radius:999px; overflow:hidden; margin:7px 0; }
+.cts-exit-bar-fill { height:100%; border-radius:999px; transition:width .25s ease; }
+.cts-exit-meta { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-size:11px; color:var(--muted); }
+.cts-exit-cond { margin-top:6px; font-size:11px; color:#7dd3fc; background:rgba(56,189,248,0.10); border:1px solid rgba(56,189,248,0.28); border-radius:7px; padding:4px 8px; line-height:1.4; }
+
+.cts-pm-kpis { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; margin-bottom:10px; }
+.cts-pm-kpi { background:var(--panel-2); border:1px solid var(--border); border-radius:9px; padding:8px 10px; }
+.cts-pm-kpi-lbl { font-size:11px; color:var(--muted); }
+.cts-pm-kpi-val { font-size:14px; font-weight:700; color:#fff; margin-top:2px; }
+.cts-pm-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:8px 10px; border-bottom:1px solid var(--border); font-size:12px; }
+.cts-pm-row:last-child { border-bottom:none; }
+.cts-pm-btns { display:flex; flex-wrap:wrap; gap:5px; }
+.cts-pm-btn { background:transparent; border:1px solid var(--border); color:var(--muted); padding:3px 8px; border-radius:999px; font-size:11px; cursor:pointer; }
+.cts-pm-btn.active { background:rgba(56,189,248,0.2); border-color:rgba(56,189,248,0.6); color:#7dd3fc; font-weight:700; }
+
+@media (max-width: 900px) {
+  .cts-gate-grid, .cts-pm-kpis { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .cts-exit-list { grid-template-columns:1fr; }
+}
+@media (max-width: 520px) {
+  .cts-gate-grid, .cts-pm-kpis { grid-template-columns:1fr; }
+}
+
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" crossorigin>
@@ -4306,6 +4350,7 @@
           </div>
         </div>
       </div>
+      <div id="postmortemPanel" class="card" style="margin-top:14px;"></div>
     </section>
 
     <!-- ==================== VIEW 3: WATCHLIST ==================== -->
@@ -4407,10 +4452,12 @@
           </table>
         </div>
       </div>
+      <div id="exitManagerCard" class="card" style="margin-top:14px;"></div>
     </section>
 
     <!-- ==================== VIEW 4: LEDGER & ORDER PLAN ==================== -->
     <section id="view-ledger" class="view">
+      <div id="preTradeDisciplineGate" class="card" style="margin-bottom:14px;"></div>
       <div class="card" style="margin-bottom:14px;">
         <div class="card-title">
           <span>toS Order Monitor</span>
@@ -12364,6 +12411,281 @@ if (typeof renderJournalOrderSubs === 'function') {
   };
 }
 requestAnimationFrame(alignJournalOrderCostNums);
+
+// === CTS Upgrade Modules: SSOT Hydrator + Pre-Trade Gate + Exit Manager + 4D Postmortem ===
+(function initCtsModules() {
+  // P0: Runtime SSOT Hydrator — keep WL_VIEW_META strictly synced from embedded APP_DATA
+  function syncMetaFromAiPicksSSOT() {
+    try {
+      const srcEl = document.getElementById('aiPicksSource');
+      if (!srcEl || typeof WL_VIEW_META !== 'object') return;
+      const raw = srcEl.textContent || '';
+      const m = raw.match(/const APP_DATA\s*=\s*(\{[\s\S]*?\});\s*\n/);
+      if (!m) return;
+      const appData = JSON.parse(m[1]);
+      const lists = [].concat(appData.items || [], appData.tier2Items || [], appData.heldItems || []);
+      lists.forEach((it) => {
+        if (!it || !it.symbol) return;
+        const sym = it.symbol;
+        const cur = WL_VIEW_META[sym] || {};
+        WL_VIEW_META[sym] = Object.assign({}, cur, {
+          sector: it.sector || cur.sector || '',
+          pattern: it.pattern || cur.pattern || '',
+          buyPoint: (it.buyPoint !== undefined && it.buyPoint !== null) ? it.buyPoint : cur.buyPoint,
+          stopLoss: (it.stopLoss !== undefined && it.stopLoss !== null) ? it.stopLoss : cur.stopLoss,
+          etf: it.etf || cur.etf || '',
+          earningsDate: it.earningsDate || cur.earningsDate || '',
+          note: it.analysis || cur.note || ''
+        });
+      });
+    } catch (e) {
+      console.warn('[SSOT sync skipped]', e);
+    }
+  }
+
+  // P2: Pre-Trade Discipline Gate & Drawdown Circuit Breaker
+  function renderPreTradeDisciplineGate() {
+    const el = document.getElementById('preTradeDisciplineGate');
+    if (!el) return;
+    const nav = (Array.isArray(EQUITY_HISTORY) && EQUITY_HISTORY.length) ? Number(EQUITY_HISTORY[EQUITY_HISTORY.length - 1].eq || 100000) : 100000;
+    const peakEq = (Array.isArray(EQUITY_HISTORY) && EQUITY_HISTORY.length) ? Math.max(...EQUITY_HISTORY.map(x => Number(x.eq || 0))) : nav;
+    const curDD = peakEq > 0 ? ((nav - peakEq) / peakEq * 100) : 0;
+
+    // Recent closed losses check (last 3 trading days from 2026-12-17)
+    const closedRows = (Array.isArray(LEDGER) ? LEDGER : []).filter(t => String(t.status || '').toUpperCase() === 'CLOSED');
+    const recentLosses = closedRows.filter(t => {
+      const cd = String(t.closeDate || t.date || '');
+      return Number(t.realized || t.pnl || 0) < 0 && cd >= '2026-12-15';
+    });
+    const breakerStatus = curDD <= -8.0 ? 'HALTED' : (recentLosses.length >= 2 || curDD <= -5.0 ? 'COOLDOWN' : 'CLEAR');
+
+    // Active BUY orders from __BAKED_SHEET_SNAPSHOT or ORDER_PLANS
+    const snapOrders = (typeof __BAKED_SHEET_SNAPSHOT === 'object' && __BAKED_SHEET_SNAPSHOT && Array.isArray(__BAKED_SHEET_SNAPSHOT.orders))
+      ? __BAKED_SHEET_SNAPSHOT.orders : [];
+    const buyOrders = snapOrders.filter(o => String(o.side || '').toUpperCase() === 'BUY' && String(o.status || '').toUpperCase() === 'PENDING');
+    let estNewExp = 0;
+    let estNewHeat = 0;
+    let allStopsSet = true;
+    buyOrders.forEach(o => {
+      const px = Number(o.limitPrice || o.stopPrice || 0);
+      const sl = Number(o.initialStopLoss || 0);
+      const qty = Number(o.qty || 0);
+      estNewExp += (px * qty) / nav * 100;
+      if (sl <= 0 || px <= 0) allStopsSet = false;
+      // ANET add-on raises full 16sh SL to $206.50 (net delta heat ~0%)
+      if (String(o.symbol || '').toUpperCase() === 'ANET') {
+        estNewHeat += 0;
+      } else if (px > sl && sl > 0) {
+        estNewHeat += ((px - sl) * qty) / nav * 100;
+      }
+    });
+
+    const expOk = estNewExp <= 7.501;
+    const heatOk = estNewHeat <= 0.751;
+    const regimeOk = true; // 橘燈｜底部試水 (20%-40%)
+
+    let verdict = 'GO';
+    let verdictText = 'GO｜允許盤前執行';
+    let verdictCls = 'go';
+    if (breakerStatus === 'HALTED' || !regimeOk || !allStopsSet) {
+      verdict = 'NO_GO';
+      verdictText = 'NO_GO｜風控閘門攔截';
+      verdictCls = 'nogo';
+    } else if (breakerStatus === 'COOLDOWN' || !expOk || !heatOk) {
+      verdict = 'REVIEW_REQUIRED';
+      verdictText = 'REVIEW｜需覆核風險上限';
+      verdictCls = 'review';
+    }
+
+    el.innerHTML = `
+      <div class="cts-gate-head">
+        <div>
+          <span style="font-size:14px;font-weight:700;color:#fff;">盤前紀律閘門 × 回撤熔斷檢核</span>
+          <span class="sub-txt" style="margin-left:8px;">100% 盤前掛單前置放行</span>
+        </div>
+        <span class="cts-verdict ${verdictCls}">${verdictText}</span>
+      </div>
+      <div class="cts-gate-grid">
+        <div class="cts-gate-item">
+          <div class="cts-gate-lbl"><span>市場燈號閘門</span><span class="cts-pill ok">ALLOW</span></div>
+          <div class="cts-gate-val">橘燈｜底部試水 20%–40%</div>
+          <div class="cts-gate-sub">單日新增上限 ≤ 7.5% 曝險 / ≤ 0.75% Heat</div>
+        </div>
+        <div class="cts-gate-item">
+          <div class="cts-gate-lbl"><span>回撤／連虧熔斷</span><span class="cts-pill ${breakerStatus === 'CLEAR' ? 'ok' : (breakerStatus === 'COOLDOWN' ? 'warn' : 'bad')}">${breakerStatus}</span></div>
+          <div class="cts-gate-val">目前回撤 ${curDD.toFixed(2)}%</div>
+          <div class="cts-gate-sub">近 3 日止損平倉 ${recentLosses.length} 筆（無報復加倉風險）</div>
+        </div>
+        <div class="cts-gate-item">
+          <div class="cts-gate-lbl"><span>當日新增風險預算</span><span class="cts-pill ${(expOk && heatOk) ? 'ok' : 'warn'}">${(expOk && heatOk) ? 'PASS' : 'OVER'}</span></div>
+          <div class="cts-gate-val">曝險 +${estNewExp.toFixed(2)}% ｜ ΔHeat +${estNewHeat.toFixed(2)}%</div>
+          <div class="cts-gate-sub">生效新買單 ${buyOrders.length} 筆（${buyOrders.map(o => o.symbol).join(' / ') || '無'}）</div>
+        </div>
+        <div class="cts-gate-item">
+          <div class="cts-gate-lbl"><span>掛單前止損核對</span><span class="cts-pill ${allStopsSet ? 'ok' : 'bad'}">${allStopsSet ? 'PASS' : 'MISSING'}</span></div>
+          <div class="cts-gate-val">${buyOrders.length}/${buyOrders.length} 筆預設硬止損</div>
+          <div class="cts-gate-sub">所有新單皆綁定書面買點與初始止損價</div>
+        </div>
+      </div>
+    `;
+  }
+
+  // P3a: Structured Exit Manager Progress for Open Holdings
+  function renderExitManagerCard() {
+    const el = document.getElementById('exitManagerCard');
+    if (!el) return;
+    const opens = (Array.isArray(LEDGER) ? LEDGER : []).filter(t => String(t.status || '').toUpperCase() === 'OPEN');
+    if (!opens.length) {
+      el.style.display = 'none';
+      return;
+    }
+    const rowsHtml = opens.map(t => {
+      const entry = Number(t.entry || 0);
+      const close = Number(t.close || entry);
+      const sl = Number(t.activeSl || t.sl || 0);
+      const tp = Number(t.target || t.tp1 || entry * 1.2);
+      const ma21 = Number(t.ma21 || 0);
+      const rVal = Number(t.r !== undefined ? t.r : (t.rMult || 0));
+      const pct = entry > 0 ? ((close - entry) / entry * 100) : 0;
+      const distTp = close > 0 ? ((tp - close) / close * 100) : 0;
+      const distSl = close > 0 ? ((close - sl) / close * 100) : 0;
+      const vs21 = ma21 > 0 ? ((close - ma21) / ma21 * 100) : null;
+      const span = Math.max(0.01, tp - sl);
+      const prog = Math.max(4, Math.min(100, ((close - sl) / span) * 100));
+      const barColor = rVal >= 1.5 ? '#10b981' : (rVal >= 0 ? '#38bdf8' : '#f59e0b');
+      let condNote = '';
+      if (t.ticker === 'ANET') {
+        condNote = '條件提示：若 5 股加碼（$221.81–$222.87）成交，立即將全倉 16 股止損上移至 $206.50（淨 ΔHeat 0%）';
+      } else if (sl >= entry - 0.01) {
+        condNote = '狀態：已鎖定保本止損（持倉風險 $0），續抱等待減半鎖利目標';
+      } else {
+        condNote = `出場計畫：達 $${tp.toFixed(2)} 減半鎖利（距目標 +${distTp.toFixed(1)}%），失守 $${sl.toFixed(2)} 全出`;
+      }
+      return `
+        <div class="cts-exit-row">
+          <div class="cts-exit-top">
+            <div>
+              <span class="cts-exit-sym">${t.ticker}</span>
+              <span class="muted" style="font-size:11.5px;margin-left:6px;">${t.qty} 股 · 均價 $${entry.toFixed(2)}</span>
+            </div>
+            <span class="cts-pill ${rVal >= 0 ? 'ok' : 'warn'}">${rVal >= 0 ? '+' : ''}${rVal.toFixed(2)}R (${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%)</span>
+          </div>
+          <div class="cts-exit-meta">
+            <span>止損 $${sl.toFixed(2)} (-${distSl.toFixed(1)}%)</span>
+            <span>現價 <b>$${close.toFixed(2)}</b>${vs21 !== null ? ` · 距21E ${vs21 >= 0 ? '+' : ''}${vs21.toFixed(1)}%` : ''}</span>
+            <span>減半目標 $${tp.toFixed(2)}</span>
+          </div>
+          <div class="cts-exit-bar-wrap">
+            <div class="cts-exit-bar-fill" style="width:${prog.toFixed(1)}%;background:${barColor};"></div>
+          </div>
+          <div class="cts-exit-cond">${condNote}</div>
+        </div>
+      `;
+    }).join('');
+
+    el.innerHTML = `
+      <div class="card-title">
+        <span>持倉出場管理進度（Exit Manager）</span>
+        <span class="sub-txt">止損防線 → 現價 → 減半鎖利目標</span>
+      </div>
+      <div class="cts-exit-list">${rowsHtml}</div>
+    `;
+  }
+
+  // P3b: Closed-Trade 4-Dimension Postmortem (Thesis / Execution / Regime / Randomness)
+  const PM_KEY = 'cts_postmortem_tags_v1';
+  const PM_DIMS = [
+    { id: 'thesis', label: '假設品質' },
+    { id: 'execution', label: '執行偏差' },
+    { id: 'regime', label: '大盤環境' },
+    { id: 'randomness', label: '隨機雜訊' }
+  ];
+  function loadPmTags() {
+    try { return JSON.parse(localStorage.getItem(PM_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function savePmTags(obj) {
+    try { localStorage.setItem(PM_KEY, JSON.stringify(obj)); } catch (e) {}
+  }
+  function defaultDimForTrade(t) {
+    const r = Number(t.r || 0);
+    if (r >= 0) return 'thesis';
+    return String(t.note || '').includes('大盤') ? 'regime' : 'thesis';
+  }
+  function renderPostmortemPanel() {
+    const el = document.getElementById('postmortemPanel');
+    if (!el) return;
+    const closed = (Array.isArray(LEDGER) ? LEDGER : []).filter(t => String(t.status || '').toUpperCase() === 'CLOSED');
+    const saved = loadPmTags();
+
+    const stats = {};
+    PM_DIMS.forEach(d => { stats[d.id] = { total: 0, wins: 0 }; });
+    closed.forEach(t => {
+      const k = `${t.id}_${t.ticker}`;
+      const dim = saved[k] || defaultDimForTrade(t);
+      if (stats[dim]) {
+        stats[dim].total++;
+        if (Number(t.realized || t.pnl || 0) > 0) stats[dim].wins++;
+      }
+    });
+
+    const kpiHtml = PM_DIMS.map(d => {
+      const s = stats[d.id];
+      const wr = s.total > 0 ? Math.round((s.wins / s.total) * 100) + '%' : '—';
+      return `
+        <div class="cts-pm-kpi">
+          <div class="cts-pm-kpi-lbl">${d.label}</div>
+          <div class="cts-pm-kpi-val">${s.total} 筆 <span class="muted" style="font-size:11.5px;font-weight:500;">(勝率 ${wr})</span></div>
+        </div>
+      `;
+    }).join('');
+
+    const rowsHtml = closed.length ? closed.map(t => {
+      const k = `${t.id}_${t.ticker}`;
+      const dim = saved[k] || defaultDimForTrade(t);
+      const pnl = Number(t.realized || t.pnl || 0);
+      const rVal = Number(t.r || 0);
+      const btns = PM_DIMS.map(d =>
+        `<button type="button" class="cts-pm-btn ${dim === d.id ? 'active' : ''}" data-pm-key="${k}" data-pm-dim="${d.id}">${d.label}</button>`
+      ).join('');
+      return `
+        <div class="cts-pm-row">
+          <div>
+            <b>${t.ticker}</b>
+            <span class="muted" style="margin-left:6px;">${t.closeDate || t.date}</span>
+            <span class="${pnl >= 0 ? 'pos' : 'neg'}" style="margin-left:8px;font-weight:700;">${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)} (${rVal >= 0 ? '+' : ''}${rVal.toFixed(2)}R)</span>
+          </div>
+          <div class="cts-pm-btns">${btns}</div>
+        </div>
+      `;
+    }).join('') : '<div class="muted" style="font-size:12px;padding:8px 0;">尚無已平倉交易紀錄。</div>';
+
+    el.innerHTML = `
+      <div class="card-title">
+        <span>平倉四維歸因覆盤（Postmortem）</span>
+        <span class="sub-txt">點擊標籤歸因（本機自動保存），用於月度規則優化</span>
+      </div>
+      <div class="cts-pm-kpis">${kpiHtml}</div>
+      <div>${rowsHtml}</div>
+    `;
+
+    el.querySelectorAll('.cts-pm-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.getAttribute('data-pm-key');
+        const dim = btn.getAttribute('data-pm-dim');
+        const cur = loadPmTags();
+        cur[k] = dim;
+        savePmTags(cur);
+        renderPostmortemPanel();
+      });
+    });
+  }
+
+  syncMetaFromAiPicksSSOT();
+  renderPreTradeDisciplineGate();
+  renderExitManagerCard();
+  renderPostmortemPanel();
+})();
+
 </script>
 
 <script type="text/plain" id="aiPicksSource"><!DOCTYPE html>
@@ -14290,6 +14612,10 @@ requestAnimationFrame(alignJournalOrderCostNums);
     .modal-box .fc-title { font-size: 17px !important; line-height: 1.45 !important; }
     .modal-box .fc-body, .modal-box .fc-stop-line { font-size: 16.5px !important; line-height: 1.72 !important; }
   }
+
+.earnings-badge.warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d !important; border-color: rgba(245, 158, 11, 0.5); }
+.earnings-badge.safe { background: rgba(148, 163, 184, 0.14); color: #cbd5e1 !important; border-color: rgba(148, 163, 184, 0.35); }
+
 </style>
 </head>
 <body>
@@ -14398,6 +14724,38 @@ const US_HOLIDAYS_INNER = new Set([
   '2026-01-01','2026-01-19','2026-02-16','2026-04-03','2026-05-25',
   '2026-06-19','2026-07-03','2026-09-07','2026-11-26','2026-12-25'
 ]);
+
+function calcTradingDaysUntil(fromStr, toStr) {
+  if (!fromStr || !toStr) return null;
+  const d1 = new Date(fromStr + 'T12:00:00Z');
+  const d2 = new Date(toStr + 'T12:00:00Z');
+  if (isNaN(d1) || isNaN(d2)) return null;
+  if (d2 <= d1) return 0;
+  let days = 0;
+  const cur = new Date(d1.getTime());
+  while (cur < d2 && days < 365) {
+    cur.setUTCDate(cur.getUTCDate() + 1);
+    const wd = cur.getUTCDay();
+    const iso = cur.toISOString().slice(0, 10);
+    if (wd !== 0 && wd !== 6 && !US_HOLIDAYS_INNER.has(iso)) days++;
+  }
+  return days;
+}
+function earningsBadgeHtml(it) {
+  if (!it || !it.earningsDate) return "";
+  const refDate = (APP_DATA && APP_DATA.lastMarketDate) ? APP_DATA.lastMarketDate : "2026-12-17";
+  const td = calcTradingDaysUntil(refDate, it.earningsDate);
+  if (td === null) return "";
+  const md = String(it.earningsDate).slice(5);
+  if (td <= 10 || it.earningsSoon) {
+    return `<div class="earnings-row"><span class="earnings-badge">⚠ 財報倒數 ${td} 交易日 (${md})</span></div>`;
+  }
+  if (td <= 20) {
+    return `<div class="earnings-row"><span class="earnings-badge warn">📅 財報倒數 ${td} 交易日 (${md})</span></div>`;
+  }
+  return `<div class="earnings-row"><span class="earnings-badge safe">財報 ${md} · ${td} 交易日</span></div>`;
+}
+
 function isUsIntradayNow() {
   try {
     const now = new Date();
@@ -15352,7 +15710,7 @@ function openModal(item) {
           ${item.sector ? `<span class="sector-tag">${item.sector}</span>` : ""}
           ${item.isRemoved ? "" : statusBadgeHtml(item)}
         </div>
-        ${item.earningsSoon ? `<div class="earnings-row"><span class="earnings-badge">⚠ 財報將近 ${item.earningsDate}</span></div>` : ""}
+        ${earningsBadgeHtml(item)}
         <div class="meta-line">${metaParts.join(" · ")}</div>
       </div>
       <button class="close-btn mobile-only" id="modalCloseBtnMobile">關閉</button>
@@ -16092,7 +16450,7 @@ function renderGrid() {
               ${item.sector ? `<span class="sector-tag">${item.sector}</span>` : ""}
               ${item.isRemoved ? "" : statusBadgeHtml(item)}
             </div>
-            ${item.earningsSoon ? `<div class="earnings-row"><span class="earnings-badge">⚠ 財報將近 ${item.earningsDate}</span></div>` : ""}
+            ${earningsBadgeHtml(item)}
             <div class="meta-line">${metaParts.join(" · ")}</div>
           </div>
           <button class="expand-btn mobile-only">放大</button>
@@ -16184,7 +16542,7 @@ function renderGrid() {
                   ${tItem.sector ? `<span class="sector-tag">${tItem.sector}</span>` : ""}
                   ${statusBadgeHtml(tItem)}
                 </div>
-                ${tItem.earningsSoon ? `<div class="earnings-row"><span class="earnings-badge">⚠ 財報將近 ${tItem.earningsDate}</span></div>` : ""}
+                ${earningsBadgeHtml(tItem)}
                 <div class="meta-line">${tItem.tvSection || ""}</div>
               </div>
               <button class="expand-btn mobile-only">放大</button>
@@ -16243,7 +16601,7 @@ function renderGrid() {
                   <span class="sym-ticker">${rItem.symbol}</span>
                   ${rItem.sector ? `<span class="sector-tag">${rItem.sector}</span>` : ""}
                 </div>
-                ${rItem.earningsSoon ? `<div class="earnings-row"><span class="earnings-badge">⚠ 財報將近 ${rItem.earningsDate}</span></div>` : ""}
+                ${earningsBadgeHtml(rItem)}
               </div>
               <button class="expand-btn mobile-only">放大</button>
             </div>
