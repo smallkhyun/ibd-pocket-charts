@@ -1,0 +1,131 @@
+import json
+import re
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+DOCS_DATA = REPO / "docs/data"
+ROOT_DATA = REPO / "data"
+
+
+def build_sheet_snapshot(snap: dict, orders_doc: dict) -> dict:
+    """Convert deterministic engine snapshot.json + orders_active.json into exact __BAKED_SHEET_SNAPSHOT schema."""
+    combined = list(snap["portfolio"]["open_positions"]) + list(snap["portfolio"]["closed_positions"])
+    combined.sort(key=lambda x: x["lot_id"])
+    all_lots = []
+    for idx, lot in enumerate(combined, start=1):
+        all_lots.append({
+            "id": str(idx),
+            "symbol": lot["ticker"],
+            "entry": round(float(lot["entry"]), 4),
+            "initQty": int(lot["init_qty"]),
+            "price": round(float(lot.get("close", lot["entry"])), 4),
+            "qty": int(lot["qty"]),
+            "soldQty": int(lot["sold_qty"]),
+            "activeSl": round(float(lot["active_sl"]), 4),
+            "status": lot["status"],
+            "realized": round(float(lot["realized"]), 2),
+            "unrealized": round(float(lot["unrealized"]), 2),
+        })
+
+    orders_out = []
+    date_compact = orders_doc["next_trade_date"].replace("-", "")
+    for i, o in enumerate(orders_doc["orders"], start=1):
+        ot = o["order_type"]
+        if ot == "BUY_STP_LMT":
+            side, typ, stop_p, lim_p, suffix = "BUY", "STP_LMT", o["trigger"], o["limit_price"], f"BUY{i}"
+        elif ot == "SELL_LMT":
+            side, typ, stop_p, lim_p, suffix = "SELL", "LMT", 0, o["limit_price"], f"TP{i}"
+        else:
+            side, typ, stop_p, lim_p, suffix = "SELL", "STP", o["trigger"], 0, f"SL{i}"
+        orders_out.append({
+            "orderId": f"PM-{date_compact}-{o['ticker']}-{suffix}",
+            "symbol": o["ticker"],
+            "side": side,
+            "type": typ,
+            "qty": int(o["qty"]),
+            "stopPrice": round(float(stop_p or 0), 4),
+            "limitPrice": round(float(lim_p or 0), 4),
+            "status": "PENDING",
+        })
+
+    return {
+        "ok": True,
+        "date": orders_doc["next_trade_date"],
+        "asOfDate": snap["as_of_date"],
+        "engineVersion": "v2-deterministic-ssot",
+        "ordersSha256": orders_doc["sha256"],
+        "positions": all_lots,
+        "orders": orders_out,
+    }
+
+
+def hydrate_html(target_html: Path, snap: dict, sheet_snap: dict) -> None:
+    html = target_html.read_text(encoding="utf-8", errors="replace")
+
+    eq_json = json.dumps(snap["equity_history"], ensure_ascii=False)
+    html, n_eq = re.subn(
+        r"const EQUITY_HISTORY = \[.*?\];",
+        f"const EQUITY_HISTORY = {eq_json};",
+        html,
+        count=1,
+        flags=re.S,
+    )
+    assert n_eq == 1, f"EQUITY_HISTORY replace failed in {target_html}"
+
+    baked_json = json.dumps(sheet_snap, ensure_ascii=False)
+    html, n_baked = re.subn(
+        r"const __BAKED_SHEET_SNAPSHOT = \{.*?\};",
+        f"const __BAKED_SHEET_SNAPSHOT = {baked_json};",
+        html,
+        count=1,
+        flags=re.S,
+    )
+    assert n_baked == 1, f"__BAKED_SHEET_SNAPSHOT replace failed in {target_html}"
+
+    open_cnt = snap["portfolio"]["open_count"]
+    html = re.sub(
+        r'(<span class="nav-tag">)\d+持(</span>)',
+        rf"\g<1>{open_cnt}持\g<2>",
+        html,
+        count=1,
+    )
+    html = re.sub(
+        r"const SHEET_API_URL = '[^']*';",
+        "const SHEET_API_URL = 'data/sheet_snapshot.json';",
+        html,
+        count=1,
+    )
+    html = re.sub(r"BUILD_REV = '[^']+';", "BUILD_REV = '316-v2-ssot';", html, count=1)
+
+    assert "script.google.com/macros" not in html, "Legacy Apps Script URL still present!"
+    target_html.write_text(html, encoding="utf-8")
+
+
+def main() -> None:
+    snap = json.loads((DOCS_DATA / "snapshot.json").read_text(encoding="utf-8"))
+    orders_doc = json.loads((DOCS_DATA / "orders_active.json").read_text(encoding="utf-8"))
+
+    sheet_snap = build_sheet_snapshot(snap, orders_doc)
+    payload = json.dumps(sheet_snap, ensure_ascii=False, indent=2)
+
+    DOCS_DATA.mkdir(parents=True, exist_ok=True)
+    ROOT_DATA.mkdir(parents=True, exist_ok=True)
+    (DOCS_DATA / "sheet_snapshot.json").write_text(payload, encoding="utf-8")
+    (ROOT_DATA / "sheet_snapshot.json").write_text(payload, encoding="utf-8")
+
+    # Hydrate repo root index.html (GitHub Pages root) and/or docs/index.html
+    hydrated = []
+    for candidate in [REPO / "index.html", REPO / "docs/index.html"]:
+        if candidate.exists():
+            hydrate_html(candidate, snap, sheet_snap)
+            hydrated.append(str(candidate.relative_to(REPO)))
+
+    print(
+        f"HYDRATE OK | hydrated={hydrated} | "
+        f"positions={len(sheet_snap['positions'])} | orders={len(sheet_snap['orders'])} | "
+        f"sha256={orders_doc['sha256'][:12]}"
+    )
+
+
+if __name__ == "__main__":
+    main()
