@@ -1,0 +1,417 @@
+{
+  "as_of_date": "2026-12-18",
+  "next_trade_date": "2026-12-21",
+  "timezone": "America/New_York",
+  "portfolio": {
+    "starting_equity": 100000.0,
+    "nav": 100086.44,
+    "cash": 83563.99,
+    "market_value": 16522.45,
+    "exposure_pct": 16.51,
+    "cash_pct": 83.49,
+    "open_heat": 702.67,
+    "open_heat_pct": 0.7,
+    "realized_pnl": -505.33,
+    "unrealized_pnl": 591.77,
+    "total_pnl": 86.44,
+    "total_return_pct": 0.09,
+    "open_count": 7,
+    "closed_count": 4,
+    "free_roll_count": 2,
+    "consecutive_stops": 4,
+    "pta_progress": "4/20",
+    "open_positions": [
+      {
+        "lot_id": "L02",
+        "open_date": "2026-12-09",
+        "close_date": null,
+        "ticker": "PRVA",
+        "init_qty": 94,
+        "qty": 94,
+        "sold_qty": 0,
+        "entry": 26.4,
+        "initial_sl": 25.0,
+        "active_sl": 25.0,
+        "target": 31.68,
+        "earn": "2027-02-25",
+        "tag": "抗跌領袖",
+        "realized": 0.0,
+        "status": "OPEN",
+        "close": 26.65,
+        "ma21": 26.05,
+        "ma50": 24.13,
+        "mkt_val": 2505.1,
+        "unrealized": 23.5,
+        "heat": 131.6,
+        "pct": 0.95,
+        "r_mult": 0.18,
+        "is_free_roll": false
+      },
+      {
+        "lot_id": "L06",
+        "open_date": "2026-12-10",
+        "close_date": null,
+        "ticker": "SHOP",
+        "init_qty": 16,
+        "qty": 8,
+        "sold_qty": 8,
+        "entry": 150.78,
+        "initial_sl": 143.19,
+        "active_sl": 150.78,
+        "target": 180.94,
+        "earn": "2027-02-10",
+        "tag": "2R減半/BE",
+        "realized": 121.44,
+        "status": "OPEN",
+        "close": 165.71,
+        "ma21": 152.86,
+        "ma50": 154.74,
+        "mkt_val": 1325.68,
+        "unrealized": 119.44,
+        "heat": 0.0,
+        "pct": 9.9,
+        "r_mult": 1.97,
+        "is_free_roll": true
+      },
+      {
+        "lot_id": "L07",
+        "open_date": "2026-12-10",
+        "close_date": null,
+        "ticker": "CPA",
+        "init_qty": 16,
+        "qty": 16,
+        "sold_qty": 0,
+        "entry": 149.43,
+        "initial_sl": 145.27,
+        "active_sl": 149.43,
+        "target": 179.32,
+        "earn": "2027-02-10",
+        "tag": "Free Roll",
+        "realized": 0.0,
+        "status": "OPEN",
+        "close": 156.25,
+        "ma21": 149.63,
+        "ma50": 141.81,
+        "mkt_val": 2500.0,
+        "unrealized": 109.12,
+        "heat": 0.0,
+        "pct": 4.56,
+        "r_mult": 1.64,
+        "is_free_roll": true
+      },
+      {
+        "lot_id": "L08",
+        "open_date": "2026-12-17",
+        "close_date": null,
+        "ticker": "ANET",
+        "init_qty": 11,
+        "qty": 11,
+        "sold_qty": 0,
+        "entry": 212.26,
+        "initial_sl": 199.52,
+        "active_sl": 199.52,
+        "target": 254.71,
+        "earn": "2027-02-18",
+        "tag": "1/4試單",
+        "realized": 0.0,
+        "status": "OPEN",
+        "close": 226.32,
+        "ma21": 195.8,
+        "ma50": 188.4,
+        "mkt_val": 2489.52,
+        "unrealized": 154.66,
+        "heat": 140.14,
+        "pct": 6.62,
+        "r_mult": 1.1,
+        "is_free_roll": false
+      },
+      {
+        "lot_id": "L09",
+        "open_date": "2026-12-17",
+        "close_date": null,
+        "ticker": "BBIO",
+        "init_qty": 27,
+        "qty": 27,
+        "sold_qty": 0,
+        "entry": 92.3,
+        "initial_sl": 87.51,
+        "active_sl": 87.51,
+        "target": 110.76,
+        "earn": "2027-02-20",
+        "tag": "1/4試單",
+        "realized": 0.0,
+        "status": "OPEN",
+        "close": 92.05,
+        "ma21": 87.2,
+        "ma50": 78.17,
+        "mkt_val": 2485.35,
+        "unrealized": -6.75,
+        "heat": 129.33,
+        "pct": -0.27,
+        "r_mult": -0.05,
+        "is_free_roll": false
+      },
+      {
+        "lot_id": "L10",
+        "open_date": "2026-12-18",
+        "close_date": null,
+        "ticker": "PLTR",
+        "init_qty": 20,
+        "qty": 20,
+        "sold_qty": 0,
+        "entry": 195.77,
+        "initial_sl": 184.02,
+        "active_sl": 184.02,
+        "target": 227.51,
+        "earn": "2027-02-02",
+        "tag": "T1 #2 試水倉",
+        "realized": 0.0,
+        "status": "OPEN",
+        "close": 204.26,
+        "ma21": 182.5,
+        "ma50": 176,
+        "mkt_val": 4085.2,
+        "unrealized": 169.8,
+        "heat": 235.0,
+        "pct": 4.34,
+        "r_mult": 0.72,
+        "is_free_roll": false
+      },
+      {
+        "lot_id": "L11",
+        "open_date": "2026-12-18",
+        "close_date": null,
+        "ticker": "ANET",
+        "init_qty": 5,
+        "qty": 5,
+        "sold_qty": 0,
+        "entry": 221.92,
+        "initial_sl": 208.6,
+        "active_sl": 208.6,
+        "target": 254.71,
+        "earn": "2027-02-18",
+        "tag": "贏家加碼 +30%",
+        "realized": 0.0,
+        "status": "OPEN",
+        "close": 226.32,
+        "ma21": 195.8,
+        "ma50": 188.4,
+        "mkt_val": 1131.6,
+        "unrealized": 22.0,
+        "heat": 66.6,
+        "pct": 1.98,
+        "r_mult": 0.33,
+        "is_free_roll": false
+      }
+    ],
+    "closed_positions": [
+      {
+        "lot_id": "L01",
+        "open_date": "2026-12-09",
+        "close_date": "2026-12-09",
+        "ticker": "INTA",
+        "init_qty": 51,
+        "qty": 0,
+        "sold_qty": 51,
+        "entry": 48.49,
+        "initial_sl": 45.27,
+        "active_sl": 45.27,
+        "target": 58.19,
+        "earn": "2027-02-02",
+        "tag": "1/4試單",
+        "realized": -164.22,
+        "status": "CLOSED",
+        "unrealized": 0.0,
+        "mkt_val": 0.0,
+        "heat": 0.0
+      },
+      {
+        "lot_id": "L03",
+        "open_date": "2026-12-09",
+        "close_date": "2026-12-15",
+        "ticker": "DOCU",
+        "init_qty": 29,
+        "qty": 0,
+        "sold_qty": 29,
+        "entry": 85.9,
+        "initial_sl": 79.89,
+        "active_sl": 79.89,
+        "target": 103.93,
+        "earn": "2027-03-16",
+        "tag": "1/4試單",
+        "realized": -153.89,
+        "status": "CLOSED",
+        "unrealized": 0.0,
+        "mkt_val": 0.0,
+        "heat": 0.0
+      },
+      {
+        "lot_id": "L04",
+        "open_date": "2026-12-10",
+        "close_date": "2026-12-14",
+        "ticker": "U",
+        "init_qty": 46,
+        "qty": 0,
+        "sold_qty": 46,
+        "entry": 54.31,
+        "initial_sl": 50.51,
+        "active_sl": 50.51,
+        "target": 65.71,
+        "earn": "2027-02-10",
+        "tag": "1/4試單",
+        "realized": -176.18,
+        "status": "CLOSED",
+        "unrealized": 0.0,
+        "mkt_val": 0.0,
+        "heat": 0.0
+      },
+      {
+        "lot_id": "L05",
+        "open_date": "2026-12-10",
+        "close_date": "2026-12-14",
+        "ticker": "VIK",
+        "init_qty": 24,
+        "qty": 0,
+        "sold_qty": 24,
+        "entry": 102.03,
+        "initial_sl": 96.56,
+        "active_sl": 96.56,
+        "target": 122.44,
+        "earn": "2027-03-02",
+        "tag": "1/4試單",
+        "realized": -132.48,
+        "status": "CLOSED",
+        "unrealized": 0.0,
+        "mkt_val": 0.0,
+        "heat": 0.0
+      }
+    ]
+  },
+  "regime": {
+    "tier_key": "YELLOW_40_60",
+    "tier_label": "黃燈 40%–60% 雙向過渡",
+    "brake_mode": "NORMAL_100",
+    "effective_risk_pct": 0.0075,
+    "effective_daily_new_exp": 0.1,
+    "effective_daily_new_heat": 0.01,
+    "max_open_heat_pct": 0.045,
+    "max_exposure_pct": 0.6,
+    "reasons": [
+      "滿足自動解鎖三條件（淨值 $100,086.44 創高、2 檔 Free Roll、黃燈 40%–60% 雙向過渡），恢復 100% 檔位"
+    ]
+  },
+  "position_audits": [
+    {
+      "lot_id": "L02",
+      "ticker": "PRVA",
+      "status": "PASS",
+      "flags": [
+        "PASS: 結構與止損保護正常"
+      ]
+    },
+    {
+      "lot_id": "L06",
+      "ticker": "SHOP",
+      "status": "PASS",
+      "flags": [
+        "PASS: 結構與止損保護正常"
+      ]
+    },
+    {
+      "lot_id": "L07",
+      "ticker": "CPA",
+      "status": "PASS",
+      "flags": [
+        "PASS: 結構與止損保護正常"
+      ]
+    },
+    {
+      "lot_id": "L08",
+      "ticker": "ANET",
+      "status": "PASS",
+      "flags": [
+        "PASS: 結構與止損保護正常"
+      ]
+    },
+    {
+      "lot_id": "L09",
+      "ticker": "BBIO",
+      "status": "PASS",
+      "flags": [
+        "PASS: 結構與止損保護正常"
+      ]
+    },
+    {
+      "lot_id": "L10",
+      "ticker": "PLTR",
+      "status": "PASS",
+      "flags": [
+        "PASS: 結構與止損保護正常"
+      ]
+    },
+    {
+      "lot_id": "L11",
+      "ticker": "ANET",
+      "status": "PASS",
+      "flags": [
+        "PASS: 結構與止損保護正常"
+      ]
+    }
+  ],
+  "equity_history": [
+    {
+      "date": "12/08",
+      "fullDate": "2026-12-08",
+      "eq": 100000,
+      "dd": 0
+    },
+    {
+      "date": "12/09",
+      "fullDate": "2026-12-09",
+      "eq": 99778.68,
+      "dd": -0.22
+    },
+    {
+      "date": "12/10",
+      "fullDate": "2026-12-10",
+      "eq": 99564.52,
+      "dd": -0.44
+    },
+    {
+      "date": "12/11",
+      "fullDate": "2026-12-11",
+      "eq": 99992.79,
+      "dd": -0.01
+    },
+    {
+      "date": "12/14",
+      "fullDate": "2026-12-14",
+      "eq": 99720.96,
+      "dd": -0.44
+    },
+    {
+      "date": "12/15",
+      "fullDate": "2026-12-15",
+      "eq": 99786.47,
+      "dd": -0.44
+    },
+    {
+      "date": "12/16",
+      "fullDate": "2026-12-16",
+      "eq": 99772.43,
+      "dd": -0.23
+    },
+    {
+      "date": "12/17",
+      "fullDate": "2026-12-17",
+      "eq": 99872.21,
+      "dd": -0.13
+    },
+    {
+      "date": "12/18",
+      "fullDate": "2026-12-18",
+      "eq": 100086.44,
+      "dd": 0
+    }
+  ]
+}
