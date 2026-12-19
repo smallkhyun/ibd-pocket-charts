@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 312 -->
+<!-- BUILD_REV: 313 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -4349,8 +4349,8 @@
       <div class="sec-head">
         <div class="sec-title">📊 交易績效與統計優勢（Trading Edge）</div>
         <div class="seg-group" id="edgeScopeGroup">
-          <button class="seg-btn" data-scope="all">全部部位 (7筆)</button>
-          <button class="seg-btn active" data-scope="closed">僅已平倉 (1筆)</button>
+          <button class="seg-btn" data-scope="all">全部部位 (11筆)</button>
+          <button class="seg-btn active" data-scope="closed">僅已平倉 (4筆)</button>
         </div>
       </div>
 
@@ -5683,7 +5683,7 @@
 <script>
 const EQUITY_HISTORY = [{"date": "12/08", "fullDate": "2026-12-08", "eq": 100000.0, "dd": 0.0}, {"date": "12/09", "fullDate": "2026-12-09", "eq": 99778.68, "dd": -0.22}, {"date": "12/10", "fullDate": "2026-12-10", "eq": 99564.52, "dd": -0.44}, {"date": "12/11", "fullDate": "2026-12-11", "eq": 99992.79, "dd": -0.01}, {"date": "12/14", "fullDate": "2026-12-14", "eq": 99720.96, "dd": -0.44}, {"date": "12/15", "fullDate": "2026-12-15", "eq": 99786.47, "dd": -0.44}, {"date": "12/16", "fullDate": "2026-12-16", "eq": 99772.43, "dd": -0.23}, {"date": "12/17", "fullDate": "2026-12-17", "eq": 99872.21, "dd": -0.13}, {"date": "12/18", "fullDate": "2026-12-18", "eq": 100086.44, "dd": 0.0}];
 
-const LEDGER = [{"id": 1, "date": "2026-12-09", "ticker": "INTA", "tag": "已觸損", "layer": "1/4 試單", "setup": "主買點突破", "qty": 0, "initQty": 51, "soldQty": 51, "entry": 48.49, "sl": 45.27, "activeSl": 45.27, "close": 45.27, "chg": -6.64, "ma21": 46.8, "ma50": 44.1, "target": 58.19, "rr": 3.01, "risk": 0.0, "realized": -164.22, "unrealized": 0.0, "pnl": -164.22, "pct": -6.64, "r": -1.0, "days": 1, "status": "CLOSED", "closeDate": "2026-12-09", "earn": "2027-02-02", "note": "12/09 觸發初始硬止損出場 (-1.00R / -$164.22)"}, {"id": 2, "date": "2026-12-09", "ticker": "PRVA", "tag": "抗跌領袖", "layer": "1/4 試單", "setup": "主買點突破", "qty": 94, "initQty": 94, "soldQty": 0, "entry": 26.4, "sl": 25.0, "activeSl": 25.0, "close": 26.65, "chg": -2.09, "ma21": 26.05, "ma50": 24.13, "target": 31.68, "rr": 3.77, "risk": 131.6, "realized": 0.0, "unrealized": 23.5, "pnl": 23.5, "pct": 0.95, "r": 0.18, "days": 6, "status": "OPEN", "earn": "2027-02-25", "cmdTp": "SELL LMT 47股 @29.20 (+2R)", "cmdSl": "SELL STP 94股 @25.00 (SL)", "note": "【12/18 持倉追蹤】94 股收 $26.65（-2.09%，週五放量收低），浮盈 +$23.50，守結構止損 $25.00", "rMult": 0.18, "mktVal": 2505.1, "prevClose": 27.22}, {"id": 3, "date": "2026-12-09", "ticker": "DOCU", "tag": "12/15觸損", "layer": "1/4 試單", "setup": "主買點突破", "qty": 29, "initQty": 29, "soldQty": 29, "entry": 85.9, "sl": 79.89, "activeSl": 79.89, "close": 79.85, "chg": -2.01, "ma21": 81.16, "ma50": 79.12, "target": 103.93, "rr": 3.0, "risk": 0.0, "realized": -153.89, "unrealized": 0.0, "pnl": -153.89, "pct": -6.18, "r": -0.88, "days": 6, "status": "CLOSED", "earn": "2027-03-16", "cmdTp": "", "cmdSl": "已觸損 @79.85 (12/15)", "note": "【12/15 觸損平倉】12/14 21E 減半 14 股 @$81.39（-$63.14）＋ 12/15 硬止損 15 股 @$79.85（-$90.75），合計 -$153.89（-0.88R）", "filledBuyQty": 29, "remainingQty": 0, "realizedPnl": -153.89, "closeDate": "2026-12-15"}, {"id": 4, "date": "2026-12-10", "ticker": "U", "tag": "12/14觸損", "layer": "1/4 試單", "setup": "主買點突破", "qty": 0, "initQty": 46, "soldQty": 46, "entry": 54.31, "sl": 50.51, "activeSl": 50.51, "close": 50.48, "chg": -5.77, "ma21": 50.24, "ma50": 46.62, "target": 65.71, "rr": 3.0, "risk": 0.0, "realized": -176.18, "unrealized": 0.0, "pnl": -176.18, "pct": -7.05, "r": -1.01, "days": 4, "status": "CLOSED", "closeDate": "2026-12-14", "earn": "2027-02-10", "note": "12/14 盤中觸發硬止損 $50.51，46 股全清 @$50.48（-$176.18 / -1.01R）"}, {"id": 5, "date": "2026-12-10", "ticker": "VIK", "tag": "12/14觸損", "layer": "1/4 試單", "setup": "買區回接", "qty": 0, "initQty": 24, "soldQty": 24, "entry": 102.03, "sl": 96.56, "activeSl": 96.56, "close": 96.51, "chg": -6.04, "ma21": 97.83, "ma50": 90.83, "target": 122.44, "rr": 3.73, "risk": 0.0, "realized": -132.48, "unrealized": 0.0, "pnl": -132.48, "pct": -5.41, "r": -1.01, "days": 4, "status": "CLOSED", "closeDate": "2026-12-14", "earn": "2027-03-02", "note": "12/14 盤中觸發硬止損 $96.56，24 股全清 @$96.51（-$132.48 / -1.01R）"}, {"id": 6, "date": "2026-12-10", "ticker": "SHOP", "tag": "2R減半/BE", "layer": "1/4 試單", "setup": "早期買點", "qty": 8, "initQty": 16, "soldQty": 8, "entry": 150.78, "sl": 143.19, "activeSl": 150.78, "close": 165.71, "chg": -0.55, "ma21": 152.86, "ma50": 154.74, "target": 180.94, "rr": 3.97, "risk": 0.0, "realized": 121.44, "unrealized": 119.44, "pnl": 119.44, "pct": 9.9, "r": 1.97, "days": 7, "status": "OPEN", "earn": "2027-02-10", "cmdTp": "SELL LMT 4股 @180.94 (+3R)", "cmdSl": "SELL STP 8股 @150.78 (BE)", "note": "【12/18 持倉追蹤】已 2R 減半鎖利（+$121.44），餘 8 股收 $165.71（-0.55%），守保本止損 $150.78", "realizedPnl": 121.44, "rMult": 1.97, "mktVal": 1325.68, "prevClose": 166.63}, {"id": 7, "date": "2026-12-10", "ticker": "CPA", "tag": "Free Roll", "layer": "1/4 試單", "setup": "早期買點", "qty": 16, "initQty": 16, "soldQty": 0, "entry": 149.43, "sl": 145.27, "activeSl": 149.43, "close": 156.25, "chg": 0.48, "ma21": 149.63, "ma50": 141.81, "target": 179.32, "rr": 7.19, "risk": 0.0, "realized": 0.0, "unrealized": 109.12, "pnl": 109.12, "pct": 4.56, "r": 1.64, "days": 7, "status": "OPEN", "earn": "2027-02-10", "cmdTp": "SELL LMT 8股 @161.91 (+3R)", "cmdSl": "SELL STP 16股 @149.43 (BE)", "note": "【12/18 持倉追蹤】16 股收 $156.25（+0.48%），浮盈 +$109.12，守保本止損 $149.43", "rMult": 1.64, "mktVal": 2500.0, "prevClose": 155.51}, {"id": 8, "date": "2026-12-17", "entryDate": "2026-12-17", "ticker": "ANET", "tag": "1/4試單", "sector": "雲端網路交換器", "layer": "1/4 試單", "setup": "突破買點", "status": "OPEN", "entry": 212.26, "initQty": 11, "qty": 11, "soldQty": 0, "close": 226.32, "chg": 3.03, "ma21": 192.64, "ma50": 187.13, "initSl": 199.52, "sl": 199.52, "activeSl": 199.52, "target": 254.71, "tp1": 254.71, "tp2": null, "rr": 3.33, "risk": 140.14, "heat": 140.14, "cost": 2334.86, "mktVal": 2489.52, "realized": 0.0, "realizedPnl": 0.0, "unrealized": 154.66, "pnl": 154.66, "pct": 6.62, "r": 1.1, "rMult": 1.1, "days": 2, "earn": "2027-02-18", "cmdTp": "SELL LMT 5股 @254.71 (+3.3R)", "cmdSl": "SELL STP 11股 @199.52 (-6.0%)", "entryTag": "盤中突破", "pattern": "Double-Bottom", "note": "【12/18 持倉追蹤】第 1 批 11 股 @$212.26 收 $226.32（+3.03%），浮盈 +$154.66，守初始止損 $199.52", "prevClose": 219.67}, {"id": 9, "date": "2026-12-17", "entryDate": "2026-12-17", "ticker": "BBIO", "tag": "1/4試單", "sector": "罕見病生技製藥", "layer": "1/4 試單", "setup": "突破買點", "status": "OPEN", "entry": 92.3, "initQty": 27, "qty": 27, "soldQty": 0, "close": 92.05, "chg": -0.07, "ma21": 87.2, "ma50": 78.17, "initSl": 87.51, "sl": 87.51, "activeSl": 87.51, "target": 110.76, "tp1": 110.76, "tp2": null, "rr": 3.85, "risk": 129.33, "heat": 129.33, "cost": 2492.1, "mktVal": 2485.35, "realized": 0.0, "realizedPnl": 0.0, "unrealized": -6.75, "pnl": -6.75, "pct": -0.27, "r": -0.05, "rMult": -0.05, "days": 2, "earn": "2027-02-20", "cmdTp": "SELL LMT 13股 @110.76 (+3.9R)", "cmdSl": "SELL STP 27股 @87.51 (-5.2%)", "entryTag": "盤中突破", "pattern": "CWH", "note": "【12/18 持倉追蹤】27 股收 $92.05（-0.07%），浮虧 -$6.75，守結構止損 $87.51", "prevClose": 92.11}, {"id": 10, "date": "2026-12-18", "entryDate": "2026-12-18", "ticker": "PLTR", "tag": "T1 #2 試水倉", "sector": "企業 AI 軟體", "layer": "1/4 試單", "setup": "突破買點", "status": "OPEN", "entry": 195.77, "initQty": 20, "qty": 20, "soldQty": 0, "prevClose": 195.77, "close": 204.26, "chg": 4.34, "ma21": 182.5, "ma50": 176.0, "initSl": 184.02, "sl": 184.02, "activeSl": 184.02, "target": 227.51, "tp1": 227.51, "tp2": null, "rr": 2.7, "risk": 235.0, "heat": 235.0, "cost": 3915.4, "mktVal": 4085.2, "realized": 0.0, "realizedPnl": 0.0, "unrealized": 169.8, "pnl": 169.8, "pct": 4.34, "r": 0.72, "rMult": 0.72, "days": 1, "earn": "2027-02-02", "cmdTp": "SELL LMT 10股 @227.51 (+2.7R)", "cmdSl": "SELL STP 20股 @184.02 (-6.0%)", "entryTag": "盤前限價成交", "pattern": "CWH", "note": "【12/18 新建倉成交】20 股 @$195.77 成交，當日收 $204.26（+4.34% / 浮盈 +$169.80），初始止損 $184.02"}, {"id": 11, "date": "2026-12-18", "entryDate": "2026-12-18", "ticker": "ANET", "tag": "贏家加碼 +30%", "sector": "雲端網路交換器", "layer": "贏家加碼", "setup": "突破加碼", "status": "OPEN", "isAddOn": true, "entry": 221.92, "initQty": 5, "qty": 5, "soldQty": 0, "prevClose": 221.92, "close": 226.32, "chg": 1.98, "ma21": 195.8, "ma50": 188.4, "initSl": 208.6, "sl": 208.6, "activeSl": 208.6, "target": 254.71, "tp1": 254.71, "tp2": null, "rr": 2.46, "risk": 66.6, "heat": 66.6, "cost": 1109.6, "mktVal": 1131.6, "realized": 0.0, "realizedPnl": 0.0, "unrealized": 22.0, "pnl": 22.0, "pct": 1.98, "r": 0.33, "rMult": 0.33, "days": 1, "earn": "2027-02-18", "cmdTp": "SELL LMT 8股 @254.71（兩批合併減半）", "cmdSl": "SELL STP 5股 @208.60 (-6.0%)", "entryTag": "贏家加碼成交", "pattern": "Double-Bottom", "note": "【12/18 贏家加碼成交】5 股 @$221.92 成交，當日收 $226.32（+1.98% / 浮盈 +$22.00），加碼止損 $208.60"}];
+const LEDGER = [{"id": 1, "date": "2026-12-09", "ticker": "INTA", "tag": "已觸損", "layer": "1/4 試單", "setup": "主買點突破", "qty": 0, "initQty": 51, "soldQty": 51, "entry": 48.49, "sl": 45.27, "activeSl": 45.27, "close": 45.27, "chg": -6.64, "ma21": 46.8, "ma50": 44.1, "target": 58.19, "rr": 3.01, "risk": 0.0, "realized": -164.22, "unrealized": 0.0, "pnl": -164.22, "pct": -6.64, "r": -1.0, "days": 1, "status": "CLOSED", "closeDate": "2026-12-09", "earn": "2027-02-02", "note": "12/09 觸發初始硬止損出場 (-1.00R / -$164.22)"}, {"id": 2, "date": "2026-12-09", "ticker": "PRVA", "tag": "抗跌領袖", "layer": "1/4 試單", "setup": "主買點突破", "qty": 94, "initQty": 94, "soldQty": 0, "entry": 26.4, "sl": 25.0, "activeSl": 25.0, "close": 26.65, "chg": -2.09, "ma21": 26.05, "ma50": 24.13, "target": 31.68, "rr": 3.77, "risk": 131.6, "realized": 0.0, "unrealized": 23.5, "pnl": 23.5, "pct": 0.95, "r": 0.18, "days": 6, "status": "OPEN", "earn": "2027-02-25", "cmdTp": "SELL LMT 47股 @29.20 (+2R)", "cmdSl": "SELL STP 94股 @25.00 (SL)", "note": "【12/18 持倉追蹤】94 股收 $26.65（-2.09%，週五放量收低），浮盈 +$23.50，守結構止損 $25.00", "rMult": 0.18, "mktVal": 2505.1, "prevClose": 27.22}, {"id": 3, "date": "2026-12-09", "ticker": "DOCU", "tag": "12/15觸損", "layer": "1/4 試單", "setup": "主買點突破", "qty": 0, "initQty": 29, "soldQty": 29, "entry": 85.9, "sl": 79.89, "activeSl": 79.89, "close": 79.85, "chg": -2.01, "ma21": 81.16, "ma50": 79.12, "target": 103.93, "rr": 3.0, "risk": 0.0, "realized": -153.89, "unrealized": 0.0, "pnl": -153.89, "pct": -6.18, "r": -0.88, "days": 6, "status": "CLOSED", "earn": "2027-03-16", "cmdTp": "", "cmdSl": "已觸損 @79.85 (12/15)", "note": "【12/15 觸損平倉】12/14 21E 減半 14 股 @$81.39（-$63.14）＋ 12/15 硬止損 15 股 @$79.85（-$90.75），合計 -$153.89（-0.88R）", "filledBuyQty": 29, "remainingQty": 0, "realizedPnl": -153.89, "closeDate": "2026-12-15"}, {"id": 4, "date": "2026-12-10", "ticker": "U", "tag": "12/14觸損", "layer": "1/4 試單", "setup": "主買點突破", "qty": 0, "initQty": 46, "soldQty": 46, "entry": 54.31, "sl": 50.51, "activeSl": 50.51, "close": 50.48, "chg": -5.77, "ma21": 50.24, "ma50": 46.62, "target": 65.71, "rr": 3.0, "risk": 0.0, "realized": -176.18, "unrealized": 0.0, "pnl": -176.18, "pct": -7.05, "r": -1.01, "days": 4, "status": "CLOSED", "closeDate": "2026-12-14", "earn": "2027-02-10", "note": "12/14 盤中觸發硬止損 $50.51，46 股全清 @$50.48（-$176.18 / -1.01R）"}, {"id": 5, "date": "2026-12-10", "ticker": "VIK", "tag": "12/14觸損", "layer": "1/4 試單", "setup": "買區回接", "qty": 0, "initQty": 24, "soldQty": 24, "entry": 102.03, "sl": 96.56, "activeSl": 96.56, "close": 96.51, "chg": -6.04, "ma21": 97.83, "ma50": 90.83, "target": 122.44, "rr": 3.73, "risk": 0.0, "realized": -132.48, "unrealized": 0.0, "pnl": -132.48, "pct": -5.41, "r": -1.01, "days": 4, "status": "CLOSED", "closeDate": "2026-12-14", "earn": "2027-03-02", "note": "12/14 盤中觸發硬止損 $96.56，24 股全清 @$96.51（-$132.48 / -1.01R）"}, {"id": 6, "date": "2026-12-10", "ticker": "SHOP", "tag": "2R減半/BE", "layer": "1/4 試單", "setup": "早期買點", "qty": 8, "initQty": 16, "soldQty": 8, "entry": 150.78, "sl": 143.19, "activeSl": 150.78, "close": 165.71, "chg": -0.55, "ma21": 152.86, "ma50": 154.74, "target": 180.94, "rr": 3.97, "risk": 0.0, "realized": 121.44, "unrealized": 119.44, "pnl": 119.44, "pct": 9.9, "r": 1.97, "days": 7, "status": "OPEN", "earn": "2027-02-10", "cmdTp": "SELL LMT 4股 @180.94 (+3R)", "cmdSl": "SELL STP 8股 @150.78 (BE)", "note": "【12/18 持倉追蹤】已 2R 減半鎖利（+$121.44），餘 8 股收 $165.71（-0.55%），守保本止損 $150.78", "realizedPnl": 121.44, "rMult": 1.97, "mktVal": 1325.68, "prevClose": 166.63}, {"id": 7, "date": "2026-12-10", "ticker": "CPA", "tag": "Free Roll", "layer": "1/4 試單", "setup": "早期買點", "qty": 16, "initQty": 16, "soldQty": 0, "entry": 149.43, "sl": 145.27, "activeSl": 149.43, "close": 156.25, "chg": 0.48, "ma21": 149.63, "ma50": 141.81, "target": 179.32, "rr": 7.19, "risk": 0.0, "realized": 0.0, "unrealized": 109.12, "pnl": 109.12, "pct": 4.56, "r": 1.64, "days": 7, "status": "OPEN", "earn": "2027-02-10", "cmdTp": "SELL LMT 8股 @161.91 (+3R)", "cmdSl": "SELL STP 16股 @149.43 (BE)", "note": "【12/18 持倉追蹤】16 股收 $156.25（+0.48%），浮盈 +$109.12，守保本止損 $149.43", "rMult": 1.64, "mktVal": 2500.0, "prevClose": 155.51}, {"id": 8, "date": "2026-12-17", "entryDate": "2026-12-17", "ticker": "ANET", "tag": "1/4試單", "sector": "雲端網路交換器", "layer": "1/4 試單", "setup": "突破買點", "status": "OPEN", "entry": 212.26, "initQty": 11, "qty": 11, "soldQty": 0, "close": 226.32, "chg": 3.03, "ma21": 192.64, "ma50": 187.13, "initSl": 199.52, "sl": 199.52, "activeSl": 199.52, "target": 254.71, "tp1": 254.71, "tp2": null, "rr": 3.33, "risk": 140.14, "heat": 140.14, "cost": 2334.86, "mktVal": 2489.52, "realized": 0.0, "realizedPnl": 0.0, "unrealized": 154.66, "pnl": 154.66, "pct": 6.62, "r": 1.1, "rMult": 1.1, "days": 2, "earn": "2027-02-18", "cmdTp": "SELL LMT 5股 @254.71 (+3.3R)", "cmdSl": "SELL STP 11股 @199.52 (-6.0%)", "entryTag": "盤中突破", "pattern": "Double-Bottom", "note": "【12/18 持倉追蹤】第 1 批 11 股 @$212.26 收 $226.32（+3.03%），浮盈 +$154.66，守初始止損 $199.52", "prevClose": 219.67}, {"id": 9, "date": "2026-12-17", "entryDate": "2026-12-17", "ticker": "BBIO", "tag": "1/4試單", "sector": "罕見病生技製藥", "layer": "1/4 試單", "setup": "突破買點", "status": "OPEN", "entry": 92.3, "initQty": 27, "qty": 27, "soldQty": 0, "close": 92.05, "chg": -0.07, "ma21": 87.2, "ma50": 78.17, "initSl": 87.51, "sl": 87.51, "activeSl": 87.51, "target": 110.76, "tp1": 110.76, "tp2": null, "rr": 3.85, "risk": 129.33, "heat": 129.33, "cost": 2492.1, "mktVal": 2485.35, "realized": 0.0, "realizedPnl": 0.0, "unrealized": -6.75, "pnl": -6.75, "pct": -0.27, "r": -0.05, "rMult": -0.05, "days": 2, "earn": "2027-02-20", "cmdTp": "SELL LMT 13股 @110.76 (+3.9R)", "cmdSl": "SELL STP 27股 @87.51 (-5.2%)", "entryTag": "盤中突破", "pattern": "CWH", "note": "【12/18 持倉追蹤】27 股收 $92.05（-0.07%），浮虧 -$6.75，守結構止損 $87.51", "prevClose": 92.11}, {"id": 10, "date": "2026-12-18", "entryDate": "2026-12-18", "ticker": "PLTR", "tag": "T1 #2 試水倉", "sector": "企業 AI 軟體", "layer": "1/4 試單", "setup": "突破買點", "status": "OPEN", "entry": 195.77, "initQty": 20, "qty": 20, "soldQty": 0, "prevClose": 195.77, "close": 204.26, "chg": 4.34, "ma21": 182.5, "ma50": 176.0, "initSl": 184.02, "sl": 184.02, "activeSl": 184.02, "target": 227.51, "tp1": 227.51, "tp2": null, "rr": 2.7, "risk": 235.0, "heat": 235.0, "cost": 3915.4, "mktVal": 4085.2, "realized": 0.0, "realizedPnl": 0.0, "unrealized": 169.8, "pnl": 169.8, "pct": 4.34, "r": 0.72, "rMult": 0.72, "days": 1, "earn": "2027-02-02", "cmdTp": "SELL LMT 10股 @227.51 (+2.7R)", "cmdSl": "SELL STP 20股 @184.02 (-6.0%)", "entryTag": "盤前限價成交", "pattern": "CWH", "note": "【12/18 新建倉成交】20 股 @$195.77 成交，當日收 $204.26（+4.34% / 浮盈 +$169.80），初始止損 $184.02"}, {"id": 11, "date": "2026-12-18", "entryDate": "2026-12-18", "ticker": "ANET", "tag": "贏家加碼 +30%", "sector": "雲端網路交換器", "layer": "贏家加碼", "setup": "突破加碼", "status": "OPEN", "isAddOn": true, "entry": 221.92, "initQty": 5, "qty": 5, "soldQty": 0, "prevClose": 221.92, "close": 226.32, "chg": 1.98, "ma21": 195.8, "ma50": 188.4, "initSl": 208.6, "sl": 208.6, "activeSl": 208.6, "target": 254.71, "tp1": 254.71, "tp2": null, "rr": 2.46, "risk": 66.6, "heat": 66.6, "cost": 1109.6, "mktVal": 1131.6, "realized": 0.0, "realizedPnl": 0.0, "unrealized": 22.0, "pnl": 22.0, "pct": 1.98, "r": 0.33, "rMult": 0.33, "days": 1, "earn": "2027-02-18", "cmdTp": "SELL LMT 8股 @254.71（兩批合併減半）", "cmdSl": "SELL STP 5股 @208.60 (-6.0%)", "entryTag": "贏家加碼成交", "pattern": "Double-Bottom", "note": "【12/18 贏家加碼成交】5 股 @$221.92 成交，當日收 $226.32（+1.98% / 浮盈 +$22.00），加碼止損 $208.60"}];
 
 const WATCHLIST = [
   ...LEDGER.map(t => ({
@@ -6130,7 +6130,8 @@ function renderReports() {
   document.getElementById('svgRWrap').innerHTML = opens.map(t => {
     const pctW = Math.min(100, Math.abs(t.r) * 80);
     const fillCls = t.r >= 0 ? 'gauge-fill-emerald' : 'gauge-fill-rose';
-    const init1R = Math.max(0, (t.entry - t.sl) * t.qty);
+    const _riskQty = (t.status === 'CLOSED') ? Number(t.initQty || t.soldQty || t.qty || 0) : Number(t.qty || 0);
+    const init1R = Math.max(0, (t.entry - t.sl) * _riskQty);
     const heatTag = (t.status === 'OPEN' && t.risk === 0 && init1R > 0) ? ' · Heat $0' : '';
     return `
       <div style="margin-bottom:9px;">
@@ -9976,9 +9977,11 @@ renderOpenPositions();
       if (st === 'CLOSED' || newQty === 0) {
         match.status = 'CLOSED';
         match.remainingQty = 0;
-        match.qty = initQ > 0 ? initQ : match.qty;
+        match.qty = 0;
+        if (initQ > 0) match.initQty = initQ;
         match.pnl = rVal;
-        const _init1R = Math.max(0, (Number(match.entry || 0) - Number(match.sl || 0)) * Number(match.qty || 0));
+        const _origQ = Number(match.initQty || match.filledBuyQty || initQ || 0);
+        const _init1R = Math.max(0, (Number(match.entry || 0) - Number(match.sl || 0)) * _origQ);
         match.r = _init1R > 0 ? +(rVal / _init1R).toFixed(2) : 0;
       } else {
         match.status = 'OPEN';
@@ -10410,7 +10413,7 @@ renderOpenPositions();
     }
   });
 
-  const __BAKED_SHEET_SNAPSHOT = {"ok": true, "date": "2026-12-21", "positions": [{"id": "1", "symbol": "PRVA", "entry": 26.4, "initQty": 94, "price": 26.65, "qty": 94, "soldQty": 0, "activeSl": 25, "status": "OPEN", "realized": 0, "unrealized": 23.5}, {"id": "2", "symbol": "INTA", "entry": 48.49, "initQty": 51, "price": 43.86, "qty": 0, "soldQty": 51, "activeSl": 45.27, "status": "CLOSED", "realized": -164.22, "unrealized": 0}, {"id": "3", "symbol": "DOCU", "entry": 85.9, "initQty": 29, "price": 79.85, "qty": 0, "soldQty": 29, "activeSl": 79.89, "status": "CLOSED", "realized": -153.89, "unrealized": 0}, {"id": "4", "symbol": "U", "entry": 54.31, "initQty": 46, "price": 50.48, "qty": 0, "soldQty": 46, "activeSl": 50.51, "status": "CLOSED", "realized": -176.18, "unrealized": 0}, {"id": "5", "symbol": "VIK", "entry": 102.03, "initQty": 24, "price": 96.51, "qty": 0, "soldQty": 24, "activeSl": 96.56, "status": "CLOSED", "realized": -132.48, "unrealized": 0}, {"id": "6", "symbol": "SHOP", "entry": 150.78, "initQty": 16, "price": 165.71, "qty": 8, "soldQty": 8, "activeSl": 150.78, "status": "OPEN", "realized": 121.44, "unrealized": 119.44}, {"id": "7", "symbol": "CPA", "entry": 149.43, "initQty": 16, "price": 156.25, "qty": 16, "soldQty": 0, "activeSl": 149.43, "status": "OPEN", "realized": 0, "unrealized": 109.12}, {"id": "8", "symbol": "ANET", "entry": 212.26, "initQty": 11, "price": 226.32, "qty": 11, "soldQty": 0, "activeSl": 199.52, "status": "OPEN", "realized": 0, "unrealized": 154.66}, {"id": "9", "symbol": "BBIO", "entry": 92.3, "initQty": 27, "price": 92.05, "qty": 27, "soldQty": 0, "activeSl": 87.51, "status": "OPEN", "realized": 0, "unrealized": -6.75}, {"id": "PM-20261218-PLTR-B1", "symbol": "PLTR", "entry": 195.77, "initQty": 20, "price": 204.26, "qty": 20, "soldQty": 0, "activeSl": 184.02, "status": "OPEN", "realized": 0, "unrealized": 169.8}, {"id": "PM-20261218-ANET-ADD1", "symbol": "ANET", "entry": 221.92, "initQty": 5, "price": 226.32, "qty": 5, "soldQty": 0, "activeSl": 208.6, "status": "OPEN", "realized": 0, "unrealized": 22}], "orders": [{"orderId": "PM-20261221-SHOP-TP2", "symbol": "SHOP", "side": "SELL", "type": "LMT", "qty": 4, "stopPrice": 0, "limitPrice": 180.94, "status": "PENDING"}, {"orderId": "PM-20261221-SHOP-SL1", "symbol": "SHOP", "side": "SELL", "type": "STP", "qty": 8, "stopPrice": 150.78, "limitPrice": 0, "status": "PENDING"}, {"orderId": "PM-20261221-CPA-TP1", "symbol": "CPA", "side": "SELL", "type": "LMT", "qty": 8, "stopPrice": 0, "limitPrice": 161.91, "status": "PENDING"}, {"orderId": "PM-20261221-CPA-SL1", "symbol": "CPA", "side": "SELL", "type": "STP", "qty": 16, "stopPrice": 149.43, "limitPrice": 0, "status": "PENDING"}, {"orderId": "PM-20261221-PRVA-TP1", "symbol": "PRVA", "side": "SELL", "type": "LMT", "qty": 47, "stopPrice": 0, "limitPrice": 29.2, "status": "PENDING"}, {"orderId": "PM-20261221-PRVA-SL1", "symbol": "PRVA", "side": "SELL", "type": "STP", "qty": 94, "stopPrice": 25, "limitPrice": 0, "status": "PENDING"}, {"orderId": "PM-20261221-ANET-TP1", "symbol": "ANET", "side": "SELL", "type": "LMT", "qty": 8, "stopPrice": 0, "limitPrice": 254.71, "status": "PENDING"}, {"orderId": "PM-20261221-ANET-SL1", "symbol": "ANET", "side": "SELL", "type": "STP", "qty": 11, "stopPrice": 199.52, "limitPrice": 0, "status": "PENDING"}, {"orderId": "PM-20261221-ANET-SL2", "symbol": "ANET", "side": "SELL", "type": "STP", "qty": 5, "stopPrice": 208.6, "limitPrice": 0, "status": "PENDING"}, {"orderId": "PM-20261221-BBIO-TP1", "symbol": "BBIO", "side": "SELL", "type": "LMT", "qty": 13, "stopPrice": 0, "limitPrice": 110.76, "status": "PENDING"}, {"orderId": "PM-20261221-BBIO-SL1", "symbol": "BBIO", "side": "SELL", "type": "STP", "qty": 27, "stopPrice": 87.51, "limitPrice": 0, "status": "PENDING"}, {"orderId": "PM-20261221-PLTR-TP1", "symbol": "PLTR", "side": "SELL", "type": "LMT", "qty": 10, "stopPrice": 0, "limitPrice": 227.51, "status": "PENDING"}, {"orderId": "PM-20261221-PLTR-SL1", "symbol": "PLTR", "side": "SELL", "type": "STP", "qty": 20, "stopPrice": 184.02, "limitPrice": 0, "status": "PENDING"}, {"orderId": "PM-20261221-FTNT-B1", "symbol": "FTNT", "side": "BUY", "type": "STP_LMT", "qty": 31, "stopPrice": 190.5, "limitPrice": 191.45, "status": "PENDING"}, {"orderId": "PM-20261221-CDNA-B1", "symbol": "CDNA", "side": "BUY", "type": "STP_LMT", "qty": 45, "stopPrice": 88.32, "limitPrice": 88.76, "status": "PENDING"}]};
+  const __BAKED_SHEET_SNAPSHOT = {"ok": true, "date": "2026-12-21", "positions": [{"id": "1", "symbol": "PRVA", "entry": 26.4, "initQty": 94, "price": 26.65, "qty": 94, "soldQty": 0, "activeSl": 25, "status": "OPEN", "realized": 0, "unrealized": 23.5}, {"id": "2", "symbol": "INTA", "entry": 48.49, "initQty": 51, "price": 43.86, "qty": 0, "soldQty": 51, "activeSl": 45.27, "status": "CLOSED", "realized": -164.22, "unrealized": 0}, {"id": "3", "symbol": "DOCU", "entry": 85.9, "initQty": 29, "price": 79.85, "qty": 0, "soldQty": 29, "activeSl": 79.89, "status": "CLOSED", "realized": -153.89, "unrealized": 0}, {"id": "4", "symbol": "U", "entry": 54.31, "initQty": 46, "price": 50.48, "qty": 0, "soldQty": 46, "activeSl": 50.51, "status": "CLOSED", "realized": -176.18, "unrealized": 0}, {"id": "5", "symbol": "VIK", "entry": 102.03, "initQty": 24, "price": 96.51, "qty": 0, "soldQty": 24, "activeSl": 96.56, "status": "CLOSED", "realized": -132.48, "unrealized": 0}, {"id": "6", "symbol": "SHOP", "entry": 150.78, "initQty": 16, "price": 165.71, "qty": 8, "soldQty": 8, "activeSl": 150.78, "status": "OPEN", "realized": 121.44, "unrealized": 119.44}, {"id": "7", "symbol": "CPA", "entry": 149.43, "initQty": 16, "price": 156.25, "qty": 16, "soldQty": 0, "activeSl": 149.43, "status": "OPEN", "realized": 0, "unrealized": 109.12}, {"id": "8", "symbol": "ANET", "entry": 212.26, "initQty": 11, "price": 226.32, "qty": 11, "soldQty": 0, "activeSl": 199.52, "status": "OPEN", "realized": 0, "unrealized": 154.66}, {"id": "9", "symbol": "BBIO", "entry": 92.3, "initQty": 27, "price": 92.05, "qty": 27, "soldQty": 0, "activeSl": 87.51, "status": "OPEN", "realized": 0, "unrealized": -6.75}, {"id": "PM-20261218-PLTR-B1", "symbol": "PLTR", "entry": 195.77, "initQty": 20, "price": 204.26, "qty": 20, "soldQty": 0, "activeSl": 184.02, "status": "OPEN", "realized": 0, "unrealized": 169.8}, {"id": "PM-20261218-ANET-ADD1", "symbol": "ANET", "entry": 221.92, "initQty": 5, "price": 226.32, "qty": 5, "soldQty": 0, "activeSl": 208.6, "status": "OPEN", "realized": 0, "unrealized": 22}], "orders": [{"orderId": "PM-20261221-SHOP-TP2", "symbol": "SHOP", "side": "SELL", "type": "LMT", "qty": 4, "stopPrice": 0, "limitPrice": 180.94, "status": "PENDING"}, {"orderId": "PM-20261221-SHOP-SL1", "symbol": "SHOP", "side": "SELL", "type": "STP", "qty": 8, "stopPrice": 150.78, "limitPrice": 0, "status": "PENDING"}, {"orderId": "PM-20261221-CPA-TP1", "symbol": "CPA", "side": "SELL", "type": "LMT", "qty": 8, "stopPrice": 0, "limitPrice": 161.91, "status": "PENDING"}, {"orderId": "PM-20261221-CPA-SL1", "symbol": "CPA", "side": "SELL", "type": "STP", "qty": 16, "stopPrice": 149.43, "limitPrice": 0, "status": "PENDING"}, {"orderId": "PM-20261221-PRVA-TP1", "symbol": "PRVA", "side": "SELL", "type": "LMT", "qty": 47, "stopPrice": 0, "limitPrice": 29.2, "status": "PENDING"}, {"orderId": "PM-20261221-PRVA-SL1", "symbol": "PRVA", "side": "SELL", "type": "STP", "qty": 94, "stopPrice": 25, "limitPrice": 0, "status": "PENDING"}, {"orderId": "PM-20261221-ANET-TP1", "symbol": "ANET", "side": "SELL", "type": "LMT", "qty": 8, "stopPrice": 0, "limitPrice": 254.71, "status": "PENDING"}, {"orderId": "PM-20261221-ANET-SL1", "symbol": "ANET", "side": "SELL", "type": "STP", "qty": 11, "stopPrice": 199.52, "limitPrice": 0, "status": "PENDING"}, {"orderId": "PM-20261221-ANET-SL2", "symbol": "ANET", "side": "SELL", "type": "STP", "qty": 5, "stopPrice": 208.6, "limitPrice": 0, "status": "PENDING"}, {"orderId": "PM-20261221-BBIO-TP1", "symbol": "BBIO", "side": "SELL", "type": "LMT", "qty": 13, "stopPrice": 0, "limitPrice": 110.76, "status": "PENDING"}, {"orderId": "PM-20261221-BBIO-SL1", "symbol": "BBIO", "side": "SELL", "type": "STP", "qty": 27, "stopPrice": 87.51, "limitPrice": 0, "status": "PENDING"}, {"orderId": "PM-20261221-PLTR-TP1", "symbol": "PLTR", "side": "SELL", "type": "LMT", "qty": 10, "stopPrice": 0, "limitPrice": 227.51, "status": "PENDING"}, {"orderId": "PM-20261221-PLTR-SL1", "symbol": "PLTR", "side": "SELL", "type": "STP", "qty": 20, "stopPrice": 184.02, "limitPrice": 0, "status": "PENDING"}, {"orderId": "PM-20261221-FTNT-B1", "symbol": "FTNT", "side": "BUY", "type": "STP_LMT", "qty": 31, "stopPrice": 190.5, "limitPrice": 191.45, "initialStopLoss": 178.05, "status": "PENDING"}, {"orderId": "PM-20261221-CDNA-B1", "symbol": "CDNA", "side": "BUY", "type": "STP_LMT", "qty": 45, "stopPrice": 88.32, "limitPrice": 88.76, "initialStopLoss": 82.55, "status": "PENDING"}]};
 window.__BAKED_SHEET_SNAPSHOT = __BAKED_SHEET_SNAPSHOT;
 window.BUILD_REV = '292';
   const _hydrateSheetIfChanged = (sd, saveToCache) => {
@@ -11609,15 +11612,19 @@ requestAnimationFrame(alignJournalOrderCostNums);
       const qty = Number(o.qty || 0);
       const triggerPx = Number(o.stopPrice || o.limitPrice || 0);
       const worstPx = Number(o.limitPrice || o.stopPrice || 0);
-      const sl = Number(o.initialStopLoss || 0);
+      const _planMatch = (typeof ORDER_PLANS !== 'undefined' && Array.isArray(ORDER_PLANS))
+        ? ORDER_PLANS.find(p => (p.orderId && o.orderId && p.orderId === o.orderId) || (p.ticker === sym && String(p.status || '').toUpperCase() === 'PENDING'))
+        : null;
+      const sl = Number(o.initialStopLoss || o.sl || (_planMatch && _planMatch.sl) || 0);
       const chasePct = triggerPx > 0 ? ((worstPx - triggerPx) / triggerPx * 100) : 0;
       const riskWorstPct = (worstPx > 0 && sl > 0) ? ((worstPx - sl) / worstPx * 100) : 0;
-      const rDollar = Math.max(0, (worstPx - sl) * qty);
+      const rDollar = (sl > 0 && worstPx > sl) ? Math.max(0, (worstPx - sl) * qty) : 0;
       const rNavPct = nav > 0 ? (rDollar / nav * 100) : 0;
-      const tp2R = worstPx + (worstPx - sl) * 2;
-      const tp3R = worstPx + (worstPx - sl) * 3;
-      const isOk = riskWorstPct <= 7.05 && chasePct <= 2.05;
-      const noteBadge = sym === 'ANET' ? '<span class="cts-pill ok">加碼升保本</span>' : (isOk ? '<span class="cts-pill ok">PASS ≤ 7%</span>' : '<span class="cts-pill bad">超限</span>');
+      const tp2R = sl > 0 ? worstPx + (worstPx - sl) * 2 : 0;
+      const tp3R = sl > 0 ? worstPx + (worstPx - sl) * 3 : 0;
+      const isOk = sl > 0 && riskWorstPct <= 7.05 && chasePct <= 2.05;
+      const isAddOnOrd = String(o.note || '').includes('加碼') || String(o.orderId || '').includes('B2');
+      const noteBadge = isAddOnOrd ? '<span class="cts-pill ok">加碼升保本</span>' : (isOk ? '<span class="cts-pill ok">PASS ≤ 7%</span>' : '<span class="cts-pill bad">超限</span>');
       return `
         <tr>
           <td><b>${sym}</b> <span class="muted" style="font-size:11px;">${o.type || o.orderType || 'LMT'}</span></td>
@@ -11683,9 +11690,7 @@ requestAnimationFrame(alignJournalOrderCostNums);
       const prog = Math.max(4, Math.min(100, ((close - sl) / span) * 100));
       const barColor = rVal >= 1.5 ? '#10b981' : (rVal >= 0 ? '#38bdf8' : '#f59e0b');
       let condNote = '';
-      if (t.ticker === 'ANET') {
-        condNote = '條件提示：若 5 股加碼（$221.81–$222.87）成交，立即將全倉 16 股止損上移至 $207.30（加碼批最差 -6.99% / 總 Heat 降為 0.13%）';
-      } else if (sl >= entry - 0.01) {
+      if (sl >= entry - 0.01) {
         condNote = '狀態：已鎖定保本止損（持倉風險 $0），續抱等待減半鎖利目標';
       } else {
         condNote = `出場計畫：達 $${tp.toFixed(2)} 減半鎖利（距目標 +${distTp.toFixed(1)}%），失守 $${sl.toFixed(2)} 全出`;
@@ -11781,7 +11786,7 @@ requestAnimationFrame(alignJournalOrderCostNums);
     const nextRule = adherencePct < 80
       ? '下個交易日行動守則：偵測到流程偏差，下兩筆新倉維持半倉試單，進場前強制核對最差成交風險 ≤ 7.0%。'
       : (expectancyR < 0
-        ? '下個交易日行動守則：流程合規率良好但近期期望值為負，屬市場環境摩擦；維持橘燈控倉、優先挑選 5 燈共振標的。'
+        ? `下個交易日行動守則：流程合規率良好但近期期望值為負，屬市場環境摩擦；維持${(window.FAST_EXPOSURE_SNAPSHOT && String(window.FAST_EXPOSURE_SNAPSHOT.officialIbdRange || '').includes('40')) ? '黃燈 (40%–60%)' : '當前燈號'}控倉、優先挑選高 RS 領漲標的。`
         : '下個交易日行動守則：流程合規與期望值維持正向，延續 100% 盤前掛單紀律，達 2R 準時減半鎖利。');
 
     const kpiHtml = PM_DIMS.map(d => {
@@ -11925,9 +11930,106 @@ requestAnimationFrame(alignJournalOrderCostNums);
     }
   }
 
+
+  // === BUILD_REV 313: Unified Financial SSOT Engine (claude-trading-skills reconciliation) ===
+  window.computePortfolioSSOT = function() {
+    const ledger = Array.isArray(window.LEDGER) ? window.LEDGER : (typeof LEDGER !== 'undefined' && Array.isArray(LEDGER) ? LEDGER : []);
+    const opens = ledger.filter(t => String(t.status || '').toUpperCase() === 'OPEN');
+    const closed = ledger.filter(t => String(t.status || '').toUpperCase() === 'CLOSED');
+    const realizedPnl = Math.round(ledger.reduce((s, t) => s + Number(t.status === 'CLOSED' ? (t.realized != null ? t.realized : (t.pnl || 0)) : (t.realized || 0)), 0) * 100) / 100;
+    const unrealizedPnl = Math.round(opens.reduce((s, t) => s + Number(t.unrealized != null ? t.unrealized : (t.pnl || 0)), 0) * 100) / 100;
+    const netPnl = Math.round((realizedPnl + unrealizedPnl) * 100) / 100;
+    const nav = Math.round((100000 + netPnl) * 100) / 100;
+    const mktVal = Math.round(opens.reduce((s, t) => s + Number(t.qty || 0) * Number(t.close || t.entry || 0), 0) * 100) / 100;
+    const cash = Math.round((nav - mktVal) * 100) / 100;
+    const exposurePct = nav > 0 ? +(mktVal / nav * 100).toFixed(2) : 0;
+    const cashPct = +(100 - exposurePct).toFixed(2);
+    const openHeatUsd = Math.round(opens.reduce((s, t) => {
+      const e = Number(t.entry || 0), sl = Number(t.activeSl || t.sl || 0), q = Number(t.qty || 0);
+      return s + (e > sl && sl > 0 ? (e - sl) * q : 0);
+    }, 0) * 100) / 100;
+    const openHeatPct = nav > 0 ? +(openHeatUsd / nav * 100).toFixed(2) : 0;
+    const eqHist = (typeof EQUITY_HISTORY !== 'undefined' && Array.isArray(EQUITY_HISTORY)) ? EQUITY_HISTORY : [];
+    const lastEq = eqHist.length ? eqHist[eqHist.length - 1] : null;
+    const prevEq = eqHist.length >= 2 ? eqHist[eqHist.length - 2] : null;
+    const lastDate = (lastEq && (lastEq.fullDate || lastEq.date)) || (window.FAST_EXPOSURE_SNAPSHOT && window.FAST_EXPOSURE_SNAPSHOT.asOf) || '';
+    const dayDelta = (lastEq && prevEq) ? Math.round((Number(lastEq.eq || nav) - Number(prevEq.eq || 100000)) * 100) / 100 : 0;
+    const dayDeltaPct = (prevEq && Number(prevEq.eq) > 0) ? +(dayDelta / Number(prevEq.eq) * 100).toFixed(2) : 0;
+    const holdingsDayPnl = Math.round(opens.reduce((s, t) => {
+      const isNewToday = lastDate && String(t.date || '').slice(0, 10) === String(lastDate).slice(0, 10);
+      const refPx = isNewToday ? Number(t.entry || 0) : Number(t.prevClose || t.entry || 0);
+      return s + (Number(t.close || 0) - refPx) * Number(t.qty || 0);
+    }, 0) * 100) / 100;
+    const maxDdPct = eqHist.reduce((mn, x) => Math.min(mn, Number(x.dd || 0)), 0);
+    const uniqueOpenTickers = new Set(opens.map(t => t.ticker)).size;
+    const beTickers = Array.from(new Set(opens.filter(t => Number(t.entry || 0) > 0 && Number(t.activeSl || t.sl || 0) >= Number(t.entry || 0) - 0.02).map(t => t.ticker)));
+    const snapOrders = (window.__BAKED_SHEET_SNAPSHOT && Array.isArray(window.__BAKED_SHEET_SNAPSHOT.orders)) ? window.__BAKED_SHEET_SNAPSHOT.orders : [];
+    const pendingBuys = snapOrders.filter(o => String(o.side || '').toUpperCase() === 'BUY' && String(o.status || '').toUpperCase() === 'PENDING');
+    const pendingBuyVal = Math.round(pendingBuys.reduce((s, o) => s + Number(o.qty || 0) * Number(o.stopPrice || o.limitPrice || o.trigger || 0), 0) * 100) / 100;
+    const pendingExpPct = nav > 0 ? +(pendingBuyVal / nav * 100).toFixed(2) : 0;
+    const navEqDiff = lastEq ? Math.round(Math.abs(nav - Number(lastEq.eq || nav)) * 100) / 100 : 0;
+    const dayCalDiff = Math.round(Math.abs(holdingsDayPnl - dayDelta) * 100) / 100;
+    return {
+      asOf: lastDate, nav, realizedPnl, unrealizedPnl, netPnl, netPnlPct: +(netPnl / 100000 * 100).toFixed(2),
+      mktVal, cash, exposurePct, cashPct, openHeatUsd, openHeatPct,
+      dayDelta, dayDeltaPct, holdingsDayPnl, maxDdPct,
+      openCount: opens.length, uniqueOpenTickers, closedCount: closed.length, totalTrades: ledger.length,
+      beTickers, pendingBuys, pendingBuyVal, pendingExpPct,
+      projectedExpPct: +(exposurePct + pendingExpPct).toFixed(2),
+      reconciled: navEqDiff <= 0.05 && dayCalDiff <= 0.05,
+      navEqDiff, dayCalDiff
+    };
+  };
+
+  window.syncDashboardKpisFromSSOT = function() {
+    try {
+      const m = window.computePortfolioSSOT();
+      const grid = document.querySelector('#view-dashboard .kpi-grid-6');
+      if (!grid) return;
+      const cards = grid.querySelectorAll('.kpi');
+      if (cards.length < 6) return;
+      const fUsd = (v, sign) => {
+        const s = v < 0 ? '-' : (sign && v > 0 ? '+' : '');
+        return s + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      };
+      const fUsd0 = (v, sign) => {
+        const s = v < 0 ? '-' : (sign && v > 0 ? '+' : '');
+        return s + '$' + Math.round(Math.abs(v)).toLocaleString('en-US');
+      };
+      const mmdd = m.asOf && m.asOf.length >= 10 ? (m.asOf.slice(5, 7) + '/' + m.asOf.slice(8, 10)) : '當日';
+      const expRange = (window.FAST_EXPOSURE_SNAPSHOT && window.FAST_EXPOSURE_SNAPSHOT.officialIbdRange) || '40%–60%';
+      const lightLbl = expRange.includes('40') ? '黃燈' : (expRange.includes('20') ? '橘燈' : '控倉');
+      // Card 0: NAV
+      cards[0].querySelector('.kpi-label span:last-child').textContent = (m.netPnlPct >= 0 ? '+' : '') + m.netPnlPct.toFixed(2) + '%';
+      cards[0].querySelector('.kpi-val').textContent = fUsd(m.nav, false);
+      cards[0].querySelector('.kpi-sub').textContent = `${mmdd} 單日 ${m.dayDeltaPct >= 0 ? '+' : ''}${m.dayDeltaPct.toFixed(2)}% (${fUsd(m.dayDelta, true)})`;
+      // Card 1: Cash
+      cards[1].querySelector('.kpi-label span:last-child').textContent = m.cashPct.toFixed(2) + '%';
+      cards[1].querySelector('.kpi-val').textContent = fUsd(m.cash, false);
+      // Card 2: Exposure
+      cards[2].querySelector('.kpi-label span:last-child').textContent = `${lightLbl} ${expRange}`;
+      cards[2].querySelector('.kpi-val').textContent = m.exposurePct.toFixed(2) + '%';
+      cards[2].querySelector('.kpi-sub').textContent = `${m.uniqueOpenTickers} 檔（${m.openCount} 筆）持倉｜市值 ${fUsd0(m.mktVal, false)}`;
+      // Card 3: Open Heat
+      cards[3].querySelector('.kpi-val').textContent = m.openHeatPct.toFixed(2) + '%';
+      cards[3].querySelector('.kpi-sub').textContent = `硬止損風險 ${fUsd(m.openHeatUsd, false)}${m.beTickers.length ? '（' + m.beTickers.join('/') + ' 保本）' : ''}`;
+      // Card 4: Pending Buys
+      const pSyms = m.pendingBuys.map(o => o.symbol).join(' + ');
+      const pv = document.getElementById('dashPendingVal');
+      const ps = document.getElementById('dashPendingSub');
+      if (pv) pv.textContent = `${m.pendingBuys.length} 筆`;
+      if (ps) ps.textContent = m.pendingBuys.length ? `${pSyms}｜新增曝險 ${m.pendingExpPct.toFixed(2)}%` : '目前無待成交買單';
+      // Card 5: Net PnL
+      cards[5].querySelector('.kpi-label span:last-child').textContent = `Max DD ${m.maxDdPct.toFixed(2)}%`;
+      cards[5].querySelector('.kpi-val').textContent = fUsd(m.netPnl, true);
+      cards[5].querySelector('.kpi-sub').textContent = `已實現 ${fUsd0(m.realizedPnl, true)}｜浮盈 ${fUsd0(m.unrealizedPnl, true)}`;
+    } catch (e) { console.warn('[SSOT dashboard sync]', e); }
+  };
+
   function runCtsHydrators() {
     syncMetaFromAiPicksSSOT();
     syncDynamicLedgerCounts();
+    window.syncDashboardKpisFromSSOT();
     renderDataFreshnessStrip();
     renderExposureThrottleCard();
     renderSectorClusterCard();
@@ -12099,7 +12201,7 @@ requestAnimationFrame(alignJournalOrderCostNums);
     const snapOrders = (window.__BAKED_SHEET_SNAPSHOT && Array.isArray(window.__BAKED_SHEET_SNAPSHOT.orders))
       ? window.__BAKED_SHEET_SNAPSHOT.orders : [];
     const buyOrders = snapOrders.filter(o => String(o.side || '').toUpperCase() === 'BUY' && String(o.status || '').toUpperCase() === 'PENDING');
-    const newBuyVal = buyOrders.reduce((s, o) => s + Number(o.qty || 0) * Number(o.trigger || o.price || 0), 0);
+    const newBuyVal = buyOrders.reduce((s, o) => s + Number(o.qty || 0) * Number(o.stopPrice || o.limitPrice || o.trigger || o.price || 0), 0);
     const projectedPct = nav > 0 ? ((heldVal + newBuyVal) / nav * 100) : heldPct;
 
     const winCount = opens.filter(t => Number(t.unrealized || 0) > 0).length;
@@ -12273,10 +12375,15 @@ requestAnimationFrame(alignJournalOrderCostNums);
     requestAnimationFrame(() => {
       window._ctsRafPending = false;
       try {
+        syncDynamicLedgerCounts();
+        if (typeof window.syncDashboardKpisFromSSOT === 'function') window.syncDashboardKpisFromSSOT();
         renderDataFreshnessStrip();
         renderExposureThrottleCard();
         renderSectorClusterCard();
+        renderPreTradeDisciplineGate();
+        renderWorstCaseRiskCard();
         renderExitManagerCard();
+        renderPostmortemPanel();
         renderRulesLiveBanner();
         renderFastExposureModelCard();
       } catch (e) {}
