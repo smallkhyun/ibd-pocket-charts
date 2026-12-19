@@ -16,7 +16,7 @@ IBD_TAB = "IBD買點"
 T1_REGIME_TAB = "T1_And_Regime"
 ALLOWED_TIERS = {"RED_0_20", "ORANGE_20_40", "YELLOW_40_60", "GREEN_60_80", "BLUE_80_100"}
 ALLOWED_DIRS = {"UP", "DOWN", "FLAT"}
-CHART_WINDOW = 95
+CHART_WINDOW = 260
 
 
 def _to_float(val: Any) -> Optional[float]:
@@ -206,10 +206,12 @@ def _compute_series(
     highs = [float(b[2]) for b in bars]
     lows = [float(b[3]) for b in bars]
     closes = [float(b[4]) for b in bars]
+    vols = [float(b[5]) if len(b) > 5 and b[5] is not None else 0.0 for b in bars]
 
     ema9_all = _ema(closes, 9)
     ema21_all = _ema(closes, 21)
     sma50_all = [sum(closes[max(0, i - 49): i + 1]) / min(50, i + 1) for i in range(len(closes))]
+    vol_ma50_all = [sum(vols[max(0, i - 49): i + 1]) / min(50, i + 1) for i in range(len(vols))]
 
     spx_aligned: List[Optional[float]] = []
     last_spx = None
@@ -250,9 +252,10 @@ def _compute_series(
     win_rs = [x for x in rs_raw[start:] if x is not None]
     rs_base = win_rs[0] if win_rs else 1.0
 
-    ohlc_out, ema9_out, ema21_out, sma50_out, rs_out, rs_dots = [], [], [], [], [], []
+    ohlc_out, ema9_out, ema21_out, sma50_out, vol_ma50_out, rs_out, rs_dots = [], [], [], [], [], [], []
     for k, i in enumerate(range(start, len(bars))):
-        ohlc_out.append([dates[i][5:], round(opens[i], 2), round(highs[i], 2), round(lows[i], 2), round(closes[i], 2)])
+        ohlc_out.append([dates[i][:10], round(opens[i], 2), round(highs[i], 2), round(lows[i], 2), round(closes[i], 2), int(round(vols[i]))])
+        vol_ma50_out.append(int(round(vol_ma50_all[i])))
         ema9_out.append(round(ema9_all[i], 2))
         ema21_out.append(round(ema21_all[i], 2))
         sma50_out.append(round(sma50_all[i], 2))
@@ -270,6 +273,7 @@ def _compute_series(
         "ema9": ema9_out,
         "ema21": ema21_out,
         "sma50": sma50_out,
+        "vol_ma50": vol_ma50_out,
         "rs": rs_out,
         "rs_dots": rs_dots,
     }
