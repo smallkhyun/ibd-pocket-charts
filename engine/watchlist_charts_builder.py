@@ -1,18 +1,22 @@
 """Build compact daily K-line + EMA9/EMA21/SMA50 + RS Line + RSNH/RSNHBP JSON
-for T1 Screener, IBD 買點 (past 14 days from Google Sheet), and Open Holdings.
+for T1 Screener, IBD 買點 (past 14 days from Google Sheet), and Open Holdings,
+plus sync daily IBD regime & T1 list from AI_Daily_Journal_And_Orders (T1_And_Regime).
 """
 import json
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from engine.live_data_collector import _ema, fetch_public_sheet_csv, fetch_yahoo_ohlcv
 
 IBD_BUYPOINTS_SHEET_ID = "1UjKuFAunbUeVkd0rT4Q14DOmDJHsiocLVFce1QOsRJI"
-
+AI_BRIDGE_SHEET_ID = "1IVrhK2J0J9D7VsjOIC5ro_PdwORpAcTMBzxlaQAvlpY"
 IBD_TAB = "IBD買點"
-CHART_WINDOW = 95  # ~4.5 months of daily bars for crisp mobile readability
+T1_REGIME_TAB = "T1_And_Regime"
+ALLOWED_TIERS = {"RED_0_20", "ORANGE_20_40", "YELLOW_40_60", "GREEN_60_80", "BLUE_80_100"}
+ALLOWED_DIRS = {"UP", "DOWN", "FLAT"}
+CHART_WINDOW = 95
 
 
 def _to_float(val: Any) -> Optional[float]:
@@ -23,6 +27,11 @@ def _to_float(val: Any) -> Optional[float]:
         return None
 
 
+def _to_int(val: Any) -> Optional[int]:
+    f = _to_float(val)
+    return int(round(f)) if f is not None else None
+
+
 def _parse_date(s: str) -> Optional[datetime]:
     s = (s or "").strip().replace("/", "-")[:10]
     if len(s) != 10:
@@ -31,6 +40,94 @@ def _parse_date(s: str) -> Optional[datetime]:
         return datetime.strptime(s, "%Y-%m-%d")
     except Exception:
         return None
+
+
+def fetch_t1_and_regime_from_bridge(sheet_id: str = AI_BRIDGE_SHEET_ID) -> Tuple[Optional[str], Optional[str], List[Dict[str, Any]]]:
+    """Read latest IBD regime (ibd_tier, ibd_direction) and T1 list written by 07A into T1_And_Regime."""
+    rows = fetch_public_sheet_csv(sheet_id, T1_REGIME_TAB)
+    if len(rows) < 2:
+        return None, None, []
+    headers = [h.strip().lower() for h in rows[0]]
+    idx = {h: i for i, h in enumerate(headers)}
+    if "ibd_tier" not in idx:
+        return None, None, []
+
+    tier: Optional[str] = None
+    direction: Optional[str] = None
+    items: List[Dict[str, Any]] = []
+    for rank, r in enumerate(rows[1:], start=1):
+        if len(r) <= idx["ibd_tier"]:
+            continue
+        t_val = r[idx["ibd_tier"]].strip().upper()
+        d_val = r[idx["ibd_direction"]].strip().upper() if "ibd_direction" in idx and len(r) > idx["ibd_direction"] else ""
+        if t_val in ALLOWED_TIERS:
+            tier = t_val
+        if d_val in ALLOWED_DIRS:
+            direction = d_val
+        sym = r[idx["ticker"]].strip().upper() if "ticker" in idx and len(r) > idx["ticker"] else ""
+        if not sym:
+            continue
+        bp = _to_float(r[idx["buy_point"]]) if "buy_point" in idx and len(r) > idx["buy_point"] else None
+        px = _to_float(r[idx["close"]]) if "close" in idx and len(r) > idx["close"] else None
+        dist = _to_float(r[idx["dist_pct"]]) if "dist_pct" in idx and len(r) > idx["dist_pct"] else None
+        sl = _to_float(r[idx["initial_sl"]]) if "initial_sl" in idx and len(r) > idx["initial_sl"] else None
+        rs = _to_int(r[idx["rs"]]) if "rs" in idx and len(r) > idx["rs"] else None
+        rs1m = _to_int(r[idx["rs1m"]]) if "rs1m" in idx and len(r) > idx["rs1m"] else None
+        sector = r[idx["sector"]].strip() if "sector" in idx and len(r) > idx["sector"] else ""
+        pattern = r[idx["pattern"]].strip() if "pattern" in idx and len(r) > idx["pattern"] else ""
+        earn = r[idx["earn"]].strip() if "earn" in idx and len(r) > idx["earn"] else ""
+        note = r[idx["note"]].strip() if "note" in idx and len(r) > idx["note"] else ""
+        dt_str = r[idx["date"]].strip().replace("/", "-")[:10] if "date" in idx and len(r) > idx["date"] else ""
+
+        items.append({
+            "symbol": sym,
+            "ticker": sym,
+            "rank": rank,
+            "tier": 1,
+            "date": dt_str,
+            "sector": sector,
+            "pattern": pattern,
+            "buyPoint": bp,
+            "buy_point": bp,
+            "spot": px,
+            "close": px,
+            "distPct": dist,
+            "dist_pct": dist,
+            "stopLoss": sl,
+            "initial_sl": sl,
+            "rs": rs,
+            "rs1m": rs1m,
+            "earningsDate": earn,
+            "earn": earn,
+            "analysis": note,
+            "note": note,
+        })
+    return tier, direction, items
+
+
+def _normalize_t1_item(raw: Dict[str, Any]) -> Dict[str, Any]:
+    sym = (raw.get("ticker") or raw.get("symbol") or "").strip().upper()
+    bp = raw.get("buy_point") if raw.get("buy_point") is not None else raw.get("buyPoint")
+    px = raw.get("close") if raw.get("close") is not None else raw.get("spot")
+    dist = raw.get("dist_pct") if raw.get("dist_pct") is not None else raw.get("distPct")
+    sl = raw.get("initial_sl") if raw.get("initial_sl") is not None else raw.get("stopLoss")
+    earn = raw.get("earn") or raw.get("earningsDate") or ""
+    note = raw.get("analysis") or raw.get("note") or ""
+    return {
+        "ticker": sym,
+        "symbol": sym,
+        "sector": raw.get("sector") or "",
+        "pattern": raw.get("pattern") or "",
+        "buy_point": round(float(bp), 2) if bp is not None else None,
+        "close": round(float(px), 2) if px is not None else None,
+        "dist_pct": round(float(dist), 2) if dist is not None else None,
+        "initial_sl": round(float(sl), 2) if sl is not None else None,
+        "rs": raw.get("rs"),
+        "rs1m": raw.get("rs1m"),
+        "earn": earn,
+        "analysis": note,
+        "date": raw.get("date") or "",
+    }
 
 
 def fetch_ibd_buypoints_2w(as_of_date: str, days: int = 14) -> List[Dict[str, Any]]:
@@ -86,7 +183,6 @@ def fetch_ibd_buypoints_2w(as_of_date: str, days: int = 14) -> List[Dict[str, An
             "bought": r[12].strip() if len(r) > 12 else "",
         })
 
-    # Deduplicate by ticker keeping most recent date first
     seen = set()
     deduped: List[Dict[str, Any]] = []
     for item in sorted(parsed, key=lambda x: x["date"], reverse=True):
@@ -115,7 +211,6 @@ def _compute_series(
     ema21_all = _ema(closes, 21)
     sma50_all = [sum(closes[max(0, i - 49): i + 1]) / min(50, i + 1) for i in range(len(closes))]
 
-    # Align ^GSPC for RS line & 252-day RSNH / RSNHBP (spx_shift=1)
     spx_aligned: List[Optional[float]] = []
     last_spx = None
     for d in dates:
@@ -129,8 +224,7 @@ def _compute_series(
         spx_prev = spx_aligned[i - 1] if i > 0 else spx_aligned[i]
         rs_raw.append((c / spx_prev) if (spx_prev and spx_prev > 0) else None)
 
-    # 252-day RS new high (DRS_NH) & new high before price (DRS_NHBP)
-    rsnh_flags: List[int] = [0] * len(closes)  # 0=none, 1=DRS_NH (green), 2=DRS_NHBP (pink)
+    rsnh_flags: List[int] = [0] * len(closes)
     for i in range(len(closes)):
         r = rs_raw[i]
         if r is None or i < 60:
@@ -143,7 +237,6 @@ def _compute_series(
             prev_px_max = max(highs[lb:i]) if i > lb else highs[i]
             rsnh_flags[i] = 2 if highs[i] < prev_px_max else 1
 
-    # Estimate 1M RS & composite RS proxy vs ^GSPC if needed
     rs1m_est = None
     rs_est = None
     if len(closes) >= 22 and rs_raw[-1] and rs_raw[-22]:
@@ -153,26 +246,13 @@ def _compute_series(
         rel_3m = (rs_raw[-1] / rs_raw[-65] - 1.0) * 100.0
         rs_est = int(max(1, min(99, round(55 + rel_3m * 1.4))))
 
-    # Slice last CHART_WINDOW bars
     start = max(0, len(bars) - CHART_WINDOW)
     win_rs = [x for x in rs_raw[start:] if x is not None]
     rs_base = win_rs[0] if win_rs else 1.0
 
-    ohlc_out = []
-    ema9_out = []
-    ema21_out = []
-    sma50_out = []
-    rs_out = []
-    rs_dots = []  # [idx, type] where 1=green(DRS_NH), 2=pink(DRS_NHBP)
-
+    ohlc_out, ema9_out, ema21_out, sma50_out, rs_out, rs_dots = [], [], [], [], [], []
     for k, i in enumerate(range(start, len(bars))):
-        ohlc_out.append([
-            dates[i][5:],  # MM-DD compact
-            round(opens[i], 2),
-            round(highs[i], 2),
-            round(lows[i], 2),
-            round(closes[i], 2),
-        ])
+        ohlc_out.append([dates[i][5:], round(opens[i], 2), round(highs[i], 2), round(lows[i], 2), round(closes[i], 2)])
         ema9_out.append(round(ema9_all[i], 2))
         ema21_out.append(round(ema21_all[i], 2))
         sma50_out.append(round(sma50_all[i], 2))
@@ -203,15 +283,14 @@ def build_watchlist_charts(
     fetch_live: bool = True,
 ) -> Dict[str, Any]:
     """Build watchlist_charts.json covering T1, IBD 2-week buy points, and Open Holdings."""
+    t1_norm = [_normalize_t1_item(x) for x in scanner_t1 if (x.get("ticker") or x.get("symbol"))]
     ibd_2w = fetch_ibd_buypoints_2w(as_of_date, days=14) if fetch_live else []
 
     all_syms = set()
-    for x in scanner_t1:
-        if x.get("ticker"):
-            all_syms.add(x["ticker"].strip().upper())
+    for x in t1_norm:
+        all_syms.add(x["ticker"])
     for x in ibd_2w:
-        if x.get("ticker"):
-            all_syms.add(x["ticker"].strip().upper())
+        all_syms.add(x["ticker"])
     for x in open_positions:
         if x.get("ticker"):
             all_syms.add(x["ticker"].strip().upper())
@@ -233,7 +312,6 @@ def build_watchlist_charts(
                 except Exception:
                     continue
 
-    # Enrich IBD 2-week list with live close / RS score from charts when available
     for item in ibd_2w:
         c = charts.get(item["ticker"])
         if c:
@@ -244,19 +322,17 @@ def build_watchlist_charts(
             item["rs"] = c.get("rs_est")
             item["rs1m"] = c.get("rs1m_est")
 
-    # Enrich T1 list with RS fallback if absent
-    t1_out = []
-    for item in scanner_t1:
-        row = dict(item)
-        c = charts.get(row.get("ticker", "").upper())
+    for row in t1_norm:
+        c = charts.get(row["ticker"])
         if c:
-            row.setdefault("rs", c.get("rs_est"))
-            row.setdefault("rs1m", c.get("rs1m_est"))
-        t1_out.append(row)
+            if row.get("rs") is None:
+                row["rs"] = c.get("rs_est")
+            if row.get("rs1m") is None:
+                row["rs1m"] = c.get("rs1m_est")
 
     payload = {
         "as_of_date": as_of_date,
-        "t1": t1_out,
+        "t1": t1_norm,
         "ibd_2w": ibd_2w,
         "charts": charts,
     }
@@ -268,7 +344,7 @@ def build_watchlist_charts(
             encoding="utf-8",
         )
     print(
-        f"CHARTS OK | T1={len(t1_out)} | IBD_2W={len(ibd_2w)} | "
+        f"CHARTS OK | T1={len(t1_norm)} | IBD_2W={len(ibd_2w)} | "
         f"Charts={len(charts)} | Size={(repo_root / 'data/watchlist_charts.json').stat().st_size:,} bytes"
     )
     return payload
