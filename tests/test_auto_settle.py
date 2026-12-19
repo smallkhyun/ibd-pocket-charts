@@ -82,6 +82,64 @@ class TestAutoSettle(unittest.TestCase):
             self.assertFalse((tmp / "data/settled_dates.json").exists())
             self.assertFalse((tmp / "data/orders_settled_2026-12-21.json").exists())
 
+    def test_ai_approved_new_order_settles_and_deduplicates(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            _seed_temp_repo(tmp)
+
+            ai_orders = [
+                # Overrides FTNT qty (40 instead of 52) -> must NOT double-buy FTNT
+                {
+                    "date": "2026-12-21",
+                    "lot_id": "AI_FTNT_20261221",
+                    "ticker": "FTNT",
+                    "order_type": "BUY_STP_LMT",
+                    "action": "AI 核准新建倉 (BUY STP LMT)",
+                    "qty": 40,
+                    "trigger": 190.01,
+                    "limit_price": 190.96,
+                    "initial_sl": 177.59,
+                    "oco_group": None,
+                    "status": "PENDING",
+                    "tag": "AI核准買單",
+                },
+                # Brand-new AI-approved ticker NVDA not in orders_active.json
+                {
+                    "date": "2026-12-21",
+                    "lot_id": "AI_NVDA_20261221",
+                    "ticker": "NVDA",
+                    "order_type": "BUY_STP_LMT",
+                    "action": "AI 核准新建倉 (BUY STP LMT)",
+                    "qty": 30,
+                    "trigger": 140.00,
+                    "limit_price": 140.70,
+                    "initial_sl": 130.20,
+                    "oco_group": None,
+                    "status": "PENDING",
+                    "tag": "AI核准買單",
+                },
+            ]
+            ohlc = {
+                "FTNT": {"open": 190.20, "high": 192.00, "low": 189.50, "close": 191.50, "ma21": 168.0, "ma50": 157.0},
+                "NVDA": {"open": 140.10, "high": 143.00, "low": 139.00, "close": 142.20, "ma21": 135.0, "ma50": 130.0},
+                "PRVA": {"open": 27.50, "high": 28.00, "low": 27.10, "close": 27.80, "ma21": 26.5, "ma50": 24.4},
+                "SHOP": {"open": 170.0, "high": 173.0, "low": 169.0, "close": 171.5, "ma21": 162.0, "ma50": 152.0},
+                "CPA": {"open": 157.0, "high": 159.0, "low": 155.0, "close": 158.0, "ma21": 150.0, "ma50": 144.0},
+                "ANET": {"open": 225.0, "high": 229.0, "low": 223.0, "close": 227.5, "ma21": 211.0, "ma50": 199.0},
+                "BBIO": {"open": 92.5, "high": 94.0, "low": 91.5, "close": 93.0, "ma21": 89.0, "ma50": 84.0},
+                "PLTR": {"open": 205.0, "high": 209.0, "low": 202.0, "close": 207.0, "ma21": 191.0, "ma50": 180.0},
+                "VCEL": {"open": 62.10, "high": 63.20, "low": 61.40, "close": 62.80, "ma21": 60.5, "ma50": 58.2},
+            }
+
+            r = settle_if_new_bar(tmp, live_ohlc_by_sym=ohlc, target_date="2026-12-21", ai_orders_override=ai_orders)
+            self.assertTrue(r["settled"])
+            self.assertEqual(r["fills"], 2)  # FTNT (deduped, qty=40) + NVDA (qty=30)
+            buys = {e["ticker"]: e for e in r["events"] if e["side"] == "BUY"}
+            self.assertEqual(buys["FTNT"]["qty"], 40)
+            self.assertEqual(buys["FTNT"]["tag"], "AI核准買單")
+            self.assertEqual(buys["NVDA"]["qty"], 30)
+            self.assertEqual(buys["NVDA"]["tag"], "AI核准買單")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -6,6 +6,136 @@ REPO = Path(__file__).resolve().parent.parent
 DOCS_DATA = REPO / "docs/data"
 ROOT_DATA = REPO / "data"
 
+AI_BRIDGE_SHEET_ID = "1IVrhK2J0J9D7VsjOIC5ro_PdwORpAcTMBzxlaQAvlpY"
+
+AI_BRIDGE_SCRIPT = f"""<script id="v2-ai-bridge">
+(function() {{
+  const AI_SHEET_ID = '{AI_BRIDGE_SHEET_ID}';
+  const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c]));
+
+  function parseCsv(text) {{
+    const rows = [];
+    let row = [], cur = '', inQ = false;
+    for (let i = 0; i < text.length; i++) {{
+      const ch = text[i], nxt = text[i + 1];
+      if (inQ) {{
+        if (ch === '"' && nxt === '"') {{ cur += '"'; i++; }}
+        else if (ch === '"') {{ inQ = false; }}
+        else {{ cur += ch; }}
+      }} else {{
+        if (ch === '"') {{ inQ = true; }}
+        else if (ch === ',') {{ row.push(cur); cur = ''; }}
+        else if (ch === '\\n' || ch === '\\r') {{
+          if (ch === '\\r' && nxt === '\\n') i++;
+          row.push(cur);
+          if (row.some((c) => c.trim() !== '')) rows.push(row);
+          row = []; cur = '';
+        }} else {{ cur += ch; }}
+      }}
+    }}
+    if (cur.length || row.length) {{ row.push(cur); if (row.some((c) => c.trim() !== '')) rows.push(row); }}
+    return rows;
+  }}
+
+  async function fetchSheetRows(tab) {{
+    const url = 'https://docs.google.com/spreadsheets/d/' + AI_SHEET_ID + '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent(tab) + '&_=' + Date.now();
+    const resp = await fetch(url, {{ cache: 'no-store' }});
+    if (!resp.ok) return [];
+    const txt = await resp.text();
+    if (!txt || txt.trim().startsWith('<!DOCTYPE') || txt.trim().startsWith('<html')) return [];
+    const rows = parseCsv(txt);
+    if (rows.length < 2) return [];
+    const headers = rows[0].map((h) => h.trim().toLowerCase());
+    return rows.slice(1).map((r) => {{
+      const obj = {{}};
+      headers.forEach((h, idx) => {{ obj[h] = (r[idx] || '').trim(); }});
+      return obj;
+    }});
+  }}
+
+  function renderAiJournal(items) {{
+    const calSec = document.getElementById('view-calendar');
+    if (!calSec || !items.length) return;
+    const cards = calSec.querySelectorAll('.card');
+    const journalCard = cards.length >= 2 ? cards[1] : calSec;
+    let host = document.getElementById('v2-ai-journal-box');
+    if (!host) {{
+      host = document.createElement('div');
+      host.id = 'v2-ai-journal-box';
+      host.style.cssText = 'margin:10px 0 16px 0;display:flex;flex-direction:column;gap:12px;';
+      const titleEl = journalCard.querySelector('.card-title');
+      if (titleEl && titleEl.nextSibling) journalCard.insertBefore(host, titleEl.nextSibling);
+      else journalCard.prepend(host);
+    }}
+    const sorted = items.filter((x) => x.date).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10);
+    host.innerHTML = sorted.map((it) => (
+      '<div class="journal-item" style="border:1px solid #263449;border-left:3px solid #38bdf8;border-radius:10px;padding:12px 14px;background:#0f172a;">' +
+        '<div class="journal-head" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
+          '<div class="journal-date" style="font-weight:700;color:#f8fafc;">🤖 AI 深度復盤｜' + esc(it.date) + '</div>' +
+          (it.regime ? '<span class="badge" style="background:#172554;color:#93c5fd;border:1px solid #1e40af;padding:2px 8px;border-radius:999px;font-size:12px;">' + esc(it.regime) + '</span>' : '') +
+        '</div>' +
+        (it.summary ? '<div style="font-size:13px;color:#cbd5e1;margin-bottom:8px;font-weight:600;">' + esc(it.summary) + '</div>' : '') +
+        (it.review_text ? '<div style="font-size:13.5px;line-height:1.65;color:#e2e8f0;white-space:pre-line;margin-bottom:8px;">' + esc(it.review_text) + '</div>' : '') +
+        (it.next_plan ? '<div style="font-size:13px;line-height:1.55;color:#93c5fd;background:#111c33;border:1px solid #1e3a5f;border-radius:8px;padding:8px 10px;"><strong>次日盤前計畫：</strong>' + esc(it.next_plan) + '</div>' : '') +
+      '</div>'
+    )).join('');
+  }}
+
+  function renderAiOrders(items) {{
+    const ledgerSec = document.getElementById('view-ledger');
+    if (!ledgerSec) return;
+    const active = items.filter((x) => x.ticker && (!x.status || /^(APPROVED|PENDING)$/i.test(x.status)))
+                        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    if (!active.length) return;
+    let host = document.getElementById('v2-ai-orders-box');
+    if (!host) {{
+      host = document.createElement('div');
+      host.id = 'v2-ai-orders-box';
+      host.className = 'card';
+      host.style.cssText = 'margin-bottom:14px;border:1px solid #1e3a5f;border-left:3px solid #10b981;';
+      const gate = document.getElementById('preTradeDisciplineGate');
+      if (gate && gate.nextSibling) ledgerSec.insertBefore(host, gate.nextSibling);
+      else ledgerSec.prepend(host);
+    }}
+    const rowsHtml = active.map((o) => (
+      '<tr>' +
+        '<td style="font-weight:700;color:#34d399;">' + esc(o.ticker) + '</td>' +
+        '<td>' + esc(o.date) + '</td>' +
+        '<td><span style="background:#064e3b;color:#6ee7b7;padding:2px 7px;border-radius:6px;font-size:12px;">' + esc(o.tag || 'AI核准買單') + '</span></td>' +
+        '<td class="r">' + esc(o.qty) + '</td>' +
+        '<td class="r">$' + esc(o.trigger) + ' / $' + esc(o.limit_price) + '</td>' +
+        '<td class="r" style="color:#fda4af;">$' + esc(o.initial_sl) + '</td>' +
+        '<td style="font-size:12.5px;color:#cbd5e1;">' + esc(o.note) + '</td>' +
+      '</tr>'
+    )).join('');
+    host.innerHTML =
+      '<div class="card-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+        '<span>🤖 AI 核准盤前新買單（自動同步至次日盤後結算）</span>' +
+        '<span class="badge em" style="font-size:12px;">' + active.length + ' 筆待撮合</span>' +
+      '</div>' +
+      '<div class="table-wrap"><table class="sticky-first"><thead><tr>' +
+        '<th>Symbol</th><th>掛單日</th><th>標籤</th><th class="r">股數</th><th class="r">觸發 / 限價</th><th class="r">硬止損</th><th>AI 審核備註</th>' +
+      '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>';
+  }}
+
+  async function bootAiBridge() {{
+    try {{
+      const [journalRows, orderRows] = await Promise.all([
+        fetchSheetRows('AI_Journal'),
+        fetchSheetRows('AI_New_Orders')
+      ]);
+      renderAiJournal(journalRows);
+      renderAiOrders(orderRows);
+    }} catch (_err) {{
+      // Silent fallback if bridge sheet is not yet set to link-viewable
+    }}
+  }}
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootAiBridge);
+  else bootAiBridge();
+}})();
+</script>"""
+
 
 def build_sheet_snapshot(snap: dict, orders_doc: dict) -> dict:
     """Convert deterministic engine snapshot.json + orders_active.json into exact __BAKED_SHEET_SNAPSHOT schema."""
@@ -95,9 +225,16 @@ def hydrate_html(target_html: Path, snap: dict, sheet_snap: dict) -> None:
         html,
         count=1,
     )
-    html = re.sub(r"BUILD_REV = '[^']+';", "BUILD_REV = '316-v2-ssot';", html, count=1)
+    html = re.sub(r"BUILD_REV = '[^']+';", "BUILD_REV = '317-v2-ai-bridge';", html, count=1)
+
+    # Idempotently inject or update the v2-ai-bridge script
+    if 'id="v2-ai-bridge"' in html:
+        html = re.sub(r'<script id="v2-ai-bridge">.*?</script>', lambda _: AI_BRIDGE_SCRIPT, html, count=1, flags=re.S)
+    else:
+        html = html.replace("</body>", f"{AI_BRIDGE_SCRIPT}\n</body>", 1)
 
     assert "script.google.com/macros" not in html, "Legacy Apps Script URL still present!"
+    assert 'id="v2-ai-bridge"' in html, "AI bridge script missing!"
     target_html.write_text(html, encoding="utf-8")
 
 
@@ -123,7 +260,7 @@ def main() -> None:
     print(
         f"HYDRATE OK | hydrated={hydrated} | "
         f"positions={len(sheet_snap['positions'])} | orders={len(sheet_snap['orders'])} | "
-        f"sha256={orders_doc['sha256'][:12]}"
+        f"sha256={orders_doc['sha256'][:12]} | ai_bridge=ENABLED"
     )
 
 
