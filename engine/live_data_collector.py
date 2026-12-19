@@ -9,6 +9,8 @@ Designed for unattended GitHub Actions execution:
 import json
 import math
 import os
+import csv
+import io
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -25,41 +27,84 @@ TV_GREEN_TAB = "TV綠色清單買點"
 USER_AGENT = "Mozilla/5.0 (compatible; TradingEngineV2/2.0; +https://github.com/smallkhyun/ibd-pocket-charts)"
 
 
+
+def fetch_public_sheet_csv(sheet_id: str, tab_name: str, timeout: int = 12) -> List[List[str]]:
+    """Read a link-viewable Google Sheet tab via public gviz CSV export (no Service Account required)."""
+    url = f"https://docs.google.com/spreadsheets/d/{sheet_id}/gviz/tq?tqx=out:csv&sheet={urllib.parse.quote(tab_name)}"
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            text = resp.read().decode("utf-8", errors="replace")
+        return list(csv.reader(io.StringIO(text)))
+    except Exception:
+        return []
+
+
 def fetch_google_sheets_context() -> Tuple[Dict[str, str], Dict[str, Dict[str, Any]]]:
     """Fetch GROUP MOMO ranks and IBD/TV buy points via Google Service Account JSON env var.
 
     Returns (momo_by_etf_or_sector, buypoints_by_symbol). Returns ({}, {}) if credentials are not configured.
     """
-    raw_sa = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON", "").strip()
-    if not raw_sa:
-        return {}, {}
-
-    try:
-        import gspread
-        from google.oauth2.service_account import Credentials
-    except ImportError:
-        return {}, {}
-
-    creds_info = json.loads(raw_sa)
-    scopes = ["https://www.googleapis.com/auth/spreadsheets.readonly"]
-    creds = Credentials.from_service_account_info(creds_info, scopes=scopes)
-    gc = gspread.authorize(creds)
-
     momo_map: Dict[str, str] = {}
-    try:
-        ws_momo = gc.open_by_key(MOMO_SHEET_ID).worksheet(MOMO_TAB)
-        for row in ws_momo.get_all_values()[1:]:
-            if len(row) >= 3 and row[0].strip():
-                etf = row[0].strip().upper()
-                rank_lbl = row[2].strip() if len(row) > 2 else ""
-                if "#" in rank_lbl:
-                    rank_lbl = rank_lbl.split("#")[0].strip().rstrip("·").strip()
-                if rank_lbl:
-                    momo_map[etf] = rank_lbl
-    except Exception as exc:
-        print(f"[WARN] GROUP MOMO sheet read skipped: {exc}")
-
     bp_map: Dict[str, Dict[str, Any]] = {}
+
+    # 1. Read GROUP MOMO directly via public CSV export (works even when user is not the sheet owner)
+    momo_rows = fetch_public_sheet_csv(MOMO_SHEET_ID, MOMO_TAB)
+    for row in momo_rows[1:]:
+        if len(row) >= 3 and row[0].strip():
+            etf = row[0].strip().upper()
+            rank_lbl = row[2].strip()
+            if "#" in rank_lbl:
+                rank_lbl = rank_lbl.split("#")[0].strip().rstrip("·").strip()
+            if rank_lbl:
+                momo_map[etf] = rank_lbl
+
+    # 2. Optional Service Account for private IBD/TV sheets (falls back to public CSV if link-viewable)
+    raw_sa = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON", "").strip()
+    gc = None
+    if raw_sa:
+        try:
+            import gspread
+            from google.oauth2.service_account import Credentials
+            creds = Credentials.from_service_account_info(
+                json.loads(raw_sa),
+                scopes=["https://www.googleapis.com/auth/spreadsheets.readonly"],
+            )
+            gc = gspread.authorize(creds)
+        except Exception as exc:
+            print(f"[WARN] Service Account auth skipped: {exc}")
+
+    if not momo_map and gc is not None:
+        try:
+            for row in gc.open_by_key(MOMO_SHEET_ID).worksheet(MOMO_TAB).get_all_values()[1:]:
+                if len(row) >= 3 and row[0].strip():
+                    etf = row[0].strip().upper()
+                    rank_lbl = row[2].strip()
+                    if "#" in rank_lbl:
+                        rank_lbl = rank_lbl.split("#")[0].strip().rstrip("·").strip()
+                    if rank_lbl:
+                        momo_map[etf] = rank_lbl
+        except Exception as exc:
+            print(f"[WARN] GROUP MOMO SA read skipped: {exc}")
+
+    if gc is None:
+        for tab_name, sym_col, bp_col, pat_col in [(IBD_BUY_TAB, 3, 6, 5), (TV_GREEN_TAB, 1, 4, 3)]:
+            for r in fetch_public_sheet_csv(IBD_SHEET_ID, tab_name)[1:]:
+                if len(r) <= max(sym_col, bp_col):
+                    continue
+                sym = r[sym_col].strip().upper()
+                if not sym or not sym.isascii() or len(sym) > 6:
+                    continue
+                try:
+                    bp = float(str(r[bp_col]).replace("$", "").replace(",", "").strip())
+                except ValueError:
+                    continue
+                if bp > 0 and sym not in bp_map:
+                    bp_map[sym] = {
+                        "buyPoint": round(bp, 2),
+                        "pattern": r[pat_col].strip() if len(r) > pat_col and r[pat_col].strip() else "Base",
+                    }
+        return momo_map, bp_map
     try:
         sh = gc.open_by_key(IBD_SHEET_ID)
         for tab_name, sym_col, bp_col, pat_col in [(IBD_BUY_TAB, 3, 6, 5), (TV_GREEN_TAB, 1, 4, 3)]:
