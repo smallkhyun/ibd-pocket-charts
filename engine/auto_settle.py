@@ -376,7 +376,10 @@ def settle_if_new_bar(
     if missing:
         return {"settled": False, "reason": f"incomplete_eod_bars_{missing}", "fills": 0}
 
-    existing_keys = {(ev["date"], ev["lot_id"], ev["side"]) for ev in trades}
+    existing_keys = {(ev["date"], ev["lot_id"], ev["side"]) for ev in trades if ev.get("side") != "SELL"}
+    pre_existing_sells = {(ev["date"], ev["lot_id"]) for ev in trades if ev.get("side") == "SELL"}
+    seen_mkt_sells = set()
+    seen_oco_sells = set()
     next_ev = _next_event_num(trades)
     appended: List[Dict[str, Any]] = []
     ai_exits_applied = 0
@@ -384,45 +387,55 @@ def settle_if_new_bar(
     def _append_local(ev: Dict[str, Any]) -> bool:
         nonlocal next_ev
         key = (ev["date"], ev["lot_id"], ev["side"])
-        if key in existing_keys:
+        if ev.get("side") != "SELL" and key in existing_keys:
             return False
-        existing_keys.add(key)
+        if ev.get("side") != "SELL":
+            existing_keys.add(key)
         ev = dict(ev)
         ev["event_id"] = f"E{next_ev:03d}"
         next_ev += 1
         appended.append(ev)
         return True
 
-    # Step 1: TIGHTEN_SL strictly upward-only, then raise same-day SELL_STP.
+    # Step 1: Aggregate TIGHTEN_SL per lot (highest new_sl wins), strictly upward-only.
+    tighten_by_lot: Dict[str, Dict[str, Any]] = {}
     for action in ai_exits:
         if str(action.get("action_type", "")).upper() != "TIGHTEN_SL":
             continue
         new_sl = _to_float(action.get("new_sl"))
         if new_sl is None:
             continue
-        applied_any = False
         for lot in _resolve_target_lots(action, open_lot_map):
-            cur_sl = float(lot.get("active_sl") or 0)
-            if new_sl <= cur_sl:
-                continue
-            reason = action.get("reason") or f"AI 上移止損至 {new_sl:.2f}"
-            moved = _append_local({
-                "lot_id": lot["lot_id"],
-                "date": trade_date,
-                "ticker": lot["ticker"],
-                "side": "MOVE_SL",
-                "qty": 0,
-                "price": round(float(lot.get("entry") or 0), 2),
-                "active_sl": round(float(new_sl), 2),
-                "reason": reason,
-            })
-            if not moved:
-                continue
-            lot["active_sl"] = round(float(new_sl), 2)
-            _raise_lot_sell_stp(combined_orders, lot["lot_id"], new_sl)
-            applied_any = True
-        if applied_any:
-            ai_exits_applied += 1
+            lid = lot["lot_id"]
+            prev = tighten_by_lot.get(lid)
+            if prev is None or float(new_sl) > float(prev["new_sl"]):
+                tighten_by_lot[lid] = {
+                    "lot": lot,
+                    "new_sl": float(new_sl),
+                    "reason": action.get("reason") or f"AI 上移止損至 {float(new_sl):.2f}",
+                }
+
+    for lid, chosen in tighten_by_lot.items():
+        lot = chosen["lot"]
+        new_sl = float(chosen["new_sl"])
+        cur_sl = float(lot.get("active_sl") or 0)
+        if new_sl <= cur_sl:
+            continue
+        moved = _append_local({
+            "lot_id": lid,
+            "date": trade_date,
+            "ticker": lot["ticker"],
+            "side": "MOVE_SL",
+            "qty": 0,
+            "price": round(float(lot.get("entry") or 0), 2),
+            "active_sl": round(new_sl, 2),
+            "reason": chosen["reason"],
+        })
+        if not moved:
+            continue
+        lot["active_sl"] = round(new_sl, 2)
+        _raise_lot_sell_stp(combined_orders, lid, new_sl)
+        ai_exits_applied += 1
 
     # Step 2: Proactive exits (SELL_MKT / SELL_LMT / SELL_STP)
     for action in ai_exits:
@@ -443,6 +456,13 @@ def settle_if_new_bar(
             reason = action.get("reason") or f"AI {action_type}"
 
             if action_type == "SELL_MKT":
+                if (trade_date, lot["lot_id"]) in pre_existing_sells:
+                    continue
+                if lot["lot_id"] in seen_mkt_sells:
+                    continue
+                qty = min(int(qty), remaining)
+                if qty <= 0:
+                    continue
                 fill_px = round(float(bar["open"]), 2)
                 sold = _append_local({
                     "lot_id": lot["lot_id"],
@@ -455,6 +475,7 @@ def settle_if_new_bar(
                 })
                 if not sold:
                     continue
+                seen_mkt_sells.add(lot["lot_id"])
                 lot["qty"] = remaining - qty
                 if lot["qty"] <= 0:
                     lot["qty"] = 0
@@ -476,8 +497,12 @@ def settle_if_new_bar(
                 new_sl = _to_float(action.get("new_sl"))
                 if new_sl is None:
                     continue
+                trig = round(float(new_sl), 4)
+                cur_sl = round(float(lot.get("active_sl") or 0), 4)
+                if trig < cur_sl:
+                    continue
                 _replace_lot_order(
-                    combined_orders, lot, "SELL_STP", new_sl, None, qty if qty > 0 else remaining, trade_date, reason
+                    combined_orders, lot, "SELL_STP", trig, None, qty if qty > 0 else remaining, trade_date, reason
                 )
                 applied_any = True
         if applied_any:
@@ -494,10 +519,24 @@ def settle_if_new_bar(
         if f["side"] == "BUY" and not (lid.startswith("L") and lid[1:].isdigit()):
             lid = f"L{next_lot:02d}"
             next_lot += 1
-        key = (f["date"], lid, f["side"])
-        if key in existing_keys:
-            continue
-        existing_keys.add(key)
+
+        fill_qty = int(f["qty"])
+        if f["side"] == "SELL":
+            if (f["date"], lid) in pre_existing_sells:
+                continue
+            if lid in seen_oco_sells:
+                continue
+            lot = open_lot_map.get(lid)
+            remaining = int(lot["qty"]) if lot else fill_qty
+            fill_qty = min(fill_qty, remaining)
+            if fill_qty <= 0:
+                continue
+            seen_oco_sells.add(lid)
+        else:
+            key = (f["date"], lid, f["side"])
+            if key in existing_keys:
+                continue
+            existing_keys.add(key)
 
         ev: Dict[str, Any] = {
             "event_id": f"E{next_ev:03d}",
@@ -505,7 +544,7 @@ def settle_if_new_bar(
             "date": f["date"],
             "ticker": f["ticker"],
             "side": f["side"],
-            "qty": int(f["qty"]),
+            "qty": fill_qty,
             "price": round(float(f["price"]), 2),
             "reason": f["reason"],
         }
@@ -519,9 +558,11 @@ def settle_if_new_bar(
             ev["tag"] = tag_by_lot_id.get(orig_lid, "盤前自動成交")
         elif f["side"] == "SELL" and lid in open_lot_map:
             lot = open_lot_map[lid]
-            if int(f["qty"]) < int(lot["qty"]) and "停利" in str(f.get("reason", "")):
-                ev["active_sl"] = round(float(lot["entry"]), 2)
-            lot["qty"] = max(0, int(lot["qty"]) - int(f["qty"]))
+            if fill_qty < int(lot["qty"]) and "停利" in str(f.get("reason", "")):
+                kept_sl = round(max(float(lot.get("active_sl") or 0), float(lot["entry"])), 2)
+                ev["active_sl"] = kept_sl
+                lot["active_sl"] = kept_sl
+            lot["qty"] = max(0, int(lot["qty"]) - fill_qty)
 
         appended.append(ev)
 

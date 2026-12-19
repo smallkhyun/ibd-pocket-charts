@@ -82,7 +82,8 @@ AI_BRIDGE_SCRIPT = f"""<script id="v2-ai-bridge">
   }}
 
   function applyCloudCss(styleRows) {{
-    const enabled = (styleRows || []).filter((r) => /^(TRUE|YES|1|ON)$/i.test(r.enabled || '') && (r.css_code || '').trim());
+    const dangerousCss = /@import|url\\s*\\(|expression\\s*\\(|javascript\\s*:|behavior\\s*:|-moz-binding/i;
+    const enabled = (styleRows || []).filter((r) => /^(TRUE|YES|1|ON)$/i.test(r.enabled || '') && (r.css_code || '').trim() && !dangerousCss.test(r.css_code || ''));
     let el = document.getElementById('v2-cloud-css');
     if (!el) {{
       el = document.createElement('style');

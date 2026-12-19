@@ -232,6 +232,176 @@ class TestAutoSettle(unittest.TestCase):
             self.assertEqual(settled_doc["sl_moves"], 1)
             self.assertGreaterEqual(settled_doc["ai_exits_applied"], 2)
 
+    def _quiet_eod_ohlc(self):
+        return {
+            "FTNT": {"open": 188.00, "high": 189.50, "low": 187.20, "close": 188.80, "ma21": 168.0, "ma50": 157.0},
+            "PRVA": {"open": 27.50, "high": 28.00, "low": 27.10, "close": 27.80, "ma21": 26.5, "ma50": 24.4},
+            "SHOP": {"open": 170.0, "high": 173.0, "low": 169.0, "close": 171.5, "ma21": 162.0, "ma50": 152.0},
+            "CPA": {"open": 157.0, "high": 159.0, "low": 155.0, "close": 158.0, "ma21": 150.0, "ma50": 144.0},
+            "ANET": {"open": 225.0, "high": 229.0, "low": 223.0, "close": 227.5, "ma21": 211.0, "ma50": 199.0},
+            "BBIO": {"open": 92.5, "high": 94.0, "low": 91.5, "close": 93.0, "ma21": 89.0, "ma50": 84.0},
+            "PLTR": {"open": 205.0, "high": 209.0, "low": 202.0, "close": 207.0, "ma21": 191.0, "ma50": 180.0},
+            "VCEL": {"open": 62.10, "high": 63.20, "low": 61.40, "close": 62.80, "ma21": 60.5, "ma50": 58.2},
+        }
+
+    def test_partial_sell_mkt_then_same_day_sell_stp_records_both_fills(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            _seed_temp_repo(tmp)
+            ohlc = self._quiet_eod_ohlc()
+            # Remaining PRVA shares must be able to hit the 25.00 hard stop after a partial market sell.
+            ohlc["PRVA"] = {"open": 27.50, "high": 28.00, "low": 24.80, "close": 24.90, "ma21": 26.5, "ma50": 24.4}
+
+            r = settle_if_new_bar(
+                tmp,
+                live_ohlc_by_sym=ohlc,
+                target_date="2026-12-21",
+                ai_exit_actions_override=[{
+                    "date": "2026-12-21",
+                    "lot_id": "L02",
+                    "ticker": "PRVA",
+                    "action_type": "SELL_MKT",
+                    "qty": 40,
+                    "new_sl": None,
+                    "limit_price": None,
+                    "reason": "AI 市價減碼 PRVA",
+                    "status": "APPROVED",
+                }],
+            )
+            self.assertTrue(r["settled"])
+            prva_sells = [e for e in r["events"] if e["lot_id"] == "L02" and e["side"] == "SELL"]
+            self.assertEqual(len(prva_sells), 2)
+            self.assertEqual(prva_sells[0]["qty"], 40)
+            self.assertEqual(prva_sells[0]["price"], 27.50)
+            self.assertEqual(prva_sells[1]["qty"], 54)
+            self.assertEqual(sum(e["qty"] for e in prva_sells), 94)
+
+            trades_after = load_trades(tmp / "data/trades.jsonl")
+            mstate_after = json.loads((tmp / "data/market_state.json").read_text(encoding="utf-8"))
+            port = replay_portfolio(trades_after, mstate_after["quotes"], mstate_after["starting_equity"])
+            self.assertFalse(any(p["lot_id"] == "L02" for p in port["open_positions"]))
+            closed = next(p for p in port["closed_positions"] if p["lot_id"] == "L02")
+            self.assertEqual(closed["sold_qty"], 94)
+            self.assertEqual(closed["qty"], 0)
+
+    def test_ai_sell_stp_never_loosens_stop(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            _seed_temp_repo(tmp)
+            ohlc = self._quiet_eod_ohlc()
+            r = settle_if_new_bar(
+                tmp,
+                live_ohlc_by_sym=ohlc,
+                target_date="2026-12-21",
+                ai_exit_actions_override=[{
+                    "date": "2026-12-21",
+                    "lot_id": "L09",
+                    "ticker": "BBIO",
+                    "action_type": "SELL_STP",
+                    "qty": 27,
+                    "new_sl": 80.00,
+                    "limit_price": None,
+                    "reason": "不應下修 BBIO 停損",
+                    "status": "APPROVED",
+                }],
+            )
+            self.assertTrue(r["settled"])
+            settled_doc = json.loads((tmp / "data/orders_settled_2026-12-21.json").read_text(encoding="utf-8"))
+            bbio_stp = next(
+                o for o in settled_doc["settled_orders"]
+                if o["lot_id"] == "L09" and o["order_type"] == "SELL_STP"
+            )
+            self.assertEqual(float(bbio_stp["trigger"]), 87.51)
+
+            trades_after = load_trades(tmp / "data/trades.jsonl")
+            mstate_after = json.loads((tmp / "data/market_state.json").read_text(encoding="utf-8"))
+            port = replay_portfolio(trades_after, mstate_after["quotes"], mstate_after["starting_equity"])
+            bbio = next(p for p in port["open_positions"] if p["lot_id"] == "L09")
+            self.assertEqual(bbio["active_sl"], 87.51)
+
+    def test_partial_tp_does_not_lower_already_tightened_stop(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            _seed_temp_repo(tmp)
+            ohlc = self._quiet_eod_ohlc()
+            ohlc["PLTR"] = {"open": 205.0, "high": 228.00, "low": 202.0, "close": 226.5, "ma21": 191.0, "ma50": 180.0}
+
+            r = settle_if_new_bar(
+                tmp,
+                live_ohlc_by_sym=ohlc,
+                target_date="2026-12-21",
+                ai_exit_actions_override=[{
+                    "date": "2026-12-21",
+                    "lot_id": "L10",
+                    "ticker": "PLTR",
+                    "action_type": "TIGHTEN_SL",
+                    "qty": 20,
+                    "new_sl": 200.00,
+                    "limit_price": None,
+                    "reason": "AI 上移 PLTR 止損高於成本",
+                    "status": "APPROVED",
+                }],
+            )
+            self.assertTrue(r["settled"])
+            self.assertEqual(r["sl_moves"], 1)
+            tp_sells = [e for e in r["events"] if e["lot_id"] == "L10" and e["side"] == "SELL"]
+            self.assertEqual(len(tp_sells), 1)
+            self.assertEqual(tp_sells[0]["qty"], 10)
+            self.assertEqual(tp_sells[0]["active_sl"], 200.00)
+
+            trades_after = load_trades(tmp / "data/trades.jsonl")
+            mstate_after = json.loads((tmp / "data/market_state.json").read_text(encoding="utf-8"))
+            port = replay_portfolio(trades_after, mstate_after["quotes"], mstate_after["starting_equity"])
+            pltr = next(p for p in port["open_positions"] if p["lot_id"] == "L10")
+            self.assertEqual(pltr["qty"], 10)
+            self.assertEqual(pltr["active_sl"], 200.00)
+            self.assertGreater(pltr["active_sl"], pltr["entry"])
+
+    def test_multiple_tighten_sl_same_lot_picks_highest_new_sl(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            _seed_temp_repo(tmp)
+            r = settle_if_new_bar(
+                tmp,
+                live_ohlc_by_sym=self._quiet_eod_ohlc(),
+                target_date="2026-12-21",
+                ai_exit_actions_override=[
+                    {
+                        "date": "2026-12-21",
+                        "lot_id": "L10",
+                        "ticker": "PLTR",
+                        "action_type": "TIGHTEN_SL",
+                        "qty": 20,
+                        "new_sl": 190.00,
+                        "limit_price": None,
+                        "reason": "較低的上移",
+                        "status": "APPROVED",
+                    },
+                    {
+                        "date": "2026-12-21",
+                        "lot_id": "L10",
+                        "ticker": "PLTR",
+                        "action_type": "TIGHTEN_SL",
+                        "qty": 20,
+                        "new_sl": 198.00,
+                        "limit_price": None,
+                        "reason": "最高上移止損",
+                        "status": "APPROVED",
+                    },
+                ],
+            )
+            self.assertTrue(r["settled"])
+            self.assertEqual(r["sl_moves"], 1)
+            move = next(e for e in r["events"] if e["lot_id"] == "L10" and e["side"] == "MOVE_SL")
+            self.assertEqual(move["active_sl"], 198.00)
+            self.assertEqual(move["reason"], "最高上移止損")
+
+            trades_after = load_trades(tmp / "data/trades.jsonl")
+            mstate_after = json.loads((tmp / "data/market_state.json").read_text(encoding="utf-8"))
+            port = replay_portfolio(trades_after, mstate_after["quotes"], mstate_after["starting_equity"])
+            pltr = next(p for p in port["open_positions"] if p["lot_id"] == "L10")
+            self.assertEqual(pltr["active_sl"], 198.00)
+
 
 if __name__ == "__main__":
     unittest.main()
