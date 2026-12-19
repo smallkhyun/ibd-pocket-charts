@@ -1,0 +1,32 @@
+name: Daily Deterministic Trading Engine
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "15 0 * * 2-6" # Tue-Sat 08:15 Taipei (after US close)
+permissions:
+  contents: write
+jobs:
+  run-engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+      - name: Run Live 07A Screener, Deterministic Replay, Planner & Hydrate Site
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          PYTHONPATH=. python3 engine/screener_07a.py --live
+          PYTHONPATH=. python3 engine/run_daily.py
+          PYTHONPATH=. python3 engine/hydrate_original_site.py
+          PYTHONPATH=. python3 -m unittest discover -s tests -v
+      - name: Commit Updated Site, Screener XLSX & JSON State
+        run: |
+          git config user.name "trading-engine-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add index.html data/ docs/data/
+          git diff --cached --quiet || git commit -m "chore: daily live 07A screener, replay snapshot, orders & hydrated index.html"
+          git push

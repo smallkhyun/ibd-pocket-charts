@@ -1,0 +1,149 @@
+"""Deterministic Pre-Market Order Planner & Risk Gate (100% Set-and-Forget).
+Generates:
+1. OCO protective TP/SL orders for every OPEN lot in portfolio.
+2. New BUY STP LMT orders for qualifying T1 scanner picks strictly bounded by:
+   - Regime brake (CASH_LOCK_0 => 0 buys; HALF_50 => 50% size)
+   - T-5 earnings blackout
+   - Worst-case limit price (-7.0% max hard stop)
+   - Daily new exposure & daily new Open Heat caps + 6.5% total Open Heat ceiling.
+"""
+import hashlib
+import json
+from datetime import date
+from typing import Dict, List, Any
+
+def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
+                         scanner_t1: List[Dict[str, Any]], as_of_date: str,
+                         next_trade_date: str) -> Dict[str, Any]:
+    nav = float(portfolio["nav"])
+    cur_heat_dollars = float(portfolio["open_heat"])
+    cur_exp_dollars = float(portfolio["market_value"])
+    held_tickers = {p["ticker"] for p in portfolio["open_positions"]}
+    today = date.fromisoformat(as_of_date)
+
+    orders: List[Dict[str, Any]] = []
+
+    # Part A: Protective OCO orders for every open lot
+    for p in portfolio["open_positions"]:
+        oco_id = f"OCO_{p['lot_id']}_{p['ticker']}"
+        tp_qty = max(1, p["qty"] // 2)
+        if p.get("target") and p["target"] > p["close"]:
+            orders.append({
+                "date": next_trade_date,
+                "lot_id": p["lot_id"],
+                "ticker": p["ticker"],
+                "order_type": "SELL_LMT",
+                "action": "停利減半 (SELL LMT)",
+                "qty": tp_qty,
+                "trigger": round(float(p["target"]), 2),
+                "limit_price": round(float(p["target"]), 2),
+                "initial_sl": None,
+                "oco_group": oco_id,
+                "status": "TP_PENDING",
+                "note": f"達目標價減半鎖利（持倉 {p['qty']} 股）",
+            })
+        orders.append({
+            "date": next_trade_date,
+            "lot_id": p["lot_id"],
+            "ticker": p["ticker"],
+            "order_type": "SELL_STP",
+            "action": "保本止損 (SELL STP)" if p["is_free_roll"] else "硬止損 (SELL STP)",
+            "qty": int(p["qty"]),
+            "trigger": round(float(p["active_sl"]), 2),
+            "limit_price": None,
+            "initial_sl": round(float(p["active_sl"]), 2),
+            "oco_group": oco_id,
+            "status": "SL_PENDING",
+            "note": "Free Roll 保本保護" if p["is_free_roll"] else f"硬止損保護（單筆風險 ${p['heat']:,.2f}）",
+        })
+
+    # Part B: New BUY STP LMT candidates under strict risk budget
+    new_exp_used = 0.0
+    new_heat_used = 0.0
+    max_daily_exp = nav * float(regime["effective_daily_new_exp"])
+    max_daily_heat = nav * float(regime["effective_daily_new_heat"])
+    max_total_heat = nav * float(regime["max_open_heat_pct"])
+    max_total_exp = nav * float(regime["max_exposure_pct"])
+    risk_per_trade_dollars = nav * float(regime["effective_risk_pct"])
+
+    skipped = []
+    if regime["brake_mode"] != "CASH_LOCK_0" and risk_per_trade_dollars > 0:
+        for item in scanner_t1:
+            sym = item["symbol"]
+            if sym in held_tickers:
+                skipped.append({"ticker": sym, "reason": "已持有該標的"})
+                continue
+            earn = item.get("earningsDate")
+            if earn and len(earn) == 10:
+                if (date.fromisoformat(earn) - today).days <= 5:
+                    skipped.append({"ticker": sym, "reason": "進入 T-5 財報黑窗"})
+                    continue
+
+            spot = float(item["spot"])
+            buy_pt = float(item["buyPoint"])
+            trigger = round(max(buy_pt, spot * 1.001), 2) if spot > buy_pt else round(buy_pt * 1.001, 2)
+            limit_px = round(trigger * 1.005, 2)
+            # Enforce worst-case stop <= -7.0% from limit_px
+            raw_sl = float(item["stopLoss"])
+            hard_7_floor = round(limit_px * 0.93, 2)
+            sl = max(raw_sl, hard_7_floor)
+            worst_risk_per_share = round(limit_px - sl, 4)
+            if worst_risk_per_share <= 0:
+                continue
+
+            rem_daily_heat = max_daily_heat - new_heat_used
+            rem_total_heat = max_total_heat - (cur_heat_dollars + new_heat_used)
+            rem_daily_exp = max_daily_exp - new_exp_used
+            rem_total_exp = max_total_exp - (cur_exp_dollars + new_exp_used)
+
+            avail_heat = min(risk_per_trade_dollars, rem_daily_heat, rem_total_heat)
+            avail_exp = min(nav * 0.12, rem_daily_exp, rem_total_exp)
+            if avail_heat < worst_risk_per_share or avail_exp < limit_px:
+                skipped.append({"ticker": sym, "reason": "已達當日新增曝險或風險上限"})
+                continue
+
+            qty = min(int(avail_heat // worst_risk_per_share), int(avail_exp // limit_px))
+            if qty <= 0:
+                continue
+
+            order_val = round(qty * limit_px, 2)
+            order_heat = round(qty * worst_risk_per_share, 2)
+            new_exp_used += order_val
+            new_heat_used += order_heat
+            stop_pct = round((sl - limit_px) / limit_px * 100.0, 2)
+
+            orders.append({
+                "date": next_trade_date,
+                "lot_id": f"NEW_{sym}_{next_trade_date.replace('-', '')}",
+                "ticker": sym,
+                "order_type": "BUY_STP_LMT",
+                "action": "新建倉買進 (BUY STP LMT)",
+                "qty": qty,
+                "trigger": trigger,
+                "limit_price": limit_px,
+                "initial_sl": sl,
+                "oco_group": None,
+                "status": "PENDING",
+                "note": f"觸價 ${trigger:.2f} 限價 ${limit_px:.2f}｜硬止損 ${sl:.2f} ({stop_pct:.2f}%)｜預估曝險 {order_val/nav*100:.2f}% / 風險 {order_heat/nav*100:.2f}%",
+            })
+
+    plan_core = {
+        "as_of_date": as_of_date,
+        "next_trade_date": next_trade_date,
+        "brake_mode": regime["brake_mode"],
+        "summary": {
+            "total_orders": len(orders),
+            "buy_orders": sum(1 for o in orders if o["order_type"] == "BUY_STP_LMT"),
+            "tp_orders": sum(1 for o in orders if o["order_type"] == "SELL_LMT"),
+            "sl_orders": sum(1 for o in orders if o["order_type"] == "SELL_STP"),
+            "planned_new_exposure": round(new_exp_used, 2),
+            "planned_new_exposure_pct": round(new_exp_used / nav * 100.0, 2) if nav else 0.0,
+            "planned_new_heat": round(new_heat_used, 2),
+            "planned_new_heat_pct": round(new_heat_used / nav * 100.0, 2) if nav else 0.0,
+        },
+        "orders": orders,
+        "skipped_candidates": skipped,
+    }
+    digest = hashlib.sha256(json.dumps(plan_core, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+    plan_core["sha256"] = digest
+    return plan_core
