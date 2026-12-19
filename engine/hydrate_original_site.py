@@ -227,11 +227,28 @@ def hydrate_html(target_html: Path, snap: dict, sheet_snap: dict) -> None:
     )
     html = re.sub(r"BUILD_REV = '[^']+';", "BUILD_REV = '317-v2-ai-bridge';", html, count=1)
 
-    # Idempotently inject or update the v2-ai-bridge script
-    if 'id="v2-ai-bridge"' in html:
-        html = re.sub(r'<script id="v2-ai-bridge">.*?</script>', lambda _: AI_BRIDGE_SCRIPT, html, count=1, flags=re.S)
-    else:
-        html = html.replace("</body>", f"{AI_BRIDGE_SCRIPT}\n</body>", 1)
+    # Remove any previous v2-ai-bridge block, then inject before the OUTER </body>.
+    # index.html contains a nested </body> inside <script type="text/plain" id="aiPicksSource">,
+    # so the first </body> must never be used as the insertion point.
+    html = re.sub(r'<script id="v2-ai-bridge">.*?</script>\n?', '', html, flags=re.S)
+    idx = html.rfind("</body>")
+    assert idx >= 0, f"Outer </body> missing in {target_html}"
+    html = html[:idx] + f"{AI_BRIDGE_SCRIPT}\n" + html[idx:]
+
+    src_id = html.find('id="aiPicksSource"')
+    assert src_id >= 0, f"aiPicksSource missing in {target_html}"
+    src_close = html.find("</script>", src_id)
+    assert src_close >= 0, f"aiPicksSource closing </script> missing in {target_html}"
+    src_open = html.rfind("<script", 0, src_id)
+    src_block = html[src_open:src_close]
+    assert "</body>" in src_block and "</html>" in src_block, (
+        f"aiPicksSource lost its embedded </body></html> in {target_html}"
+    )
+    bridge_idx = html.find('<script id="v2-ai-bridge">')
+    outer_body = html.rfind("</body>")
+    assert src_close < bridge_idx < outer_body, (
+        f"v2-ai-bridge must sit after aiPicksSource </script> and before outer </body> in {target_html}"
+    )
 
     assert "script.google.com/macros" not in html, "Legacy Apps Script URL still present!"
     assert 'id="v2-ai-bridge"' in html, "AI bridge script missing!"
