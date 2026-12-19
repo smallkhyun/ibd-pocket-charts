@@ -105,16 +105,16 @@ def hydrate_html(target_html: Path, snap: dict, sheet_snap: dict, bridge_script_
         html,
         count=1,
     )
-    html = re.sub(r"BUILD_REV = '[^']+';", "BUILD_REV = '322-v2-tv-charts';", html, count=1)
+    html = re.sub(r"BUILD_REV = '[^']+';", "BUILD_REV = '324-v2-native-tv-selfcontained';", html, count=1)
 
     html = _patch_mobile_addon_row(html)
 
-    if 'id="v2-ai-bridge"' in html:
-        html = re.sub(r'<script id="v2-ai-bridge">.*?</script>', lambda _: bridge_script_tag, html, count=1, flags=re.S)
-    else:
-        idx = html.rfind("</body>")
-        assert idx != -1, f"Missing </body> in {target_html}"
-        html = html[:idx] + f"{bridge_script_tag}\n" + html[idx:]
+    # Always strip any prior v2-ai-bridge (even if misplaced inside aiPicksTemplate) and append before the OUTERMOST </body>
+    html = re.sub(r'\s*<script id="v2-ai-bridge">.*?</script>\s*', '\n', html, flags=re.S)
+    # Clean any stray duplicated </body>\n</html> right before </script> of aiPicksTemplate
+    idx = html.rfind("</body>")
+    assert idx != -1, f"Missing </body> in {target_html}"
+    html = html[:idx] + f"{bridge_script_tag}\n" + html[idx:]
 
     assert "script.google.com/macros" not in html, "Legacy Apps Script URL still present!"
     assert 'id="v2-ai-bridge"' in html, "AI bridge script missing!"
@@ -144,7 +144,7 @@ def main() -> None:
     print(
         f"HYDRATE OK | hydrated={hydrated} | "
         f"positions={len(sheet_snap['positions'])} | orders={len(sheet_snap['orders'])} | "
-        f"sha256={orders_doc['sha256'][:12]} | rev=322-v2-tv-charts"
+        f"sha256={orders_doc['sha256'][:12]} | rev=324-v2-native-tv-selfcontained"
     )
 
 
