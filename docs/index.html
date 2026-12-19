@@ -2255,12 +2255,10 @@
     border: 1px solid #4c3a7a;
     color: #a78bfa;
     border-radius: 4px;
-    padding: 0 4px;
-    font-size: 10px;
+    padding: 0 5px;
+    font-size: 12px;
     font-weight: 700;
-    margin-right: 4px;
-    line-height: 1.3;
-    vertical-align: middle;
+    margin-left: 4px;
   }
 
   /* === Patch 65: Long-Press Header Drag Reorder + ⚙ Column Visibility Settings === */
@@ -2680,10 +2678,6 @@
     overflow: hidden;
     gap: 1px;
   }
-  tr.is-addon-row .sym-qty-col-l .ticker-sub {
-    max-width: 100%;
-    white-space: nowrap;
-  }
   .sym-qty-col-r {
     display: flex;
     flex-direction: column;
@@ -2720,10 +2714,6 @@
     }
     .sym-qty-col-r .sym-qty-num {
       font-size: 12px;
-    }
-    #openPosTable tr.is-addon-row td:first-child {
-      min-width: 176px !important;
-      max-width: 188px !important;
     }
   }
 
@@ -7788,7 +7778,7 @@ renderOpenPositions = function() {
     const lotP = calcLotProgress(t);
     cumByTicker[t.ticker] = prevPct + lotP.buyPct;
     const symHtml = isAdd
-      ? `<div class="sym-qty-split"><div class="sym-qty-col-l"><span class="sym-qty-left"><span style="color:#64748b;">↳</span><span class="ticker">${escHtml(t.ticker)}</span></span><span class="ticker-sub"><span class="addon-tag">${escHtml(t.tranche || t.addonTag || 'B2')}</span> ${escHtml(t.tag)}</span></div><div class="sym-qty-col-r"><span class="sym-px-num">${fmtUsd(t.close)}</span><span class="sym-qty-num">${t.qty}</span></div></div>`
+      ? `<div class="sym-qty-split"><div class="sym-qty-col-l"><span class="sym-qty-left"><span style="color:#a78bfa;margin-right:2px;">↳</span><span class="ticker">${escHtml(t.ticker)}</span></span><span class="ticker-sub"><span class="addon-tag" style="font-size:10px;padding:0 4px;margin:0 4px 0 0;vertical-align:1px;">B2</span>${escHtml(t.tag)}</span></div><div class="sym-qty-col-r"><span class="sym-px-num">${fmtUsd(t.close)}</span><span class="sym-qty-num">${t.qty}</span></div></div>`
       : `<div class="sym-qty-split"><div class="sym-qty-col-l"><span class="sym-qty-left"><span class="ticker">${escHtml(t.ticker)}</span></span><span class="ticker-sub">${escHtml(t.tag)}</span></div><div class="sym-qty-col-r"><span class="sym-px-num">${fmtUsd(t.close)}</span><span class="sym-qty-num">${t.qty}</span></div></div>`;
     return `
     <tr class="clickable ${isAdd ? 'is-addon-row' : ''}" data-ticker="${escHtml(t.ticker)}">
@@ -10426,7 +10416,7 @@ renderOpenPositions();
 
   const __BAKED_SHEET_SNAPSHOT = {"ok": true, "date": "2026-12-21", "asOfDate": "2026-12-18", "engineVersion": "v2-deterministic-ssot", "ordersSha256": "3e160e265cc2d79741e3f09c49c5292677d18cd277e574880e63d2523d23fc01", "positions": [{"id": "1", "symbol": "INTA", "entry": 48.49, "initQty": 51, "price": 48.49, "qty": 0, "soldQty": 51, "activeSl": 45.27, "status": "CLOSED", "realized": -164.22, "unrealized": 0.0}, {"id": "2", "symbol": "PRVA", "entry": 26.4, "initQty": 94, "price": 26.65, "qty": 94, "soldQty": 0, "activeSl": 25.0, "status": "OPEN", "realized": 0.0, "unrealized": 23.5}, {"id": "3", "symbol": "DOCU", "entry": 85.9, "initQty": 29, "price": 85.9, "qty": 0, "soldQty": 29, "activeSl": 79.89, "status": "CLOSED", "realized": -153.89, "unrealized": 0.0}, {"id": "4", "symbol": "U", "entry": 54.31, "initQty": 46, "price": 54.31, "qty": 0, "soldQty": 46, "activeSl": 50.51, "status": "CLOSED", "realized": -176.18, "unrealized": 0.0}, {"id": "5", "symbol": "VIK", "entry": 102.03, "initQty": 24, "price": 102.03, "qty": 0, "soldQty": 24, "activeSl": 96.56, "status": "CLOSED", "realized": -132.48, "unrealized": 0.0}, {"id": "6", "symbol": "SHOP", "entry": 150.78, "initQty": 16, "price": 165.71, "qty": 8, "soldQty": 8, "activeSl": 150.78, "status": "OPEN", "realized": 121.44, "unrealized": 119.44}, {"id": "7", "symbol": "CPA", "entry": 149.43, "initQty": 16, "price": 156.25, "qty": 16, "soldQty": 0, "activeSl": 149.43, "status": "OPEN", "realized": 0.0, "unrealized": 109.12}, {"id": "8", "symbol": "ANET", "entry": 212.26, "initQty": 11, "price": 226.32, "qty": 11, "soldQty": 0, "activeSl": 199.52, "status": "OPEN", "realized": 0.0, "unrealized": 154.66}, {"id": "9", "symbol": "BBIO", "entry": 92.3, "initQty": 27, "price": 92.05, "qty": 27, "soldQty": 0, "activeSl": 87.51, "status": "OPEN", "realized": 0.0, "unrealized": -6.75}, {"id": "10", "symbol": "PLTR", "entry": 195.77, "initQty": 20, "price": 204.26, "qty": 20, "soldQty": 0, "activeSl": 184.02, "status": "OPEN", "realized": 0.0, "unrealized": 169.8}, {"id": "11", "symbol": "ANET", "entry": 221.92, "initQty": 5, "price": 226.32, "qty": 5, "soldQty": 0, "activeSl": 208.6, "status": "OPEN", "realized": 0.0, "unrealized": 22.0}], "orders": [{"orderId": "PM-20261221-PRVA-TP1", "symbol": "PRVA", "side": "SELL", "type": "LMT", "qty": 47, "stopPrice": 0.0, "limitPrice": 31.68, "status": "PENDING"}, {"orderId": "PM-20261221-PRVA-SL2", "symbol": "PRVA", "side": "SELL", "type": "STP", "qty": 94, "stopPrice": 25.0, "limitPrice": 0.0, "status": "PENDING"}, {"orderId": "PM-20261221-SHOP-TP3", "symbol": "SHOP", "side": "SELL", "type": "LMT", "qty": 4, "stopPrice": 0.0, "limitPrice": 180.94, "status": "PENDING"}, {"orderId": "PM-20261221-SHOP-SL4", "symbol": "SHOP", "side": "SELL", "type": "STP", "qty": 8, "stopPrice": 150.78, "limitPrice": 0.0, "status": "PENDING"}, {"orderId": "PM-20261221-CPA-TP5", "symbol": "CPA", "side": "SELL", "type": "LMT", "qty": 8, "stopPrice": 0.0, "limitPrice": 179.32, "status": "PENDING"}, {"orderId": "PM-20261221-CPA-SL6", "symbol": "CPA", "side": "SELL", "type": "STP", "qty": 16, "stopPrice": 149.43, "limitPrice": 0.0, "status": "PENDING"}, {"orderId": "PM-20261221-ANET-TP7", "symbol": "ANET", "side": "SELL", "type": "LMT", "qty": 5, "stopPrice": 0.0, "limitPrice": 254.71, "status": "PENDING"}, {"orderId": "PM-20261221-ANET-SL8", "symbol": "ANET", "side": "SELL", "type": "STP", "qty": 11, "stopPrice": 199.52, "limitPrice": 0.0, "status": "PENDING"}, {"orderId": "PM-20261221-BBIO-TP9", "symbol": "BBIO", "side": "SELL", "type": "LMT", "qty": 13, "stopPrice": 0.0, "limitPrice": 110.76, "status": "PENDING"}, {"orderId": "PM-20261221-BBIO-SL10", "symbol": "BBIO", "side": "SELL", "type": "STP", "qty": 27, "stopPrice": 87.51, "limitPrice": 0.0, "status": "PENDING"}, {"orderId": "PM-20261221-PLTR-TP11", "symbol": "PLTR", "side": "SELL", "type": "LMT", "qty": 10, "stopPrice": 0.0, "limitPrice": 227.51, "status": "PENDING"}, {"orderId": "PM-20261221-PLTR-SL12", "symbol": "PLTR", "side": "SELL", "type": "STP", "qty": 20, "stopPrice": 184.02, "limitPrice": 0.0, "status": "PENDING"}, {"orderId": "PM-20261221-ANET-TP13", "symbol": "ANET", "side": "SELL", "type": "LMT", "qty": 2, "stopPrice": 0.0, "limitPrice": 254.71, "status": "PENDING"}, {"orderId": "PM-20261221-ANET-SL14", "symbol": "ANET", "side": "SELL", "type": "STP", "qty": 5, "stopPrice": 208.6, "limitPrice": 0.0, "status": "PENDING"}, {"orderId": "PM-20261221-FTNT-BUY15", "symbol": "FTNT", "side": "BUY", "type": "STP_LMT", "qty": 52, "stopPrice": 190.01, "limitPrice": 190.96, "status": "PENDING"}, {"orderId": "PM-20261221-VCEL-BUY16", "symbol": "VCEL", "side": "BUY", "type": "STP_LMT", "qty": 1, "stopPrice": 63.89, "limitPrice": 64.21, "status": "PENDING"}]};
 window.__BAKED_SHEET_SNAPSHOT = __BAKED_SHEET_SNAPSHOT;
-window.BUILD_REV = '322-v2-tv-charts';
+window.BUILD_REV = '324-v2-native-tv-selfcontained';
   const _hydrateSheetIfChanged = (sd, saveToCache) => {
     if (!sd || typeof sd !== 'object') return false;
     let sig = '';
@@ -17412,6 +17402,8 @@ window.addEventListener('message', (ev) => {
 <script id="v2-ai-bridge">
 (function () {
   const AI_SHEET_ID = '1IVrhK2J0J9D7VsjOIC5ro_PdwORpAcTMBzxlaQAvlpY';
+  const LWC_CDN = 'https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js';
+
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmtPx = (v) => (v == null || isNaN(Number(v))) ? '—' : '$' + Number(v).toFixed(2);
   const fmtUsd = (v) => {
@@ -17428,9 +17420,48 @@ window.addEventListener('message', (ev) => {
     const n = Number(v);
     return (n >= 0 ? '+' : '') + n.toFixed(2) + '%';
   };
+  const fmtVol = (v) => {
+    const n = Number(v || 0);
+    if (!n || isNaN(n)) return '—';
+    if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+    if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+    if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+    return String(Math.round(n));
+  };
 
-  // Track active TradingView LightweightCharts instances per host element for clean teardown
-  const tvInstances = new WeakMap();
+  // Track active TradingView chart instances per host for clean teardown
+  const activeCharts = new WeakMap();
+  let lwcPromise = null;
+
+  function ensureLightweightCharts() {
+    if (window.LightweightCharts && typeof window.LightweightCharts.createChart === 'function') {
+      return Promise.resolve(window.LightweightCharts);
+    }
+    try {
+      const fr = document.getElementById('aiPicksFrame');
+      if (fr && fr.contentWindow && fr.contentWindow.LightweightCharts && typeof fr.contentWindow.LightweightCharts.createChart === 'function') {
+        window.LightweightCharts = fr.contentWindow.LightweightCharts;
+        return Promise.resolve(window.LightweightCharts);
+      }
+    } catch (_e) {}
+    if (lwcPromise) return lwcPromise;
+    lwcPromise = new Promise((resolve) => {
+      const existing = document.querySelector('script[data-v2-lwc="1"]');
+      if (existing) {
+        existing.addEventListener('load', () => resolve(window.LightweightCharts || null));
+        existing.addEventListener('error', () => resolve(null));
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = LWC_CDN;
+      s.async = true;
+      s.setAttribute('data-v2-lwc', '1');
+      s.onload = () => resolve(window.LightweightCharts || null);
+      s.onerror = () => resolve(null);
+      document.head.appendChild(s);
+    });
+    return lwcPromise;
+  }
 
   function injectBaseStyles() {
     if (document.getElementById('v2-unified-ui-css')) return;
@@ -17497,64 +17528,122 @@ window.addEventListener('message', (ev) => {
       .v2-neg { color:#fb7185; font-weight:700; }
       .v2-warn { color:#fbbf24; font-weight:700; }
 
-      /* Unified TradingView Lightweight Charts Card */
-      .v2-chart-card {
-        background:#0d1422; border:1px solid #1f2b3d; border-radius:12px; padding:12px 12px 14px;
+      /* ==================== SELF-CONTAINED NATIVE TRADINGVIEW CARD ==================== */
+      .v2-tv-card {
+        background:#0b1220; border:1px solid #1f2b3d; border-radius:14px; overflow:hidden;
+        box-shadow:0 8px 24px rgba(0,0,0,0.35); margin-bottom:14px; max-width:100%; box-sizing:border-box;
       }
-      .v2-ch-head {
-        display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; margin-bottom:8px;
+      .v2-tv-head { padding:12px 14px 10px; border-bottom:1px solid #172338; background:#0d1628; }
+      .v2-tv-title-row { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+      .v2-tv-sym-line { display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-width:0; }
+      .v2-tv-ticker { font-size:20px; font-weight:900; color:#f8fafc; letter-spacing:0.02em; line-height:1.1; }
+      .v2-tv-tag {
+        font-size:11.5px; font-weight:600; color:#cbd5e1; background:#152036; border:1px solid #263652;
+        border-radius:6px; padding:2px 7px; max-width:190px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
       }
-      .v2-ch-title-wrap { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
-      .v2-ch-sym { font-size:20px; font-weight:800; color:#f8fafc; letter-spacing:-0.01em; }
-      .v2-ch-sub { font-size:13px; color:#94a3b8; }
-      .v2-ch-meta { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
-      .v2-rs-pill {
-        font-size:12px; font-weight:800; padding:3px 9px; border-radius:7px;
-        background:#171535; color:#c4b5fd; border:1px solid #4c3a7a; font-variant-numeric:tabular-nums;
+      .v2-tv-rs-pill {
+        font-size:11.5px; font-weight:800; color:#c4b5fd; background:#1c1638; border:1px solid #4c3a7a;
+        border-radius:6px; padding:2px 8px; white-space:nowrap;
       }
-      .v2-earn-pill {
-        font-size:12px; font-weight:700; padding:3px 9px; border-radius:7px;
-        background:#131c2e; color:#cbd5e1; border:1px solid #263449;
+      .v2-tv-zone-pill {
+        font-size:11px; font-weight:700; border-radius:6px; padding:2px 7px; white-space:nowrap;
       }
-      .v2-ch-bar {
-        display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;
+      .v2-tv-zone-pill.buyzone { background:#064e3b; color:#6ee7b7; border:1px solid #059669; }
+      .v2-tv-zone-pill.extended { background:#451a03; color:#fcd34d; border:1px solid #b45309; }
+      .v2-tv-zone-pill.unbroken { background:#172554; color:#93c5fd; border:1px solid #1d4ed8; }
+      .v2-tv-meta { font-size:11.5px; color:#94a3b8; margin-top:4px; }
+      .v2-tv-expand-btn {
+        min-height:34px; padding:5px 12px; border-radius:8px; border:1px solid #2b3f5e;
+        background:#132036; color:#e2e8f0; font-size:12.5px; font-weight:700; cursor:pointer;
+        white-space:nowrap; flex-shrink:0;
+        transition:background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .v2-tv-expand-btn:hover { background:#1a2d4c; border-color:#38bdf8; color:#fff; }
+
+      /* 4-column price strip matching original K-line wall, zero clipping on 390px */
+      .v2-tv-stats {
+        display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px;
+        margin-top:10px; padding:8px 8px; background:#09101d; border:1px solid #18253b; border-radius:10px;
+        font-variant-numeric:tabular-nums;
+      }
+      .v2-tv-stat { min-width:0; text-align:center; }
+      .v2-tv-stat-lbl { font-size:11px; color:#94a3b8; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .v2-tv-stat-val { font-size:13.5px; font-weight:800; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.25; }
+      .v2-tv-stat-sub { display:block; font-size:10.5px; font-weight:700; line-height:1.2; margin-top:1px; }
+      .v2-tv-stat-val.bp { color:#34d399; }
+      .v2-tv-stat-val.sl { color:#fb7185; }
+      .v2-tv-stat-val.up { color:#34d399; }
+      .v2-tv-stat-val.near { color:#fbbf24; }
+      .v2-tv-stat-val.dn { color:#fb7185; }
+
+      /* Timeframe switcher + Legend */
+      .v2-tf-strip {
+        display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;
+        padding:8px 12px; border-bottom:1px solid #172338; background:#0c1424;
       }
       .v2-tf-group {
-        display:inline-flex; gap:4px; background:#090f1c; border:1px solid #1f2b3d; border-radius:9px; padding:3px;
+        display:inline-flex; gap:4px; background:#070d18; border:1px solid #1f2b3d; border-radius:8px; padding:3px;
       }
       .v2-tf-btn {
-        min-height:32px; padding:4px 11px; border:none; border-radius:7px; background:transparent;
+        min-height:32px; padding:4px 11px; border:none; border-radius:6px; background:transparent;
         color:#94a3b8; font-size:12.5px; font-weight:700; cursor:pointer;
         transition:background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
       }
       .v2-tf-btn.active { background:#102542; color:#38bdf8; box-shadow:inset 0 0 0 1px rgba(56,189,248,0.45); }
-      .v2-legend {
-        display:flex; gap:9px; flex-wrap:wrap; font-size:11.5px; color:#94a3b8; align-items:center;
+      .v2-legend-mini {
+        display:flex; gap:8px; flex-wrap:wrap; font-size:11px; color:#94a3b8; align-items:center;
       }
-      .v2-lg-it { display:inline-flex; align-items:center; gap:4px; }
-      .v2-lg-ln { width:11px; height:2px; display:inline-block; border-radius:1px; }
-      .v2-lg-dot { width:7px; height:7px; display:inline-block; border-radius:50%; }
-      .v2-tv-wrap {
-        position:relative; background:#0b1220; border:1px solid #1a2538; border-radius:10px;
-        overflow:hidden; margin-bottom:10px; width:100%; height:410px;
+      .v2-lg-it { display:inline-flex; align-items:center; gap:3px; }
+      .v2-lg-ln { width:10px; height:2px; display:inline-block; border-radius:1px; }
+      .v2-lg-dot { width:6px; height:6px; display:inline-block; border-radius:50%; }
+
+      /* Live OHLCV + ATR HUD */
+      .v2-tv-hud {
+        display:flex; flex-wrap:wrap; align-items:center; gap:4px 9px;
+        padding:6px 12px; background:#080e1a; border-bottom:1px solid #152136;
+        font-size:11.5px; color:#94a3b8; font-variant-numeric:tabular-nums;
       }
-      .v2-tv-rs-lbl {
-        position:absolute; left:10px; bottom:20%; z-index:4; pointer-events:none;
-        font-size:10.5px; font-weight:700; color:#94a3b8; background:rgba(11,18,32,0.75);
-        padding:1px 5px; border-radius:4px; letter-spacing:0.02em;
+      .v2-tv-hud b { color:#e2e8f0; font-weight:700; }
+      .v2-tv-hud .hud-up { color:#34d399; font-weight:700; }
+      .v2-tv-hud .hud-dn { color:#fb7185; font-weight:700; }
+      .v2-tv-hud .hud-atr { color:#fbbf24; font-weight:700; }
+
+      /* Chart Canvas Container + Overlays (Vol Badge & RS Label) */
+      .v2-tv-stage { position:relative; width:100%; height:410px; background:#090f1c; }
+      .v2-tv-canvas { width:100%; height:100%; }
+      .v2-tv-rs-divider {
+        position:absolute; left:0; right:0; top:78%; height:1px;
+        background:rgba(148,163,184,0.16); pointer-events:none; z-index:3;
       }
-      .v2-tv-div {
-        position:absolute; left:0; right:52px; bottom:21%; height:1px; z-index:3;
-        pointer-events:none; background:rgba(148,163,184,0.16);
+      .v2-tv-rs-tag {
+        position:absolute; left:8px; top:calc(78% + 4px); z-index:4; pointer-events:none;
+        font-size:10.5px; font-weight:700; color:#93c5fd; background:rgba(9,15,28,0.82);
+        border:1px solid rgba(59,130,246,0.35); border-radius:5px; padding:1px 6px;
+        font-variant-numeric:tabular-nums;
       }
-      .v2-svg-wrap {
-        background:#090f1c; border:1px solid #1a2538; border-radius:10px; overflow:hidden; margin-bottom:10px;
+      .v2-tv-vol-badge {
+        position:absolute; right:62px; bottom:calc(22% + 6px); z-index:4; pointer-events:none;
+        font-size:10.5px; font-weight:700; color:#e2e8f0; background:rgba(15,23,42,0.86);
+        border:1px solid rgba(56,189,248,0.35); border-radius:5px; padding:2px 6px;
+        font-variant-numeric:tabular-nums;
       }
-      .v2-svg-wrap svg { width:100%; height:auto; max-height:460px; display:block; }
-      .v2-analysis {
-        font-size:13.5px; line-height:1.65; color:#e2e8f0; background:#0a101d;
-        border:1px solid #1b283d; border-radius:10px; padding:10px 12px; white-space:pre-line;
+      .v2-tv-vol-badge.spike { color:#6ee7b7; border-color:rgba(52,211,153,0.55); background:rgba(6,78,59,0.75); }
+      .v2-tv-footer {
+        padding:10px 14px; border-top:1px solid #172338; background:#0c1424;
+        font-size:12.5px; line-height:1.6; color:#cbd5e1; white-space:pre-line;
       }
+
+      /* Full-screen Modal */
+      .v2-tv-modal-backdrop {
+        position:fixed; inset:0; z-index:9999; background:rgba(4,8,18,0.88); backdrop-filter:blur(4px);
+        display:flex; align-items:center; justify-content:center; padding:12px; box-sizing:border-box;
+      }
+      .v2-tv-modal-box {
+        width:100%; max-width:1100px; max-height:94vh; overflow-y:auto;
+        background:#0b1220; border:1px solid #2b3f5e; border-radius:16px;
+        box-shadow:0 20px 60px rgba(0,0,0,0.65);
+      }
+      .v2-tv-modal-box .v2-tv-stage { height:62vh; min-height:360px; max-height:640px; }
 
       /* Sample 2 Parent-Child Holding Grouping */
       tr.v2-s2-parent { cursor:pointer; }
@@ -17577,13 +17666,11 @@ window.addEventListener('message', (ev) => {
       tr.v2-s2-hidden { display:none !important; }
       .v2-hold-kline-wrap { margin-top:12px; margin-bottom:14px; }
 
-      /* Global Layout Fixes */
+      /* Global Dashboard & Ledger Layout Fixes */
       #view-dashboard .kpi-grid-6 { grid-template-columns:repeat(3, minmax(0, 1fr)) !important; gap:12px !important; }
       #view-dashboard .kpi-grid-6 .kpi-label { flex-wrap:nowrap; gap:6px; white-space:nowrap; }
       .tos-sub-hd { grid-column:1 / -1 !important; width:100%; box-sizing:border-box; }
       #view-aipicks .chart-grid.cols-2 { grid-template-columns:repeat(2, minmax(0, 1fr)) !important; max-width:100%; overflow:hidden; }
-      #view-aipicks .chart-card { min-width:0 !important; max-width:100% !important; box-sizing:border-box; }
-      #view-aipicks .chart-card canvas, #view-aipicks .chart-card svg { max-width:100% !important; }
       .modal-close {
         white-space:nowrap !important; min-width:max-content !important; min-height:38px;
         flex-shrink:0 !important; padding:6px 14px !important;
@@ -17604,13 +17691,22 @@ window.addEventListener('message', (ev) => {
         .v2-tbl th:nth-child(6), .v2-tbl td:nth-child(6) { width:12%; }
         .v2-tkr-main { font-size:12.5px; }
         .v2-tkr-sub { font-size:9.5px; }
-        .v2-chart-card { padding:10px 8px 12px; }
-        .v2-ch-sym { font-size:18px; }
-        .v2-tv-wrap { height:360px; }
-        .v2-analysis { font-size:13px; padding:9px 10px; }
+        .v2-tv-head { padding:10px 10px 8px; }
+        .v2-tv-ticker { font-size:18px; }
+        .v2-tv-tag { max-width:130px; font-size:10.5px; }
+        .v2-tv-stats { gap:4px; padding:7px 4px; }
+        .v2-tv-stat-lbl { font-size:10px; }
+        .v2-tv-stat-val { font-size:12.5px; }
+        .v2-tv-stat-sub { font-size:9.5px; }
+        .v2-tf-strip { padding:7px 10px; }
+        .v2-tv-hud { padding:5px 10px; font-size:10.5px; gap:2px 7px; }
+        .v2-tv-stage { height:365px; }
+        .v2-tv-vol-badge { right:54px; font-size:10px; }
+        .v2-tv-modal-backdrop { padding:6px; }
+        .v2-tv-modal-box .v2-tv-stage { height:56vh; min-height:330px; }
       }
       @media (prefers-reduced-motion: reduce) {
-        .v2-subtab, .v2-search, .v2-tbl td, .v2-tf-btn { transition:none !important; }
+        .v2-subtab, .v2-search, .v2-tbl td, .v2-tf-btn, .v2-tv-expand-btn { transition:none !important; }
       }
     `;
     document.head.appendChild(st);
@@ -17669,378 +17765,547 @@ window.addEventListener('message', (ev) => {
     st.textContent = cssChunks.join('\n\n');
   }
 
-  /* ==================== DAILY -> WEEKLY AGGREGATION FOR 1Y 週K ==================== */
-  function normalizeDateStr(raw, fallbackYear) {
-    const s = String(raw || '').trim();
-    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-    if (/^\d{2}-\d{2}$/.test(s)) return (fallbackYear || '2026') + '-' + s;
-    return s;
-  }
-
-  function getIsoWeekKey(dateStr) {
-    const dt = new Date(dateStr + 'T00:00:00Z');
-    if (isNaN(dt.getTime())) return dateStr;
-    const day = dt.getUTCDay() || 7; // Mon=1 .. Sun=7
-    const mon = new Date(dt.getTime() - (day - 1) * 86400000);
-    return mon.toISOString().slice(0, 10);
-  }
-
-  function buildBarsForTimeframe(series, tf) {
-    if (!series || !series.ohlc || !series.ohlc.length) return [];
-    const lastYr = (series.last_date || '2026-12-18').slice(0, 4);
+  /* ==================== NORMALIZE OHLCV & WEEKLY RESAMPLING ==================== */
+  function normalizeBars(ser) {
+    if (!ser || !Array.isArray(ser.ohlc) || !ser.ohlc.length) return [];
+    const lastYr = String(ser.last_date || '2026-12-18').slice(0, 4);
     const dotMap = {};
-    (series.rs_dots || []).forEach((d) => { dotMap[d[0]] = d[1]; });
+    (ser.rs_dots || []).forEach((d) => { dotMap[d[0]] = d[1]; });
+    const seen = new Set();
+    const out = [];
+    ser.ohlc.forEach((b, i) => {
+      const rawT = String(b[0] || '');
+      const t = /^\d{4}-\d{2}-\d{2}$/.test(rawT) ? rawT : (lastYr + '-' + rawT);
+      if (seen.has(t)) return;
+      seen.add(t);
+      const flag = dotMap[i] || 0;
+      out.push({
+        time: t,
+        open: Number(b[1]),
+        high: Number(b[2]),
+        low: Number(b[3]),
+        close: Number(b[4]),
+        volume: (b.length > 5 && b[5] != null) ? Number(b[5]) : 0,
+        volMa50: (ser.vol_ma50 && ser.vol_ma50[i] != null) ? Number(ser.vol_ma50[i]) : null,
+        ema9: (ser.ema9 && ser.ema9[i] != null) ? Number(ser.ema9[i]) : null,
+        ema21: (ser.ema21 && ser.ema21[i] != null) ? Number(ser.ema21[i]) : null,
+        sma50: (ser.sma50 && ser.sma50[i] != null) ? Number(ser.sma50[i]) : null,
+        rs: (ser.rs && ser.rs[i] != null) ? Number(ser.rs[i]) : null,
+        rsDot: flag === 2 ? 'RSNHBP' : (flag === 1 ? 'RSNH' : null),
+      });
+    });
+    return out;
+  }
 
-    const daily = series.ohlc.map((b, i) => ({
-      time: normalizeDateStr(b[0], lastYr),
-      open: Number(b[1]),
-      high: Number(b[2]),
-      low: Number(b[3]),
-      close: Number(b[4]),
-      volume: b.length > 5 && b[5] != null ? Number(b[5]) : 0,
-      volMa50: series.vol_ma50 && series.vol_ma50[i] != null ? Number(series.vol_ma50[i]) : null,
-      ema9: series.ema9 && series.ema9[i] != null ? Number(series.ema9[i]) : null,
-      ema21: series.ema21 && series.ema21[i] != null ? Number(series.ema21[i]) : null,
-      sma50: series.sma50 && series.sma50[i] != null ? Number(series.sma50[i]) : null,
-      rs: series.rs && series.rs[i] != null ? Number(series.rs[i]) : null,
-      rsDot: dotMap[i] || 0,
-    }));
+  function mondayOf(dateStr) {
+    const parts = dateStr.split('-').map(Number);
+    if (parts.length !== 3) return dateStr;
+    const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+    const day = d.getUTCDay();
+    const diff = day === 0 ? -6 : (1 - day);
+    d.setUTCDate(d.getUTCDate() + diff);
+    return d.toISOString().slice(0, 10);
+  }
 
-    if (tf !== '1Y') return daily;
-
-    // Aggregate daily bars into weekly OHLCV + 10W SMA + Weekly RS
-    const weeks = [];
-    let curKey = null;
-    let cur = null;
-    daily.forEach((b) => {
-      const wk = getIsoWeekKey(b.time);
-      if (wk !== curKey) {
-        if (cur) weeks.push(cur);
-        curKey = wk;
-        cur = {
+  function resampleWeekly(dailyBars) {
+    if (!dailyBars.length) return [];
+    const buckets = [];
+    const map = {};
+    dailyBars.forEach((b) => {
+      const wk = mondayOf(b.time);
+      if (!map[wk]) {
+        const w = {
           time: b.time,
           open: b.open,
           high: b.high,
           low: b.low,
           close: b.close,
-          volume: b.volume,
+          volume: b.volume || 0,
           rs: b.rs,
           rsDot: b.rsDot,
         };
+        map[wk] = w;
+        buckets.push(w);
       } else {
-        cur.high = Math.max(cur.high, b.high);
-        cur.low = Math.min(cur.low, b.low);
-        cur.close = b.close;
-        cur.volume += b.volume;
-        if (b.rs != null) cur.rs = b.rs;
-        if (b.rsDot === 2 || (b.rsDot === 1 && cur.rsDot !== 2)) cur.rsDot = b.rsDot;
+        const w = map[wk];
+        w.time = b.time;
+        if (b.high > w.high) w.high = b.high;
+        if (b.low < w.low) w.low = b.low;
+        w.close = b.close;
+        w.volume += (b.volume || 0);
+        if (b.rs != null) w.rs = b.rs;
+        if (b.rsDot === 'RSNHBP' || (!w.rsDot && b.rsDot === 'RSNH')) w.rsDot = b.rsDot;
       }
     });
-    if (cur) weeks.push(cur);
-
-    // 10-week SMA (~50-day equivalent) & 10-week Vol MA
-    for (let i = 0; i < weeks.length; i++) {
-      const wStart = Math.max(0, i - 9);
-      const cnt = i - wStart + 1;
-      let sC = 0, sV = 0;
-      for (let j = wStart; j <= i; j++) { sC += weeks[j].close; sV += weeks[j].volume; }
-      weeks[i].sma50 = Number((sC / cnt).toFixed(2));
-      weeks[i].volMa50 = Math.round(sV / cnt);
-      weeks[i].ema9 = null;
-      weeks[i].ema21 = null;
+    // Compute 10W SMA & 10W Vol MA
+    for (let i = 0; i < buckets.length; i++) {
+      if (i >= 9) {
+        let sumC = 0, sumV = 0;
+        for (let k = i - 9; k <= i; k++) {
+          sumC += buckets[k].close;
+          sumV += buckets[k].volume;
+        }
+        buckets[i].sma10w = sumC / 10;
+        buckets[i].volMa10w = sumV / 10;
+      } else {
+        buckets[i].sma10w = null;
+        buckets[i].volMa10w = null;
+      }
     }
-    return weeks;
+    return buckets;
   }
 
-  /* ==================== FALLBACK 2-PANE SVG (ONLY IF TRADINGVIEW CDN UNAVAILABLE) ==================== */
-  function buildFallbackSvg(series, lines, tf) {
-    const bars = buildBarsForTimeframe(series, tf);
-    if (!bars.length) return '<div style="padding:36px 12px;text-align:center;color:#94a3b8;font-size:13.5px;">尚無該標的 K 線資料</div>';
-    const sliceN = tf === '3M' ? 65 : (tf === '6M' ? 130 : bars.length);
-    const vis = bars.slice(-sliceN);
-    const n = vis.length;
-    const W = 500, H = 400, padL = 8, padR = 52, priceTop = 14, priceBot = 262, priceH = priceBot - priceTop;
-    const divY = 272, rsTop = 284, rsBot = 372, plotW = W - padL - padR;
-
-    let minP = Infinity, maxP = -Infinity;
-    vis.forEach((b) => { minP = Math.min(minP, b.low); maxP = Math.max(maxP, b.high); });
-    const span = Math.max(0.01, maxP - minP);
-    minP -= span * 0.07; maxP += span * 0.08;
-    const xOf = (i) => padL + ((i + 0.5) / n) * plotW;
-    const yOf = (p) => priceTop + ((maxP - p) / (maxP - minP)) * priceH;
-
-    let svg = '<line x1="' + padL + '" y1="' + divY + '" x2="' + (W - padR) + '" y2="' + divY + '" stroke="#24344d" stroke-width="1"/>';
-    svg += '<text x="' + (padL + 4) + '" y="' + (rsTop + 11) + '" fill="#94a3b8" font-size="10.5" font-weight="700">RS vs S&amp;P 500</text>';
-    const cw = Math.max(2, Math.min(6, (plotW / n) * 0.64));
-    vis.forEach((b, i) => {
-      const cx = xOf(i), col = b.close >= b.open ? '#22c55e' : '#ef4444';
-      svg += '<line x1="' + cx.toFixed(1) + '" y1="' + yOf(b.high).toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + yOf(b.low).toFixed(1) + '" stroke="' + col + '" stroke-width="1.2"/>';
-      svg += '<rect x="' + (cx - cw / 2).toFixed(1) + '" y="' + Math.min(yOf(b.open), yOf(b.close)).toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + Math.max(1.4, Math.abs(yOf(b.close) - yOf(b.open))).toFixed(1) + '" fill="' + col + '"/>';
-    });
-    const rsVals = vis.map((b) => b.rs).filter((v) => v != null);
-    if (rsVals.length >= 2) {
-      const rMin = Math.min.apply(null, rsVals), rMax = Math.max.apply(null, rsVals), rSpan = Math.max(0.01, rMax - rMin);
-      const yRs = (v) => (rsTop + 14) + ((rMax - v) / rSpan) * (rsBot - rsTop - 18);
-      const pts = [];
-      vis.forEach((b, i) => { if (b.rs != null) pts.push(xOf(i).toFixed(1) + ',' + yRs(b.rs).toFixed(1)); });
-      svg += '<polyline fill="none" stroke="#a78bfa" stroke-width="1.8" points="' + pts.join(' ') + '"/>';
+  function computeAtrPct(bars) {
+    if (!Array.isArray(bars) || bars.length < 15) return null;
+    const recent = bars.slice(-22);
+    let trSum = 0, cnt = 0;
+    for (let i = 1; i < recent.length; i++) {
+      const h = recent[i].high, l = recent[i].low, pc = recent[i - 1].close;
+      trSum += Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc));
+      cnt++;
     }
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '">' + svg + '</svg>';
+    const lastC = recent[recent.length - 1].close;
+    return (cnt > 0 && lastC > 0) ? ((trSum / cnt) / lastC * 100).toFixed(1) : null;
   }
 
-  /* ==================== TRADINGVIEW LIGHTWEIGHT CHARTS MOUNT ==================== */
-  function destroyTvChart(hostEl) {
-    const prev = tvInstances.get(hostEl);
+  function destroyHostChart(hostEl) {
+    const prev = activeCharts.get(hostEl);
     if (prev) {
       try { if (prev.ro) prev.ro.disconnect(); } catch (_e) {}
       try { if (prev.chart) prev.chart.remove(); } catch (_e) {}
-      tvInstances.delete(hostEl);
+      activeCharts.delete(hostEl);
     }
   }
 
-  function mountTradingViewChart(hostEl, containerEl, series, lines, tf) {
-    destroyTvChart(hostEl);
-    const LWC = window.LightweightCharts;
-    if (!LWC || typeof LWC.createChart !== 'function') {
-      containerEl.className = 'v2-svg-wrap';
-      containerEl.style.height = 'auto';
-      containerEl.innerHTML = buildFallbackSvg(series, lines, tf);
+  function renderHudHtml(bar, prevBar, atrPct, isWeekly) {
+    if (!bar) return '';
+    const chgPct = (prevBar && prevBar.close > 0) ? ((bar.close - prevBar.close) / prevBar.close * 100) : null;
+    const chgCls = chgPct == null ? '' : (chgPct >= 0 ? 'hud-up' : 'hud-dn');
+    const vMa = isWeekly ? bar.volMa10w : bar.volMa50;
+    const vPct = (vMa && vMa > 0 && bar.volume > 0) ? ((bar.volume / vMa - 1) * 100) : null;
+    const vPctStr = vPct != null ? (' <span class="' + (vPct >= 40 ? 'hud-up' : '') + '">(' + (vPct >= 0 ? '+' : '') + Math.round(vPct) + '%)</span>') : '';
+    return (
+      '<span><b>' + esc(bar.time) + '</b></span>' +
+      '<span>O <b>' + bar.open.toFixed(2) + '</b></span>' +
+      '<span>H <b>' + bar.high.toFixed(2) + '</b></span>' +
+      '<span>L <b>' + bar.low.toFixed(2) + '</b></span>' +
+      '<span>C <b class="' + chgCls + '">' + bar.close.toFixed(2) + (chgPct != null ? (' (' + (chgPct >= 0 ? '+' : '') + chgPct.toFixed(2) + '%)') : '') + '</b></span>' +
+      (bar.volume > 0 ? ('<span>V <b>' + fmtVol(bar.volume) + '</b>' + vPctStr + '</span>') : '') +
+      (atrPct != null ? ('<span class="hud-atr">ATR ' + atrPct + '%</span>') : '')
+    );
+  }
+
+  function mountTvChartInto(canvasEl, hudEl, hostKey, cfg, barsAll) {
+    if (!canvasEl) return;
+    destroyHostChart(hostKey);
+    const tf = cfg.tf || '3m';
+    const isWeekly = tf === '1y';
+    const viewBars = isWeekly
+      ? resampleWeekly(barsAll)
+      : (tf === '6m' ? barsAll.slice(-130) : barsAll.slice(-65));
+
+    if (!viewBars.length) {
+      canvasEl.innerHTML = '<div style="padding:48px 16px;text-align:center;color:#94a3b8;font-size:13px;">尚無 K 線資料</div>';
       return;
     }
 
-    const bars = buildBarsForTimeframe(series, tf);
-    if (!bars.length) {
-      containerEl.innerHTML = '<div style="padding:40px 12px;text-align:center;color:#94a3b8;font-size:13.5px;">尚無該標的 K 線資料</div>';
-      return;
-    }
+    const atrPct = computeAtrPct(barsAll);
+    const lastBar = viewBars[viewBars.length - 1];
+    const prevBar = viewBars.length > 1 ? viewBars[viewBars.length - 2] : null;
+    if (hudEl) hudEl.innerHTML = renderHudHtml(lastBar, prevBar, atrPct, isWeekly);
 
-    containerEl.innerHTML =
-      '<div class="v2-tv-div"></div>' +
-      '<div class="v2-tv-rs-lbl">RS vs S&amp;P 500</div>';
+    const barIndexMap = {};
+    viewBars.forEach((b, idx) => { barIndexMap[b.time] = idx; });
 
-    const isWeekly = tf === '1Y';
-    const isMobile = window.innerWidth <= 720;
-    const h = isMobile ? 360 : 410;
-    const w = Math.max(280, containerEl.clientWidth || (isMobile ? 350 : 720));
+    ensureLightweightCharts().then((LWC) => {
+      if (!LWC || typeof LWC.createChart !== 'function' || !canvasEl.isConnected) {
+        if (canvasEl.isConnected) {
+          canvasEl.innerHTML = '<div style="padding:48px 16px;text-align:center;color:#94a3b8;font-size:13px;">TradingView 模組載入失敗，請重新整理</div>';
+        }
+        return;
+      }
 
-    const chart = LWC.createChart(containerEl, {
-      width: w,
-      height: h,
-      layout: {
-        background: { type: 'solid', color: '#0b1220' },
-        textColor: '#9aa7c7',
-        fontFamily: '"Inter", "PingFang TC", system-ui, sans-serif',
-        fontSize: 11,
-      },
-      grid: {
-        vertLines: { color: 'rgba(173, 201, 235, 0.05)' },
-        horzLines: { color: 'rgba(173, 201, 235, 0.07)' },
-      },
-      crosshair: {
-        mode: LWC.CrosshairMode.Normal,
-        vertLine: { color: 'rgba(173, 201, 235, 0.35)', width: 1, style: LWC.LineStyle.Dashed },
-        horzLine: { color: 'rgba(173, 201, 235, 0.35)', width: 1, style: LWC.LineStyle.Dashed },
-      },
-      rightPriceScale: {
-        borderColor: 'rgba(173, 201, 235, 0.14)',
-        scaleMargins: { top: 0.08, bottom: 0.35 },
-        mode: LWC.PriceScaleMode.Logarithmic,
-      },
-      timeScale: {
-        borderColor: 'rgba(173, 201, 235, 0.14)',
-        rightOffset: 4,
-        barSpacing: isWeekly ? 7 : (tf === '3M' ? 6 : 4),
-        minBarSpacing: 1.5,
-        timeVisible: false,
-        rightBarStaysOnScroll: false,
-      },
-      handleScroll: {
-        mouseWheel: !isMobile,
-        pressedMouseMove: true,
-        horzTouchDrag: true,
-        vertTouchDrag: false, // Never hijack vertical thumb scrolling on phones
-      },
-      handleScale: {
-        axisPressedMouseMove: !isMobile,
-        mouseWheel: !isMobile,
-        pinch: true,
-      },
-    });
-
-    // 1. Price Candlesticks (top ~57%)
-    const candleSeries = chart.addCandlestickSeries({
-      upColor: '#22c55e',
-      downColor: '#ef4444',
-      borderUpColor: '#22c55e',
-      borderDownColor: '#ef4444',
-      wickUpColor: '#22c55e',
-      wickDownColor: '#ef4444',
-    });
-    candleSeries.setData(bars.map((b) => ({
-      time: b.time, open: b.open, high: b.high, low: b.low, close: b.close,
-    })));
-
-    // 2. Volume Histogram + Vol MA50 (middle strip 66%..79%)
-    const hasVol = bars.some((b) => b.volume > 0);
-    if (hasVol) {
-      const volSeries = chart.addHistogramSeries({
-        priceFormat: { type: 'volume' },
-        priceScaleId: 'vol',
-        priceLineVisible: false,
-        lastValueVisible: false,
+      const w = canvasEl.clientWidth || 350;
+      const h = canvasEl.clientHeight || 365;
+      const chart = LWC.createChart(canvasEl, {
+        width: w,
+        height: h,
+        layout: {
+          background: { type: 'solid', color: '#090f1c' },
+          textColor: '#94a3b8',
+          fontSize: 11,
+        },
+        grid: {
+          vertLines: { color: 'rgba(148,163,184,0.06)' },
+          horzLines: { color: 'rgba(148,163,184,0.07)' },
+        },
+        crosshair: {
+          mode: LWC.CrosshairMode ? LWC.CrosshairMode.Normal : 0,
+          vertLine: { color: 'rgba(56,189,248,0.45)', labelBackgroundColor: '#1e293b' },
+          horzLine: { color: 'rgba(56,189,248,0.45)', labelBackgroundColor: '#1e293b' },
+        },
+        rightPriceScale: {
+          borderColor: '#1e293b',
+          mode: LWC.PriceScaleMode ? LWC.PriceScaleMode.Logarithmic : 1,
+          scaleMargins: { top: 0.05, bottom: 0.34 },
+        },
+        timeScale: {
+          borderColor: '#1e293b',
+          timeVisible: false,
+          rightOffset: 3,
+        },
+        handleScroll: {
+          mouseWheel: true,
+          pressedMouseMove: true,
+          horzTouchDrag: true,
+          vertTouchDrag: false,
+        },
+        handleScale: {
+          axisPressedMouseMove: true,
+          mouseWheel: true,
+          pinch: true,
+        },
       });
-      volSeries.priceScale().applyOptions({ scaleMargins: { top: 0.67, bottom: 0.22 } });
-      volSeries.setData(bars.map((b) => ({
-        time: b.time,
-        value: b.volume,
-        color: b.close >= b.open ? 'rgba(34, 197, 94, 0.30)' : 'rgba(239, 68, 68, 0.30)',
+
+      // 1) Candlesticks
+      const candleSeries = chart.addCandlestickSeries({
+        upColor: '#22c55e',
+        downColor: '#ef4444',
+        borderUpColor: '#22c55e',
+        borderDownColor: '#ef4444',
+        wickUpColor: '#22c55e',
+        wickDownColor: '#ef4444',
+        priceLineVisible: false,
+        lastValueVisible: true,
+      });
+      candleSeries.setData(viewBars.map((b) => ({
+        time: b.time, open: b.open, high: b.high, low: b.low, close: b.close,
       })));
 
-      const volMaData = bars.filter((b) => b.volMa50 != null && b.volMa50 > 0).map((b) => ({ time: b.time, value: b.volMa50 }));
-      if (volMaData.length >= 2) {
-        const volMaSeries = chart.addLineSeries({
+      // Buy Point & Stop Loss horizontal dashed lines
+      const bp = cfg.buyPoint != null ? Number(cfg.buyPoint) : null;
+      const sl = cfg.stopLoss != null ? Number(cfg.stopLoss) : null;
+      if (bp && !isNaN(bp)) {
+        candleSeries.createPriceLine({
+          price: bp,
+          color: '#34d399',
+          lineWidth: 1,
+          lineStyle: LWC.LineStyle ? LWC.LineStyle.Dashed : 2,
+          axisLabelVisible: true,
+          title: cfg.col2Label || '買點',
+        });
+      }
+      if (sl && !isNaN(sl)) {
+        const slPctStr = (bp && bp > 0) ? (' ' + ((sl / bp - 1) * 100).toFixed(1) + '%') : '';
+        candleSeries.createPriceLine({
+          price: sl,
+          color: '#fb7185',
+          lineWidth: 1,
+          lineStyle: LWC.LineStyle ? LWC.LineStyle.Dashed : 2,
+          axisLabelVisible: true,
+          title: (cfg.slTitle || '止損') + slPctStr,
+        });
+      }
+
+      // 2) Moving Averages (9E / 21E / 50S on daily; 10W on weekly)
+      if (!isWeekly) {
+        const addMa = (key, color, width) => {
+          const pts = viewBars.filter((b) => b[key] != null).map((b) => ({ time: b.time, value: b[key] }));
+          if (!pts.length) return;
+          const s = chart.addLineSeries({
+            color: color, lineWidth: width, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
+          });
+          s.setData(pts);
+        };
+        addMa('ema9', '#22d3ee', 1.5);
+        addMa('ema21', '#a78bfa', 1.5);
+        addMa('sma50', '#f59e0b', 1.8);
+      } else {
+        const pts10w = viewBars.filter((b) => b.sma10w != null).map((b) => ({ time: b.time, value: b.sma10w }));
+        if (pts10w.length) {
+          const s10 = chart.addLineSeries({
+            color: '#f59e0b', lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
+          });
+          s10.setData(pts10w);
+        }
+      }
+
+      // 3) Volume + Vol MA50 (Middle sub-band)
+      const hasVol = viewBars.some((b) => b.volume > 0);
+      if (hasVol) {
+        const volSeries = chart.addHistogramSeries({
+          priceFormat: { type: 'volume' },
           priceScaleId: 'vol',
-          color: '#38bdf8',
-          lineWidth: 1.2,
           priceLineVisible: false,
           lastValueVisible: false,
-          crosshairMarkerVisible: false,
         });
-        volMaSeries.setData(volMaData);
-      }
-    }
-
-    // 3. Moving Averages: 9 EMA (cyan), 21 EMA (violet), 50 SMA / 10W SMA (amber)
-    if (!isWeekly) {
-      const ema9Data = bars.filter((b) => b.ema9 != null).map((b) => ({ time: b.time, value: b.ema9 }));
-      if (ema9Data.length >= 2) {
-        const s9 = chart.addLineSeries({ color: '#22d3ee', lineWidth: 1.4, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-        s9.setData(ema9Data);
-      }
-      const ema21Data = bars.filter((b) => b.ema21 != null).map((b) => ({ time: b.time, value: b.ema21 }));
-      if (ema21Data.length >= 2) {
-        const s21 = chart.addLineSeries({ color: '#a78bfa', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-        s21.setData(ema21Data);
-      }
-    }
-    const sma50Data = bars.filter((b) => b.sma50 != null).map((b) => ({ time: b.time, value: b.sma50 }));
-    if (sma50Data.length >= 2) {
-      const s50 = chart.addLineSeries({ color: '#f59e0b', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-      s50.setData(sma50Data);
-    }
-
-    // 4. Dedicated Bottom RS Pane (bottom 20%: top 0.80, bottom 0.02)
-    const rsData = bars.filter((b) => b.rs != null).map((b) => ({ time: b.time, value: b.rs }));
-    if (rsData.length >= 2) {
-      const rsSeries = chart.addLineSeries({
-        priceScaleId: 'rs',
-        color: '#a78bfa',
-        lineWidth: 1.8,
-        priceLineVisible: false,
-        lastValueVisible: false,
-        crosshairMarkerVisible: false,
-      });
-      rsSeries.priceScale().applyOptions({ visible: false, scaleMargins: { top: 0.80, bottom: 0.02 } });
-      rsSeries.setData(rsData);
-      const rsMarkers = bars
-        .filter((b) => b.rs != null && (b.rsDot === 1 || b.rsDot === 2))
-        .map((b) => ({
-          time: b.time,
-          position: 'inBar',
-          shape: 'circle',
-          size: 0.85,
-          color: b.rsDot === 2 ? '#ec4899' : '#22c55e',
+        chart.priceScale('vol').applyOptions({
+          scaleMargins: { top: 0.67, bottom: 0.23 },
+          visible: false,
+        });
+        volSeries.setData(viewBars.map((b, i) => {
+          const prevC = i > 0 ? viewBars[i - 1].close : b.open;
+          const isUp = b.close >= prevC;
+          return {
+            time: b.time,
+            value: b.volume,
+            color: isUp ? 'rgba(34,197,94,0.42)' : 'rgba(239,68,68,0.42)',
+          };
         }));
-      if (rsMarkers.length) rsSeries.setMarkers(rsMarkers);
-    }
 
-    // 5. Horizontal Reference Price Lines (Buy Point / Stop Loss / Avg Cost / Target)
-    (lines || []).forEach((ln) => {
-      if (!ln || ln.price == null || isNaN(ln.price)) return;
-      candleSeries.createPriceLine({
-        price: Number(ln.price),
-        color: ln.color,
-        lineWidth: 1.3,
-        lineStyle: LWC.LineStyle.Dashed,
-        axisLabelVisible: true,
-        title: ln.shortLabel || ln.label || '',
-      });
-    });
+        const vMaKey = isWeekly ? 'volMa10w' : 'volMa50';
+        const vMaPts = viewBars.filter((b) => b[vMaKey] != null).map((b) => ({ time: b.time, value: b[vMaKey] }));
+        if (vMaPts.length) {
+          const vMaSeries = chart.addLineSeries({
+            priceScaleId: 'vol',
+            color: '#38bdf8',
+            lineWidth: 1.2,
+            priceLineVisible: false,
+            lastValueVisible: false,
+            crosshairMarkerVisible: false,
+          });
+          vMaSeries.setData(vMaPts);
+        }
+      }
 
-    // 6. Set initial visible window (3M = 65 bars, 6M = 130 bars, 1Y 週K = all weekly bars)
-    const total = bars.length;
-    if (tf === '3M') {
-      chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, total - 65), to: total + 3 });
-    } else if (tf === '6M') {
-      chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, total - 130), to: total + 4 });
-    } else {
+      // 4) Dedicated Lower RS Pane (RS vs S&P 500 + RSNH green & RSNHBP pink dots)
+      const rsPts = viewBars.filter((b) => b.rs != null).map((b) => ({ time: b.time, value: b.rs }));
+      if (rsPts.length) {
+        const rsSeries = chart.addLineSeries({
+          priceScaleId: 'rs',
+          color: '#3b82f6',
+          lineWidth: 1.8,
+          priceLineVisible: false,
+          lastValueVisible: false,
+          crosshairMarkerVisible: true,
+        });
+        chart.priceScale('rs').applyOptions({
+          scaleMargins: { top: 0.80, bottom: 0.02 },
+          visible: false,
+        });
+        rsSeries.setData(rsPts);
+
+        const markers = [];
+        viewBars.forEach((b) => {
+          if (b.rs == null || !b.rsDot) return;
+          markers.push({
+            time: b.time,
+            position: 'inBar',
+            color: b.rsDot === 'RSNHBP' ? '#ec4899' : '#22c55e',
+            shape: 'circle',
+            size: b.rsDot === 'RSNHBP' ? 0.9 : 0.7,
+          });
+        });
+        if (markers.length && typeof rsSeries.setMarkers === 'function') {
+          rsSeries.setMarkers(markers);
+        }
+      }
+
       chart.timeScale().fitContent();
-    }
 
-    // Responsive ResizeObserver
-    let ro = null;
-    if (typeof ResizeObserver !== 'undefined') {
-      ro = new ResizeObserver(() => {
-        const nw = containerEl.clientWidth;
-        const nh = window.innerWidth <= 720 ? 360 : 410;
-        if (nw > 100) chart.applyOptions({ width: nw, height: nh });
+      // Live Crosshair HUD Updates
+      if (hudEl) {
+        chart.subscribeCrosshairMove((param) => {
+          if (!param || !param.time) {
+            hudEl.innerHTML = renderHudHtml(lastBar, prevBar, atrPct, isWeekly);
+            return;
+          }
+          const tKey = typeof param.time === 'string'
+            ? param.time
+            : (param.time.year + '-' + String(param.time.month).padStart(2, '0') + '-' + String(param.time.day).padStart(2, '0'));
+          const idx = barIndexMap[tKey];
+          if (idx == null) return;
+          hudEl.innerHTML = renderHudHtml(viewBars[idx], idx > 0 ? viewBars[idx - 1] : null, atrPct, isWeekly);
+        });
+      }
+
+      const ro = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          const nw = Math.floor(entry.contentRect.width);
+          const nh = Math.floor(entry.contentRect.height);
+          if (nw > 40 && nh > 80) chart.applyOptions({ width: nw, height: nh });
+        }
       });
-      ro.observe(containerEl);
-    }
-    tvInstances.set(hostEl, { chart, ro });
+      ro.observe(canvasEl);
+      activeCharts.set(hostKey, { chart, ro });
+    });
   }
 
-  function renderUnifiedKlineCard(hostEl, cfg) {
-    if (!hostEl) return;
-    const sym = cfg.ticker || '';
-    const tf = cfg.tf || '3M';
-    const rsText = (cfg.rs != null || cfg.rs1m != null)
-      ? ('RS ' + (cfg.rs != null ? cfg.rs : '—') + ' · 1M ' + (cfg.rs1m != null ? cfg.rs1m : '—'))
-      : '';
-    const rightMeta = [];
-    if (rsText) rightMeta.push('<span class="v2-rs-pill">' + esc(rsText) + '</span>');
-    if (cfg.metaBadge) rightMeta.push('<span class="v2-earn-pill">' + esc(cfg.metaBadge) + '</span>');
+  /* ==================== FULL-SCREEN EXPAND MODAL ==================== */
+  let activeModalEl = null;
+  function closeTvModal() {
+    if (!activeModalEl) return;
+    destroyHostChart(activeModalEl);
+    activeModalEl.remove();
+    activeModalEl = null;
+  }
 
-    hostEl.innerHTML =
-      '<div class="v2-chart-card">' +
-        '<div class="v2-ch-head">' +
-          '<div class="v2-ch-title-wrap">' +
-            '<span class="v2-ch-sym">' + esc(sym) + '</span>' +
-            (cfg.subtitle ? '<span class="v2-ch-sub">' + esc(cfg.subtitle) + '</span>' : '') +
+  function openTvModal(cfg, barsAll) {
+    closeTvModal();
+    const bd = document.createElement('div');
+    bd.className = 'v2-tv-modal-backdrop';
+    const box = document.createElement('div');
+    box.className = 'v2-tv-modal-box';
+    bd.appendChild(box);
+    document.body.appendChild(bd);
+    activeModalEl = bd;
+
+    let modalTf = cfg.tf || '3m';
+    function drawModal() {
+      renderTvCardInner(box, bd, Object.assign({}, cfg, {
+        tf: modalTf,
+        isModal: true,
+        onTfChange: (nextTf) => { modalTf = nextTf; drawModal(); },
+        onCloseModal: closeTvModal,
+      }), barsAll);
+    }
+    drawModal();
+
+    bd.addEventListener('click', (e) => {
+      if (e.target === bd) closeTvModal();
+    });
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        closeTvModal();
+        document.removeEventListener('keydown', onKey);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+  }
+
+  /* ==================== RENDER SELF-CONTAINED NATIVE TV CARD ==================== */
+  function renderTvCardInner(containerEl, hostKey, cfg, barsAll) {
+    const sym = cfg.ticker || '';
+    const tf = cfg.tf || '3m';
+    const isWeekly = tf === '1y';
+    const lastBar = barsAll.length ? barsAll[barsAll.length - 1] : null;
+    const prevBar = barsAll.length > 1 ? barsAll[barsAll.length - 2] : null;
+    const spot = cfg.close != null ? Number(cfg.close) : (lastBar ? lastBar.close : null);
+    const chgPct = (lastBar && prevBar && prevBar.close > 0)
+      ? ((lastBar.close - prevBar.close) / prevBar.close * 100)
+      : null;
+
+    const bp = cfg.buyPoint != null ? Number(cfg.buyPoint) : null;
+    const sl = cfg.stopLoss != null ? Number(cfg.stopLoss) : null;
+    const distPct = cfg.distPct != null ? Number(cfg.distPct) : (bp && spot ? ((spot - bp) / bp * 100) : null);
+    const slPct = (bp && sl && bp > 0) ? ((sl / bp - 1) * 100) : null;
+
+    let zoneCls = 'unbroken', zoneTxt = cfg.pattern || '';
+    if (!cfg.col2Label && distPct != null) {
+      if (distPct < 0) { zoneCls = 'unbroken'; zoneTxt = (cfg.pattern ? cfg.pattern + ' · ' : '') + '未突破'; }
+      else if (distPct <= 5) { zoneCls = 'buyzone'; zoneTxt = (cfg.pattern ? cfg.pattern + ' · ' : '') + '買區內'; }
+      else { zoneCls = 'extended'; zoneTxt = (cfg.pattern ? cfg.pattern + ' · ' : '') + '延伸'; }
+    }
+
+    const chgSub = chgPct != null
+      ? '<span class="v2-tv-stat-sub" style="color:' + (chgPct >= 0 ? '#34d399' : '#fb7185') + ';">' + (chgPct >= 0 ? '+' : '') + chgPct.toFixed(2) + '%</span>'
+      : '';
+    const slSub = slPct != null
+      ? '<span class="v2-tv-stat-sub" style="color:#fda4af;">' + slPct.toFixed(1) + '%</span>'
+      : '';
+
+    const col2Lbl = cfg.col2Label || '買點';
+    const col3Lbl = cfg.col3Label || '距買點';
+    const col4Lbl = cfg.col4Label || '止損';
+    const col2Val = cfg.col2Val != null ? cfg.col2Val : fmtPx(bp);
+    const col3Val = cfg.col3Val != null ? cfg.col3Val : fmtPct(distPct);
+    const col4Val = cfg.col4Val != null ? cfg.col4Val : fmtPx(sl);
+    const col3Cls = cfg.col3Cls != null
+      ? cfg.col3Cls
+      : (distPct == null ? '' : (distPct >= 0 && distPct <= 5 ? 'up' : (distPct > 5 ? 'near' : '')));
+
+    const rsPill = (cfg.rs != null || cfg.rs1m != null)
+      ? '<span class="v2-tv-rs-pill">RS ' + (cfg.rs != null ? esc(cfg.rs) : '—') + ' · 1M ' + (cfg.rs1m != null ? esc(cfg.rs1m) : '—') + '</span>'
+      : '';
+
+    // Volume spike badge matching current timeframe (daily vs weekly)
+    let volBadgeHtml = '';
+    const badgeBars = isWeekly ? resampleWeekly(barsAll) : barsAll;
+    const badgeBar = badgeBars.length ? badgeBars[badgeBars.length - 1] : null;
+    if (badgeBar && badgeBar.volume > 0) {
+      const vMa = isWeekly ? badgeBar.volMa10w : badgeBar.volMa50;
+      const vPct = (vMa && vMa > 0) ? ((badgeBar.volume / vMa - 1) * 100) : null;
+      const spikeCls = (vPct != null && vPct >= 40) ? ' spike' : '';
+      volBadgeHtml = '<div class="v2-tv-vol-badge' + spikeCls + '">' + (isWeekly ? '週量 ' : '量 ') + fmtVol(badgeBar.volume) +
+        (vPct != null ? (' ' + (vPct >= 0 ? '+' : '') + Math.round(vPct) + '%') : '') + '</div>';
+    }
+
+    const rsLabelTxt = 'RS vs S&P 500' + (cfg.rs != null ? (' · RS ' + cfg.rs) : '');
+    const actionBtn = cfg.isModal
+      ? '<button type="button" class="v2-tv-expand-btn" data-v2-close="1">✕ 關閉</button>'
+      : '<button type="button" class="v2-tv-expand-btn" data-v2-expand="1">放大</button>';
+
+    containerEl.innerHTML =
+      '<div class="v2-tv-card">' +
+        '<div class="v2-tv-head">' +
+          '<div class="v2-tv-title-row">' +
+            '<div style="min-width:0;flex:1;">' +
+              '<div class="v2-tv-sym-line">' +
+                '<span class="v2-tv-ticker">' + esc(sym) + '</span>' +
+                (cfg.subtitle ? '<span class="v2-tv-tag">' + esc(cfg.subtitle) + '</span>' : '') +
+                rsPill +
+                (zoneTxt ? '<span class="v2-tv-zone-pill ' + zoneCls + '">' + esc(zoneTxt) + '</span>' : '') +
+              '</div>' +
+              (cfg.metaBadge ? '<div class="v2-tv-meta">' + esc(cfg.metaBadge) + '</div>' : '') +
+            '</div>' +
+            actionBtn +
           '</div>' +
-          '<div class="v2-ch-meta">' + rightMeta.join('') + '</div>' +
+          '<div class="v2-tv-stats">' +
+            '<div class="v2-tv-stat"><div class="v2-tv-stat-lbl">收盤</div><div class="v2-tv-stat-val">' + fmtPx(spot) + chgSub + '</div></div>' +
+            '<div class="v2-tv-stat"><div class="v2-tv-stat-lbl">' + esc(col2Lbl) + '</div><div class="v2-tv-stat-val bp">' + esc(col2Val) + '</div></div>' +
+            '<div class="v2-tv-stat"><div class="v2-tv-stat-lbl">' + esc(col3Lbl) + '</div><div class="v2-tv-stat-val ' + col3Cls + '">' + esc(col3Val) + '</div></div>' +
+            '<div class="v2-tv-stat"><div class="v2-tv-stat-lbl">' + esc(col4Lbl) + '</div><div class="v2-tv-stat-val sl">' + esc(col4Val) + slSub + '</div></div>' +
+          '</div>' +
         '</div>' +
-        '<div class="v2-ch-bar">' +
+        '<div class="v2-tf-strip">' +
           '<div class="v2-tf-group">' +
-            '<button type="button" class="v2-tf-btn ' + (tf === '3M' ? 'active' : '') + '" data-v2tf="3M">3M</button>' +
-            '<button type="button" class="v2-tf-btn ' + (tf === '6M' ? 'active' : '') + '" data-v2tf="6M">6M</button>' +
-            '<button type="button" class="v2-tf-btn ' + (tf === '1Y' ? 'active' : '') + '" data-v2tf="1Y">1Y 週K</button>' +
+            '<button type="button" class="v2-tf-btn ' + (tf === '3m' ? 'active' : '') + '" data-v2tf="3m">3M</button>' +
+            '<button type="button" class="v2-tf-btn ' + (tf === '6m' ? 'active' : '') + '" data-v2tf="6m">6M</button>' +
+            '<button type="button" class="v2-tf-btn ' + (tf === '1y' ? 'active' : '') + '" data-v2tf="1y">1Y 週K</button>' +
           '</div>' +
-          '<div class="v2-legend">' +
-            (tf !== '1Y' ? '<span class="v2-lg-it"><span class="v2-lg-ln" style="background:#22d3ee;"></span>9E</span>' : '') +
-            (tf !== '1Y' ? '<span class="v2-lg-it"><span class="v2-lg-ln" style="background:#a78bfa;"></span>21E</span>' : '') +
-            '<span class="v2-lg-it"><span class="v2-lg-ln" style="background:#f59e0b;"></span>' + (tf === '1Y' ? '10W' : '50S') + '</span>' +
+          '<div class="v2-legend-mini">' +
+            (!isWeekly ? '<span class="v2-lg-it"><span class="v2-lg-ln" style="background:#22d3ee;"></span>9E</span>' : '') +
+            (!isWeekly ? '<span class="v2-lg-it"><span class="v2-lg-ln" style="background:#a78bfa;"></span>21E</span>' : '') +
+            '<span class="v2-lg-it"><span class="v2-lg-ln" style="background:#f59e0b;"></span>' + (isWeekly ? '10W' : '50S') + '</span>' +
+            '<span class="v2-lg-it"><span class="v2-lg-ln" style="background:#3b82f6;"></span>RS</span>' +
             '<span class="v2-lg-it"><span class="v2-lg-dot" style="background:#22c55e;"></span>RSNH</span>' +
             '<span class="v2-lg-it"><span class="v2-lg-dot" style="background:#ec4899;"></span>RSNHBP</span>' +
           '</div>' +
         '</div>' +
-        '<div class="v2-tv-wrap" data-v2-tv-canvas></div>' +
-        (cfg.analysis ? '<div class="v2-analysis">' + esc(cfg.analysis) + '</div>' : '') +
+        '<div class="v2-tv-hud"></div>' +
+        '<div class="v2-tv-stage">' +
+          '<div class="v2-tv-canvas"></div>' +
+          '<div class="v2-tv-rs-divider"></div>' +
+          '<div class="v2-tv-rs-tag">' + esc(rsLabelTxt) + '</div>' +
+          volBadgeHtml +
+        '</div>' +
+        (cfg.analysis ? '<div class="v2-tv-footer">' + esc(cfg.analysis) + '</div>' : '') +
       '</div>';
 
-    const tvEl = hostEl.querySelector('[data-v2-tv-canvas]');
-    if (tvEl) {
-      mountTradingViewChart(hostEl, tvEl, cfg.series, cfg.lines, tf);
-    }
+    const expBtn = containerEl.querySelector('[data-v2-expand]');
+    if (expBtn) expBtn.addEventListener('click', () => openTvModal(cfg, barsAll));
 
-    hostEl.querySelectorAll('[data-v2tf]').forEach((btn) => {
+    const clsBtn = containerEl.querySelector('[data-v2-close]');
+    if (clsBtn && typeof cfg.onCloseModal === 'function') clsBtn.addEventListener('click', cfg.onCloseModal);
+
+    containerEl.querySelectorAll('[data-v2tf]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const nextTf = btn.getAttribute('data-v2tf');
         if (nextTf === tf) return;
         if (typeof cfg.onTfChange === 'function') cfg.onTfChange(nextTf);
-        else renderUnifiedKlineCard(hostEl, Object.assign({}, cfg, { tf: nextTf }));
+        else renderTvCardInner(containerEl, hostKey, Object.assign({}, cfg, { tf: nextTf }), barsAll);
       });
     });
+
+    const canvasEl = containerEl.querySelector('.v2-tv-canvas');
+    const hudEl = containerEl.querySelector('.v2-tv-hud');
+    requestAnimationFrame(() => mountTvChartInto(canvasEl, hudEl, hostKey, cfg, barsAll));
+  }
+
+  function renderNativeChartCard(hostEl, cfg, ser) {
+    if (!hostEl) return;
+    const barsAll = normalizeBars(ser);
+    renderTvCardInner(hostEl, hostEl, cfg, barsAll);
   }
 
   /* ==================== PAGE 1: AI PICKS (T1 LIST + IBD 2-WEEK BUY POINTS) ==================== */
@@ -18073,7 +18338,7 @@ window.addEventListener('message', (ev) => {
     let activeTab = 't1';
     let searchQ = '';
     let sortMode = 'default';
-    let activeTf = '3M';
+    let activeTf = '3m';
     let selectedSym = (t1List[0] && t1List[0].ticker) || (ibdList[0] && ibdList[0].ticker) || '';
 
     function getFilteredRows() {
@@ -18152,26 +18417,26 @@ window.addEventListener('message', (ev) => {
       const selObj = rows.find((r) => r.ticker === selectedSym) || rows[0];
       if (selObj) {
         const ser = chartsMap[selObj.ticker];
-        const refLines = [];
-        if (selObj.buy_point != null) refLines.push({ price: Number(selObj.buy_point), color: '#34d399', shortLabel: '買點', label: '買點 ' + Number(selObj.buy_point).toFixed(2) });
-        if (selObj.initial_sl != null) refLines.push({ price: Number(selObj.initial_sl), color: '#fb7185', shortLabel: '止損', label: '止損 ' + Number(selObj.initial_sl).toFixed(2) });
         const metaParts = [];
         if (selObj.earn) metaParts.push('財報 ' + selObj.earn);
         else if (selObj.date) metaParts.push('收錄 ' + selObj.date);
         if (selObj.source) metaParts.push(selObj.source);
 
-        renderUnifiedKlineCard(document.getElementById('v2PickChartHost'), {
+        renderNativeChartCard(document.getElementById('v2PickChartHost'), {
           ticker: selObj.ticker,
-          subtitle: selObj.company || selObj.sector || selObj.pattern || '',
+          subtitle: selObj.company || selObj.sector || '',
+          pattern: selObj.pattern || '',
+          close: selObj.close,
+          buyPoint: selObj.buy_point,
+          stopLoss: selObj.initial_sl,
+          distPct: selObj.dist_pct,
           rs: selObj.rs != null ? selObj.rs : (ser && ser.rs_est),
           rs1m: selObj.rs1m != null ? selObj.rs1m : (ser && ser.rs1m_est),
           metaBadge: metaParts.join(' · '),
-          series: ser,
-          lines: refLines,
           tf: activeTf,
           onTfChange: (nextTf) => { activeTf = nextTf; renderWorkspace(); },
           analysis: selObj.analysis || selObj.note || '',
-        });
+        }, ser);
       }
       bindEvents();
     }
@@ -18215,7 +18480,7 @@ window.addEventListener('message', (ev) => {
     renderWorkspace();
   }
 
-  /* ==================== PAGE 3: HOLDINGS SAMPLE 2 GROUPING + TRADINGVIEW CHART BELOW TABLE ==================== */
+  /* ==================== PAGE 3: HOLDINGS SAMPLE 2 GROUPING + NATIVE TV CHART BELOW TABLE ==================== */
   function mountHoldingsEnhancements(chartsData, snapData) {
     const watchSec = document.getElementById('view-watchlist');
     const tbody = document.getElementById('openPosTbody');
@@ -18223,7 +18488,7 @@ window.addEventListener('message', (ev) => {
 
     const chartsMap = (chartsData && chartsData.charts) || {};
     const openLots = (snapData && snapData.portfolio && snapData.portfolio.open_positions) || [];
-    let holdTf = '3M';
+    let holdTf = '3m';
     let activeHoldSym = openLots.length ? openLots[0].ticker : '';
 
     watchSec.querySelectorAll('.card-title, h2, h3, .badge').forEach((el) => {
@@ -18250,11 +18515,8 @@ window.addEventListener('message', (ev) => {
       const totalQty = lots.reduce((a, b) => a + Number(b.qty || 0), 0);
       const avgEntry = totalQty > 0 ? lots.reduce((a, b) => a + Number(b.entry || 0) * Number(b.qty || 0), 0) / totalQty : (lots[0] && lots[0].entry);
       const minSl = lots.length ? Math.min.apply(null, lots.map((l) => Number(l.active_sl || l.initial_sl || 0)).filter(Boolean)) : null;
-      const tgt = lots.length ? Number(lots[0].target || 0) : null;
-      const refLines = [];
-      if (avgEntry) refLines.push({ price: avgEntry, color: '#38bdf8', shortLabel: '均價', label: '均價 ' + avgEntry.toFixed(2) });
-      if (minSl) refLines.push({ price: minSl, color: '#fb7185', shortLabel: '止損', label: '止損 ' + minSl.toFixed(2) });
-      if (tgt) refLines.push({ price: tgt, color: '#34d399', shortLabel: '目標', label: '目標 ' + tgt.toFixed(2) });
+      const totalUnrl = lots.reduce((a, b) => a + Number(b.unrealized || 0), 0);
+      const closePx = lots[0] ? Number(lots[0].close) : (ser && ser.close);
 
       const summaryBits = lots.map((l) =>
         l.lot_id + '：' + l.qty + '股 @$' + Number(l.entry).toFixed(2) +
@@ -18262,18 +18524,27 @@ window.addEventListener('message', (ev) => {
         '｜浮盈 ' + fmtSignedUsd(l.unrealized)
       );
 
-      renderUnifiedKlineCard(holdChartHost, {
+      renderNativeChartCard(holdChartHost, {
         ticker: sym,
         subtitle: lots.length > 1 ? ('合計 ' + totalQty + ' 股（' + lots.length + ' 筆含加碼）') : ('持倉 ' + totalQty + ' 股'),
+        close: closePx,
+        buyPoint: avgEntry,
+        stopLoss: minSl,
+        slTitle: '止損',
+        col2Label: '均價',
+        col2Val: fmtPx(avgEntry),
+        col3Label: '未實現損益',
+        col3Val: fmtSignedUsd(totalUnrl),
+        col3Cls: totalUnrl >= 0 ? 'up' : 'dn',
+        col4Label: '有效止損',
+        col4Val: fmtPx(minSl),
         rs: ser && ser.rs_est,
         rs1m: ser && ser.rs1m_est,
         metaBadge: (lots[0] && lots[0].earn) ? ('財報 ' + lots[0].earn) : '',
-        series: ser,
-        lines: refLines,
         tf: holdTf,
         onTfChange: (nextTf) => { holdTf = nextTf; showHoldingChart(activeHoldSym); },
         analysis: summaryBits.join('\n'),
-      });
+      }, ser);
     }
 
     function applySample2Grouping() {
@@ -18531,6 +18802,7 @@ window.addEventListener('message', (ev) => {
 
   async function bootAiBridge() {
     injectBaseStyles();
+    ensureLightweightCharts(); // start loading TradingView module early
     const [chartsData, snapData, styleRows, journalRows, orderRows, exitRows] = await Promise.all([
       fetchJsonSafe('data/watchlist_charts.json'),
       fetchJsonSafe('data/snapshot.json'),
