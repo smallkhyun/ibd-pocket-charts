@@ -6,6 +6,7 @@ REPO = Path(__file__).resolve().parent.parent
 DOCS_DATA = REPO / "docs/data"
 ROOT_DATA = REPO / "data"
 BRIDGE_JS = Path(__file__).resolve().parent / "v2_bridge_ui.js"
+AI_BRIDGE_SCRIPT = BRIDGE_JS.read_text(encoding="utf-8")
 
 
 def build_sheet_snapshot(snap: dict, orders_doc: dict) -> dict:
@@ -105,7 +106,7 @@ def hydrate_html(target_html: Path, snap: dict, sheet_snap: dict, bridge_script_
         html,
         count=1,
     )
-    html = re.sub(r"BUILD_REV = '[^']+';", "BUILD_REV = '325-v2-tv-rs-overlay';", html, count=1)
+    html = re.sub(r"BUILD_REV = '[^']+';", "BUILD_REV = '330-v2-tpl7-tv-priceline';", html, count=1)
 
     html = _patch_mobile_addon_row(html)
 
@@ -144,7 +145,7 @@ def main() -> None:
     print(
         f"HYDRATE OK | hydrated={hydrated} | "
         f"positions={len(sheet_snap['positions'])} | orders={len(sheet_snap['orders'])} | "
-        f"sha256={orders_doc['sha256'][:12]} | rev=325-v2-tv-rs-overlay"
+        f"sha256={orders_doc['sha256'][:12]} | rev=330-v2-tpl7-tv-priceline"
     )
 
 

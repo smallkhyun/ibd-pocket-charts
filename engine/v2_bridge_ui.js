@@ -67,17 +67,21 @@
     st.id = 'v2-unified-ui-css';
     st.textContent = `
       /* ==================== ERGONOMIC MOBILE-FIRST UNIFIED UI ==================== */
-      .v2-subtabs { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; align-items:center; }
-      .v2-subtab {
-        min-height:40px; background:#0d1422; color:#94a3b8; border:1px solid #1f2b3d; border-radius:10px;
-        padding:8px 13px; font-size:13.5px; font-weight:700; cursor:pointer;
-        display:inline-flex; align-items:center; gap:6px;
-        transition:background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+      .v2-subtabs {
+        display:grid; grid-template-columns:1fr 1.38fr 0.82fr; gap:4px;
+        background:#0a101d; border:1px solid #1f2b3d; border-radius:10px;
+        padding:3px; margin-bottom:8px;
       }
-      .v2-subtab.active { background:#102542; color:#f8fafc; border-color:#38bdf8; }
+      .v2-subtab {
+        min-height:36px; background:transparent; color:#94a3b8; border:none; border-radius:7px;
+        padding:6px 6px; font-size:12.5px; font-weight:700; cursor:pointer;
+        display:inline-flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap;
+        transition:background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .v2-subtab.active { background:#132544; color:#f8fafc; box-shadow:inset 0 0 0 1px rgba(56,189,248,0.45); }
       .v2-cnt-badge {
-        font-size:11.5px; font-weight:800; padding:1px 7px; border-radius:999px;
-        background:#162236; color:#38bdf8; border:1px solid #263a59;
+        font-size:11px; font-weight:800; padding:0 5px; border-radius:999px;
+        background:#162236; color:#38bdf8;
       }
       .v2-ctrl-row { display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
       .v2-search {
@@ -101,26 +105,32 @@
       }
       .v2-tbl th {
         position:sticky; top:0; z-index:2; background:#0a101d; color:#94a3b8;
-        font-size:12px; font-weight:700; padding:9px 6px; text-align:left;
-        border-bottom:1px solid #1f2b3d; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+        font-size:12px; font-weight:700; padding:9px 7px; text-align:left;
+        border-bottom:1px solid #1f2b3d; white-space:nowrap;
       }
       .v2-tbl th.r, .v2-tbl td.r { text-align:right; }
       .v2-tbl td {
-        padding:10px 6px; border-bottom:1px solid #152033; font-size:13px; color:#e2e8f0;
+        padding:10px 7px; border-bottom:1px solid #152033; font-size:13.5px; color:#e2e8f0;
         white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer;
         transition:background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
       }
-      .v2-tbl th:nth-child(1), .v2-tbl td:nth-child(1) { width:18%; }
-      .v2-tbl th:nth-child(2), .v2-tbl td:nth-child(2) { width:20%; }
-      .v2-tbl th:nth-child(3), .v2-tbl td:nth-child(3) { width:17%; }
-      .v2-tbl th:nth-child(4), .v2-tbl td:nth-child(4) { width:17%; }
-      .v2-tbl th:nth-child(5), .v2-tbl td:nth-child(5) { width:16%; }
-      .v2-tbl th:nth-child(6), .v2-tbl td:nth-child(6) { width:12%; }
+      .v2-tbl th:nth-child(1), .v2-tbl td:nth-child(1) { width:34%; }
+      .v2-tbl th:nth-child(2), .v2-tbl td:nth-child(2) { width:22%; }
+      .v2-tbl th:nth-child(3), .v2-tbl td:nth-child(3) { width:22%; }
+      .v2-tbl th:nth-child(4), .v2-tbl td:nth-child(4) { width:22%; }
       .v2-tbl tr:hover td { background:#111c30; }
       .v2-tbl tr.v2-sel td { background:#13233d; border-top:1px solid #1e3a5f; border-bottom:1px solid #1e3a5f; }
       .v2-tbl tr.v2-sel td:first-child { box-shadow:inset 3px 0 0 #38bdf8; }
-      .v2-tkr-main { font-weight:800; color:#f8fafc; font-size:13.5px; }
-      .v2-tkr-sub { font-size:10.5px; color:#94a3b8; display:block; margin-top:2px; overflow:hidden; text-overflow:ellipsis; }
+      .v2-tkr-row { display:flex; align-items:center; gap:6px; min-width:0; }
+      .v2-tkr-main { font-weight:800; color:#f8fafc; font-size:14px; line-height:1.2; }
+      .v2-rs-badge {
+        display:inline-flex; align-items:center; justify-content:center;
+        min-width:24px; height:19px; padding:0 5px; border-radius:5px;
+        font-size:11.5px; font-weight:800; background:#1e1b4b; color:#c4b5fd;
+        border:1px solid #4c3a7a; line-height:1; flex-shrink:0;
+      }
+      .v2-rs-badge.low { background:#172033; color:#94a3b8; border-color:#293548; }
+      .v2-tkr-sub { font-size:11.5px; color:#94a3b8; display:block; margin-top:2px; overflow:hidden; text-overflow:ellipsis; line-height:1.2; }
       .v2-bp { color:#34d399; font-weight:700; }
       .v2-pos { color:#34d399; font-weight:700; }
       .v2-neg { color:#fb7185; font-weight:700; }
@@ -195,33 +205,51 @@
       .v2-lg-ln { width:10px; height:2px; display:inline-block; border-radius:1px; }
       .v2-lg-dot { width:6px; height:6px; display:inline-block; border-radius:50%; }
 
-      /* Live OHLCV + ATR HUD */
+      /* Floating Single-Line OHLCV + ATR HUD inside chart (Original K-Line Wall style) */
+      .v2-tv-stage { position:relative; width:100%; height:390px; background:#090f1c; overflow:hidden; }
+      .v2-tv-canvas { width:100%; height:100%; }
       .v2-tv-hud {
-        display:flex; flex-wrap:wrap; align-items:center; gap:4px 9px;
-        padding:6px 12px; background:#080e1a; border-bottom:1px solid #152136;
-        font-size:11.5px; color:#94a3b8; font-variant-numeric:tabular-nums;
+        position:absolute; top:4px; left:6px; right:58px; z-index:5; pointer-events:none;
+        display:flex; flex-wrap:nowrap; align-items:center; gap:5px; overflow:hidden;
+        padding:3px 7px; background:rgba(8,14,26,0.78); border-radius:6px;
+        font-size:10.5px; color:#94a3b8; font-variant-numeric:tabular-nums; white-space:nowrap;
       }
-      .v2-tv-hud b { color:#e2e8f0; font-weight:700; }
+      .v2-tv-hud b { color:#f1f5f9; font-weight:700; }
       .v2-tv-hud .hud-up { color:#34d399; font-weight:700; }
       .v2-tv-hud .hud-dn { color:#fb7185; font-weight:700; }
-      .v2-tv-hud .hud-atr { color:#fbbf24; font-weight:700; }
-
-      /* Chart Canvas Container + Overlays (Vol Badge & RS Label) */
-      .v2-tv-stage { position:relative; width:100%; height:410px; background:#090f1c; }
-      .v2-tv-canvas { width:100%; height:100%; }
-      .v2-tv-rs-tag {
-        position:absolute; left:8px; top:8px; z-index:4; pointer-events:none;
-        font-size:10.5px; font-weight:700; color:#93c5fd; background:rgba(9,15,28,0.78);
-        border:1px solid rgba(59,130,246,0.35); border-radius:5px; padding:2px 7px;
-        font-variant-numeric:tabular-nums;
+      .v2-tv-hud .hud-atr { color:#38bdf8; font-weight:700; }
+      .v2-tv-line-tag {
+        position:absolute; left:6px; z-index:4; pointer-events:none; display:none;
+        font-size:10.5px; font-weight:800; line-height:1.15; letter-spacing:0.01em;
+        padding:1px 5px; border-radius:4px; background:rgba(9,15,28,0.82);
+        font-variant-numeric:tabular-nums; white-space:nowrap;
+        text-shadow:0 1px 2px #090f1c;
+      }
+      .v2-tv-line-tag.bp { color:#f8fafc; }
+      .v2-tv-line-tag.sl { color:#f472b6; }
+      .v2-tv-rs-tip {
+        position:absolute; z-index:4; pointer-events:none; display:none;
+        font-size:11px; font-weight:700; color:#94a3b8; line-height:1;
+        font-variant-numeric:tabular-nums; text-shadow:0 1px 2px #090f1c;
       }
       .v2-tv-vol-badge {
-        position:absolute; right:62px; bottom:28px; z-index:4; pointer-events:none;
-        font-size:10.5px; font-weight:700; color:#e2e8f0; background:rgba(15,23,42,0.86);
-        border:1px solid rgba(56,189,248,0.35); border-radius:5px; padding:2px 6px;
-        font-variant-numeric:tabular-nums;
+        position:absolute; right:60px; bottom:30px; z-index:4; pointer-events:none;
+        text-align:right; line-height:1.25; font-size:10.5px; font-weight:700;
+        color:#e2e8f0; background:rgba(13,20,34,0.88); border:1px solid #24334d;
+        border-radius:6px; padding:3px 7px; font-variant-numeric:tabular-nums;
       }
-      .v2-tv-vol-badge.spike { color:#6ee7b7; border-color:rgba(52,211,153,0.55); background:rgba(6,78,59,0.75); }
+      .v2-tv-vol-badge .v-pct { display:block; font-size:10px; color:#94a3b8; }
+      .v2-tv-vol-badge.spike .v-pct { color:#34d399; }
+      .v2-tv-scale-btns {
+        position:absolute; right:4px; bottom:3px; z-index:6;
+        display:inline-flex; gap:3px;
+      }
+      .v2-tv-scale-btn {
+        width:22px; height:20px; border-radius:4px; border:1px solid #263652;
+        background:#0f172a; color:#94a3b8; font-size:10.5px; font-weight:800;
+        cursor:pointer; padding:0; display:inline-flex; align-items:center; justify-content:center;
+      }
+      .v2-tv-scale-btn.active { background:#102542; color:#38bdf8; border-color:#38bdf8; }
       .v2-tv-footer {
         padding:10px 14px; border-top:1px solid #172338; background:#0c1424;
         font-size:12.5px; line-height:1.6; color:#cbd5e1; white-space:pre-line;
@@ -275,16 +303,14 @@
       @media (max-width: 720px) {
         #view-dashboard .kpi-grid-6 { grid-template-columns:repeat(2, minmax(0, 1fr)) !important; gap:8px !important; }
         .v2-tbl-scroll { max-height:255px; }
-        .v2-tbl th { padding:8px 3px; font-size:11px; }
-        .v2-tbl td { padding:10px 3px; font-size:11.5px; }
-        .v2-tbl th:nth-child(1), .v2-tbl td:nth-child(1) { width:17%; }
-        .v2-tbl th:nth-child(2), .v2-tbl td:nth-child(2) { width:17%; }
-        .v2-tbl th:nth-child(3), .v2-tbl td:nth-child(3) { width:18%; }
-        .v2-tbl th:nth-child(4), .v2-tbl td:nth-child(4) { width:18%; }
-        .v2-tbl th:nth-child(5), .v2-tbl td:nth-child(5) { width:18%; }
-        .v2-tbl th:nth-child(6), .v2-tbl td:nth-child(6) { width:12%; }
-        .v2-tkr-main { font-size:12.5px; }
-        .v2-tkr-sub { font-size:9.5px; }
+        .v2-tbl th { padding:8px 6px; font-size:11.5px; }
+        .v2-tbl td { padding:10px 6px; font-size:13.5px; }
+        .v2-tbl th:nth-child(1), .v2-tbl td:nth-child(1) { width:34%; }
+        .v2-tbl th:nth-child(2), .v2-tbl td:nth-child(2) { width:22%; }
+        .v2-tbl th:nth-child(3), .v2-tbl td:nth-child(3) { width:22%; }
+        .v2-tbl th:nth-child(4), .v2-tbl td:nth-child(4) { width:22%; }
+        .v2-tkr-main { font-size:14px; }
+        .v2-tkr-sub { font-size:11px; }
         .v2-tv-head { padding:10px 10px 8px; }
         .v2-tv-ticker { font-size:18px; }
         .v2-tv-tag { max-width:130px; font-size:10.5px; }
@@ -293,9 +319,9 @@
         .v2-tv-stat-val { font-size:12.5px; }
         .v2-tv-stat-sub { font-size:9.5px; }
         .v2-tf-strip { padding:7px 10px; }
-        .v2-tv-hud { padding:5px 10px; font-size:10.5px; gap:2px 7px; }
-        .v2-tv-stage { height:365px; }
-        .v2-tv-vol-badge { right:54px; font-size:10px; }
+        .v2-tv-hud { font-size:9.8px; gap:4px; padding:2px 5px; right:54px; }
+        .v2-tv-stage { height:355px; }
+        .v2-tv-vol-badge { right:54px; bottom:29px; font-size:10px; padding:2px 6px; }
         .v2-tv-modal-backdrop { padding:6px; }
         .v2-tv-modal-box .v2-tv-stage { height:56vh; min-height:330px; }
       }
@@ -346,8 +372,9 @@
 
   function applyCloudCss(styleRows) {
     if (!styleRows || !styleRows.length) return;
+    const dangerousCss = /@import|url\s*\(|expression\s*\(|javascript\s*:|behavior\s*:|-moz-binding/i;
     const cssChunks = styleRows
-      .filter((r) => /^(TRUE|YES|1|ON)$/i.test(r.enabled || '') && (r.css_code || '').trim() && !/@import|url\s*\(|expression\s*\(|javascript\s*:|behavior\s*:|-moz-binding/i.test(r.css_code))
+      .filter((r) => /^(TRUE|YES|1|ON)$/i.test(r.enabled || '') && (r.css_code || '').trim() && !dangerousCss.test(r.css_code || ''))
       .map((r) => '/* ' + String(r.rule_id || 'rule').replace(/\*\//g, '') + ' */\n' + r.css_code);
     if (!cssChunks.length) return;
     let st = document.getElementById('v2-cloud-css');
@@ -471,27 +498,40 @@
     }
   }
 
-  function renderHudHtml(bar, prevBar, atrPct, isWeekly) {
+  function renderHudHtml(bar, prevBar, atrPct) {
     if (!bar) return '';
     const chgPct = (prevBar && prevBar.close > 0) ? ((bar.close - prevBar.close) / prevBar.close * 100) : null;
     const chgCls = chgPct == null ? '' : (chgPct >= 0 ? 'hud-up' : 'hud-dn');
-    const vMa = isWeekly ? bar.volMa10w : bar.volMa50;
-    const vPct = (vMa && vMa > 0 && bar.volume > 0) ? ((bar.volume / vMa - 1) * 100) : null;
-    const vPctStr = vPct != null ? (' <span class="' + (vPct >= 40 ? 'hud-up' : '') + '">(' + (vPct >= 0 ? '+' : '') + Math.round(vPct) + '%)</span>') : '';
+    const vShort = bar.volume >= 1e6 ? (bar.volume / 1e6).toFixed(1) + 'M' : fmtVol(bar.volume);
     return (
-      '<span><b>' + esc(bar.time) + '</b></span>' +
-      '<span>O <b>' + bar.open.toFixed(2) + '</b></span>' +
-      '<span>H <b>' + bar.high.toFixed(2) + '</b></span>' +
-      '<span>L <b>' + bar.low.toFixed(2) + '</b></span>' +
-      '<span>C <b class="' + chgCls + '">' + bar.close.toFixed(2) + (chgPct != null ? (' (' + (chgPct >= 0 ? '+' : '') + chgPct.toFixed(2) + '%)') : '') + '</b></span>' +
-      (bar.volume > 0 ? ('<span>V <b>' + fmtVol(bar.volume) + '</b>' + vPctStr + '</span>') : '') +
-      (atrPct != null ? ('<span class="hud-atr">ATR ' + atrPct + '%</span>') : '')
+      '<span>O<b>' + bar.open.toFixed(2) + '</b></span>' +
+      '<span>H<b>' + bar.high.toFixed(2) + '</b></span>' +
+      '<span>L<b>' + bar.low.toFixed(2) + '</b></span>' +
+      '<span>C<b class="' + chgCls + '">' + bar.close.toFixed(2) + (chgPct != null ? ('(' + (chgPct >= 0 ? '+' : '') + chgPct.toFixed(1) + '%)') : '') + '</b></span>' +
+      (bar.volume > 0 ? ('<span>V<b>' + vShort + '</b></span>') : '') +
+      (atrPct != null ? ('<span>ATR<b class="hud-atr">' + atrPct + '%</b></span>') : '')
     );
   }
 
-  function mountTvChartInto(canvasEl, hudEl, hostKey, cfg, barsAll) {
+  function calcRightPad(barCount, widthPx) {
+    const plotW = Math.max(180, (widthPx || 340) - 62);
+    const desiredPx = Math.max(58, Math.min(84, plotW * 0.22));
+    const pxPerBar = plotW / Math.max(20, barCount);
+    return Math.max(8, Math.min(18, Math.round(desiredPx / Math.max(2, pxPerBar))));
+  }
+
+  function mountTvChartInto(stageEl, hostKey, cfg, barsAll) {
+    const canvasEl = stageEl ? stageEl.querySelector('.v2-tv-canvas') : null;
+    const hudEl = stageEl ? stageEl.querySelector('.v2-tv-hud') : null;
+    const rsTipEl = stageEl ? stageEl.querySelector('.v2-tv-rs-tip') : null;
+    const bpTagEl = stageEl ? stageEl.querySelector('.v2-tv-line-tag.bp') : null;
+    const slTagEl = stageEl ? stageEl.querySelector('.v2-tv-line-tag.sl') : null;
+    const volPillEl = stageEl ? stageEl.querySelector('.v2-tv-vol-badge') : null;
+    const btnAuto = stageEl ? stageEl.querySelector('[data-v2-auto]') : null;
+    const btnLog = stageEl ? stageEl.querySelector('[data-v2-log]') : null;
     if (!canvasEl) return;
     destroyHostChart(hostKey);
+
     const tf = cfg.tf || '3m';
     const isWeekly = tf === '1y';
     const viewBars = isWeekly
@@ -506,7 +546,7 @@
     const atrPct = computeAtrPct(barsAll);
     const lastBar = viewBars[viewBars.length - 1];
     const prevBar = viewBars.length > 1 ? viewBars[viewBars.length - 2] : null;
-    if (hudEl) hudEl.innerHTML = renderHudHtml(lastBar, prevBar, atrPct, isWeekly);
+    if (hudEl) hudEl.innerHTML = renderHudHtml(lastBar, prevBar, atrPct);
 
     const barIndexMap = {};
     viewBars.forEach((b, idx) => { barIndexMap[b.time] = idx; });
@@ -520,7 +560,10 @@
       }
 
       const w = canvasEl.clientWidth || 350;
-      const h = canvasEl.clientHeight || 365;
+      const h = canvasEl.clientHeight || 355;
+      let rightPad = calcRightPad(viewBars.length, w);
+      let isLogMode = true;
+
       const chart = LWC.createChart(canvasEl, {
         width: w,
         height: h,
@@ -535,18 +578,19 @@
         },
         crosshair: {
           mode: LWC.CrosshairMode ? LWC.CrosshairMode.Normal : 0,
-          vertLine: { color: 'rgba(56,189,248,0.45)', labelBackgroundColor: '#1e293b' },
-          horzLine: { color: 'rgba(56,189,248,0.45)', labelBackgroundColor: '#1e293b' },
+          vertLine: { color: 'rgba(173,201,235,0.35)', width: 1, style: LWC.LineStyle ? LWC.LineStyle.Dashed : 2, labelBackgroundColor: '#1e293b' },
+          horzLine: { color: 'rgba(173,201,235,0.35)', width: 1, style: LWC.LineStyle ? LWC.LineStyle.Dashed : 2, labelBackgroundColor: '#1e293b' },
         },
         rightPriceScale: {
-          borderColor: '#1e293b',
+          borderColor: 'rgba(173,201,235,0.14)',
           mode: LWC.PriceScaleMode ? LWC.PriceScaleMode.Logarithmic : 1,
-          scaleMargins: { top: 0.10, bottom: 0.24 },
+          scaleMargins: { top: cfg.isModal ? 0.16 : 0.14, bottom: 0.24 },
         },
         timeScale: {
-          borderColor: '#1e293b',
+          borderColor: 'rgba(173,201,235,0.14)',
           timeVisible: false,
-          rightOffset: 3,
+          rightOffset: rightPad,
+          rightBarStaysOnScroll: false,
         },
         handleScroll: {
           mouseWheel: true,
@@ -569,35 +613,36 @@
         borderDownColor: '#ef4444',
         wickUpColor: '#22c55e',
         wickDownColor: '#ef4444',
-        priceLineVisible: false,
+        priceLineVisible: true,
+        priceLineWidth: 1,
+        priceLineStyle: LWC.LineStyle ? LWC.LineStyle.Dotted : 1,
         lastValueVisible: true,
       });
       candleSeries.setData(viewBars.map((b) => ({
         time: b.time, open: b.open, high: b.high, low: b.low, close: b.close,
       })));
 
-      // Buy Point & Stop Loss horizontal dashed lines
+      // Buy Point (white dashed) & Stop Loss (pink dashed, compact -7.0% label) matching original K-line wall
       const bp = cfg.buyPoint != null ? Number(cfg.buyPoint) : null;
       const sl = cfg.stopLoss != null ? Number(cfg.stopLoss) : null;
       if (bp && !isNaN(bp)) {
         candleSeries.createPriceLine({
           price: bp,
-          color: '#34d399',
+          color: '#f8fafc',
           lineWidth: 1,
           lineStyle: LWC.LineStyle ? LWC.LineStyle.Dashed : 2,
-          axisLabelVisible: true,
-          title: cfg.col2Label || '買點',
+          axisLabelVisible: false,
+          title: '',
         });
       }
       if (sl && !isNaN(sl)) {
-        const slPctStr = (bp && bp > 0) ? (' ' + ((sl / bp - 1) * 100).toFixed(1) + '%') : '';
         candleSeries.createPriceLine({
           price: sl,
-          color: '#fb7185',
+          color: '#f472b6',
           lineWidth: 1,
           lineStyle: LWC.LineStyle ? LWC.LineStyle.Dashed : 2,
-          axisLabelVisible: true,
-          title: (cfg.slTitle || '止損') + slPctStr,
+          axisLabelVisible: false,
+          title: '',
         });
       }
 
@@ -611,9 +656,9 @@
           });
           s.setData(pts);
         };
-        addMa('ema9', '#22d3ee', 1.5);
-        addMa('ema21', '#a78bfa', 1.5);
-        addMa('sma50', '#f59e0b', 1.8);
+        addMa('ema9', '#22d3ee', 1.4);
+        addMa('ema21', '#a78bfa', 1.4);
+        addMa('sma50', '#f59e0b', 1.7);
       } else {
         const pts10w = viewBars.filter((b) => b.sma10w != null).map((b) => ({ time: b.time, value: b.sma10w }));
         if (pts10w.length) {
@@ -624,17 +669,18 @@
         }
       }
 
-      // 3) Volume + Vol MA50 (Middle sub-band)
+      // 3) Volume + Vol MA50 (Clean bottom 20% band matching original K-line wall)
       const hasVol = viewBars.some((b) => b.volume > 0);
+      let volSeries = null;
       if (hasVol) {
-        const volSeries = chart.addHistogramSeries({
+        volSeries = chart.addHistogramSeries({
           priceFormat: { type: 'volume' },
           priceScaleId: 'vol',
           priceLineVisible: false,
           lastValueVisible: false,
         });
         chart.priceScale('vol').applyOptions({
-          scaleMargins: { top: 0.78, bottom: 0.01 },
+          scaleMargins: { top: 0.80, bottom: 0 },
           visible: false,
         });
         volSeries.setData(viewBars.map((b, i) => {
@@ -643,7 +689,7 @@
           return {
             time: b.time,
             value: b.volume,
-            color: isUp ? 'rgba(34,197,94,0.42)' : 'rgba(239,68,68,0.42)',
+            color: isUp ? 'rgba(34,197,94,0.30)' : 'rgba(239,68,68,0.30)',
           };
         }));
 
@@ -662,19 +708,22 @@
         }
       }
 
-      // 4) Dedicated Lower RS Pane (RS vs S&P 500 + RSNH green & RSNHBP pink dots)
+      // 4) RS Line in mid-lower K-bar band (top: 0.48, bottom: 0.22 — exact original K-line wall separation!)
       const rsPts = viewBars.filter((b) => b.rs != null).map((b) => ({ time: b.time, value: b.rs }));
+      let rsSeries = null;
+      let lastRsPt = null;
       if (rsPts.length) {
-        const rsSeries = chart.addLineSeries({
+        lastRsPt = rsPts[rsPts.length - 1];
+        rsSeries = chart.addLineSeries({
           priceScaleId: 'rs',
           color: '#3b82f6',
-          lineWidth: 1.8,
+          lineWidth: 1.2,
           priceLineVisible: false,
           lastValueVisible: false,
-          crosshairMarkerVisible: true,
+          crosshairMarkerVisible: false,
         });
         chart.priceScale('rs').applyOptions({
-          scaleMargins: { top: 0.06, bottom: 0.34 },
+          scaleMargins: { top: 0.48, bottom: 0.22 },
           visible: false,
         });
         rsSeries.setData(rsPts);
@@ -685,9 +734,9 @@
           markers.push({
             time: b.time,
             position: 'inBar',
-            color: b.rsDot === 'RSNHBP' ? '#ec4899' : '#22c55e',
+            color: b.rsDot === 'RSNHBP' ? 'rgba(244,114,182,0.65)' : 'rgba(52,211,153,0.65)',
             shape: 'circle',
-            size: b.rsDot === 'RSNHBP' ? 0.9 : 0.7,
+            size: 0.85,
           });
         });
         if (markers.length && typeof rsSeries.setMarkers === 'function') {
@@ -695,13 +744,92 @@
         }
       }
 
-      chart.timeScale().fitContent();
+      const fitRange = () => {
+        rightPad = calcRightPad(viewBars.length, canvasEl.clientWidth);
+        chart.timeScale().applyOptions({ rightOffset: rightPad });
+        chart.timeScale().setVisibleLogicalRange({
+          from: 0,
+          to: viewBars.length - 1 + rightPad,
+        });
+      };
+      fitRange();
+
+      // Sync RS tip score & Volume badge position tightly to right axis
+      const syncOverlays = () => {
+        if (!canvasEl.isConnected) return;
+        try {
+          const axisW = chart.priceScale('right').width() || 58;
+          if (volPillEl) volPillEl.style.right = (Math.ceil(axisW) + 4) + 'px';
+          if (hudEl) hudEl.style.right = (Math.ceil(axisW) + 4) + 'px';
+          const chSync = canvasEl.clientHeight || 355;
+          const placeLeftTag = (el, priceVal, otherY) => {
+            if (!el || priceVal == null || isNaN(priceVal)) return null;
+            const y = candleSeries.priceToCoordinate(priceVal);
+            if (y == null || isNaN(y) || y < 18 || y > chSync - 40) {
+              el.style.display = 'none';
+              return null;
+            }
+            let topPx = Math.round(y - 17);
+            if (otherY != null && Math.abs(topPx - otherY) < 17) {
+              topPx = topPx >= otherY ? otherY + 17 : otherY - 17;
+            }
+            topPx = Math.max(22, Math.min(chSync - 50, topPx));
+            el.style.top = topPx + 'px';
+            el.style.display = 'block';
+            return topPx;
+          };
+          const bpY = placeLeftTag(bpTagEl, bp, null);
+          placeLeftTag(slTagEl, sl, bpY);
+          if (rsTipEl && rsSeries && lastRsPt && cfg.rs != null) {
+            const y = rsSeries.priceToCoordinate(lastRsPt.value);
+            const x = chart.timeScale().timeToCoordinate(lastRsPt.time);
+            const cw = canvasEl.clientWidth || 300;
+            const ch = canvasEl.clientHeight || 355;
+            if (y != null && !isNaN(y) && x != null && !isNaN(x)) {
+              const topPx = Math.max(28, Math.min(ch - 64, Math.round(y - 6)));
+              const maxLeft = Math.max(8, cw - Math.ceil(axisW) - 24);
+              const leftPx = Math.max(8, Math.min(maxLeft, Math.round(x + 8)));
+              rsTipEl.style.top = topPx + 'px';
+              rsTipEl.style.left = leftPx + 'px';
+              rsTipEl.style.display = 'block';
+            }
+          }
+        } catch (_e) {}
+      };
+      requestAnimationFrame(syncOverlays);
+      setTimeout(syncOverlays, 120);
+      chart.timeScale().subscribeVisibleLogicalRangeChange(syncOverlays);
+
+      // A (Auto-fit) & L (Logarithmic) buttons
+      if (btnAuto) {
+        btnAuto.onclick = (e) => {
+          e.stopPropagation();
+          chart.priceScale('right').applyOptions({ autoScale: true });
+          if (volSeries) chart.priceScale('vol').applyOptions({ autoScale: true });
+          if (rsSeries) chart.priceScale('rs').applyOptions({ autoScale: true });
+          fitRange();
+          requestAnimationFrame(syncOverlays);
+        };
+      }
+      if (btnLog) {
+        btnLog.onclick = (e) => {
+          e.stopPropagation();
+          isLogMode = !isLogMode;
+          chart.priceScale('right').applyOptions({
+            mode: isLogMode
+              ? (LWC.PriceScaleMode ? LWC.PriceScaleMode.Logarithmic : 1)
+              : (LWC.PriceScaleMode ? LWC.PriceScaleMode.Normal : 0),
+          });
+          btnLog.classList.toggle('active', isLogMode);
+          requestAnimationFrame(syncOverlays);
+        };
+      }
 
       // Live Crosshair HUD Updates
       if (hudEl) {
         chart.subscribeCrosshairMove((param) => {
           if (!param || !param.time) {
-            hudEl.innerHTML = renderHudHtml(lastBar, prevBar, atrPct, isWeekly);
+            hudEl.innerHTML = renderHudHtml(lastBar, prevBar, atrPct);
             return;
           }
           const tKey = typeof param.time === 'string'
@@ -709,7 +837,7 @@
             : (param.time.year + '-' + String(param.time.month).padStart(2, '0') + '-' + String(param.time.day).padStart(2, '0'));
           const idx = barIndexMap[tKey];
           if (idx == null) return;
-          hudEl.innerHTML = renderHudHtml(viewBars[idx], idx > 0 ? viewBars[idx - 1] : null, atrPct, isWeekly);
+          hudEl.innerHTML = renderHudHtml(viewBars[idx], idx > 0 ? viewBars[idx - 1] : null, atrPct);
         });
       }
 
@@ -717,7 +845,11 @@
         for (const entry of entries) {
           const nw = Math.floor(entry.contentRect.width);
           const nh = Math.floor(entry.contentRect.height);
-          if (nw > 40 && nh > 80) chart.applyOptions({ width: nw, height: nh });
+          if (nw > 40 && nh > 80) {
+            chart.applyOptions({ width: nw, height: nh });
+            fitRange();
+            requestAnimationFrame(syncOverlays);
+          }
         }
       });
       ro.observe(canvasEl);
@@ -812,7 +944,7 @@
       ? '<span class="v2-tv-rs-pill">RS ' + (cfg.rs != null ? esc(cfg.rs) : '—') + ' · 1M ' + (cfg.rs1m != null ? esc(cfg.rs1m) : '—') + '</span>'
       : '';
 
-    // Volume spike badge matching current timeframe (daily vs weekly)
+    // Two-line volume badge matching original K-line wall (Volume on top, % vs MA below)
     let volBadgeHtml = '';
     const badgeBars = isWeekly ? resampleWeekly(barsAll) : barsAll;
     const badgeBar = badgeBars.length ? badgeBars[badgeBars.length - 1] : null;
@@ -820,11 +952,11 @@
       const vMa = isWeekly ? badgeBar.volMa10w : badgeBar.volMa50;
       const vPct = (vMa && vMa > 0) ? ((badgeBar.volume / vMa - 1) * 100) : null;
       const spikeCls = (vPct != null && vPct >= 40) ? ' spike' : '';
-      volBadgeHtml = '<div class="v2-tv-vol-badge' + spikeCls + '">' + (isWeekly ? '週量 ' : '量 ') + fmtVol(badgeBar.volume) +
-        (vPct != null ? (' ' + (vPct >= 0 ? '+' : '') + Math.round(vPct) + '%') : '') + '</div>';
+      volBadgeHtml = '<div class="v2-tv-vol-badge' + spikeCls + '">' + fmtVol(badgeBar.volume) +
+        (vPct != null ? ('<span class="v-pct">' + (vPct >= 0 ? '+' : '') + Math.round(vPct) + '%</span>') : '') + '</div>';
     }
 
-    const rsLabelTxt = 'RS vs S&P 500' + (cfg.rs != null ? (' · RS ' + cfg.rs) : '');
+    const rsTipVal = cfg.rs != null ? String(cfg.rs) : '';
     const actionBtn = cfg.isModal
       ? '<button type="button" class="v2-tv-expand-btn" data-v2-close="1">✕ 關閉</button>'
       : '<button type="button" class="v2-tv-expand-btn" data-v2-expand="1">放大</button>';
@@ -836,7 +968,7 @@
             '<div style="min-width:0;flex:1;">' +
               '<div class="v2-tv-sym-line">' +
                 '<span class="v2-tv-ticker">' + esc(sym) + '</span>' +
-                (cfg.subtitle ? '<span class="v2-tv-tag">' + esc(cfg.subtitle) + '</span>' : '') +
+                (cfg.subtitle && cfg.subtitle.trim().toUpperCase() !== String(sym).trim().toUpperCase() ? '<span class="v2-tv-tag">' + esc(cfg.subtitle) + '</span>' : '') +
                 rsPill +
                 (zoneTxt ? '<span class="v2-tv-zone-pill ' + zoneCls + '">' + esc(zoneTxt) + '</span>' : '') +
               '</div>' +
@@ -866,11 +998,17 @@
             '<span class="v2-lg-it"><span class="v2-lg-dot" style="background:#ec4899;"></span>RSNHBP</span>' +
           '</div>' +
         '</div>' +
-        '<div class="v2-tv-hud"></div>' +
         '<div class="v2-tv-stage">' +
+          '<div class="v2-tv-hud"></div>' +
           '<div class="v2-tv-canvas"></div>' +
-          '<div class="v2-tv-rs-tag">' + esc(rsLabelTxt) + '</div>' +
+          (bp && !isNaN(bp) ? '<div class="v2-tv-line-tag bp">' + esc(col2Lbl) + ' ' + bp.toFixed(2) + '</div>' : '') +
+          (sl && !isNaN(sl) ? '<div class="v2-tv-line-tag sl">' + esc(cfg.slTitle || '止損') + ' ' + sl.toFixed(2) + '</div>' : '') +
+          (rsTipVal ? '<div class="v2-tv-rs-tip">' + esc(rsTipVal) + '</div>' : '') +
           volBadgeHtml +
+          '<div class="v2-tv-scale-btns">' +
+            '<button type="button" class="v2-tv-scale-btn active" data-v2-auto="1" title="自動縮放">A</button>' +
+            '<button type="button" class="v2-tv-scale-btn active" data-v2-log="1" title="對數座標">L</button>' +
+          '</div>' +
         '</div>' +
         (cfg.analysis ? '<div class="v2-tv-footer">' + esc(cfg.analysis) + '</div>' : '') +
       '</div>';
@@ -890,9 +1028,8 @@
       });
     });
 
-    const canvasEl = containerEl.querySelector('.v2-tv-canvas');
-    const hudEl = containerEl.querySelector('.v2-tv-hud');
-    requestAnimationFrame(() => mountTvChartInto(canvasEl, hudEl, hostKey, cfg, barsAll));
+    const stageEl = containerEl.querySelector('.v2-tv-stage');
+    requestAnimationFrame(() => mountTvChartInto(stageEl, hostKey, cfg, barsAll));
   }
 
   function renderNativeChartCard(hostEl, cfg, ser) {
@@ -964,9 +1101,9 @@
 
       const tabsHtml =
         '<div class="v2-subtabs">' +
-          '<button type="button" class="v2-subtab ' + (activeTab === 't1' ? 'active' : '') + '" data-v2tab="t1">T1 清單 <span class="v2-cnt-badge">' + t1List.length + '</span></button>' +
-          '<button type="button" class="v2-subtab ' + (activeTab === 'ibd' ? 'active' : '') + '" data-v2tab="ibd">IBD 買點清單（近 2 週） <span class="v2-cnt-badge">' + ibdList.length + '</span></button>' +
-          (origWrap ? '<button type="button" class="v2-subtab ' + (activeTab === 'wall' ? 'active' : '') + '" data-v2tab="wall">原始 K 線牆</button>' : '') +
+          '<button type="button" class="v2-subtab ' + (activeTab === 't1' ? 'active' : '') + '" data-v2tab="t1">T1 <span class="v2-cnt-badge">' + t1List.length + '</span></button>' +
+          '<button type="button" class="v2-subtab ' + (activeTab === 'ibd' ? 'active' : '') + '" data-v2tab="ibd">IBD 近2週 <span class="v2-cnt-badge">' + ibdList.length + '</span></button>' +
+          (origWrap ? '<button type="button" class="v2-subtab ' + (activeTab === 'wall' ? 'active' : '') + '" data-v2tab="wall">K線牆</button>' : '') +
         '</div>';
 
       if (activeTab === 'wall') {
@@ -978,16 +1115,18 @@
       const tblRowsHtml = rows.map((r) => {
         const isSel = r.ticker === selectedSym;
         const distCls = r.dist_pct == null ? '' : (r.dist_pct >= 0 && r.dist_pct <= 5 ? 'v2-pos' : (r.dist_pct > 5 ? 'v2-warn' : ''));
+        const rs1mVal = r.rs1m != null ? Number(r.rs1m) : null;
+        const rsCls = (rs1mVal != null && rs1mVal < 80) || rs1mVal == null ? 'v2-rs-badge low' : 'v2-rs-badge';
+        const rsBadge = '<span class="' + rsCls + '" title="1M RS">' + (rs1mVal != null ? esc(rs1mVal) : '—') + '</span>';
+        const patTxt = r.pattern || '—';
         const subLine = activeTab === 'ibd'
-          ? ((r.date ? r.date.slice(5) : '') + (r.bought ? ' · ' + r.bought : ''))
-          : (r.sector || '');
+          ? (patTxt + (r.date ? ' · ' + r.date.slice(5) : ''))
+          : (patTxt + (r.sector ? ' · ' + r.sector : ''));
         return '<tr class="' + (isSel ? 'v2-sel' : '') + '" data-v2sym="' + esc(r.ticker) + '">' +
-          '<td><span class="v2-tkr-main">' + esc(r.ticker) + '</span>' + (subLine ? '<span class="v2-tkr-sub">' + esc(subLine) + '</span>' : '') + '</td>' +
-          '<td>' + esc(r.pattern || '—') + '</td>' +
-          '<td class="r">' + fmtPx(r.close) + '</td>' +
+          '<td><div class="v2-tkr-row"><span class="v2-tkr-main">' + esc(r.ticker) + '</span>' + rsBadge + '</div><span class="v2-tkr-sub">' + esc(subLine) + '</span></td>' +
+          '<td class="r" style="font-weight:700;color:#f8fafc;">' + fmtPx(r.close) + '</td>' +
           '<td class="r v2-bp">' + fmtPx(r.buy_point) + '</td>' +
           '<td class="r ' + distCls + '">' + fmtPct(r.dist_pct) + '</td>' +
-          '<td class="r" style="font-weight:800;color:#c4b5fd;">' + (r.rs1m != null ? esc(r.rs1m) : '—') + '</td>' +
         '</tr>';
       }).join('');
 
@@ -1003,8 +1142,8 @@
           '</select>' +
         '</div>' +
         '<div class="v2-tbl-box"><div class="v2-tbl-scroll"><table class="v2-tbl"><thead><tr>' +
-          '<th>代號</th><th>型態</th><th class="r">現價</th><th class="r">買點</th><th class="r">距買點</th><th class="r">1M RS</th>' +
-        '</tr></thead><tbody>' + (tblRowsHtml || '<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:18px;">無符合條件標的</td></tr>') + '</tbody></table></div></div>' +
+          '<th>代號 / 1M RS</th><th class="r">現價</th><th class="r">買點</th><th class="r">距買點</th>' +
+        '</tr></thead><tbody>' + (tblRowsHtml || '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:18px;">無符合條件標的</td></tr>') + '</tbody></table></div></div>' +
         '<div id="v2PickChartHost"></div>';
 
       const selObj = rows.find((r) => r.ticker === selectedSym) || rows[0];
