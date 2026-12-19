@@ -105,7 +105,7 @@ def hydrate_html(target_html: Path, snap: dict, sheet_snap: dict, bridge_script_
         html,
         count=1,
     )
-    html = re.sub(r"BUILD_REV = '[^']+';", "BUILD_REV = '324-v2-native-tv-selfcontained';", html, count=1)
+    html = re.sub(r"BUILD_REV = '[^']+';", "BUILD_REV = '325-v2-tv-rs-overlay';", html, count=1)
 
     html = _patch_mobile_addon_row(html)
 
@@ -144,7 +144,7 @@ def main() -> None:
     print(
         f"HYDRATE OK | hydrated={hydrated} | "
         f"positions={len(sheet_snap['positions'])} | orders={len(sheet_snap['orders'])} | "
-        f"sha256={orders_doc['sha256'][:12]} | rev=324-v2-native-tv-selfcontained"
+        f"sha256={orders_doc['sha256'][:12]} | rev=325-v2-tv-rs-overlay"
     )
 
 

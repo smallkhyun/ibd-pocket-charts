@@ -209,18 +209,14 @@
       /* Chart Canvas Container + Overlays (Vol Badge & RS Label) */
       .v2-tv-stage { position:relative; width:100%; height:410px; background:#090f1c; }
       .v2-tv-canvas { width:100%; height:100%; }
-      .v2-tv-rs-divider {
-        position:absolute; left:0; right:0; top:78%; height:1px;
-        background:rgba(148,163,184,0.16); pointer-events:none; z-index:3;
-      }
       .v2-tv-rs-tag {
-        position:absolute; left:8px; top:calc(78% + 4px); z-index:4; pointer-events:none;
-        font-size:10.5px; font-weight:700; color:#93c5fd; background:rgba(9,15,28,0.82);
-        border:1px solid rgba(59,130,246,0.35); border-radius:5px; padding:1px 6px;
+        position:absolute; left:8px; top:8px; z-index:4; pointer-events:none;
+        font-size:10.5px; font-weight:700; color:#93c5fd; background:rgba(9,15,28,0.78);
+        border:1px solid rgba(59,130,246,0.35); border-radius:5px; padding:2px 7px;
         font-variant-numeric:tabular-nums;
       }
       .v2-tv-vol-badge {
-        position:absolute; right:62px; bottom:calc(22% + 6px); z-index:4; pointer-events:none;
+        position:absolute; right:62px; bottom:28px; z-index:4; pointer-events:none;
         font-size:10.5px; font-weight:700; color:#e2e8f0; background:rgba(15,23,42,0.86);
         border:1px solid rgba(56,189,248,0.35); border-radius:5px; padding:2px 6px;
         font-variant-numeric:tabular-nums;
@@ -545,7 +541,7 @@
         rightPriceScale: {
           borderColor: '#1e293b',
           mode: LWC.PriceScaleMode ? LWC.PriceScaleMode.Logarithmic : 1,
-          scaleMargins: { top: 0.05, bottom: 0.34 },
+          scaleMargins: { top: 0.10, bottom: 0.24 },
         },
         timeScale: {
           borderColor: '#1e293b',
@@ -638,7 +634,7 @@
           lastValueVisible: false,
         });
         chart.priceScale('vol').applyOptions({
-          scaleMargins: { top: 0.67, bottom: 0.23 },
+          scaleMargins: { top: 0.78, bottom: 0.01 },
           visible: false,
         });
         volSeries.setData(viewBars.map((b, i) => {
@@ -678,7 +674,7 @@
           crosshairMarkerVisible: true,
         });
         chart.priceScale('rs').applyOptions({
-          scaleMargins: { top: 0.80, bottom: 0.02 },
+          scaleMargins: { top: 0.06, bottom: 0.34 },
           visible: false,
         });
         rsSeries.setData(rsPts);
@@ -873,7 +869,6 @@
         '<div class="v2-tv-hud"></div>' +
         '<div class="v2-tv-stage">' +
           '<div class="v2-tv-canvas"></div>' +
-          '<div class="v2-tv-rs-divider"></div>' +
           '<div class="v2-tv-rs-tag">' + esc(rsLabelTxt) + '</div>' +
           volBadgeHtml +
         '</div>' +
