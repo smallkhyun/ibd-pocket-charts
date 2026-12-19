@@ -112,6 +112,13 @@ def settle_if_new_bar(
     if not ohlc_today:
         return {"settled": False, "reason": f"waiting_for_eod_bar_{trade_date}", "fills": 0}
 
+    # Refuse partial settlement: a missing bar would expire protective stops and
+    # permanently mark the trade date as settled.
+    needed_set = {str(s).strip().upper() for s in needed_syms if str(s).strip()}
+    missing = sorted(needed_set - set(ohlc_today))
+    if missing:
+        return {"settled": False, "reason": f"incomplete_eod_bars_{missing}", "fills": 0}
+
     settled_orders, raw_fills = settle_orders_eod(orders_doc.get("orders", []), ohlc_today, trade_date)
 
     # Deduplicate against existing trades.jsonl

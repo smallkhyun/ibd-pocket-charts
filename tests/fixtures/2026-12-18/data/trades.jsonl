@@ -1,0 +1,18 @@
+{"event_id": "E001", "lot_id": "L01", "date": "2026-12-09", "ticker": "INTA", "side": "BUY", "qty": 51, "price": 48.49, "initial_sl": 45.27, "active_sl": 45.27, "target": 58.19, "earn": "2027-02-02", "tag": "1/4試單", "reason": "主買點突破"}
+{"event_id": "E002", "lot_id": "L01", "date": "2026-12-09", "ticker": "INTA", "side": "SELL", "qty": 51, "price": 45.27, "reason": "硬止損觸發 (-1.00R)"}
+{"event_id": "E003", "lot_id": "L02", "date": "2026-12-09", "ticker": "PRVA", "side": "BUY", "qty": 94, "price": 26.4, "initial_sl": 25.0, "active_sl": 25.0, "target": 31.68, "earn": "2027-02-25", "tag": "抗跌領袖", "reason": "主買點突破"}
+{"event_id": "E004", "lot_id": "L03", "date": "2026-12-09", "ticker": "DOCU", "side": "BUY", "qty": 29, "price": 85.9, "initial_sl": 79.89, "active_sl": 79.89, "target": 103.93, "earn": "2027-03-16", "tag": "1/4試單", "reason": "主買點突破"}
+{"event_id": "E005", "lot_id": "L04", "date": "2026-12-10", "ticker": "U", "side": "BUY", "qty": 46, "price": 54.31, "initial_sl": 50.51, "active_sl": 50.51, "target": 65.71, "earn": "2027-02-10", "tag": "1/4試單", "reason": "主買點突破"}
+{"event_id": "E006", "lot_id": "L05", "date": "2026-12-10", "ticker": "VIK", "side": "BUY", "qty": 24, "price": 102.03, "initial_sl": 96.56, "active_sl": 96.56, "target": 122.44, "earn": "2027-03-02", "tag": "1/4試單", "reason": "買區回接"}
+{"event_id": "E007", "lot_id": "L06", "date": "2026-12-10", "ticker": "SHOP", "side": "BUY", "qty": 16, "price": 150.78, "initial_sl": 143.19, "active_sl": 143.19, "target": 180.94, "earn": "2027-02-10", "tag": "2R減半/BE", "reason": "早期買點"}
+{"event_id": "E008", "lot_id": "L07", "date": "2026-12-10", "ticker": "CPA", "side": "BUY", "qty": 16, "price": 149.43, "initial_sl": 145.27, "active_sl": 145.27, "target": 179.32, "earn": "2027-02-10", "tag": "Free Roll", "reason": "早期買點"}
+{"event_id": "E009", "lot_id": "L07", "date": "2026-12-14", "ticker": "CPA", "side": "MOVE_SL", "qty": 0, "price": 149.43, "active_sl": 149.43, "reason": "上移保本止損 (BE / Free Roll)"}
+{"event_id": "E010", "lot_id": "L06", "date": "2026-12-14", "ticker": "SHOP", "side": "SELL", "qty": 8, "price": 165.96, "active_sl": 150.78, "reason": "+2R 停利減半鎖利，餘倉上移保本 BE"}
+{"event_id": "E011", "lot_id": "L03", "date": "2026-12-14", "ticker": "DOCU", "side": "SELL", "qty": 14, "price": 81.39, "reason": "觸及 21 EMA 兩段止損減半"}
+{"event_id": "E012", "lot_id": "L04", "date": "2026-12-14", "ticker": "U", "side": "SELL", "qty": 46, "price": 50.48, "reason": "觸發硬止損全清 (-1.01R)"}
+{"event_id": "E013", "lot_id": "L05", "date": "2026-12-14", "ticker": "VIK", "side": "SELL", "qty": 24, "price": 96.51, "reason": "觸發硬止損全清 (-1.01R)"}
+{"event_id": "E014", "lot_id": "L03", "date": "2026-12-15", "ticker": "DOCU", "side": "SELL", "qty": 15, "price": 79.85, "reason": "硬止損觸發平倉"}
+{"event_id": "E015", "lot_id": "L08", "date": "2026-12-17", "ticker": "ANET", "side": "BUY", "qty": 11, "price": 212.26, "initial_sl": 199.52, "active_sl": 199.52, "target": 254.71, "earn": "2027-02-18", "tag": "1/4試單", "reason": "突破買點"}
+{"event_id": "E016", "lot_id": "L09", "date": "2026-12-17", "ticker": "BBIO", "side": "BUY", "qty": 27, "price": 92.3, "initial_sl": 87.51, "active_sl": 87.51, "target": 110.76, "earn": "2027-02-20", "tag": "1/4試單", "reason": "突破買點"}
+{"event_id": "E017", "lot_id": "L10", "date": "2026-12-18", "ticker": "PLTR", "side": "BUY", "qty": 20, "price": 195.77, "initial_sl": 184.02, "active_sl": 184.02, "target": 227.51, "earn": "2027-02-02", "tag": "T1 #2 試水倉", "reason": "盤前限價成交"}
+{"event_id": "E018", "lot_id": "L11", "date": "2026-12-18", "ticker": "ANET", "side": "BUY", "qty": 5, "price": 221.92, "initial_sl": 208.6, "active_sl": 208.6, "target": 254.71, "earn": "2027-02-18", "tag": "贏家加碼 +30%", "reason": "突破加碼"}
