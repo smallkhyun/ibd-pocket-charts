@@ -1,0 +1,174 @@
+{
+  "baseCloseDate": "2026-12-18",
+  "poolCount": 5,
+  "t1Count": 5,
+  "sopGateResult": {
+    "passed": 18,
+    "total": 18,
+    "formulaErrors": 0,
+    "details": [
+      {
+        "gate": "G01",
+        "name": "32欄標準結構完整",
+        "status": "PASS"
+      },
+      {
+        "gate": "G02",
+        "name": "全池 0 漏價（收盤價 > 0）",
+        "status": "PASS"
+      },
+      {
+        "gate": "G03",
+        "name": "D欄 MOMO Rank 0 個 # 符號",
+        "status": "PASS"
+      },
+      {
+        "gate": "G04",
+        "name": "全池依 1M RS 降冪排序",
+        "status": "PASS"
+      },
+      {
+        "gate": "G05",
+        "name": "T1 名單 0 檔既有持倉外洩",
+        "status": "PASS"
+      },
+      {
+        "gate": "G06",
+        "name": "T1 名單 0 檔觸犯 T+5 財報黑窗",
+        "status": "PASS"
+      },
+      {
+        "gate": "G07",
+        "name": "T1 距買點均在 -8%~+2%",
+        "status": "PASS"
+      },
+      {
+        "gate": "G08",
+        "name": "T1 ATR21% 均在 3%~7%",
+        "status": "PASS"
+      },
+      {
+        "gate": "G09",
+        "name": "T1 50日均量 >= 0.5M 且均額 >= 25M",
+        "status": "PASS"
+      },
+      {
+        "gate": "G10",
+        "name": "T1 RS >= 70 且 1M RS >= 70",
+        "status": "PASS"
+      },
+      {
+        "gate": "G11",
+        "name": "T1 站上 21E 與 50S",
+        "status": "PASS"
+      },
+      {
+        "gate": "G12",
+        "name": "T1 無 0燈/1燈退潮 MOMO",
+        "status": "PASS"
+      },
+      {
+        "gate": "G13",
+        "name": "T1 全屬 Stage 2 初期/推進",
+        "status": "PASS"
+      },
+      {
+        "gate": "G14",
+        "name": "T1 止損不逾 -7.0%",
+        "status": "PASS"
+      },
+      {
+        "gate": "G15",
+        "name": "T1 排序採 RSNH 優先 → 1M RS 降冪",
+        "status": "PASS"
+      },
+      {
+        "gate": "G16",
+        "name": "AF 篩選通過確認與 T1 100% 勾稽一致",
+        "status": "PASS"
+      },
+      {
+        "gate": "G17",
+        "name": "收盤基準日格式合法 (YYYY-MM-DD)",
+        "status": "PASS"
+      },
+      {
+        "gate": "G18",
+        "name": "0 個公式或 NaN 異常",
+        "status": "PASS"
+      }
+    ]
+  },
+  "t1Candidates": [
+    {
+      "rank": 1,
+      "symbol": "FTNT",
+      "sector": "企業資安防火牆",
+      "momoRank": "4燈 ↘降溫",
+      "spot": 189.82,
+      "buyPoint": 186.37,
+      "distPct": 1.85,
+      "stopLoss": 173.33,
+      "rs1m": 98,
+      "rsnhTag": "DRS_NHBP+WRS_NHBP",
+      "pattern": "CWH",
+      "baseLabel": "Base 2"
+    },
+    {
+      "rank": 2,
+      "symbol": "CDNA",
+      "sector": "器官移植檢測生技",
+      "momoRank": "2燈 ↓退潮",
+      "spot": 88.1,
+      "buyPoint": 88.22,
+      "distPct": -0.14,
+      "stopLoss": 82.05,
+      "rs1m": 91,
+      "rsnhTag": "",
+      "pattern": "CWH",
+      "baseLabel": "Base 1"
+    },
+    {
+      "rank": 3,
+      "symbol": "NTAP",
+      "sector": "企業資料儲存架構",
+      "momoRank": "5燈 共振",
+      "spot": 198.07,
+      "buyPoint": 209.06,
+      "distPct": -5.26,
+      "stopLoss": 194.43,
+      "rs1m": 89,
+      "rsnhTag": "",
+      "pattern": "Cup",
+      "baseLabel": "Base 2"
+    },
+    {
+      "rank": 4,
+      "symbol": "CRWD",
+      "sector": "雲端端點資安龍頭",
+      "momoRank": "5燈 共振",
+      "spot": 255.14,
+      "buyPoint": 272.29,
+      "distPct": -6.3,
+      "stopLoss": 253.23,
+      "rs1m": 81,
+      "rsnhTag": "",
+      "pattern": "DB",
+      "baseLabel": "Base 2"
+    },
+    {
+      "rank": 5,
+      "symbol": "VCEL",
+      "sector": "再生醫學與細胞療法",
+      "momoRank": "2燈 ↓退潮",
+      "spot": 63.04,
+      "buyPoint": 63.83,
+      "distPct": -1.24,
+      "stopLoss": 59.37,
+      "rs1m": 81,
+      "rsnhTag": "",
+      "pattern": "Flat Base",
+      "baseLabel": "Base 1"
+    }
+  ]
+}
