@@ -3,7 +3,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from engine.live_data_collector import _ema, fetch_public_sheet_csv, fetch_yahoo_ohlcv
 from engine.order_engine import settle_orders_eod
@@ -11,6 +11,8 @@ from engine.portfolio_replay import load_trades, replay_portfolio
 
 AI_BRIDGE_SHEET_ID = "1IVrhK2J0J9D7VsjOIC5ro_PdwORpAcTMBzxlaQAvlpY"
 AI_ORDERS_TAB = "AI_New_Orders"
+AI_EXIT_TAB = "AI_Exit_Actions"
+AI_EXIT_ACTION_TYPES = ("TIGHTEN_SL", "SELL_MKT", "SELL_LMT", "SELL_STP")
 
 US_HOLIDAYS = {
     "2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26",
@@ -59,36 +61,60 @@ def _to_int(val: Any) -> int:
         return 0
 
 
-def fetch_ai_approved_orders(trade_date: str, sheet_id: str = AI_BRIDGE_SHEET_ID) -> List[Dict[str, Any]]:
-    """Fetch AI-approved new buy orders for trade_date from the public AI_Daily_Journal_And_Orders sheet."""
-    rows = fetch_public_sheet_csv(sheet_id, AI_ORDERS_TAB)
-    if len(rows) < 2:
-        return []
+def _sheet_rows_reachable(rows: List[List[str]]) -> bool:
+    if not rows:
+        return False
+    first = "".join(rows[0]).strip().lower()
+    if first.startswith("<!doctype") or first.startswith("<html") or "<html" in first:
+        return False
+    return True
+
+
+def _header_index(rows: List[List[str]]) -> Dict[str, int]:
     headers = [h.strip().lower() for h in rows[0]]
-    idx = {h: i for i, h in enumerate(headers)}
+    return {h: i for i, h in enumerate(headers)}
+
+
+def _cell(row: List[str], idx: Dict[str, int], key: str) -> str:
+    if key not in idx or len(row) <= idx[key]:
+        return ""
+    return row[idx[key]].strip()
+
+
+def fetch_ai_approved_orders(trade_date: str, sheet_id: str = AI_BRIDGE_SHEET_ID) -> Tuple[bool, List[Dict[str, Any]]]:
+    """Fetch AI-approved new buy orders for trade_date from the public AI_Daily_Journal_And_Orders sheet.
+
+    Returns (sheet_reachable, orders).
+    """
+    rows = fetch_public_sheet_csv(sheet_id, AI_ORDERS_TAB)
+    if not _sheet_rows_reachable(rows):
+        return False, []
+    if len(rows) < 2:
+        return True, []
+    idx = _header_index(rows)
     required = ("date", "ticker", "qty", "trigger", "limit_price", "initial_sl")
     if any(k not in idx for k in required):
-        return []
+        return True, []
 
     out: List[Dict[str, Any]] = []
     for row in rows[1:]:
         if len(row) <= max(idx[k] for k in required):
             continue
-        r_date = row[idx["date"]].strip().replace("/", "-")[:10]
+        r_date = _cell(row, idx, "date").replace("/", "-")[:10]
         if r_date != trade_date:
             continue
-        status = row[idx["status"]].strip().upper() if "status" in idx and len(row) > idx["status"] else "APPROVED"
+        status = _cell(row, idx, "status").upper() if "status" in idx else "APPROVED"
         if status not in ("APPROVED", "PENDING"):
             continue
-        ticker = row[idx["ticker"]].strip().upper()
-        qty = _to_int(row[idx["qty"]])
-        trig = _to_float(row[idx["trigger"]])
-        lim = _to_float(row[idx["limit_price"]])
-        sl = _to_float(row[idx["initial_sl"]])
+        ticker = _cell(row, idx, "ticker").upper()
+        qty = _to_int(_cell(row, idx, "qty"))
+        trig = _to_float(_cell(row, idx, "trigger"))
+        lim = _to_float(_cell(row, idx, "limit_price"))
+        sl = _to_float(_cell(row, idx, "initial_sl"))
         if not ticker or qty <= 0 or trig is None or lim is None or sl is None:
             continue
-        tag = row[idx["tag"]].strip() if "tag" in idx and len(row) > idx["tag"] and row[idx["tag"]].strip() else "AI核准買單"
-        note = row[idx["note"]].strip() if "note" in idx and len(row) > idx["note"] else ""
+        tag = _cell(row, idx, "tag") or "AI核准買單"
+        note = _cell(row, idx, "note")
         out.append({
             "date": trade_date,
             "lot_id": f"AI_{ticker}_{trade_date.replace('-', '')}",
@@ -104,11 +130,73 @@ def fetch_ai_approved_orders(trade_date: str, sheet_id: str = AI_BRIDGE_SHEET_ID
             "tag": tag,
             "note": note,
         })
+    return True, out
+
+
+def fetch_ai_exit_actions(trade_date: str, sheet_id: str = AI_BRIDGE_SHEET_ID) -> List[Dict[str, Any]]:
+    """Fetch AI exit / trailing-stop actions for trade_date from the public AI_Exit_Actions tab."""
+    rows = fetch_public_sheet_csv(sheet_id, AI_EXIT_TAB)
+    if not _sheet_rows_reachable(rows) or len(rows) < 2:
+        return []
+    idx = _header_index(rows)
+    required = ("date", "lot_id", "ticker", "action_type", "qty", "new_sl", "limit_price", "reason")
+    if any(k not in idx for k in required):
+        return []
+
+    out: List[Dict[str, Any]] = []
+    for row in rows[1:]:
+        r_date = _cell(row, idx, "date").replace("/", "-")[:10]
+        if r_date != trade_date:
+            continue
+        status = _cell(row, idx, "status").upper() if "status" in idx else "APPROVED"
+        if status not in ("APPROVED", "PENDING"):
+            continue
+        action_type = _cell(row, idx, "action_type").upper()
+        if action_type not in AI_EXIT_ACTION_TYPES:
+            continue
+        ticker = _cell(row, idx, "ticker").upper()
+        lot_id = _cell(row, idx, "lot_id")
+        if not ticker and not lot_id:
+            continue
+        qty = _to_int(_cell(row, idx, "qty"))
+        new_sl = _to_float(_cell(row, idx, "new_sl"))
+        limit_price = _to_float(_cell(row, idx, "limit_price"))
+        reason = _cell(row, idx, "reason")
+        if action_type == "TIGHTEN_SL" and new_sl is None:
+            continue
+        if action_type == "SELL_LMT" and limit_price is None:
+            continue
+        if action_type == "SELL_STP" and new_sl is None:
+            continue
+        out.append({
+            "date": trade_date,
+            "lot_id": lot_id,
+            "ticker": ticker,
+            "action_type": action_type,
+            "qty": qty,
+            "new_sl": None if new_sl is None else round(new_sl, 4),
+            "limit_price": None if limit_price is None else round(limit_price, 4),
+            "reason": reason,
+            "status": status,
+        })
     return out
 
 
-def merge_ai_buy_orders(base_orders: List[Dict[str, Any]], ai_orders: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Merge AI-approved BUY_STP_LMT orders with engine orders, deduplicating by ticker (AI overrides same-day BUY)."""
+def merge_ai_buy_orders(
+    base_orders: List[Dict[str, Any]],
+    ai_orders: List[Dict[str, Any]],
+    ai_only_buys: bool = False,
+) -> List[Dict[str, Any]]:
+    """Merge AI-approved BUY_STP_LMT orders with engine orders.
+
+    When ai_only_buys=True, strip non-AI BUY_STP_LMT orders while keeping all
+    protective SELL_STP/SELL_LMT legs, then append ai_orders.
+    Otherwise deduplicate by ticker (AI overrides same-day BUY).
+    """
+    if ai_only_buys:
+        merged = [o for o in base_orders if o.get("order_type") != "BUY_STP_LMT"]
+        merged.extend(ai_orders or [])
+        return merged
     if not ai_orders:
         return list(base_orders)
     ai_tickers = {o["ticker"].strip().upper() for o in ai_orders}
@@ -119,6 +207,60 @@ def merge_ai_buy_orders(base_orders: List[Dict[str, Any]], ai_orders: List[Dict[
         merged.append(o)
     merged.extend(ai_orders)
     return merged
+
+
+def _resolve_target_lots(action: Dict[str, Any], open_lot_map: Dict[str, Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Match exact lot_id first, else all currently open lots for ticker."""
+    lot_id = str(action.get("lot_id") or "").strip()
+    ticker = str(action.get("ticker") or "").strip().upper()
+    if lot_id and lot_id in open_lot_map and int(open_lot_map[lot_id].get("qty") or 0) > 0:
+        return [open_lot_map[lot_id]]
+    if not ticker:
+        return []
+    return [
+        lot for lot in open_lot_map.values()
+        if str(lot.get("ticker", "")).strip().upper() == ticker and int(lot.get("qty") or 0) > 0
+    ]
+
+
+def _raise_lot_sell_stp(combined_orders: List[Dict[str, Any]], lot_id: str, new_sl: float) -> None:
+    for o in combined_orders:
+        if o.get("lot_id") == lot_id and o.get("order_type") == "SELL_STP":
+            o["trigger"] = round(float(new_sl), 4)
+            o["initial_sl"] = round(float(new_sl), 4)
+
+
+def _replace_lot_order(
+    combined_orders: List[Dict[str, Any]],
+    lot: Dict[str, Any],
+    order_type: str,
+    trigger: float,
+    limit_price: Optional[float],
+    qty: int,
+    trade_date: str,
+    reason: str,
+) -> None:
+    lot_id = lot["lot_id"]
+    existing = next((o for o in combined_orders if o.get("lot_id") == lot_id and o.get("order_type") == order_type), None)
+    oco_group = existing.get("oco_group") if existing else f"OCO_{lot_id}_{lot['ticker']}"
+    combined_orders[:] = [
+        o for o in combined_orders
+        if not (o.get("lot_id") == lot_id and o.get("order_type") == order_type)
+    ]
+    combined_orders.append({
+        "date": trade_date,
+        "lot_id": lot_id,
+        "ticker": lot["ticker"],
+        "order_type": order_type,
+        "action": reason or order_type,
+        "qty": int(qty),
+        "trigger": round(float(trigger), 4),
+        "limit_price": None if limit_price is None else round(float(limit_price), 4),
+        "initial_sl": round(float(trigger), 4) if order_type == "SELL_STP" else None,
+        "oco_group": oco_group,
+        "status": "PENDING",
+        "note": reason,
+    })
 
 
 def _fetch_eod_bars_for_date(symbols: List[str], trade_date: str) -> Dict[str, Dict[str, float]]:
@@ -157,8 +299,10 @@ def settle_if_new_bar(
     live_ohlc_by_sym: Optional[Dict[str, Dict[str, float]]] = None,
     target_date: Optional[str] = None,
     ai_orders_override: Optional[List[Dict[str, Any]]] = None,
+    ai_exit_actions_override: Optional[List[Dict[str, Any]]] = None,
+    ai_only_buys: Optional[bool] = None,
 ) -> Dict[str, Any]:
-    """Deterministically settle data/orders_active.json (+ AI_New_Orders) against real EOD OHLC and append fills to data/trades.jsonl.
+    """Deterministically settle data/orders_active.json (+ AI_New_Orders / AI_Exit_Actions) against real EOD OHLC and append fills to data/trades.jsonl.
 
     100% idempotent: never double-settles a trade_date or orders_sha256.
     """
@@ -185,21 +329,41 @@ def settle_if_new_bar(
     if trade_date in settled_log:
         return {"settled": False, "reason": f"idempotent_skip_{trade_date}", "fills": 0}
 
+    live_mode = live_ohlc_by_sym is None
+    sheet_reachable = False
+
     # Merge any AI-approved new buy orders from the Google Sheet bridge (or test override)
     if ai_orders_override is not None:
         ai_orders = ai_orders_override
-    elif live_ohlc_by_sym is None:
-        ai_orders = fetch_ai_approved_orders(trade_date)
+        sheet_reachable = True
+    elif live_mode:
+        sheet_reachable, ai_orders = fetch_ai_approved_orders(trade_date)
     else:
         ai_orders = []
 
-    combined_orders = merge_ai_buy_orders(orders_doc.get("orders", []), ai_orders)
+    if ai_exit_actions_override is not None:
+        ai_exits = ai_exit_actions_override
+    elif live_mode:
+        ai_exits = fetch_ai_exit_actions(trade_date)
+    else:
+        ai_exits = []
+
+    if ai_only_buys is None:
+        use_ai_only_buys = bool(live_mode and sheet_reachable)
+    else:
+        use_ai_only_buys = bool(ai_only_buys)
+
+    combined_orders = merge_ai_buy_orders(orders_doc.get("orders", []), ai_orders, ai_only_buys=use_ai_only_buys)
     tag_by_lot_id = {o["lot_id"]: o.get("tag", "盤前自動成交") for o in combined_orders if o.get("lot_id")}
 
-    # Collect all tickers needing EOD bars (all active orders + all currently open holdings)
+    # Collect all tickers needing EOD bars (all active orders + open holdings + AI exit tickers)
     pre_port = replay_portfolio(trades, mstate["quotes"], mstate["starting_equity"])
-    open_lot_map = {p["lot_id"]: p for p in pre_port["open_positions"]}
-    needed_syms = [o["ticker"] for o in combined_orders] + [p["ticker"] for p in pre_port["open_positions"]]
+    open_lot_map = {p["lot_id"]: dict(p) for p in pre_port["open_positions"]}
+    needed_syms = (
+        [o["ticker"] for o in combined_orders]
+        + [p["ticker"] for p in pre_port["open_positions"]]
+        + [str(a.get("ticker") or "").strip().upper() for a in ai_exits]
+    )
 
     ohlc_today = live_ohlc_by_sym if live_ohlc_by_sym is not None else _fetch_eod_bars_for_date(needed_syms, trade_date)
     if not ohlc_today:
@@ -212,14 +376,118 @@ def settle_if_new_bar(
     if missing:
         return {"settled": False, "reason": f"incomplete_eod_bars_{missing}", "fills": 0}
 
-    settled_orders, raw_fills = settle_orders_eod(combined_orders, ohlc_today, trade_date)
-
-    # Deduplicate against existing trades.jsonl
     existing_keys = {(ev["date"], ev["lot_id"], ev["side"]) for ev in trades}
     next_ev = _next_event_num(trades)
-    next_lot = _next_lot_num(trades)
-
     appended: List[Dict[str, Any]] = []
+    ai_exits_applied = 0
+
+    def _append_local(ev: Dict[str, Any]) -> bool:
+        nonlocal next_ev
+        key = (ev["date"], ev["lot_id"], ev["side"])
+        if key in existing_keys:
+            return False
+        existing_keys.add(key)
+        ev = dict(ev)
+        ev["event_id"] = f"E{next_ev:03d}"
+        next_ev += 1
+        appended.append(ev)
+        return True
+
+    # Step 1: TIGHTEN_SL strictly upward-only, then raise same-day SELL_STP.
+    for action in ai_exits:
+        if str(action.get("action_type", "")).upper() != "TIGHTEN_SL":
+            continue
+        new_sl = _to_float(action.get("new_sl"))
+        if new_sl is None:
+            continue
+        applied_any = False
+        for lot in _resolve_target_lots(action, open_lot_map):
+            cur_sl = float(lot.get("active_sl") or 0)
+            if new_sl <= cur_sl:
+                continue
+            reason = action.get("reason") or f"AI 上移止損至 {new_sl:.2f}"
+            moved = _append_local({
+                "lot_id": lot["lot_id"],
+                "date": trade_date,
+                "ticker": lot["ticker"],
+                "side": "MOVE_SL",
+                "qty": 0,
+                "price": round(float(lot.get("entry") or 0), 2),
+                "active_sl": round(float(new_sl), 2),
+                "reason": reason,
+            })
+            if not moved:
+                continue
+            lot["active_sl"] = round(float(new_sl), 2)
+            _raise_lot_sell_stp(combined_orders, lot["lot_id"], new_sl)
+            applied_any = True
+        if applied_any:
+            ai_exits_applied += 1
+
+    # Step 2: Proactive exits (SELL_MKT / SELL_LMT / SELL_STP)
+    for action in ai_exits:
+        action_type = str(action.get("action_type", "")).upper()
+        if action_type not in ("SELL_MKT", "SELL_LMT", "SELL_STP"):
+            continue
+        applied_any = False
+        for lot in _resolve_target_lots(action, open_lot_map):
+            remaining = int(lot.get("qty") or 0)
+            if remaining <= 0:
+                continue
+            ticker = lot["ticker"]
+            bar = ohlc_today.get(ticker) or ohlc_today.get(str(ticker).upper())
+            if not bar:
+                continue
+            req_qty = _to_int(action.get("qty"))
+            qty = remaining if req_qty <= 0 else min(req_qty, remaining)
+            reason = action.get("reason") or f"AI {action_type}"
+
+            if action_type == "SELL_MKT":
+                fill_px = round(float(bar["open"]), 2)
+                sold = _append_local({
+                    "lot_id": lot["lot_id"],
+                    "date": trade_date,
+                    "ticker": ticker,
+                    "side": "SELL",
+                    "qty": int(qty),
+                    "price": fill_px,
+                    "reason": reason or f"AI 市價出場 @{fill_px:.2f}",
+                })
+                if not sold:
+                    continue
+                lot["qty"] = remaining - qty
+                if lot["qty"] <= 0:
+                    lot["qty"] = 0
+                    combined_orders[:] = [o for o in combined_orders if o.get("lot_id") != lot["lot_id"]]
+                else:
+                    for o in combined_orders:
+                        if o.get("lot_id") == lot["lot_id"] and o.get("order_type") in ("SELL_LMT", "SELL_STP"):
+                            o["qty"] = min(int(o.get("qty") or 0), int(lot["qty"]))
+                applied_any = True
+            elif action_type == "SELL_LMT":
+                limit_price = _to_float(action.get("limit_price"))
+                if limit_price is None:
+                    continue
+                _replace_lot_order(
+                    combined_orders, lot, "SELL_LMT", limit_price, limit_price, qty, trade_date, reason
+                )
+                applied_any = True
+            elif action_type == "SELL_STP":
+                new_sl = _to_float(action.get("new_sl"))
+                if new_sl is None:
+                    continue
+                _replace_lot_order(
+                    combined_orders, lot, "SELL_STP", new_sl, None, qty if qty > 0 else remaining, trade_date, reason
+                )
+                applied_any = True
+        if applied_any:
+            ai_exits_applied += 1
+
+    # Step 3: Settle remaining pre-market / OCO / AI buy orders against EOD OHLC
+    settle_orders = [o for o in combined_orders if str(o.get("ticker", "")).strip().upper() in ohlc_today]
+    settled_orders, raw_fills = settle_orders_eod(settle_orders, ohlc_today, trade_date)
+
+    next_lot = _next_lot_num(trades)
     for f in raw_fills:
         orig_lid = f["lot_id"]
         lid = orig_lid
@@ -251,11 +519,14 @@ def settle_if_new_bar(
             ev["tag"] = tag_by_lot_id.get(orig_lid, "盤前自動成交")
         elif f["side"] == "SELL" and lid in open_lot_map:
             lot = open_lot_map[lid]
-            # Partial take-profit -> move remaining lot stop to Breakeven (Free Roll)
             if int(f["qty"]) < int(lot["qty"]) and "停利" in str(f.get("reason", "")):
                 ev["active_sl"] = round(float(lot["entry"]), 2)
+            lot["qty"] = max(0, int(lot["qty"]) - int(f["qty"]))
 
         appended.append(ev)
+
+    fills = sum(1 for ev in appended if ev.get("side") in ("BUY", "SELL"))
+    sl_moves = sum(1 for ev in appended if ev.get("side") == "MOVE_SL")
 
     # Atomic append to trades.jsonl
     if appended:
@@ -288,13 +559,40 @@ def settle_if_new_bar(
     mstate["expected_equity_history"] = eq_hist
     mstate_path.write_text(json.dumps(mstate, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # Archive settled orders & record idempotency marker
+    settled_payload = {
+        "trade_date": trade_date,
+        "orders_sha256": orders_sha,
+        "ai_orders_merged": len(ai_orders),
+        "ai_exits_applied": ai_exits_applied,
+        "sl_moves": sl_moves,
+        "settled_orders": settled_orders,
+        "new_events": appended,
+    }
     (repo_root / f"data/orders_settled_{trade_date}.json").write_text(
-        json.dumps({"trade_date": trade_date, "orders_sha256": orders_sha, "ai_orders_merged": len(ai_orders), "settled_orders": settled_orders, "new_events": appended}, ensure_ascii=False, indent=2),
+        json.dumps(settled_payload, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
-    settled_log[trade_date] = {"orders_sha256": orders_sha, "ai_orders_merged": len(ai_orders), "fills": len(appended), "nav": round(post_port["nav"], 2)}
+    settled_log[trade_date] = {
+        "orders_sha256": orders_sha,
+        "ai_orders_merged": len(ai_orders),
+        "ai_exits_applied": ai_exits_applied,
+        "sl_moves": sl_moves,
+        "fills": fills,
+        "nav": round(post_port["nav"], 2),
+    }
     settled_log_path.write_text(json.dumps(settled_log, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    print(f"AUTO-SETTLE OK | TradeDate={trade_date} | AIOrders={len(ai_orders)} | Fills={len(appended)} | NewNAV=${post_port['nav']:,.2f}")
-    return {"settled": True, "trade_date": trade_date, "ai_orders_merged": len(ai_orders), "fills": len(appended), "events": appended, "nav": round(post_port["nav"], 2)}
+    print(
+        f"AUTO-SETTLE OK | TradeDate={trade_date} | AIOrders={len(ai_orders)} | "
+        f"AIExits={ai_exits_applied} | SLMoves={sl_moves} | Fills={fills} | NewNAV=${post_port['nav']:,.2f}"
+    )
+    return {
+        "settled": True,
+        "trade_date": trade_date,
+        "ai_orders_merged": len(ai_orders),
+        "ai_exits_applied": ai_exits_applied,
+        "sl_moves": sl_moves,
+        "fills": fills,
+        "events": appended,
+        "nav": round(post_port["nav"], 2),
+    }

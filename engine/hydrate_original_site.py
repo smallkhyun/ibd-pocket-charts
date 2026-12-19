@@ -81,51 +81,110 @@ AI_BRIDGE_SCRIPT = f"""<script id="v2-ai-bridge">
     )).join('');
   }}
 
-  function renderAiOrders(items) {{
+  function applyCloudCss(styleRows) {{
+    const enabled = (styleRows || []).filter((r) => /^(TRUE|YES|1|ON)$/i.test(r.enabled || '') && (r.css_code || '').trim());
+    let el = document.getElementById('v2-cloud-css');
+    if (!el) {{
+      el = document.createElement('style');
+      el.id = 'v2-cloud-css';
+      document.head.appendChild(el);
+    }}
+    el.textContent = enabled.map((r) => '/* ' + String(r.rule_id || 'rule').replace(/\\*\\//g, '') + ' */\\n' + r.css_code).join('\\n');
+  }}
+
+  function renderAiOrdersAndExits(orderRows, exitRows) {{
     const ledgerSec = document.getElementById('view-ledger');
     if (!ledgerSec) return;
-    const active = items.filter((x) => x.ticker && (!x.status || /^(APPROVED|PENDING)$/i.test(x.status)))
+    const activeOrders = (orderRows || []).filter((x) => x.ticker && (!x.status || /^(APPROVED|PENDING)$/i.test(x.status)))
                         .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-    if (!active.length) return;
-    let host = document.getElementById('v2-ai-orders-box');
-    if (!host) {{
-      host = document.createElement('div');
-      host.id = 'v2-ai-orders-box';
-      host.className = 'card';
-      host.style.cssText = 'margin-bottom:14px;border:1px solid #1e3a5f;border-left:3px solid #10b981;';
-      const gate = document.getElementById('preTradeDisciplineGate');
+    const activeExits = (exitRows || []).filter((x) => (x.ticker || x.lot_id) && (!x.status || /^(APPROVED|PENDING)$/i.test(x.status)))
+                        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    if (!activeOrders.length && !activeExits.length) return;
+
+    const gate = document.getElementById('preTradeDisciplineGate');
+    const insertHost = (host) => {{
       if (gate && gate.nextSibling) ledgerSec.insertBefore(host, gate.nextSibling);
       else ledgerSec.prepend(host);
+    }};
+
+    if (activeOrders.length) {{
+      let host = document.getElementById('v2-ai-orders-box');
+      if (!host) {{
+        host = document.createElement('div');
+        host.id = 'v2-ai-orders-box';
+        host.className = 'card';
+        host.style.cssText = 'margin-bottom:14px;border:1px solid #1e3a5f;border-left:3px solid #10b981;';
+        insertHost(host);
+      }}
+      const rowsHtml = activeOrders.map((o) => (
+        '<tr>' +
+          '<td style="font-weight:700;color:#34d399;">' + esc(o.ticker) + '</td>' +
+          '<td>' + esc(o.date) + '</td>' +
+          '<td><span style="background:#064e3b;color:#6ee7b7;padding:2px 7px;border-radius:6px;font-size:12px;">' + esc(o.tag || 'AI核准買單') + '</span></td>' +
+          '<td class="r">' + esc(o.qty) + '</td>' +
+          '<td class="r">$' + esc(o.trigger) + ' / $' + esc(o.limit_price) + '</td>' +
+          '<td class="r" style="color:#fda4af;">$' + esc(o.initial_sl) + '</td>' +
+          '<td style="font-size:12.5px;color:#cbd5e1;">' + esc(o.note) + '</td>' +
+        '</tr>'
+      )).join('');
+      host.innerHTML =
+        '<div class="card-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+          '<span>🤖 AI 全權盤前買單（新倉／贏家加碼）</span>' +
+          '<span class="badge em" style="font-size:12px;">' + esc(String(activeOrders.length)) + ' 筆待撮合</span>' +
+        '</div>' +
+        '<div class="table-wrap"><table class="sticky-first"><thead><tr>' +
+          '<th>Symbol</th><th>掛單日</th><th>標籤</th><th class="r">股數</th><th class="r">觸發 / 限價</th><th class="r">硬止損</th><th>AI 審核備註</th>' +
+        '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>';
     }}
-    const rowsHtml = active.map((o) => (
-      '<tr>' +
-        '<td style="font-weight:700;color:#34d399;">' + esc(o.ticker) + '</td>' +
-        '<td>' + esc(o.date) + '</td>' +
-        '<td><span style="background:#064e3b;color:#6ee7b7;padding:2px 7px;border-radius:6px;font-size:12px;">' + esc(o.tag || 'AI核准買單') + '</span></td>' +
-        '<td class="r">' + esc(o.qty) + '</td>' +
-        '<td class="r">$' + esc(o.trigger) + ' / $' + esc(o.limit_price) + '</td>' +
-        '<td class="r" style="color:#fda4af;">$' + esc(o.initial_sl) + '</td>' +
-        '<td style="font-size:12.5px;color:#cbd5e1;">' + esc(o.note) + '</td>' +
-      '</tr>'
-    )).join('');
-    host.innerHTML =
-      '<div class="card-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
-        '<span>🤖 AI 核准盤前新買單（自動同步至次日盤後結算）</span>' +
-        '<span class="badge em" style="font-size:12px;">' + active.length + ' 筆待撮合</span>' +
-      '</div>' +
-      '<div class="table-wrap"><table class="sticky-first"><thead><tr>' +
-        '<th>Symbol</th><th>掛單日</th><th>標籤</th><th class="r">股數</th><th class="r">觸發 / 限價</th><th class="r">硬止損</th><th>AI 審核備註</th>' +
-      '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>';
+
+    if (activeExits.length) {{
+      let host = document.getElementById('v2-ai-exits-box');
+      if (!host) {{
+        host = document.createElement('div');
+        host.id = 'v2-ai-exits-box';
+        host.className = 'card';
+        host.style.cssText = 'margin-bottom:14px;border:1px solid #1e3a5f;border-left:3px solid #f59e0b;';
+        const ordersHost = document.getElementById('v2-ai-orders-box');
+        if (ordersHost && ordersHost.nextSibling) ledgerSec.insertBefore(host, ordersHost.nextSibling);
+        else if (ordersHost) ledgerSec.appendChild(host);
+        else insertHost(host);
+      }}
+      const rowsHtml = activeExits.map((o) => {{
+        const holding = o.lot_id ? (esc(o.lot_id) + (o.ticker ? ' ' + esc(o.ticker) : '')) : esc(o.ticker);
+        const targetSl = o.new_sl || o.limit_price || '';
+        return (
+          '<tr>' +
+            '<td style="font-weight:700;color:#fbbf24;">' + holding + '</td>' +
+            '<td>' + esc(o.date) + '</td>' +
+            '<td>' + esc(o.action_type) + '</td>' +
+            '<td class="r">' + esc(o.qty) + '</td>' +
+            '<td class="r">' + (targetSl ? '$' + esc(targetSl) : '') + '</td>' +
+            '<td style="font-size:12.5px;color:#cbd5e1;">' + esc(o.reason) + '</td>' +
+          '</tr>'
+        );
+      }}).join('');
+      host.innerHTML =
+        '<div class="card-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+          '<span>🛡️ AI 持倉出場與移動止損指令</span>' +
+          '<span class="badge em" style="font-size:12px;">' + esc(String(activeExits.length)) + ' 筆待執行</span>' +
+        '</div>' +
+        '<div class="table-wrap"><table class="sticky-first"><thead><tr>' +
+          '<th>持倉</th><th>生效日</th><th>指令</th><th class="r">股數</th><th class="r">目標／新止損</th><th>AI 決策理由</th>' +
+        '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>';
+    }}
   }}
 
   async function bootAiBridge() {{
     try {{
-      const [journalRows, orderRows] = await Promise.all([
+      const [styleRows, journalRows, orderRows, exitRows] = await Promise.all([
+        fetchSheetRows('AI_UI_Style'),
         fetchSheetRows('AI_Journal'),
-        fetchSheetRows('AI_New_Orders')
+        fetchSheetRows('AI_New_Orders'),
+        fetchSheetRows('AI_Exit_Actions')
       ]);
+      applyCloudCss(styleRows);
       renderAiJournal(journalRows);
-      renderAiOrders(orderRows);
+      renderAiOrdersAndExits(orderRows, exitRows);
     }} catch (_err) {{
       // Silent fallback if bridge sheet is not yet set to link-viewable
     }}
@@ -225,15 +284,18 @@ def hydrate_html(target_html: Path, snap: dict, sheet_snap: dict) -> None:
         html,
         count=1,
     )
-    html = re.sub(r"BUILD_REV = '[^']+';", "BUILD_REV = '317-v2-ai-bridge';", html, count=1)
+    html = re.sub(r"BUILD_REV = '[^']+';", "BUILD_REV = '319-v2-cloud-ui';", html, count=1)
 
-    # Remove any previous v2-ai-bridge block, then inject before the OUTER </body>.
+    # Replace any previous v2-ai-bridge block in place. If absent, inject before the OUTER </body>.
     # index.html contains a nested </body> inside <script type="text/plain" id="aiPicksSource">,
     # so the first </body> must never be used as the insertion point.
-    html = re.sub(r'<script id="v2-ai-bridge">.*?</script>\n?', '', html, flags=re.S)
-    idx = html.rfind("</body>")
-    assert idx >= 0, f"Outer </body> missing in {target_html}"
-    html = html[:idx] + f"{AI_BRIDGE_SCRIPT}\n" + html[idx:]
+    bridge_re = re.compile(r'<script id="v2-ai-bridge">.*?</script>', flags=re.S)
+    if bridge_re.search(html):
+        html = bridge_re.sub(lambda _m: AI_BRIDGE_SCRIPT, html, count=1)
+    else:
+        idx = html.rfind("</body>")
+        assert idx >= 0, f"Outer </body> missing in {target_html}"
+        html = html[:idx] + f"{AI_BRIDGE_SCRIPT}\n" + html[idx:]
 
     src_id = html.find('id="aiPicksSource"')
     assert src_id >= 0, f"aiPicksSource missing in {target_html}"
@@ -277,7 +339,7 @@ def main() -> None:
     print(
         f"HYDRATE OK | hydrated={hydrated} | "
         f"positions={len(sheet_snap['positions'])} | orders={len(sheet_snap['orders'])} | "
-        f"sha256={orders_doc['sha256'][:12]} | ai_bridge=ENABLED"
+        f"sha256={orders_doc['sha256'][:12]} | ai_bridge=CLOUD_UI"
     )
 
 

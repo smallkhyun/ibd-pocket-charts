@@ -131,14 +131,106 @@ class TestAutoSettle(unittest.TestCase):
                 "VCEL": {"open": 62.10, "high": 63.20, "low": 61.40, "close": 62.80, "ma21": 60.5, "ma50": 58.2},
             }
 
-            r = settle_if_new_bar(tmp, live_ohlc_by_sym=ohlc, target_date="2026-12-21", ai_orders_override=ai_orders)
+            # Raise VCEL high through its engine trigger so ai_only_buys=True is observable:
+            # the non-AI VCEL BUY_STP_LMT must be stripped and must not fill.
+            ohlc["VCEL"] = {"open": 63.95, "high": 64.30, "low": 63.50, "close": 64.10, "ma21": 60.5, "ma50": 58.2}
+
+            r = settle_if_new_bar(
+                tmp,
+                live_ohlc_by_sym=ohlc,
+                target_date="2026-12-21",
+                ai_orders_override=ai_orders,
+                ai_only_buys=True,
+            )
             self.assertTrue(r["settled"])
-            self.assertEqual(r["fills"], 2)  # FTNT (deduped, qty=40) + NVDA (qty=30)
+            self.assertEqual(r["fills"], 2)  # FTNT (deduped, qty=40) + NVDA (qty=30); VCEL engine buy stripped
             buys = {e["ticker"]: e for e in r["events"] if e["side"] == "BUY"}
             self.assertEqual(buys["FTNT"]["qty"], 40)
             self.assertEqual(buys["FTNT"]["tag"], "AI核准買單")
             self.assertEqual(buys["NVDA"]["qty"], 30)
             self.assertEqual(buys["NVDA"]["tag"], "AI核准買單")
+            self.assertNotIn("VCEL", buys)
+
+    def test_ai_exit_actions_tighten_sl_upward_only_and_sell_mkt(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            _seed_temp_repo(tmp)
+
+            # Keep FTNT/VCEL buys and PRVA TP from triggering so fills isolate the AI SELL_MKT.
+            ohlc = {
+                "FTNT": {"open": 188.00, "high": 189.50, "low": 187.20, "close": 188.80, "ma21": 168.0, "ma50": 157.0},
+                "PRVA": {"open": 27.50, "high": 28.00, "low": 27.10, "close": 27.80, "ma21": 26.5, "ma50": 24.4},
+                "SHOP": {"open": 170.0, "high": 173.0, "low": 169.0, "close": 171.5, "ma21": 162.0, "ma50": 152.0},
+                "CPA": {"open": 157.0, "high": 159.0, "low": 155.0, "close": 158.0, "ma21": 150.0, "ma50": 144.0},
+                "ANET": {"open": 225.0, "high": 229.0, "low": 223.0, "close": 227.5, "ma21": 211.0, "ma50": 199.0},
+                "BBIO": {"open": 92.5, "high": 94.0, "low": 91.5, "close": 93.0, "ma21": 89.0, "ma50": 84.0},
+                "PLTR": {"open": 205.0, "high": 209.0, "low": 202.0, "close": 207.0, "ma21": 191.0, "ma50": 180.0},
+                "VCEL": {"open": 62.10, "high": 63.20, "low": 61.40, "close": 62.80, "ma21": 60.5, "ma50": 58.2},
+            }
+            ai_exits = [
+                {
+                    "date": "2026-12-21",
+                    "lot_id": "L10",
+                    "ticker": "PLTR",
+                    "action_type": "TIGHTEN_SL",
+                    "qty": 20,
+                    "new_sl": 195.00,
+                    "limit_price": None,
+                    "reason": "AI 上移 PLTR 止損",
+                    "status": "APPROVED",
+                },
+                {
+                    "date": "2026-12-21",
+                    "lot_id": "L09",
+                    "ticker": "BBIO",
+                    "action_type": "TIGHTEN_SL",
+                    "qty": 27,
+                    "new_sl": 80.00,
+                    "limit_price": None,
+                    "reason": "不應下修 BBIO 止損",
+                    "status": "APPROVED",
+                },
+                {
+                    "date": "2026-12-21",
+                    "lot_id": "L02",
+                    "ticker": "PRVA",
+                    "action_type": "SELL_MKT",
+                    "qty": 999,
+                    "new_sl": None,
+                    "limit_price": None,
+                    "reason": "AI 市價出清 PRVA",
+                    "status": "APPROVED",
+                },
+            ]
+
+            r = settle_if_new_bar(
+                tmp,
+                live_ohlc_by_sym=ohlc,
+                target_date="2026-12-21",
+                ai_exit_actions_override=ai_exits,
+            )
+            self.assertTrue(r["settled"])
+            self.assertEqual(r["sl_moves"], 1)
+            self.assertEqual(r["fills"], 1)
+
+            trades_after = load_trades(tmp / "data/trades.jsonl")
+            mstate_after = json.loads((tmp / "data/market_state.json").read_text(encoding="utf-8"))
+            port = replay_portfolio(trades_after, mstate_after["quotes"], mstate_after["starting_equity"])
+
+            pltr = next(p for p in port["open_positions"] if p["lot_id"] == "L10")
+            bbio = next(p for p in port["open_positions"] if p["lot_id"] == "L09")
+            self.assertEqual(pltr["active_sl"], 195.00)
+            self.assertEqual(bbio["active_sl"], 87.51)
+            self.assertFalse(any(p["lot_id"] == "L02" for p in port["open_positions"]))
+
+            prva_sells = [e for e in r["events"] if e["lot_id"] == "L02" and e["side"] == "SELL"]
+            self.assertEqual(len(prva_sells), 1)
+            self.assertEqual(prva_sells[0]["qty"], 94)
+            self.assertEqual(prva_sells[0]["price"], 27.50)
+
+            settled_doc = json.loads((tmp / "data/orders_settled_2026-12-21.json").read_text(encoding="utf-8"))
+            self.assertEqual(settled_doc["sl_moves"], 1)
+            self.assertGreaterEqual(settled_doc["ai_exits_applied"], 2)
 
 
 if __name__ == "__main__":
