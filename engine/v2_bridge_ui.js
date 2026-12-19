@@ -676,12 +676,13 @@
     )).join('');
   }
 
-  function renderAiOrdersAndExits(buyItems, exitItems) {
+  function renderAiOrdersAndExits(buyItems, exitItems, asOfDate) {
+    const minDate = String(asOfDate || '');
     const ledgerSec = document.getElementById('view-ledger');
     if (!ledgerSec) return;
-    const activeBuys = buyItems.filter((x) => x.ticker && (!x.status || /^(APPROVED|PENDING)$/i.test(x.status)))
+    const activeBuys = buyItems.filter((x) => x.ticker && (!x.status || /^(APPROVED|PENDING)$/i.test(x.status)) && (!minDate || !x.date || x.date >= minDate))
       .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-    const activeExits = exitItems.filter((x) => (x.ticker || x.lot_id) && (!x.status || /^(APPROVED|PENDING)$/i.test(x.status)))
+    const activeExits = exitItems.filter((x) => (x.ticker || x.lot_id) && (!x.status || /^(APPROVED|PENDING)$/i.test(x.status)) && (!minDate || !x.date || x.date >= minDate))
       .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     if (!activeBuys.length && !activeExits.length) return;
     let host = document.getElementById('v2-ai-orders-box');
@@ -762,7 +763,7 @@
     if (chartsData) mountAiPicksWorkspace(chartsData);
     mountHoldingsEnhancements(chartsData, snapData);
     renderAiJournal(journalRows);
-    renderAiOrdersAndExits(orderRows, exitRows);
+    renderAiOrdersAndExits(orderRows, exitRows, snapData && snapData.as_of_date);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootAiBridge);

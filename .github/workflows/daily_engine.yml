@@ -5,16 +5,11 @@ on:
     - cron: "15 0 * * 2-6" # Tue-Sat 08:15 Taipei (after US close)
 permissions:
   contents: write
-concurrency:
-  group: daily-engine-main
-  cancel-in-progress: false
 jobs:
   run-engine:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -32,11 +27,6 @@ jobs:
         run: |
           git config user.name "trading-engine-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add index.html data/ docs/data/ docs/index.html
-          if git diff --cached --quiet; then
-            echo "No ledger/site changes to commit"
-          else
-            git commit -m "chore: daily live 07A screener, auto-settled ledger, orders & hydrated index.html"
-            git pull --rebase origin main
-            git push
-          fi
+          git add index.html docs/index.html data/ docs/data/
+          git diff --cached --quiet || git commit -m "chore: daily live 07A screener, auto-settled ledger, orders & hydrated index.html"
+          git push
