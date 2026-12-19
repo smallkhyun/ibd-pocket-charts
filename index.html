@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 314 -->
+<!-- BUILD_REV: 315 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -11936,7 +11936,7 @@ requestAnimationFrame(alignJournalOrderCostNums);
   }
 
 
-  // === BUILD_REV 314: Unified Financial SSOT Engine (claude-trading-skills reconciliation) ===
+  // === BUILD_REV 315: Unified Financial SSOT Engine (claude-trading-skills reconciliation) ===
   window.computePortfolioSSOT = function() {
     const ledger = Array.isArray(window.LEDGER) ? window.LEDGER : (typeof LEDGER !== 'undefined' && Array.isArray(LEDGER) ? LEDGER : []);
     const opens = ledger.filter(t => String(t.status || '').toUpperCase() === 'OPEN');
@@ -16858,7 +16858,7 @@ function renderGrid() {
       if (inst) state.charts.push(inst);
     };
     if (grid.children.length <= 2 || typeof IntersectionObserver === "undefined") {
-      _mountNow();
+      if (typeof requestAnimationFrame === "function") requestAnimationFrame(_mountNow); else _mountNow();
     } else {
       if (!state._mountQueue) state._mountQueue = [];
       if (!state._pumpMountQueue) {
@@ -17059,12 +17059,17 @@ document.querySelectorAll("#rangeControls .ctrl-btn").forEach(btn => {
 });
 
 renderKpis();
-renderGrid();
+requestAnimationFrame(() => {
+  renderGrid();
+  try { if (window.parent && typeof window.parent.syncAiPicksFrameHeight === 'function') window.parent.syncAiPicksFrameHeight(); } catch (e) {}
+});
 
 // === Patch 88: Receive Live Quotes from Parent & Update Last K-Bar + Volume ===
 window.addEventListener('message', (ev) => {
   if (ev.source !== window.parent || !ev.data || ev.data.type !== 'PM_LIVE_SHEET' || typeof APP_DATA === 'undefined') return;
   if (!window.__ORIG_HELD_ITEMS) window.__ORIG_HELD_ITEMS = (APP_DATA.heldItems || []).slice();
+  const _prevHeldSig = (APP_DATA.heldItems || []).map(x => x.symbol).sort().join(',');
+  const _prevDynSig = JSON.stringify(window.__PM_LIVE_DYN || {});
   const _closedTodaySet = new Set(Array.isArray(ev.data.slExits) ? ev.data.slExits : []);
   const _dtShort = ev.data.latestDate ? String(ev.data.latestDate).slice(5).replace('-', '/') : '';
   if (Array.isArray(ev.data.openSymbols)) {
@@ -17082,8 +17087,14 @@ window.addEventListener('message', (ev) => {
     slTrims: Array.isArray(ev.data.slTrims) ? ev.data.slTrims : [],
     slExits: Array.isArray(ev.data.slExits) ? ev.data.slExits : []
   };
-  try { if (typeof renderGrid === 'function') renderGrid(); } catch (e) {}
+  const _newHeldSig = (APP_DATA.heldItems || []).map(x => x.symbol).sort().join(',');
+  const _newDynSig = JSON.stringify(window.__PM_LIVE_DYN);
+  const _hasDynEvents = window.__PM_LIVE_DYN.tpFills.length > 0 || window.__PM_LIVE_DYN.slTrims.length > 0 || window.__PM_LIVE_DYN.slExits.length > 0;
+  if (_newHeldSig === _prevHeldSig && (!_hasDynEvents || _newDynSig === _prevDynSig)) {
+    return; // Identical to baked SSOT: avoid 2s chart tear-down & flash
+  }
   try { if (typeof renderKpis === 'function') renderKpis(); } catch (e) {}
+  try { if (typeof renderGrid === 'function') requestAnimationFrame(renderGrid); } catch (e) {}
 });
 window.addEventListener('message', (ev) => {
   if (ev.source !== window.parent || !ev.data || ev.data.type !== 'PM_LIVE_QUOTES' || typeof APP_DATA === 'undefined') return;
