@@ -10,9 +10,10 @@ from engine.portfolio_replay import load_trades, replay_portfolio
 from engine.position_audit import audit_open_positions
 from engine.schema_guard import run_schema_guards
 from engine.trade_planner import build_premarket_plan
+from engine.watchlist_charts_builder import build_watchlist_charts
 
 
-def main(settle_live: bool = False):
+def main(settle_live: bool = False, skip_charts: bool = False):
     base = Path(__file__).resolve().parent.parent
     if settle_live:
         res = settle_if_new_bar(base)
@@ -68,6 +69,15 @@ def main(settle_live: bool = False):
         (target / "orders_active.json").write_text(json.dumps(order_plan, ensure_ascii=False, indent=2), encoding="utf-8")
         (target / "scanner.json").write_text(json.dumps({"date": as_of_date, "items": mstate["scanner_t1"]}, ensure_ascii=False, indent=2), encoding="utf-8")
 
+    if not skip_charts:
+        build_watchlist_charts(
+            repo_root=base,
+            as_of_date=as_of_date,
+            scanner_t1=mstate["scanner_t1"],
+            open_positions=portfolio["open_positions"],
+            fetch_live=True,
+        )
+
     s = order_plan["summary"]
     print(
         f"OK | Date={snapshot['as_of_date']} | Next={next_td} | NAV=${portfolio['nav']:,.2f} | "
@@ -80,5 +90,6 @@ def main(settle_live: bool = False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--settle-live", action="store_true", help="Settle prior pre-market orders against live EOD OHLC before replay")
+    parser.add_argument("--skip-charts", action="store_true", help="Skip fetching live OHLCV chart series")
     args = parser.parse_args()
-    main(settle_live=args.settle_live)
+    main(settle_live=args.settle_live, skip_charts=args.skip_charts)
