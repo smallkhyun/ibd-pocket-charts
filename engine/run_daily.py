@@ -10,7 +10,7 @@ from engine.portfolio_replay import load_trades, replay_portfolio
 from engine.position_audit import audit_open_positions
 from engine.schema_guard import run_schema_guards
 from engine.trade_planner import build_premarket_plan
-from engine.watchlist_charts_builder import build_watchlist_charts
+from engine.watchlist_charts_builder import build_watchlist_charts, fetch_t1_and_regime_from_bridge
 
 
 def main(settle_live: bool = False, skip_charts: bool = False):
@@ -20,7 +20,29 @@ def main(settle_live: bool = False, skip_charts: bool = False):
         if not res.get("settled"):
             print(f"AUTO-SETTLE SKIP | {res.get('reason')}")
 
-    mstate = json.loads((base / "data/market_state.json").read_text(encoding="utf-8"))
+    mstate_path = base / "data/market_state.json"
+    mstate = json.loads(mstate_path.read_text(encoding="utf-8"))
+
+    # Sync latest IBD regime + 07A T1 list from AI_Daily_Journal_And_Orders (T1_And_Regime) when live
+    if not skip_charts:
+        try:
+            b_tier, b_dir, b_t1 = fetch_t1_and_regime_from_bridge()
+            changed = False
+            if b_tier and b_tier != mstate.get("ibd_tier"):
+                mstate["ibd_tier"] = b_tier
+                changed = True
+            if b_dir and b_dir != mstate.get("ibd_direction"):
+                mstate["ibd_direction"] = b_dir
+                changed = True
+            if b_t1:
+                mstate["scanner_t1"] = b_t1
+                changed = True
+            if changed:
+                mstate_path.write_text(json.dumps(mstate, ensure_ascii=False, indent=2), encoding="utf-8")
+                print(f"BRIDGE SYNC OK | Tier={mstate['ibd_tier']} ({mstate['ibd_direction']}) | T1={len(mstate['scanner_t1'])}")
+        except Exception as exc:
+            print(f"BRIDGE SYNC FALLBACK | {exc}")
+
     trades = load_trades(base / "data/trades.jsonl")
     as_of_date = mstate["as_of_date"]
     next_td = next_us_trading_day(as_of_date)
