@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD_REV: 310 -->
+<!-- BUILD_REV: 311 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
@@ -11480,40 +11480,76 @@ requestAnimationFrame(alignJournalOrderCostNums);
     const peakEq = (Array.isArray(EQUITY_HISTORY) && EQUITY_HISTORY.length) ? Math.max(...EQUITY_HISTORY.map(x => Number(x.eq || 0))) : nav;
     const curDD = peakEq > 0 ? ((nav - peakEq) / peakEq * 100) : 0;
 
+    // Dynamic 3-trading-day lookback for consecutive loss check
+    const recentCutoff = (Array.isArray(EQUITY_HISTORY) && EQUITY_HISTORY.length >= 3)
+      ? String(EQUITY_HISTORY[EQUITY_HISTORY.length - 3].fullDate || '')
+      : '';
     const closedRows = (Array.isArray(LEDGER) ? LEDGER : []).filter(t => String(t.status || '').toUpperCase() === 'CLOSED');
     const recentLosses = closedRows.filter(t => {
       const cd = String(t.closeDate || t.date || '');
-      return Number(t.realized || t.pnl || 0) < 0 && cd >= '2026-12-15';
+      return Number(t.realized || t.pnl || 0) < 0 && (!recentCutoff || cd >= recentCutoff);
     });
     const breakerStatus = curDD <= -8.0 ? 'HALTED' : (recentLosses.length >= 2 || curDD <= -5.0 ? 'COOLDOWN' : 'CLEAR');
 
-    const snapOrders = (window.__BAKED_SHEET_SNAPSHOT && Array.isArray(window.__BAKED_SHEET_SNAPSHOT.orders))
-      ? window.__BAKED_SHEET_SNAPSHOT.orders : [];
+    // Dynamic market regime & daily caps from FAST_EXPOSURE_SNAPSHOT
+    const expSnap = (typeof FAST_EXPOSURE_SNAPSHOT !== 'undefined' && FAST_EXPOSURE_SNAPSHOT) ? FAST_EXPOSURE_SNAPSHOT : {};
+    const officialRange = String(expSnap.officialIbdRange || '40%–60%');
+    let regimeLabel = '黃燈｜穩步建倉 40%–60%';
+    let dailyExpCap = 10.0;
+    let dailyHeatCap = 1.00;
+    let regimeOk = true;
+    if (officialRange.includes('0%–20%') || officialRange.includes('0%-20%')) {
+      regimeLabel = '紅燈｜防禦控倉 0%–20%';
+      dailyExpCap = 0.0;
+      dailyHeatCap = 0.0;
+      regimeOk = false;
+    } else if (officialRange.includes('20%–40%') || officialRange.includes('20%-40%')) {
+      regimeLabel = '橘燈｜底部試水 20%–40%';
+      dailyExpCap = 7.5;
+      dailyHeatCap = 0.75;
+    } else if (officialRange.includes('60%–80%') || officialRange.includes('60%-80%')) {
+      regimeLabel = '綠燈｜積極推進 60%–80%';
+      dailyExpCap = 15.0;
+      dailyHeatCap = 1.50;
+    } else if (officialRange.includes('80%–100%') || officialRange.includes('80%-100%')) {
+      regimeLabel = '深綠｜滿倉領漲 80%–100%';
+      dailyExpCap = 20.0;
+      dailyHeatCap = 2.00;
+    }
+
+    const snapObj = window.__BAKED_SHEET_SNAPSHOT || {};
+    const snapDate = String(snapObj.date || '');
+    const snapOrders = Array.isArray(snapObj.orders) ? snapObj.orders : [];
+    const opList = Array.isArray(ORDER_PLANS) ? ORDER_PLANS : [];
     const buyOrders = snapOrders.filter(o => String(o.side || '').toUpperCase() === 'BUY' && String(o.status || '').toUpperCase() === 'PENDING');
     let estNewExp = 0;
     let estNewHeat = 0;
-    let allStopsSet = true;
+    let stopsSetCount = 0;
     buyOrders.forEach(o => {
+      const sym = String(o.symbol || '').toUpperCase();
       const px = Number(o.limitPrice || o.stopPrice || 0);
-      const sl = Number(o.initialStopLoss || 0);
       const qty = Number(o.qty || 0);
+      let sl = Number(o.initialStopLoss || 0);
+      if (!(sl > 0)) {
+        const matchOp = opList.find(p => String(p.ticker || '').toUpperCase() === sym && (!snapDate || p.date === snapDate) && String(p.status || '').toUpperCase() === 'PENDING')
+          || opList.find(p => String(p.ticker || '').toUpperCase() === sym && Number(p.sl || 0) > 0);
+        if (matchOp) sl = Number(matchOp.sl || 0);
+      }
       estNewExp += (px * qty) / nav * 100;
-      if (sl <= 0 || px <= 0) allStopsSet = false;
-      if (String(o.symbol || '').toUpperCase() === 'ANET') {
-        estNewHeat += 0;
-      } else if (px > sl && sl > 0) {
-        estNewHeat += ((px - sl) * qty) / nav * 100;
+      if (sl > 0 && px > 0) {
+        stopsSetCount += 1;
+        if (px > sl) estNewHeat += ((px - sl) * qty) / nav * 100;
       }
     });
+    const allStopsSet = (stopsSetCount === buyOrders.length);
 
-    const expOk = estNewExp <= 7.501;
-    const heatOk = estNewHeat <= 0.751;
-    const regimeOk = true;
+    const expOk = estNewExp <= (dailyExpCap + 0.01);
+    const heatOk = estNewHeat <= (dailyHeatCap + 0.01);
 
     let verdict = 'GO';
     let verdictText = 'GO｜允許盤前執行';
     let verdictCls = 'go';
-    if (breakerStatus === 'HALTED' || !regimeOk || !allStopsSet) {
+    if (breakerStatus === 'HALTED' || (!regimeOk && buyOrders.length > 0) || !allStopsSet) {
       verdict = 'NO_GO';
       verdictText = 'NO_GO｜風控閘門攔截';
       verdictCls = 'nogo';
@@ -11533,9 +11569,9 @@ requestAnimationFrame(alignJournalOrderCostNums);
       </div>
       <div class="cts-gate-grid">
         <div class="cts-gate-item">
-          <div class="cts-gate-lbl"><span>市場燈號閘門</span><span class="cts-pill ok">ALLOW</span></div>
-          <div class="cts-gate-val">橘燈｜底部試水 20%–40%</div>
-          <div class="cts-gate-sub">單日新增上限 ≤ 7.5% 曝險 / ≤ 0.75% Heat</div>
+          <div class="cts-gate-lbl"><span>市場燈號閘門</span><span class="cts-pill ${regimeOk ? 'ok' : 'bad'}">${regimeOk ? 'ALLOW' : 'BLOCK'}</span></div>
+          <div class="cts-gate-val">${regimeLabel}</div>
+          <div class="cts-gate-sub">單日新增上限 ≤ ${dailyExpCap.toFixed(1)}% 曝險 / ≤ ${dailyHeatCap.toFixed(2)}% Heat</div>
         </div>
         <div class="cts-gate-item">
           <div class="cts-gate-lbl"><span>回撤／連虧熔斷</span><span class="cts-pill ${breakerStatus === 'CLEAR' ? 'ok' : (breakerStatus === 'COOLDOWN' ? 'warn' : 'bad')}">${breakerStatus}</span></div>
@@ -11548,8 +11584,8 @@ requestAnimationFrame(alignJournalOrderCostNums);
           <div class="cts-gate-sub">生效新買單 ${buyOrders.length} 筆（${buyOrders.map(o => o.symbol).join(' / ') || '無'}）</div>
         </div>
         <div class="cts-gate-item">
-          <div class="cts-gate-lbl"><span>掛單前止損核對</span><span class="cts-pill ${allStopsSet ? 'ok' : 'bad'}">${allStopsSet ? 'PASS' : 'MISSING'}</span></div>
-          <div class="cts-gate-val">${buyOrders.length}/${buyOrders.length} 筆預設硬止損</div>
+          <div class="cts-gate-lbl"><span>下單前止損核對</span><span class="cts-pill ${allStopsSet ? 'ok' : 'bad'}">${allStopsSet ? 'PASS' : 'MISSING'}</span></div>
+          <div class="cts-gate-val">${stopsSetCount}/${buyOrders.length} 筆預設硬止損</div>
           <div class="cts-gate-sub">所有新單皆綁定書面買點與初始止損價</div>
         </div>
       </div>
