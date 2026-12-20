@@ -37,7 +37,30 @@
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
+    overscroll-behavior-y: auto;
   }
+  .ptr-bar {
+    position: fixed; top: 0; left: 50%; z-index: 9999;
+    transform: translate(-50%, -64px);
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 999px;
+    background: rgba(15, 25, 43, 0.96);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    color: #cbd5e1; font-size: 12px; font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    pointer-events: none; opacity: 0;
+    transition: transform 0.18s ease, opacity 0.18s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .ptr-bar.ready { color: #38d39f; border-color: rgba(56, 211, 159, 0.45); }
+  .ptr-bar.loading { color: #60a5fa; border-color: rgba(96, 165, 250, 0.45); }
+  .ptr-ico { display: inline-block; font-size: 13px; line-height: 1; transition: transform 0.18s ease; }
+  .ptr-bar.ready .ptr-ico { transform: rotate(180deg); }
+  .ptr-spin {
+    width: 12px; height: 12px; border-radius: 50%;
+    border: 2px solid rgba(96, 165, 250, 0.28); border-top-color: #60a5fa;
+    animation: ptrRot 0.7s linear infinite; display: inline-block;
+  }
+  @keyframes ptrRot { to { transform: rotate(360deg); } }
   button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
   .tnum { font-variant-numeric: tabular-nums; }
   .up { color: var(--green); } .dn { color: var(--red); } .blu { color: var(--blue); } .amb { color: var(--amber); } .pur { color: var(--purple); } .mut { color: var(--muted); }
@@ -401,6 +424,7 @@
 </style>
 </head>
 <body>
+<div class="ptr-bar" id="ptrBar" aria-hidden="true"><span class="ptr-ico" id="ptrIco">↓</span><span id="ptrTxt">下拉重新整理</span></div>
 <div class="app">
   <!-- Desktop Sidebar -->
   <aside class="side">
@@ -1611,6 +1635,77 @@ async function boot() {
   if (!STATE.snap) return;
   updateHeader(); renderScr(); renderWar(); renderPos(); renderOrd(); renderCal(); renderRev(); renderRules();
 }
+function initPullToRefresh() {
+  const bar = document.getElementById('ptrBar');
+  const ico = document.getElementById('ptrIco');
+  const txt = document.getElementById('ptrTxt');
+  if (!bar || !ico || !txt) return;
+  let startY = 0, startX = 0, pulling = false, active = false, triggered = false;
+  const THRESHOLD = 66;
+  const atTop = () => (window.scrollY || document.documentElement.scrollTop || 0) <= 2;
+  const inBlockedEl = el => {
+    if (!el || !el.closest) return false;
+    if (el.closest('.tv-wrap, .chart-card.zoomed, input, textarea, select')) return true;
+    const sc = el.closest('.tbl-scroll');
+    if (sc && sc.scrollTop > 0) return true;
+    return false;
+  };
+  document.addEventListener('touchstart', e => {
+    if (triggered || e.touches.length !== 1 || !atTop() || inBlockedEl(e.target)) {
+      active = false; pulling = false; return;
+    }
+    startY = e.touches[0].clientY;
+    startX = e.touches[0].clientX;
+    active = true; pulling = false;
+    bar.style.transition = 'none';
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!active || triggered || e.touches.length !== 1) return;
+    const dy = e.touches[0].clientY - startY;
+    const dx = Math.abs(e.touches[0].clientX - startX);
+    if (!pulling) {
+      if (dy < 8) return;
+      if (dx > dy * 0.9 || !atTop()) { active = false; return; }
+      pulling = true;
+    }
+    if (dy <= 0) {
+      bar.style.opacity = '0';
+      bar.style.transform = 'translate(-50%, -64px)';
+      return;
+    }
+    if (e.cancelable) e.preventDefault();
+    const pull = Math.min(92, dy * 0.52);
+    bar.style.opacity = String(Math.min(1, pull / 32));
+    bar.style.transform = `translate(-50%, ${Math.round(pull - 48)}px)`;
+    const ready = pull >= THRESHOLD * 0.78;
+    bar.classList.toggle('ready', ready);
+    txt.textContent = ready ? '放開立即更新' : '下拉重新整理';
+  }, { passive: false });
+  const endPull = () => {
+    if (!active || triggered) return;
+    const ready = pulling && bar.classList.contains('ready');
+    active = false; pulling = false;
+    bar.style.transition = 'transform 0.2s ease, opacity 0.2s ease, color 0.15s ease, border-color 0.15s ease';
+    if (ready) {
+      triggered = true;
+      bar.classList.remove('ready');
+      bar.classList.add('loading');
+      bar.style.opacity = '1';
+      bar.style.transform = 'translate(-50%, 14px)';
+      ico.className = 'ptr-spin';
+      ico.textContent = '';
+      txt.textContent = '重新整理中…';
+      setTimeout(() => { window.location.reload(); }, 180);
+    } else {
+      bar.classList.remove('ready');
+      bar.style.opacity = '0';
+      bar.style.transform = 'translate(-50%, -64px)';
+    }
+  };
+  document.addEventListener('touchend', endPull, { passive: true });
+  document.addEventListener('touchcancel', endPull, { passive: true });
+}
+initPullToRefresh();
 boot();
 </script>
 </body>
