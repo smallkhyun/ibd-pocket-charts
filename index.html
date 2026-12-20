@@ -1249,13 +1249,7 @@ function renderCal() {
       <div class="card-head"><span class="card-title">${STATE.calSel} 交易明細</span><span class="mut" style="font-size:11px;">${selTrades.length} 筆</span></div>
       ${selTrades.length ? selTrades.map(t=>`<div class="short-row tnum"><span><span class="pill ${t.side==='BUY'?'pill-blue':'pill-red'}" style="padding:0 6px;font-size:10px;margin-right:6px;">${t.side}</span><b>${t.ticker}</b> ${t.qty} 股</span><span class="mut">$${Number(t.price||0).toFixed(2)} · ${t.reason||t.tag||''}</span></div>`).join('') : '<div class="mut" style="font-size:12px;">當日無成交異動。</div>'}
     </div>
-    <div class="card">
-      <div class="card-head"><span class="card-title">建倉簡寫與重點摘要</span><span class="pill pill-blue" style="font-size:10px;">紀律</span></div>
-      <div class="short-row"><span><span class="pill pill-blue" style="padding:0 6px;font-size:10px;margin-right:6px;">PLTR</span>T1 試倉突破 · 守均線</span><b class="tnum">$195.77 / SL $184.02</b></div>
-      <div class="short-row"><span><span class="pill pill-blue" style="padding:0 6px;font-size:10px;margin-right:6px;">ANET</span>2 批加碼 · 續守底倉低</span><b class="tnum">$215.28 / SL $199.52</b></div>
-      <div class="short-row"><span><span class="pill pill-green" style="padding:0 6px;font-size:10px;margin-right:6px;">SHOP</span>2R 減半落袋 +$121</span><b class="tnum">保本 $150.78</b></div>
-      <div class="short-row"><span><span class="pill pill-green" style="padding:0 6px;font-size:10px;margin-right:6px;">CPA</span>已推保本 · 零風險續抱</span><b class="tnum">保本 $149.43</b></div>
-    </div>`;
+`;
 }
 
 /* ==================== 6. REPORTS / REVIEW (All original #view-reports functions, obsidian frame) ==================== */
