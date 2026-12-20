@@ -598,7 +598,7 @@
       <div class="live-bar">
         <div class="live-left">
           <span class="live-status" id="mListDate"><span class="ls-lbl">名單</span>—</span>
-          <span class="live-status" id="mLiveStatus"><span class="ls-dot"></span>美股休盤</span>
+          <span class="live-status" id="mLiveStatus" onclick="configureCfLiveUrl()" style="cursor:pointer;" title="點擊設定即時報價網址"><span class="ls-dot"></span>美股休盤</span>
         </div>
         <button type="button" class="live-btn" id="mLiveBtn" onclick="refreshLiveStatus(true)">刷新</button>
       </div>
@@ -703,7 +703,7 @@ const US_HOLIDAYS = new Set([
   '2027-01-01', '2027-01-18', '2027-02-15', '2027-03-26',
   '2027-05-31', '2027-06-18', '2027-07-05', '2027-09-06', '2027-11-25', '2027-12-24'
 ]);
-const CF_LIVE_DEFAULT_URL = 'https://gentle-dust-7421.smallkhyun.workers.dev';
+const CF_LIVE_DEFAULT_URL = ''; // 公開 repo 不寫死帳號名網址；由瀏覽器本機設定（點擊狀態燈填入）
 const CF_LIVE_INTERVAL_MS = 3000; // 盤中正規時段每 3 秒更新一次
 let _cfLiveTimer = null;
 let _cfLiveInFlight = false;
@@ -712,6 +712,19 @@ let _cfLiveLastOk = '';
 function getCfLiveUrl() {
   try { return (localStorage.getItem('pm_cf_proxy_url') || CF_LIVE_DEFAULT_URL).trim().replace(/\/+$/, ''); }
   catch (e) { return CF_LIVE_DEFAULT_URL; }
+}
+function configureCfLiveUrl() {
+  const cur = getCfLiveUrl();
+  const next = window.prompt('請輸入不含帳號名的 Cloudflare Worker 報價網址（留空則關閉即時報價）：', cur);
+  if (next === null) return;
+  const cleaned = next.trim().replace(/\/+$/, '');
+  try {
+    if (cleaned) localStorage.setItem('pm_cf_proxy_url', cleaned);
+    else localStorage.removeItem('pm_cf_proxy_url');
+  } catch (e) {}
+  syncCfLiveTimer();
+  refreshLiveStatus(false);
+  if (cleaned && getUsMarketSession() === 'REGULAR') fetchCfLiveQuotes(true);
 }
 function getUsMarketSession() {
   try {
@@ -879,7 +892,7 @@ function refreshLiveStatus(manual) {
   if (!el) return;
   const sess = getUsMarketSession();
   const map = {
-    REGULAR: ['live', _cfLiveLastOk ? `盤中即時 ${_cfLiveLastOk}` : '盤中即時'],
+    REGULAR: [getCfLiveUrl() ? 'live' : 'warn', getCfLiveUrl() ? (_cfLiveLastOk ? `盤中即時 ${_cfLiveLastOk}` : '盤中即時') : '待設報價網址'],
     PRE: ['warn', '盤前報價'],
     POST: ['warn', '盤後報價'],
     CLOSED: ['', '美股休盤'],
