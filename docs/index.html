@@ -1000,13 +1000,18 @@ function renderWar() {
   const capPct = (rg.max_exposure_pct || 0.6) * 100;
 
   const br = STATE.breadth;
-  const sectors = (br && br.sectors) || [];
-  const maxS = Math.max(1, ...sectors.map(s => Math.max(s.high||0, s.low||0)));
+  const rawSectors = (br && (br.by_sector || br.sectors)) || [];
+  const sectors = rawSectors.map(s => ({
+    name: s.sector || s.name || 'Other',
+    high: Number(s.nh ?? s.high ?? 0),
+    low: Number(s.nl ?? s.low ?? 0),
+  }));
+  const maxS = Math.max(1, ...sectors.map(s => Math.max(s.high, s.low)));
   const nhHtml = sectors.length
     ? sectors.map(s => `<div class="sector-row"><span>${s.name}</span><div class="bar-side left"><span class="tnum">${s.high}</span><div class="bar-track"><div class="bar-fill high" style="width:${Math.round(s.high/maxS*100)}%"></div></div></div><div class="bar-side right"><div class="bar-track"><div class="bar-fill low" style="width:${Math.round(s.low/maxS*100)}%"></div></div><span class="tnum">${s.low}</span></div></div>`).join('')
     : '<div style="font-size:12px;color:var(--dim);padding:6px 0;">尚無市場廣度資料（每日 21:45 UTC 由 market_breadth.yml 自動抓取 SPY+QQQ+IWM 寫入 data/market_breadth.json）。</div>';
 
-  const stages = (br && br.stages) || [];
+  const stages = (br && (br.stage_6d || br.stages)) || [];
   const stHtml = stages.length
     ? stages.map(r => `<div class="stage-row"><span class="tnum mut">${r.date}</span><div class="stage-bar"><div class="seg s1" style="flex:${r.s1}">${r.s1.toFixed(0)}%</div><div class="seg s2" style="flex:${r.s2}">${r.s2.toFixed(0)}%</div><div class="seg s3" style="flex:${r.s3}">${r.s3.toFixed(0)}%</div><div class="seg s4" style="flex:${r.s4}">${r.s4.toFixed(0)}%</div></div></div>`).join('')
     : '<div style="font-size:12px;color:var(--dim);padding:6px 0;">待排程寫入近 6 日 Stage 1–4 佔比。</div>';
