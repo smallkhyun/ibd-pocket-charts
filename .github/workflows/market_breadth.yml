@@ -1,0 +1,31 @@
+name: Build Daily Market Breadth
+
+on:
+  schedule:
+    - cron: '45 21 * * 1-5' # 21:45 UTC (after US market close)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  breadth:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Build market_breadth.json
+        run: python3 scripts/build_market_breadth.py
+      - name: Commit updated breadth data
+        run: |
+          if [ -n "$(git status --porcelain data/market_breadth.json docs/data/market_breadth.json 2>/dev/null)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/market_breadth.json docs/data/market_breadth.json
+            git commit -m "chore: update daily market_breadth.json"
+            git push
+          fi

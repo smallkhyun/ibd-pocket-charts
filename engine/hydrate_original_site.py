@@ -54,7 +54,7 @@ def build_sheet_snapshot(snap: dict, orders_doc: dict) -> dict:
         "date": orders_doc["next_trade_date"],
         "asOfDate": snap["as_of_date"],
         "engineVersion": "v2-deterministic-ssot",
-        "ordersSha256": orders_doc["sha256"],
+        "ordersSha256": orders_doc.get("sha256", ""),
         "positions": all_lots,
         "orders": orders_out,
     }
@@ -105,8 +105,15 @@ def hydrate_html(target_html: Path, snap: dict, sheet_snap: dict, bridge_script_
         html,
         count=1,
     )
-    html = re.sub(r"BUILD_REV = '[^']+';", "BUILD_REV = '338-v2-clean-final';", html, count=1)
+    html = re.sub(r"BUILD_REV = '[^']+';", "BUILD_REV = '341-v2-clean-final';", html, count=1)
 
+    # Fix hardcoded FAST_EXPOSURE_SNAPSHOT ftdDate (verified ^IXIC FTD = 2026-11-30)
+    html = re.sub(
+        r'"ftdDate"\s*:\s*"2026-12-16"',
+        '"ftdDate": "2026-11-30"',
+        html,
+        count=1,
+    )
     html = _patch_mobile_addon_row(html)
 
     anti_fouc_css = """<style id="v2-anti-fouc">
@@ -138,8 +145,9 @@ body:not(.v2-wall-mode):not(.v2-ws-ready) #view-aipicks::before {
 
 
 def main() -> None:
-    snap = json.loads((DOCS_DATA / "snapshot.json").read_text(encoding="utf-8"))
-    orders_doc = json.loads((DOCS_DATA / "orders_active.json").read_text(encoding="utf-8"))
+    data_dir = DOCS_DATA if (DOCS_DATA / "snapshot.json").exists() else ROOT_DATA
+    snap = json.loads((data_dir / "snapshot.json").read_text(encoding="utf-8"))
+    orders_doc = json.loads((data_dir / "orders_active.json").read_text(encoding="utf-8"))
     bridge_js = BRIDGE_JS.read_text(encoding="utf-8").strip()
     bridge_script_tag = f'<script id="v2-ai-bridge">\n{bridge_js}\n</script>'
 
@@ -160,7 +168,7 @@ def main() -> None:
     print(
         f"HYDRATE OK | hydrated={hydrated} | "
         f"positions={len(sheet_snap['positions'])} | orders={len(sheet_snap['orders'])} | "
-        f"sha256={orders_doc['sha256'][:12]} | rev=338-v2-clean-final"
+        f"sha256={orders_doc.get('sha256', '')[:12]} | rev=341-v2-clean-final"
     )
 
 

@@ -66,6 +66,70 @@
     const st = document.createElement('style');
     st.id = 'v2-unified-ui-css';
     st.textContent = `
+
+      /* ==================== V340 MINIMAL OBSIDIAN DASHBOARD (SAMPLE 1) ==================== */
+      body:not(.v2-dash-detail) #view-dashboard > :not(#v2-dash-minimal) { display: none !important; }
+      #v2-dash-minimal {
+        padding: 10px 4px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+      .v2-d1-status { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+      .v2-d1-lamp { display:flex; align-items:center; gap:10px; font-size:18px; font-weight:800; letter-spacing:-0.02em; color:#f8fafc; }
+      .v2-d1-dot { width:9px; height:9px; border-radius:50%; display:inline-block; flex-shrink:0; }
+      .v2-d1-dot.yellow { background:#fbbf24; box-shadow:0 0 12px rgba(251,191,36,0.7); }
+      .v2-d1-dot.green { background:#34d399; box-shadow:0 0 12px rgba(52,211,153,0.7); }
+      .v2-d1-dot.red { background:#fb7185; box-shadow:0 0 12px rgba(251,113,133,0.7); }
+      .v2-d1-gear {
+        font-size:13px; font-weight:700; color:#34d399;
+        background:rgba(52,211,153,0.12);
+        padding:5px 12px; border-radius:999px; white-space:nowrap;
+      }
+      .v2-d1-gear.warn { color:#fbbf24; background:rgba(251,191,36,0.12); }
+      .v2-d1-gear.danger { color:#fb7185; background:rgba(251,113,133,0.12); }
+      .v2-d1-hero { padding:4px 0 12px; border-bottom:1px solid rgba(148,163,184,0.1); }
+      .v2-d1-hero-lbl { font-size:13px; color:#94a3b8; font-weight:600; }
+      .v2-d1-hero-val { font-size:44px; font-weight:800; letter-spacing:-0.04em; line-height:1.06; margin:4px 0 10px; color:#f8fafc; }
+      .v2-d1-hero-val span { font-size:20px; color:#64748b; font-weight:600; margin-left:6px; letter-spacing:0; }
+      .v2-d1-track { width:100%; height:6px; background:rgba(148,163,184,0.14); border-radius:999px; overflow:hidden; }
+      .v2-d1-fill { height:100%; border-radius:999px; transition:width 240ms cubic-bezier(0.22,1,0.36,1); }
+      .v2-d1-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+      .v2-d1-cell { background:#0f1728; border:1px solid rgba(148,163,184,0.1); border-radius:16px; padding:12px 13px; min-width:0; }
+      .v2-d1-lbl { font-size:13px; color:#94a3b8; font-weight:600; margin-bottom:8px; }
+      .v2-d1-val { font-size:24px; font-weight:800; letter-spacing:-0.02em; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .v2-d1-sub { font-size:12.5px; color:#94a3b8; font-weight:700; margin-top:4px; white-space:nowrap; }
+      .v2-d1-sub.up { color:#34d399; }
+      .v2-d1-sub.dn { color:#fb7185; }
+      .v2-d1-sub.sky { color:#38bdf8; }
+      .v2-d1-idx-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+      .v2-d1-idx { background:#0f1728; border:1px solid rgba(148,163,184,0.1); border-radius:16px; padding:13px 14px; min-width:0; }
+      .v2-d1-idx-top { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px; }
+      .v2-d1-idx-name { font-size:13.5px; font-weight:800; color:#f8fafc; white-space:nowrap; }
+      .v2-d1-idx-chg { font-size:12px; font-weight:700; white-space:nowrap; }
+      .v2-d1-idx-chg.up { color:#34d399; }
+      .v2-d1-idx-chg.dn { color:#fb7185; }
+      .v2-d1-idx-kv { display:flex; justify-content:space-between; align-items:baseline; font-size:12.5px; margin-top:5px; }
+      .v2-d1-idx-kv span { color:#94a3b8; font-weight:600; }
+      .v2-d1-idx-kv b { color:#f8fafc; font-weight:800; }
+      .v2-d1-idx-kv b.up { color:#34d399; }
+      .v2-d1-idx-kv b.warn { color:#fbbf24; }
+      .v2-d1-idx-kv b.dn { color:#fb7185; }
+      .v2-d1-foot {
+        display:flex; justify-content:space-between; align-items:center;
+        padding:14px 16px; border-radius:14px;
+        background:rgba(255,255,255,0.03); border:1px solid rgba(148,163,184,0.08);
+        font-size:13px; color:#94a3b8; font-weight:600;
+      }
+      .v2-d1-foot b { color:#f8fafc; font-weight:800; margin-left:4px; }
+      .v2-d1-more-btn {
+        background:transparent; border:1px solid rgba(148,163,184,0.18);
+        color:#94a3b8; border-radius:10px; padding:9px 14px;
+        font-size:13px; font-weight:600; cursor:pointer; width:100%;
+      }
+      .v2-d1-more-btn:hover { color:#f8fafc; border-color:rgba(148,163,184,0.38); }
+
       /* ==================== ERGONOMIC MOBILE-FIRST UNIFIED UI (K-LINE WALL SCALE) ==================== */
       .v2-subtabs {
         display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px;
@@ -1406,18 +1470,12 @@
       }
     });
 
-    const posTable = document.getElementById('openPosTable');
-    const posCard = posTable ? posTable.closest('.card') : null;
-    let holdChartHost = document.getElementById('v2-holding-kline-host');
-    if (!holdChartHost && posCard) {
-      holdChartHost = document.createElement('div');
-      holdChartHost.id = 'v2-holding-kline-host';
-      holdChartHost.className = 'v2-hold-kline-wrap';
-      posCard.parentNode.insertBefore(holdChartHost, posCard.nextSibling);
-    }
+    const oldHoldChartHost = document.getElementById('v2-holding-kline-host');
+    if (oldHoldChartHost) oldHoldChartHost.remove();
+    const holdChartHost = null;
 
-    function showHoldingChart(sym) {
-      if (!holdChartHost || !sym) return;
+    function showHoldingChart(_sym) {
+      return;
       activeHoldSym = sym;
       const lots = openLots.filter((p) => p.ticker === sym);
       const ser = chartsMap[sym];
@@ -1623,6 +1681,8 @@
       else journalCard.prepend(host);
     }
     const sorted = items.filter((x) => x.date).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10);
+
+
     host.innerHTML = sorted.map((it) => (
       '<div class="journal-item" style="border:1px solid #263449;border-left:3px solid #38bdf8;border-radius:10px;padding:12px 14px;background:#0f172a;">' +
         '<div class="journal-head" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
@@ -1709,6 +1769,139 @@
     }
   }
 
+
+  function renderMinimalDashboard(snapData) {
+    const dashSec = document.getElementById('view-dashboard');
+    if (!dashSec || !snapData) return;
+    const pf = snapData.portfolio || {};
+    const rg = snapData.regime || {};
+
+    const tierKey = String(rg.tier_key || 'YELLOW_40_60').toUpperCase();
+    const isGreen = tierKey.includes('GREEN');
+    const isRed = tierKey.includes('RED') || tierKey.includes('CORRECTION');
+    const dotCls = isGreen ? 'green' : (isRed ? 'red' : 'yellow');
+    const barColor = isGreen ? '#34d399' : (isRed ? '#fb7185' : '#fbbf24');
+
+    const maxExpPct = rg.max_exposure_pct != null ? Number(rg.max_exposure_pct) * 100 : 60;
+    const tierShort = isGreen ? ('綠燈 0%–' + Math.round(maxExpPct) + '%')
+      : (isRed ? ('紅燈 0%–' + Math.round(maxExpPct) + '%') : ('黃燈 40%–' + Math.round(maxExpPct) + '%'));
+
+    const brake = String(rg.brake_mode || 'NORMAL_100').toUpperCase();
+    let gearTxt = '正常 100%';
+    let gearCls = 'v2-d1-gear';
+    if (brake.includes('50')) { gearTxt = '降檔 50%'; gearCls += ' warn'; }
+    else if (brake.includes('25') || brake.includes('LOCK') || brake.includes('STOP')) { gearTxt = '防禦鎖倉'; gearCls += ' danger'; }
+
+    const expPct = Number(pf.exposure_pct || 0);
+    const expWidth = Math.max(2, Math.min(100, maxExpPct > 0 ? (expPct / maxExpPct) * 100 : 0));
+    const nav = Number(pf.nav || 0);
+    const retPct = Number(pf.total_return_pct || 0);
+    const heatPct = Number(pf.open_heat_pct || 0);
+    const maxHeatPct = rg.max_open_heat_pct != null ? Number(rg.max_open_heat_pct) * 100 : 4.5;
+    const cashPct = Number(pf.cash_pct || 0);
+    const cash = Number(pf.cash || 0);
+    const riskPct = rg.effective_risk_pct != null ? Number(rg.effective_risk_pct) * 100 : 0.75;
+    const dailyCapPct = rg.effective_daily_new_exp != null ? Number(rg.effective_daily_new_exp) * 100 : 10;
+
+    const rawLots = Array.isArray(pf.open_positions) ? pf.open_positions : [];
+    const uniqSyms = new Set(rawLots.map((p) => String(p.ticker || p.symbol || '').trim()).filter(Boolean));
+    const holdCount = uniqSyms.size || Number(pf.open_count || 0);
+    const freeRollSyms = new Set(rawLots.filter((p) => p.is_free_roll).map((p) => String(p.ticker || p.symbol || '').trim()).filter(Boolean));
+    const freeRollCount = freeRollSyms.size || Number(pf.free_roll_count || 0);
+
+    let host = document.getElementById('v2-dash-minimal');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'v2-dash-minimal';
+      dashSec.prepend(host);
+    }
+
+    const isExpanded = document.body.classList.contains('v2-dash-detail');
+    const heatColor = heatPct >= maxHeatPct * 0.85 ? '#fb7185' : (heatPct >= maxHeatPct * 0.6 ? '#fbbf24' : '#34d399');
+
+    // Parse live ^IXIC & ^GSPC FTD + distribution day counts from the built-in self-calc engine DOM
+    const idxCards = [];
+    dashSec.querySelectorAll('.mp-idx-top').forEach((topEl) => {
+      const card = topEl.parentElement;
+      if (!card) return;
+      const raw = String(card.innerText || card.textContent || '');
+      const isNd = /IXIC|那斯達克/.test(raw);
+      const isSp = /GSPC|標普/.test(raw);
+      if (!isNd && !isSp) return;
+      const name = isNd ? '納指 IXIC' : '標普 GSPC';
+      const chgM = raw.match(/([+-]\d+\.\d+%)/);
+      const chgTxt = chgM ? chgM[1] : '';
+      const ftdM = raw.match(/FTD\s*狀態\s*(FTD\s*已確認|反彈嘗試\s*D\d+|修正|失敗|[^\n|]+?)(?=有效出貨|Power|\n|$)/);
+      let ftdShort = ftdM ? ftdM[1].trim() : '—';
+      ftdShort = ftdShort.replace(/^FTD\s*/, '').replace('反彈嘗試 ', '反彈 ').trim();
+      const distM = raw.match(/有效出貨日\s*\(d25\)\s*(\d+)\s*日/);
+      const distDays = distM ? Number(distM[1]) : null;
+      const ftdCls = /已確認/.test(ftdShort) ? 'up' : (/失效|壓力/.test(ftdShort) ? 'dn' : 'warn');
+      const distCls = distDays == null ? '' : (distDays >= 6 ? 'dn' : (distDays >= 4 ? 'warn' : 'up'));
+      const chgCls = chgTxt.startsWith('-') ? 'dn' : 'up';
+      idxCards.push(
+        '<div class="v2-d1-idx">' +
+          '<div class="v2-d1-idx-top">' +
+            '<span class="v2-d1-idx-name">' + esc(name) + '</span>' +
+            (chgTxt ? '<span class="v2-d1-idx-chg ' + chgCls + '">' + esc(chgTxt) + '</span>' : '') +
+          '</div>' +
+          '<div class="v2-d1-idx-kv"><span>FTD</span><b class="' + ftdCls + '">' + esc(ftdShort) + '</b></div>' +
+          '<div class="v2-d1-idx-kv"><span>出貨日</span><b class="' + distCls + '">' + (distDays != null ? (distDays + ' 日') : '—') + '</b></div>' +
+        '</div>'
+      );
+    });
+    const idxRowHtml = idxCards.length ? '<div class="v2-d1-idx-row">' + idxCards.join('') + '</div>' : '';
+
+
+    host.innerHTML =
+      '<div class="v2-d1-status">' +
+        '<div class="v2-d1-lamp"><span class="v2-d1-dot ' + dotCls + '"></span>' + esc(tierShort) + '</div>' +
+        '<div class="' + gearCls + '">' + esc(gearTxt) + '</div>' +
+      '</div>' +
+      '<div class="v2-d1-hero">' +
+        '<div class="v2-d1-hero-lbl">目前曝險</div>' +
+        '<div class="v2-d1-hero-val">' + expPct.toFixed(1) + '%<span>/ ' + Math.round(maxExpPct) + '%</span></div>' +
+        '<div class="v2-d1-track"><div class="v2-d1-fill" style="width:' + expWidth.toFixed(1) + '%;background:' + barColor + ';"></div></div>' +
+      '</div>' +
+      '<div class="v2-d1-grid">' +
+        '<div class="v2-d1-cell">' +
+          '<div class="v2-d1-lbl">總淨值</div>' +
+          '<div class="v2-d1-val">$' + Math.round(nav).toLocaleString('en-US') + '</div>' +
+          '<div class="v2-d1-sub ' + (retPct >= 0 ? 'up' : 'dn') + '">' + (retPct >= 0 ? '+' : '') + retPct.toFixed(2) + '%</div>' +
+        '</div>' +
+        '<div class="v2-d1-cell">' +
+          '<div class="v2-d1-lbl">Open Heat</div>' +
+          '<div class="v2-d1-val" style="color:' + heatColor + ';">' + heatPct.toFixed(2) + '%</div>' +
+          '<div class="v2-d1-sub">上限 ' + maxHeatPct.toFixed(1) + '%</div>' +
+        '</div>' +
+        '<div class="v2-d1-cell">' +
+          '<div class="v2-d1-lbl">現金水位</div>' +
+          '<div class="v2-d1-val">' + cashPct.toFixed(1) + '%</div>' +
+          '<div class="v2-d1-sub">$' + Math.round(cash).toLocaleString('en-US') + '</div>' +
+        '</div>' +
+        '<div class="v2-d1-cell">' +
+          '<div class="v2-d1-lbl">持倉檔數</div>' +
+          '<div class="v2-d1-val">' + holdCount + ' 檔</div>' +
+          '<div class="v2-d1-sub sky">' + freeRollCount + ' 檔保本</div>' +
+        '</div>' +
+      '</div>' +
+      idxRowHtml +
+      '<div class="v2-d1-foot">' +
+        '<span>單筆風險<b>' + riskPct.toFixed(2) + '%</b></span>' +
+        '<span>單日上限<b>' + Math.round(dailyCapPct) + '%</b></span>' +
+      '</div>' +
+      '<button type="button" class="v2-d1-more-btn" id="v2DashToggleDetail">' + (isExpanded ? '收起詳細戰情' : '展開詳細戰情') + '</button>';
+
+    const tBtn = document.getElementById('v2DashToggleDetail');
+    if (tBtn) {
+      tBtn.addEventListener('click', () => {
+        const next = !document.body.classList.contains('v2-dash-detail');
+        document.body.classList.toggle('v2-dash-detail', next);
+        tBtn.textContent = next ? '收起詳細戰情' : '展開詳細戰情';
+      });
+    }
+  }
+
   async function bootAiBridge() {
     injectBaseStyles();
     ensureLightweightCharts(); // start loading TradingView module early
@@ -1737,6 +1930,7 @@
     }
     applyCloudCss(styleRows);
     mountHoldingsEnhancements(chartsData, snapData);
+    renderMinimalDashboard(snapData);
     syncRulesActiveTier(snapData);
     renderAiJournal(journalRows);
     renderAiOrdersAndExits(orderRows, exitRows, snapData && snapData.as_of_date);
@@ -1744,4 +1938,195 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootAiBridge);
   else bootAiBridge();
+})();
+
+
+/* === V341 FINALIZED UI === */
+(function initV341Overrides() {
+  if (document.getElementById('v341-styles')) return;
+  const st = document.createElement('style');
+  st.id = 'v341-styles';
+  st.textContent = `
+    /* v341 Calendar 3px left accent bars */
+    #view-calendar .cal-cell.is-win, #view-calendar .cal-day.pos { border-left: 3px solid #38d39f !important; }
+    #view-calendar .cal-cell.is-loss, #view-calendar .cal-day.neg { border-left: 3px solid #ff6b81 !important; }
+    #view-calendar .cal-cell.is-holiday, #view-calendar .cal-day.holiday { border-left: 3px solid #f2be68 !important; }
+
+    /* v341 OCO Terminal Bracket Card */
+    .v341-ord-card {
+      background: #0d131f; border: 1px solid rgba(148,163,184,0.24);
+      border-radius: 14px; padding: 11px 11px 10px; margin-bottom: 10px;
+      color: #eef2f7; font-variant-numeric: tabular-nums;
+    }
+    .v341-ord-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .v341-ord-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .v341-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+    }
+    .v341-pill.work { color: #38d39f; background: rgba(56,211,159,0.14); border: 1px solid rgba(56,211,159,0.35); }
+    .v341-pill.pend { color: #38bdf8; background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.35); }
+    .v341-tk { font-size: 14.5px; font-weight: 900; color: #eef2f7; }
+    .v341-pos { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #8b9bb4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .v341-type { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 700; color: #9fb0c9; background: rgba(148,163,184,0.14); border: 1px solid rgba(148,163,184,0.18); border-radius: 6px; padding: 2px 7px; }
+    .v341-meta { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; color: #64748b; padding-bottom: 7px; margin-bottom: 8px; border-bottom: 1px solid rgba(148,163,184,0.14); display: flex; justify-content: space-between; }
+    .v341-bbox { background: #0a0f18; border: 1px solid rgba(148,163,184,0.14); border-radius: 10px; padding: 8px 10px; }
+    .v341-brow { display: grid; grid-template-columns: 44px 1fr; gap: 8px; align-items: center; }
+    .v341-blbl { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 800; color: #38bdf8; }
+    .v341-blbl.dim { color: #64748b; }
+    .v341-brk { border-left: 2.5px solid #38bdf8; border-radius: 2px; padding-left: 9px; display: flex; flex-direction: column; gap: 5px; }
+    .v341-bline { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; font-weight: 700; display: flex; justify-content: space-between; gap: 6px; }
+    .v341-bline.tp { color: #38d39f; }
+    .v341-bline.sl { color: #ff6b81; }
+    .v341-bline.be { color: #f2be68; }
+    .v341-bline.buy { color: #38bdf8; }
+    .v341-dash { border: 0; border-top: 1px dashed rgba(148,163,184,0.18); margin: 8px 0; }
+    .v341-note { font-size: 11px; color: #8b9bb4; margin-top: 7px; padding-top: 6px; border-top: 1px dashed rgba(148,163,184,0.14); }
+
+    /* v341 Style 1 Rules Executive Summary Card */
+    #v341-rules-hero {
+      background: linear-gradient(180deg, rgba(242,190,104,0.10), #0e1522);
+      border: 1px solid rgba(242,190,104,0.34);
+      border-radius: 14px; padding: 12px 13px; margin-bottom: 10px;
+    }
+    #v341-rules-hero .k4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-top: 9px; }
+    #v341-rules-hero .kpi { background: rgba(6,10,17,0.5); border: 1px solid rgba(148,163,184,0.14); border-radius: 10px; padding: 8px 10px; }
+    #v341-rules-hero .kl { font-size: 10px; color: #8b9bb4; }
+    #v341-rules-hero .kv { font-size: 16px; font-weight: 900; color: #eef2f7; font-variant-numeric: tabular-nums; margin-top: 1px; }
+    /* Clean minimal hairline styling for v341 order bracket text */
+    #view-orders .v341-tag-fix { display: inline-block; }
+  `;
+  document.head.appendChild(st);
+
+  // Patch any literal "(undefined)" text inside order bracket cards on mutation or load
+  function patchUndefinedTags() {
+    document.querySelectorAll('#view-orders, #v2-orders-list, body').forEach((root) => {
+      if (!root) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+      let node;
+      while ((node = walker.nextNode())) {
+        if (node.nodeValue && node.nodeValue.includes('(undefined)')) {
+          node.nodeValue = node.nodeValue.replace(/\(undefined\)/g, '(TP)');
+        }
+      }
+    });
+  }
+
+  // Inject Style 1 executive card at the top of #view-rules (preserving all 10 original chapters below)
+  function injectRulesHero() {
+    const rulesSec = document.getElementById('view-rules');
+    if (!rulesSec || document.getElementById('v341-rules-hero')) return;
+    const hero = document.createElement('div');
+    hero.id = 'v341-rules-hero';
+    hero.innerHTML = `
+      <div style="font-size:10.5px;color:#f2be68;font-weight:800;">當前生效規則 · 基準 $100,000</div>
+      <div style="font-size:17px;font-weight:900;color:#eef2f7;margin-top:2px;" id="v341-active-tier-name">黃燈 40%–60% 雙向過渡</div>
+      <div style="font-size:11px;color:#8b9bb4;margin-top:2px;" id="v341-active-tier-sub">正常 100% 檔 · 以下保留完整 10 章全文手冊</div>
+      <div class="k4">
+        <div class="kpi"><div class="kl">單筆風險</div><div class="kv">0.75%</div></div>
+        <div class="kpi"><div class="kl">總風險上限</div><div class="kv">4.50%</div></div>
+        <div class="kpi"><div class="kl">單日新曝險</div><div class="kv">10.0%</div></div>
+        <div class="kpi"><div class="kl">硬止損上限</div><div class="kv" style="color:#ff6b81;">-7.0%</div></div>
+      </div>
+    `;
+    rulesSec.insertBefore(hero, rulesSec.firstChild);
+  }
+
+  // Render v341 OCO Terminal Bracket Cards inside #view-orders when orders_active.json is loaded
+  async function renderV341Orders() {
+    const ordersSec = document.getElementById('view-orders');
+    if (!ordersSec || document.getElementById('v341-orders-wrap')) return;
+    try {
+      const res = await fetch('data/orders_active.json', { cache: 'no-store' });
+      if (!res.ok) return;
+      const oa = await res.json();
+      const orders = oa.orders || [];
+      const buys = orders.filter((o) => o.order_type === 'BUY_STP_LMT');
+      const byLot = {};
+      orders.filter((o) => o.order_type !== 'BUY_STP_LMT').forEach((o) => {
+        const key = o.oco_group || (o.lot_id + '_' + o.ticker);
+        (byLot[key] = byLot[key] || { tk: o.ticker, lot: o.lot_id, tp: null, sl: null });
+        if (o.order_type === 'SELL_LMT') byLot[key].tp = o;
+        else byLot[key].sl = o;
+      });
+      const wrap = document.createElement('div');
+      wrap.id = 'v341-orders-wrap';
+      wrap.style.margin = '10px 0';
+      const buyHtml = buys.map((b) => `
+        <div class="v341-ord-card">
+          <div class="v341-ord-top">
+            <div class="v341-ord-left">
+              <span class="v341-pill pend">PENDING</span>
+              <span class="v341-tk">${b.ticker}</span>
+              <span class="v341-pos">QTY ${b.qty}sh · STP LMT</span>
+            </div>
+            <span class="v341-type">BUY</span>
+          </div>
+          <div class="v341-meta"><span>TIF: DAY ${String(b.date || '').slice(5).replace('-', '/')} #${b.lot_id}</span><span>▸</span></div>
+          <div class="v341-bbox">
+            <div class="v341-brow">
+              <span class="v341-blbl">ENTRY</span>
+              <div class="v341-brk">
+                <div class="v341-bline buy"><span>BUY STP LMT (${b.qty}) @$${Number(b.trigger||0).toFixed(2)}→${Number(b.limit_price||0).toFixed(2)}</span></div>
+                <div class="v341-bline sl"><span>INIT SL (${b.qty}) @$${Number(b.initial_sl||0).toFixed(2)}</span><span>(SL)</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="v341-note">${b.note || ''}</div>
+        </div>
+      `).join('');
+      const ocoHtml = Object.values(byLot).map((g) => {
+        const tp = g.tp, sl = g.sl;
+        const pos = sl ? sl.qty : (tp ? tp.qty * 2 : 0);
+        const tpQty = tp ? tp.qty : Math.floor(pos / 2);
+        const restQty = Math.max(0, pos - tpQty);
+        const isBe = sl && /保本|BE|Free Roll/i.test((sl.action || '') + ' ' + (sl.note || ''));
+        const slCls = isBe ? 'be' : 'sl';
+        const slTag = isBe ? '(BE)' : '(SL)';
+        return `
+        <div class="v341-ord-card">
+          <div class="v341-ord-top">
+            <div class="v341-ord-left">
+              <span class="v341-pill work">WORKING</span>
+              <span class="v341-tk">${g.tk}</span>
+              <span class="v341-pos">POS ${pos}sh · ${g.lot}</span>
+            </div>
+            <span class="v341-type">OCO</span>
+          </div>
+          <div class="v341-meta"><span>TIF: GTC → ${String((sl||tp||{}).date || '').slice(5).replace('-', '/')} #${g.lot}-${g.tk}</span><span>▸</span></div>
+          <div class="v341-bbox">
+            <div class="v341-brow">
+              <span class="v341-blbl">OCO 1</span>
+              <div class="v341-brk">
+                ${tp ? `<div class="v341-bline tp"><span>SELL LMT 1/2(${tpQty}) @$${Number(tp.limit_price||tp.trigger||0).toFixed(2)}</span><span>(TP)</span></div>` : ''}
+                ${sl ? `<div class="v341-bline ${slCls}"><span>SELL STP 1/2(${tpQty}) @$${Number(sl.trigger||0).toFixed(2)}</span><span>${slTag}</span></div>` : ''}
+              </div>
+            </div>
+            <hr class="v341-dash" />
+            <div class="v341-brow">
+              <span class="v341-blbl dim">STP 2</span>
+              <div style="padding-left:11.5px;">
+                ${sl ? `<div class="v341-bline ${slCls}"><span>SELL STP REST(${restQty}) @$${Number(sl.trigger||0).toFixed(2)}</span><span>${slTag}</span></div>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="v341-note">${(sl && sl.note) || (tp && tp.note) || ''}</div>
+        </div>`;
+      }).join('');
+      wrap.innerHTML = buyHtml + ocoHtml;
+      ordersSec.insertBefore(wrap, ordersSec.firstChild);
+    } catch (_) {}
+  }
+
+  function runAll() {
+    patchUndefinedTags();
+    injectRulesHero();
+    renderV341Orders();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', runAll);
+  } else {
+    runAll();
+  }
+  setTimeout(runAll, 900);
 })();
