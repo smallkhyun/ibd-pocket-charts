@@ -169,7 +169,7 @@
     padding: 6px 4px; text-align: center; font-size: 12.5px; font-weight: 700; color: var(--muted);
   }
   .subtab.active { background: var(--blue-soft); border-color: rgba(96,165,250,0.45); color: var(--text); }
-  .cnt-chip { display: inline-block; background: rgba(96,165,250,0.22); color: var(--blue); font-size: 10.5px; padding: 0 5px; border-radius: 999px; margin-left: 3px; }
+  .cnt-chip { display: inline-block; background: rgba(96,165,250,0.22); color: var(--blue); font-size: 11.5px; padding: 0 5px; border-radius: 999px; margin-left: 3px; }
   .table-card { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
   @media (min-width: 960px) { .table-card { flex: 1; } }
   .thead { display: grid; grid-template-columns: 1.32fr 0.84fr 0.78fr 0.82fr; align-items: center; padding: 7px 10px; font-size: 12px; color: var(--muted); font-weight: 700; line-height: 1.2; border-bottom: 1px solid var(--line); flex-shrink: 0; }
@@ -267,7 +267,7 @@
   .rul-ch-b b, .rul-ch-b strong { color: #f1f5f9; }
   .tos-hdr { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 9px 11px 4px; }
   .tos-hdr-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
-  .tos-badge { font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 4px; letter-spacing: .3px; }
+  .tos-badge { font-size: 10.5px; font-weight: 800; padding: 2px 6px; border-radius: 4px; letter-spacing: .3px; }
   .tos-badge.b-working { background: rgba(96,165,250,.18); color: #93c5fd; }
   .tos-badge.b-new { background: rgba(242,190,104,.18); color: #f2be68; }
   .tos-sym { font-size: 14.5px; font-weight: 800; color: #f8fafc; }
@@ -276,7 +276,7 @@
   .tos-meta { display: flex; justify-content: space-between; font-size: 11.5px; color: #64748b; padding: 0 11px 7px; font-variant-numeric: tabular-nums; }
   .tos-leg-box { border-top: 1px solid var(--line); background: #080f1a; padding: 7px 11px; display: flex; flex-direction: column; gap: 5px; }
   .tos-row { display: flex; align-items: flex-start; gap: 8px; }
-  .tos-lbl { flex: 0 0 54px; font-size: 10px; font-weight: 800; padding: 2px 4px; border-radius: 4px; text-align: center; letter-spacing: .2px; }
+  .tos-lbl { flex: 0 0 56px; font-size: 11px; font-weight: 800; padding: 2px 4px; border-radius: 4px; text-align: center; letter-spacing: .2px; }
   .tos-lbl.lbl-buy { background: rgba(96,165,250,.16); color: #60a5fa; }
   .tos-lbl.lbl-oco { background: rgba(56,211,159,.14); color: #38d39f; }
   .tos-lbl.lbl-sl { background: rgba(255,107,129,.15); color: #ff6b81; }
@@ -423,15 +423,15 @@
   .edge-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 8px; }
   @media (min-width: 860px) { .edge-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .ekpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; }
-  .ekpi-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 10.5px; color: var(--muted); font-weight: 700; }
+  .ekpi-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 11.5px; color: var(--muted); font-weight: 700; }
   .ekpi-val { font-size: 18px; font-weight: 800; margin: 3px 0 2px; font-variant-numeric: tabular-nums; }
-  .ekpi-sub { font-size: 10.5px; color: #7e8ea8; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ekpi-sub { font-size: 11.5px; color: #7e8ea8; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .short-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; gap: 8px; }
   .short-row:last-child { border-bottom: 0; }
 
   /* ==================== 6. REPORTS / REVIEW (All original #view-reports functions) ==================== */
   .rep-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
-  .rep-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; white-space: nowrap; }
+  .rep-tbl { width: 100%; border-collapse: collapse; font-size: 12px; white-space: nowrap; }
   .rep-tbl th { position: sticky; top: 0; background: #0c1423; color: var(--muted); font-weight: 700; padding: 7px 9px; border-bottom: 1px solid var(--line); text-align: right; cursor: pointer; }
   .rep-tbl th:first-child, .rep-tbl td:first-child { position: sticky; left: 0; z-index: 2; background: #0c1423; text-align: left; font-weight: 800; border-right: 1px solid var(--line); }
   .rep-tbl td { padding: 7px 9px; border-bottom: 1px solid rgba(148,163,184,0.09); text-align: right; font-variant-numeric: tabular-nums; }
@@ -1193,8 +1193,8 @@ function renderPos() {
       return `<div class="${cls}" style="width:${w.toFixed(1)}%;"></div>`;
     }).join('');
     const sizePill = isMulti
-      ? `<span class="pill pill-blue" style="padding:1px 7px;font-size:10px;">${g.allocPcts.join('% + ')}%</span><span class="pill pill-purple" style="padding:1px 7px;font-size:10px;">${g.lots.length} 批加碼</span>`
-      : `<span class="pill ${g.allFr?'pill-green':'pill-blue'}" style="padding:1px 7px;font-size:10px;">${g.allFr?'Free Roll':(g.totalAlloc+'% 倉位')}</span>`;
+      ? `<span class="pill pill-blue" style="padding:1px 7px;font-size:11px;">${g.allocPcts.join('% + ')}%</span><span class="pill pill-purple" style="padding:1px 7px;font-size:11px;">${g.lots.length} 批加碼</span>`
+      : `<span class="pill ${g.allFr?'pill-green':'pill-blue'}" style="padding:1px 7px;font-size:11px;">${g.allFr?'Free Roll':(g.totalAlloc+'% 倉位')}</span>`;
     const drawerHtml = isMulti
       ? `<div class="lots-drawer">${g.lots.map((lot, idx) => {
           const lr = Number(lot.r_mult||0);
@@ -1211,12 +1211,12 @@ function renderPos() {
       : (() => {
           const p = g.lots[0];
           return `<div class="pos-drawer tnum">
-            <div><div class="mut" style="font-size:10px;">均價</div><b>$${Number(p.entry).toFixed(2)}</b></div>
-            <div><div class="mut" style="font-size:10px;">現價</div><b>$${Number(p.close).toFixed(2)}</b></div>
-            <div><div class="mut" style="font-size:10px;">止損</div><b class="${p.is_free_roll?'up':'dn'}">$${Number(p.active_sl).toFixed(2)}</b></div>
-            <div><div class="mut" style="font-size:10px;">2R 目標</div><b class="blu">$${Number(p.target).toFixed(2)}</b></div>
-            <div><div class="mut" style="font-size:10px;">風險</div><b>${fmtM(p.heat)}</b></div>
-            <div><div class="mut" style="font-size:10px;">財報</div><b>${p.earn||'—'}</b></div>
+            <div><div class="mut" style="font-size:11.5px;">均價</div><b>$${Number(p.entry).toFixed(2)}</b></div>
+            <div><div class="mut" style="font-size:11.5px;">現價</div><b>$${Number(p.close).toFixed(2)}</b></div>
+            <div><div class="mut" style="font-size:11.5px;">止損</div><b class="${p.is_free_roll?'up':'dn'}">$${Number(p.active_sl).toFixed(2)}</b></div>
+            <div><div class="mut" style="font-size:11.5px;">2R 目標</div><b class="blu">$${Number(p.target).toFixed(2)}</b></div>
+            <div><div class="mut" style="font-size:11.5px;">風險</div><b>${fmtM(p.heat)}</b></div>
+            <div><div class="mut" style="font-size:11.5px;">財報</div><b>${p.earn||'—'}</b></div>
           </div>`;
         })();
     return `<div class="pos-card" onclick="this.classList.toggle('open')">
@@ -1229,11 +1229,11 @@ function renderPos() {
             ${over3 ? `<span class="pill pill-purple" style="padding:1px 7px;font-size:10px;">+${r.toFixed(2)}R</span>` : ''}
             ${earnBadgeHtml(g.earn)}
           </div>
-          <div class="mut tnum" style="font-size:11px;margin-top:2px;">${g.qty}/${g.initQty} 股 · ${isMulti?'合計':''}權重 ${g.wtNum.toFixed(1)}% · ${isMulti?'均持':'持倉'} ${g.days} 天${isMulti?'':' · '+g.lots[0].lot_id}</div>
+          <div class="mut tnum" style="font-size:12px;margin-top:2px;">${g.qty}/${g.initQty} 股 · ${isMulti?'合計':''}權重 ${g.wtNum.toFixed(1)}% · ${isMulti?'均持':'持倉'} ${g.days} 天${isMulti?'':' · '+g.lots[0].lot_id}</div>
         </div>
         <div style="text-align:right;" class="tnum">
           <b class="${g.unreal>=0?'up':'dn'}" style="font-size:15px;">${fmtM2(g.unreal,true)}</b>
-          <div class="mut" style="font-size:11px;">${fmtPct(g.pct)} · <b style="color:${col};">${r>=0?'+':''}${r.toFixed(2)}R</b></div>
+          <div class="mut" style="font-size:12px;">${fmtPct(g.pct)} · <b style="color:${col};">${r>=0?'+':''}${r.toFixed(2)}R</b></div>
         </div>
       </div>
       <div class="alloc-row">
@@ -1289,9 +1289,9 @@ function renderPos() {
         <div class="mut" style="font-size:12px;">${uniq.size} 檔 · ${frSet.size} Free Roll</div>
       </div>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);" class="tnum">
-        <div><div class="mut" style="font-size:10.5px;">持倉市值</div><b>${fmtM(pf.market_value)}</b><div class="mut" style="font-size:10.5px;">${(pf.market_value/pf.nav*100).toFixed(1)}%</div></div>
-        <div><div class="mut" style="font-size:10.5px;">風險敞口</div><b>${fmtM(pf.open_heat)}</b><div class="mut" style="font-size:10.5px;">${(pf.open_heat/pf.nav*100).toFixed(2)}%</div></div>
-        <div><div class="mut" style="font-size:10.5px;">已實現</div><b class="dn">${fmtM(pf.realized_pnl,true)}</b><div class="mut" style="font-size:10.5px;">${pf.closed_count} 筆平倉</div></div>
+        <div><div class="mut" style="font-size:11.5px;">持倉市值</div><b>${fmtM(pf.market_value)}</b><div class="mut" style="font-size:11.5px;">${(pf.market_value/pf.nav*100).toFixed(1)}%</div></div>
+        <div><div class="mut" style="font-size:11.5px;">風險敞口</div><b>${fmtM(pf.open_heat)}</b><div class="mut" style="font-size:11.5px;">${(pf.open_heat/pf.nav*100).toFixed(2)}%</div></div>
+        <div><div class="mut" style="font-size:11.5px;">已實現</div><b class="dn">${fmtM(pf.realized_pnl,true)}</b><div class="mut" style="font-size:11.5px;">${pf.closed_count} 筆平倉</div></div>
       </div>
     </div>
     <div class="toolbar">
@@ -1300,7 +1300,7 @@ function renderPos() {
         <button class="fpill ${STATE.posFilt==='risk'?'active':''}" onclick="STATE.posFilt='risk';renderPos();">風險 ${uniq.size-frSet.size}</button>
         <button class="fpill ${STATE.posFilt==='fr'?'active':''}" onclick="STATE.posFilt='fr';renderPos();">FR ${frSet.size}</button>
       </div>
-      <span class="mut" style="font-size:11px;">點卡片展開明細</span>
+      <span class="mut" style="font-size:12px;">點卡片展開明細</span>
     </div>
     <div class="g2">${posHtml}</div>
     <div class="card">
@@ -1473,7 +1473,7 @@ function renderOrd() {
       ${restCards || '<div class="card mut" style="font-size:12.5px;text-align:center;">目前無持倉 OCO</div>'}
       <div class="sec-kicker" style="display:flex;justify-content:space-between;align-items:center;">
         <span>交易指令與簡寫（OCO / STP-LMT）</span>
-        <button class="fpill" id="btnCopyOrd" style="padding:3px 9px;font-size:11px;" onclick="copyOrdCmd();">複製指令</button>
+        <button class="fpill" id="btnCopyOrd" style="padding:4px 10px;font-size:12px;" onclick="copyOrdCmd();">複製指令</button>
       </div>
       <div class="card" style="padding:10px;">
         <div class="ord-cmd-box" id="ordCmdText">${cmdLines.join('\n')}</div>
@@ -1517,9 +1517,9 @@ function renderCal() {
   const gridRows = Object.keys(byWeek).sort().map((wk, wi) => {
     const arr = byWeek[wk], wSum = arr.filter(Boolean).reduce((s,d)=>s+d.diff,0);
     return arr.map(d => !d ? '<div class="cal-cell empty"></div>' : `<div class="cal-cell ${d.isBase?'flat':(d.diff>=0?'win':'loss')} ${STATE.calSel===d.full?'sel':''}" onclick="STATE.calSel='${d.full}';renderCal();">
-      <span class="mut tnum" style="font-size:10px;">${d.date}</span>
-      <span class="tnum ${d.isBase?'':(d.diff>=0?'up':'dn')}" style="font-size:9.5px;font-weight:800;line-height:1.25;">${d.isBase?'起算':(fmtM(d.diff,true)+'<br><span style="font-size:8.5px;opacity:.85;">'+fmtPct(d.pct)+'</span>')}</span>
-    </div>`).join('') + `<div class="cal-wk tnum"><span class="mut" style="font-size:10px;">W${wi+1}</span><b class="${wSum>=0?'up':'dn'}" style="font-size:11px;">${fmtM(wSum,true)}</b></div>`;
+      <span class="mut tnum" style="font-size:11px;">${d.date}</span>
+      <span class="tnum ${d.isBase?'':(d.diff>=0?'up':'dn')}" style="font-size:10.5px;font-weight:800;line-height:1.25;">${d.isBase?'起算':(fmtM(d.diff,true)+'<br><span style="font-size:9.5px;opacity:.9;">'+fmtPct(d.pct)+'</span>')}</span>
+    </div>`).join('') + `<div class="cal-wk tnum"><span class="mut" style="font-size:10.5px;">W${wi+1}</span><b class="${wSum>=0?'up':'dn'}" style="font-size:11.5px;">${fmtM(wSum,true)}</b></div>`;
   }).join('');
   const selTrades = STATE.trades.filter(t => t.date === STATE.calSel);
 
@@ -1658,7 +1658,7 @@ function renderRev() {
     </div>
     <div class="card"><div class="card-head"><span class="card-title">每日淨損益</span></div>${miniLineSvg(dailyPnl,dates,'#38d39f',false,true)}</div>
     <div class="card">
-      <div class="card-head"><span class="card-title">滾動近期績效（Rolling 10 / 20 / 50）</span><span class="mut" style="font-size:10.5px;">左右滑動檢視</span></div>
+      <div class="card-head"><span class="card-title">滾動近期績效（Rolling 10 / 20 / 50）</span><span class="mut" style="font-size:11.5px;">左右滑動檢視</span></div>
       <div class="rep-scroll"><table class="rep-tbl"><thead><tr><th>統計區間</th><th>筆數</th><th>勝率</th><th>PF</th><th>RRR</th><th>總R倍數</th><th>平均獲利</th><th>平均虧損</th></tr></thead><tbody>${rollRows}</tbody></table></div>
     </div>
     <div class="card">
@@ -1672,7 +1672,7 @@ function renderRev() {
       </tbody></table></div>
     </div>
     <div class="card">
-      <div class="card-head"><span class="card-title">成交與持倉流水帳（${ledger.length} 筆）</span><span class="mut" style="font-size:10.5px;">點表頭排序 · 凍結代號</span></div>
+      <div class="card-head"><span class="card-title">成交與持倉流水帳（${ledger.length} 筆）</span><span class="mut" style="font-size:11.5px;">點表頭排序 · 凍結代號</span></div>
       <div class="rep-scroll"><table class="rep-tbl"><thead><tr>
         <th onclick="sortRep('symbol')">Symbol</th><th onclick="sortRep('date')">日期</th><th>策略</th><th>股數</th><th>進場價</th><th>初始止損(%)</th><th>1R風險</th><th>現價/出場</th>
         <th onclick="sortRep('pnl')">損益($)</th><th>損益(%)</th><th onclick="sortRep('r')">R倍數</th><th>天數</th><th>狀態</th>
@@ -1701,13 +1701,13 @@ function renderRules() {
     <div class="hero">
       <div style="display:flex;justify-content:space-between;align-items:center;"><b style="font-size:15px;">當前生效速查卡</b><span class="pill pill-amber">${ti.lbl}</span></div>
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;font-size:12px;" class="tnum">
-        <div><div class="mut" style="font-size:10.5px;">單筆風險</div><b>${ti.risk}</b></div>
-        <div><div class="mut" style="font-size:10.5px;">單日新曝險</div><b>${ti.dayExp}</b></div>
-        <div><div class="mut" style="font-size:10.5px;">總風險上限</div><b>${ti.maxHeat}</b></div>
-        <div><div class="mut" style="font-size:10.5px;">曝險上限</div><b>${ti.cap}</b></div>
+        <div><div class="mut" style="font-size:12px;">單筆風險</div><b>${ti.risk}</b></div>
+        <div><div class="mut" style="font-size:12px;">單日新曝險</div><b>${ti.dayExp}</b></div>
+        <div><div class="mut" style="font-size:12px;">總風險上限</div><b>${ti.maxHeat}</b></div>
+        <div><div class="mut" style="font-size:12px;">曝險上限</div><b>${ti.cap}</b></div>
       </div>
     </div>
-    <div class="card" style="padding:0;overflow:hidden;"><div class="t-row" style="background:var(--panel);color:var(--muted);font-size:11px;font-weight:700;"><span>五燈水位</span><span>單筆</span><span>單日</span><span>總風險</span></div>${tbl}</div>
+    <div class="card" style="padding:0;overflow:hidden;"><div class="t-row" style="background:var(--panel);color:var(--muted);font-size:12px;font-weight:700;"><span>五燈水位</span><span>單筆</span><span>單日</span><span>總風險</span></div>${tbl}</div>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
       <input class="scr-input" placeholder="搜尋 ${rawChs.length || 10} 章規則關鍵字" value="${STATE.rulQ}" oninput="STATE.rulQ=this.value;renderRules();" />
       <button class="fpill" onclick="document.querySelectorAll('.rul-ch').forEach(x=>x.classList.add('open'))">全展</button>
