@@ -1639,37 +1639,57 @@ function renderCal() {
     const p = i === 0 ? 0 : diff / eq[i-1].eq * 100;
     return { date:e.date, full:e.fullDate, diff, pct:p, eq:e.eq, isBase:i===0 };
   });
+  const dayByFull = {};
+  days.forEach(d => { dayByFull[d.full] = d; });
   if (!STATE.calSel && days.length) STATE.calSel = days[days.length-1].full;
+
+  // Build FULL month weekday grid (all Mon-Fri weeks of the current month)
+  const refDate = STATE.snap.as_of_date || (days.length ? days[days.length-1].full : '2026-12-18');
+  const [calY, calM] = refDate.split('-').map(Number); // 1-12
+  const dim = new Date(calY, calM, 0).getDate();
   const byWeek = {};
-  days.forEach(d => {
-    const { monKey, dow } = getIsoMonday(d.full);
-    if (dow > 4) return;
+  for (let day = 1; day <= dim; day++) {
+    const full = `${calY}-${String(calM).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const { monKey, dow } = getIsoMonday(full);
+    if (dow > 4) continue; // Mon-Fri only
     if (!byWeek[monKey]) byWeek[monKey] = [null,null,null,null,null];
-    byWeek[monKey][dow] = d;
-  });
+    const lbl = `${calM}/${String(day).padStart(2,'0')}`;
+    byWeek[monKey][dow] = dayByFull[full] || { date:lbl, full, isEmpty:true };
+  }
+
   const totalPnl = days.slice(1).reduce((s,d)=>s+d.diff,0);
   const totalPct = eq.length > 1 ? (eq[eq.length-1].eq/eq[0].eq - 1)*100 : 0;
   const winDays = days.slice(1).filter(d=>d.diff>0).length;
   const gridRows = Object.keys(byWeek).sort().map((wk, wi) => {
-    const arr = byWeek[wk], wSum = arr.filter(Boolean).reduce((s,d)=>s+d.diff,0);
-    return arr.map(d => !d ? '<div class="cal-cell empty"></div>' : `<div class="cal-cell ${d.isBase?'flat':(d.diff>=0?'win':'loss')} ${STATE.calSel===d.full?'sel':''}" onclick="STATE.calSel='${d.full}';renderCal();">
-      <span class="mut tnum" style="font-size:11px;">${d.date}</span>
-      <span class="tnum ${d.isBase?'':(d.diff>=0?'up':'dn')}" style="font-size:10.5px;font-weight:800;line-height:1.25;">${d.isBase?'起算':(fmtM(d.diff,true)+'<br><span style="font-size:9.5px;opacity:.9;">'+fmtPct(d.pct)+'</span>')}</span>
-    </div>`).join('') + `<div class="cal-wk tnum"><span class="mut" style="font-size:10.5px;">W${wi+1}</span><b class="${wSum>=0?'up':'dn'}" style="font-size:11.5px;">${fmtM(wSum,true)}</b></div>`;
+    const arr = byWeek[wk];
+    const activeDays = arr.filter(d => d && !d.isEmpty && !d.isBase);
+    const hasWkData = activeDays.length > 0;
+    const wSum = activeDays.reduce((s,d)=>s+d.diff,0);
+    return arr.map(d => {
+      if (!d) return '<div class="cal-cell empty"></div>';
+      if (d.isEmpty) return `<div class="cal-cell flat" style="opacity:.48;cursor:default;">
+        <span class="mut tnum" style="font-size:11px;">${d.date}</span>
+        <span class="mut tnum" style="font-size:11px;">—</span>
+      </div>`;
+      return `<div class="cal-cell ${d.isBase?'flat':(d.diff>=0?'win':'loss')} ${STATE.calSel===d.full?'sel':''}" onclick="STATE.calSel='${d.full}';renderCal();">
+        <span class="mut tnum" style="font-size:11px;">${d.date}</span>
+        <span class="tnum ${d.isBase?'':(d.diff>=0?'up':'dn')}" style="font-size:10.5px;font-weight:800;line-height:1.25;">${d.isBase?'起算':(fmtM(d.diff,true)+'<br><span style="font-size:9.5px;opacity:.9;">'+fmtPct(d.pct)+'</span>')}</span>
+      </div>`;
+    }).join('') + `<div class="cal-wk tnum"><span class="mut" style="font-size:10.5px;">W${wi+1}</span><b class="${hasWkData?(wSum>=0?'up':'dn'):'mut'}" style="font-size:11.5px;">${hasWkData?fmtM(wSum,true):'—'}</b></div>`;
   }).join('');
   const selTrades = STATE.trades.filter(t => t.date === STATE.calSel);
 
   document.getElementById('tab-cal').innerHTML = `
     <div class="hero" style="display:flex;justify-content:space-between;align-items:center;">
-      <div><div class="mut" style="font-size:11px;">12 月結算（截至 ${STATE.snap.as_of_date.slice(5).replace('-','/')}）</div><div class="tnum"><b class="${totalPnl>=0?'up':'dn'}" style="font-size:24px;">${fmtM(totalPnl,true)}</b> <span class="${totalPnl>=0?'up':'dn'}" style="font-size:13px;font-weight:700;">${fmtPct(totalPct)}</span></div></div>
-      <div style="text-align:right;font-size:11.5px;" class="mut tnum"><div>淨值 <b style="color:var(--text);">${fmtM(STATE.snap.portfolio.nav)}</b></div><div>勝日 <b style="color:var(--text);">${winDays} / ${days.slice(1).length}</b> · <b style="color:var(--text);">${STATE.trades.length} 筆</b></div></div>
+      <div><div class="mut" style="font-size:11.5px;">${calY} 年 ${calM} 月結算（截至 ${STATE.snap.as_of_date.slice(5).replace('-','/')}）</div><div class="tnum"><b class="${totalPnl>=0?'up':'dn'}" style="font-size:24px;">${fmtM(totalPnl,true)}</b> <span class="${totalPnl>=0?'up':'dn'}" style="font-size:13px;font-weight:700;">${fmtPct(totalPct)}</span></div></div>
+      <div style="text-align:right;font-size:12px;" class="mut tnum"><div>淨值 <b style="color:var(--text);">${fmtM(STATE.snap.portfolio.nav)}</b></div><div>勝日 <b style="color:var(--text);">${winDays} / ${days.slice(1).length}</b> · <b style="color:var(--text);">${STATE.trades.length} 筆</b></div></div>
     </div>
     <div class="card">
       <div class="cal-grid"><div class="cal-hdr">一</div><div class="cal-hdr">二</div><div class="cal-hdr">三</div><div class="cal-hdr">四</div><div class="cal-hdr">五</div><div class="cal-hdr" style="color:var(--text);">週結</div>${gridRows}</div>
     </div>
     <div class="card">
-      <div class="card-head"><span class="card-title">${STATE.calSel} 交易明細</span><span class="mut" style="font-size:11px;">${selTrades.length} 筆</span></div>
-      ${selTrades.length ? selTrades.map(t=>`<div class="short-row tnum"><span><span class="pill ${t.side==='BUY'?'pill-blue':'pill-red'}" style="padding:0 6px;font-size:10px;margin-right:6px;">${t.side}</span><b>${t.ticker}</b> ${t.qty} 股</span><span class="mut">$${Number(t.price||0).toFixed(2)} · ${t.reason||t.tag||''}</span></div>`).join('') : '<div class="mut" style="font-size:12px;">當日無成交異動。</div>'}
+      <div class="card-head"><span class="card-title">${STATE.calSel} 交易明細</span><span class="mut" style="font-size:11.5px;">${selTrades.length} 筆</span></div>
+      ${selTrades.length ? selTrades.map(t=>`<div class="short-row tnum"><span><span class="pill ${t.side==='BUY'?'pill-blue':'pill-red'}" style="padding:0 6px;font-size:10.5px;margin-right:6px;">${t.side}</span><b>${t.ticker}</b> ${t.qty} 股</span><span class="mut">$${Number(t.price||0).toFixed(2)} · ${t.reason||t.tag||''}</span></div>`).join('') : '<div class="mut" style="font-size:12px;">當日無成交異動。</div>'}
     </div>
 `;
 }
