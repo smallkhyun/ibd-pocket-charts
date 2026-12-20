@@ -2130,3 +2130,108 @@
   }
   setTimeout(runAll, 900);
 })();
+
+
+/* === V342 MINIMAL HEADER === */
+(function initV342Header() {
+  if (document.getElementById('v342-header-styles')) return;
+  const st = document.createElement('style');
+  st.id = 'v342-header-styles';
+  st.textContent = `
+    /* v342 Single-line obsidian status + borderless hairline 7-tab bar */
+    #v342-status-line {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 4px 10px 6px;
+      background: rgba(6, 10, 17, 0.92);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+      font-size: 11.5px; color: #8b9bb4;
+      font-variant-numeric: tabular-nums;
+    }
+    #v342-status-line .st-l { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+    #v342-status-line .st-dot {
+      width: 6.5px; height: 6.5px; border-radius: 50%;
+      background: #f2be68; box-shadow: 0 0 8px rgba(242, 190, 104, 0.75);
+      display: inline-block; flex-shrink: 0;
+    }
+    #v342-status-line b { color: #eef2f7; font-weight: 800; }
+    #v342-status-line .st-r { display: flex; align-items: baseline; gap: 5px; font-weight: 800; color: #eef2f7; font-size: 12px; }
+    #v342-status-line .st-chg { font-size: 10.5px; font-weight: 700; color: #38d39f; }
+
+    /* Flatten top nav bar into crisp 2px blue underline hairline tabs */
+    .top-nav, .nav-bar, header nav, .main-tabs {
+      background: rgba(6, 10, 17, 0.94) !important;
+      border: 0 !important;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+    .top-nav button, .nav-bar button, .main-tabs button, .nav-tab, .tab-btn {
+      background: transparent !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      color: #64748b;
+      position: relative;
+    }
+    .top-nav button.active, .nav-bar button.active, .main-tabs button.active,
+    .nav-tab.active, .tab-btn.active,
+    .top-nav button[aria-selected="true"], .nav-bar button[aria-selected="true"] {
+      color: #eef2f7 !important;
+      font-weight: 800 !important;
+      background: transparent !important;
+      box-shadow: inset 0 -2px 0 #38bdf8 !important;
+    }
+  `;
+  document.head.appendChild(st);
+
+  function injectStatusLine() {
+    if (document.getElementById('v342-status-line')) return;
+    const anchor = document.querySelector('.top-nav, .nav-bar, header nav, .main-tabs, nav');
+    if (!anchor || !anchor.parentNode) return;
+    const bar = document.createElement('div');
+    bar.id = 'v342-status-line';
+    bar.innerHTML = `
+      <div class="st-l"><span class="st-dot"></span><span id="v342-st-regime"><b>黃燈</b> 40%–60% · 曝險 16.5%</span></div>
+      <div class="st-r"><span id="v342-st-nav">$100,086</span><span class="st-chg" id="v342-st-chg">+0.09%</span></div>
+    `;
+    anchor.parentNode.insertBefore(bar, anchor);
+  }
+
+  async function syncStatusLine() {
+    try {
+      const res = await fetch('data/snapshot.json', { cache: 'no-store' });
+      if (!res.ok) return;
+      const snap = await res.json();
+      const pf = snap.portfolio || {};
+      const regEl = document.getElementById('v342-st-regime');
+      const navEl = document.getElementById('v342-st-nav');
+      const chgEl = document.getElementById('v342-st-chg');
+      if (navEl && typeof pf.nav === 'number') {
+        navEl.textContent = '$' + Math.round(pf.nav).toLocaleString('en-US');
+      }
+      if (chgEl && typeof pf.total_return_pct === 'number') {
+        const s = pf.total_return_pct >= 0 ? '+' : '';
+        chgEl.textContent = s + pf.total_return_pct.toFixed(2) + '%';
+        chgEl.style.color = pf.total_return_pct >= 0 ? '#38d39f' : '#ff6b81';
+      }
+      if (regEl && typeof pf.exposure_pct === 'number') {
+        const exp = pf.exposure_pct.toFixed(1) + '%';
+        const tier = (snap.regime && snap.regime.tier) || 'YELLOW_40_60';
+        const lbl = tier.startsWith('RED') ? '紅燈' : tier.startsWith('ORANGE') ? '橘燈' : tier.startsWith('GREEN') ? '綠燈' : tier.startsWith('DEEP') ? '深綠' : '黃燈';
+        const rng = tier.startsWith('RED') ? '0%–20%' : tier.startsWith('ORANGE') ? '20%–40%' : tier.startsWith('GREEN') ? '60%–80%' : tier.startsWith('DEEP') ? '80%–100%' : '40%–60%';
+        regEl.innerHTML = '<b>' + lbl + '</b> ' + rng + ' · 曝險 ' + exp;
+      }
+    } catch (_) {}
+  }
+
+  function run() {
+    injectStatusLine();
+    syncStatusLine();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', run);
+  } else {
+    run();
+  }
+  setTimeout(run, 800);
+})();
