@@ -303,15 +303,30 @@ def fetch_universe() -> list[dict]:
     return [{"ticker": k, "sector": v} for k, v in sorted(merged.items())]
 
 
-def compute_stage(close: float, ma150: float, ma150_prev: float) -> int:
-    slope = (ma150 - ma150_prev) / ma150_prev if ma150_prev else 0.0
-    if close > ma150 and slope >= 0.002:
-        return 2  # Stage 2 Advancing
-    if close < ma150 and slope <= -0.002:
-        return 4  # Stage 4 Declining
-    if close >= ma150:
-        return 3  # Stage 3 Topping / Transition
-    return 1      # Stage 1 Basing
+def compute_stage(close: float, ma150: float, ma150_20: float, ma150_60: float) -> int:
+    """Stan Weinstein Stage Analysis (30-week / 150-day MA + slope + prior trend context).
+    - Stage 2 (Advancing): price above MA150 and MA150 rising clearly
+    - Stage 4 (Declining): price below MA150 and MA150 falling clearly
+    - Stage 3 (Topping):   flattening/rolling over after an uptrend, or price breaking below rising MA150
+    - Stage 1 (Basing):    flattening after a downtrend, or price reclaiming falling MA150
+    """
+    slope_20 = (ma150 - ma150_20) / ma150_20 if ma150_20 else 0.0
+    slope_60 = (ma150 - ma150_60) / ma150_60 if ma150_60 else 0.0
+
+    # Clear Stage 2 Advancing
+    if close > ma150 and slope_20 >= 0.008:
+        return 2
+    # Clear Stage 4 Declining
+    if close < ma150 and slope_20 <= -0.008:
+        return 4
+    # Price slipped below a still-rising MA150 -> Topping / Distribution (Stage 3)
+    if close < ma150 and slope_20 > 0.008:
+        return 3
+    # Price reclaimed a still-falling MA150 -> Basing / Accumulation (Stage 1)
+    if close >= ma150 and slope_20 < -0.008:
+        return 1
+    # Flattening MA150 zone (|slope_20| < 0.8% over 4 weeks): use prior 60d trend context
+    return 3 if slope_60 >= 0.0 else 1
 
 
 def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
@@ -369,11 +384,13 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
                 lo_252 = float(closes[-252:].min())
                 if last_c >= hi_252 * 0.999:
                     nh_by_sector[sec] = nh_by_sector.get(sec, 0) + 1
+                    ret_1d = (last_c / float(closes[-2]) - 1.0) * 100 if len(closes) >= 2 else 0.0
                     ret_21 = (last_c / float(closes[-22]) - 1.0) * 100 if len(closes) >= 22 else 0.0
                     new_high_list.append({
                         "ticker": sym,
                         "sector": sec,
                         "close": round(last_c, 2),
+                        "ret_1d": round(ret_1d, 2),
                         "ret_1m": round(ret_21, 2),
                     })
                 elif last_c <= lo_252 * 1.001:
@@ -381,12 +398,14 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
 
                 for offset in range(1, 7):
                     idx = -offset
-                    if len(closes) < 170 + offset:
+                    if len(closes) < 210 + offset:
                         continue
                     c = float(closes[idx])
-                    ma150 = float(closes[idx - 149 : idx + 1 if idx != -1 else None].mean())
-                    ma150_prev = float(closes[idx - 169 : idx - 19].mean())
-                    st = compute_stage(c, ma150, ma150_prev)
+                    end_i = idx + 1 if idx != -1 else None
+                    ma150 = float(closes[idx - 149 : end_i].mean())
+                    ma150_20 = float(closes[idx - 169 : idx - 19].mean())
+                    ma150_60 = float(closes[idx - 209 : idx - 59].mean())
+                    st = compute_stage(c, ma150, ma150_20, ma150_60)
                     d = dates[idx]
                     stage_days.setdefault(d, {1: 0, 2: 0, 3: 0, 4: 0})
                     stage_days[d][st] += 1
@@ -417,7 +436,7 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
             "s4": round(counts[4] / tot * 100, 2),
         })
 
-    new_high_list.sort(key=lambda x: x["ret_1m"], reverse=True)
+    new_high_list.sort(key=lambda x: x.get("ret_1d", x.get("ret_1m", 0)), reverse=True)
     return {
         "as_of": sorted(stage_days.keys())[-1] if stage_days else datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "is_sample": False,
