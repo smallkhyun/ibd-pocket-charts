@@ -857,8 +857,11 @@ function renderScr() {
       </div>
       <div class="chart-card" id="chartCard">
         <div class="chart-head">
-          <span style="display:inline-flex;align-items:center;gap:7px;"><span class="ch-sym" id="chSym">${STATE.selTk}</span><span id="chEarn">${earnBadgeHtml(lookupEarnDate(STATE.selTk))}</span></span>
-          <button type="button" class="zoom-btn" onclick="toggleZoom()" id="zoomBtn">放大</button>
+          <span style="display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;"><span class="ch-sym" id="chSym">${STATE.selTk}</span><span id="chEarn">${earnBadgeHtml(lookupEarnDate(STATE.selTk))}</span><span id="chPat" class="pill pill-dim" style="display:none;white-space:nowrap;"></span></span>
+          <span style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0;">
+            <button type="button" class="zoom-btn${STATE.showPattern!==false?' active':''}" id="patBtn" onclick="togglePattern()" style="${STATE.showPattern!==false?'color:#92c183;border-color:rgba(146,193,131,.55);background:rgba(146,193,131,.12);':''}">型態</button>
+            <button type="button" class="zoom-btn" onclick="toggleZoom()" id="zoomBtn">放大</button>
+          </span>
         </div>
         <div class="chart-meta-row">
           <div class="ma-legend">
@@ -900,6 +903,253 @@ function selectScrTk(sym) {
   if (chEarn) chEarn.innerHTML = earnBadgeHtml(lookupEarnDate(sym));
   requestAnimationFrame(mountTv);
 }
+function togglePattern() {
+  STATE.showPattern = STATE.showPattern === false ? true : false;
+  const b = document.getElementById('patBtn');
+  if (b) {
+    const on = STATE.showPattern !== false;
+    b.classList.toggle('active', on);
+    b.style.color = on ? '#92c183' : '';
+    b.style.borderColor = on ? 'rgba(146,193,131,.55)' : '';
+    b.style.background = on ? 'rgba(146,193,131,.12)' : '';
+  }
+  requestAnimationFrame(mountTv);
+}
+
+/* ==================== MarketSurge Pattern Recognition v2.24 (JS Port) ==================== */
+function detectMsPattern(bars, isWeekly) {
+  const n = bars.length;
+  const bpw = isWeekly ? 1 : 5;
+  const minLen = 5 * bpw;
+  const pkWin = 2 * bpw;
+  if (n <= minLen + 5) return null;
+
+  const rMax = (s, e) => {
+    let mx = -1e18, idx = s;
+    for (let i = Math.max(0, s); i <= Math.min(n - 1, e); i++) {
+      if (bars[i].high > mx) { mx = bars[i].high; idx = i; }
+    }
+    return [mx, idx];
+  };
+  const rMin = (s, e) => {
+    let mn = 1e18, idx = s;
+    for (let i = Math.max(0, s); i <= Math.min(n - 1, e); i++) {
+      if (bars[i].low < mn) { mn = bars[i].low; idx = i; }
+    }
+    return [mn, idx];
+  };
+
+  const curC = bars[n - 1].close;
+  const maxLook = Math.min(n - 1, isWeekly ? 55 : 260);
+  const startMin = Math.max(0, n - maxLook);
+  const minHdlDepEff = 4.0, maxHdlDepStd = 15.0, deepHdlMax = 21.0, maxCupDepth = 35.0;
+  let best = null, bestScore = -1e9;
+
+  for (let lIdx = startMin; lIdx <= n - minLen - 1; lIdx++) {
+    const leftH = bars[lIdx].high;
+    const [wMax] = rMax(lIdx - pkWin, lIdx + pkWin);
+    if (leftH < wMax - 1e-6) continue;
+    if (lIdx > Math.max(startMin, lIdx - 8 * bpw)) {
+      const [preMx] = rMax(Math.max(startMin, lIdx - 8 * bpw), lIdx - 1);
+      if (preMx > leftH * 1.02) continue;
+    }
+    const [earlyHi] = rMax(lIdx + 1, Math.min(n - 1, lIdx + 5 * bpw));
+    if (earlyHi > leftH * 1.015) continue;
+
+    let endIdx = n - 1, brkIdx = -1;
+    for (let k = lIdx + minLen; k < n; k++) {
+      if (bars[k].high > leftH * 1.015) { brkIdx = k; break; }
+    }
+    if (brkIdx !== -1) {
+      if ((n - 1 - brkIdx) > 12 * bpw) continue;
+      endIdx = brkIdx;
+    }
+    const baseBars = endIdx - lIdx;
+    const baseWks = baseBars / bpw;
+    if (baseWks < 5.0 || baseWks > 52.0) continue;
+
+    const [minL, lowIdx] = rMin(lIdx, endIdx);
+    const depthPct = (leftH - minL) / Math.max(leftH, 1e-6) * 100.0;
+    if (depthPct < 8.0 || depthPct > 50.0 || curC < minL * 1.02) continue;
+    const giantPen = (depthPct >= 34.0 && baseWks > 24.0) ? 28.0 : (baseWks > 30.0 ? 14.0 : 0.0);
+
+    // (A) Cup with Handle
+    const minHdlBars = Math.max(1, bpw);
+    const maxHdlBars = (baseWks >= 25.0 ? 16 : 9) * bpw;
+    const maxHdlDepEff = depthPct >= 42.0 ? 30.0 : ((depthPct >= 28.0 && baseWks >= 25.0) ? deepHdlMax : Math.max(maxHdlDepStd, 18.0));
+    if (baseWks >= 6.5 && depthPct >= 12.0) {
+      const rStart = Math.max(lIdx + Math.round(3.5 * bpw), lowIdx + Math.max(1, Math.round(1.5 * bpw)));
+      for (let rIdx = rStart; rIdx <= n - minHdlBars - 1; rIdx++) {
+        const rHi = bars[rIdx].high;
+        const [midMx] = rMax(lowIdx + 1, rIdx);
+        if (rHi < midMx - 1e-6) continue;
+        if (rIdx + 1 < n && bars[rIdx + 1].high > rHi) continue;
+        const rec = (rHi - minL) / Math.max(leftH - minL, 1e-6);
+        if (rec < ((isWeekly && baseWks >= 35.0) ? 0.65 : 0.70) || rHi > leftH * 1.05) continue;
+
+        let hEnd = n - 1, hBrk = -1;
+        const scanLim = Math.min(n - 1, rIdx + maxHdlBars);
+        for (let k = rIdx + minHdlBars; k <= scanLim; k++) {
+          if (bars[k].high > rHi * 1.001) { hBrk = k; break; }
+        }
+        if (hBrk !== -1) {
+          if ((n - 1 - hBrk) > 12 * bpw || curC < rHi * 0.95) continue;
+          if (brkIdx !== -1 && Math.abs(brkIdx - hBrk) < 2 && rHi >= leftH * 0.985) continue;
+          hEnd = hBrk;
+        } else {
+          if (curC > rHi * 1.05 || (rHi - curC) / Math.max(rHi, 1e-6) * 100.0 > 10.0) continue;
+        }
+        const hLen = hEnd - rIdx;
+        if (hLen < minHdlBars || hLen > maxHdlBars) continue;
+        if (hEnd > rIdx + 1) {
+          const [inHdlHi] = rMax(rIdx + 1, hEnd - 1);
+          if (inHdlHi > rHi * 1.001) continue;
+        }
+        const [hLow, hLowIdx] = rMin(rIdx + 1, hEnd);
+        const hDepth = (rHi - hLow) / Math.max(rHi, 1e-6) * 100.0;
+        if (hDepth < minHdlDepEff || hDepth > maxHdlDepEff) continue;
+        if ((rHi + hLow) * 0.5 < (leftH + minL) * 0.5 * 0.92) continue;
+
+        const totBars = hEnd - lIdx, totWks = totBars / bpw;
+        const pen = (depthPct >= 34.0 && totWks > 24.0) ? 28.0 : (totWks > 30.0 ? 12.0 : 0.0);
+        const distP = hBrk !== -1 ? Math.min(Math.abs(curC - rHi) / Math.max(rHi, 1e-6) * 100.0, 8.0) : Math.abs(curC - rHi) / Math.max(rHi, 1e-6) * 100.0;
+        const sc = 104.0 - pen - distP * 2.0 - Math.abs(hDepth - 9.0) * 0.4 + rec * 8.0 + (totWks >= 7.0 && totWks <= 24.0 ? 12.0 : 0.0);
+        if (sc > bestScore) {
+          bestScore = sc;
+          best = { pat:'Cup with Handle', zh:'杯柄', pivot:rHi, depth:depthPct, len:totBars, hdlDep:hDepth, hdlLen:hLen, lIdx, botIdx:lowIdx, rimIdx:rIdx, hdlBot:hLowIdx, endIdx:hEnd, brkIdx:hBrk, leftH, baseLow:minL, botVal:minL, hdlLow:hLow };
+        }
+      }
+    }
+
+    // (B) Double Bottom (W底)
+    if (!isWeekly && baseWks >= 7.0 && depthPct >= 15.0 && depthPct <= 40.0) {
+      const mStart = lIdx + Math.max(2, Math.round(baseBars * 0.20));
+      const mEnd = lIdx + Math.round(baseBars * 0.65);
+      if (mEnd > mStart + 1) {
+        const [midH, midIdx] = rMax(mStart, mEnd);
+        const [leg1L, leg1Idx] = rMin(lIdx, midIdx - 1);
+        const [leg2L, leg2Idx] = rMin(midIdx + 1, endIdx);
+        const recMid = (midH - leg1L) / Math.max(leftH - leg1L, 1e-6);
+        if ((midIdx - leg1Idx) >= bpw && (leg2Idx - midIdx) >= bpw && leg2L < leg1L * 0.99 && recMid >= 0.50 && midH <= leftH * 0.96) {
+          let dbBrk = -1;
+          for (let k = midIdx + 2 * bpw; k < n; k++) {
+            if (bars[k].high > midH * 1.001) { dbBrk = k; break; }
+          }
+          const recentDb = dbBrk !== -1 && (n - 1 - dbBrk) <= 12 * bpw;
+          const dbEnd = recentDb ? dbBrk : n - 1;
+          const dbWks = (dbEnd - lIdx) / bpw;
+          const distP = Math.abs(curC - midH) / Math.max(midH, 1e-6) * 100.0;
+          if ((recentDb ? curC >= midH * 0.97 : distP <= 7.0) && dbWks >= 6.5 && dbWks <= 24.0) {
+            const uc = (leg1L - leg2L) / Math.max(leg1L, 1e-6) * 100.0;
+            const sc = 90.0 + (uc >= 6.0 ? 14.0 : 0.0) - Math.min(distP, 6.0) * 1.2 + (dbWks >= 7.0 && dbWks <= 22.0 ? 8.0 : 0.0);
+            if (sc > bestScore) {
+              bestScore = sc;
+              best = { pat:'Double Bottom', zh:'W底', pivot:midH, depth:(leftH - leg2L) / Math.max(leftH, 1e-6) * 100.0, len:dbEnd - lIdx, hdlDep:0, hdlLen:0, lIdx, botIdx:leg1Idx, rimIdx:midIdx, hdlBot:leg2Idx, endIdx:dbEnd, brkIdx:dbBrk, leftH, baseLow:leg2L, botVal:leg1L, hdlLow:leg2L };
+            }
+          }
+        }
+      }
+    }
+
+    // (C) Cup / Flat Base / Consolidation
+    const distLeft = Math.abs(curC - leftH) / Math.max(leftH, 1e-6) * 100.0;
+    if ((brkIdx !== -1 && curC >= leftH * 0.95) || distLeft <= 30.0) {
+      const effDist = brkIdx !== -1 ? Math.min(distLeft, 6.0) : distLeft;
+      let pat = 'Consolidation', zh = '箱型', sc = (brkIdx === -1 && distLeft > 12.0) ? (60.0 + baseWks * 0.4) : (92.0 - giantPen - effDist * 1.5);
+      if (depthPct <= 15.0 && baseWks >= 5.0 && baseWks <= 12.0 && (brkIdx !== -1 || distLeft <= 13.0)) {
+        pat = 'Flat Base'; zh = '平底'; sc = 98.0 - effDist * 1.5;
+      } else if (depthPct >= 12.0 && depthPct <= 36.0 && baseWks >= 6.0 && baseWks <= 24.0 && (brkIdx !== -1 || distLeft <= 13.0) && (!isWeekly || (brkIdx !== -1 && baseWks >= 12.0 && (lowIdx - lIdx) / Math.max(baseBars, 1) >= 0.25 && (lowIdx - lIdx) / Math.max(baseBars, 1) <= 0.72))) {
+        pat = 'Cup'; zh = '杯型'; sc = 97.0 - effDist * 1.5;
+      }
+      if (sc > bestScore) {
+        bestScore = sc;
+        best = { pat, zh, pivot:leftH, depth:depthPct, len:baseBars, hdlDep:0, hdlLen:0, lIdx, botIdx:lowIdx, rimIdx:-1, hdlBot:-1, endIdx, brkIdx, leftH, baseLow:minL, botVal:minL, hdlLow:null };
+      }
+    }
+  }
+  if (!best) return null;
+  const sma200 = n >= 200 ? bars.slice(-200).reduce((s, b) => s + b.close, 0) / 200 : null;
+  best.isBearish = sma200 != null && curC < sma200;
+  best.hasDefect = best.depth > maxCupDepth || (best.pat === 'Cup with Handle' && best.hdlDep > maxHdlDepStd);
+  best.col = best.isBearish ? '#FF5252' : (best.hasDefect ? '#FF9800' : 'rgb(146, 193, 131)');
+  return best;
+}
+
+function drawMsPattern(chart, bars, viewBars, isWeekly, pat) {
+  if (!pat || !viewBars.length) return;
+  const timeIdx = new Map(viewBars.map((b, i) => [b.time, i]));
+  const inView = idx => idx >= 0 && idx < bars.length && timeIdx.has(bars[idx].time);
+  const pad = 1.0 - 0.015; // 1.5% below candles
+  const addPts = (pts, opts) => {
+    if (pts.length < 2) return;
+    const s = chart.addLineSeries(Object.assign({ priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }, opts));
+    s.setData(pts);
+  };
+  const expBowlPts = (iL, startY, iB, botY, iR, endY, k = 6.0) => {
+    const out = [], expMax = Math.exp(k) - 1.0;
+    const safeBot = Math.max(iL + 1, Math.min(iR - 1, iB));
+    const lLen = safeBot - iL, rLen = iR - safeBot;
+    if (lLen >= 1 && startY > botY) {
+      for (let i = iL; i <= safeBot; i++) {
+        if (!inView(i)) continue;
+        const t = (i - iL) / lLen;
+        out.push({ time: bars[i].time, value: i === safeBot ? botY : botY + (startY - botY) * Math.exp(-k * t) });
+      }
+    }
+    if (rLen >= 1 && endY > botY) {
+      for (let i = safeBot + 1; i <= iR; i++) {
+        if (!inView(i)) continue;
+        const t = (i - safeBot) / rLen;
+        out.push({ time: bars[i].time, value: i === iR ? endY : botY + (endY - botY) * (Math.exp(k * t) - 1.0) / Math.max(expMax, 1e-6) });
+      }
+    }
+    return out;
+  };
+
+  const yLeftLow = Math.max(bars[pat.lIdx].low, pat.leftH * 0.94) * pad;
+  const yRightLow = Math.max(bars[pat.endIdx].low, pat.pivot * 0.94) * pad;
+  const lw = window.innerWidth >= 860 ? 2.6 : 2.2;
+
+  if (pat.pat === 'Cup' && pat.botIdx >= 0) {
+    const yBot = pat.botVal * pad;
+    addPts(expBowlPts(pat.lIdx, Math.max(yLeftLow, yBot * 1.02), pat.botIdx, yBot, pat.endIdx, Math.max(yRightLow, yBot * 1.02)), { color: pat.col, lineWidth: lw });
+  } else if (pat.pat === 'Cup with Handle' && pat.rimIdx > pat.lIdx && pat.botIdx >= 0 && pat.hdlBot >= 0) {
+    const yBot = pat.botVal * pad;
+    const yRimLow = Math.max(bars[pat.rimIdx].low, pat.pivot * 0.95) * pad;
+    const yHdlEnd = Math.min(pat.hdlLow * pad, yRimLow);
+    addPts(expBowlPts(pat.lIdx, yLeftLow, pat.botIdx, yBot, pat.rimIdx, yRimLow), { color: pat.col, lineWidth: lw });
+    if (inView(pat.rimIdx) && inView(pat.hdlBot) && pat.hdlBot > pat.rimIdx) {
+      addPts([{ time: bars[pat.rimIdx].time, value: yRimLow }, { time: bars[pat.hdlBot].time, value: yHdlEnd }], { color: pat.col, lineWidth: lw });
+    }
+    // Pivot dotted line (Cup with Handle)
+    const pEnd = pat.brkIdx >= 0 ? pat.brkIdx : bars.length - 1;
+    if (inView(pat.rimIdx) && inView(pEnd) && pEnd > pat.rimIdx) {
+      addPts([{ time: bars[pat.rimIdx].time, value: pat.pivot }, { time: bars[pEnd].time, value: pat.pivot }], { color: pat.col, lineWidth: 1.6, lineStyle: LightweightCharts.LineStyle.Dotted });
+    }
+  } else if (pat.pat === 'Double Bottom' && pat.rimIdx > pat.lIdx && pat.botIdx >= 0 && pat.hdlBot >= 0) {
+    const yLeg1 = pat.botVal * pad;
+    const yMidLow = Math.max(bars[pat.rimIdx].low, pat.pivot * 0.95) * pad;
+    const yLeg2 = pat.hdlLow * pad;
+    const wPts = [
+      [pat.lIdx, yLeftLow], [pat.botIdx, yLeg1], [pat.rimIdx, yMidLow], [pat.hdlBot, yLeg2], [pat.endIdx, Math.max(yRightLow, yLeg2 * 1.02)]
+    ].filter(([i]) => inView(i)).map(([i, v]) => ({ time: bars[i].time, value: v }));
+    addPts(wPts, { color: pat.col, lineWidth: lw });
+    const pEnd = pat.brkIdx >= 0 ? pat.brkIdx : bars.length - 1;
+    if (inView(pat.rimIdx) && inView(pEnd) && pEnd > pat.rimIdx) {
+      addPts([{ time: bars[pat.rimIdx].time, value: pat.pivot }, { time: bars[pEnd].time, value: pat.pivot }], { color: pat.col, lineWidth: 1.6, lineStyle: LightweightCharts.LineStyle.Dotted });
+    }
+  } else {
+    // Flat Base / Consolidation: top & bottom dotted lines
+    const bEnd = pat.brkIdx >= 0 ? pat.brkIdx : bars.length - 1;
+    if (inView(pat.lIdx) && inView(bEnd) && bEnd > pat.lIdx) {
+      addPts([{ time: bars[pat.lIdx].time, value: pat.pivot }, { time: bars[bEnd].time, value: pat.pivot }], { color: pat.col, lineWidth: 1.6, lineStyle: LightweightCharts.LineStyle.Dotted });
+    }
+    if (inView(pat.lIdx) && inView(pat.endIdx) && pat.endIdx > pat.lIdx) {
+      addPts([{ time: bars[pat.lIdx].time, value: pat.baseLow }, { time: bars[pat.endIdx].time, value: pat.baseLow }], { color: pat.col, lineWidth: 1.6, lineStyle: LightweightCharts.LineStyle.Dotted });
+    }
+  }
+}
+
 function toggleZoom() {
   const c = document.getElementById('chartCard');
   c.classList.toggle('zoomed');
@@ -1114,6 +1364,26 @@ function mountTv() {
   }));
   const vmPts = viewBars.filter(b => b.volMa50 > 0).map(b => ({ time:b.time, value:b.volMa50 }));
   if (vmPts.length) tvChart.addLineSeries({ color:'#38bdf8', lineWidth:1.2, priceScaleId:'vol', priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(vmPts);
+
+  // MarketSurge Pattern Recognition v2.24 overlay
+  const chPat = document.getElementById('chPat');
+  const msPat = detectMsPattern(allBars, isWeekly);
+  if (chPat) {
+    if (msPat) {
+      const unit = isWeekly ? 'w' : 'd';
+      const hTxt = msPat.pat === 'Cup with Handle' ? `·H${msPat.hdlDep.toFixed(0)}%` : '';
+      chPat.textContent = `${msPat.zh} -${msPat.depth.toFixed(0)}%·${msPat.len}${unit}${hTxt}`;
+      chPat.style.display = 'inline-flex';
+      chPat.style.color = msPat.col;
+      chPat.style.borderColor = msPat.isBearish ? 'rgba(255,82,82,.45)' : (msPat.hasDefect ? 'rgba(255,152,0,.45)' : 'rgba(146,193,131,.45)');
+      chPat.style.background = msPat.isBearish ? 'rgba(255,82,82,.12)' : (msPat.hasDefect ? 'rgba(255,152,0,.12)' : 'rgba(146,193,131,.12)');
+    } else {
+      chPat.style.display = 'none';
+    }
+  }
+  if (STATE.showPattern !== false && msPat) {
+    try { drawMsPattern(tvChart, allBars, viewBars, isWeekly, msPat); } catch(_) {}
+  }
 
   const lastVm = lastBar.volMa50 || lastBar.volume || 1;
   const volDiff = Math.round((lastBar.volume / lastVm - 1) * 100);
