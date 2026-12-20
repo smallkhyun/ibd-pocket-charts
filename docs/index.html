@@ -160,7 +160,7 @@
   .pill-dim { color: var(--muted); background: rgba(255,255,255,.04); border-color: var(--line-2); }
 
   /* ==================== 1. SCREENER (1:1 screener_final_sample + LWC 4.2.3) ==================== */
-  .scr-layout { display: flex; flex-direction: column; gap: 7px; flex: 1; min-height: 0; }
+  .scr-layout { display: flex; flex-direction: column-reverse; gap: 7px; flex: 1; min-height: 0; }
   @media (min-width: 960px) {
     .scr-layout { display: grid; grid-template-columns: minmax(395px, 430px) 1fr; gap: 16px; height: 100%; }
     .thead, .trow { padding-left: 12px; padding-right: 12px; }
@@ -227,8 +227,8 @@
   .v2-tv-hud {
     position: absolute; top: 6px; left: 6px; z-index: 6;
     background: rgba(9, 15, 28, 0.82); border: 1px solid rgba(148, 163, 184, 0.22);
-    border-radius: 6px; padding: 3px 7px; font-size: 11px; color: #cbd5e1;
-    font-variant-numeric: tabular-nums; white-space: nowrap; max-width: calc(100% - 62px);
+    border-radius: 6px; padding: 2px 5px; font-size: 10px; letter-spacing: -0.02em; color: #cbd5e1;
+    font-variant-numeric: tabular-nums; white-space: nowrap; max-width: calc(100% - 58px);
     overflow: hidden; text-overflow: ellipsis; pointer-events: none; backdrop-filter: blur(4px);
   }
   .v2-tv-hud strong { color: #eef2f7; font-weight: 700; }
