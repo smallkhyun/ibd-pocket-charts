@@ -30,9 +30,34 @@ WIKI_SP_URLS = {
     "SP400": "https://en.wikipedia.org/wiki/List_of_S%26P_400_companies",
     "SP600": "https://en.wikipedia.org/wiki/List_of_S%26P_600_companies",
 }
+US_EXCHANGE_JSON_URLS = {
+    "NASDAQ": "https://raw.githubusercontent.com/rreichel3/US-Stock-Symbols/main/nasdaq/nasdaq_full_tickers.json",
+    "NYSE": "https://raw.githubusercontent.com/rreichel3/US-Stock-Symbols/main/nyse/nyse_full_tickers.json",
+}
+R2K_LEGACY_CSV_URL = "https://raw.githubusercontent.com/ikoniaris/Russell2000/master/russell_2000_components.csv"
 ISHARES_URLS = {
     "SPY_EQ": "https://www.ishares.com/us/products/239726/ishares-core-sp-500-etf/1467271812596.ajax?fileType=csv&fileName=IVV_holdings&dataType=fund",
     "IWM": "https://www.ishares.com/us/products/239710/ishares-russell-2000-etf/1467271812596.ajax?fileType=csv&fileName=IWM_holdings&dataType=fund",
+}
+
+TARGET_UNIVERSE_SIZE = 2500
+
+SECTOR_NORM = {
+    "Technology": "Information Technology",
+    "Information Technology": "Information Technology",
+    "Finance": "Financials",
+    "Financials": "Financials",
+    "Basic Materials": "Materials",
+    "Materials": "Materials",
+    "Telecommunications": "Communication Services",
+    "Communication Services": "Communication Services",
+    "Health Care": "Health Care",
+    "Consumer Discretionary": "Consumer Discretionary",
+    "Consumer Staples": "Consumer Staples",
+    "Industrials": "Industrials",
+    "Real Estate": "Real Estate",
+    "Utilities": "Utilities",
+    "Energy": "Energy",
 }
 
 BAD_TICKERS = {"-", "--", "USD", "CASH", "MSFUT", "XTSLA", "RTY", "ES", "NQ"}
@@ -131,22 +156,126 @@ def _fetch_wiki_sp_table(name: str, url: str) -> list[dict]:
         return []
 
 
+def _parse_float(val: object) -> float:
+    try:
+        return float(str(val or "0").replace("$", "").replace(",", "").strip() or 0)
+    except Exception:
+        return 0.0
+
+
+def _is_plain_equity_symbol(sym: str) -> bool:
+    if not sym or "-" in sym or len(sym) > 5:
+        return False
+    return bool(re.match(r"^[A-Z]+$", sym))
+
+
+def _fetch_us_exchange_listings() -> list[dict]:
+    """Fetch active NASDAQ + NYSE listings with sector & marketCap from rreichel3/US-Stock-Symbols."""
+    rows = []
+    for ex, url in US_EXCHANGE_JSON_URLS.items():
+        try:
+            data = json.loads(_http_get(url, timeout=30))
+            for r in data:
+                tk = _norm_ticker(r.get("symbol", ""))
+                if not tk or not _is_plain_equity_symbol(tk):
+                    continue
+                raw_sec = (r.get("sector") or "").strip()
+                sec = SECTOR_NORM.get(raw_sec, "")
+                if not sec:
+                    continue
+                name = (r.get("name") or "").lower()
+                # Skip obvious non-common equity instruments
+                if any(k in name for k in ("warrant", "rights", "unit", "preferred", "depositary", "etf", "fund", "trust", "acquisition corp", "note", "bond")):
+                    continue
+                mcap = _parse_float(r.get("marketCap"))
+                vol = _parse_float(r.get("volume"))
+                if mcap <= 0:
+                    continue
+                rows.append({"ticker": tk, "sector": sec, "exchange": ex, "market_cap": mcap, "volume": vol})
+            print(f"FETCH {ex} listings: {len(data)} raw")
+        except Exception as exc:
+            print(f"FETCH {ex} listings warning: {exc}")
+    return rows
+
+
+def _fetch_r2k_legacy_set() -> set[str]:
+    try:
+        text = _http_get(R2K_LEGACY_CSV_URL, timeout=20)
+        out = set()
+        for r in csv.DictReader(io.StringIO(text)):
+            tk = _norm_ticker(r.get("Ticker", ""))
+            if tk:
+                out.add(tk)
+        return out
+    except Exception as exc:
+        print(f"R2K legacy CSV warning: {exc}")
+        return set()
+
+
 def fetch_universe() -> list[dict]:
-    """Build deduplicated S&P 1500 (S&P 500 + 400 + 600) equity list with GICS sectors.
-    Falls back to iShares CSVs or cached universe_2000.json if needed.
+    """Build deduplicated ~2,500-stock US breadth universe:
+    1) S&P 500 (official GICS sector)
+    2) Nasdaq-100 / QQQ core (top 100 active NASDAQ stocks by market cap)
+    3) S&P 400 + S&P 600 (official GICS sector)
+    4) Active Russell 2000 + liquid US small/mid-cap stocks (NASDAQ+NYSE) up to TARGET_UNIVERSE_SIZE.
     """
     merged: dict[str, str] = {}
 
     sp500 = _fetch_sp500_github()
     print(f"FETCH SP500: {len(sp500)} equities")
     for item in sp500:
-        merged.setdefault(item["ticker"], item["sector"])
+        sec = SECTOR_NORM.get(item["sector"], item["sector"])
+        merged.setdefault(item["ticker"], sec)
 
     for name, url in WIKI_SP_URLS.items():
         parsed = _fetch_wiki_sp_table(name, url)
         print(f"FETCH {name}: {len(parsed)} equities")
         for item in parsed:
-            merged.setdefault(item["ticker"], item["sector"])
+            sec = SECTOR_NORM.get(item["sector"], item["sector"])
+            merged.setdefault(item["ticker"], sec)
+
+    listings = _fetch_us_exchange_listings()
+    by_sym = {r["ticker"]: r for r in listings}
+
+    # Add QQQ / Nasdaq-100 proxy (top 100 NASDAQ by market cap)
+    nas_top = sorted(
+        (r for r in listings if r["exchange"] == "NASDAQ"),
+        key=lambda r: r["market_cap"],
+        reverse=True,
+    )[:110]
+    qqq_added = 0
+    for r in nas_top:
+        if r["ticker"] not in merged:
+            merged[r["ticker"]] = r["sector"]
+            qqq_added += 1
+    print(f"ADD QQQ proxy: +{qqq_added} new equities (total={len(merged)})")
+
+    # Add still-active Russell 2000 tickers with verified sector & market cap
+    r2k_set = _fetch_r2k_legacy_set()
+    r2k_added = 0
+    for tk in sorted(r2k_set):
+        if tk in merged:
+            continue
+        r = by_sym.get(tk)
+        if r:
+            merged[tk] = r["sector"]
+            r2k_added += 1
+    print(f"ADD R2K active: +{r2k_added} new equities (total={len(merged)})")
+
+    # Fill to TARGET_UNIVERSE_SIZE with most liquid mid/small-cap US equities ($300M+ market cap)
+    if len(merged) < TARGET_UNIVERSE_SIZE:
+        candidates = sorted(
+            (r for r in listings if r["ticker"] not in merged and r["market_cap"] >= 300_000_000),
+            key=lambda r: (r["market_cap"], r["volume"]),
+            reverse=True,
+        )
+        fill_added = 0
+        for r in candidates:
+            if len(merged) >= TARGET_UNIVERSE_SIZE:
+                break
+            merged[r["ticker"]] = r["sector"]
+            fill_added += 1
+        print(f"ADD liquid US small/mid-cap: +{fill_added} new equities (total={len(merged)})")
 
     if len(merged) < 500:
         for name, url in ISHARES_URLS.items():
@@ -292,7 +421,7 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
     return {
         "as_of": sorted(stage_days.keys())[-1] if stage_days else datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "is_sample": False,
-        "universe_source": "SP1500 (S&P 500+400+600)",
+        "universe_source": "SPY+QQQ+R2K (2,500 US stocks)",
         "universe_count": total_valid,
         "total_nh": sum(nh_by_sector.values()),
         "total_nl": sum(nl_by_sector.values()),
