@@ -1983,6 +1983,12 @@
     .v341-dash { border: 0; border-top: 1px dashed rgba(148,163,184,0.18); margin: 8px 0; }
     .v341-note { font-size: 11px; color: #8b9bb4; margin-top: 7px; padding-top: 6px; border-top: 1px dashed rgba(148,163,184,0.14); }
 
+    
+    /* v344 Hide duplicate legacy rules banner that conflicted with Yellow active tier */
+    #view-rules .regime-banner { display: none !important; }
+    /* v344 Fix placeholder truncation & clean spacing */
+    #view-rules input[type="search"], #view-rules input[type="text"] { font-size: 12.5px !important; }
+
     /* v341 Style 1 Rules Executive Summary Card */
     #v341-rules-hero {
       background: linear-gradient(180deg, rgba(242,190,104,0.10), #0e1522);
@@ -1994,13 +2000,13 @@
     #v341-rules-hero .kl { font-size: 10px; color: #8b9bb4; }
     #v341-rules-hero .kv { font-size: 16px; font-weight: 900; color: #eef2f7; font-variant-numeric: tabular-nums; margin-top: 1px; }
     /* Clean minimal hairline styling for v341 order bracket text */
-    #view-orders .v341-tag-fix { display: inline-block; }
+    #view-ledger .v341-tag-fix { display: inline-block; }
   `;
   document.head.appendChild(st);
 
   // Patch any literal "(undefined)" text inside order bracket cards on mutation or load
   function patchUndefinedTags() {
-    document.querySelectorAll('#view-orders, #v2-orders-list, body').forEach((root) => {
+    document.querySelectorAll('#view-ledger, #v2-orders-list, body').forEach((root) => {
       if (!root) return;
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
       let node;
@@ -2032,9 +2038,9 @@
     rulesSec.insertBefore(hero, rulesSec.firstChild);
   }
 
-  // Render v341 OCO Terminal Bracket Cards inside #view-orders when orders_active.json is loaded
+  // Render v341 OCO Terminal Bracket Cards inside #view-ledger when orders_active.json is loaded
   async function renderV341Orders() {
-    const ordersSec = document.getElementById('view-orders');
+    const ordersSec = document.getElementById('view-ledger');
     if (!ordersSec || document.getElementById('v341-orders-wrap')) return;
     try {
       const res = await fetch('data/orders_active.json', { cache: 'no-store' });
@@ -2234,4 +2240,82 @@
     run();
   }
   setTimeout(run, 800);
+})();
+
+
+/* === V344 LIVE FIXES === */
+(function initV344Fixes() {
+  function syncRulesYellowTier() {
+    const cards = document.querySelectorAll('#rules-tiers .tcard');
+    if (!cards || cards.length < 3) return;
+    cards.forEach((c) => {
+      const isYellow = /40%–60%|黃燈/.test(c.textContent || '');
+      c.classList.toggle('is-active', isYellow);
+      c.classList.toggle('active', isYellow);
+      // update any "目前生效中" badge
+      const badges = c.querySelectorAll('.tcard-badge, .badge, span');
+      badges.forEach((b) => {
+        if (b.textContent && b.textContent.trim() === '目前生效中' && !isYellow) {
+          b.style.display = 'none';
+        }
+      });
+    });
+  }
+  function run() { syncRulesYellowTier(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
+  setTimeout(run, 1100);
+})();
+
+
+/* === V345 MOBILE ANTI-OVERFLOW === */
+(function initV345MobileFixes() {
+  if (document.getElementById('v345-mobile-styles')) return;
+  const st = document.createElement('style');
+  st.id = 'v345-mobile-styles';
+  st.textContent = `
+    @media (max-width: 768px) {
+      /* Global guard against horizontal page bleed on 390px phones */
+      html, body { overflow-x: hidden; max-width: 100vw; }
+
+      /* 1. #view-watchlist table contained scroll & crisp compact spacing */
+      #view-watchlist .table-wrap {
+        max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+        border-radius: 10px;
+      }
+      #view-watchlist .table-wrap table { font-size: 12px !important; }
+      #view-watchlist .table-wrap th,
+      #view-watchlist .table-wrap td { padding: 6px 6px !important; white-space: nowrap; }
+
+      /* 2. #view-ledger Worst-Case table contained scroll + tuned OCO bracket wrapping */
+      #view-ledger .table-wrap {
+        max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      }
+      #view-ledger .tos-oco-grp {
+        grid-template-columns: 44px minmax(0, 1fr) !important;
+        gap: 6px !important;
+      }
+      #view-ledger .tos-leg-row,
+      #view-ledger .v341-bline {
+        flex-wrap: wrap !important;
+        overflow-wrap: anywhere !important;
+        word-break: break-word !important;
+        font-size: 11px !important;
+      }
+
+      /* 3. #view-aipicks K-line timeframe & legend wrap cleanly without clipping */
+      #view-aipicks .v2-tf-strip {
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+      }
+      #view-aipicks .v2-legend-mini {
+        flex-wrap: wrap !important;
+        overflow: visible !important;
+        justify-content: flex-start !important;
+        width: 100% !important;
+        gap: 4px 10px !important;
+      }
+    }
+  `;
+  document.head.appendChild(st);
 })();

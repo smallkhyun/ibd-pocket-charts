@@ -105,7 +105,7 @@ def hydrate_html(target_html: Path, snap: dict, sheet_snap: dict, bridge_script_
         html,
         count=1,
     )
-    html = re.sub(r"BUILD_REV = '[^']+';", "BUILD_REV = '343-v2-clean-final';", html, count=1)
+    html = re.sub(r"BUILD_REV = '[^']+';", "BUILD_REV = '345-v2-clean-final';", html, count=1)
 
     # Fix hardcoded FAST_EXPOSURE_SNAPSHOT ftdDate (verified ^IXIC FTD = 2026-11-30)
     html = re.sub(
@@ -113,6 +113,11 @@ def hydrate_html(target_html: Path, snap: dict, sheet_snap: dict, bridge_script_
         '"ftdDate": "2026-11-30"',
         html,
         count=1,
+    )
+    # Root-fix literal "(undefined)" on SELL LMT 1/2 tpTag
+    html = html.replace(
+        "const tpTag = tp.tag ? ' (' + tp.tag + ')' : '';",
+        "const tpTag = (tp.tag && tp.tag !== 'undefined' && tp.tag !== 'null') ? ' (' + tp.tag + ')' : ' (TP)';"
     )
     html = _patch_mobile_addon_row(html)
 
@@ -168,7 +173,7 @@ def main() -> None:
     print(
         f"HYDRATE OK | hydrated={hydrated} | "
         f"positions={len(sheet_snap['positions'])} | orders={len(sheet_snap['orders'])} | "
-        f"sha256={orders_doc.get('sha256', '')[:12]} | rev=343-v2-clean-final"
+        f"sha256={orders_doc.get('sha256', '')[:12]} | rev=345-v2-clean-final"
     )
 
 
