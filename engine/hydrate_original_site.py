@@ -69,8 +69,12 @@ def _patch_mobile_addon_row(html: str) -> str:
     return html
 
 
-def hydrate_html(target_html: Path, snap: dict, sheet_snap: dict, bridge_script_tag: str) -> None:
+def hydrate_html(target_html: Path, snap: dict, sheet_snap: dict, bridge_script_tag: str) -> str:
     html = target_html.read_text(encoding="utf-8", errors="replace")
+
+    if "400-clean-obsidian" in html:
+        assert "script.google.com/macros" not in html, "Legacy Apps Script URL still present!"
+        return "400-clean-obsidian"
 
     eq_json = json.dumps(snap["equity_history"], ensure_ascii=False)
     html, n_eq = re.subn(
@@ -139,7 +143,6 @@ body:not(.v2-wall-mode):not(.v2-ws-ready) #view-aipicks::before {
 
     # Always strip any prior v2-ai-bridge (even if misplaced inside aiPicksTemplate) and append before the OUTERMOST </body>
     html = re.sub(r'\s*<script id="v2-ai-bridge">.*?</script>\s*', '\n', html, flags=re.S)
-    # Clean any stray duplicated </body>\n</html> right before </script> of aiPicksTemplate
     idx = html.rfind("</body>")
     assert idx != -1, f"Missing </body> in {target_html}"
     html = html[:idx] + f"{bridge_script_tag}\n" + html[idx:]
@@ -147,13 +150,14 @@ body:not(.v2-wall-mode):not(.v2-ws-ready) #view-aipicks::before {
     assert "script.google.com/macros" not in html, "Legacy Apps Script URL still present!"
     assert 'id="v2-ai-bridge"' in html, "AI bridge script missing!"
     target_html.write_text(html, encoding="utf-8")
+    return "345-v2-clean-final"
 
 
 def main() -> None:
     data_dir = DOCS_DATA if (DOCS_DATA / "snapshot.json").exists() else ROOT_DATA
     snap = json.loads((data_dir / "snapshot.json").read_text(encoding="utf-8"))
     orders_doc = json.loads((data_dir / "orders_active.json").read_text(encoding="utf-8"))
-    bridge_js = BRIDGE_JS.read_text(encoding="utf-8").strip()
+    bridge_js = BRIDGE_JS.read_text(encoding="utf-8").strip() if BRIDGE_JS.exists() else ""
     bridge_script_tag = f'<script id="v2-ai-bridge">\n{bridge_js}\n</script>'
 
     sheet_snap = build_sheet_snapshot(snap, orders_doc)
@@ -165,15 +169,16 @@ def main() -> None:
     (ROOT_DATA / "sheet_snapshot.json").write_text(payload, encoding="utf-8")
 
     hydrated = []
+    rev_tag = "400-clean-obsidian"
     for candidate in [REPO / "index.html", REPO / "docs/index.html"]:
         if candidate.exists():
-            hydrate_html(candidate, snap, sheet_snap, bridge_script_tag)
+            rev_tag = hydrate_html(candidate, snap, sheet_snap, bridge_script_tag)
             hydrated.append(str(candidate.relative_to(REPO)))
 
     print(
         f"HYDRATE OK | hydrated={hydrated} | "
         f"positions={len(sheet_snap['positions'])} | orders={len(sheet_snap['orders'])} | "
-        f"sha256={orders_doc.get('sha256', '')[:12]} | rev=345-v2-clean-final"
+        f"sha256={orders_doc.get('sha256', '')[:12]} | rev={rev_tag}"
     )
 
 
