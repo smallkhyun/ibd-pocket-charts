@@ -697,15 +697,34 @@ window.addEventListener('hashchange', () => {
 });
 document.querySelectorAll('#mNavList button, #dNavList button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
 
+const US_HOLIDAYS = new Set([
+  '2026-01-01', '2026-01-19', '2026-02-16', '2026-04-03', '2026-05-25', '2026-06-19',
+  '2026-07-03', '2026-09-07', '2026-11-26', '2026-12-25',
+  '2027-01-01', '2027-01-18', '2027-02-15', '2027-03-26',
+  '2027-05-31', '2027-06-18', '2027-07-05', '2027-09-06', '2027-11-25', '2027-12-24'
+]);
+const CF_LIVE_DEFAULT_URL = 'https://gentle-dust-7421.smallkhyun.workers.dev';
+const CF_LIVE_INTERVAL_MS = 3000; // 盤中正規時段每 3 秒更新一次
+let _cfLiveTimer = null;
+let _cfLiveInFlight = false;
+let _cfLiveLastOk = '';
+
+function getCfLiveUrl() {
+  try { return (localStorage.getItem('pm_cf_proxy_url') || CF_LIVE_DEFAULT_URL).trim().replace(/\/+$/, ''); }
+  catch (e) { return CF_LIVE_DEFAULT_URL; }
+}
 function getUsMarketSession() {
   try {
     const parts = new Intl.DateTimeFormat('en-US', {
       timeZone: 'America/New_York',
+      year: 'numeric', month: '2-digit', day: '2-digit',
       weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
     }).formatToParts(new Date());
     const gp = t => (parts.find(x => x.type === t) || {}).value || '';
     const wd = gp('weekday');
     if (wd === 'Sat' || wd === 'Sun') return 'CLOSED';
+    const ymd = `${gp('year')}-${gp('month')}-${gp('day')}`;
+    if (US_HOLIDAYS.has(ymd)) return 'CLOSED';
     const hm = (parseInt(gp('hour') || '0', 10) % 24) * 100 + parseInt(gp('minute') || '0', 10);
     if (hm >= 930 && hm < 1600) return 'REGULAR';
     if (hm >= 400 && hm < 930) return 'PRE';
@@ -713,19 +732,161 @@ function getUsMarketSession() {
     return 'CLOSED';
   } catch (e) { return 'CLOSED'; }
 }
+function collectLiveSymbols() {
+  const s = new Set();
+  if (STATE.snap && STATE.snap.portfolio && Array.isArray(STATE.snap.portfolio.open_positions)) {
+    STATE.snap.portfolio.open_positions.forEach(p => { if (p && p.ticker) s.add(String(p.ticker).toUpperCase()); });
+  }
+  if (STATE.wc) {
+    (STATE.wc.t1 || []).forEach(r => { const tk = r.ticker || r.sym; if (tk) s.add(String(tk).toUpperCase()); });
+    (STATE.wc.ibd_2w || []).forEach(r => { const tk = r.ticker || r.sym; if (tk) s.add(String(tk).toUpperCase()); });
+    Object.keys(STATE.wc.charts || {}).forEach(tk => { if (tk) s.add(String(tk).toUpperCase()); });
+  }
+  return Array.from(s);
+}
+function applyLiveQuotesToState(quotes) {
+  if (!quotes) return 0;
+  let updated = 0;
+  const pf = STATE.snap && STATE.snap.portfolio;
+  if (pf && Array.isArray(pf.open_positions)) {
+    let totalMv = 0;
+    let totalUnrealized = 0;
+    pf.open_positions.forEach(p => {
+      const q = quotes[p.ticker];
+      if (q && Number(q.close) > 0) {
+        const px = +Number(q.close).toFixed(2);
+        const qty = Number(p.qty || 0);
+        const entry = Number(p.entry || 0);
+        const sl = Number(p.initial_sl || p.active_sl || 0);
+        p.close = px;
+        p.mkt_val = +(px * qty).toFixed(2);
+        p.unrealized = +((px - entry) * qty).toFixed(2);
+        p.pct = entry > 0 ? +(((px - entry) / entry) * 100).toFixed(2) : 0;
+        const init1R = Math.max(0, (entry - sl) * qty);
+        p.r_mult = init1R > 0 ? +(p.unrealized / init1R).toFixed(2) : p.r_mult;
+        updated++;
+      }
+      totalMv += Number(p.mkt_val || 0);
+      totalUnrealized += Number(p.unrealized || 0);
+    });
+    if (updated > 0) {
+      pf.market_value = +totalMv.toFixed(2);
+      if (pf.cash != null) pf.nav = +(Number(pf.cash) + totalMv).toFixed(2);
+      pf.unrealized_pnl = +totalUnrealized.toFixed(2);
+    }
+  }
+  if (STATE.wc) {
+    ['t1', 'ibd_2w'].forEach(k => {
+      (STATE.wc[k] || []).forEach(r => {
+        const tk = String(r.ticker || r.sym || '').toUpperCase();
+        const q = quotes[tk];
+        if (q && Number(q.close) > 0) {
+          r.close = +Number(q.close).toFixed(2);
+          const bp = Number(r.buy_point || r.pivot || 0);
+          if (bp > 0) r.dist_pct = +(((r.close - bp) / bp) * 100).toFixed(2);
+        }
+      });
+    });
+    const charts = STATE.wc.charts || {};
+    Object.keys(quotes).forEach(tk => {
+      const q = quotes[tk];
+      const ch = charts[tk];
+      if (!q || !ch || !(Number(q.close) > 0) || !Array.isArray(ch.ohlc) || !ch.ohlc.length) return;
+      const px = +Number(q.close).toFixed(2);
+      const last = ch.ohlc[ch.ohlc.length - 1];
+      if (Array.isArray(last) && last.length >= 5) {
+        if (q.date && q.date > last[0]) {
+          ch.ohlc.push([q.date, px, px, px, px, Number(q.volume || 0)]);
+        } else {
+          last[4] = px;
+          if (px > last[2]) last[2] = px;
+          if (px < last[3]) last[3] = px;
+          if (Number(q.volume) > 0) last[5] = Number(q.volume);
+        }
+        ch.close = px;
+      }
+    });
+  }
+  return updated;
+}
+async function fetchCfLiveQuotes(isManual) {
+  if (_cfLiveInFlight) return;
+  const sess = getUsMarketSession();
+  // 盤前、盤後、休盤一律不自動更新（僅盤中正規時段 3 秒更新）
+  if (!isManual && sess !== 'REGULAR') return;
+  const baseUrl = getCfLiveUrl();
+  const syms = collectLiveSymbols();
+  if (!baseUrl || !syms.length) return;
+  _cfLiveInFlight = true;
+  try {
+    const resp = await fetch(`${baseUrl}?symbols=${encodeURIComponent(syms.join(','))}`, { cache: 'no-store' });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    const quotes = data && (data.quotes || data);
+    const n = applyLiveQuotesToState(quotes);
+    const now = new Date();
+    _cfLiveLastOk = [now.getHours(), now.getMinutes(), now.getSeconds()].map(v => String(v).padStart(2, '0')).join(':');
+    const el = document.getElementById('mLiveStatus');
+    if (el && sess === 'REGULAR') {
+      el.innerHTML = `<span class="ls-dot live"></span>盤中即時 ${_cfLiveLastOk}`;
+    }
+    if (n > 0) {
+      if (STATE.tab === 'pos' && typeof renderPos === 'function') renderPos();
+      else if (STATE.tab === 'war' && typeof renderWar === 'function') renderWar();
+      else if (STATE.tab === 'scr') {
+        document.querySelectorAll('#tab-scr .trow').forEach(btn => {
+          const tk = btn.dataset.sym;
+          const q = quotes[tk];
+          if (!q || !(Number(q.close) > 0)) return;
+          const pxEl = btn.querySelector('.c-px');
+          if (pxEl) pxEl.textContent = '$' + Number(q.close).toFixed(2);
+        });
+      }
+    }
+  } catch (err) {
+    const el = document.getElementById('mLiveStatus');
+    if (el && getUsMarketSession() === 'REGULAR') {
+      el.innerHTML = `<span class="ls-dot warn"></span>盤中離線`;
+    }
+  } finally {
+    _cfLiveInFlight = false;
+  }
+}
+function syncCfLiveTimer() {
+  if (_cfLiveTimer) { clearInterval(_cfLiveTimer); _cfLiveTimer = null; }
+  // 嚴格限定：僅美股正規盤中（REGULAR）啟動 3 秒自動輪詢；盤前、盤後、休盤全數暫停
+  if (getUsMarketSession() !== 'REGULAR') return;
+  _cfLiveTimer = setInterval(() => {
+    if (document.hidden) return;
+    if (getUsMarketSession() !== 'REGULAR') {
+      clearInterval(_cfLiveTimer);
+      _cfLiveTimer = null;
+      refreshLiveStatus(false);
+      return;
+    }
+    fetchCfLiveQuotes(false);
+  }, CF_LIVE_INTERVAL_MS);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  syncCfLiveTimer();
+  if (getUsMarketSession() === 'REGULAR') fetchCfLiveQuotes(false);
+  else refreshLiveStatus(false);
+});
 function refreshLiveStatus(manual) {
   const el = document.getElementById('mLiveStatus');
   const btn = document.getElementById('mLiveBtn');
   if (!el) return;
   const sess = getUsMarketSession();
   const map = {
-    REGULAR: ['live', '盤中即時'],
+    REGULAR: ['live', _cfLiveLastOk ? `盤中即時 ${_cfLiveLastOk}` : '盤中即時'],
     PRE: ['warn', '盤前報價'],
     POST: ['warn', '盤後報價'],
     CLOSED: ['', '美股休盤'],
   };
   const [cls, txt] = map[sess] || map.CLOSED;
   el.innerHTML = `<span class="ls-dot${cls ? ' ' + cls : ''}"></span>${txt}`;
+  syncCfLiveTimer();
   if (manual && btn) {
     btn.textContent = '更新中';
     Promise.all([
@@ -736,6 +897,7 @@ function refreshLiveStatus(manual) {
       if (sn) STATE.snap = sn;
       if (od) STATE.orders = od;
       if (wc) STATE.wc = wc;
+      if (sess === 'REGULAR') fetchCfLiveQuotes(true);
       btn.textContent = '已更新';
       setTimeout(() => { btn.textContent = '刷新'; }, 1000);
       renderAll();
@@ -2632,6 +2794,8 @@ function initPullToRefresh() {
 setTab(getSavedTab());
 initPullToRefresh();
 boot();
+syncCfLiveTimer();
+if (getUsMarketSession() === 'REGULAR') fetchCfLiveQuotes(false);
 </script>
 </body>
 </html>
