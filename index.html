@@ -1108,7 +1108,8 @@ function drawMsPattern(chart, bars, viewBars, isWeekly, pat) {
 
   const yLeftLow = Math.max(bars[pat.lIdx].low, pat.leftH * 0.94) * pad;
   const yRightLow = Math.max(bars[pat.endIdx].low, pat.pivot * 0.94) * pad;
-  const lw = window.innerWidth >= 860 ? 2.6 : 2.2;
+  const lw = window.innerWidth >= 860 ? 3 : 2.5;
+  const pivLw = window.innerWidth >= 860 ? 3.5 : 3;
 
   if (pat.pat === 'Cup' && pat.botIdx >= 0) {
     const yBot = pat.botVal * pad;
@@ -1121,10 +1122,10 @@ function drawMsPattern(chart, bars, viewBars, isWeekly, pat) {
     if (inView(pat.rimIdx) && inView(pat.hdlBot) && pat.hdlBot > pat.rimIdx) {
       addPts([{ time: bars[pat.rimIdx].time, value: yRimLow }, { time: bars[pat.hdlBot].time, value: yHdlEnd }], { color: pat.col, lineWidth: lw });
     }
-    // Pivot dotted line (Cup with Handle)
+    // Pivot dashed line above handle (bold & prominent)
     const pEnd = pat.brkIdx >= 0 ? pat.brkIdx : bars.length - 1;
     if (inView(pat.rimIdx) && inView(pEnd) && pEnd > pat.rimIdx) {
-      addPts([{ time: bars[pat.rimIdx].time, value: pat.pivot }, { time: bars[pEnd].time, value: pat.pivot }], { color: pat.col, lineWidth: 1.6, lineStyle: LightweightCharts.LineStyle.Dotted });
+      addPts([{ time: bars[pat.rimIdx].time, value: pat.pivot }, { time: bars[pEnd].time, value: pat.pivot }], { color: pat.col, lineWidth: pivLw, lineStyle: LightweightCharts.LineStyle.Dashed });
     }
   } else if (pat.pat === 'Double Bottom' && pat.rimIdx > pat.lIdx && pat.botIdx >= 0 && pat.hdlBot >= 0) {
     const yLeg1 = pat.botVal * pad;
@@ -1136,16 +1137,16 @@ function drawMsPattern(chart, bars, viewBars, isWeekly, pat) {
     addPts(wPts, { color: pat.col, lineWidth: lw });
     const pEnd = pat.brkIdx >= 0 ? pat.brkIdx : bars.length - 1;
     if (inView(pat.rimIdx) && inView(pEnd) && pEnd > pat.rimIdx) {
-      addPts([{ time: bars[pat.rimIdx].time, value: pat.pivot }, { time: bars[pEnd].time, value: pat.pivot }], { color: pat.col, lineWidth: 1.6, lineStyle: LightweightCharts.LineStyle.Dotted });
+      addPts([{ time: bars[pat.rimIdx].time, value: pat.pivot }, { time: bars[pEnd].time, value: pat.pivot }], { color: pat.col, lineWidth: pivLw, lineStyle: LightweightCharts.LineStyle.Dashed });
     }
   } else {
-    // Flat Base / Consolidation: top & bottom dotted lines
+    // Flat Base / Consolidation: top & bottom dashed lines (bold & prominent)
     const bEnd = pat.brkIdx >= 0 ? pat.brkIdx : bars.length - 1;
     if (inView(pat.lIdx) && inView(bEnd) && bEnd > pat.lIdx) {
-      addPts([{ time: bars[pat.lIdx].time, value: pat.pivot }, { time: bars[bEnd].time, value: pat.pivot }], { color: pat.col, lineWidth: 1.6, lineStyle: LightweightCharts.LineStyle.Dotted });
+      addPts([{ time: bars[pat.lIdx].time, value: pat.pivot }, { time: bars[bEnd].time, value: pat.pivot }], { color: pat.col, lineWidth: pivLw, lineStyle: LightweightCharts.LineStyle.Dashed });
     }
     if (inView(pat.lIdx) && inView(pat.endIdx) && pat.endIdx > pat.lIdx) {
-      addPts([{ time: bars[pat.lIdx].time, value: pat.baseLow }, { time: bars[pat.endIdx].time, value: pat.baseLow }], { color: pat.col, lineWidth: 1.6, lineStyle: LightweightCharts.LineStyle.Dotted });
+      addPts([{ time: bars[pat.lIdx].time, value: pat.baseLow }, { time: bars[pat.endIdx].time, value: pat.baseLow }], { color: pat.col, lineWidth: pivLw, lineStyle: LightweightCharts.LineStyle.Dashed });
     }
   }
 }
