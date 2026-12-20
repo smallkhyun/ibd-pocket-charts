@@ -480,7 +480,7 @@ function renderScr() {
       <div class="scr-left">
         <div class="subtabs">
           <button class="subtab ${STATE.scrPool==='pos'?'active':''}" onclick="STATE.scrPool='pos';renderScr();">持倉<span class="cnt-chip">${uniqPos}</span></button>
-          <button class="subtab ${STATE.scrPool==='t1'?'active':''}" onclick="STATE.scrPool='t1';renderScr();">T1<span class="cnt-chip">${(wc.t1||[]).length}</span></button>
+          <button class="subtab ${STATE.scrPool==='t1'?'active':''}" onclick="STATE.scrPool='t1';renderScr();">自選<span class="cnt-chip">${(wc.t1||[]).length}</span></button>
           <button class="subtab ${STATE.scrPool==='ibd'?'active':''}" onclick="STATE.scrPool='ibd';renderScr();">IBD<span class="cnt-chip">${(wc.ibd_2w||[]).length}</span></button>
         </div>
         <div class="table-card">
