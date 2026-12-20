@@ -171,6 +171,9 @@
   .trow.sel { background: rgba(96,165,250,0.13); box-shadow: inset 3px 0 0 var(--blue); }
   .sym { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 4px; line-height: 1.1; }
   .rs-pill { font-size: 10.5px; font-weight: 800; color: var(--purple); background: var(--purple-soft); padding: 1px 5px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+  .rs-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+  .rs-dot.nh { background: #34d399; }
+  .rs-dot.bp { background: #f472b6; }
   .ind { font-size: 10.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
   .num { text-align: right; font-variant-numeric: tabular-nums; font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
   .r { text-align: right; }
@@ -647,8 +650,18 @@ function renderScr() {
   const inZone = d => d >= -5 && d <= 2;
   const go = STATE.scrPool === 'pos' ? rows : rows.filter(x => inZone(x.dist));
   const wait = STATE.scrPool === 'pos' ? [] : rows.filter(x => !inZone(x.dist));
+  const rsDotHtml = sym => {
+    const ch = ((STATE.wc && STATE.wc.charts) || {})[sym];
+    if (!ch || !ch.ohlc || !ch.ohlc.length || !Array.isArray(ch.rs_dots)) return '';
+    const lastIdx = ch.ohlc.length - 1;
+    const hit = ch.rs_dots.find(d => Array.isArray(d) && d[0] === lastIdx);
+    if (!hit) return '';
+    if (hit[1] === 2) return '<i class="rs-dot bp" title="RSNHBP"></i>';
+    if (hit[1] === 1) return '<i class="rs-dot nh" title="RSNH"></i>';
+    return '';
+  };
   const rowHtml = x => `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
-    <div><div class="sym">${x.sym}<span class="rs-pill">${x.rs1m}</span></div><div class="ind">${x.ind} · ${x.dt}</div></div>
+    <div><div class="sym">${x.sym}<span class="rs-pill">${x.rs1m}</span>${rsDotHtml(x.sym)}</div><div class="ind">${x.ind} · ${x.dt}</div></div>
     <div class="num">$${x.close.toFixed(2)}</div>
     <div class="num ${x.chg>=0?'up':'dn'}">${fmtPct(x.chg)}</div>
     <div class="num ${x.dist>0?'up':(inZone(x.dist)?'blu':'mut')}">${fmtPct(x.dist)}</div>
