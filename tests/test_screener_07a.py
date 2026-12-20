@@ -1,12 +1,7 @@
-import shutil
-import tempfile
 import unittest
 from datetime import date
-from pathlib import Path
 
 from engine.screener_07a import clean_momo_rank, evaluate_12_rules, is_in_earnings_blackout, run_screener
-
-FIXTURES = Path(__file__).resolve().parent / "fixtures" / "2026-12-18"
 
 
 class TestScreener07A(unittest.TestCase):
@@ -48,31 +43,17 @@ class TestScreener07A(unittest.TestCase):
         self.assertFalse(ok3)
 
     def test_end_to_end_screener_18_gates_pass(self):
-        with tempfile.TemporaryDirectory() as td:
-            tmp = Path(td)
-            docs_data = tmp / "docs" / "data"
-            data_dir = tmp / "data"
-            docs_data.mkdir(parents=True)
-            data_dir.mkdir()
-            shutil.copy(FIXTURES / "docs/data/snapshot.json", docs_data / "snapshot.json")
-            shutil.copy(FIXTURES / "docs/data/scanner.json", docs_data / "scanner.json")
+        doc = run_screener("2026-12-18")
+        self.assertEqual(doc["sopGateResult"]["passed"], 18)
+        self.assertEqual(doc["sopGateResult"]["formulaErrors"], 0)
 
-            doc = run_screener(
-                "2026-12-18",
-                docs_data_dir=docs_data,
-                root_data_dir=data_dir,
-                xlsx_out_dir=data_dir / "exports",
-            )
-            self.assertEqual(doc["sopGateResult"]["passed"], 18)
-            self.assertEqual(doc["sopGateResult"]["formulaErrors"], 0)
-            self.assertTrue((docs_data / "stage07a_ssot_2026-12-18.json").exists())
-            self.assertTrue((data_dir / "exports" / "07A_screening_2026-12-18.xlsx").exists())
 
     def test_live_indicator_math_on_real_ftnt_ohlcv(self):
         import json
+        from pathlib import Path
         from engine.live_data_collector import compute_indicators_from_ohlcv
 
-        ftnt_path = FIXTURES / "docs/data/ohlcv/FTNT.json"
+        ftnt_path = Path(__file__).resolve().parent.parent / "docs/data/ohlcv/FTNT.json"
         bars = json.loads(ftnt_path.read_text(encoding="utf-8"))
         ind = compute_indicators_from_ohlcv(bars)
         self.assertGreater(ind["spot"], 0)

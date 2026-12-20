@@ -282,18 +282,8 @@ def export_xlsx(xlsx_path: Path, pool_sorted: List[Dict[str, Any]], t1_list: Lis
     return True
 
 
-def run_screener(
-    as_of_str: str | None = None,
-    live: bool = False,
-    docs_data_dir: Path | str | None = None,
-    root_data_dir: Path | str | None = None,
-    xlsx_out_dir: Path | str | None = None,
-) -> Dict[str, Any]:
-    docs_data = Path(docs_data_dir) if docs_data_dir is not None else DOCS_DATA
-    root_data = Path(root_data_dir) if root_data_dir is not None else ROOT_DATA
-    xlsx_dir = Path(xlsx_out_dir) if xlsx_out_dir is not None else XLSX_OUT_DIR
-
-    snap_path = docs_data / "snapshot.json"
+def run_screener(as_of_str: str | None = None, live: bool = False) -> Dict[str, Any]:
+    snap_path = DOCS_DATA / "snapshot.json"
     open_tickers: Set[str] = set()
     inferred_date = date.today().isoformat()
     if snap_path.exists():
@@ -304,8 +294,8 @@ def run_screener(
     as_of = parse_date(as_of_str or inferred_date) or date.today()
 
     # Load live Yahoo Finance + Google Sheets when --live is enabled (with safe fallback)
-    uni_path = root_data / "universe_07a.json"
-    scan_path = docs_data / "scanner.json"
+    uni_path = ROOT_DATA / "universe_07a.json"
+    scan_path = DOCS_DATA / "scanner.json"
     raw_pool = []
     if live:
         try:
@@ -320,7 +310,7 @@ def run_screener(
                 raw_pool = live_rows
                 if not as_of_str and live_rows[0].get("asOfDate"):
                     as_of = parse_date(live_rows[0]["asOfDate"]) or as_of
-                ohlcv_dir = docs_data / "ohlcv"
+                ohlcv_dir = DOCS_DATA / "ohlcv"
                 ohlcv_dir.mkdir(parents=True, exist_ok=True)
                 for sym, b_list in bars_map.items():
                     (ohlcv_dir / f"{sym}.json").write_text(json.dumps(b_list[-120:]), encoding="utf-8")
@@ -381,11 +371,11 @@ def run_screener(
             for i, r in enumerate(t1_list)
         ],
     }
-    docs_data.mkdir(parents=True, exist_ok=True)
-    ssot_out = docs_data / f"stage07a_ssot_{as_of.isoformat()}.json"
+    DOCS_DATA.mkdir(parents=True, exist_ok=True)
+    ssot_out = DOCS_DATA / f"stage07a_ssot_{as_of.isoformat()}.json"
     ssot_out.write_text(json.dumps(ssot_doc, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    xlsx_path = xlsx_dir / f"07A_screening_{as_of.isoformat()}.xlsx"
+    xlsx_path = XLSX_OUT_DIR / f"07A_screening_{as_of.isoformat()}.xlsx"
     wrote_xlsx = export_xlsx(xlsx_path, pool_sorted, t1_list, gate_res)
 
     print(

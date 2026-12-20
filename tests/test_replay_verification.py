@@ -8,12 +8,12 @@ from engine.market_regime import evaluate_regime
 from engine.trade_planner import build_premarket_plan
 from engine.schema_guard import run_schema_guards
 
-FIXTURES = Path(__file__).resolve().parent / "fixtures" / "2026-12-18"
+BASE = Path(__file__).resolve().parent.parent
 
 class TestTradingEngineV2(unittest.TestCase):
     def test_exact_2026_12_18_replay_zero_drift(self):
-        mstate = json.loads((FIXTURES / "data/market_state.json").read_text(encoding="utf-8"))
-        trades = load_trades(FIXTURES / "data/trades.jsonl")
+        mstate = json.loads((BASE / "data/market_state.json").read_text(encoding="utf-8"))
+        trades = load_trades(BASE / "data/trades.jsonl")
         p = replay_portfolio(trades, mstate["quotes"], 100000.0)
         self.assertEqual(p["nav"], 100086.44)
         self.assertEqual(p["market_value"], 16522.45)
@@ -40,8 +40,8 @@ class TestTradingEngineV2(unittest.TestCase):
         self.assertEqual(d2.brake_mode, "NORMAL_100")
 
     def test_trade_planner_enforces_cash_lock_and_7pct_stop(self):
-        snap = json.loads((FIXTURES / "data/snapshot.json").read_text(encoding="utf-8"))
-        mstate = json.loads((FIXTURES / "data/market_state.json").read_text(encoding="utf-8"))
+        snap = json.loads((BASE / "data/snapshot.json").read_text(encoding="utf-8"))
+        mstate = json.loads((BASE / "data/market_state.json").read_text(encoding="utf-8"))
         # Normal mode generates protective orders + risk-bounded buys
         plan_ok = build_premarket_plan(snap["portfolio"], snap["regime"], mstate["scanner_t1"], "2026-12-18", "2026-12-21")
         self.assertGreater(plan_ok["summary"]["buy_orders"], 0)
@@ -57,7 +57,7 @@ class TestTradingEngineV2(unittest.TestCase):
         self.assertEqual(plan_lock["summary"]["buy_orders"], 0)
 
     def test_schema_guard_catches_stale_date(self):
-        snap = json.loads((FIXTURES / "data/snapshot.json").read_text(encoding="utf-8"))
+        snap = json.loads((BASE / "data/snapshot.json").read_text(encoding="utf-8"))
         self.assertEqual(run_schema_guards(snap, "2026-12-18"), [])
         self.assertTrue(len(run_schema_guards(snap, "2026-12-21")) > 0)
 
