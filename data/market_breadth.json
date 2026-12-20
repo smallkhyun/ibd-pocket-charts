@@ -1,0 +1,240 @@
+{
+  "as_of": "2026-12-18",
+  "is_sample": false,
+  "universe_source": "SP1500 (S&P 500+400+600)",
+  "universe_count": 1481,
+  "total_nh": 24,
+  "total_nl": 25,
+  "by_sector": [
+    {
+      "sector": "Information Technology",
+      "nh": 9,
+      "nl": 1
+    },
+    {
+      "sector": "Health Care",
+      "nh": 7,
+      "nl": 1
+    },
+    {
+      "sector": "Consumer Staples",
+      "nh": 2,
+      "nl": 1
+    },
+    {
+      "sector": "Real Estate",
+      "nh": 1,
+      "nl": 0
+    },
+    {
+      "sector": "Financials",
+      "nh": 2,
+      "nl": 3
+    },
+    {
+      "sector": "Materials",
+      "nh": 0,
+      "nl": 1
+    },
+    {
+      "sector": "Industrials",
+      "nh": 2,
+      "nl": 5
+    },
+    {
+      "sector": "Consumer Discretionary",
+      "nh": 1,
+      "nl": 13
+    }
+  ],
+  "new_high_list": [
+    {
+      "ticker": "LSCC",
+      "sector": "Information Technology",
+      "close": 185.09,
+      "ret_1m": 65.84
+    },
+    {
+      "ticker": "ALKS",
+      "sector": "Health Care",
+      "close": 69.58,
+      "ret_1m": 48.52
+    },
+    {
+      "ticker": "PANW",
+      "sector": "Information Technology",
+      "close": 487.45,
+      "ret_1m": 43.4
+    },
+    {
+      "ticker": "ATEN",
+      "sector": "Information Technology",
+      "close": 44.19,
+      "ret_1m": 36.56
+    },
+    {
+      "ticker": "CSCO",
+      "sector": "Information Technology",
+      "close": 130.97,
+      "ret_1m": 34.77
+    },
+    {
+      "ticker": "PI",
+      "sector": "Information Technology",
+      "close": 214.73,
+      "ret_1m": 31.74
+    },
+    {
+      "ticker": "RAL",
+      "sector": "Information Technology",
+      "close": 79.21,
+      "ret_1m": 19.07
+    },
+    {
+      "ticker": "ANET",
+      "sector": "Information Technology",
+      "close": 226.2,
+      "ret_1m": 16.63
+    },
+    {
+      "ticker": "WOR",
+      "sector": "Industrials",
+      "close": 66.87,
+      "ret_1m": 15.87
+    },
+    {
+      "ticker": "CHEF",
+      "sector": "Consumer Staples",
+      "close": 118.0,
+      "ret_1m": 13.56
+    },
+    {
+      "ticker": "CDW",
+      "sector": "Information Technology",
+      "close": 186.1,
+      "ret_1m": 10.57
+    },
+    {
+      "ticker": "LFST",
+      "sector": "Health Care",
+      "close": 15.15,
+      "ret_1m": 10.02
+    },
+    {
+      "ticker": "THC",
+      "sector": "Health Care",
+      "close": 297.24,
+      "ret_1m": 9.55
+    },
+    {
+      "ticker": "VCEL",
+      "sector": "Health Care",
+      "close": 63.04,
+      "ret_1m": 7.49
+    },
+    {
+      "ticker": "AMT",
+      "sector": "Real Estate",
+      "close": 198.26,
+      "ret_1m": 7.27
+    },
+    {
+      "ticker": "COKE",
+      "sector": "Consumer Staples",
+      "close": 223.96,
+      "ret_1m": 6.59
+    },
+    {
+      "ticker": "CON",
+      "sector": "Health Care",
+      "close": 44.64,
+      "ret_1m": 6.5
+    },
+    {
+      "ticker": "EXPO",
+      "sector": "Industrials",
+      "close": 94.04,
+      "ret_1m": 5.83
+    },
+    {
+      "ticker": "DGX",
+      "sector": "Health Care",
+      "close": 271.81,
+      "ret_1m": 4.67
+    },
+    {
+      "ticker": "CPAY",
+      "sector": "Financials",
+      "close": 471.49,
+      "ret_1m": 3.57
+    },
+    {
+      "ticker": "AZTA",
+      "sector": "Health Care",
+      "close": 50.14,
+      "ret_1m": 2.98
+    },
+    {
+      "ticker": "DRI",
+      "sector": "Consumer Discretionary",
+      "close": 245.37,
+      "ret_1m": 2.57
+    },
+    {
+      "ticker": "SLAB",
+      "sector": "Information Technology",
+      "close": 225.84,
+      "ret_1m": 2.04
+    },
+    {
+      "ticker": "SAFT",
+      "sector": "Financials",
+      "close": 104.14,
+      "ret_1m": 0.62
+    }
+  ],
+  "stage_6d": [
+    {
+      "date": "12/11",
+      "s1": 20.39,
+      "s2": 33.83,
+      "s3": 5.81,
+      "s4": 39.97
+    },
+    {
+      "date": "12/14",
+      "s1": 21.81,
+      "s2": 31.4,
+      "s3": 5.4,
+      "s4": 41.39
+    },
+    {
+      "date": "12/15",
+      "s1": 24.17,
+      "s2": 28.7,
+      "s3": 4.05,
+      "s4": 43.08
+    },
+    {
+      "date": "12/16",
+      "s1": 22.89,
+      "s2": 28.97,
+      "s3": 4.25,
+      "s4": 43.89
+    },
+    {
+      "date": "12/17",
+      "s1": 19.99,
+      "s2": 31.53,
+      "s3": 5.4,
+      "s4": 43.08
+    },
+    {
+      "date": "12/18",
+      "s1": 18.5,
+      "s2": 33.22,
+      "s3": 5.74,
+      "s4": 42.54
+    }
+  ]
+}
