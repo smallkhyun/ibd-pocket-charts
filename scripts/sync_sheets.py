@@ -102,12 +102,50 @@ def sync_07c() -> None:
     print(f"SYNC 07C OK | AI_New_Orders rows={len(buys)}")
 
 
+def upload_excel() -> None:
+    """Upload latest dated B2 Excel workbook to Google Drive if Service Account secret is set."""
+    raw = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON", "").strip()
+    if not raw:
+        print("GOOGLE_SERVICE_ACCOUNT_JSON not set; skipping Drive Excel upload cleanly.")
+        return
+    folder_id = os.environ.get("GOOGLE_DRIVE_FOLDER_ID", "").strip()
+    exports_dir = REPO / "data/exports"
+    files = sorted(exports_dir.glob("07篩選池綜合排名表_B2新法_*.xlsx"))
+    if not files:
+        print("No dated screener Excel found in data/exports; skipping upload.")
+        return
+    target = files[-1]
+    from google.oauth2.service_account import Credentials
+    from google.auth.transport.requests import AuthorizedSession
+    info = json.loads(raw)
+    creds = Credentials.from_service_account_info(info, scopes=["https://www.googleapis.com/auth/drive.file"])
+    sess = AuthorizedSession(creds)
+    meta = {"name": target.name}
+    if folder_id:
+        meta["parents"] = [folder_id]
+    files_payload = {
+        "metadata": ("metadata", json.dumps(meta), "application/json; charset=UTF-8"),
+        "file": (target.name, target.read_bytes(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
+    }
+    resp = sess.post(
+        "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink",
+        files=files_payload,
+        timeout=60,
+    )
+    if resp.status_code in (200, 201):
+        print(f"DRIVE EXCEL UPLOAD OK | {resp.json()}")
+    else:
+        print(f"WARN Drive upload status={resp.status_code}: {resp.text[:200]}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", required=True, choices=["07a", "07c"])
+    ap.add_argument("--mode", required=True, choices=["07a", "07c", "upload_excel"])
     args = ap.parse_args()
     if args.mode == "07a":
         sync_07a()
+    elif args.mode == "upload_excel":
+        upload_excel()
     else:
         sync_07c()
 

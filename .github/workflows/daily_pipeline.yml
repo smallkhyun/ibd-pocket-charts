@@ -28,10 +28,21 @@ jobs:
         run: python3 scripts/scan_position_alerts.py
       - name: Step 4b - Run 630-stock Stage 2 screener pool
         run: python3 scripts/run_screener_pool.py
-      - name: Step 4c - Optional Google Sheet 07A pull (requires GOOGLE_SERVICE_ACCOUNT_JSON)
+      - name: Step 4b2 - Export full 8-tab B2 Excel workbook (backend only, NOT in docs/data/)
+        run: python3 scripts/export_screener_excel.py
+      - name: Step 4b3 - Upload daily Excel as GitHub Actions Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 07篩選池綜合排名表_B2新法
+          path: data/exports/07篩選池綜合排名表_B2新法_*.xlsx
+          retention-days: 30
+      - name: Step 4c - Optional Google Sheet 07A pull & Drive Excel upload
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
-        run: python3 scripts/sync_sheets.py --mode 07a
+          GOOGLE_DRIVE_FOLDER_ID: ${{ secrets.GOOGLE_DRIVE_FOLDER_ID }}
+        run: |
+          python3 scripts/sync_sheets.py --mode 07a
+          python3 scripts/sync_sheets.py --mode upload_excel
       - name: Step 5 - Hard exit gate (07A)
         run: python3 scripts/validate_gates.py --stage 07a
       - name: Step 6 - Verify PR #5 auto-settle & replay tests
