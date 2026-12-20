@@ -66,120 +66,129 @@
     const st = document.createElement('style');
     st.id = 'v2-unified-ui-css';
     st.textContent = `
-      /* ==================== ERGONOMIC MOBILE-FIRST UNIFIED UI ==================== */
+      /* ==================== ERGONOMIC MOBILE-FIRST UNIFIED UI (K-LINE WALL SCALE) ==================== */
       .v2-subtabs {
-        display:grid; grid-template-columns:1fr 1.38fr 0.82fr; gap:4px;
-        background:#0a101d; border:1px solid #1f2b3d; border-radius:10px;
-        padding:3px; margin-bottom:8px;
+        display:grid; grid-template-columns:1fr 1.42fr 0.88fr; gap:4px;
+        background:#0a101d; border:1px solid #1f2b3d; border-radius:11px;
+        padding:4px; margin-bottom:10px;
       }
       .v2-subtab {
-        min-height:36px; background:transparent; color:#94a3b8; border:none; border-radius:7px;
-        padding:6px 6px; font-size:12.5px; font-weight:700; cursor:pointer;
-        display:inline-flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap;
+        min-height:40px; background:transparent; color:#94a3b8; border:none; border-radius:8px;
+        padding:6px 6px; font-size:14px; font-weight:700; cursor:pointer;
+        display:inline-flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap;
         transition:background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1);
       }
       .v2-subtab.active { background:#132544; color:#f8fafc; box-shadow:inset 0 0 0 1px rgba(56,189,248,0.45); }
       .v2-cnt-badge {
-        font-size:11px; font-weight:800; padding:0 5px; border-radius:999px;
+        font-size:12px; font-weight:800; padding:1px 6px; border-radius:999px;
         background:#162236; color:#38bdf8;
       }
       .v2-ctrl-row { display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
       .v2-search {
-        flex:1 1 170px; min-height:42px; background:#0d1422; color:#f8fafc; border:1px solid #1f2b3d;
-        border-radius:10px; padding:9px 12px; font-size:14px; outline:none;
+        flex:1 1 170px; min-height:44px; background:#0d1422; color:#f8fafc; border:1px solid #1f2b3d;
+        border-radius:10px; padding:10px 12px; font-size:14.5px; outline:none;
         transition:border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
       }
       .v2-search:focus { border-color:#38bdf8; }
       .v2-sort {
-        min-height:42px; background:#0d1422; color:#e2e8f0; border:1px solid #1f2b3d; border-radius:10px;
-        padding:9px 11px; font-size:13.5px; font-weight:600; cursor:pointer;
+        min-height:44px; background:#0d1422; color:#e2e8f0; border:1px solid #1f2b3d; border-radius:10px;
+        padding:10px 12px; font-size:14px; font-weight:600; cursor:pointer;
       }
 
-      /* One-page-width ergonomic table */
+      /* One-page-width ergonomic table (4 spacious columns + clickable sort headers) */
       .v2-tbl-box {
-        background:#0d1422; border:1px solid #1f2b3d; border-radius:12px; overflow:hidden; margin-bottom:12px;
+        background:#0d1422; border:1px solid #1f2b3d; border-radius:12px; overflow:hidden; margin-bottom:14px;
       }
-      .v2-tbl-scroll { max-height:340px; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; }
+      .v2-tbl-scroll { max-height:380px; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; }
       .v2-tbl {
         width:100%; table-layout:fixed; border-collapse:collapse; font-variant-numeric:tabular-nums;
       }
       .v2-tbl th {
-        position:sticky; top:0; z-index:2; background:#0a101d; color:#94a3b8;
-        font-size:12px; font-weight:700; padding:9px 7px; text-align:left;
-        border-bottom:1px solid #1f2b3d; white-space:nowrap;
+        position:sticky; top:0; z-index:2; background:#0a101d; color:#cbd5e1;
+        font-size:12.5px; font-weight:700; line-height:1.3; padding:10px 6px; text-align:left;
+        border-bottom:1px solid #1f2b3d; white-space:nowrap; user-select:none;
       }
       .v2-tbl th.r, .v2-tbl td.r { text-align:right; }
+      .v2-tbl th[data-v2sort] { cursor:pointer; transition:color 150ms cubic-bezier(0.22, 1, 0.36, 1); }
+      .v2-tbl th[data-v2sort]:hover { color:#f8fafc; }
+      .v2-tbl th.sort-on { color:#38bdf8; }
+      .v2-sort-arr { font-size:10.5px; margin-left:2px; opacity:0.6; vertical-align:middle; }
+      .v2-tbl th.sort-on .v2-sort-arr { opacity:1; color:#38bdf8; }
       .v2-tbl td {
-        padding:10px 7px; border-bottom:1px solid #152033; font-size:13.5px; color:#e2e8f0;
-        white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer;
+        padding:11px 6px; border-bottom:1px solid #152033; font-size:14.5px; line-height:1.3; color:#e2e8f0;
+        white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; vertical-align:middle;
         transition:background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
       }
-      .v2-tbl th:nth-child(1), .v2-tbl td:nth-child(1) { width:34%; }
-      .v2-tbl th:nth-child(2), .v2-tbl td:nth-child(2) { width:22%; }
-      .v2-tbl th:nth-child(3), .v2-tbl td:nth-child(3) { width:22%; }
-      .v2-tbl th:nth-child(4), .v2-tbl td:nth-child(4) { width:22%; }
+      .v2-tbl th:nth-child(1), .v2-tbl td:nth-child(1) { width:33%; }
+      .v2-tbl th:nth-child(2), .v2-tbl td:nth-child(2) { width:23%; }
+      .v2-tbl th:nth-child(3), .v2-tbl td:nth-child(3) { width:21%; }
+      .v2-tbl th:nth-child(4), .v2-tbl td:nth-child(4) { width:23%; }
       .v2-tbl tr:hover td { background:#111c30; }
       .v2-tbl tr.v2-sel td { background:#13233d; border-top:1px solid #1e3a5f; border-bottom:1px solid #1e3a5f; }
       .v2-tbl tr.v2-sel td:first-child { box-shadow:inset 3px 0 0 #38bdf8; }
       .v2-tkr-row { display:flex; align-items:center; gap:6px; min-width:0; }
-      .v2-tkr-main { font-weight:800; color:#f8fafc; font-size:14px; line-height:1.2; }
+      .v2-tkr-main { font-weight:800; color:#f8fafc; font-size:15.5px; line-height:1.25; }
       .v2-rs-badge {
         display:inline-flex; align-items:center; justify-content:center;
-        min-width:24px; height:19px; padding:0 5px; border-radius:5px;
-        font-size:11.5px; font-weight:800; background:#1e1b4b; color:#c4b5fd;
+        min-width:27px; height:21px; padding:0 5px; border-radius:6px;
+        font-size:12px; font-weight:800; background:#1e1b4b; color:#c4b5fd;
         border:1px solid #4c3a7a; line-height:1; flex-shrink:0;
       }
       .v2-rs-badge.low { background:#172033; color:#94a3b8; border-color:#293548; }
-      .v2-tkr-sub { font-size:11.5px; color:#94a3b8; display:block; margin-top:2px; overflow:hidden; text-overflow:ellipsis; line-height:1.2; }
-      .v2-bp { color:#34d399; font-weight:700; }
-      .v2-pos { color:#34d399; font-weight:700; }
-      .v2-neg { color:#fb7185; font-weight:700; }
-      .v2-warn { color:#fbbf24; font-weight:700; }
+      .v2-tkr-sub { font-size:12px; color:#94a3b8; display:block; margin-top:3px; overflow:hidden; text-overflow:ellipsis; line-height:1.3; }
+      .v2-px-main { font-size:14.5px; font-weight:800; color:#f8fafc; line-height:1.25; }
+      .v2-bp-sub { font-size:12px; font-weight:700; color:#34d399; display:block; margin-top:3px; line-height:1.25; }
+      .v2-bp, .v2-tbl td.v2-bp { color:#34d399; font-weight:700; }
+      .v2-pos, .v2-tbl td.v2-pos { color:#34d399; font-weight:800; }
+      .v2-neg, .v2-tbl td.v2-neg { color:#fb7185; font-weight:800; }
+      .v2-warn, .v2-tbl td.v2-warn { color:#fbbf24; font-weight:800; }
+      .v2-near, .v2-tbl td.v2-near { color:#38bdf8; font-weight:800; }
+      .v2-muted, .v2-tbl td.v2-muted { color:#94a3b8; font-weight:700; }
 
       /* ==================== SELF-CONTAINED NATIVE TRADINGVIEW CARD ==================== */
       .v2-tv-card {
         background:#0b1220; border:1px solid #1f2b3d; border-radius:14px; overflow:hidden;
         box-shadow:0 8px 24px rgba(0,0,0,0.35); margin-bottom:14px; max-width:100%; box-sizing:border-box;
       }
-      .v2-tv-head { padding:12px 14px 10px; border-bottom:1px solid #172338; background:#0d1628; }
+      .v2-tv-head { padding:14px 14px 12px; border-bottom:1px solid #172338; background:#0d1628; }
       .v2-tv-title-row { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
-      .v2-tv-sym-line { display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-width:0; }
-      .v2-tv-ticker { font-size:20px; font-weight:900; color:#f8fafc; letter-spacing:0.02em; line-height:1.1; }
+      .v2-tv-sym-line { display:flex; align-items:center; gap:7px; flex-wrap:wrap; min-width:0; }
+      .v2-tv-ticker { font-size:22px; font-weight:900; color:#f8fafc; letter-spacing:0.01em; line-height:1.15; }
       .v2-tv-tag {
-        font-size:11.5px; font-weight:600; color:#cbd5e1; background:#152036; border:1px solid #263652;
-        border-radius:6px; padding:2px 7px; max-width:190px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+        font-size:12.5px; font-weight:700; color:#cbd5e1; background:#152036; border:1px solid #263652;
+        border-radius:6px; padding:3px 8px; max-width:210px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:1.3;
       }
       .v2-tv-rs-pill {
-        font-size:11.5px; font-weight:800; color:#c4b5fd; background:#1c1638; border:1px solid #4c3a7a;
-        border-radius:6px; padding:2px 8px; white-space:nowrap;
+        font-size:12.5px; font-weight:800; color:#c4b5fd; background:#1c1638; border:1px solid #4c3a7a;
+        border-radius:6px; padding:3px 8px; white-space:nowrap; line-height:1.3;
       }
       .v2-tv-zone-pill {
-        font-size:11px; font-weight:700; border-radius:6px; padding:2px 7px; white-space:nowrap;
+        font-size:12px; font-weight:800; border-radius:6px; padding:3px 8px; white-space:nowrap; line-height:1.3;
       }
       .v2-tv-zone-pill.buyzone { background:#064e3b; color:#6ee7b7; border:1px solid #059669; }
       .v2-tv-zone-pill.extended { background:#451a03; color:#fcd34d; border:1px solid #b45309; }
       .v2-tv-zone-pill.unbroken { background:#172554; color:#93c5fd; border:1px solid #1d4ed8; }
-      .v2-tv-meta { font-size:11.5px; color:#94a3b8; margin-top:4px; }
+      .v2-tv-meta { font-size:12.5px; color:#94a3b8; margin-top:5px; line-height:1.35; }
       .v2-tv-expand-btn {
-        min-height:34px; padding:5px 12px; border-radius:8px; border:1px solid #2b3f5e;
-        background:#132036; color:#e2e8f0; font-size:12.5px; font-weight:700; cursor:pointer;
+        min-height:38px; padding:6px 14px; border-radius:9px; border:1px solid #2b3f5e;
+        background:#132036; color:#e2e8f0; font-size:13.5px; font-weight:700; cursor:pointer;
         white-space:nowrap; flex-shrink:0;
         transition:background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
       }
       .v2-tv-expand-btn:hover { background:#1a2d4c; border-color:#38bdf8; color:#fff; }
 
-      /* 4-column price strip matching original K-line wall, zero clipping on 390px */
+      /* 4-column price strip matching original K-line wall, enlarged readable scale */
       .v2-tv-stats {
         display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px;
-        margin-top:10px; padding:8px 8px; background:#09101d; border:1px solid #18253b; border-radius:10px;
+        margin-top:11px; padding:10px 8px; background:#09101d; border:1px solid #18253b; border-radius:10px;
         font-variant-numeric:tabular-nums;
       }
       .v2-tv-stat { min-width:0; text-align:center; }
-      .v2-tv-stat-lbl { font-size:11px; color:#94a3b8; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-      .v2-tv-stat-val { font-size:13.5px; font-weight:800; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.25; }
-      .v2-tv-stat-sub { display:block; font-size:10.5px; font-weight:700; line-height:1.2; margin-top:1px; }
-      .v2-tv-stat-val.bp { color:#34d399; }
-      .v2-tv-stat-val.sl { color:#fb7185; }
+      .v2-tv-stat-lbl { font-size:12px; color:#94a3b8; margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.25; }
+      .v2-tv-stat-val { font-size:15.5px; font-weight:800; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.25; }
+      .v2-tv-stat-sub { display:block; font-size:12px; font-weight:700; line-height:1.25; margin-top:2px; }
+      .v2-tv-stat-val.bp { color:#f8fafc; }
+      .v2-tv-stat-val.sl { color:#f472b6; }
       .v2-tv-stat-val.up { color:#34d399; }
       .v2-tv-stat-val.near { color:#fbbf24; }
       .v2-tv-stat-val.dn { color:#fb7185; }
@@ -187,41 +196,41 @@
       /* Timeframe switcher + Legend */
       .v2-tf-strip {
         display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;
-        padding:8px 12px; border-bottom:1px solid #172338; background:#0c1424;
+        padding:9px 12px; border-bottom:1px solid #172338; background:#0c1424;
       }
       .v2-tf-group {
-        display:inline-flex; gap:4px; background:#070d18; border:1px solid #1f2b3d; border-radius:8px; padding:3px;
+        display:inline-flex; gap:4px; background:#070d18; border:1px solid #1f2b3d; border-radius:9px; padding:3px;
       }
       .v2-tf-btn {
-        min-height:32px; padding:4px 11px; border:none; border-radius:6px; background:transparent;
-        color:#94a3b8; font-size:12.5px; font-weight:700; cursor:pointer;
+        min-height:36px; padding:5px 13px; border:none; border-radius:7px; background:transparent;
+        color:#94a3b8; font-size:13.5px; font-weight:700; cursor:pointer;
         transition:background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
       }
       .v2-tf-btn.active { background:#102542; color:#38bdf8; box-shadow:inset 0 0 0 1px rgba(56,189,248,0.45); }
       .v2-legend-mini {
-        display:flex; gap:8px; flex-wrap:wrap; font-size:11px; color:#94a3b8; align-items:center;
+        display:flex; gap:9px; flex-wrap:wrap; font-size:12.5px; color:#cbd5e1; align-items:center; line-height:1.3;
       }
-      .v2-lg-it { display:inline-flex; align-items:center; gap:3px; }
-      .v2-lg-ln { width:10px; height:2px; display:inline-block; border-radius:1px; }
-      .v2-lg-dot { width:6px; height:6px; display:inline-block; border-radius:50%; }
+      .v2-lg-it { display:inline-flex; align-items:center; gap:4px; }
+      .v2-lg-ln { width:11px; height:2.5px; display:inline-block; border-radius:1px; }
+      .v2-lg-dot { width:7px; height:7px; display:inline-block; border-radius:50%; }
 
-      /* Floating Single-Line OHLCV + ATR HUD inside chart (Original K-Line Wall style) */
-      .v2-tv-stage { position:relative; width:100%; height:390px; background:#090f1c; overflow:hidden; }
+      /* Floating Single-Line OHLCV + ATR HUD inside chart */
+      .v2-tv-stage { position:relative; width:100%; height:420px; background:#090f1c; overflow:hidden; }
       .v2-tv-canvas { width:100%; height:100%; }
       .v2-tv-hud {
-        position:absolute; top:4px; left:6px; right:58px; z-index:5; pointer-events:none;
-        display:flex; flex-wrap:nowrap; align-items:center; gap:5px; overflow:hidden;
-        padding:3px 7px; background:rgba(8,14,26,0.78); border-radius:6px;
-        font-size:10.5px; color:#94a3b8; font-variant-numeric:tabular-nums; white-space:nowrap;
+        position:absolute; top:5px; left:6px; right:60px; z-index:5; pointer-events:none;
+        display:flex; flex-wrap:nowrap; align-items:center; gap:6px; overflow:hidden;
+        padding:3px 7px; background:rgba(8,14,26,0.82); border-radius:6px;
+        font-size:11.5px; color:#94a3b8; font-variant-numeric:tabular-nums; white-space:nowrap; line-height:1.3;
       }
-      .v2-tv-hud b { color:#f1f5f9; font-weight:700; }
+      .v2-tv-hud b { color:#f8fafc; font-weight:700; }
       .v2-tv-hud .hud-up { color:#34d399; font-weight:700; }
       .v2-tv-hud .hud-dn { color:#fb7185; font-weight:700; }
       .v2-tv-hud .hud-atr { color:#38bdf8; font-weight:700; }
       .v2-tv-line-tag {
-        position:absolute; left:6px; z-index:4; pointer-events:none; display:none;
-        font-size:10.5px; font-weight:800; line-height:1.15; letter-spacing:0.01em;
-        padding:1px 5px; border-radius:4px; background:rgba(9,15,28,0.82);
+        position:absolute; left:7px; z-index:4; pointer-events:none; display:none;
+        font-size:12px; font-weight:800; line-height:1.2; letter-spacing:0.01em;
+        padding:2px 6px; border-radius:4px; background:rgba(9,15,28,0.86);
         font-variant-numeric:tabular-nums; white-space:nowrap;
         text-shadow:0 1px 2px #090f1c;
       }
@@ -229,30 +238,30 @@
       .v2-tv-line-tag.sl { color:#f472b6; }
       .v2-tv-rs-tip {
         position:absolute; z-index:4; pointer-events:none; display:none;
-        font-size:11px; font-weight:700; color:#94a3b8; line-height:1;
-        font-variant-numeric:tabular-nums; text-shadow:0 1px 2px #090f1c;
+        font-size:12.5px; font-weight:800; color:#e2e8f0; line-height:1;
+        font-variant-numeric:tabular-nums; text-shadow:0 1px 3px #090f1c;
       }
       .v2-tv-vol-badge {
-        position:absolute; right:60px; bottom:30px; z-index:4; pointer-events:none;
-        text-align:right; line-height:1.25; font-size:10.5px; font-weight:700;
-        color:#e2e8f0; background:rgba(13,20,34,0.88); border:1px solid #24334d;
+        position:absolute; right:62px; bottom:30px; z-index:4; pointer-events:none;
+        text-align:right; line-height:1.3; font-size:11.5px; font-weight:700;
+        color:#e2e8f0; background:rgba(13,20,34,0.9); border:1px solid #24334d;
         border-radius:6px; padding:3px 7px; font-variant-numeric:tabular-nums;
       }
-      .v2-tv-vol-badge .v-pct { display:block; font-size:10px; color:#94a3b8; }
+      .v2-tv-vol-badge .v-pct { display:block; font-size:11px; color:#94a3b8; }
       .v2-tv-vol-badge.spike .v-pct { color:#34d399; }
       .v2-tv-scale-btns {
         position:absolute; right:4px; bottom:3px; z-index:6;
         display:inline-flex; gap:3px;
       }
       .v2-tv-scale-btn {
-        width:22px; height:20px; border-radius:4px; border:1px solid #263652;
-        background:#0f172a; color:#94a3b8; font-size:10.5px; font-weight:800;
+        width:24px; height:22px; border-radius:5px; border:1px solid #263652;
+        background:#0f172a; color:#94a3b8; font-size:11.5px; font-weight:800;
         cursor:pointer; padding:0; display:inline-flex; align-items:center; justify-content:center;
       }
       .v2-tv-scale-btn.active { background:#102542; color:#38bdf8; border-color:#38bdf8; }
       .v2-tv-footer {
-        padding:10px 14px; border-top:1px solid #172338; background:#0c1424;
-        font-size:12.5px; line-height:1.6; color:#cbd5e1; white-space:pre-line;
+        padding:12px 14px; border-top:1px solid #172338; background:#0c1424;
+        font-size:14.5px; line-height:1.65; color:#e2e8f0; white-space:pre-line;
       }
 
       /* Full-screen Modal */
@@ -303,25 +312,44 @@
       @media (max-width: 720px) {
         #view-dashboard .kpi-grid-6 { grid-template-columns:repeat(2, minmax(0, 1fr)) !important; gap:8px !important; }
         .v2-tbl-scroll { max-height:255px; }
-        .v2-tbl th { padding:8px 6px; font-size:11.5px; }
-        .v2-tbl td { padding:10px 6px; font-size:13.5px; }
-        .v2-tbl th:nth-child(1), .v2-tbl td:nth-child(1) { width:34%; }
-        .v2-tbl th:nth-child(2), .v2-tbl td:nth-child(2) { width:22%; }
-        .v2-tbl th:nth-child(3), .v2-tbl td:nth-child(3) { width:22%; }
-        .v2-tbl th:nth-child(4), .v2-tbl td:nth-child(4) { width:22%; }
-        .v2-tkr-main { font-size:14px; }
-        .v2-tkr-sub { font-size:11px; }
-        .v2-tv-head { padding:10px 10px 8px; }
-        .v2-tv-ticker { font-size:18px; }
-        .v2-tv-tag { max-width:130px; font-size:10.5px; }
-        .v2-tv-stats { gap:4px; padding:7px 4px; }
-        .v2-tv-stat-lbl { font-size:10px; }
-        .v2-tv-stat-val { font-size:12.5px; }
-        .v2-tv-stat-sub { font-size:9.5px; }
-        .v2-tf-strip { padding:7px 10px; }
-        .v2-tv-hud { font-size:9.8px; gap:4px; padding:2px 5px; right:54px; }
-        .v2-tv-stage { height:355px; }
-        .v2-tv-vol-badge { right:54px; bottom:29px; font-size:10px; padding:2px 6px; }
+        .v2-subtabs { margin-bottom:6px; padding:3px; }
+        .v2-subtab { min-height:34px; font-size:13px; padding:4px 5px; }
+        .v2-ctrl-row { margin-bottom:6px; gap:6px; }
+        .v2-search, .v2-sort { min-height:36px; padding:6px 10px; font-size:13.5px; }
+        .v2-tbl-box { margin-bottom:8px; }
+        .v2-tbl-scroll { max-height:176px; }
+        .v2-tbl th { padding:7px 5px; font-size:12px; }
+        .v2-tbl td { padding:7px 5px; font-size:13.5px; }
+        .v2-tbl th:nth-child(1), .v2-tbl td:nth-child(1) { width:33%; }
+        .v2-tbl th:nth-child(2), .v2-tbl td:nth-child(2) { width:23%; }
+        .v2-tbl th:nth-child(3), .v2-tbl td:nth-child(3) { width:21%; }
+        .v2-tbl th:nth-child(4), .v2-tbl td:nth-child(4) { width:23%; }
+        .v2-tkr-main { font-size:14.5px; }
+        .v2-tkr-sub { font-size:11px; margin-top:1px; }
+        .v2-px-main { font-size:13.5px; }
+        .v2-bp-sub { font-size:11.5px; margin-top:1px; }
+        .v2-tv-card { margin-bottom:10px; }
+        .v2-tv-head { padding:8px 10px 7px; }
+        .v2-tv-ticker { font-size:19px; }
+        .v2-tv-tag { display:none; }
+        .v2-tv-rs-pill { font-size:11.5px; padding:2px 7px; }
+        .v2-tv-expand-btn { min-height:30px; padding:4px 10px; font-size:12.5px; }
+        .v2-tv-stats { gap:3px; padding:5px 4px; margin-top:6px; }
+        .v2-tv-stat-lbl { font-size:10.5px; margin-bottom:1px; }
+        .v2-tv-stat-val { font-size:13.5px; }
+        .v2-tv-stat-sub { font-size:10px; margin-top:1px; display:block; }
+        .v2-tf-strip { padding:5px 8px; gap:5px; flex-wrap:nowrap; }
+        .v2-tf-group { padding:2px; gap:2px; flex-shrink:0; }
+        .v2-tf-btn { min-height:26px; padding:3px 7px; font-size:11.5px; }
+        .v2-legend-mini { gap:5px; font-size:10.5px; flex-wrap:nowrap; overflow:hidden; justify-content:flex-end; }
+        .v2-lg-it { gap:2px; white-space:nowrap; }
+        .v2-lg-ln { width:7px; height:2px; }
+        .v2-lg-dot { width:6px; height:6px; }
+        .v2-lg-lbl-opt { display:none; }
+        .v2-tv-hud { font-size:9.8px; gap:3.5px; padding:3px 5px; left:4px; right:54px; }
+        .v2-tv-stage { height:294px; }
+        .v2-tv-vol-badge { right:56px; bottom:28px; font-size:10.5px; padding:2px 6px; }
+        .v2-tv-footer { font-size:13.5px; line-height:1.55; padding:10px 12px; }
         .v2-tv-modal-backdrop { padding:6px; }
         .v2-tv-modal-box .v2-tv-stage { height:56vh; min-height:330px; }
       }
@@ -569,8 +597,8 @@
         height: h,
         layout: {
           background: { type: 'solid', color: '#090f1c' },
-          textColor: '#94a3b8',
-          fontSize: 11,
+          textColor: '#cbd5e1',
+          fontSize: 12,
         },
         grid: {
           vertLines: { color: 'rgba(148,163,184,0.06)' },
@@ -622,17 +650,18 @@
         time: b.time, open: b.open, high: b.high, low: b.low, close: b.close,
       })));
 
-      // Buy Point (white dashed) & Stop Loss (pink dashed, compact -7.0% label) matching original K-line wall
+      // Buy Point (white dashed) & Stop Loss (pink dashed) matching original K-line wall exactly
       const bp = cfg.buyPoint != null ? Number(cfg.buyPoint) : null;
       const sl = cfg.stopLoss != null ? Number(cfg.stopLoss) : null;
+      const slPctForLine = (bp && sl && bp > 0) ? ((sl / bp - 1) * 100) : null;
       if (bp && !isNaN(bp)) {
         candleSeries.createPriceLine({
           price: bp,
           color: '#f8fafc',
           lineWidth: 1,
           lineStyle: LWC.LineStyle ? LWC.LineStyle.Dashed : 2,
-          axisLabelVisible: false,
-          title: '',
+          axisLabelVisible: true,
+          title: cfg.col2Label || '買點',
         });
       }
       if (sl && !isNaN(sl)) {
@@ -641,8 +670,8 @@
           color: '#f472b6',
           lineWidth: 1,
           lineStyle: LWC.LineStyle ? LWC.LineStyle.Dashed : 2,
-          axisLabelVisible: false,
-          title: '',
+          axisLabelVisible: true,
+          title: cfg.slTitle || (slPctForLine != null && isFinite(slPctForLine) ? (slPctForLine.toFixed(1) + '%') : '止損'),
         });
       }
 
@@ -968,41 +997,35 @@
             '<div style="min-width:0;flex:1;">' +
               '<div class="v2-tv-sym-line">' +
                 '<span class="v2-tv-ticker">' + esc(sym) + '</span>' +
-                (cfg.subtitle && cfg.subtitle.trim().toUpperCase() !== String(sym).trim().toUpperCase() ? '<span class="v2-tv-tag">' + esc(cfg.subtitle) + '</span>' : '') +
+                (cfg.isModal && cfg.subtitle && cfg.subtitle.trim().toUpperCase() !== String(sym).trim().toUpperCase() ? '<span class="v2-tv-tag">' + esc(cfg.subtitle) + '</span>' : '') +
                 rsPill +
-                (zoneTxt ? '<span class="v2-tv-zone-pill ' + zoneCls + '">' + esc(zoneTxt) + '</span>' : '') +
+                (cfg.isModal && zoneTxt ? '<span class="v2-tv-zone-pill ' + zoneCls + '">' + esc(zoneTxt) + '</span>' : '') +
               '</div>' +
-              (cfg.metaBadge ? '<div class="v2-tv-meta">' + esc(cfg.metaBadge) + '</div>' : '') +
+              (cfg.isModal && cfg.metaBadge ? '<div class="v2-tv-meta">' + esc(cfg.metaBadge) + '</div>' : '') +
             '</div>' +
             actionBtn +
           '</div>' +
-          '<div class="v2-tv-stats">' +
-            '<div class="v2-tv-stat"><div class="v2-tv-stat-lbl">收盤</div><div class="v2-tv-stat-val">' + fmtPx(spot) + chgSub + '</div></div>' +
-            '<div class="v2-tv-stat"><div class="v2-tv-stat-lbl">' + esc(col2Lbl) + '</div><div class="v2-tv-stat-val bp">' + esc(col2Val) + '</div></div>' +
-            '<div class="v2-tv-stat"><div class="v2-tv-stat-lbl">' + esc(col3Lbl) + '</div><div class="v2-tv-stat-val ' + col3Cls + '">' + esc(col3Val) + '</div></div>' +
-            '<div class="v2-tv-stat"><div class="v2-tv-stat-lbl">' + esc(col4Lbl) + '</div><div class="v2-tv-stat-val sl">' + esc(col4Val) + slSub + '</div></div>' +
-          '</div>' +
+
         '</div>' +
         '<div class="v2-tf-strip">' +
-          '<div class="v2-tf-group">' +
-            '<button type="button" class="v2-tf-btn ' + (tf === '3m' ? 'active' : '') + '" data-v2tf="3m">3M</button>' +
-            '<button type="button" class="v2-tf-btn ' + (tf === '6m' ? 'active' : '') + '" data-v2tf="6m">6M</button>' +
-            '<button type="button" class="v2-tf-btn ' + (tf === '1y' ? 'active' : '') + '" data-v2tf="1y">1Y 週K</button>' +
-          '</div>' +
-          '<div class="v2-legend-mini">' +
+          '<div class="v2-legend-mini" style="justify-content:flex-start;">' +
             (!isWeekly ? '<span class="v2-lg-it"><span class="v2-lg-ln" style="background:#22d3ee;"></span>9E</span>' : '') +
             (!isWeekly ? '<span class="v2-lg-it"><span class="v2-lg-ln" style="background:#a78bfa;"></span>21E</span>' : '') +
             '<span class="v2-lg-it"><span class="v2-lg-ln" style="background:#f59e0b;"></span>' + (isWeekly ? '10W' : '50S') + '</span>' +
             '<span class="v2-lg-it"><span class="v2-lg-ln" style="background:#3b82f6;"></span>RS</span>' +
-            '<span class="v2-lg-it"><span class="v2-lg-dot" style="background:#22c55e;"></span>RSNH</span>' +
-            '<span class="v2-lg-it"><span class="v2-lg-dot" style="background:#ec4899;"></span>RSNHBP</span>' +
+            '<span class="v2-lg-it" title="RSNH"><span class="v2-lg-dot" style="background:#22c55e;"></span><span class="v2-lg-lbl-opt">RSNH</span></span>' +
+            '<span class="v2-lg-it" title="RSNHBP"><span class="v2-lg-dot" style="background:#ec4899;"></span><span class="v2-lg-lbl-opt">RSNHBP</span></span>' +
+          '</div>' +
+          '<div class="v2-tf-group">' +
+            '<button type="button" class="v2-tf-btn ' + (tf === '3m' ? 'active' : '') + '" data-v2tf="3m">3M</button>' +
+            '<button type="button" class="v2-tf-btn ' + (tf === '6m' ? 'active' : '') + '" data-v2tf="6m">6M</button>' +
+            '<button type="button" class="v2-tf-btn ' + (tf === '1y' ? 'active' : '') + '" data-v2tf="1y">1Y週</button>' +
           '</div>' +
         '</div>' +
         '<div class="v2-tv-stage">' +
           '<div class="v2-tv-hud"></div>' +
           '<div class="v2-tv-canvas"></div>' +
-          (bp && !isNaN(bp) ? '<div class="v2-tv-line-tag bp">' + esc(col2Lbl) + ' ' + bp.toFixed(2) + '</div>' : '') +
-          (sl && !isNaN(sl) ? '<div class="v2-tv-line-tag sl">' + esc(cfg.slTitle || '止損') + ' ' + sl.toFixed(2) + '</div>' : '') +
+
           (rsTipVal ? '<div class="v2-tv-rs-tip">' + esc(rsTipVal) + '</div>' : '') +
           volBadgeHtml +
           '<div class="v2-tv-scale-btns">' +
@@ -1071,6 +1094,18 @@
     let activeTf = '3m';
     let selectedSym = (t1List[0] && t1List[0].ticker) || (ibdList[0] && ibdList[0].ticker) || '';
 
+    function computeChgPct(r) {
+      if (r.chg_pct != null && !isNaN(Number(r.chg_pct))) return Number(r.chg_pct);
+      const ser = chartsMap[r.ticker];
+      if (!ser || !Array.isArray(ser.ohlc) || ser.ohlc.length < 2) return null;
+      const last = ser.ohlc[ser.ohlc.length - 1];
+      const prev = ser.ohlc[ser.ohlc.length - 2];
+      const c1 = Number(last && last[4]);
+      const c0 = Number(prev && prev[4]);
+      if (!isNaN(c1) && !isNaN(c0) && c0 > 0) return ((c1 - c0) / c0) * 100;
+      return null;
+    }
+
     function getFilteredRows() {
       const base = activeTab === 't1' ? t1List : ibdList;
       const q = searchQ.trim().toLowerCase();
@@ -1080,16 +1115,36 @@
                (r.company || '').toLowerCase().includes(q) ||
                (r.sector || '').toLowerCase().includes(q) ||
                (r.pattern || '').toLowerCase().includes(q);
-      });
-      list = list.slice();
-      if (sortMode === 'dist') {
-        list.sort((a, b) => Math.abs(a.dist_pct == null ? 999 : a.dist_pct) - Math.abs(b.dist_pct == null ? 999 : b.dist_pct));
-      } else if (sortMode === 'rs1m') {
-        list.sort((a, b) => (Number(b.rs1m) || 0) - (Number(a.rs1m) || 0));
+      }).map((r) => Object.assign({}, r, { _chg: computeChgPct(r) }));
+
+      if (sortMode === 'dist_asc') {
+        list.sort((a, b) => (a.dist_pct == null ? 999 : Number(a.dist_pct)) - (b.dist_pct == null ? 999 : Number(b.dist_pct)));
+      } else if (sortMode === 'dist_desc') {
+        list.sort((a, b) => (b.dist_pct == null ? -999 : Number(b.dist_pct)) - (a.dist_pct == null ? -999 : Number(a.dist_pct)));
+      } else if (sortMode === 'dist') {
+        list.sort((a, b) => Math.abs(a.dist_pct == null ? 999 : Number(a.dist_pct)) - Math.abs(b.dist_pct == null ? 999 : Number(b.dist_pct)));
+      } else if (sortMode === 'rs1m_desc' || sortMode === 'rs1m') {
+        list.sort((a, b) => (b.rs1m == null ? -999 : Number(b.rs1m)) - (a.rs1m == null ? -999 : Number(a.rs1m)));
+      } else if (sortMode === 'rs1m_asc') {
+        list.sort((a, b) => (a.rs1m == null ? 999 : Number(a.rs1m)) - (b.rs1m == null ? 999 : Number(b.rs1m)));
+      } else if (sortMode === 'chg_desc') {
+        list.sort((a, b) => (b._chg == null ? -999 : b._chg) - (a._chg == null ? -999 : a._chg));
+      } else if (sortMode === 'chg_asc') {
+        list.sort((a, b) => (a._chg == null ? 999 : a._chg) - (b._chg == null ? 999 : b._chg));
       } else if (sortMode === 'date') {
         list.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
       }
       return list;
+    }
+
+    function sortArrowHtml(key) {
+      if (sortMode === key + '_asc') return '<span class="v2-sort-arr">▲</span>';
+      if (sortMode === key + '_desc' || (key === 'rs1m' && sortMode === 'rs1m')) return '<span class="v2-sort-arr">▼</span>';
+      return '<span class="v2-sort-arr">↕</span>';
+    }
+
+    function isSortOn(key) {
+      return sortMode === key + '_asc' || sortMode === key + '_desc' || (key === 'rs1m' && sortMode === 'rs1m') || (key === 'dist' && sortMode === 'dist');
     }
 
     function renderWorkspace() {
@@ -1102,7 +1157,7 @@
       const tabsHtml =
         '<div class="v2-subtabs">' +
           '<button type="button" class="v2-subtab ' + (activeTab === 't1' ? 'active' : '') + '" data-v2tab="t1">T1 <span class="v2-cnt-badge">' + t1List.length + '</span></button>' +
-          '<button type="button" class="v2-subtab ' + (activeTab === 'ibd' ? 'active' : '') + '" data-v2tab="ibd">IBD 近2週 <span class="v2-cnt-badge">' + ibdList.length + '</span></button>' +
+          '<button type="button" class="v2-subtab ' + (activeTab === 'ibd' ? 'active' : '') + '" data-v2tab="ibd">IBD <span class="v2-cnt-badge">' + ibdList.length + '</span></button>' +
           (origWrap ? '<button type="button" class="v2-subtab ' + (activeTab === 'wall' ? 'active' : '') + '" data-v2tab="wall">K線牆</button>' : '') +
         '</div>';
 
@@ -1114,19 +1169,27 @@
 
       const tblRowsHtml = rows.map((r) => {
         const isSel = r.ticker === selectedSym;
-        const distCls = r.dist_pct == null ? '' : (r.dist_pct >= 0 && r.dist_pct <= 5 ? 'v2-pos' : (r.dist_pct > 5 ? 'v2-warn' : ''));
+        const distNum = r.dist_pct == null ? null : Number(r.dist_pct);
+        let distCls = 'v2-muted';
+        if (distNum != null && !isNaN(distNum)) {
+          if (distNum >= 0 && distNum <= 5) distCls = 'v2-pos';
+          else if (distNum > 5) distCls = 'v2-warn';
+          else if (distNum >= -3) distCls = 'v2-near';
+          else distCls = 'v2-muted';
+        }
+        const chgCls = r._chg == null ? 'v2-muted' : (r._chg > 0 ? 'v2-pos' : (r._chg < 0 ? 'v2-neg' : 'v2-muted'));
         const rs1mVal = r.rs1m != null ? Number(r.rs1m) : null;
         const rsCls = (rs1mVal != null && rs1mVal < 80) || rs1mVal == null ? 'v2-rs-badge low' : 'v2-rs-badge';
         const rsBadge = '<span class="' + rsCls + '" title="1M RS">' + (rs1mVal != null ? esc(rs1mVal) : '—') + '</span>';
-        const patTxt = r.pattern || '—';
-        const subLine = activeTab === 'ibd'
-          ? (patTxt + (r.date ? ' · ' + r.date.slice(5) : ''))
-          : (patTxt + (r.sector ? ' · ' + r.sector : ''));
+        const rawSec = String(r.sector || r.company || '').trim();
+        const secTxt = rawSec ? rawSec.slice(0, 4) : '';
+        const dateTxt = r.date ? String(r.date).slice(5) : '';
+        const subLine = [secTxt, dateTxt].filter(Boolean).join(' · ');
         return '<tr class="' + (isSel ? 'v2-sel' : '') + '" data-v2sym="' + esc(r.ticker) + '">' +
-          '<td><div class="v2-tkr-row"><span class="v2-tkr-main">' + esc(r.ticker) + '</span>' + rsBadge + '</div><span class="v2-tkr-sub">' + esc(subLine) + '</span></td>' +
-          '<td class="r" style="font-weight:700;color:#f8fafc;">' + fmtPx(r.close) + '</td>' +
-          '<td class="r v2-bp">' + fmtPx(r.buy_point) + '</td>' +
-          '<td class="r ' + distCls + '">' + fmtPct(r.dist_pct) + '</td>' +
+          '<td><div class="v2-tkr-row"><span class="v2-tkr-main">' + esc(r.ticker) + '</span>' + rsBadge + '</div>' + (subLine ? '<span class="v2-tkr-sub">' + esc(subLine) + '</span>' : '') + '</td>' +
+          '<td class="r"><div class="v2-px-main">' + fmtPx(r.close) + '</div></td>' +
+          '<td class="r ' + chgCls + '">' + fmtPct(r._chg) + '</td>' +
+          '<td class="r ' + distCls + '">' + fmtPct(distNum) + '</td>' +
         '</tr>';
       }).join('');
 
@@ -1136,14 +1199,19 @@
           '<input type="text" id="v2PickSearch" class="v2-search" placeholder="篩選代號、公司或型態" value="' + esc(searchQ) + '"/>' +
           '<select id="v2PickSort" class="v2-sort">' +
             '<option value="default"' + (sortMode === 'default' ? ' selected' : '') + '>依順位</option>' +
-            '<option value="dist"' + (sortMode === 'dist' ? ' selected' : '') + '>距買點由近至遠</option>' +
-            '<option value="rs1m"' + (sortMode === 'rs1m' ? ' selected' : '') + '>1M RS 由強至弱</option>' +
+            '<option value="rs1m_desc"' + (sortMode === 'rs1m_desc' || sortMode === 'rs1m' ? ' selected' : '') + '>1M RS 由強至弱</option>' +
+            '<option value="chg_desc"' + (sortMode === 'chg_desc' ? ' selected' : '') + '>漲跌 由高至低</option>' +
+            '<option value="chg_asc"' + (sortMode === 'chg_asc' ? ' selected' : '') + '>漲跌 由低至高</option>' +
+            '<option value="dist"' + (sortMode === 'dist' ? ' selected' : '') + '>距買點 由近至遠</option>' +
             (activeTab === 'ibd' ? '<option value="date"' + (sortMode === 'date' ? ' selected' : '') + '>收錄日最新</option>' : '') +
           '</select>' +
         '</div>' +
         '<div class="v2-tbl-box"><div class="v2-tbl-scroll"><table class="v2-tbl"><thead><tr>' +
-          '<th>代號 / 1M RS</th><th class="r">現價</th><th class="r">買點</th><th class="r">距買點</th>' +
-        '</tr></thead><tbody>' + (tblRowsHtml || '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:18px;">無符合條件標的</td></tr>') + '</tbody></table></div></div>' +
+          '<th data-v2sort="rs1m" class="' + (isSortOn('rs1m') ? 'sort-on' : '') + '">代號 / 1M RS' + sortArrowHtml('rs1m') + '</th>' +
+          '<th class="r">現價</th>' +
+          '<th class="r ' + (isSortOn('chg') ? 'sort-on' : '') + '" data-v2sort="chg">漲跌' + sortArrowHtml('chg') + '</th>' +
+          '<th class="r ' + (isSortOn('dist') ? 'sort-on' : '') + '" data-v2sort="dist">距買點' + sortArrowHtml('dist') + '</th>' +
+        '</tr></thead><tbody>' + (tblRowsHtml || '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:20px;">無符合條件標的</td></tr>') + '</tbody></table></div></div>' +
         '<div id="v2PickChartHost"></div>';
 
       const selObj = rows.find((r) => r.ticker === selectedSym) || rows[0];
@@ -1201,6 +1269,17 @@
           renderWorkspace();
         });
       }
+      ws.querySelectorAll('th[data-v2sort]').forEach((th) => {
+        th.addEventListener('click', () => {
+          const k = th.getAttribute('data-v2sort');
+          if (k === 'dist') {
+            sortMode = sortMode === 'dist_asc' ? 'dist_desc' : 'dist_asc';
+          } else {
+            sortMode = (sortMode === k + '_desc' || sortMode === k) ? (k + '_asc') : (k + '_desc');
+          }
+          renderWorkspace();
+        });
+      });
       ws.querySelectorAll('tr[data-v2sym]').forEach((tr) => {
         tr.addEventListener('click', () => {
           selectedSym = tr.getAttribute('data-v2sym');
