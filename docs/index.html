@@ -171,6 +171,8 @@
   .chart-card.zoomed { position: fixed; inset: 8px; z-index: 99; box-shadow: 0 24px 70px rgba(0,0,0,0.88); }
   .chart-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-shrink: 0; }
   .ch-sym { font-size: 16.5px; font-weight: 800; }
+  .earn-warn { background: rgba(242,190,104,.16); color: #f2be68; border: 1px solid rgba(242,190,104,.45); padding: 2px 7px; font-size: 10px; font-weight: 800; }
+  .earn-crit { background: rgba(255,107,129,.18); color: #ff6b81; border: 1px solid rgba(255,107,129,.55); padding: 2px 7px; font-size: 10px; font-weight: 800; }
   .zoom-btn { background: var(--surface-2); border: 1px solid var(--line); color: var(--text); border-radius: 7px; padding: 3px 9px; font-size: 10.5px; font-weight: 600; }
   .chart-meta-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; flex-shrink: 0; gap: 4px; }
   .ma-legend { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; }
@@ -545,6 +547,32 @@ function getRsPair(tk, r) {
   const c = (STATE.wc.charts || {})[tk] || {};
   return { rs: (r && r.rs) || c.rs_est || '—', rs1m: (r && r.rs1m) || c.rs1m_est || '—' };
 }
+function lookupEarnDate(sym) {
+  if (!sym) return '';
+  const op = ((STATE.snap && STATE.snap.portfolio && STATE.snap.portfolio.open_positions) || []).find(p => p.ticker === sym && p.earn);
+  if (op && op.earn) return String(op.earn);
+  const t1 = ((STATE.wc && STATE.wc.t1) || []).find(r => r.ticker === sym && r.earn);
+  if (t1 && t1.earn) return String(t1.earn);
+  const ibd = ((STATE.wc && STATE.wc.ibd_2w) || []).find(r => r.ticker === sym && r.earn);
+  if (ibd && ibd.earn) return String(ibd.earn);
+  const ch = (STATE.wc && STATE.wc.charts && STATE.wc.charts[sym]) || null;
+  if (ch && ch.earn) return String(ch.earn);
+  return '';
+}
+function earnBadgeHtml(earnStr) {
+  if (!earnStr) return '';
+  const m = String(earnStr).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return '';
+  const baseStr = (STATE.snap && STATE.snap.as_of_date) || '';
+  const bm = String(baseStr).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!bm) return '';
+  const dtEarn = Date.UTC(+m[1], +m[2]-1, +m[3]);
+  const dtBase = Date.UTC(+bm[1], +bm[2]-1, +bm[3]);
+  const diff = Math.round((dtEarn - dtBase) / 86400000);
+  if (diff < 0 || diff > 10) return '';
+  const cls = diff <= 5 ? 'earn-crit' : 'earn-warn';
+  return `<span class="pill ${cls} tnum">財報 ${m[2]}/${m[3]}</span>`;
+}
 function getScrRows() {
   const pf = STATE.snap.portfolio, wc = STATE.wc;
   if (STATE.scrPool === 'pos') {
@@ -601,7 +629,7 @@ function renderScr() {
       </div>
       <div class="chart-card" id="chartCard">
         <div class="chart-head">
-          <span class="ch-sym" id="chSym">${STATE.selTk}</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;"><span class="ch-sym" id="chSym">${STATE.selTk}</span><span id="chEarn">${earnBadgeHtml(lookupEarnDate(STATE.selTk))}</span></span>
           <button type="button" class="zoom-btn" onclick="toggleZoom()" id="zoomBtn">放大</button>
         </div>
         <div class="chart-meta-row">
@@ -640,6 +668,8 @@ function selectScrTk(sym) {
   });
   const chSym = document.getElementById('chSym');
   if (chSym) chSym.textContent = sym;
+  const chEarn = document.getElementById('chEarn');
+  if (chEarn) chEarn.innerHTML = earnBadgeHtml(lookupEarnDate(sym));
   requestAnimationFrame(mountTv);
 }
 function toggleZoom() {
@@ -949,6 +979,7 @@ function renderPos() {
             <b style="font-size:15.5px;">${p.ticker}</b>
             <span class="pill ${p.is_free_roll?'pill-green':'pill-dim'}" style="padding:1px 7px;font-size:10px;">${p.is_free_roll?'Free Roll':'風險部位'}</span>
             ${over3 ? `<span class="pill pill-purple" style="padding:1px 7px;font-size:10px;">+${r.toFixed(2)}R</span>` : ''}
+            ${earnBadgeHtml(p.earn)}
           </div>
           <div class="mut tnum" style="font-size:11px;margin-top:2px;">${p.qty}/${p.init_qty} 股 · 權重 ${wt}% · 持倉 ${days} 天 · ${p.lot_id}</div>
         </div>
