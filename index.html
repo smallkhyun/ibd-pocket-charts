@@ -719,6 +719,7 @@ function mountTv() {
   const ch = (STATE.wc.charts || {})[x.sym];
   const LWC = window.LightweightCharts;
   const bpTag = document.getElementById('bpTag'), slTag = document.getElementById('slTag'), rsTip = document.getElementById('rsTip'), volBadge = document.getElementById('volBadge'), hud = document.getElementById('tvHud');
+  el.innerHTML = ''; if (hud) hud.innerHTML = '';
   bpTag.style.display = slTag.style.display = rsTip.style.display = volBadge.style.display = 'none';
   if (!ch || !ch.ohlc || !ch.ohlc.length) { el.innerHTML = '<div style="padding:48px 16px;text-align:center;color:#94a3b8;font-size:13px;">尚無 K 線資料</div>'; return; }
   if (!LWC || typeof LWC.createChart !== 'function') { el.innerHTML = '<div style="padding:48px 16px;text-align:center;color:#94a3b8;font-size:13px;">TradingView 模組載入中…</div>'; return; }
