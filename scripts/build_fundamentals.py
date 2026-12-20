@@ -115,6 +115,28 @@ def _extract_implied_move(tkr, price: float | None) -> float | None:
         return None
 
 
+def _is_t5_blackout(next_ed: str | None) -> bool:
+    """Return True if next earnings date is within 0..5 US weekdays (T-5 blackout)."""
+    if not next_ed:
+        return False
+    try:
+        ed = datetime.strptime(next_ed[:10], "%Y-%m-%d").date()
+    except Exception:
+        return False
+    today = datetime.now(timezone.utc).date()
+    if ed < today:
+        return False
+    # Count weekday trading days (approx) between today and earnings date
+    cur = today
+    bdays = 0
+    from datetime import timedelta
+    while cur < ed:
+        cur += timedelta(days=1)
+        if cur.weekday() < 5:
+            bdays += 1
+    return bdays <= 5
+
+
 def load_tickers() -> list[str]:
     syms: set[str] = set()
     if WC_PATH.exists():
@@ -150,6 +172,7 @@ def main() -> None:
             "rev_yoy_q1": None,
             "rev_yoy_q2": None,
             "next_earnings_date": None,
+            "t5_blackout": False,
             "implied_move_pct": None,
         }
         try:
@@ -162,6 +185,7 @@ def main() -> None:
             rec["rev_yoy_q1"] = rq1
             rec["rev_yoy_q2"] = rq2
             rec["next_earnings_date"] = _extract_next_earnings(t)
+            rec["t5_blackout"] = _is_t5_blackout(rec["next_earnings_date"])
             price = None
             try:
                 fi = getattr(t, "fast_info", None)

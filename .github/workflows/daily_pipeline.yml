@@ -1,0 +1,45 @@
+name: Daily 07A Pipeline (Breadth, Charts, Fundamentals, Alerts & Gates)
+
+on:
+  schedule:
+    - cron: '45 21 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pipeline-07a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Step 1 - Market breadth (2,500 US stocks + Weinstein Stage 1-4)
+        run: python3 scripts/build_market_breadth.py
+      - name: Step 2 - Watchlist charts + 5 structural quantitative fields
+        run: python3 scripts/build_watchlist_charts.py
+      - name: Step 3 - Fundamentals & T-5 earnings guard
+        run: python3 scripts/build_fundamentals.py
+      - name: Step 4 - Scan position alerts (6 offensive/defensive rules)
+        run: python3 scripts/scan_position_alerts.py
+      - name: Step 5 - Hard exit gate (07A)
+        run: python3 scripts/validate_gates.py --stage 07a
+      - name: Step 6 - Verify PR #5 auto-settle & replay tests
+        run: PYTHONPATH=. python3 -m unittest tests/test_auto_settle.py tests/test_replay_verification.py -v
+      - name: Step 7 - Commit updated data artifacts
+        run: |
+          if [ -n "$(git status --porcelain data/ docs/data/ 2>/dev/null)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/market_breadth.json docs/data/market_breadth.json \
+                    data/watchlist_charts.json docs/data/watchlist_charts.json \
+                    data/fundamentals.json docs/data/fundamentals.json \
+                    data/position_alerts.json docs/data/position_alerts.json
+            git commit -m "chore(07a): update daily breadth, charts, fundamentals, and position alerts"
+            git pull --rebase origin main
+            git push
+          fi

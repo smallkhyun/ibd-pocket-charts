@@ -1,0 +1,71 @@
+{
+  "as_of_date": "2026-12-18",
+  "generated_utc": "2026-12-20T15:43:17Z",
+  "total_positions": 7,
+  "triggered_count": 0,
+  "positions": [
+    {
+      "lot_id": "L02",
+      "ticker": "PRVA",
+      "days_held": 9,
+      "r_mult": 0.18,
+      "is_free_roll": false,
+      "status": "PASS",
+      "alerts": []
+    },
+    {
+      "lot_id": "L06",
+      "ticker": "SHOP",
+      "days_held": 8,
+      "r_mult": 1.97,
+      "is_free_roll": true,
+      "status": "PASS",
+      "alerts": []
+    },
+    {
+      "lot_id": "L07",
+      "ticker": "CPA",
+      "days_held": 8,
+      "r_mult": 1.64,
+      "is_free_roll": true,
+      "status": "PASS",
+      "alerts": []
+    },
+    {
+      "lot_id": "L08",
+      "ticker": "ANET",
+      "days_held": 1,
+      "r_mult": 1.1,
+      "is_free_roll": false,
+      "status": "PASS",
+      "alerts": []
+    },
+    {
+      "lot_id": "L09",
+      "ticker": "BBIO",
+      "days_held": 1,
+      "r_mult": -0.05,
+      "is_free_roll": false,
+      "status": "PASS",
+      "alerts": []
+    },
+    {
+      "lot_id": "L10",
+      "ticker": "PLTR",
+      "days_held": 0,
+      "r_mult": 0.72,
+      "is_free_roll": false,
+      "status": "PASS",
+      "alerts": []
+    },
+    {
+      "lot_id": "L11",
+      "ticker": "ANET",
+      "days_held": 0,
+      "r_mult": 0.33,
+      "is_free_roll": false,
+      "status": "PASS",
+      "alerts": []
+    }
+  ]
+}

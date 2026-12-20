@@ -1,0 +1,31 @@
+name: Verify & Deploy 07C Orders
+
+on:
+  push:
+    paths:
+      - 'data/orders_active.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  gate-07c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run 07C hard exit gate
+        run: python3 scripts/validate_gates.py --stage 07c
+      - name: Sync data/orders_active.json to docs/data/
+        run: |
+          cp data/orders_active.json docs/data/orders_active.json
+          if [ -n "$(git status --porcelain docs/data/orders_active.json 2>/dev/null)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add docs/data/orders_active.json
+            git commit -m "chore(07c): sync verified orders_active.json to docs/data"
+            git push
+          fi

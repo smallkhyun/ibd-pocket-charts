@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""
+Hard exit-gate validator for 07A (data prep) and 07C (order verification).
+No hardcoded dates, ticker counts, or blacklists — structural & risk invariants only.
+
+Usage:
+  python3 scripts/validate_gates.py --stage 07a
+  python3 scripts/validate_gates.py --stage 07c
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+
+TIER_DAILY_LIMITS = {
+    "RED_0_20": (0.0, 0.0),
+    "ORANGE_20_40": (7.5, 0.75),
+    "YELLOW_40_60": (10.0, 1.00),
+    "GREEN_60_80": (15.0, 1.25),
+    "DARK_GREEN_80_100": (20.0, 1.50),
+}
+
+
+def _load(rel: str) -> dict:
+    p = REPO / rel
+    if not p.exists():
+        raise FileNotFoundError(f"Missing required file: {rel}")
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def gate_07a() -> list[str]:
+    errors: list[str] = []
+
+    # 1. Market breadth
+    try:
+        br = _load("data/market_breadth.json")
+        if not br.get("as_of"):
+            errors.append("market_breadth.json missing as_of")
+        if int(br.get("universe_count") or 0) <= 0:
+            errors.append("market_breadth.json universe_count must be > 0")
+        if not isinstance(br.get("by_sector"), list) or not br.get("by_sector"):
+            errors.append("market_breadth.json missing non-empty by_sector")
+        if not isinstance(br.get("stage_6d"), list) or not br.get("stage_6d"):
+            errors.append("market_breadth.json missing non-empty stage_6d")
+    except Exception as exc:
+        errors.append(f"market_breadth.json check failed: {exc}")
+
+    # 2. Watchlist charts + 5 structural quantitative fields
+    try:
+        wc = _load("data/watchlist_charts.json")
+        charts = wc.get("charts") or {}
+        if not charts:
+            errors.append("watchlist_charts.json has empty charts map")
+        req_fields = ("cr_pct", "atr21_pct", "base20_depth_pct", "sma50_slope_10d", "rs_vs_21ma")
+        missing_price = 0
+        missing_fields = 0
+        for sym, c in charts.items():
+            if not c.get("ohlc") or c.get("close") is None:
+                missing_price += 1
+            if any(k not in c for k in req_fields):
+                missing_fields += 1
+        if missing_price > 0:
+            errors.append(f"watchlist_charts.json has {missing_price} ticker(s) missing OHLC/close")
+        if missing_fields > 0:
+            errors.append(f"watchlist_charts.json has {missing_fields} ticker(s) missing 5 structural fields")
+    except Exception as exc:
+        errors.append(f"watchlist_charts.json check failed: {exc}")
+
+    # 3. Fundamentals
+    try:
+        fu = _load("data/fundamentals.json")
+        if not isinstance(fu.get("tickers"), dict) or not fu.get("tickers"):
+            errors.append("fundamentals.json missing non-empty tickers dict")
+    except Exception as exc:
+        errors.append(f"fundamentals.json check failed: {exc}")
+
+    # 4. Position alerts
+    try:
+        pa = _load("data/position_alerts.json")
+        if not isinstance(pa.get("positions"), list):
+            errors.append("position_alerts.json missing positions list")
+    except Exception as exc:
+        errors.append(f"position_alerts.json check failed: {exc}")
+
+    return errors
+
+
+def gate_07c() -> list[str]:
+    errors: list[str] = []
+    try:
+        od = _load("data/orders_active.json")
+    except Exception as exc:
+        return [f"orders_active.json load failed: {exc}"]
+
+    sha = str(od.get("sha256") or "").strip()
+    if len(sha) != 64:
+        errors.append("orders_active.json missing valid 64-char sha256 signature")
+
+    orders = od.get("orders") or []
+    if not isinstance(orders, list):
+        return errors + ["orders_active.json orders must be a list"]
+
+    snap = _load("data/snapshot.json") if (REPO / "data/snapshot.json").exists() else {}
+    nav = float(((snap.get("portfolio") or {}).get("nav")) or 100000.0)
+    tier = str(((snap.get("regime") or {}).get("ibd_tier") or (snap.get("regime") or {}).get("tier") or "YELLOW_40_60"))
+    max_day_exp_pct, max_day_heat_pct = TIER_DAILY_LIMITS.get(tier, (10.0, 1.00))
+
+    fund = {}
+    if (REPO / "data/fundamentals.json").exists():
+        fund = (json.loads((REPO / "data/fundamentals.json").read_text(encoding="utf-8")).get("tickers") or {})
+
+    total_new_exp = 0.0
+    total_new_heat = 0.0
+    for o in orders:
+        ot = str(o.get("order_type") or "")
+        if ot != "BUY_STP_LMT" or str(o.get("status") or "").upper() != "PENDING":
+            continue
+        sym = str(o.get("ticker") or "").upper().strip()
+        qty = float(o.get("qty") or 0)
+        limit_px = float(o.get("limit_price") or o.get("trigger") or 0)
+        sl = float(o.get("initial_sl") or 0)
+
+        if qty <= 0 or limit_px <= 0 or sl <= 0:
+            errors.append(f"{sym}: invalid qty/limit/initial_sl")
+            continue
+
+        # Hard stop <= -7.0% (tiny rounding buffer to -7.15%)
+        stop_pct = (sl / limit_px - 1.0) * 100.0
+        if stop_pct < -7.15:
+            errors.append(f"{sym}: hard stop {stop_pct:.2f}% exceeds -7.0% constitution")
+
+        # T-5 earnings blackout check
+        if (fund.get(sym) or {}).get("t5_blackout") is True:
+            errors.append(f"{sym}: violates T-5 earnings blackout")
+
+        total_new_exp += (qty * limit_px) / nav * 100.0
+        total_new_heat += (qty * (limit_px - sl)) / nav * 100.0
+
+    if total_new_exp > max_day_exp_pct + 0.05:
+        errors.append(f"daily new exposure {total_new_exp:.2f}% exceeds {tier} cap {max_day_exp_pct:.2f}%")
+    if total_new_heat > max_day_heat_pct + 0.05:
+        errors.append(f"daily new heat {total_new_heat:.2f}% exceeds {tier} cap {max_day_heat_pct:.2f}%")
+
+    print(f"GATE 07C SUMMARY | tier={tier} | new_exp={total_new_exp:.2f}%/{max_day_exp_pct:.2f}% | new_heat={total_new_heat:.2f}%/{max_day_heat_pct:.2f}%")
+    return errors
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--stage", required=True, choices=["07a", "07c"])
+    args = ap.parse_args()
+
+    errs = gate_07a() if args.stage == "07a" else gate_07c()
+    if errs:
+        print(f"GATE {args.stage.upper()} FAILED ({len(errs)} error(s)):", file=sys.stderr)
+        for e in errs:
+            print(f"  - {e}", file=sys.stderr)
+        sys.exit(1)
+    print(f"GATE {args.stage.upper()} PASSED")
+
+
+if __name__ == "__main__":
+    main()
