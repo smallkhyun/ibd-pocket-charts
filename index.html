@@ -3,966 +3,1191 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>IBD 交易中樞 · AI 選股 × 模擬交易</title>
+<title>IBD 交易中樞 · AI 選股 × Paper Money</title>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
 <style>
   :root {
-    --bg: #060a11;
+    --bg: #05080f;
+    --panel: #0a101b;
     --surface: #0e1522;
-    --surface-2: #0a0f18;
-    --surface-3: #141d2e;
-    --line: rgba(148, 163, 184, 0.15);
-    --line-strong: rgba(148, 163, 184, 0.28);
-    --text: #f1f5f9;
-    --muted: #a3b3c9;
-    --subtle: #94a3b8;
+    --surface-2: #141d2e;
+    --line: rgba(148, 163, 184, 0.14);
+    --line-2: rgba(148, 163, 184, 0.24);
+    --text: #eef2f7;
+    --muted: #8b9bb4;
+    --dim: #64748b;
     --green: #38d39f;
     --green-soft: rgba(56, 211, 159, 0.14);
-    --red: #ff7086;
-    --red-soft: rgba(255, 112, 134, 0.14);
+    --red: #ff6b81;
+    --red-soft: rgba(255, 107, 129, 0.14);
+    --pink: #f472b6;
     --amber: #f2be68;
-    --amber-soft: rgba(242, 190, 104, 0.14);
-    --blue: #38bdf8;
-    --blue-soft: rgba(56, 189, 248, 0.14);
-    --purple: #b794f4;
-    --purple-soft: rgba(183, 148, 244, 0.16);
-    --orange: #fb923c;
+    --amber-soft: rgba(242, 190, 104, 0.15);
+    --blue: #60a5fa;
+    --blue-soft: rgba(96, 165, 250, 0.15);
+    --purple: #a78bfa;
+    --purple-soft: rgba(167, 139, 250, 0.18);
+    --cyan: #38bdf8;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
-    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif;
-    font-size: 13px; line-height: 1.45;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
+  button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
   .tnum { font-variant-numeric: tabular-nums; }
-  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-  .hidden { display: none !important; }
-  .pos { color: var(--green); }
-  .neg { color: var(--red); }
-  .amb { color: var(--amber); }
-  .blu { color: var(--blue); }
+  .up { color: var(--green); } .dn { color: var(--red); } .blu { color: var(--blue); } .amb { color: var(--amber); } .pur { color: var(--purple); } .mut { color: var(--muted); }
 
-  /* ===== RESPONSIVE APP SHELL ===== */
-  .app { min-height: 100vh; display: flex; flex-direction: column; }
+  /* Shell */
+  .app { display: flex; min-height: 100vh; width: 100%; }
   .side { display: none; }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 
-  /* Mobile single-line status header + borderless 2px underline nav */
-  .m-header {
+  /* Mobile Finalized Single-Line Header + Hairline Underline Nav */
+  .m-top {
     position: sticky; top: 0; z-index: 40;
-    background: rgba(6, 10, 17, 0.94);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    padding: 8px 12px 0;
-  }
-  .m-status {
-    display: flex; justify-content: space-between; align-items: center;
-    padding-bottom: 8px;
-  }
-  .st-l { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); font-weight: 700; }
-  .st-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); flex-shrink: 0; }
-  .st-l b { color: var(--text); }
-  .st-r { display: flex; align-items: baseline; gap: 6px; font-size: 13px; font-weight: 800; }
-  .m-tabs {
-    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+    background: rgba(5, 8, 15, 0.94); backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--line);
   }
-  .m-tab {
-    position: relative; border: 0; background: transparent;
-    color: var(--subtle); font-size: 12px; font-weight: 600;
-    padding: 7px 0 9px; text-align: center; cursor: pointer;
-    white-space: nowrap;
-    transition: color 160ms var(--ease);
+  .status-line {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 10px 4px; font-size: 11.5px; gap: 6px;
+    font-variant-numeric: tabular-nums; white-space: nowrap;
   }
-  .m-tab.active { color: var(--text); font-weight: 800; }
-  .m-tab.active::after {
-    content: ""; position: absolute; left: 16%; right: 16%; bottom: -1px;
-    height: 2px; border-radius: 2px; background: var(--blue);
+  .st-left { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .st-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 8px rgba(242,190,104,.65); flex-shrink: 0; }
+  .st-right { display: flex; align-items: center; gap: 5px; font-weight: 700; flex-shrink: 0; }
+  .nav-underline { display: grid; grid-template-columns: repeat(7, 1fr); padding: 0 4px; }
+  .nav-underline button {
+    text-align: center; font-size: 12px; font-weight: 600; color: var(--muted);
+    padding: 6px 0 8px; white-space: nowrap; border-bottom: 2px solid transparent;
+    transition: color .16s var(--ease), border-color .16s var(--ease);
   }
+  .nav-underline button.active { color: var(--text); font-weight: 800; border-bottom-color: var(--blue); }
 
-  .main { padding: 12px 12px 48px; width: 100%; max-width: 1200px; margin: 0 auto; }
-  .d-topbar { display: none; }
-
+  /* Desktop Sidebar >= 860px */
+  .d-top { display: none; }
   @media (min-width: 860px) {
-    .app { display: grid; grid-template-columns: 224px minmax(0, 1fr); }
-    .m-header { display: none; }
+    .m-top { display: none; }
     .side {
-      display: flex; flex-direction: column; gap: 16px;
-      border-right: 1px solid var(--line);
-      padding: 20px 14px; position: sticky; top: 0; height: 100vh;
-      background: #060a11;
+      display: flex; flex-direction: column; width: 224px; flex: none;
+      background: var(--panel); border-right: 1px solid var(--line);
+      padding: 18px 12px; position: sticky; top: 0; height: 100vh;
     }
-    .brand { font-size: 15px; font-weight: 900; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
-    .side-stat {
-      background: var(--surface); border: 1px solid var(--line);
-      border-radius: 12px; padding: 12px 13px;
-    }
-    .side-stat .lbl { font-size: 12px; color: var(--subtle); }
-    .side-stat .val { font-size: 19px; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
-    .side-stat .sub { font-size: 12px; color: var(--amber); margin-top: 3px; font-weight: 700; }
-    .snav { display: flex; flex-direction: column; gap: 3px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 14.5px; padding: 0 8px 14px; border-bottom: 1px solid var(--line); }
+    .side-stat { padding: 14px 8px; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+    .side-stat .lbl { font-size: 11px; color: var(--dim); }
+    .side-stat .val { font-size: 19px; font-weight: 900; margin-top: 2px; letter-spacing: -.02em; }
+    .side-stat .sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    .snav { display: flex; flex-direction: column; gap: 2px; }
     .snav button {
-      border: 0; background: transparent; color: var(--muted);
-      text-align: left; font-size: 13px; font-weight: 600;
-      padding: 10px 12px; border-radius: 8px; cursor: pointer;
-      display: flex; justify-content: space-between; align-items: center;
-      transition: color 160ms var(--ease), background-color 160ms var(--ease);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 10px; border-radius: 8px; font-size: 13.5px; color: var(--muted);
+      border-left: 3px solid transparent; transition: all .16s var(--ease);
     }
-    .snav button:hover { color: var(--text); background: rgba(148,163,184,0.08); }
-    .snav button.active { color: var(--text); font-weight: 800; background: var(--blue-soft); box-shadow: inset 3px 0 0 var(--blue); }
-    .snav .cnt { font-size: 12px; color: var(--subtle); }
-    .snav button.active .cnt { color: var(--blue); }
-
-    .main { padding: 20px 28px 56px; }
-    .d-topbar {
-      display: flex; justify-content: space-between; align-items: baseline;
-      padding-bottom: 12px; margin-bottom: 18px;
-      border-bottom: 1px solid var(--line);
+    .snav button:hover { background: rgba(255,255,255,.03); color: var(--text); }
+    .snav button.active { background: rgba(96,165,250,.11); color: var(--text); border-left-color: var(--blue); font-weight: 700; }
+    .snav .cnt { font-size: 11px; color: var(--dim); }
+    .d-top {
+      display: flex; align-items: baseline; justify-content: space-between;
+      padding: 16px 24px 12px; border-bottom: 1px solid var(--line);
+      background: var(--bg); position: sticky; top: 0; z-index: 20;
     }
-    .d-topbar h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
-    .d-topbar span { font-size: 13px; color: var(--subtle); }
+    .d-top h1 { margin: 0; font-size: 18px; font-weight: 900; }
+    .d-top .meta { font-size: 12px; color: var(--dim); }
   }
 
-  /* ===== SHARED PRIMITIVES ===== */
-  .card {
-    background: var(--surface); border: 1px solid var(--line);
-    border-radius: 14px; padding: 14px 15px; margin-bottom: 12px;
-  }
-  .sec-h { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: baseline; }
-  .sec-sub { font-size: 12px; color: var(--subtle); font-weight: 600; }
-  .k2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-  .k4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-  @media (min-width: 860px) {
-    .k4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .d-grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: start; }
-    .d-grid-eq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
-    .d-grid-scr { display: grid; grid-template-columns: 370px minmax(0, 1fr); gap: 16px; align-items: start; }
-    .d-grid-pos { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; align-items: start; }
-  }
-  .kpi {
-    background: var(--surface-2); border: 1px solid var(--line);
-    border-radius: 11px; padding: 10px 12px;
-  }
-  .kpi .kl { font-size: 12px; color: var(--subtle); }
-  .kpi .kv { font-size: 19px; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
-  .kpi .ks { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 9px 9px 28px; }
+  @media (min-width: 860px) { .wrap { padding: 18px 24px 40px; } }
+  .pane { display: none; flex-direction: column; gap: 9px; }
+  .pane.active { display: flex; }
+  @media (min-width: 860px) { .pane.active { gap: 13px; } }
+  /* Screener 1-screen mobile height lock */
+  #tab-scr.active { height: calc(100dvh - 82px); min-height: 620px; gap: 7px; }
+  @media (min-width: 860px) { #tab-scr.active { height: calc(100vh - 96px); min-height: 600px; } }
 
-  .prog { height: 7px; background: rgba(148,163,184,0.16); border-radius: 99px; overflow: hidden; margin: 9px 0 12px; }
-  .prog > span { display: block; height: 100%; background: linear-gradient(90deg, var(--amber), var(--green)); border-radius: 99px; transition: width 240ms var(--ease); }
+  /* Common Cards */
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; padding: 12px; }
+  .hero {
+    background: linear-gradient(155deg, #111c2f 0%, #0b1220 100%);
+    border: 1px solid var(--line-2); border-radius: 14px; padding: 13px;
+  }
+  .g2 { display: grid; grid-template-columns: 1fr; gap: 9px; }
+  @media (min-width: 860px) { .g2 { grid-template-columns: 1fr 1fr; gap: 13px; } }
+  .pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; }
+  .pill-green { color: var(--green); background: var(--green-soft); border-color: rgba(56,211,159,.35); }
+  .pill-amber { color: var(--amber); background: var(--amber-soft); border-color: rgba(242,190,104,.35); }
+  .pill-red { color: var(--red); background: var(--red-soft); border-color: rgba(255,107,129,.35); }
+  .pill-blue { color: var(--blue); background: var(--blue-soft); border-color: rgba(96,165,250,.35); }
+  .pill-purple { color: var(--purple); background: var(--purple-soft); border-color: rgba(167,139,250,.35); }
+  .pill-dim { color: var(--muted); background: rgba(255,255,255,.04); border-color: var(--line-2); }
 
-  .pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
-  .pills::-webkit-scrollbar { display: none; }
-  .pill {
-    border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
-    font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px;
-    white-space: nowrap; cursor: pointer;
-    transition: background-color 160ms var(--ease), color 160ms var(--ease);
+  /* ==================== 1. SCREENER (1:1 screener_final_sample + LWC 4.2.3) ==================== */
+  .scr-layout { display: flex; flex-direction: column; gap: 7px; flex: 1; min-height: 0; }
+  @media (min-width: 960px) { .scr-layout { display: grid; grid-template-columns: 360px 1fr; gap: 13px; height: 100%; } }
+  .scr-left { display: flex; flex-direction: column; gap: 6px; min-height: 0; flex-shrink: 0; }
+  @media (min-width: 960px) { .scr-left { height: 100%; } }
+  .subtabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; flex-shrink: 0; }
+  .subtab {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 9px;
+    padding: 6px 4px; text-align: center; font-size: 12.5px; font-weight: 700; color: var(--muted);
   }
-  .pill.active { background: var(--text); color: #060a11; border-color: var(--text); }
+  .subtab.active { background: var(--blue-soft); border-color: rgba(96,165,250,0.45); color: var(--text); }
+  .cnt-chip { display: inline-block; background: rgba(96,165,250,0.22); color: var(--blue); font-size: 10.5px; padding: 0 5px; border-radius: 999px; margin-left: 3px; }
+  .table-card { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+  @media (min-width: 960px) { .table-card { flex: 1; } }
+  .thead { display: grid; grid-template-columns: 1.32fr 0.84fr 0.78fr 0.82fr; padding: 6px 10px; font-size: 10.5px; color: var(--muted); font-weight: 700; border-bottom: 1px solid var(--line); flex-shrink: 0; }
+  .tbl-scroll { max-height: 256px; overflow-y: auto; scrollbar-width: thin; }
+  @media (min-width: 960px) { .tbl-scroll { max-height: none; flex: 1; } }
+  .grp-bar { display: flex; justify-content: space-between; align-items: center; padding: 4px 10px; font-size: 11px; font-weight: 700; background: rgba(255,255,255,0.03); border-bottom: 1px solid rgba(148,163,184,0.09); }
+  .grp-bar.go { color: var(--green); } .grp-bar.wait { color: var(--muted); border-top: 1px solid rgba(148,163,184,0.09); }
+  .trow {
+    width: 100%; display: grid; grid-template-columns: 1.32fr 0.84fr 0.78fr 0.82fr;
+    align-items: center; padding: 7px 10px; text-align: left;
+    border-bottom: 1px solid rgba(148,163,184,0.08);
+  }
+  .trow:last-child { border-bottom: 0; }
+  .trow.sel { background: rgba(96,165,250,0.13); box-shadow: inset 3px 0 0 var(--blue); }
+  .sym { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 4px; line-height: 1.1; }
+  .rs-pill { font-size: 10.5px; font-weight: 800; color: var(--purple); background: var(--purple-soft); padding: 1px 5px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+  .ind { font-size: 10.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+  .r { text-align: right; }
 
-  .seg {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px;
-    background: var(--surface-2); border: 1px solid var(--line);
-    border-radius: 10px; padding: 3px; margin-bottom: 12px;
-  }
-  .seg.s3 { grid-template-columns: repeat(3, 1fr); }
-  .seg button {
-    border: 0; background: transparent; color: var(--muted);
-    font-size: 12.5px; font-weight: 700; padding: 7px 6px; border-radius: 7px; cursor: pointer;
-    transition: background-color 160ms var(--ease), color 160ms var(--ease);
-  }
-  .seg button.active { background: var(--surface-3); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .chart-card { flex: 1; min-height: 290px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 8px 8px 6px; display: flex; flex-direction: column; }
+  .chart-card.zoomed { position: fixed; inset: 8px; z-index: 99; box-shadow: 0 24px 70px rgba(0,0,0,0.88); }
+  .chart-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-shrink: 0; }
+  .ch-sym { font-size: 16.5px; font-weight: 800; }
+  .zoom-btn { background: var(--surface-2); border: 1px solid var(--line); color: var(--text); border-radius: 7px; padding: 3px 9px; font-size: 10.5px; font-weight: 600; }
+  .chart-meta-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; flex-shrink: 0; gap: 4px; }
+  .ma-legend { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; }
+  .tf-pills { display: flex; gap: 3px; }
+  .tf { font-size: 10px; font-weight: 700; color: var(--muted); background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; }
+  .tf.active { color: var(--blue); border-color: rgba(96,165,250,0.45); background: var(--blue-soft); }
 
-  .search {
-    width: 100%; background: var(--surface-2); border: 1px solid var(--line);
-    color: var(--text); border-radius: 10px; padding: 8px 11px;
-    font-size: 13px; outline: none; margin-bottom: 9px;
+  .tv-wrap { flex: 1; min-height: 0; width: 100%; border-radius: 9px; overflow: hidden; background: #090f1c; border: 1px solid rgba(148,163,184,0.12); position: relative; }
+  .tv-canvas { width: 100%; height: 100%; }
+  .v2-tv-hud {
+    position: absolute; top: 6px; left: 6px; z-index: 6;
+    background: rgba(9, 15, 28, 0.78); border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 6px; padding: 2px 6px; font-size: 9.6px; color: #cbd5e1;
+    font-variant-numeric: tabular-nums; white-space: nowrap; max-width: calc(100% - 62px);
+    overflow: hidden; text-overflow: ellipsis; pointer-events: none; backdrop-filter: blur(4px);
   }
-  .search:focus { border-color: var(--blue); }
+  .v2-tv-hud strong { color: #eef2f7; font-weight: 700; }
+  .v2-tv-line-tag {
+    position: absolute; right: 54px; z-index: 5; transform: translateY(-50%);
+    font-size: 9.5px; font-weight: 800; line-height: 1; padding: 3px 5px; border-radius: 3px;
+    pointer-events: none; display: none; white-space: nowrap;
+  }
+  .v2-tv-line-tag.bp { background: #f8fafc; color: #060a11; }
+  .v2-tv-line-tag.sl { background: #f472b6; color: #060a11; }
+  .v2-tv-rs-tip {
+    position: absolute; z-index: 5; transform: translateY(-50%);
+    font-size: 11px; font-weight: 700; color: #cbd5e1;
+    font-variant-numeric: tabular-nums; pointer-events: none; display: none;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.88);
+  }
+  .v2-tv-vol-badge {
+    position: absolute; right: 58px; bottom: 32px; z-index: 5;
+    background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 6px; padding: 3px 6px; text-align: right;
+    font-size: 9.6px; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums;
+    pointer-events: none; display: none;
+  }
+  .tv-al-corner { position: absolute; right: 3px; bottom: 2px; z-index: 8; display: flex; gap: 3px; }
+  .tv-al-btn {
+    width: 21px; height: 20px; border-radius: 4px; padding: 0;
+    font-size: 10.5px; font-weight: 800; line-height: 1;
+    background: rgba(15, 23, 42, 0.9); color: #94a3b8;
+    border: 1px solid rgba(148, 163, 184, 0.26);
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .tv-al-btn.on { color: var(--blue); border-color: rgba(96,165,250,0.55); background: rgba(30,58,138,0.55); }
 
-  /* ===== 戰情 ===== */
-  .idx-card {
-    background: var(--surface-2); border: 1px solid var(--line);
-    border-left: 3px solid var(--green); border-radius: 11px;
-    padding: 12px 13px; margin-bottom: 9px;
-  }
-  .idx-card.warn { border-left-color: var(--amber); }
+  /* ==================== 2. WAR ROOM (1:1 full_dashboard_sample) ==================== */
+  .hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .exp-row { display: flex; justify-content: space-between; align-items: baseline; }
+  .exp-val { font-size: 28px; font-weight: 900; letter-spacing: -.02em; }
+  .progress-track { height: 7px; background: #070d17; border-radius: 99px; overflow: hidden; border: 1px solid var(--line); margin: 8px 0 10px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--amber), #f59e0b); border-radius: 99px; }
+  .hero-params { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); gap: 6px; flex-wrap: wrap; }
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (min-width: 860px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 10px; } }
+  .kpi-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; }
+  .kpi-label { font-size: 11px; color: var(--muted); }
+  .kpi-num { font-size: 19px; font-weight: 900; margin-top: 2px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 11px; color: var(--dim); margin-top: 2px; }
+  .ftd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .idx-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 11px; }
+  .idx-head { display: flex; justify-content: space-between; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .idx-name { font-size: 13.5px; font-weight: 800; }
+  .idx-price { font-size: 18px; font-weight: 900; margin-top: 5px; font-variant-numeric: tabular-nums; }
+  .idx-chg { font-size: 11px; color: var(--green); font-weight: 700; margin-top: 1px; }
+  .idx-meta { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--muted); }
+  .idx-meta-row { display: flex; justify-content: space-between; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; }
+  .card-title { font-size: 13.5px; font-weight: 800; }
+  .sector-list { display: flex; flex-direction: column; gap: 6px; }
+  .sector-row { display: grid; grid-template-columns: 68px 1fr 1fr; align-items: center; gap: 8px; font-size: 11px; }
+  .bar-side { display: flex; align-items: center; gap: 5px; }
+  .bar-side.left .bar-track { display: flex; justify-content: flex-end; }
+  .bar-track { flex: 1; height: 7px; background: rgba(255,255,255,.04); border-radius: 99px; overflow: hidden; }
+  .bar-fill.high { height: 100%; background: var(--green); border-radius: 99px; }
+  .bar-fill.low { height: 100%; background: var(--red); border-radius: 99px; }
+  .nh-toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 9px 10px; margin-top: 9px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; font-size: 12px; font-weight: 700; }
+  .nh-body { display: none; margin-top: 8px; } .nh-body.open { display: block; }
+  .ticker-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+  .tchip { display: inline-flex; gap: 4px; font-size: 11px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; font-variant-numeric: tabular-nums; }
+  .stage-row { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 7px; margin-top: 5px; font-size: 10.5px; }
+  .stage-bar { display: flex; height: 18px; border-radius: 5px; overflow: hidden; font-size: 9.5px; font-weight: 700; color: #060a11; }
+  .seg { display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; }
+  .seg.s1 { background: #64748b; color: #fff; } .seg.s2 { background: #38d39f; } .seg.s3 { background: #f2be68; } .seg.s4 { background: #ff6b81; }
 
-  /* ===== 部位 (-1R..+3R progress cards + Style 4 sector hairline) ===== */
-  .pos-card {
-    background: var(--surface); border: 1px solid var(--line);
-    border-radius: 13px; padding: 12px 13px; margin-bottom: 9px; cursor: pointer;
-  }
-  .pos-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .pos-tk { font-size: 15.5px; font-weight: 900; }
-  .pos-meta { font-size: 12px; color: var(--subtle); margin-left: 6px; }
-  .pos-fr { font-size: 11.5px; font-weight: 700; color: var(--green); margin-left: 6px; }
-  .pos-pnl { font-size: 14px; font-weight: 800; }
-  .r-wrap { position: relative; padding-top: 16px; margin: 6px 0 4px; }
-  .r-track { position: relative; height: 8px; background: rgba(148,163,184,0.14); border-radius: 99px; }
-  .r-be-zone { position: absolute; left: 25%; width: 75%; top: 0; bottom: 0; background: repeating-linear-gradient(45deg, rgba(56,211,159,0.12), rgba(56,211,159,0.12) 4px, transparent 4px, transparent 8px); border-radius: 0 99px 99px 0; }
-  .r-zero { position: absolute; left: 25%; top: -3px; bottom: -3px; width: 1.5px; background: rgba(241,245,249,0.65); }
+  /* ==================== 3. POSITIONS (1:1 positions_sample + sector_allocation_sample) ==================== */
+  .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .fpill { padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--line-2); color: var(--muted); background: var(--panel); }
+  .fpill.active { background: var(--text); color: #060a11; border-color: var(--text); }
+  .pos-card { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; padding: 12px; cursor: pointer; }
+  .pos-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .rbar-wrap { margin-top: 10px; }
+  .rbar-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--dim); margin-bottom: 4px; }
+  .rbar { position: relative; height: 10px; border-radius: 99px; background: #070d17; border: 1px solid var(--line); }
+  .r-fr { position: absolute; left: 25%; top: 0; bottom: 0; width: 50%; background: repeating-linear-gradient(135deg, rgba(56,211,159,.14) 0 4px, transparent 4px 8px); }
+  .r-zero { position: absolute; left: 25%; top: -3px; bottom: -3px; width: 1.5px; background: var(--line-2); }
+  .r-2r { position: absolute; left: 75%; top: -3px; bottom: -3px; width: 1.5px; background: rgba(96,165,250,.6); }
   .r-fill { position: absolute; top: 0; bottom: 0; border-radius: 99px; }
-  .r-flag {
-    position: absolute; top: 0; left: 75%; transform: translateX(-50%);
-    font-size: 10px; font-weight: 800; color: var(--green); white-space: nowrap;
-  }
-  .r-scale { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--subtle); margin-top: 3px; }
-  .pos-detail {
-    display: none; margin-top: 9px; padding-top: 9px; border-top: 1px dashed var(--line);
-    grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 12px; color: var(--muted);
-  }
-  .pos-card.open .pos-detail { display: grid; }
-  .pos-detail b { color: var(--text); display: block; margin-top: 1px; }
+  .r-dot { position: absolute; top: 50%; width: 12px; height: 12px; border-radius: 50%; transform: translate(-50%,-50%); border: 2px solid var(--surface); }
+  .pos-drawer { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 11.5px; }
+  .pos-card.open .pos-drawer { display: grid; }
+  .mode-seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 2px; gap: 2px; }
+  .mode-seg button { font-size: 11px; font-weight: 700; color: var(--muted); padding: 4px 9px; border-radius: 6px; }
+  .mode-seg button.active { background: var(--surface-2); color: var(--text); }
+  .stack-bar { display: flex; height: 9px; border-radius: 99px; overflow: hidden; background: #070d17; border: 1px solid var(--line); margin: 6px 0 10px; gap: 1px; }
+  .sec-item { display: flex; flex-direction: column; gap: 5px; padding: 8px 0; border-bottom: 1px solid rgba(148,163,184,0.09); }
+  .sec-item:last-child { border-bottom: 0; }
+  .tk-badge { font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--line-2); }
+  .tk-badge.pend { background: rgba(242,190,104,.08); border: 1px dashed var(--amber); color: var(--amber); }
 
-  .sec-row { margin-bottom: 11px; }
-  .sec-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
-  .sec-line { height: 3px; background: rgba(148,163,184,0.16); border-radius: 99px; overflow: hidden; }
-  .sec-line span { display: block; height: 100%; background: var(--blue); border-radius: 99px; }
+  /* ==================== 4. ORDERS (1:1 orders_final_sample) ==================== */
+  .gate-card { background: var(--surface); border: 1px solid rgba(56,211,159,.30); border-radius: 13px; padding: 11px 12px; }
+  .oco-card { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; overflow: hidden; }
+  .oco-top { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .oco-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 7px; }
+  .oco-leg { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 8px; font-size: 12.5px; padding: 6px 8px; border-radius: 8px; background: #09101c; border-left: 3px solid var(--line-2); }
+  .oco-leg.buy { border-left-color: var(--blue); } .oco-leg.tp { border-left-color: var(--green); } .oco-leg.sl { border-left-color: var(--red); }
 
-  /* ===== 選股 (Grouped table + Canvas K-line) ===== */
-  .scr-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .scr-tbl th {
-    text-align: left; font-size: 12px; font-weight: 700; color: var(--subtle);
-    padding: 7px 6px; border-bottom: 1px solid var(--line);
-  }
-  .scr-tbl td { padding: 9px 6px; border-bottom: 1px solid var(--line); cursor: pointer; }
-  .scr-tbl tr.sel td { background: rgba(56,189,248,0.11); }
-  .scr-grp { font-size: 12px; font-weight: 700; color: var(--subtle); padding: 8px 6px 4px; background: var(--surface-2); border-bottom: 1px solid var(--line); }
-  .tf-strip { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; }
-  .tf-btn {
-    border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
-    font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 7px; cursor: pointer;
-  }
-  .tf-btn.active { background: var(--blue-soft); color: var(--blue); border-color: rgba(56,189,248,0.35); }
-  .legend-wrap { display: flex; flex-wrap: wrap; gap: 4px 11px; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
-  #klineCanvas { width: 100%; height: 290px; display: block; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; }
+  /* ==================== 5. CALENDAR (1:1 calendar_final_sample + TRUE ISO Mon-Fri) ==================== */
+  .cal-grid { display: grid; grid-template-columns: repeat(5, 1fr) 54px; gap: 5px; }
+  .cal-hdr { font-size: 11px; color: var(--muted); text-align: center; font-weight: 700; padding-bottom: 3px; }
+  .cal-cell { min-height: 58px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 5px 5px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; border-left: 3px solid transparent; }
+  .cal-cell.win { border-left-color: var(--green); } .cal-cell.loss { border-left-color: var(--red); } .cal-cell.flat { border-left-color: var(--line-2); }
+  .cal-cell.sel { border-color: var(--blue); box-shadow: 0 0 0 1px rgba(96,165,250,.4); }
+  .cal-cell.empty { opacity: .2; cursor: default; }
+  .cal-wk { min-height: 58px; background: #09101c; border: 1px solid var(--line-2); border-radius: 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; }
+  .short-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; gap: 8px; }
+  .short-row:last-child { border-bottom: 0; }
 
-  /* ===== 掛單 (OCO Terminal Bracket + Checklist + History) ===== */
-  .gate-card {
-    background: linear-gradient(180deg, rgba(56,211,159,0.08), var(--surface));
-    border: 1px solid rgba(56,211,159,0.28); border-radius: 13px; padding: 11px 13px; margin-bottom: 12px;
-  }
-  .gate-item { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; color: #dbe5f0; margin-top: 6px; }
-  .chk { width: 16px; height: 16px; border-radius: 50%; background: var(--green-soft); color: var(--green); display: inline-flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 900; flex: 0 0 16px; margin-top: 2px; }
-  .oco-card {
-    background: var(--surface); border: 1px solid var(--line-strong);
-    border-radius: 13px; padding: 11px 12px; margin-bottom: 10px;
-  }
-  .oco-hd { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 5px; }
-  .st-pill { font-family: var(--mono); font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
-  .st-pill.work { color: var(--green); background: var(--green-soft); border: 1px solid rgba(56,211,159,0.35); }
-  .st-pill.pend { color: var(--blue); background: var(--blue-soft); border: 1px solid rgba(56,189,248,0.35); }
-  .oco-meta { font-family: var(--mono); font-size: 11.5px; color: var(--subtle); padding-bottom: 7px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
-  .oco-box { background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; }
-  .oco-row { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 7px; align-items: center; }
-  .oco-lbl { font-family: var(--mono); font-size: 11px; font-weight: 800; color: var(--blue); }
-  .oco-lbl.dim { color: var(--subtle); }
-  .oco-brk { border-left: 2.5px solid var(--blue); border-radius: 2px; padding-left: 9px; display: flex; flex-direction: column; gap: 4px; }
-  .oco-line { font-family: var(--mono); font-size: 11.5px; font-weight: 700; display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; overflow-wrap: anywhere; }
-  .oco-dash { border: 0; border-top: 1px dashed rgba(148,163,184,0.18); margin: 7px 0; }
-  .oco-note { font-size: 12px; color: var(--muted); margin-top: 7px; padding-top: 6px; border-top: 1px dashed var(--line); }
+  /* ==================== 6. REPORTS / REVIEW (All original #view-reports functions) ==================== */
+  .rep-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .rep-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; white-space: nowrap; }
+  .rep-tbl th { position: sticky; top: 0; background: #0c1423; color: var(--muted); font-weight: 700; padding: 7px 9px; border-bottom: 1px solid var(--line); text-align: right; cursor: pointer; }
+  .rep-tbl th:first-child, .rep-tbl td:first-child { position: sticky; left: 0; z-index: 2; background: #0c1423; text-align: left; font-weight: 800; border-right: 1px solid var(--line); }
+  .rep-tbl td { padding: 7px 9px; border-bottom: 1px solid rgba(148,163,184,0.09); text-align: right; font-variant-numeric: tabular-nums; }
+  .rep-tbl tr:last-child td { border-bottom: 0; }
 
-  .hist-card {
-    background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--blue);
-    border-radius: 11px; padding: 9px 11px; margin-bottom: 6px;
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  }
-  .hist-card.sell-sl { border-left-color: var(--red); }
-  .hist-card.sell-tp { border-left-color: var(--green); }
-  .hist-card.move-sl { border-left-color: var(--amber); }
-
-  /* ===== 月曆 ===== */
-  .cal-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(58px, 1.15fr); gap: 5px; }
-  .cal-hdr { text-align: center; font-size: 11.5px; font-weight: 700; color: var(--subtle); padding-bottom: 4px; }
-  .cal-cell {
-    background: var(--surface-2); border: 1px solid var(--line);
-    border-radius: 9px; padding: 6px 5px; min-height: 54px; cursor: pointer;
-    display: flex; flex-direction: column; justify-content: space-between;
-  }
-  .cal-cell.win { border-left: 3px solid var(--green); }
-  .cal-cell.loss { border-left: 3px solid var(--red); }
-  .cal-cell.sel { box-shadow: inset 0 0 0 1px var(--blue); }
-  .cal-d { font-size: 10.5px; color: var(--subtle); }
-  .cal-p { font-size: 11px; font-weight: 800; line-height: 1.2; }
-  .cal-wk { background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 6px 5px; display: flex; flex-direction: column; justify-content: center; }
-
-  /* ===== 規則 ===== */
-  .t-row { display: grid; grid-template-columns: 74px 1fr 1fr 1fr; gap: 4px; font-size: 12px; padding: 7px 6px; border-bottom: 1px solid var(--line); align-items: center; }
-  .t-row.now { background: var(--amber-soft); border-radius: 8px; border-bottom: 0; }
-  details.rule-acc { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 7px; overflow: hidden; }
-  details.rule-acc summary { list-style: none; padding: 11px 13px; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  details.rule-acc summary::-webkit-details-marker { display: none; }
-  .rule-body { border-top: 1px solid var(--line); padding: 11px 13px; font-size: 12.5px; color: #cbd5e1; line-height: 1.55; overflow-x: auto; }
-  .rule-body table { width: 100%; border-collapse: collapse; margin: 7px 0; font-size: 11.5px; display: block; overflow-x: auto; }
-  .rule-body th, .rule-body td { border: 1px solid var(--line); padding: 5px 6px; text-align: left; }
-  .rule-body th { background: var(--surface-2); color: var(--text); }
-
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  /* ==================== 7. RULES (Preserved verbatim from v400) ==================== */
+  .t-row { display: grid; grid-template-columns: 1.1fr .9fr .8fr 1fr; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--line); font-size: 12px; align-items: center; }
+  .t-row.now { background: rgba(242,190,104,.09); border-left: 3px solid var(--amber); }
+  .rul-ch { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .rul-ch-h { display: flex; justify-content: space-between; align-items: center; padding: 11px 12px; cursor: pointer; font-weight: 700; font-size: 13px; }
+  .rul-ch-b { display: none; padding: 0 12px 12px; font-size: 12.5px; color: var(--muted); line-height: 1.65; white-space: pre-wrap; border-top: 1px solid var(--line); }
+  .rul-ch.open .rul-ch-b { display: block; padding-top: 10px; }
+  .scr-input { flex: 1; min-width: 150px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 8px; padding: 7px 10px; color: var(--text); font-size: 12.5px; outline: none; }
 </style>
 </head>
 <body>
 <div class="app">
-
   <!-- Desktop Sidebar -->
   <aside class="side">
-    <div class="brand"><span class="st-dot" id="dDot"></span>IBD 交易中樞</div>
+    <div class="brand"><span class="st-dot"></span>IBD 交易中樞</div>
     <div class="side-stat">
-      <div class="lbl" id="dAsOf">帳戶淨值</div>
-      <div class="val tnum" id="dNav">$--</div>
-      <div class="sub tnum" id="dRegimeLine">載入中…</div>
+      <div class="lbl">帳戶淨值</div>
+      <div class="val tnum" id="dNav">—</div>
+      <div class="sub tnum" id="dSub">—</div>
     </div>
     <nav class="snav" id="dNavList">
-      <button data-tab="scr">選股 <span class="cnt tnum" id="dCntScr">67</span></button>
-      <button data-tab="war" class="active">戰情 <span class="cnt">FTD</span></button>
-      <button data-tab="pos">部位 <span class="cnt tnum" id="dCntPos">6</span></button>
-      <button data-tab="ord">掛單 <span class="cnt tnum" id="dCntOrd">16</span></button>
+      <button data-tab="scr" class="active">選股 <span class="cnt tnum" id="dCntScr">—</span></button>
+      <button data-tab="war">戰情 <span class="cnt">FTD</span></button>
+      <button data-tab="pos">部位 <span class="cnt tnum" id="dCntPos">—</span></button>
+      <button data-tab="ord">掛單 <span class="cnt tnum" id="dCntOrd">—</span></button>
       <button data-tab="cal">月曆 <span class="cnt">12月</span></button>
-      <button data-tab="rev">復盤 <span class="cnt" id="dCntRev">4/20</span></button>
+      <button data-tab="rev">復盤 <span class="cnt tnum" id="dCntRev">—</span></button>
       <button data-tab="rul">規則 <span class="cnt">10章</span></button>
     </nav>
   </aside>
 
-  <!-- Mobile Top Header + Borderless 2px Underline Tabs -->
-  <header class="m-header">
-    <div class="m-status">
-      <div class="st-l"><span class="st-dot" id="mDot"></span><span id="mRegimeLine">載入中…</span></div>
-      <div class="st-r tnum"><span id="mNav">$--</span><span id="mRet" class="pos" style="font-size:11.5px;"></span></div>
-    </div>
-    <nav class="m-tabs" id="mNavList">
-      <button class="m-tab" data-tab="scr">選股</button>
-      <button class="m-tab active" data-tab="war">戰情</button>
-      <button class="m-tab" data-tab="pos">部位</button>
-      <button class="m-tab" data-tab="ord">掛單</button>
-      <button class="m-tab" data-tab="cal">月曆</button>
-      <button class="m-tab" data-tab="rev">復盤</button>
-      <button class="m-tab" data-tab="rul">規則</button>
-    </nav>
-  </header>
-
   <main class="main">
-    <div class="d-topbar">
-      <h1 id="pageTitle">戰情總覽</h1>
-      <span class="tnum" id="topMeta">載入資料中…</span>
+    <!-- Mobile Finalized Header -->
+    <div class="m-top">
+      <div class="status-line">
+        <div class="st-left"><span class="st-dot"></span><span id="mStatL">載入中…</span></div>
+        <div class="st-right tnum" id="mStatR">—</div>
+      </div>
+      <div class="nav-underline" id="mNavList">
+        <button data-tab="scr" class="active">選股</button>
+        <button data-tab="war">戰情</button>
+        <button data-tab="pos">部位</button>
+        <button data-tab="ord">掛單</button>
+        <button data-tab="cal">月曆</button>
+        <button data-tab="rev">復盤</button>
+        <button data-tab="rul">規則</button>
+      </div>
     </div>
 
-    <!-- 1. 戰情 -->
-    <section id="tab-war" class="pane"></section>
+    <!-- Desktop Topbar -->
+    <header class="d-top">
+      <h1 id="dTitle">選股雷達</h1>
+      <span class="meta tnum" id="dMeta">—</span>
+    </header>
 
-    <!-- 2. 部位 -->
-    <section id="tab-pos" class="pane hidden"></section>
-
-    <!-- 3. 選股 -->
-    <section id="tab-scr" class="pane hidden">
-      <div class="d-grid-scr">
-        <div class="card" style="padding:11px;">
-          <div class="seg s3" id="scrSeg">
-            <button data-pool="pos" id="scrBtnPos">持倉</button>
-            <button data-pool="t1" class="active" id="scrBtnT1">T1</button>
-            <button data-pool="ibd" id="scrBtnIbd">IBD 67</button>
-          </div>
-          <input class="search" id="scrSearch" type="search" placeholder="搜尋代號或產業" />
-          <div class="pills">
-            <button class="pill active" data-filt="all">全部</button>
-            <button class="pill" data-filt="zone">可出手區 -5%～+2%</button>
-          </div>
-          <div id="scrTableWrap"></div>
-        </div>
-        <div class="card">
-          <div class="tf-strip">
-            <div><b id="klineTk" style="font-size:16px;">--</b> <span id="klineMeta" style="color:var(--muted);font-size:12px;margin-left:6px;"></span></div>
-            <div style="display:flex;gap:5px;">
-              <button class="tf-btn" data-tf="63">3M</button>
-              <button class="tf-btn active" data-tf="126">6M</button>
-              <button class="tf-btn" data-tf="252">1Y</button>
-            </div>
-          </div>
-          <div class="legend-wrap tnum" id="klineLegend"></div>
-          <canvas id="klineCanvas" width="760" height="310"></canvas>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. 掛單 -->
-    <section id="tab-ord" class="pane hidden"></section>
-
-    <!-- 5. 月曆 -->
-    <section id="tab-cal" class="pane hidden"></section>
-
-    <!-- 6. 復盤 -->
-    <section id="tab-rev" class="pane hidden"></section>
-
-    <!-- 7. 規則 -->
-    <section id="tab-rul" class="pane hidden"></section>
+    <div class="wrap">
+      <section id="tab-scr" class="pane active"></section>
+      <section id="tab-war" class="pane"></section>
+      <section id="tab-pos" class="pane"></section>
+      <section id="tab-ord" class="pane"></section>
+      <section id="tab-cal" class="pane"></section>
+      <section id="tab-rev" class="pane"></section>
+      <section id="tab-rul" class="pane"></section>
+    </div>
   </main>
 </div>
 
 <script>
-const BUILD_REV = '400-clean-obsidian';
-const STATE = { snap:null, orders:null, wc:null, mstate:null, trades:[], breadth:null, rules:[], scrPool:'t1', scrFilt:'all', scrQ:'', selTk:'FTNT', tfDays:126, ordView:'active', histFilt:'all', calSel:null };
+const BUILD_REV = '401-final-1to1';
+const STATE = {
+  tab: 'scr',
+  scrPool: 't1',
+  selTk: 'VCEL',
+  tf: '3M',
+  isLog: true,
+  posFilt: 'all',
+  secMode: 'all',
+  ordTab: 'active',
+  gateOpen: true,
+  calSel: '',
+  repScope: 'all', // all | closed
+  repSort: { col: 'date', dir: -1 },
+  rulQ: '',
+  snap: null, orders: null, wc: null, trades: [], rules: null, breadth: null,
+};
+let tvChart = null, tvRo = null;
 
+const TITLES = { scr:'選股雷達', war:'戰情總覽', pos:'部位控管', ord:'掛單終端', cal:'交易月曆', rev:'復盤報表', rul:'交易規則' };
 const TIER_MAP = {
-  RED_0_20: { lbl:'紅燈', rng:'0%–20%', cap:20, color:'var(--red)', risk:'0%', heat:'1.5%', day:'0%' },
-  ORANGE_20_40: { lbl:'橘燈', rng:'20%–40%', cap:40, color:'var(--orange)', risk:'0.50%', heat:'3.0%', day:'5%–7.5%' },
-  YELLOW_40_60: { lbl:'黃燈', rng:'40%–60%', cap:60, color:'var(--amber)', risk:'0.75%', heat:'4.5%', day:'10.0%' },
-  GREEN_60_80: { lbl:'綠燈', rng:'60%–80%', cap:80, color:'var(--green)', risk:'1.00%', heat:'5.0%', day:'15.0%' },
-  DEEP_GREEN_80_100: { lbl:'深綠', rng:'80%–100%', cap:100, color:'#10b981', risk:'1.25%', heat:'6.5%', day:'20.0%' }
+  GREEN_80_100:{ lbl:'綠燈 80%–100%', short:'綠燈', range:'80%–100%', color:'#38d39f', risk:'1.00%', dayExp:'20%', maxHeat:'6.5%', cap:'100%' },
+  YELLOW_60_80:{ lbl:'黃綠 60%–80%', short:'黃綠', range:'60%–80%', color:'#a3e635', risk:'0.85%', dayExp:'15%', maxHeat:'5.5%', cap:'80%' },
+  YELLOW_40_60:{ lbl:'黃燈 40%–60%', short:'黃燈', range:'40%–60%', color:'#f2be68', risk:'0.75%', dayExp:'10%', maxHeat:'4.5%', cap:'60%' },
+  ORANGE_20_40:{ lbl:'橘燈 20%–40%', short:'橘燈', range:'20%–40%', color:'#fb923c', risk:'0.50%', dayExp:'6%', maxHeat:'3.0%', cap:'40%' },
+  RED_0_20:    { lbl:'紅燈 0%–20%',  short:'紅燈', range:'0%–20%',  color:'#ff6b81', risk:'0.25%', dayExp:'0%', maxHeat:'1.5%', cap:'20%' },
 };
+const KNOWN_SEC = { PRVA:'醫療', SHOP:'科技', CPA:'工業', ANET:'科技', BBIO:'生技', PLTR:'科技', FTNT:'科技', VCEL:'生技' };
+const SEC_COLOR = { '科技':'#f2be68', '生技':'#60a5fa', '醫療':'#38d39f', '工業':'#a78bfa', '其他':'#94a3b8' };
 
-const TITLES = { scr:'選股與 K 線', war:'戰情總覽', pos:'部位與板塊集中度', ord:'掛單與歷史紀錄', cal:'交易月曆與日誌', rev:'績效復盤', rul:'規則速查與完整手冊' };
+const fmtM = (n, s=false) => { const v=Number(n||0); return (s&&v>=0?'+':'') + (v<0?'-':'') + '$' + Math.abs(Math.round(v)).toLocaleString(); };
+const fmtM2 = (n, s=false) => { const v=Number(n||0); return (s&&v>=0?'+':'') + (v<0?'-':'') + '$' + Math.abs(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); };
+const fmtPct = (n, d=2) => `${Number(n||0)>=0?'+':''}${Number(n||0).toFixed(d)}%`;
+const fmtVol = v => v>=1e6 ? (v/1e6).toFixed(2)+'M' : (v>=1e3 ? (v/1e3).toFixed(0)+'K' : String(v));
 
-const SECTOR_MAP = {
-  ANET:'科技', PLTR:'科技', FTNT:'科技', CRWD:'科技', NTAP:'科技', DOCU:'科技', INTA:'科技', U:'科技', SHOP:'科技',
-  BBIO:'生技', VCEL:'生技', CDNA:'生技', PRVA:'醫療', CPA:'工業', VIK:'消費'
-};
-
-function fmtMoney(n, sign=false) {
-  const v = Number(n || 0);
-  const s = sign ? (v >= 0 ? '+' : '-') : (v < 0 ? '-' : '');
-  return s + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits:0, maximumFractionDigits:0 });
+function setTab(t) {
+  STATE.tab = t;
+  document.querySelectorAll('.pane').forEach(el => el.classList.toggle('active', el.id === 'tab-'+t));
+  document.querySelectorAll('#mNavList button, #dNavList button').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  document.getElementById('dTitle').textContent = TITLES[t] || t;
+  if (t === 'scr') requestAnimationFrame(mountTv);
 }
-function fmtMoney2(n, sign=false) {
-  const v = Number(n || 0);
-  const s = sign ? (v >= 0 ? '+' : '-') : (v < 0 ? '-' : '');
-  return s + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 });
-}
-function daysBetween(d1, d2) {
-  if (!d1 || !d2) return 0;
-  return Math.max(0, Math.round((new Date(d2) - new Date(d1)) / 86400000));
-}
+document.querySelectorAll('#mNavList button, #dNavList button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
 
-function switchTab(tab) {
-  document.querySelectorAll('.m-tab, .snav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + tab));
-  document.getElementById('pageTitle').textContent = TITLES[tab] || '';
-  if (tab === 'scr') requestAnimationFrame(drawKline);
-  if (location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab);
-}
-
-document.querySelectorAll('.m-tab, .snav button').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-
-function renderHeader() {
-  const snap = STATE.snap; if (!snap) return;
-  const pf = snap.portfolio || {};
-  const tierKey = (snap.regime && (snap.regime.ibd_tier || snap.regime.tier)) || 'YELLOW_40_60';
-  const ti = TIER_MAP[tierKey] || TIER_MAP.YELLOW_40_60;
-  const ret = Number(pf.total_return_pct || 0);
-  const retTxt = (ret >= 0 ? '+' : '') + ret.toFixed(2) + '%';
-  document.getElementById('mDot').style.background = ti.color;
-  document.getElementById('dDot').style.background = ti.color;
-  document.getElementById('mRegimeLine').innerHTML = `<b>${ti.lbl}</b> ${ti.rng} · 曝險 ${Number(pf.exposure_pct||0).toFixed(1)}%`;
-  document.getElementById('dRegimeLine').textContent = `${ti.lbl} ${ti.rng} · 曝險 ${Number(pf.exposure_pct||0).toFixed(1)}%`;
-  document.getElementById('mNav').textContent = fmtMoney(pf.nav);
-  document.getElementById('mRet').textContent = retTxt;
-  document.getElementById('mRet').className = ret >= 0 ? 'pos' : 'neg';
-  document.getElementById('dNav').innerHTML = `${fmtMoney(pf.nav)} <span style="font-size:13px;" class="${ret>=0?'pos':'neg'}">${retTxt}</span>`;
-  document.getElementById('dAsOf').textContent = `帳戶淨值（${snap.as_of_date}）`;
-  document.getElementById('topMeta').textContent = `${snap.as_of_date} 收盤基準 · 次日 ${snap.next_trade_date || ''}`;
-  const uniq = new Set((pf.open_positions||[]).map(p=>p.ticker)).size;
-  document.getElementById('dCntPos').textContent = uniq;
-  document.getElementById('dCntOrd').textContent = (STATE.orders && STATE.orders.orders ? STATE.orders.orders.length : 0);
+function updateHeader() {
+  const pf = STATE.snap.portfolio, rg = STATE.snap.regime;
+  const ti = TIER_MAP[rg.ibd_tier || rg.tier] || TIER_MAP.YELLOW_40_60;
+  const expPct = (pf.market_value / pf.nav * 100).toFixed(1);
+  document.getElementById('mStatL').innerHTML = `<b>${ti.short}</b> ${ti.range} · 曝險 ${expPct}%`;
+  document.getElementById('mStatR').innerHTML = `<span>${fmtM(pf.nav)}</span><span class="${pf.total_return_pct>=0?'up':'dn'}">${fmtPct(pf.total_return_pct)}</span>`;
+  document.getElementById('dNav').innerHTML = `${fmtM(pf.nav)} <span class="${pf.total_return_pct>=0?'up':'dn'}" style="font-size:12.5px;">${fmtPct(pf.total_return_pct)}</span>`;
+  document.getElementById('dSub').textContent = `${ti.lbl} · 曝險 ${expPct}%`;
+  document.getElementById('dMeta').textContent = `${STATE.snap.as_of_date} 收盤基準 · ${(STATE.orders.next_trade_date||'').slice(5).replace('-','/')} 盤前計畫`;
+  document.getElementById('dCntScr').textContent = ((STATE.wc && STATE.wc.ibd_2w) || []).length;
+  document.getElementById('dCntPos').textContent = new Set((pf.open_positions||[]).map(p=>p.ticker)).size;
+  document.getElementById('dCntOrd').textContent = ((STATE.orders && STATE.orders.orders) || []).length;
   document.getElementById('dCntRev').textContent = pf.pta_progress || '4/20';
 }
 
-function renderWar() {
-  const snap = STATE.snap; if (!snap) return;
-  const pf = snap.portfolio || {};
-  const rg = snap.regime || {};
-  const tierKey = rg.ibd_tier || rg.tier || 'YELLOW_40_60';
-  const ti = TIER_MAP[tierKey] || TIER_MAP.YELLOW_40_60;
-  const expPct = Number(pf.exposure_pct || 0);
-  const barW = Math.min(100, (expPct / ti.cap) * 100).toFixed(1);
-  const uniq = new Set((pf.open_positions||[]).map(p=>p.ticker)).size;
-  const quotes = (STATE.mstate && STATE.mstate.quotes) || {};
-  const ixic = quotes['^IXIC'] || {};
-  const spx = quotes['^GSPC'] || {};
+/* ==================== 1. SCREENER ==================== */
+function getDailyChg(tk) {
+  const c = (STATE.wc.charts || {})[tk];
+  if (!c || !c.ohlc || c.ohlc.length < 2) return 0;
+  const p = c.ohlc[c.ohlc.length-2][4], cur = c.ohlc[c.ohlc.length-1][4];
+  return p ? (cur/p - 1)*100 : 0;
+}
+function getRsPair(tk, r) {
+  const c = (STATE.wc.charts || {})[tk] || {};
+  return { rs: (r && r.rs) || c.rs_est || '—', rs1m: (r && r.rs1m) || c.rs1m_est || '—' };
+}
+function getScrRows() {
+  const pf = STATE.snap.portfolio, wc = STATE.wc;
+  if (STATE.scrPool === 'pos') {
+    const seen = new Set(), out = [];
+    (pf.open_positions || []).forEach(p => {
+      if (seen.has(p.ticker)) return; seen.add(p.ticker);
+      out.push(Object.assign({ sym:p.ticker, ind:p.is_free_roll?'Free Roll':'持倉', dt:(p.open_date||'').slice(5), close:Number(p.close||0), pivot:Number(p.entry||0), sl:Number(p.active_sl||0), dist:Number(p.pct||0), chg:getDailyChg(p.ticker) }, getRsPair(p.ticker, null)));
+    });
+    return out;
+  }
+  const src = STATE.scrPool === 't1' ? (wc.t1 || []) : (wc.ibd_2w || []);
+  return src.map(r => Object.assign({
+    sym: r.ticker,
+    ind: (r.sector || r.company || r.pattern || '').slice(0, 7),
+    dt: (r.date || STATE.snap.as_of_date).slice(5),
+    close: Number(r.close || 0),
+    pivot: Number(r.buy_point || 0),
+    sl: Number(r.initial_sl || Number(r.buy_point || 0) * 0.93),
+    dist: Number(r.dist_pct || 0),
+    chg: getDailyChg(r.ticker),
+  }, getRsPair(r.ticker, r)));
+}
+function renderScr() {
+  const pf = STATE.snap.portfolio, wc = STATE.wc;
+  const uniqPos = new Set((pf.open_positions||[]).map(p=>p.ticker)).size;
+  const rows = getScrRows();
+  if (!rows.find(r => r.sym === STATE.selTk) && rows.length) STATE.selTk = rows[0].sym;
+  const inZone = d => d >= -5 && d <= 2;
+  const go = STATE.scrPool === 'pos' ? rows : rows.filter(x => inZone(x.dist));
+  const wait = STATE.scrPool === 'pos' ? [] : rows.filter(x => !inZone(x.dist));
+  const rowHtml = x => `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}" onclick="STATE.selTk='${x.sym}';renderScr();">
+    <div><div class="sym">${x.sym}<span class="rs-pill">${x.rs1m}</span></div><div class="ind">${x.ind} · ${x.dt}</div></div>
+    <div class="num">$${x.close.toFixed(2)}</div>
+    <div class="num ${x.chg>=0?'up':'dn'}">${fmtPct(x.chg)}</div>
+    <div class="num ${x.dist>0?'up':(inZone(x.dist)?'blu':'mut')}">${fmtPct(x.dist)}</div>
+  </button>`;
 
-  let breadthHtml = `<div class="card"><h2 class="sec-h">市場寬度<span class="sec-sub">SPY + QQQ + IWM 每日自動計算</span></h2><div style="color:var(--subtle);font-size:12.5px;">尚未產生 <code>market_breadth.json</code>，請至 GitHub Actions 手動執行一次 <b>Build Daily Market Breadth</b> 即可顯示即時 52 週新高／新低與 Stage 1–4 分布。</div></div>`;
-  if (STATE.breadth && STATE.breadth.total_nh !== undefined) {
-    const b = STATE.breadth;
-    const rows = (b.by_sector || []).slice(0, 8).map(r => {
-      const mx = Math.max(1, r.nh, r.nl);
-      return `<div style="display:grid;grid-template-columns:96px 1fr 44px;gap:8px;align-items:center;font-size:12px;margin-bottom:6px;">
-        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${r.sector}</span>
-        <div style="display:flex;gap:3px;height:6px;">
-          <span style="width:${(r.nh/mx*50).toFixed(1)}%;background:var(--green);border-radius:3px;"></span>
-          <span style="width:${(r.nl/mx*50).toFixed(1)}%;background:var(--red);border-radius:3px;"></span>
+  document.getElementById('tab-scr').innerHTML = `
+    <div class="scr-layout">
+      <div class="scr-left">
+        <div class="subtabs">
+          <button class="subtab ${STATE.scrPool==='pos'?'active':''}" onclick="STATE.scrPool='pos';renderScr();">持倉<span class="cnt-chip">${uniqPos}</span></button>
+          <button class="subtab ${STATE.scrPool==='t1'?'active':''}" onclick="STATE.scrPool='t1';renderScr();">T1<span class="cnt-chip">${(wc.t1||[]).length}</span></button>
+          <button class="subtab ${STATE.scrPool==='ibd'?'active':''}" onclick="STATE.scrPool='ibd';renderScr();">IBD<span class="cnt-chip">${(wc.ibd_2w||[]).length}</span></button>
         </div>
-        <span class="tnum" style="text-align:right;color:var(--muted);">${r.nh}/${r.nl}</span>
-      </div>`;
-    }).join('');
-    breadthHtml = `<div class="card"><h2 class="sec-h">52 週新高與新低（${b.universe_count} 檔）<span class="sec-sub tnum">新高 ${b.total_nh} / 新低 ${b.total_nl}</span></h2>${rows}</div>`;
+        <div class="table-card">
+          <div class="thead"><span>代號 / 產業</span><span class="r">現價</span><span class="r">漲跌</span><span class="r">距買點</span></div>
+          <div class="tbl-scroll">
+            <div class="grp-bar go"><span>${STATE.scrPool==='pos'?'持倉部位':'可出手區（-5%～+2%）'}</span><span>${go.length} 檔</span></div>
+            ${go.map(rowHtml).join('')}
+            ${wait.length ? `<div class="grp-bar wait"><span>觀察蓄勢</span><span>${wait.length} 檔</span></div>${wait.map(rowHtml).join('')}` : ''}
+          </div>
+        </div>
+      </div>
+      <div class="chart-card" id="chartCard">
+        <div class="chart-head">
+          <span class="ch-sym" id="chSym">${STATE.selTk}</span>
+          <button type="button" class="zoom-btn" onclick="toggleZoom()" id="zoomBtn">放大</button>
+        </div>
+        <div class="chart-meta-row">
+          <div class="ma-legend">
+            <span style="color:#22d3ee">— 9E</span>
+            <span style="color:#a78bfa">— 21E</span>
+            <span style="color:#f59e0b">— 50S</span>
+            <span style="color:#2563eb">— RS</span>
+          </div>
+          <div class="tf-pills">
+            <button class="tf ${STATE.tf==='3M'?'active':''}" onclick="STATE.tf='3M';renderScr();">3M</button>
+            <button class="tf ${STATE.tf==='6M'?'active':''}" onclick="STATE.tf='6M';renderScr();">6M</button>
+            <button class="tf ${STATE.tf==='1Y'?'active':''}" onclick="STATE.tf='1Y';renderScr();">1Y週</button>
+          </div>
+        </div>
+        <div class="tv-wrap">
+          <div class="tv-canvas" id="tvCanvas"></div>
+          <div class="v2-tv-hud" id="tvHud"></div>
+          <div class="v2-tv-line-tag bp" id="bpTag">買點</div>
+          <div class="v2-tv-line-tag sl" id="slTag">-7.0%</div>
+          <div class="v2-tv-rs-tip" id="rsTip"></div>
+          <div class="v2-tv-vol-badge" id="volBadge"></div>
+          <div class="tv-al-corner">
+            <button type="button" class="tv-al-btn" id="btnAuto" onclick="tvAuto()">A</button>
+            <button type="button" class="tv-al-btn ${STATE.isLog?'on':''}" id="btnLog" onclick="tvToggleLog()">L</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  requestAnimationFrame(mountTv);
+}
+function toggleZoom() {
+  const c = document.getElementById('chartCard');
+  c.classList.toggle('zoomed');
+  document.getElementById('zoomBtn').textContent = c.classList.contains('zoomed') ? '縮小' : '放大';
+  setTimeout(mountTv, 50);
+}
+function calcRightPad(barCount, widthPx) {
+  const plotW = Math.max(180, (widthPx || 340) - 62);
+  const desiredPx = Math.max(66, Math.min(92, plotW * 0.24));
+  const pxPerBar = plotW / Math.max(20, barCount);
+  return Math.max(9, Math.min(20, Math.round(desiredPx / Math.max(2, pxPerBar))));
+}
+function computeAtrPct(bars) {
+  if (bars.length < 15) return null;
+  let sum = 0;
+  for (let i = bars.length - 14; i < bars.length; i++) {
+    const b = bars[i], p = bars[i-1];
+    sum += Math.max(b.high - b.low, Math.abs(b.high - p.close), Math.abs(b.low - p.close));
+  }
+  const lc = bars[bars.length-1].close;
+  return lc ? (sum / 14 / lc * 100) : null;
+}
+function resampleWeekly(bars) {
+  const map = new Map();
+  bars.forEach(b => {
+    const dt = new Date(b.time + 'T00:00:00Z');
+    dt.setUTCDate(dt.getUTCDate() - ((dt.getUTCDay()+6)%7));
+    const wk = dt.toISOString().slice(0,10);
+    if (!map.has(wk)) map.set(wk, { time:wk, open:b.open, high:b.high, low:b.low, close:b.close, volume:b.volume, rs:b.rs, rsDot:b.rsDot, volMa50:b.volMa50 });
+    else {
+      const g = map.get(wk);
+      g.high = Math.max(g.high, b.high); g.low = Math.min(g.low, b.low);
+      g.close = b.close; g.volume += b.volume; g.rs = b.rs;
+      if (b.rsDot === 'RSNHBP' || (b.rsDot === 'RSNH' && !g.rsDot)) g.rsDot = b.rsDot;
+    }
+  });
+  const out = Array.from(map.values());
+  for (let i = 9; i < out.length; i++) {
+    let s = 0; for (let j = i - 9; j <= i; j++) s += out[j].close;
+    out[i].sma10w = s / 10;
+  }
+  return out;
+}
+function tvAuto() {
+  if (!tvChart) return;
+  const n = STATE.tf === '1Y' ? 52 : (STATE.tf === '6M' ? 130 : 65);
+  const rp = calcRightPad(n, document.getElementById('tvCanvas').clientWidth);
+  tvChart.timeScale().setVisibleLogicalRange({ from: -1, to: n - 1 + rp });
+}
+function tvToggleLog() {
+  STATE.isLog = !STATE.isLog;
+  const b = document.getElementById('btnLog'); if (b) b.classList.toggle('on', STATE.isLog);
+  if (tvChart && window.LightweightCharts) {
+    tvChart.priceScale('right').applyOptions({ mode: STATE.isLog ? window.LightweightCharts.PriceScaleMode.Logarithmic : window.LightweightCharts.PriceScaleMode.Normal });
+  }
+}
+function mountTv() {
+  if (tvRo) { tvRo.disconnect(); tvRo = null; }
+  if (tvChart) { tvChart.remove(); tvChart = null; }
+  const el = document.getElementById('tvCanvas');
+  if (!el) return;
+  const rows = getScrRows();
+  const x = rows.find(r => r.sym === STATE.selTk) || rows[0];
+  if (!x) return;
+  const ch = (STATE.wc.charts || {})[x.sym];
+  const LWC = window.LightweightCharts;
+  const bpTag = document.getElementById('bpTag'), slTag = document.getElementById('slTag'), rsTip = document.getElementById('rsTip'), volBadge = document.getElementById('volBadge'), hud = document.getElementById('tvHud');
+  bpTag.style.display = slTag.style.display = rsTip.style.display = volBadge.style.display = 'none';
+  if (!ch || !ch.ohlc || !ch.ohlc.length) { el.innerHTML = '<div style="padding:48px 16px;text-align:center;color:#94a3b8;font-size:13px;">尚無 K 線資料</div>'; return; }
+  if (!LWC || typeof LWC.createChart !== 'function') { el.innerHTML = '<div style="padding:48px 16px;text-align:center;color:#94a3b8;font-size:13px;">TradingView 模組載入中…</div>'; return; }
+
+  const dotMap = {};
+  (ch.rs_dots || []).forEach(d => { if (Array.isArray(d)) dotMap[d[0]] = d[1]; });
+  const allBars = ch.ohlc.map((b, i) => ({
+    time: b[0], open: b[1], high: b[2], low: b[3], close: b[4], volume: b[5],
+    ema9: (ch.ema9||[])[i], ema21: (ch.ema21||[])[i], sma50: (ch.sma50||[])[i],
+    volMa50: (ch.vol_ma50||[])[i], rs: (ch.rs||[])[i],
+    rsDot: dotMap[i] === 2 ? 'RSNHBP' : (dotMap[i] === 1 ? 'RSNH' : null),
+  }));
+  const isWeekly = STATE.tf === '1Y';
+  const viewBars = isWeekly ? resampleWeekly(allBars) : (STATE.tf === '6M' ? allBars.slice(-130) : allBars.slice(-65));
+  const byTime = new Map(viewBars.map((b, i) => [b.time, i]));
+  const atrPct = computeAtrPct(allBars);
+  const lastBar = viewBars[viewBars.length - 1];
+  const setHud = (bar, prev) => {
+    if (!bar) return;
+    const pc = prev ? prev.close : bar.open, chg = pc ? (bar.close/pc - 1)*100 : 0;
+    const col = chg >= 0 ? '#38d39f' : '#ff6b81';
+    hud.innerHTML = `O<strong>${bar.open.toFixed(2)}</strong> H<strong>${bar.high.toFixed(2)}</strong> L<strong>${bar.low.toFixed(2)}</strong> C<strong style="color:${col}">${bar.close.toFixed(2)}(${fmtPct(chg,1)})</strong> V<strong>${fmtVol(bar.volume)}</strong>${atrPct!=null?` ATR<strong style="color:#38bdf8">${atrPct.toFixed(1)}%</strong>`:''}`;
+  };
+  setHud(lastBar, viewBars[viewBars.length - 2]);
+
+  const w = el.clientWidth || 350, h = el.clientHeight || 300;
+  const rightPad = calcRightPad(viewBars.length, w);
+  tvChart = LWC.createChart(el, {
+    width: w, height: h,
+    layout: { background: { type:'solid', color:'#090f1c' }, textColor:'#cbd5e1', fontSize:10.5 },
+    grid: { vertLines: { color:'rgba(148,163,184,0.06)' }, horzLines: { color:'rgba(148,163,184,0.07)' } },
+    crosshair: {
+      mode: LWC.CrosshairMode.Normal,
+      vertLine: { color:'rgba(173,201,235,0.35)', width:1, style:LWC.LineStyle.Dashed, labelBackgroundColor:'#1e293b' },
+      horzLine: { color:'rgba(173,201,235,0.35)', width:1, style:LWC.LineStyle.Dashed, labelBackgroundColor:'#1e293b' },
+    },
+    rightPriceScale: {
+      borderColor:'rgba(173,201,235,0.14)',
+      mode: STATE.isLog ? LWC.PriceScaleMode.Logarithmic : LWC.PriceScaleMode.Normal,
+      scaleMargins: { top: 0.16, bottom: 0.24 },
+    },
+    timeScale: { borderColor:'rgba(173,201,235,0.14)', timeVisible:false, rightOffset:rightPad, rightBarStaysOnScroll:false },
+    handleScroll: { mouseWheel:true, pressedMouseMove:true, horzTouchDrag:true, vertTouchDrag:false },
+    handleScale: { axisPressedMouseMove:true, mouseWheel:true, pinch:true },
+  });
+
+  const cs = tvChart.addCandlestickSeries({
+    upColor:'#22c55e', downColor:'#ef4444', borderUpColor:'#22c55e', borderDownColor:'#ef4444',
+    wickUpColor:'#22c55e', wickDownColor:'#ef4444',
+    priceLineVisible:true, priceLineWidth:1, priceLineStyle:LWC.LineStyle.Dotted, lastValueVisible:true,
+  });
+  cs.setData(viewBars.map(b => ({ time:b.time, open:b.open, high:b.high, low:b.low, close:b.close })));
+  if (x.pivot > 0) {
+    cs.createPriceLine({ price:x.pivot, color:'#f8fafc', lineWidth:1, lineStyle:LWC.LineStyle.Dashed, axisLabelVisible:true, title:'' });
+    bpTag.textContent = STATE.scrPool === 'pos' ? '均價' : '買點';
+  }
+  if (x.sl > 0) {
+    const slLbl = x.pivot > 0 ? ((x.sl/x.pivot - 1)*100).toFixed(1)+'%' : 'SL';
+    cs.createPriceLine({ price:x.sl, color:'#f472b6', lineWidth:1, lineStyle:LWC.LineStyle.Dashed, axisLabelVisible:true, title:'' });
+    slTag.textContent = STATE.scrPool === 'pos' ? 'SL' : slLbl;
+  }
+  if (!isWeekly) {
+    [['ema9','#22d3ee',1.4],['ema21','#a78bfa',1.4],['sma50','#f59e0b',1.7]].forEach(([k,col,lw]) => {
+      const pts = viewBars.filter(b => b[k] != null).map(b => ({ time:b.time, value:b[k] }));
+      if (pts.length) tvChart.addLineSeries({ color:col, lineWidth:lw, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(pts);
+    });
+  } else {
+    const pts = viewBars.filter(b => b.sma10w != null).map(b => ({ time:b.time, value:b.sma10w }));
+    if (pts.length) tvChart.addLineSeries({ color:'#f59e0b', lineWidth:2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(pts);
   }
 
-  document.getElementById('tab-war').innerHTML = `
-    <div class="d-grid-2">
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;">
-          <div>
-            <div style="font-size:12px;color:${ti.color};font-weight:700;">目前持股水位（${ti.lbl} ${ti.rng}）</div>
-            <div class="tnum" style="font-size:26px;font-weight:900;letter-spacing:-0.02em;margin-top:2px;">${expPct.toFixed(1)}% <span style="font-size:13px;color:var(--subtle);font-weight:600;">上限 ${ti.cap}%</span></div>
-          </div>
-          <div style="font-size:12px;color:var(--muted);text-align:right;">單筆風險 ${((rg.effective_risk_pct||0.0075)*100).toFixed(2)}%<br />單日新曝險上限 ${((rg.effective_daily_new_exp||0.1)*100).toFixed(0)}%</div>
-        </div>
-        <div class="prog"><span style="width:${barW}%;"></span></div>
-        <div class="k4">
-          <div class="kpi"><div class="kl">總淨值</div><div class="kv tnum">${fmtMoney(pf.nav)}</div><div class="ks tnum ${(pf.total_return_pct||0)>=0?'pos':'neg'}">${(pf.total_return_pct||0)>=0?'+':''}${Number(pf.total_return_pct||0).toFixed(2)}%</div></div>
-          <div class="kpi"><div class="kl">現金水位</div><div class="kv tnum">${Number(pf.cash_pct||0).toFixed(1)}%</div><div class="ks tnum">${fmtMoney(pf.cash)}</div></div>
-          <div class="kpi"><div class="kl">風險敞口</div><div class="kv tnum">${Number(pf.open_heat_pct||0).toFixed(2)}%</div><div class="ks tnum">上限 ${((rg.max_open_heat_pct||0.045)*100).toFixed(1)}%</div></div>
-          <div class="kpi"><div class="kl">持倉檔數</div><div class="kv tnum">${uniq} 檔</div><div class="ks">${pf.free_roll_count||0} 檔保本</div></div>
-        </div>
-      </div>
-      <div class="card">
-        <h2 class="sec-h">雙指數 FTD 與出貨日</h2>
-        <div class="idx-card">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;"><b style="font-size:15px;">^IXIC 納斯達克</b><span class="tnum pos" style="font-weight:800;">FTD 11/30</span></div>
-          <div class="tnum" style="font-size:12.5px;color:var(--muted);margin-top:4px;">收盤 ${ixic.close ? Number(ixic.close).toLocaleString() : '—'} · FTD 後 <b style="color:var(--text);">1 日</b> · 滾動 25 日 <b style="color:var(--text);">4 日</b></div>
-        </div>
-        <div class="idx-card warn">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;"><b style="font-size:15px;">^GSPC 標普 500</b><span class="tnum amb" style="font-weight:800;">反彈 D3</span></div>
-          <div class="tnum" style="font-size:12.5px;color:var(--muted);margin-top:4px;">收盤 ${spx.close ? Number(spx.close).toLocaleString() : '—'} · 最早視窗 <b style="color:var(--text);">12/21</b> · 滾動 25 日 <b style="color:var(--text);">7 日</b></div>
-        </div>
-      </div>
-    </div>
-    ${breadthHtml}
-  `;
+  // RS line: THIN DARK BLUE (#2563eb, 1px) + RSNH green/pink dots
+  let rsSeries = null, lastRs = null;
+  const rsPts = viewBars.filter(b => b.rs != null).map(b => ({ time:b.time, value:b.rs }));
+  if (rsPts.length) {
+    lastRs = rsPts[rsPts.length - 1].value;
+    rsSeries = tvChart.addLineSeries({ color:'#2563eb', lineWidth:1, priceScaleId:'rs', priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false });
+    tvChart.priceScale('rs').applyOptions({ scaleMargins:{ top:0.56, bottom:0.24 }, visible:false });
+    rsSeries.setData(rsPts);
+    const markers = [];
+    viewBars.forEach(b => {
+      if (b.rs == null || !b.rsDot) return;
+      markers.push({
+        time:b.time, position:'inBar',
+        color: b.rsDot === 'RSNHBP' ? 'rgba(244,114,182,0.88)' : 'rgba(52,211,153,0.88)',
+        shape:'circle', size:0.85,
+      });
+    });
+    if (markers.length && typeof rsSeries.setMarkers === 'function') rsSeries.setMarkers(markers);
+  }
+
+  // Volume + cyan 50V MA line
+  const vs = tvChart.addHistogramSeries({ priceFormat:{ type:'volume' }, priceScaleId:'vol', priceLineVisible:false, lastValueVisible:false });
+  tvChart.priceScale('vol').applyOptions({ scaleMargins:{ top:0.80, bottom:0 }, visible:false });
+  vs.setData(viewBars.map((b,i) => {
+    const pc = i > 0 ? viewBars[i-1].close : b.open;
+    return { time:b.time, value:b.volume, color:b.close>=pc?'rgba(34,197,94,0.45)':'rgba(239,68,68,0.45)' };
+  }));
+  const vmPts = viewBars.filter(b => b.volMa50 > 0).map(b => ({ time:b.time, value:b.volMa50 }));
+  if (vmPts.length) tvChart.addLineSeries({ color:'#38bdf8', lineWidth:1.2, priceScaleId:'vol', priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(vmPts);
+
+  const lastVm = lastBar.volMa50 || lastBar.volume || 1;
+  const volDiff = Math.round((lastBar.volume / lastVm - 1) * 100);
+  volBadge.innerHTML = `<div style="color:#eef2f7;">${fmtVol(lastBar.volume)}</div><div style="color:${volDiff>=0?'#38d39f':'#94a3b8'};">${volDiff>=0?'+':''}${volDiff}%</div>`;
+  volBadge.style.display = 'block';
+
+  const syncOverlays = () => {
+    if (!tvChart) return;
+    const axisW = Math.max(48, Math.round(tvChart.priceScale('right').width() || 54));
+    bpTag.style.right = (axisW + 2) + 'px';
+    slTag.style.right = (axisW + 2) + 'px';
+    volBadge.style.right = (axisW + 6) + 'px';
+    if (x.pivot > 0) {
+      const yBp = cs.priceToCoordinate(x.pivot);
+      if (yBp != null && yBp > 14 && yBp < el.clientHeight - 36) { bpTag.style.top = yBp+'px'; bpTag.style.display = 'block'; } else bpTag.style.display = 'none';
+    }
+    if (x.sl > 0) {
+      const ySl = cs.priceToCoordinate(x.sl);
+      if (ySl != null && ySl > 14 && ySl < el.clientHeight - 36) { slTag.style.top = ySl+'px'; slTag.style.display = 'block'; } else slTag.style.display = 'none';
+    }
+    if (rsSeries && lastRs != null) {
+      const yRs = rsSeries.priceToCoordinate(lastRs);
+      const xEnd = tvChart.timeScale().logicalToCoordinate(viewBars.length - 1);
+      if (yRs != null && xEnd != null && xEnd < el.clientWidth - axisW - 22) {
+        rsTip.textContent = String(x.rs);
+        rsTip.style.left = Math.round(xEnd + 8) + 'px';
+        rsTip.style.top = Math.round(yRs) + 'px';
+        rsTip.style.display = 'block';
+      } else rsTip.style.display = 'none';
+    }
+  };
+  tvChart.timeScale().setVisibleLogicalRange({ from:-1, to:viewBars.length - 1 + rightPad });
+  setTimeout(syncOverlays, 45);
+  tvChart.timeScale().subscribeVisibleLogicalRangeChange(syncOverlays);
+  tvChart.subscribeCrosshairMove(param => {
+    if (!param || !param.time) { setHud(lastBar, viewBars[viewBars.length-2]); return; }
+    const idx = byTime.get(param.time);
+    if (idx !== undefined) setHud(viewBars[idx], idx > 0 ? viewBars[idx-1] : null);
+  });
+  if (typeof ResizeObserver !== 'undefined') {
+    tvRo = new ResizeObserver(() => {
+      if (tvChart && el.clientWidth > 0 && el.clientHeight > 0) { tvChart.applyOptions({ width:el.clientWidth, height:el.clientHeight }); syncOverlays(); }
+    });
+    tvRo.observe(el);
+  }
 }
 
+/* ==================== 2. WAR ROOM ==================== */
+function renderWar() {
+  const pf = STATE.snap.portfolio, rg = STATE.snap.regime;
+  const ti = TIER_MAP[rg.ibd_tier || rg.tier] || TIER_MAP.YELLOW_40_60;
+  const expPct = pf.market_value / pf.nav * 100;
+  const cashPct = pf.cash / pf.nav * 100;
+  const heatPct = pf.open_heat / pf.nav * 100;
+  const uniq = new Set((pf.open_positions||[]).map(p=>p.ticker)).size;
+  const capPct = (rg.max_exposure_pct || 0.6) * 100;
+
+  const br = STATE.breadth;
+  const sectors = (br && br.sectors) || [];
+  const maxS = Math.max(1, ...sectors.map(s => Math.max(s.high||0, s.low||0)));
+  const nhHtml = sectors.length
+    ? sectors.map(s => `<div class="sector-row"><span>${s.name}</span><div class="bar-side left"><span class="tnum">${s.high}</span><div class="bar-track"><div class="bar-fill high" style="width:${Math.round(s.high/maxS*100)}%"></div></div></div><div class="bar-side right"><div class="bar-track"><div class="bar-fill low" style="width:${Math.round(s.low/maxS*100)}%"></div></div><span class="tnum">${s.low}</span></div></div>`).join('')
+    : '<div style="font-size:12px;color:var(--dim);padding:6px 0;">尚無市場廣度資料（每日 21:45 UTC 由 market_breadth.yml 自動抓取 SPY+QQQ+IWM 寫入 data/market_breadth.json）。</div>';
+
+  const stages = (br && br.stages) || [];
+  const stHtml = stages.length
+    ? stages.map(r => `<div class="stage-row"><span class="tnum mut">${r.date}</span><div class="stage-bar"><div class="seg s1" style="flex:${r.s1}">${r.s1.toFixed(0)}%</div><div class="seg s2" style="flex:${r.s2}">${r.s2.toFixed(0)}%</div><div class="seg s3" style="flex:${r.s3}">${r.s3.toFixed(0)}%</div><div class="seg s4" style="flex:${r.s4}">${r.s4.toFixed(0)}%</div></div></div>`).join('')
+    : '<div style="font-size:12px;color:var(--dim);padding:6px 0;">待排程寫入近 6 日 Stage 1–4 佔比。</div>';
+
+  document.getElementById('tab-war').innerHTML = `
+    <div class="hero">
+      <div class="hero-top"><span class="pill pill-amber"><span class="st-dot"></span>${ti.lbl}</span><span class="pill pill-green">正常 100%</span></div>
+      <div class="exp-row"><span class="mut" style="font-size:12.5px;">持股曝險</span><span class="tnum"><span class="exp-val">${expPct.toFixed(1)}%</span> <span class="mut">/ ${capPct.toFixed(0)}%</span></span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:${Math.min(100,expPct/capPct*100).toFixed(1)}%"></div></div>
+      <div class="hero-params"><span>單筆 <b class="tnum">${ti.risk}</b></span><span>單日上限 <b class="tnum">${ti.dayExp}</b></span><span>QQQ <b class="tnum up">+3.55%</b> vs 21E</span></div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">帳戶淨值</div><div class="kpi-num">${fmtM(pf.nav)}</div><div class="kpi-sub up">${fmtPct(pf.total_return_pct)} · 總報酬</div></div>
+      <div class="kpi-card"><div class="kpi-label">現金水位</div><div class="kpi-num">${cashPct.toFixed(1)}%</div><div class="kpi-sub tnum">${fmtM(pf.cash)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">風險敞口</div><div class="kpi-num">${heatPct.toFixed(2)}%</div><div class="kpi-sub tnum">上限 ${ti.maxHeat}</div></div>
+      <div class="kpi-card"><div class="kpi-label">持倉檔數</div><div class="kpi-num">${uniq} 檔</div><div class="kpi-sub up">${pf.free_roll_count||0} 檔 Free Roll</div></div>
+    </div>
+    <div class="ftd-grid">
+      <div class="idx-card">
+        <div class="idx-head"><span class="idx-name">^IXIC</span><span class="pill pill-green">FTD 11/30</span></div>
+        <div class="idx-price">24,888.18</div>
+        <div class="idx-chg">+1.92% · 收漲</div>
+        <div class="idx-meta"><div class="idx-meta-row"><span>FTD 後出貨</span><b class="tnum">1 日</b></div><div class="idx-meta-row"><span>滾動 25 日</span><b class="tnum">4 日</b></div></div>
+      </div>
+      <div class="idx-card">
+        <div class="idx-head"><span class="idx-name">^GSPC</span><span class="pill pill-amber">反彈 D3</span></div>
+        <div class="idx-price">7,301.33</div>
+        <div class="idx-chg">+1.46% · 收漲</div>
+        <div class="idx-meta"><div class="idx-meta-row"><span>最早 D4</span><b class="tnum">12/21</b></div><div class="idx-meta-row"><span>滾動 25 日</span><b class="tnum">7 日</b></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">52 週新高與新低</span><span class="mut tnum" style="font-size:11px;">${br ? (br.universe_count||'2,400+')+' 檔' : '自動排程'}</span></div>
+      <div class="sector-list">${nhHtml}</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">Stage 1–4 市場階段佔比</span><span class="mut" style="font-size:11px;">近 6 日</span></div>
+      ${stHtml}
+    </div>`;
+}
+
+/* ==================== 3. POSITIONS ==================== */
 function renderPos() {
-  const snap = STATE.snap; if (!snap) return;
-  const pf = snap.portfolio || {};
-  const lots = pf.open_positions || [];
-  const asOf = snap.as_of_date;
-  const bySec = {};
-  lots.forEach(p => {
-    const s = SECTOR_MAP[p.ticker] || '其他';
-    bySec[s] = (bySec[s] || 0) + Number(p.mkt_val || 0);
-  });
-  const nav = Number(pf.nav || 100000);
-  const secRows = Object.entries(bySec).sort((a,b)=>b[1]-a[1]).map(([sec, val]) => {
-    const pct = (val / nav * 100);
-    return `<div class="sec-row"><div class="sec-top"><span>${sec}</span><b class="tnum">${pct.toFixed(1)}%</b></div><div class="sec-line"><span style="width:${Math.min(100, pct/30*100).toFixed(1)}%;"></span></div></div>`;
+  const pf = STATE.snap.portfolio, open = pf.open_positions || [];
+  const uniq = new Set(open.map(p=>p.ticker));
+  const frSet = new Set(open.filter(p=>p.is_free_roll).map(p=>p.ticker));
+  const filtered = open.filter(p => STATE.posFilt==='all' ? true : (STATE.posFilt==='fr' ? p.is_free_roll : !p.is_free_roll));
+
+  const posHtml = filtered.map(p => {
+    const r = Number(p.r_mult||0), over3 = r > 3, cr = Math.max(-1, Math.min(3, r));
+    const dotPct = (cr + 1)/4*100, fl = r >= 0 ? 25 : dotPct, fw = Math.abs(dotPct - 25);
+    const col = over3 ? '#a78bfa' : (r >= 2 ? '#38d39f' : (r >= 0 ? '#60a5fa' : '#ff6b81'));
+    const wt = (p.mkt_val / pf.nav * 100).toFixed(1);
+    const days = Math.max(1, Math.round((new Date(STATE.snap.as_of_date) - new Date(p.open_date))/86400000));
+    return `<div class="pos-card" onclick="this.classList.toggle('open')">
+      <div class="pos-head">
+        <div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <b style="font-size:15.5px;">${p.ticker}</b>
+            <span class="pill ${p.is_free_roll?'pill-green':'pill-dim'}" style="padding:1px 7px;font-size:10px;">${p.is_free_roll?'Free Roll':'風險部位'}</span>
+            ${over3 ? `<span class="pill pill-purple" style="padding:1px 7px;font-size:10px;">+${r.toFixed(2)}R</span>` : ''}
+          </div>
+          <div class="mut tnum" style="font-size:11px;margin-top:2px;">${p.qty}/${p.init_qty} 股 · 權重 ${wt}% · 持倉 ${days} 天 · ${p.lot_id}</div>
+        </div>
+        <div style="text-align:right;" class="tnum">
+          <b class="${p.unrealized>=0?'up':'dn'}" style="font-size:15px;">${fmtM2(p.unrealized,true)}</b>
+          <div class="mut" style="font-size:11px;">${fmtPct(p.pct)} · <b style="color:${col};">${r>=0?'+':''}${r.toFixed(2)}R</b></div>
+        </div>
+      </div>
+      <div class="rbar-wrap">
+        <div class="rbar-labels tnum"><span>-1R</span><span>0R</span><span>+2R 減半</span><span>+3R</span></div>
+        <div class="rbar"><div class="r-fr"></div><div class="r-zero"></div><div class="r-2r"></div><div class="r-fill" style="left:${fl}%;width:${fw}%;background:${col};"></div><div class="r-dot" style="left:${dotPct}%;background:${col};"></div></div>
+      </div>
+      <div class="pos-drawer tnum">
+        <div><div class="mut" style="font-size:10px;">均價</div><b>$${Number(p.entry).toFixed(2)}</b></div>
+        <div><div class="mut" style="font-size:10px;">現價</div><b>$${Number(p.close).toFixed(2)}</b></div>
+        <div><div class="mut" style="font-size:10px;">止損</div><b class="${p.is_free_roll?'up':'dn'}">$${Number(p.active_sl).toFixed(2)}</b></div>
+        <div><div class="mut" style="font-size:10px;">2R 目標</div><b class="blu">$${Number(p.target).toFixed(2)}</b></div>
+        <div><div class="mut" style="font-size:10px;">風險</div><b>${fmtM(p.heat)}</b></div>
+        <div><div class="mut" style="font-size:10px;">財報</div><b>${p.earn||'—'}</b></div>
+      </div>
+    </div>`;
   }).join('');
 
-  const cards = lots.map((p, idx) => {
-    const r = Number(p.r_mult || 0);
-    const hold = daysBetween(p.open_date, asOf);
-    const left = r >= 0 ? 25 : Math.max(0, 25 + r * 25);
-    const w = r >= 0 ? Math.min(75, r * 25) : Math.min(25, Math.abs(r) * 25);
-    const isOver = r > 3;
-    const fillColor = r >= 0 ? (isOver ? 'var(--purple)' : 'var(--green)') : 'var(--red)';
-    const distSl = p.close ? ((p.active_sl / p.close - 1) * 100).toFixed(1) : '0.0';
-    return `
-      <div class="pos-card" onclick="this.classList.toggle('open')">
-        <div class="pos-top">
-          <div>
-            <span class="pos-tk">${p.ticker}</span>
-            <span class="pos-meta tnum">${p.lot_id} · ${p.qty} 股 · 持 ${hold === 0 ? '當日' : hold + ' 天'}</span>
-            ${p.is_free_roll ? '<span class="pos-fr">Free Roll</span>' : ''}
-          </div>
-          <div class="pos-pnl tnum ${p.unrealized>=0?'pos':'neg'}">${fmtMoney2(p.unrealized, true)} (${r>=0?'+':''}${r.toFixed(2)}R)</div>
-        </div>
-        <div class="r-wrap">
-          ${p.sold_qty > 0 ? '<span class="r-flag">2R 減半</span>' : ''}
-          <div class="r-track">
-            ${p.is_free_roll ? '<span class="r-be-zone"></span>' : ''}
-            <span class="r-zero"></span>
-            <span class="r-fill" style="left:${left.toFixed(1)}%;width:${w.toFixed(1)}%;background:${fillColor};"></span>
-          </div>
-          <div class="r-scale tnum"><span>-1R</span><span>0R</span><span>+1R</span><span>+2R</span><span>${isOver ? '▸ +' + r.toFixed(2) + 'R' : '+3R'}</span></div>
-        </div>
-        <div class="pos-detail tnum">
-          <div>成本 / 現價<b>$${Number(p.entry).toFixed(2)} / $${Number(p.close).toFixed(2)}</b></div>
-          <div>${p.is_free_roll ? '保本止損' : '硬止損'}<b>$${Number(p.active_sl).toFixed(2)} (${distSl}%)</b></div>
-          <div>風險 / 財報<b>$${Number(p.heat||0).toFixed(0)} · ${(p.earn||'').slice(5)}</b></div>
-        </div>
-      </div>`;
+  // Sector concentration (held + pending toggle)
+  const buys = ((STATE.orders && STATE.orders.orders)||[]).filter(o=>o.order_type==='BUY_STP_LMT');
+  const secData = {};
+  const addSec = (tk, amt, isPend) => {
+    const s = KNOWN_SEC[tk] || '其他';
+    if (!secData[s]) secData[s] = { val:0, held:new Set(), pend:new Set() };
+    secData[s].val += amt;
+    if (isPend) secData[s].pend.add(tk); else secData[s].held.add(tk);
+  };
+  open.forEach(p => addSec(p.ticker, p.mkt_val||0, false));
+  if (STATE.secMode === 'all') buys.forEach(o => addSec(o.ticker, (o.limit_price||o.trigger)*o.qty, true));
+  const totalSecVal = Object.values(secData).reduce((s,x)=>s+x.val,0);
+  const secEntries = Object.entries(secData).sort((a,b)=>b[1].val-a[1].val);
+  const stackSegs = secEntries.map(([k,v]) => `<div style="width:${(v.val/pf.nav*100/30*100).toFixed(1)}%;background:${SEC_COLOR[k]||'#94a3b8'};"></div>`).join('');
+  const secRows = secEntries.map(([k,v]) => {
+    const pctNav = v.val / pf.nav * 100;
+    const badges = [...v.held].map(t=>`<span class="tk-badge">${t}</span>`).join('') + [...v.pend].map(t=>`<span class="tk-badge pend">${t}</span>`).join('');
+    return `<div class="sec-item">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;"><span><b style="color:${SEC_COLOR[k]||'#94a3b8'};">●</b> ${k}</span><b class="tnum">${pctNav.toFixed(1)}%</b></div>
+      <div style="height:5px;background:#070d17;border-radius:99px;overflow:hidden;"><div style="width:${Math.min(100,pctNav/30*100).toFixed(1)}%;height:100%;background:${SEC_COLOR[k]||'#94a3b8'};border-radius:99px;"></div></div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;">${badges}</div>
+    </div>`;
   }).join('');
 
   document.getElementById('tab-pos').innerHTML = `
-    <div class="d-grid-pos">
-      <div>${cards}</div>
-      <div class="card">
-        <h2 class="sec-h">板塊集中度<span class="sec-sub">上限 30%</span></h2>
-        ${secRows}
-        <div style="font-size:12px;color:var(--subtle);margin-top:8px;">點擊左側任一部位卡片可展開成本、止損距離與財報日。</div>
+    <div class="hero">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <div><div class="mut" style="font-size:11.5px;">未實現損益</div><div class="up tnum" style="font-size:26px;font-weight:900;">${fmtM(pf.unrealized_pnl,true)}</div></div>
+        <div class="mut" style="font-size:12px;">${uniq.size} 檔 · ${frSet.size} Free Roll</div>
       </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);" class="tnum">
+        <div><div class="mut" style="font-size:10.5px;">持倉市值</div><b>${fmtM(pf.market_value)}</b><div class="mut" style="font-size:10.5px;">${(pf.market_value/pf.nav*100).toFixed(1)}%</div></div>
+        <div><div class="mut" style="font-size:10.5px;">風險敞口</div><b>${fmtM(pf.open_heat)}</b><div class="mut" style="font-size:10.5px;">${(pf.open_heat/pf.nav*100).toFixed(2)}%</div></div>
+        <div><div class="mut" style="font-size:10.5px;">已實現</div><b class="dn">${fmtM(pf.realized_pnl,true)}</b><div class="mut" style="font-size:10.5px;">${pf.closed_count} 筆平倉</div></div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div style="display:flex;gap:6px;">
+        <button class="fpill ${STATE.posFilt==='all'?'active':''}" onclick="STATE.posFilt='all';renderPos();">全部 ${uniq.size}</button>
+        <button class="fpill ${STATE.posFilt==='risk'?'active':''}" onclick="STATE.posFilt='risk';renderPos();">風險 ${uniq.size-frSet.size}</button>
+        <button class="fpill ${STATE.posFilt==='fr'?'active':''}" onclick="STATE.posFilt='fr';renderPos();">FR ${frSet.size}</button>
+      </div>
+      <span class="mut" style="font-size:11px;">點卡片展開明細</span>
+    </div>
+    <div class="g2">${posHtml}</div>
+    <div class="card">
+      <div class="card-head">
+        <div><span class="card-title">板塊集中度</span> <span class="mut" style="font-size:11px;">上限 30%</span></div>
+        <div class="mode-seg">
+          <button class="${STATE.secMode==='all'?'active':''}" onclick="STATE.secMode='all';renderPos();">含掛單</button>
+          <button class="${STATE.secMode==='held'?'active':''}" onclick="STATE.secMode='held';renderPos();">僅持倉</button>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11.5px;"><span class="mut">${STATE.secMode==='all'?'現有持倉＋待成交掛單':'僅現有持倉'}</span><b class="tnum">${(totalSecVal/pf.nav*100).toFixed(1)}% 淨值</b></div>
+      <div class="stack-bar">${stackSegs}</div>
+      ${secRows}
     </div>`;
 }
 
-function renderScrList() {
-  const wc = STATE.wc || {};
-  const pf = (STATE.snap && STATE.snap.portfolio) || {};
-  document.getElementById('scrBtnPos').textContent = `持倉 ${new Set((pf.open_positions||[]).map(p=>p.ticker)).size}`;
-  document.getElementById('scrBtnT1').textContent = `T1 ${(wc.t1||[]).length}`;
-  document.getElementById('scrBtnIbd').textContent = `IBD ${(wc.ibd_2w||[]).length}`;
-  document.getElementById('dCntScr').textContent = (wc.ibd_2w||[]).length || 67;
-
-  let rows = [];
-  if (STATE.scrPool === 'pos') {
-    const seen = new Set();
-    (pf.open_positions||[]).forEach(p => {
-      if (seen.has(p.ticker)) return; seen.add(p.ticker);
-      rows.push({ ticker:p.ticker, rs:'—', close:p.close, buy:p.entry, dist:p.pct, sub:p.is_free_roll ? '保本' : '持倉' });
-    });
-  } else if (STATE.scrPool === 't1') {
-    rows = (wc.t1||[]).map(r => ({ ticker:r.ticker, rs:r.rs1m || r.rs || '—', close:r.close, buy:r.buy_point, dist:r.dist_pct, sub:r.sector || '' }));
-  } else {
-    rows = (wc.ibd_2w||[]).map(r => ({ ticker:r.ticker, rs:r.rs1m || r.rs || '—', close:r.close, buy:r.buy_point, dist:r.dist_pct, sub:r.pattern || '' }));
-  }
-  const q = STATE.scrQ.trim().toLowerCase();
-  rows = rows.filter(r => {
-    const okQ = !q || r.ticker.toLowerCase().includes(q) || String(r.sub).toLowerCase().includes(q);
-    const okF = STATE.scrFilt !== 'zone' || (r.dist !== undefined && r.dist >= -5 && r.dist <= 2);
-    return okQ && okF;
+/* ==================== 4. ORDERS ==================== */
+function renderOrd() {
+  const od = STATE.orders, all = od.orders || [];
+  const buys = all.filter(o=>o.order_type==='BUY_STP_LMT');
+  const rests = all.filter(o=>o.order_type!=='BUY_STP_LMT');
+  const nav = STATE.snap.portfolio.nav;
+  const newExp = buys.reduce((s,o)=>s+(o.limit_price||o.trigger)*o.qty,0)/nav*100;
+  const newRisk = buys.reduce((s,o)=>s+Math.max(0,(o.limit_price||o.trigger)-o.stop_loss)*o.qty,0)/nav*100;
+  const ocoMap = {};
+  rests.forEach(o => {
+    const k = o.lot_id || o.ticker;
+    (ocoMap[k] = ocoMap[k] || { ticker:o.ticker, lot:o.lot_id, tp:null, sl:null });
+    if (o.order_type==='SELL_LMT') ocoMap[k].tp = o; else ocoMap[k].sl = o;
   });
 
-  const inZone = rows.filter(r => r.dist >= -5 && r.dist <= 2);
-  const watch = rows.filter(r => !(r.dist >= -5 && r.dist <= 2));
-  const rowHtml = r => `<tr class="${STATE.selTk===r.ticker?'sel':''}" onclick="selectTk('${r.ticker}')">
-    <td><b>${r.ticker}</b> <span style="font-size:11.5px;color:var(--subtle);">${r.rs}</span></td>
-    <td class="tnum">$${Number(r.close||0).toFixed(2)}</td>
-    <td class="tnum">$${Number(r.buy||0).toFixed(2)}</td>
-    <td class="tnum ${(r.dist||0)>=0?'pos':'amb'}" style="text-align:right;font-weight:700;">${(r.dist||0)>=0?'+':''}${Number(r.dist||0).toFixed(2)}%</td>
-  </tr>`;
-
-  document.getElementById('scrTableWrap').innerHTML = `
-    <table class="scr-tbl">
-      <thead><tr><th>代號 / RS</th><th>現價</th><th>買點</th><th style="text-align:right;">距買點</th></tr></thead>
-      <tbody>
-        ${inZone.length ? `<tr class="scr-grp"><td colspan="4">可出手區（${inZone.length}）</td></tr>` + inZone.map(rowHtml).join('') : ''}
-        ${watch.length ? `<tr class="scr-grp"><td colspan="4">觀察蓄勢 / 其他（${watch.length}）</td></tr>` + watch.map(rowHtml).join('') : ''}
-      </tbody>
-    </table>`;
-}
-
-function selectTk(tk) {
-  STATE.selTk = tk;
-  renderScrList();
-  drawKline();
-}
-
-function drawKline() {
-  const canvas = document.getElementById('klineCanvas');
-  if (!canvas || !STATE.wc || !STATE.wc.charts) return;
-  const ctx = canvas.getContext('2d');
-  const tk = STATE.selTk;
-  const ch = STATE.wc.charts[tk];
-  document.getElementById('klineTk').textContent = tk;
-  if (!ch || !ch.ohlc || !ch.ohlc.length) {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    document.getElementById('klineMeta').textContent = '無圖表資料';
-    return;
-  }
-  const n = Math.min(ch.ohlc.length, STATE.tfDays);
-  const bars = ch.ohlc.slice(-n);
-  const e9 = (ch.ema9||[]).slice(-n);
-  const e21 = (ch.ema21||[]).slice(-n);
-  const s50 = (ch.sma50||[]).slice(-n);
-  document.getElementById('klineMeta').textContent = `${ch.last_date} · 收 $${Number(ch.close).toFixed(2)} · RS ${ch.rs_est||'—'} / 1M ${ch.rs1m_est||'—'}`;
-  const le9 = e9[e9.length-1], le21 = e21[e21.length-1], ls50 = s50[s50.length-1];
-  document.getElementById('klineLegend').innerHTML = `
-    <span style="color:#f59e0b;">9E ${le9 ? Number(le9).toFixed(1) : '—'}</span>
-    <span style="color:#38bdf8;">21E ${le21 ? Number(le21).toFixed(1) : '—'}</span>
-    <span style="color:#a78bfa;">50S ${ls50 ? Number(ls50).toFixed(1) : '—'}</span>
-    <span class="pos">RS ${ch.rs_est||'—'}</span>`;
-
-  const W = canvas.width, H = canvas.height;
-  ctx.clearRect(0, 0, W, H);
-  const padL = 10, padR = 54, padT = 14, padB = 46;
-  const chartH = H - padT - padB;
-  let minP = Infinity, maxP = -Infinity, maxV = 1;
-  bars.forEach(b => {
-    minP = Math.min(minP, b[3]); maxP = Math.max(maxP, b[2]); maxV = Math.max(maxV, b[5] || 0);
-  });
-  const range = (maxP - minP) || 1;
-  minP -= range * 0.06; maxP += range * 0.06;
-  const yOf = p => padT + (maxP - p) / (maxP - minP) * (chartH * 0.78);
-  const stepX = (W - padL - padR) / bars.length;
-
-  // Grid + right price labels
-  ctx.strokeStyle = 'rgba(148,163,184,0.12)'; ctx.fillStyle = '#94a3b8'; ctx.font = '11px sans-serif';
-  for (let i = 0; i <= 3; i++) {
-    const p = minP + (maxP - minP) * (i / 3);
-    const y = yOf(p);
-    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
-    ctx.fillText(p.toFixed(1), W - padR + 6, y + 4);
-  }
-
-  // Volume bars
-  const volTop = padT + chartH * 0.80, volH = chartH * 0.20;
-  bars.forEach((b, i) => {
-    const x = padL + i * stepX + stepX * 0.2;
-    const vh = (b[5] || 0) / maxV * volH;
-    ctx.fillStyle = b[4] >= b[1] ? 'rgba(56,211,159,0.28)' : 'rgba(255,112,134,0.28)';
-    ctx.fillRect(x, volTop + volH - vh, Math.max(1.5, stepX * 0.6), vh);
-  });
-
-  // Candles
-  bars.forEach((b, i) => {
-    const cx = padL + i * stepX + stepX * 0.5;
-    const up = b[4] >= b[1];
-    ctx.strokeStyle = ctx.fillStyle = up ? '#38d39f' : '#ff7086';
-    ctx.beginPath(); ctx.moveTo(cx, yOf(b[2])); ctx.lineTo(cx, yOf(b[3])); ctx.stroke();
-    const y1 = yOf(Math.max(b[1], b[4])), y2 = yOf(Math.min(b[1], b[4]));
-    ctx.fillRect(cx - Math.max(1.5, stepX * 0.32), y1, Math.max(3, stepX * 0.64), Math.max(1.5, y2 - y1));
-  });
-
-  function drawLine(arr, color) {
-    ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.beginPath(); let started = false;
-    arr.forEach((v, i) => {
-      if (v === null || v === undefined) return;
-      const x = padL + i * stepX + stepX * 0.5, y = yOf(v);
-      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
-    });
-    ctx.stroke();
-  }
-  drawLine(e9, '#f59e0b');
-  drawLine(e21, '#38bdf8');
-  drawLine(s50, '#a78bfa');
-}
-
-function renderOrders() {
-  const oa = STATE.orders || { orders:[], summary:{} };
-  const sm = oa.summary || {};
-  const orders = oa.orders || [];
-  const buys = orders.filter(o => o.order_type === 'BUY_STP_LMT');
-  const byLot = {};
-  orders.filter(o => o.order_type !== 'BUY_STP_LMT').forEach(o => {
-    const key = o.oco_group || (o.lot_id + '_' + o.ticker);
-    (byLot[key] = byLot[key] || { tk:o.ticker, lot:o.lot_id, tp:null, sl:null });
-    if (o.order_type === 'SELL_LMT') byLot[key].tp = o; else byLot[key].sl = o;
-  });
-
-  const buyCards = buys.map(b => `
-    <div class="oco-card">
-      <div class="oco-hd">
-        <div style="display:flex;align-items:center;gap:7px;"><span class="st-pill pend">PENDING</span><b>${b.ticker}</b><span class="mono" style="font-size:11.5px;color:var(--muted);">${b.qty}sh</span></div>
-        <span class="mono" style="font-size:11px;color:var(--blue);font-weight:700;">BUY</span>
-      </div>
-      <div class="oco-meta">DAY ${String(b.date||'').slice(5).replace('-','/')} · #${b.lot_id}</div>
-      <div class="oco-box"><div class="oco-row"><span class="oco-lbl">ENTRY</span><div class="oco-brk">
-        <div class="oco-line blu"><span>BUY STP LMT (${b.qty}) @$${Number(b.trigger||0).toFixed(2)}→${Number(b.limit_price||0).toFixed(2)}</span></div>
-        <div class="oco-line neg"><span>INIT SL (${b.qty}) @$${Number(b.initial_sl||0).toFixed(2)}</span><span>(SL)</span></div>
-      </div></div></div>
-      <div class="oco-note">${b.note || ''}</div>
-    </div>`).join('');
-
-  const ocoCards = Object.values(byLot).map(g => {
-    const tp = g.tp, sl = g.sl;
-    const pos = sl ? sl.qty : (tp ? tp.qty * 2 : 0);
-    const tpQty = tp ? tp.qty : Math.floor(pos / 2);
-    const restQty = Math.max(0, pos - tpQty);
-    const isBe = sl && /保本|BE|Free Roll/i.test((sl.action||'') + ' ' + (sl.note||''));
-    const slCls = isBe ? 'amb' : 'neg';
-    const slTag = isBe ? '(BE)' : '(SL)';
-    return `
-      <div class="oco-card">
-        <div class="oco-hd">
-          <div style="display:flex;align-items:center;gap:7px;"><span class="st-pill work">WORKING</span><b>${g.tk}</b><span class="mono" style="font-size:11.5px;color:var(--muted);">POS ${pos}sh · ${g.lot}</span></div>
-          <span class="mono" style="font-size:11px;color:var(--muted);">OCO</span>
-        </div>
-        <div class="oco-meta">GTC → ${String((sl||tp||{}).date||'').slice(5).replace('-','/')} · #${g.lot}-${g.tk}</div>
-        <div class="oco-box">
-          <div class="oco-row"><span class="oco-lbl">OCO 1</span><div class="oco-brk">
-            ${tp ? `<div class="oco-line pos"><span>SELL LMT 1/2(${tpQty}) @$${Number(tp.limit_price||tp.trigger||0).toFixed(2)}</span><span>(TP)</span></div>` : ''}
-            ${sl ? `<div class="oco-line ${slCls}"><span>SELL STP 1/2(${tpQty}) @$${Number(sl.trigger||0).toFixed(2)}</span><span>${slTag}</span></div>` : ''}
-          </div></div>
-          <hr class="oco-dash" />
-          <div class="oco-row"><span class="oco-lbl dim">STP 2</span><div style="padding-left:11px;">
-            ${sl ? `<div class="oco-line ${slCls}"><span>SELL STP REST(${restQty}) @$${Number(sl.trigger||0).toFixed(2)}</span><span>${slTag}</span></div>` : ''}
-          </div></div>
-        </div>
-        <div class="oco-note">${(sl&&sl.note)||(tp&&tp.note)||''}</div>
-      </div>`;
-  }).join('');
-
-  const hist = [...STATE.trades].reverse();
-  const hRows = hist.filter(h => {
-    if (STATE.histFilt === 'buy') return h.side === 'BUY';
-    if (STATE.histFilt === 'sell') return h.side === 'SELL';
-    return true;
-  }).map(h => {
-    const cls = h.side === 'MOVE_SL' ? 'move-sl' : (h.side === 'SELL' ? (/鎖利|2R/.test(h.reason||'') ? 'sell-tp' : 'sell-sl') : '');
-    return `<div class="hist-card ${cls}">
-      <div><b>${h.ticker}</b> <span style="font-size:11.5px;color:var(--subtle);margin-left:5px;">${h.side} · ${h.date.slice(5).replace('-','/')}</span><div style="font-size:12px;color:var(--muted);margin-top:2px;">${h.reason||h.tag||''}</div></div>
-      <div class="tnum" style="text-align:right;"><b>$${Number(h.price||0).toFixed(2)}</b><div style="font-size:11.5px;color:var(--subtle);">${h.qty>0?h.qty+' 股':h.lot_id}</div></div>
-    </div>`;
-  }).join('');
+  const buyCards = buys.map(o => `<div class="oco-card">
+    <div class="oco-top"><div><b style="font-size:14.5px;">${o.ticker}</b> <span class="pill pill-blue" style="padding:1px 6px;font-size:10px;">NEW ENTRY</span></div><span class="pill pill-amber" style="padding:1px 6px;font-size:10px;">PENDING</span></div>
+    <div class="oco-body tnum">
+      <div class="oco-leg buy"><b class="blu">BUY</b><span>${o.qty} 股 · 觸發 $${Number(o.trigger).toFixed(2)}</span><b>限 $${Number(o.limit_price).toFixed(2)}</b></div>
+      <div class="oco-leg sl"><b class="dn">SL</b><span>保護止損</span><b class="dn">$${Number(o.stop_loss).toFixed(2)} (${((o.stop_loss/(o.limit_price||o.trigger)-1)*100).toFixed(2)}%)</b></div>
+    </div>
+  </div>`).join('');
+  const restCards = Object.values(ocoMap).map(g => `<div class="oco-card">
+    <div class="oco-top"><div><b style="font-size:14px;">${g.ticker}</b> <span class="mut" style="font-size:11px;">${g.lot||''}</span></div><span class="pill pill-dim" style="padding:1px 6px;font-size:10px;">OCO</span></div>
+    <div class="oco-body tnum">
+      ${g.tp ? `<div class="oco-leg tp"><b class="up">LMT</b><span>${g.tp.qty} 股 · 減半賣出 (TP)</span><b class="up">$${Number(g.tp.limit_price).toFixed(2)}</b></div>` : ''}
+      ${g.sl ? `<div class="oco-leg sl"><b class="dn">STP</b><span>${g.sl.qty} 股 · 保護止損</span><b class="dn">$${Number(g.sl.trigger).toFixed(2)}</b></div>` : ''}
+    </div>
+  </div>`).join('');
 
   document.getElementById('tab-ord').innerHTML = `
+    <div class="hero" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <div><b style="font-size:15.5px;">${od.next_trade_date} 盤前委託</b><div class="mut" style="font-size:11.5px;margin-top:2px;">基準收盤 ${STATE.snap.as_of_date} · 單筆風險 0.75%</div></div>
+      <span class="pill pill-amber">黃燈 40%–60%</span>
+    </div>
     <div class="gate-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;"><b style="color:var(--green);">盤前檢核 3/3 通過</b><span class="tnum" style="font-size:12px;color:var(--subtle);">${oa.next_trade_date||''} 有效</span></div>
-      <div class="gate-item"><span class="chk">✓</span><span>單日新曝險 <b class="tnum">${Number(sm.planned_new_exposure_pct||0).toFixed(2)}%</b>（${fmtMoney(sm.planned_new_exposure)}）≤ 上限 10.00%</span></div>
-      <div class="gate-item"><span class="chk">✓</span><span>單日新風險 <b class="tnum">${Number(sm.planned_new_heat_pct||0).toFixed(2)}%</b>（${fmtMoney(sm.planned_new_heat)}）≤ 上限 1.00%</span></div>
-      <div class="gate-item"><span class="chk">✓</span><span>硬止損幅度均 ≤ 7.00%，無財報撞期</span></div>
-    </div>
-    <div class="seg">
-      <button class="${STATE.ordView==='active'?'active':''}" onclick="STATE.ordView='active';renderOrders();">掛單中（${orders.length}）</button>
-      <button class="${STATE.ordView==='hist'?'active':''}" onclick="STATE.ordView='hist';renderOrders();">歷史紀錄（${hist.length}）</button>
-    </div>
-    <div class="${STATE.ordView==='active'?'':'hidden'}">
-      <h2 class="sec-h">新買進掛單（${buys.length} 筆）</h2>
-      <div class="d-grid-eq">${buyCards}</div>
-      <h2 class="sec-h" style="margin-top:6px;">持倉 OCO 保護單（${Object.keys(byLot).length} 組 / ${orders.length - buys.length} 筆）</h2>
-      <div class="d-grid-eq">${ocoCards}</div>
-    </div>
-    <div class="${STATE.ordView==='hist'?'':'hidden'}">
-      <div class="pills">
-        <button class="pill ${STATE.histFilt==='all'?'active':''}" onclick="STATE.histFilt='all';renderOrders();">全部</button>
-        <button class="pill ${STATE.histFilt==='buy'?'active':''}" onclick="STATE.histFilt='buy';renderOrders();">買進成交</button>
-        <button class="pill ${STATE.histFilt==='sell'?'active':''}" onclick="STATE.histFilt='sell';renderOrders();">出場成交</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;" onclick="STATE.gateOpen=!STATE.gateOpen;renderOrd();">
+        <div style="display:flex;align-items:center;gap:8px;"><span class="pill pill-green tnum">3/3 通過</span><b style="font-size:13px;">盤前檢核清單</b></div>
+        <span class="mut" style="font-size:11.5px;">${STATE.gateOpen?'收合 ▲':'展開 ▼'}</span>
       </div>
-      ${hRows}
-    </div>`;
+      ${STATE.gateOpen ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px;font-size:12px;" class="mut tnum">
+        <div><span class="up">✓</span> 單日新曝險 <b style="color:var(--text);">${newExp.toFixed(2)}%</b> ≤ 上限 10.00%</div>
+        <div><span class="up">✓</span> 單日新風險 <b style="color:var(--text);">${newRisk.toFixed(2)}%</b> ≤ 上限 1.00%</div>
+        <div><span class="up">✓</span> 硬止損幅度均 ≤ 7.00%</div>
+      </div>` : ''}
+    </div>
+    <div class="subtabs" style="grid-template-columns:1fr 1fr;">
+      <button class="subtab ${STATE.ordTab==='active'?'active':''}" onclick="STATE.ordTab='active';renderOrd();">掛單中 ${all.length}</button>
+      <button class="subtab ${STATE.ordTab==='hist'?'active':''}" onclick="STATE.ordTab='hist';renderOrd();">歷史紀錄 ${STATE.trades.length}</button>
+    </div>
+    ${STATE.ordTab==='active'
+      ? `<div class="mut" style="font-size:11px;font-weight:800;">NEW ENTRY · 新買進（${buys.length} 筆）</div><div class="g2">${buyCards}</div>
+         <div class="mut" style="font-size:11px;font-weight:800;margin-top:4px;">WORKING · 持倉保護 OCO（${Object.keys(ocoMap).length} 組 / ${rests.length} 筆）</div><div class="g2">${restCards}</div>`
+      : `<div class="card">${STATE.trades.slice().reverse().map(t=>`<div class="short-row tnum"><span><b>${t.ticker}</b> <span class="pill ${t.side==='BUY'?'pill-blue':'pill-red'}" style="padding:0 6px;font-size:10px;">${t.side}</span> ${t.qty} 股 · ${t.date}</span><span class="mut">$${Number(t.price||0).toFixed(2)}</span></div>`).join('')}</div>`}`;
 }
 
+/* ==================== 5. CALENDAR (TRUE ISO Mon-Fri) ==================== */
+function getIsoMonday(iso) {
+  const [y,m,d] = iso.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m-1, d));
+  const dow = (dt.getUTCDay() + 6) % 7;
+  dt.setUTCDate(dt.getUTCDate() - dow);
+  return { monKey: dt.toISOString().slice(0,10), dow };
+}
 function renderCal() {
-  const eq = (STATE.snap && STATE.snap.equity_history) || [];
-  const days = [];
-  for (let i = 1; i < eq.length; i++) {
-    const prev = eq[i-1].eq, cur = eq[i].eq, diff = cur - prev, pct = prev ? diff / prev * 100 : 0;
-    days.push({ date:eq[i].date, full:eq[i].fullDate, diff, pct, eq:cur });
-  }
-  const byDate = {};
-  STATE.trades.forEach(t => { (byDate[t.date] = byDate[t.date] || []).push(t); });
-  const totalPnl = days.reduce((s, d) => s + d.diff, 0);
-  const totalPct = eq.length ? (eq[eq.length-1].eq / eq[0].eq - 1) * 100 : 0;
-
+  const eq = STATE.snap.equity_history || [];
+  const days = eq.map((e, i) => {
+    const diff = i === 0 ? 0 : e.eq - eq[i-1].eq;
+    const p = i === 0 ? 0 : diff / eq[i-1].eq * 100;
+    return { date:e.date, full:e.fullDate, diff, pct:p, eq:e.eq, isBase:i===0 };
+  });
   if (!STATE.calSel && days.length) STATE.calSel = days[days.length-1].full;
-  const selTrades = byDate[STATE.calSel] || [];
-
-  // Group into simple Mon-Fri rows
-  const weeks = [];
-  for (let i = 0; i < days.length; i += 5) weeks.push(days.slice(i, i + 5));
-
-  const gridRows = weeks.map((wk, wi) => {
-    const wSum = wk.reduce((s,d)=>s+d.diff,0);
-    const cells = wk.map(d => `<div class="cal-cell ${d.diff>=0?'win':'loss'} ${STATE.calSel===d.full?'sel':''}" onclick="STATE.calSel='${d.full}';renderCal();">
-      <span class="cal-d tnum">${d.date}</span>
-      <span class="cal-p tnum ${d.diff>=0?'pos':'neg'}">${fmtMoney(d.diff, true)}<br />${d.pct>=0?'+':''}${d.pct.toFixed(2)}%</span>
-    </div>`).join('');
-    const pad = Array(Math.max(0, 5 - wk.length)).fill('<div class="cal-cell" style="opacity:0.25;cursor:default;"></div>').join('');
-    return cells + pad + `<div class="cal-wk tnum"><span class="cal-d">W${wi+1}</span><b class="${wSum>=0?'pos':'neg'}" style="font-size:11.5px;">${fmtMoney(wSum, true)}</b></div>`;
+  const byWeek = {};
+  days.forEach(d => {
+    const { monKey, dow } = getIsoMonday(d.full);
+    if (dow > 4) return;
+    if (!byWeek[monKey]) byWeek[monKey] = [null,null,null,null,null];
+    byWeek[monKey][dow] = d;
+  });
+  const totalPnl = days.slice(1).reduce((s,d)=>s+d.diff,0);
+  const totalPct = eq.length > 1 ? (eq[eq.length-1].eq/eq[0].eq - 1)*100 : 0;
+  const winDays = days.slice(1).filter(d=>d.diff>0).length;
+  const gridRows = Object.keys(byWeek).sort().map((wk, wi) => {
+    const arr = byWeek[wk], wSum = arr.filter(Boolean).reduce((s,d)=>s+d.diff,0);
+    return arr.map(d => !d ? '<div class="cal-cell empty"></div>' : `<div class="cal-cell ${d.isBase?'flat':(d.diff>=0?'win':'loss')} ${STATE.calSel===d.full?'sel':''}" onclick="STATE.calSel='${d.full}';renderCal();">
+      <span class="mut tnum" style="font-size:10px;">${d.date}</span>
+      <span class="tnum ${d.isBase?'':(d.diff>=0?'up':'dn')}" style="font-size:11px;font-weight:800;line-height:1.2;">${d.isBase?'起算':(fmtM(d.diff,true)+'<br>'+fmtPct(d.pct))}</span>
+    </div>`).join('') + `<div class="cal-wk tnum"><span class="mut" style="font-size:10px;">W${wi+1}</span><b class="${wSum>=0?'up':'dn'}" style="font-size:11px;">${fmtM(wSum,true)}</b></div>`;
   }).join('');
+  const selTrades = STATE.trades.filter(t => t.date === STATE.calSel);
 
   document.getElementById('tab-cal').innerHTML = `
-    <div class="card">
-      <div class="sec-h">2026 年 12 月交易月曆<span class="tnum ${totalPnl>=0?'pos':'neg'}">${fmtMoney2(totalPnl, true)} (${totalPct>=0?'+':''}${totalPct.toFixed(2)}%)</span></div>
-      <div class="cal-grid">
-        <div class="cal-hdr">一</div><div class="cal-hdr">二</div><div class="cal-hdr">三</div><div class="cal-hdr">四</div><div class="cal-hdr">五</div><div class="cal-hdr">週結</div>
-        ${gridRows}
-      </div>
+    <div class="hero" style="display:flex;justify-content:space-between;align-items:center;">
+      <div><div class="mut" style="font-size:11px;">12 月結算（截至 ${STATE.snap.as_of_date.slice(5).replace('-','/')}）</div><div class="tnum"><b class="${totalPnl>=0?'up':'dn'}" style="font-size:24px;">${fmtM(totalPnl,true)}</b> <span class="${totalPnl>=0?'up':'dn'}" style="font-size:13px;font-weight:700;">${fmtPct(totalPct)}</span></div></div>
+      <div style="text-align:right;font-size:11.5px;" class="mut tnum"><div>淨值 <b style="color:var(--text);">${fmtM(STATE.snap.portfolio.nav)}</b></div><div>勝日 <b style="color:var(--text);">${winDays} / ${days.slice(1).length}</b> · <b style="color:var(--text);">${STATE.trades.length} 筆</b></div></div>
     </div>
     <div class="card">
-      <h2 class="sec-h">${STATE.calSel || ''} 交易簡寫</h2>
-      ${selTrades.length ? selTrades.map(t => `<div style="font-size:12.5px;padding:6px 0;border-bottom:1px solid var(--line);"><b>${t.ticker}</b> ${t.side} ${t.qty>0?t.qty+' 股':''} @ $${Number(t.price||0).toFixed(2)} <span style="color:var(--muted);">· ${t.reason||t.tag||''}</span></div>`).join('') : '<div style="color:var(--subtle);">當日無成交異動紀錄。</div>'}
+      <div class="cal-grid"><div class="cal-hdr">一</div><div class="cal-hdr">二</div><div class="cal-hdr">三</div><div class="cal-hdr">四</div><div class="cal-hdr">五</div><div class="cal-hdr" style="color:var(--text);">週結</div>${gridRows}</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">${STATE.calSel} 交易明細</span><span class="mut" style="font-size:11px;">${selTrades.length} 筆</span></div>
+      ${selTrades.length ? selTrades.map(t=>`<div class="short-row tnum"><span><span class="pill ${t.side==='BUY'?'pill-blue':'pill-red'}" style="padding:0 6px;font-size:10px;margin-right:6px;">${t.side}</span><b>${t.ticker}</b> ${t.qty} 股</span><span class="mut">$${Number(t.price||0).toFixed(2)} · ${t.reason||t.tag||''}</span></div>`).join('') : '<div class="mut" style="font-size:12px;">當日無成交異動。</div>'}
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">建倉簡寫與重點摘要</span><span class="pill pill-blue" style="font-size:10px;">紀律</span></div>
+      <div class="short-row"><span><span class="pill pill-blue" style="padding:0 6px;font-size:10px;margin-right:6px;">PLTR</span>T1 試倉突破 · 守均線</span><b class="tnum">$195.77 / SL $184.02</b></div>
+      <div class="short-row"><span><span class="pill pill-blue" style="padding:0 6px;font-size:10px;margin-right:6px;">ANET</span>2 批加碼 · 續守底倉低</span><b class="tnum">$215.28 / SL $199.52</b></div>
+      <div class="short-row"><span><span class="pill pill-green" style="padding:0 6px;font-size:10px;margin-right:6px;">SHOP</span>2R 減半落袋 +$121</span><b class="tnum">保本 $150.78</b></div>
+      <div class="short-row"><span><span class="pill pill-green" style="padding:0 6px;font-size:10px;margin-right:6px;">CPA</span>已推保本 · 零風險續抱</span><b class="tnum">保本 $149.43</b></div>
     </div>`;
 }
 
-function renderRev() {
-  const pf = (STATE.snap && STATE.snap.portfolio) || {};
-  const eq = (STATE.snap && STATE.snap.equity_history) || [];
-  const closed = pf.closed_positions || [];
-  let svg = '';
-  if (eq.length >= 2) {
-    const vals = eq.map(e => e.eq);
-    const mn = Math.min(...vals) - 60, mx = Math.max(...vals) + 60;
-    const pts = eq.map((e, i) => `${(10 + i * 340 / (eq.length - 1)).toFixed(1)},${(100 - (e.eq - mn) / (mx - mn) * 86).toFixed(1)}`).join(' ');
-    svg = `<svg viewBox="0 0 360 112" style="width:100%;height:auto;display:block;"><polyline fill="none" stroke="#38d39f" stroke-width="2.4" stroke-linejoin="round" points="${pts}" /></svg>`;
+/* ==================== 6. REPORTS / REVIEW (All original #view-reports functions, obsidian frame) ==================== */
+function miniLineSvg(vals, dates, color, isArea, isBar) {
+  if (!vals.length) return '';
+  const W=340, H=118, pL=44, pR=10, pT=12, pB=20;
+  let mn = Math.min(...vals), mx = Math.max(...vals);
+  if (isBar) { mn = Math.min(0, mn); mx = Math.max(0, mx); }
+  const pad = Math.max(10, (mx - mn) * 0.14);
+  mn -= pad; mx += pad;
+  const xAt = i => vals.length===1 ? W/2 : pL + i*(W-pL-pR)/(vals.length-1);
+  const yAt = v => pT + (mx - v)/(mx - mn)*(H - pT - pB);
+  const grid = [0, 0.5, 1].map(t => {
+    const v = mn + (mx-mn)*t, y = yAt(v);
+    return `<line x1="${pL}" y1="${y}" x2="${W-pR}" y2="${y}" stroke="rgba(255,255,255,.07)"/><text x="${pL-5}" y="${y+3.5}" fill="#64748b" font-size="9.5" text-anchor="end">${Math.abs(v)>=1000?(v/1000).toFixed(1)+'k':Math.round(v)}</text>`;
+  }).join('');
+  let body = '';
+  if (isBar) {
+    const y0 = yAt(0), bw = Math.max(6, Math.min(20, (W-pL-pR)/vals.length*0.6));
+    body = vals.map((v,i)=>`<rect x="${xAt(i)-bw/2}" y="${Math.min(y0,yAt(v))}" width="${bw}" height="${Math.max(1.5,Math.abs(yAt(v)-y0))}" fill="${v>=0?'#38d39f':'#ff6b81'}" rx="2"/>`).join('');
+  } else {
+    const pts = vals.map((v,i)=>`${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(' ');
+    if (isArea) body += `<polygon points="${pL},${yAt(mn)} ${pts} ${W-pR},${yAt(mn)}" fill="${color}" fill-opacity="0.14"/>`;
+    body += `<polyline fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" points="${pts}"/>`;
   }
+  const xl = `<text x="${pL}" y="${H-5}" fill="#64748b" font-size="9.5">${dates[0]||''}</text><text x="${W-pR}" y="${H-5}" fill="#64748b" font-size="9.5" text-anchor="end">${dates[dates.length-1]||''}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${grid}${body}${xl}</svg>`;
+}
+function renderRev() {
+  const pf = STATE.snap.portfolio, eq = STATE.snap.equity_history || [];
+  const open = pf.open_positions || [], closed = pf.closed_positions || [];
+  const lots = STATE.repScope === 'closed' ? closed : open.concat(closed);
+
+  // Charts: Cum PnL, Drawdown, Daily PnL
+  const dates = eq.slice(1).map(e=>e.date);
+  const cumPnl = eq.slice(1).map(e=>e.eq - eq[0].eq);
+  const dailyPnl = eq.slice(1).map((e,i)=>e.eq - eq[i].eq);
+  let peak = eq[0] ? eq[0].eq : 100000;
+  const ddPct = eq.slice(1).map(e => { peak = Math.max(peak, e.eq); return (e.eq/peak - 1)*100; });
+  const maxDd = ddPct.length ? Math.min(...ddPct) : 0;
+
+  // Rolling stats helper
+  const calcStats = arr => {
+    const n = arr.length, wins = arr.filter(x=>(x.realized+x.unrealized)>0), losses = arr.filter(x=>(x.realized+x.unrealized)<0);
+    const wr = n ? wins.length/n*100 : 0;
+    const gW = wins.reduce((s,x)=>s+(x.realized+x.unrealized),0), gL = Math.abs(losses.reduce((s,x)=>s+(x.realized+x.unrealized),0));
+    const pfVal = gL>0 ? (gW/gL).toFixed(2) : (gW>0?'∞':'0.00');
+    const avgW = wins.length ? gW/wins.length : 0, avgL = losses.length ? -gL/losses.length : 0;
+    const rSum = arr.reduce((s,x)=>s+Number(x.r_mult||0),0);
+    const rrr = avgL<0 ? (avgW/Math.abs(avgL)).toFixed(2) : '—';
+    return { n, wr:wr.toFixed(0)+'%', pfVal, rrr, rSum:rSum.toFixed(2)+'R', avgW:fmtM(avgW,true), avgL:fmtM(avgL,true) };
+  };
+  const rollRows = [10, 20, 50].map(k => {
+    const sub = lots.slice(-k), st = calcStats(sub);
+    return `<tr><td>近 ${k} 筆</td><td>${st.n}</td><td>${st.wr}</td><td>${st.pfVal}</td><td>${st.rrr}</td><td>${st.rSum}</td><td class="up">${st.avgW}</td><td class="dn">${st.avgL}</td></tr>`;
+  }).join('');
+
+  // Setup breakdown
+  const byTag = {};
+  lots.forEach(l => {
+    const k = l.tag || '一般突破';
+    if (!byTag[k]) byTag[k] = [];
+    byTag[k].push(l);
+  });
+  const tagRows = Object.entries(byTag).map(([k, arr]) => {
+    const w = arr.filter(x=>(x.realized+x.unrealized)>0).length;
+    const pnl = arr.reduce((s,x)=>s+(x.realized+x.unrealized),0);
+    const avgR = arr.reduce((s,x)=>s+Number(x.r_mult||0),0) / arr.length;
+    return `<tr><td>${k}</td><td>${arr.length}</td><td>${w}/${arr.length-w}</td><td>${(w/arr.length*100).toFixed(0)}%</td><td class="${pnl>=0?'up':'dn'}">${fmtM2(pnl,true)}</td><td>${avgR.toFixed(2)}R</td></tr>`;
+  }).join('');
+
+  // Sortable ledger
+  const ledger = lots.slice().sort((a,b)=>{
+    const col = STATE.repSort.col, dir = STATE.repSort.dir;
+    const val = x => col==='symbol'?x.ticker:(col==='date'?x.open_date:(col==='pnl'?(x.realized+x.unrealized):(col==='r'?Number(x.r_mult||0):Number(x[col]||0))));
+    const va = val(a), vb = val(b);
+    return va > vb ? dir : (va < vb ? -dir : 0);
+  });
+  const ledRows = ledger.map(x => {
+    const pnl = (x.realized||0) + (x.unrealized||0);
+    const slPct = x.entry ? ((x.initial_sl/x.entry - 1)*100).toFixed(1)+'%' : '—';
+    const r1 = (x.entry - x.initial_sl) * (x.init_qty||x.qty);
+    const endD = x.close_date || STATE.snap.as_of_date;
+    const days = Math.max(1, Math.round((new Date(endD)-new Date(x.open_date))/86400000));
+    return `<tr>
+      <td>${x.ticker}</td><td>${(x.open_date||'').slice(5)}</td><td>${x.tag||'—'}</td><td>${x.qty}/${x.init_qty}</td>
+      <td>$${Number(x.entry||0).toFixed(2)}</td><td>$${Number(x.initial_sl||0).toFixed(2)} (${slPct})</td>
+      <td>${fmtM(r1)}</td><td>$${Number(x.close||x.entry||0).toFixed(2)}</td>
+      <td class="${pnl>=0?'up':'dn'}">${fmtM2(pnl,true)}</td><td class="${Number(x.pct||0)>=0?'up':'dn'}">${fmtPct(x.pct||0)}</td>
+      <td>${Number(x.r_mult||0).toFixed(2)}R</td><td>${days}</td><td>${x.status}</td>
+    </tr>`;
+  }).join('');
+
   document.getElementById('tab-rev').innerHTML = `
-    <div class="d-grid-2">
-      <div class="card"><h2 class="sec-h">帳戶淨值走勢<span class="tnum pos">${fmtMoney(pf.nav)}</span></h2>${svg}</div>
-      <div class="k2">
-        <div class="kpi"><div class="kl">已實現損益</div><div class="kv tnum neg">${fmtMoney(pf.realized_pnl, true)}</div><div class="ks">含止損與減半</div></div>
-        <div class="kpi"><div class="kl">未實現浮盈</div><div class="kv tnum pos">${fmtMoney(pf.unrealized_pnl, true)}</div><div class="ks">${pf.free_roll_count||0} 檔保本</div></div>
-        <div class="kpi"><div class="kl">20 筆批次</div><div class="kv tnum">${pf.pta_progress||'4/20'}</div><div class="ks">已結案 ${pf.closed_count||0} 筆</div></div>
-        <div class="kpi"><div class="kl">連損觀察</div><div class="kv tnum amb">${pf.consecutive_stops||0} 筆</div><div class="ks">維持控倉</div></div>
+    <div class="hero" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div><b style="font-size:15.5px;">統計報表 · 4D 復盤與流水帳</b><div class="mut" style="font-size:11.5px;">PTA 批次進度 ${pf.pta_progress||'4/20'} · 已實現 ${fmtM(pf.realized_pnl,true)} · 未實現 ${fmtM(pf.unrealized_pnl,true)}</div></div>
+      <div class="mode-seg">
+        <button class="${STATE.repScope==='all'?'active':''}" onclick="STATE.repScope='all';renderRev();">全部部位 (${open.length+closed.length}筆)</button>
+        <button class="${STATE.repScope==='closed'?'active':''}" onclick="STATE.repScope='closed';renderRev();">僅已平倉 (${closed.length}筆)</button>
       </div>
     </div>
-    <div class="card"><h2 class="sec-h">已結案紀錄</h2>${closed.map(c => `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;"><span><b>${c.ticker}</b> <span style="color:var(--subtle);">${c.open_date.slice(5)} → ${c.close_date.slice(5)}</span></span><b class="tnum ${c.realized>=0?'pos':'neg'}">${fmtMoney2(c.realized, true)}</b></div>`).join('')}</div>`;
-}
-
-function renderRules() {
-  const rg = (STATE.snap && STATE.snap.regime) || {};
-  const tierKey = rg.ibd_tier || rg.tier || 'YELLOW_40_60';
-  const ti = TIER_MAP[tierKey] || TIER_MAP.YELLOW_40_60;
-  const tbl = Object.entries(TIER_MAP).map(([k, v]) => `
-    <div class="t-row ${k===tierKey?'now':''}">
-      <b style="color:${v.color};">${v.lbl}${k===tierKey?' ●':''}</b>
-      <span class="tnum">${v.rng}</span><span class="tnum">${v.risk}</span><span class="tnum">${v.day}</span>
-    </div>`).join('');
-
-  const chHtml = STATE.rules.map(c => `<details class="rule-acc" data-s="${c.step}" data-t="${(c.title||'').toLowerCase()}">
-    <summary><span><b style="color:var(--blue);margin-right:6px;">S${c.step}</b>${c.title}</span><span style="color:var(--subtle);">▸</span></summary>
-    <div class="rule-body">${c.html}</div>
-  </details>`).join('');
-
-  document.getElementById('tab-rul').innerHTML = `
-    <div class="card" style="border-color:rgba(242,190,104,0.34);background:linear-gradient(180deg,rgba(242,190,104,0.08),var(--surface));">
-      <div style="font-size:12px;color:${ti.color};font-weight:800;">當前生效規則 · 基準 $100,000</div>
-      <div style="font-size:19px;font-weight:900;margin-top:2px;">${ti.lbl} ${ti.rng} 雙向過渡</div>
-      <div class="k4" style="margin-top:10px;">
-        <div class="kpi"><div class="kl">單筆風險</div><div class="kv tnum">${ti.risk}</div></div>
-        <div class="kpi"><div class="kl">總風險上限</div><div class="kv tnum">${ti.heat}</div></div>
-        <div class="kpi"><div class="kl">單日新曝險</div><div class="kv tnum">${ti.day}</div></div>
-        <div class="kpi"><div class="kl">硬止損上限</div><div class="kv tnum neg">-7.0%</div></div>
-      </div>
+    <div class="g2">
+      <div class="card"><div class="card-head"><span class="card-title">每日淨累積損益</span><b class="tnum ${cumPnl[cumPnl.length-1]>=0?'up':'dn'}">${fmtM2(cumPnl[cumPnl.length-1]||0,true)}</b></div>${miniLineSvg(cumPnl,dates,'#38d39f',true,false)}</div>
+      <div class="card"><div class="card-head"><span class="card-title">相對回撤</span><b class="tnum dn">最大 ${maxDd.toFixed(2)}%</b></div>${miniLineSvg(ddPct,dates,'#ff6b81',true,false)}</div>
+    </div>
+    <div class="card"><div class="card-head"><span class="card-title">每日淨損益</span></div>${miniLineSvg(dailyPnl,dates,'#38d39f',false,true)}</div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">滾動近期績效（Rolling 10 / 20 / 50）</span><span class="mut" style="font-size:10.5px;">左右滑動檢視</span></div>
+      <div class="rep-scroll"><table class="rep-tbl"><thead><tr><th>統計區間</th><th>筆數</th><th>勝率</th><th>PF</th><th>RRR</th><th>總R倍數</th><th>平均獲利</th><th>平均虧損</th></tr></thead><tbody>${rollRows}</tbody></table></div>
     </div>
     <div class="card">
-      <h2 class="sec-h">五檔燈號對照表</h2>
-      <div class="t-row" style="color:var(--subtle);font-size:11.5px;"><span>燈號</span><span>持股水位</span><span>單筆風險</span><span>單日新曝險</span></div>
-      ${tbl}
+      <div class="card-head"><span class="card-title">進場策略標籤拆解（Setup Breakdown）</span></div>
+      <div class="rep-scroll"><table class="rep-tbl"><thead><tr><th>策略標籤</th><th>筆數</th><th>勝/敗</th><th>勝率</th><th>損益</th><th>均R</th></tr></thead><tbody>${tagRows}</tbody></table></div>
     </div>
-    <div class="sec-h">完整規則手冊（共 ${STATE.rules.length} 章全文）<span class="sec-sub"><button class="pill" style="padding:3px 9px;" onclick="document.querySelectorAll('.rule-acc').forEach(d=>d.open=true)">全展</button> <button class="pill" style="padding:3px 9px;" onclick="document.querySelectorAll('.rule-acc').forEach(d=>d.open=false)">全收</button></span></div>
-    <input class="search" type="search" placeholder="搜尋規則關鍵字（例如：FTD、RSNHBP、止損、2R）" oninput="const q=this.value.toLowerCase();document.querySelectorAll('.rule-acc').forEach(d=>{const ok=!q||d.dataset.t.includes(q)||d.textContent.toLowerCase().includes(q);d.classList.toggle('hidden',!ok);if(q&&ok)d.open=true;});" />
-    ${chHtml}`;
+    <div class="card">
+      <div class="card-head"><span class="card-title">2026 月度績效矩陣（Monthly Tracker）</span></div>
+      <div class="rep-scroll"><table class="rep-tbl"><thead><tr><th>月份</th><th>筆數</th><th>已實現</th><th>未實現</th><th>淨損益</th><th>報酬%</th></tr></thead><tbody>
+        <tr><td>2026-12</td><td>${open.length+closed.length}</td><td class="dn">${fmtM2(pf.realized_pnl,true)}</td><td class="up">${fmtM2(pf.unrealized_pnl,true)}</td><td class="up">${fmtM2(pf.realized_pnl+pf.unrealized_pnl,true)}</td><td class="up">${fmtPct(pf.total_return_pct)}</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">成交與持倉流水帳（${ledger.length} 筆）</span><span class="mut" style="font-size:10.5px;">點表頭排序 · 凍結代號</span></div>
+      <div class="rep-scroll"><table class="rep-tbl"><thead><tr>
+        <th onclick="sortRep('symbol')">Symbol</th><th onclick="sortRep('date')">日期</th><th>策略</th><th>股數</th><th>進場價</th><th>初始止損(%)</th><th>1R風險</th><th>現價/出場</th>
+        <th onclick="sortRep('pnl')">損益($)</th><th>損益(%)</th><th onclick="sortRep('r')">R倍數</th><th>天數</th><th>狀態</th>
+      </tr></thead><tbody>${ledRows}</tbody></table></div>
+    </div>`;
+}
+function sortRep(col) {
+  if (STATE.repSort.col === col) STATE.repSort.dir *= -1;
+  else { STATE.repSort.col = col; STATE.repSort.dir = -1; }
+  renderRev();
 }
 
-// Bind Screener controls
-document.querySelectorAll('#scrSeg button').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('#scrSeg button').forEach(x => x.classList.remove('active'));
-  b.classList.add('active'); STATE.scrPool = b.dataset.pool; renderScrList();
-}));
-document.getElementById('scrSearch').addEventListener('input', e => { STATE.scrQ = e.target.value; renderScrList(); });
-document.querySelectorAll('#tab-scr .pill').forEach(p => p.addEventListener('click', () => {
-  document.querySelectorAll('#tab-scr .pill').forEach(x => x.classList.remove('active'));
-  p.classList.add('active'); STATE.scrFilt = p.dataset.filt; renderScrList();
-}));
-document.querySelectorAll('.tf-btn').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('.tf-btn').forEach(x => x.classList.remove('active'));
-  b.classList.add('active'); STATE.tfDays = Number(b.dataset.tf); drawKline();
-}));
-
-async function safeJson(url) {
-  try { const r = await fetch(url, { cache:'no-store' }); return r.ok ? await r.json() : null; } catch (_) { return null; }
+/* ==================== 7. RULES (Preserved verbatim from v400) ==================== */
+function renderRules() {
+  const rg = STATE.snap.regime || {}, tierKey = rg.ibd_tier || rg.tier || 'YELLOW_40_60';
+  const ti = TIER_MAP[tierKey] || TIER_MAP.YELLOW_40_60;
+  const tbl = Object.entries(TIER_MAP).map(([k,v])=>`<div class="t-row ${k===tierKey?'now':''}"><b style="color:${v.color};">${v.lbl}${k===tierKey?' ●':''}</b><span class="tnum">${v.risk}</span><span class="tnum">${v.dayExp}</span><span class="tnum">${v.maxHeat}</span></div>`).join('');
+  const chs = ((STATE.rules && STATE.rules.chapters)||[]).filter(c=>!STATE.rulQ || (c.title+c.body).toLowerCase().includes(STATE.rulQ.toLowerCase()));
+  document.getElementById('tab-rul').innerHTML = `
+    <div class="hero">
+      <div style="display:flex;justify-content:space-between;align-items:center;"><b style="font-size:15px;">當前生效速查卡</b><span class="pill pill-amber">${ti.lbl}</span></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;font-size:12px;" class="tnum">
+        <div><div class="mut" style="font-size:10.5px;">單筆風險</div><b>${ti.risk}</b></div>
+        <div><div class="mut" style="font-size:10.5px;">單日新曝險</div><b>${ti.dayExp}</b></div>
+        <div><div class="mut" style="font-size:10.5px;">總風險上限</div><b>${ti.maxHeat}</b></div>
+        <div><div class="mut" style="font-size:10.5px;">曝險上限</div><b>${ti.cap}</b></div>
+      </div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;"><div class="t-row" style="background:var(--panel);color:var(--muted);font-size:11px;font-weight:700;"><span>五燈水位</span><span>單筆</span><span>單日</span><span>總風險</span></div>${tbl}</div>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+      <input class="scr-input" placeholder="搜尋 10 章規則關鍵字" value="${STATE.rulQ}" oninput="STATE.rulQ=this.value;renderRules();" />
+      <button class="fpill" onclick="document.querySelectorAll('.rul-ch').forEach(x=>x.classList.add('open'))">全展</button>
+      <button class="fpill" onclick="document.querySelectorAll('.rul-ch').forEach(x=>x.classList.remove('open'))">全收</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;">${chs.map(c=>`<div class="rul-ch" onclick="this.classList.toggle('open')"><div class="rul-ch-h"><span>${c.title}</span><span class="mut">▾</span></div><div class="rul-ch-b">${(c.body||'').replace(/</g,'&lt;')}</div></div>`).join('')}</div>`;
 }
-async function safeText(url) {
-  try { const r = await fetch(url, { cache:'no-store' }); return r.ok ? await r.text() : ''; } catch (_) { return ''; }
-}
 
+async function fetchJson(path, fallback) {
+  try { const r = await fetch(path + '?t=' + Date.now()); if (!r.ok) return fallback; return await r.json(); } catch(_) { return fallback; }
+}
+async function fetchJsonl(path) {
+  try { const r = await fetch(path + '?t=' + Date.now()); if (!r.ok) return []; const t = await r.text(); return t.split('\n').filter(l=>l.trim()).map(l=>JSON.parse(l)); } catch(_) { return []; }
+}
 async function boot() {
-  const [snap, orders, wc, mstate, tradesTxt, breadth, rules] = await Promise.all([
-    safeJson('data/snapshot.json'),
-    safeJson('data/orders_active.json'),
-    safeJson('data/watchlist_charts.json'),
-    safeJson('data/market_state.json'),
-    safeText('data/trades.jsonl'),
-    safeJson('data/market_breadth.json'),
-    safeJson('data/rules_chapters.json')
+  const [snap, orders, wc, trades, rules, breadth] = await Promise.all([
+    fetchJson('data/snapshot.json', null),
+    fetchJson('data/orders_active.json', { orders:[], next_trade_date:'' }),
+    fetchJson('data/watchlist_charts.json', { t1:[], ibd_2w:[], charts:{} }),
+    fetchJsonl('data/trades.jsonl'),
+    fetchJson('data/rules_chapters.json', { chapters:[] }),
+    fetchJson('data/market_breadth.json', null),
   ]);
-  STATE.snap = snap; STATE.orders = orders; STATE.wc = wc; STATE.mstate = mstate;
-  STATE.breadth = breadth; STATE.rules = rules || [];
-  STATE.trades = (tradesTxt || '').split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch (_) { return null; } }).filter(Boolean);
-  if (wc && wc.t1 && wc.t1.length) STATE.selTk = wc.t1[0].ticker;
-
-  renderHeader(); renderWar(); renderPos(); renderScrList(); renderOrders(); renderCal(); renderRev(); renderRules();
-  const hash = (location.hash || '').replace('#', '');
-  const map = { dashboard:'war', aipicks:'scr', watchlist:'pos', ledger:'ord', calendar:'cal', reports:'rev', rules:'rul', war:'war', scr:'scr', pos:'pos', ord:'ord', cal:'cal', rev:'rev', rul:'rul' };
-  switchTab(map[hash] || 'war');
+  STATE.snap = snap; STATE.orders = orders; STATE.wc = wc; STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth;
+  if (!STATE.snap) return;
+  updateHeader(); renderScr(); renderWar(); renderPos(); renderOrd(); renderCal(); renderRev(); renderRules();
 }
 boot();
 </script>
