@@ -314,21 +314,45 @@
   .idx-meta-row { display: flex; justify-content: space-between; }
   .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; }
   .card-title { font-size: 13.5px; font-weight: 800; }
-  .sector-list { display: flex; flex-direction: column; gap: 6px; }
-  .sector-row { display: grid; grid-template-columns: 68px 1fr 1fr; align-items: center; gap: 8px; font-size: 11px; }
-  .bar-side { display: flex; align-items: center; gap: 5px; }
+  .breadth-head { display: flex; align-items: center; gap: 10px; margin: 4px 0 10px; flex-wrap: wrap; }
+  .breadth-title { font-size: 20px; font-weight: 800; letter-spacing: .01em; color: #f1f5f9; }
+  .breadth-badge { font-size: 11.5px; font-weight: 700; color: #94a3b8; background: rgba(148,163,184,.12); border: 1px solid rgba(148,163,184,.18); padding: 3px 10px; border-radius: 999px; }
+  .breadth-summary { font-size: 13px; line-height: 1.65; color: #cbd5e1; margin-bottom: 12px; }
+  .breadth-summary b { color: #f8fafc; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .fact-pill { display: inline-block; font-size: 11px; font-weight: 700; color: #cbd5e1; background: rgba(148,163,184,.14); border: 1px solid rgba(148,163,184,.22); padding: 1px 7px; border-radius: 5px; margin-right: 6px; vertical-align: 1px; }
+  .nh-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+  .nh-card-title { display: inline-flex; align-items: center; gap: 7px; font-size: 14.5px; font-weight: 800; color: #f1f5f9; }
+  .nh-col-head { display: grid; grid-template-columns: 78px 1fr 1fr; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+  .nh-col-head .col-hi { text-align: right; color: #46d39a; padding-right: 2px; }
+  .nh-col-head .col-lo { text-align: left; color: #ef6b7e; padding-left: 2px; }
+  .sector-list { display: flex; flex-direction: column; gap: 9px; }
+  .sector-row { display: grid; grid-template-columns: 78px 1fr 1fr; align-items: center; gap: 8px; font-size: 13px; color: #e2e8f0; }
+  .sector-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+  .bar-side { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .bar-side .bar-num { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 18px; }
+  .bar-side.left .bar-num { color: #46d39a; text-align: right; }
+  .bar-side.right .bar-num { color: #ef6b7e; text-align: left; }
   .bar-side.left .bar-track { display: flex; justify-content: flex-end; }
-  .bar-track { flex: 1; height: 7px; background: rgba(255,255,255,.04); border-radius: 99px; overflow: hidden; }
-  .bar-fill.high { height: 100%; background: var(--green); border-radius: 99px; }
-  .bar-fill.low { height: 100%; background: var(--red); border-radius: 99px; }
-  .nh-toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 9px 10px; margin-top: 9px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; font-size: 12px; font-weight: 700; }
+  .bar-track { flex: 1; height: 12px; background: transparent; border-radius: 4px; overflow: hidden; }
+  .bar-fill.high { height: 100%; background: #46d39a; border-radius: 4px; min-width: 5px; }
+  .bar-fill.low { height: 100%; background: #ef6b7e; border-radius: 4px; min-width: 5px; }
+  .nh-toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 10px 10px 4px; margin-top: 12px; background: transparent; border: none; border-top: 1px solid var(--line); border-radius: 0; font-size: 13px; font-weight: 700; color: #cbd5e1; cursor: pointer; }
   .nh-body { display: none; margin-top: 8px; } .nh-body.open { display: block; }
   .ticker-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
   .tchip { display: inline-flex; gap: 4px; font-size: 11px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; font-variant-numeric: tabular-nums; }
-  .stage-row { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 7px; margin-top: 5px; font-size: 10.5px; }
-  .stage-bar { display: flex; height: 18px; border-radius: 5px; overflow: hidden; font-size: 9.5px; font-weight: 700; color: #060a11; }
-  .seg { display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; }
-  .seg.s1 { background: #64748b; color: #fff; } .seg.s2 { background: #38d39f; } .seg.s3 { background: #f2be68; } .seg.s4 { background: #ff6b81; }
+  .stage-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 14px; font-size: 12.5px; color: #cbd5e1; }
+  .stage-legend-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .stage-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .stage-row { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 9px; margin-top: 9px; font-size: 12.5px; }
+  .stage-row .stage-date { color: #94a3b8; font-variant-numeric: tabular-nums; font-weight: 500; }
+  .stage-bar { display: flex; gap: 3px; height: 28px; border-radius: 6px; overflow: hidden; font-size: 10.5px; font-weight: 700; color: #0b111a; font-variant-numeric: tabular-nums; }
+  .seg { display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; border-radius: 2px; letter-spacing: -0.02em; padding: 0 2px; }
+  .seg:first-child { border-radius: 6px 2px 2px 6px; }
+  .seg:last-child { border-radius: 2px 6px 6px 2px; }
+  .seg.s1 { background: #9bb1da; color: #0b111a; }
+  .seg.s2 { background: #6ed6a6; color: #0b111a; }
+  .seg.s3 { background: #e8bc72; color: #0b111a; }
+  .seg.s4 { background: #e87c86; color: #0b111a; }
 
   /* ==================== 3. POSITIONS (1:1 positions_sample + sector_allocation_sample) ==================== */
   .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -999,21 +1023,67 @@ function renderWar() {
   const uniq = new Set((pf.open_positions||[]).map(p=>p.ticker)).size;
   const capPct = (rg.max_exposure_pct || 0.6) * 100;
 
+  const SECTOR_ZH = {
+    'Information Technology': '科技',
+    'Health Care': '醫療保健',
+    'Consumer Discretionary': '非必需消費',
+    'Industrials': '工業',
+    'Communication Services': '通訊服務',
+    'Financials': '金融服務',
+    'Materials': '原物料',
+    'Consumer Staples': '必需消費',
+    'Real Estate': '房地產',
+    'Utilities': '公用事業',
+    'Energy': '能源',
+    'Other': '其他',
+  };
+  const secZh = s => SECTOR_ZH[s] || s || '其他';
+
   const br = STATE.breadth;
   const rawSectors = (br && (br.by_sector || br.sectors)) || [];
   const sectors = rawSectors.map(s => ({
-    name: s.sector || s.name || 'Other',
+    name: secZh(s.sector || s.name || 'Other'),
     high: Number(s.nh ?? s.high ?? 0),
     low: Number(s.nl ?? s.low ?? 0),
-  }));
-  const maxS = Math.max(1, ...sectors.map(s => Math.max(s.high, s.low)));
-  const nhHtml = sectors.length
-    ? sectors.map(s => `<div class="sector-row"><span>${s.name}</span><div class="bar-side left"><span class="tnum">${s.high}</span><div class="bar-track"><div class="bar-fill high" style="width:${Math.round(s.high/maxS*100)}%"></div></div></div><div class="bar-side right"><div class="bar-track"><div class="bar-fill low" style="width:${Math.round(s.low/maxS*100)}%"></div></div><span class="tnum">${s.low}</span></div></div>`).join('')
-    : '<div style="font-size:12px;color:var(--dim);padding:6px 0;">尚無市場廣度資料（每日 21:45 UTC 由 market_breadth.yml 自動抓取 SPY+QQQ+IWM 寫入 data/market_breadth.json）。</div>';
+  })).sort((a, b) => ((b.high + b.low) - (a.high + a.low)) || (b.high - a.high));
 
+  const totalNh = br ? Number(br.total_nh ?? sectors.reduce((a, s) => a + s.high, 0)) : 0;
+  const totalNl = br ? Number(br.total_nl ?? sectors.reduce((a, s) => a + s.low, 0)) : 0;
+  const uniCount = br && br.universe_count ? Number(br.universe_count).toLocaleString() : '—';
+  const topHigh = sectors.length ? sectors.reduce((m, s) => s.high > m.high ? s : m, sectors[0]) : null;
+  const topLow = sectors.length ? sectors.reduce((m, s) => s.low > m.low ? s : m, sectors[0]) : null;
+  const maxS = Math.max(1, ...sectors.map(s => Math.max(s.high, s.low)));
+
+  const nhHtml = sectors.length
+    ? sectors.map(s => {
+        const hiBar = s.high > 0 ? `<div class="bar-fill high" style="width:${Math.round(s.high/maxS*100)}%"></div>` : '';
+        const loBar = s.low > 0 ? `<div class="bar-fill low" style="width:${Math.round(s.low/maxS*100)}%"></div>` : '';
+        return `<div class="sector-row"><span class="sector-name">${s.name}</span><div class="bar-side left"><span class="bar-num">${s.high}</span><div class="bar-track">${hiBar}</div></div><div class="bar-side right"><div class="bar-track">${loBar}</div><span class="bar-num">${s.low}</span></div></div>`;
+      }).join('')
+    : '<div style="font-size:12px;color:var(--dim);padding:6px 0;">尚無市場廣度資料（每日 21:45 UTC 由 market_breadth.yml 自動抓取並寫入 data/market_breadth.json）。</div>';
+
+  const nhList = (br && br.new_high_list) || [];
+  const nhChips = nhList.length
+    ? `<button class="nh-toggle" onclick="const b=this.nextElementSibling;const o=b.classList.toggle('open');this.querySelector('.nh-arr').textContent=o?'▾':'▸';"><span><span class="nh-arr">▸</span> 收盤新高清單（${nhList.length} 檔）</span><span class="mut tnum" style="font-size:11px;">依 1M 報酬排序</span></button><div class="nh-body"><div class="ticker-grid">${nhList.map(x => `<span class="tchip"><b>${x.ticker}</b><span class="mut">${secZh(x.sector)}</span><span class="${Number(x.ret_1m)>=0?'up':'down'}">${Number(x.ret_1m)>=0?'+':''}${Number(x.ret_1m).toFixed(1)}%</span></span>`).join('')}</div></div>`
+    : '';
+
+  const breadthSummary = br && sectors.length
+    ? `<div class="breadth-summary"><span class="fact-pill">事實</span>收盤創 52 週新低 <b>${totalNl}</b> 檔、新高 <b>${totalNh}</b> 檔。${topLow && topLow.low>0 ? `新低最多的產業是<b>${topLow.name}</b>（${topLow.low} 檔）` : ''}${topLow && topLow.low>0 && topHigh && topHigh.high>0 ? '，' : ''}${topHigh && topHigh.high>0 ? `新高最多的是<b>${topHigh.name}</b>（${topHigh.high} 檔）` : ''}。</div>`
+    : '';
+
+  const segLabel = v => v >= 9 ? `${v.toFixed(2)}%` : (v >= 5 ? `${v.toFixed(1)}%` : '');
   const stages = (br && (br.stage_6d || br.stages)) || [];
+  const stLegend = `<div class="stage-legend">
+    <span class="stage-legend-item"><span class="stage-dot" style="background:#9bb1da"></span>Stage 1 打底</span>
+    <span class="stage-legend-item"><span class="stage-dot" style="background:#6ed6a6"></span>Stage 2 上升</span>
+    <span class="stage-legend-item"><span class="stage-dot" style="background:#e8bc72"></span>Stage 3 頭部</span>
+    <span class="stage-legend-item"><span class="stage-dot" style="background:#e87c86"></span>Stage 4 下降</span>
+  </div>`;
   const stHtml = stages.length
-    ? stages.map(r => `<div class="stage-row"><span class="tnum mut">${r.date}</span><div class="stage-bar"><div class="seg s1" style="flex:${r.s1}">${r.s1.toFixed(0)}%</div><div class="seg s2" style="flex:${r.s2}">${r.s2.toFixed(0)}%</div><div class="seg s3" style="flex:${r.s3}">${r.s3.toFixed(0)}%</div><div class="seg s4" style="flex:${r.s4}">${r.s4.toFixed(0)}%</div></div></div>`).join('')
+    ? stLegend + stages.map(r => {
+        const s1 = Number(r.s1||0), s2 = Number(r.s2||0), s3 = Number(r.s3||0), s4 = Number(r.s4||0);
+        return `<div class="stage-row"><span class="stage-date">${r.date}</span><div class="stage-bar"><div class="seg s1" style="flex:${s1}">${segLabel(s1)}</div><div class="seg s2" style="flex:${s2}">${segLabel(s2)}</div><div class="seg s3" style="flex:${s3}">${segLabel(s3)}</div><div class="seg s4" style="flex:${s4}">${segLabel(s4)}</div></div></div>`;
+      }).join('')
     : '<div style="font-size:12px;color:var(--dim);padding:6px 0;">待排程寫入近 6 日 Stage 1–4 佔比。</div>';
 
   document.getElementById('tab-war').innerHTML = `
@@ -1043,12 +1113,22 @@ function renderWar() {
         <div class="idx-meta"><div class="idx-meta-row"><span>最早 D4</span><b class="tnum">12/21</b></div><div class="idx-meta-row"><span>滾動 25 日</span><b class="tnum">7 日</b></div></div>
       </div>
     </div>
+    <div class="breadth-head">
+      <span class="breadth-title">市場廣度</span>
+      <span class="breadth-badge">${br && !br.is_sample ? '全市場（正式）' : '自動排程'}</span>
+    </div>
+    ${breadthSummary}
     <div class="card">
-      <div class="card-head"><span class="card-title">52 週新高與新低</span><span class="mut tnum" style="font-size:11px;">${br ? (br.universe_count||'2,400+')+' 檔' : '自動排程'}</span></div>
+      <div class="nh-card-head">
+        <span class="nh-card-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M8 20v-7"/><path d="M12 20V6"/><path d="M16 20v-10"/></svg>52 週新高與新低（依產業）</span>
+        <span class="mut tnum" style="font-size:12px;">${uniCount} 檔</span>
+      </div>
+      ${sectors.length ? `<div class="nh-col-head"><span class="mut">產業</span><span class="col-hi">新高 ${totalNh}</span><span class="col-lo">新低 ${totalNl}</span></div>` : ''}
       <div class="sector-list">${nhHtml}</div>
+      ${nhChips}
     </div>
     <div class="card">
-      <div class="card-head"><span class="card-title">Stage 1–4 市場階段佔比</span><span class="mut" style="font-size:11px;">近 6 日</span></div>
+      <div class="card-head"><span class="card-title">Stage 1–4 市場階段佔比</span><span class="mut" style="font-size:11px;">近 6 日${br && br.as_of ? ' · ' + br.as_of : ''}</span></div>
       ${stHtml}
     </div>`;
 }
