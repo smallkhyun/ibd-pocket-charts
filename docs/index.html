@@ -317,7 +317,30 @@
   .r-zero { position: absolute; left: 25%; top: -3px; bottom: -3px; width: 1.5px; background: var(--line-2); }
   .r-2r { position: absolute; left: 75%; top: -3px; bottom: -3px; width: 1.5px; background: rgba(96,165,250,.6); }
   .r-fill { position: absolute; top: 0; bottom: 0; border-radius: 99px; }
+  .r-be-tick { position: absolute; left: 25%; top: -4px; bottom: -4px; width: 2.5px; background: var(--green); border-radius: 2px; box-shadow: 0 0 6px rgba(56,211,159,.75); }
+  .r-tp-dot { position: absolute; left: 75%; top: 50%; width: 7px; height: 7px; border-radius: 50%; transform: translate(-50%,-50%); background: var(--green); border: 1.5px solid var(--surface); box-shadow: 0 0 5px rgba(56,211,159,.8); }
+  .rbar-lbls-abs { position: relative; height: 17px; font-size: 9.5px; color: var(--dim); margin-bottom: 4px; }
+  .rbar-lbls-abs .tk { position: absolute; bottom: 1px; transform: translateX(-50%); white-space: nowrap; line-height: 1; }
+  .rbar-lbls-abs .t0 { left: 0; transform: none; }
+  .rbar-lbls-abs .t25 { left: 25%; }
+  .rbar-lbls-abs .t75 { left: 75%; }
+  .rbar-lbls-abs .t100 { right: 0; transform: none; }
+  .tp-cap { display: inline-flex; align-items: center; background: rgba(56,211,159,.18); color: var(--green); border: 1px solid rgba(56,211,159,.55); font-size: 9px; font-weight: 800; line-height: 1; padding: 2px 5px; border-radius: 99px; }
   .r-dot { position: absolute; top: 50%; width: 12px; height: 12px; border-radius: 50%; transform: translate(-50%,-50%); border: 2px solid var(--surface); }
+  .alloc-row { display: flex; align-items: center; gap: 7px; margin-top: 8px; }
+  .alloc-bar { flex: 1; height: 6px; border-radius: 99px; background: #070d17; border: 1px solid var(--line); overflow: hidden; display: flex; }
+  .alloc-seg-base { background: var(--blue); height: 100%; }
+  .alloc-seg-add { background: var(--purple); height: 100%; }
+  .alloc-seg-fr { background: var(--green); height: 100%; }
+  .alloc-txt { font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .lots-drawer { display: none; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); flex-direction: column; gap: 6px; }
+  .pos-card.open .lots-drawer { display: flex; }
+  .lot-item { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 6px; background: #09101c; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 11px; font-variant-numeric: tabular-nums; }
+  .pos-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--line); font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; flex-wrap: wrap; }
+  .pos-foot b { color: #e2e8f0; }
+  .tp-flag { background: rgba(56,211,159,.14); color: var(--green); border: 1px solid rgba(56,211,159,.35); padding: 1px 6px; border-radius: 99px; font-size: 9.5px; font-weight: 800; }
+  .sl-up { color: var(--green); font-weight: 700; }
+  .lot-item-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
   .pos-drawer { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 11.5px; }
   .pos-card.open .pos-drawer { display: grid; }
   .mode-seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 2px; gap: 2px; }
@@ -993,42 +1016,108 @@ function renderPos() {
   const pf = STATE.snap.portfolio, open = pf.open_positions || [];
   const uniq = new Set(open.map(p=>p.ticker));
   const frSet = new Set(open.filter(p=>p.is_free_roll).map(p=>p.ticker));
-  const filtered = open.filter(p => STATE.posFilt==='all' ? true : (STATE.posFilt==='fr' ? p.is_free_roll : !p.is_free_roll));
+  // Group open positions by ticker (Scheme 1: merged card + pyramid allocation bar)
+  const FULL_POS_PCT = 10.0; // 10% of NAV = 100% standard full position
+  const grpMap = new Map();
+  open.forEach(p => {
+    if (!grpMap.has(p.ticker)) grpMap.set(p.ticker, []);
+    grpMap.get(p.ticker).push(p);
+  });
+  const groups = Array.from(grpMap.entries()).map(([ticker, lots]) => {
+    lots.sort((a, b) => String(a.open_date||'').localeCompare(String(b.open_date||'')) || String(a.lot_id||'').localeCompare(String(b.lot_id||'')));
+    const allFr = lots.every(x => x.is_free_roll);
+    const anyFr = lots.some(x => x.is_free_roll);
+    const qty = lots.reduce((a, x) => a + Number(x.qty||0), 0);
+    const initQty = lots.reduce((a, x) => a + Number(x.init_qty||0), 0);
+    const mktVal = lots.reduce((a, x) => a + Number(x.mkt_val||0), 0);
+    const unreal = lots.reduce((a, x) => a + Number(x.unrealized||0), 0);
+    const heat = lots.reduce((a, x) => a + Number(x.heat||0), 0);
+    const costSum = lots.reduce((a, x) => a + Number(x.entry||0) * Number(x.qty||0), 0);
+    const pct = costSum > 0 ? (unreal / costSum * 100) : Number(lots[0].pct||0);
+    const r = mktVal > 0 ? lots.reduce((a, x) => a + Number(x.r_mult||0) * Number(x.mkt_val||0), 0) / mktVal : Number(lots[0].r_mult||0);
+    const days = Math.max(1, Math.round(lots.reduce((a, x) => a + Math.max(1, (new Date(STATE.snap.as_of_date) - new Date(x.open_date))/86400000), 0) / lots.length));
+    const earn = (lots.find(x => x.earn) || {}).earn || '';
+    const wtNum = pf.nav > 0 ? (mktVal / pf.nav * 100) : 0;
+    const allocPcts = lots.map(x => Math.round((pf.nav > 0 ? Number(x.mkt_val||0)/pf.nav*100 : 0) / FULL_POS_PCT * 100));
+    const totalAlloc = Math.round(wtNum / FULL_POS_PCT * 100);
+    return { ticker, lots, allFr, anyFr, qty, initQty, mktVal, unreal, heat, pct, r, days, earn, wtNum, allocPcts, totalAlloc };
+  });
 
-  const posHtml = filtered.map(p => {
-    const r = Number(p.r_mult||0), over3 = r > 3, cr = Math.max(-1, Math.min(3, r));
+  const filtered = groups.filter(g => STATE.posFilt==='all' ? true : (STATE.posFilt==='fr' ? g.allFr : !g.allFr));
+
+  const posHtml = filtered.map(g => {
+    const r = g.r, over3 = r > 3, cr = Math.max(-1, Math.min(3, r));
     const dotPct = (cr + 1)/4*100, fl = r >= 0 ? 25 : dotPct, fw = Math.abs(dotPct - 25);
     const col = over3 ? '#a78bfa' : (r >= 2 ? '#38d39f' : (r >= 0 ? '#60a5fa' : '#ff6b81'));
-    const wt = (p.mkt_val / pf.nav * 100).toFixed(1);
-    const days = Math.max(1, Math.round((new Date(STATE.snap.as_of_date) - new Date(p.open_date))/86400000));
+    const isMulti = g.lots.length > 1;
+    const segs = g.lots.map((lot, idx) => {
+      const w = Math.min(100, Math.max(0, (pf.nav > 0 ? Number(lot.mkt_val||0)/pf.nav*100 : 0) / FULL_POS_PCT * 100));
+      const cls = lot.is_free_roll ? 'alloc-seg-fr' : (idx === 0 ? 'alloc-seg-base' : 'alloc-seg-add');
+      return `<div class="${cls}" style="width:${w.toFixed(1)}%;"></div>`;
+    }).join('');
+    const sizePill = isMulti
+      ? `<span class="pill pill-blue" style="padding:1px 7px;font-size:10px;">${g.allocPcts.join('% + ')}%</span><span class="pill pill-purple" style="padding:1px 7px;font-size:10px;">${g.lots.length} 批加碼</span>`
+      : `<span class="pill ${g.allFr?'pill-green':'pill-blue'}" style="padding:1px 7px;font-size:10px;">${g.allFr?'Free Roll':(g.totalAlloc+'% 倉位')}</span>`;
+    const drawerHtml = isMulti
+      ? `<div class="lots-drawer">${g.lots.map((lot, idx) => {
+          const lr = Number(lot.r_mult||0);
+          const lwt = pf.nav > 0 ? (Number(lot.mkt_val||0)/pf.nav*100).toFixed(1) : '0.0';
+          const lp = g.allocPcts[idx];
+          const lbl = idx === 0 ? `${lot.lot_id} 底` : `${lot.lot_id} 加`;
+          const bcls = lot.is_free_roll ? 'pill-green' : (idx === 0 ? 'pill-blue' : 'pill-purple');
+          return `<div class="lot-item">
+            <span class="pill ${bcls}" style="justify-content:center;padding:2px 4px;font-size:9.5px;">${lbl}</span>
+            <div><div>${lot.qty}/${lot.init_qty} 股 · ${lwt}% (${idx===0?lp+'%':'+'+lp+'%'})</div><div class="lot-item-sub">均 $${Number(lot.entry).toFixed(2)} · 止 $${Number(lot.active_sl).toFixed(2)}${lot.earn?' · 財 '+lot.earn.slice(5).replace('-','/'):''}</div></div>
+            <div style="text-align:right;"><b class="${lot.unrealized>=0?'up':'dn'}">${fmtM2(lot.unrealized,true)}</b><div class="lot-item-sub">${lr>=0?'+':''}${lr.toFixed(2)}R</div></div>
+          </div>`;
+        }).join('')}</div>`
+      : (() => {
+          const p = g.lots[0];
+          return `<div class="pos-drawer tnum">
+            <div><div class="mut" style="font-size:10px;">均價</div><b>$${Number(p.entry).toFixed(2)}</b></div>
+            <div><div class="mut" style="font-size:10px;">現價</div><b>$${Number(p.close).toFixed(2)}</b></div>
+            <div><div class="mut" style="font-size:10px;">止損</div><b class="${p.is_free_roll?'up':'dn'}">$${Number(p.active_sl).toFixed(2)}</b></div>
+            <div><div class="mut" style="font-size:10px;">2R 目標</div><b class="blu">$${Number(p.target).toFixed(2)}</b></div>
+            <div><div class="mut" style="font-size:10px;">風險</div><b>${fmtM(p.heat)}</b></div>
+            <div><div class="mut" style="font-size:10px;">財報</div><b>${p.earn||'—'}</b></div>
+          </div>`;
+        })();
     return `<div class="pos-card" onclick="this.classList.toggle('open')">
       <div class="pos-head">
         <div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <b style="font-size:15.5px;">${p.ticker}</b>
-            <span class="pill ${p.is_free_roll?'pill-green':'pill-dim'}" style="padding:1px 7px;font-size:10px;">${p.is_free_roll?'Free Roll':'風險部位'}</span>
+            <b style="font-size:15.5px;">${g.ticker}</b>
+            ${isMulti && g.allFr ? '<span class="pill pill-green" style="padding:1px 7px;font-size:10px;">Free Roll</span>' : ''}
+            ${sizePill}
             ${over3 ? `<span class="pill pill-purple" style="padding:1px 7px;font-size:10px;">+${r.toFixed(2)}R</span>` : ''}
-            ${earnBadgeHtml(p.earn)}
+            ${earnBadgeHtml(g.earn)}
           </div>
-          <div class="mut tnum" style="font-size:11px;margin-top:2px;">${p.qty}/${p.init_qty} 股 · 權重 ${wt}% · 持倉 ${days} 天 · ${p.lot_id}</div>
+          <div class="mut tnum" style="font-size:11px;margin-top:2px;">${g.qty}/${g.initQty} 股 · ${isMulti?'合計':''}權重 ${g.wtNum.toFixed(1)}% · ${isMulti?'均持':'持倉'} ${g.days} 天${isMulti?'':' · '+g.lots[0].lot_id}</div>
         </div>
         <div style="text-align:right;" class="tnum">
-          <b class="${p.unrealized>=0?'up':'dn'}" style="font-size:15px;">${fmtM2(p.unrealized,true)}</b>
-          <div class="mut" style="font-size:11px;">${fmtPct(p.pct)} · <b style="color:${col};">${r>=0?'+':''}${r.toFixed(2)}R</b></div>
+          <b class="${g.unreal>=0?'up':'dn'}" style="font-size:15px;">${fmtM2(g.unreal,true)}</b>
+          <div class="mut" style="font-size:11px;">${fmtPct(g.pct)} · <b style="color:${col};">${r>=0?'+':''}${r.toFixed(2)}R</b></div>
         </div>
       </div>
-      <div class="rbar-wrap">
-        <div class="rbar-labels tnum"><span>-1R</span><span>0R</span><span>+2R 減半</span><span>+3R</span></div>
-        <div class="rbar"><div class="r-fr"></div><div class="r-zero"></div><div class="r-2r"></div><div class="r-fill" style="left:${fl}%;width:${fw}%;background:${col};"></div><div class="r-dot" style="left:${dotPct}%;background:${col};"></div></div>
+      <div class="alloc-row">
+        <div class="alloc-bar">${segs}</div>
+        <span class="alloc-txt">${g.totalAlloc}% / 滿倉 ${FULL_POS_PCT}%</span>
       </div>
-      <div class="pos-drawer tnum">
-        <div><div class="mut" style="font-size:10px;">均價</div><b>$${Number(p.entry).toFixed(2)}</b></div>
-        <div><div class="mut" style="font-size:10px;">現價</div><b>$${Number(p.close).toFixed(2)}</b></div>
-        <div><div class="mut" style="font-size:10px;">止損</div><b class="${p.is_free_roll?'up':'dn'}">$${Number(p.active_sl).toFixed(2)}</b></div>
-        <div><div class="mut" style="font-size:10px;">2R 目標</div><b class="blu">$${Number(p.target).toFixed(2)}</b></div>
-        <div><div class="mut" style="font-size:10px;">風險</div><b>${fmtM(p.heat)}</b></div>
-        <div><div class="mut" style="font-size:10px;">財報</div><b>${p.earn||'—'}</b></div>
-      </div>
+      ${(() => {
+        const ref = g.lots[0];
+        const initSl = Number(ref.initial_sl || 0), actSl = Number(ref.active_sl || 0);
+        const raised = actSl > initSl + 0.01;
+        const soldQty = g.lots.reduce((a,x)=>a+Number(x.sold_qty||0),0);
+        const realized = g.lots.reduce((a,x)=>a+Number(x.realized||0),0);
+        const did2r = soldQty > 0 && realized > 0;
+        const trimPct = (g.initQty > 0 && soldQty > 0) ? Math.round(soldQty / g.initQty * 100) : 50;
+        const twoLbl = did2r ? `<span class="tk t75"><span class="tp-cap">-${trimPct}%</span></span>` : '<span class="tk t75">+2R</span>';
+        return `<div class="rbar-wrap">
+          <div class="rbar-lbls-abs tnum"><span class="tk t0">-1R</span><span class="tk t25">0R</span>${twoLbl}<span class="tk t100">+3R</span></div>
+          <div class="rbar"><div class="r-fr"></div><div class="${raised?'r-be-tick':'r-zero'}"></div><div class="r-2r"></div><div class="r-fill" style="left:${fl}%;width:${fw}%;background:${col};"></div>${did2r?'<div class="r-tp-dot"></div>':''}<div class="r-dot" style="left:${dotPct}%;background:${col};"></div></div>
+        </div>`;
+      })()}
+      ${drawerHtml}
     </div>`;
   }).join('');
 
