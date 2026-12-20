@@ -547,6 +547,25 @@
   .tj-pill.loss { background: rgba(208,59,59,.16); color: #f87171; }
   .tj-pill.open { background: rgba(17,151,226,.16); color: #38bdf8; }
   .tj-best-row { display: flex; justify-content: space-between; align-items: baseline; padding: 3px 0; font-variant-numeric: tabular-nums; }
+  /* ==================== AI DAILY TRADING JOURNAL (Calendar Tab) ==================== */
+  .jnl-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .jnl-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .jnl-head-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .jnl-title { font-size: 15px; font-weight: 800; color: #f4f4f4; font-variant-numeric: tabular-nums; }
+  .jnl-g2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 640px) { .jnl-g2 { grid-template-columns: 1fr 1fr; } }
+  .jnl-sec { background: rgba(9,15,28,.65); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .jnl-sec-lbl { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .jnl-kv { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; padding: 3px 0; border-bottom: 1px solid rgba(148,163,184,.08); }
+  .jnl-kv:last-child { border-bottom: 0; }
+  .jnl-kv .k { color: var(--muted); }
+  .jnl-kv .v { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; color: var(--text); }
+  .jnl-trade { border: 1px solid var(--line); background: rgba(15,23,42,.5); border-radius: 9px; padding: 9px 10px; display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
+  .jnl-trade-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
+  .jnl-chk { display: flex; align-items: center; gap: 7px; font-size: 12px; }
+  .jnl-rules { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.5; color: #e2e8f0; }
+  .jnl-note { font-size: 12px; line-height: 1.55; color: #e2e8f0; }
+  .jnl-q { font-size: 12px; line-height: 1.5; color: #7dd3fc; }
 </style>
 </head>
 <body>
@@ -1949,6 +1968,68 @@ function renderCal() {
     }).join('') + `<div class="cal-wk tnum"><span class="mut" style="font-size:10.5px;">W${wi+1}</span><b class="${hasWkData?(wSum>=0?'up':'dn'):'mut'}" style="font-size:11.5px;">${hasWkData?fmtM(wSum,true):'—'}</b></div>`;
   }).join('');
   const selTrades = STATE.trades.filter(t => t.date === STATE.calSel);
+  const selDayObj = dayByFull[STATE.calSel] || null;
+  const jEntry = (STATE.journalDaily && STATE.journalDaily[STATE.calSel]) || null;
+  const verdictMeta = {
+    OK: { cls: 'pill-green', txt: 'OK · 紀律達標' },
+    WARN: { cls: 'pill-amber', txt: 'WARN · 輕微提醒' },
+    REVIEW_REQUIRED: { cls: 'pill-amber', txt: 'REVIEW · 需人工覆核' },
+    RULE_VIOLATION: { cls: 'pill-red', txt: 'VIOLATION · 違反規則' },
+    COOL_DOWN: { cls: 'pill-red', txt: 'COOL_DOWN · 建議冷卻' },
+  };
+  const vKey = jEntry ? (jEntry.verdict || 'OK') : 'OK';
+  const vm = verdictMeta[vKey] || verdictMeta.OK;
+  const pfNow = STATE.snap.portfolio || {};
+  const brNow = STATE.breadth || null;
+  const s2Last = brNow && brNow.stage_6d && brNow.stage_6d.length ? Number(brNow.stage_6d[brNow.stage_6d.length - 1].s2 || 0).toFixed(2) + '%' : '—';
+  const marketRows = jEntry && jEntry.market_context ? [
+    ['大盤燈號', jEntry.market_context.regime || '—'],
+    ['^IXIC', jEntry.market_context.nasdaq_status || '—'],
+    ['市場廣度', jEntry.market_context.breadth || '—'],
+    ['Stage 2 佔比', jEntry.market_context.stage2_pct != null ? Number(jEntry.market_context.stage2_pct).toFixed(2) + '%' : '—'],
+  ] : [
+    ['大盤燈號', (STATE.snap.regime && (STATE.snap.regime.ibd_tier || STATE.snap.regime.tier)) || '—'],
+    ['市場廣度', brNow ? `新高 ${brNow.total_nh ?? 0} / 新低 ${brNow.total_nl ?? 0}` : '—'],
+    ['Stage 2 佔比', s2Last],
+  ];
+  const heatPctNow = pfNow.nav ? (Number(pfNow.open_heat || 0) / Number(pfNow.nav) * 100).toFixed(2) + '%' : '—';
+  const riskRows = jEntry && jEntry.risk_check ? [
+    ['單筆風險上限', (jEntry.risk_check.max_single_risk_pct ?? 0.75) + '%'],
+    ['總風險敞口', `${Number(jEntry.risk_check.actual_open_heat_pct ?? 0).toFixed(2)}% / ${jEntry.risk_check.heat_limit_pct ?? 4.5}%`],
+    ['連續虧損', `${jEntry.risk_check.consecutive_losses ?? 0} 次`],
+    ['當日違規', `${jEntry.risk_check.rule_violations ?? 0} 項`],
+  ] : [
+    ['總風險敞口', heatPctNow],
+    ['當日成交筆數', `${selTrades.length} 筆`],
+  ];
+  const chkObj = (jEntry && jEntry.checklist) || {};
+  const chkItems = [
+    [chkObj.thesis_before_entry !== false, '進場前已記錄交易論點與止損'],
+    [chkObj.followed_regime !== false, '倉位與曝險符合當日大盤燈號'],
+    [chkObj.stop_not_widened !== false, '未擅自放寬或取消止損單'],
+  ];
+  const dayDiffStr = selDayObj && !selDayObj.isEmpty && !selDayObj.isBase
+    ? `<span class="tnum ${selDayObj.diff >= 0 ? 'up' : 'dn'}" style="font-size:13.5px;font-weight:800;">當日 ${fmtM2(selDayObj.diff, true)} (${fmtPct(selDayObj.pct)})</span>`
+    : `<span class="mut tnum" style="font-size:12px;">${STATE.calSel || '未選日期'}</span>`;
+  const jTradesList = (jEntry && Array.isArray(jEntry.trades) && jEntry.trades.length) ? jEntry.trades : null;
+  const tradesBlock = jTradesList
+    ? jTradesList.map(t => `<div class="jnl-trade">
+        <div class="jnl-trade-top">
+          <span style="display:inline-flex;align-items:center;gap:6px;"><span class="pill ${t.action==='BUY'?'pill-blue':'pill-red'}">${t.action||'TRADE'}</span><b>${t.ticker}</b><span class="mut tnum">${t.qty||''} 股 @ $${Number(t.actual_price||0).toFixed(2)}</span></span>
+          <span class="mut tnum" style="font-size:11.5px;">${t.planned_entry ? `計畫 $${Number(t.planned_entry).toFixed(2)}` : ''}${t.risk_r != null ? ` · ${t.risk_r}R` : ''}</span>
+        </div>
+        ${t.note ? `<div class="mut" style="font-size:12px;line-height:1.45;">${t.note}</div>` : ''}
+      </div>`).join('')
+    : (selTrades.length
+        ? selTrades.map(t => `<div class="jnl-trade"><div class="jnl-trade-top"><span style="display:inline-flex;align-items:center;gap:6px;"><span class="pill ${t.side==='BUY'?'pill-blue':'pill-red'}">${t.side}</span><b>${t.ticker}</b><span class="mut tnum">${t.qty} 股 @ $${Number(t.price||0).toFixed(2)}</span></span><span class="mut" style="font-size:11.5px;">${t.reason||t.tag||''}</span></div></div>`).join('')
+        : '<div class="mut" style="font-size:12px;">當日無成交異動。</div>');
+  const lessonsHtml = jEntry && jEntry.lessons_learned && jEntry.lessons_learned.length
+    ? `<div class="jnl-note"><b>教訓：</b>${jEntry.lessons_learned.join(' ')}</div>` : '';
+  const questionHtml = jEntry && jEntry.coach_question
+    ? `<div class="jnl-q"><b>反思提問：</b>${jEntry.coach_question}</div>` : '';
+  const rulesList = (jEntry && jEntry.next_session_rules && jEntry.next_session_rules.length)
+    ? jEntry.next_session_rules
+    : ['維持目前燈號曝險紀律，僅在買點上方 0%～+5% 區間進場。'];
 
   document.getElementById('tab-cal').innerHTML = `
     <div class="hero" style="display:flex;justify-content:space-between;align-items:center;">
@@ -1958,9 +2039,44 @@ function renderCal() {
     <div class="card">
       <div class="cal-grid"><div class="cal-hdr">一</div><div class="cal-hdr">二</div><div class="cal-hdr">三</div><div class="cal-hdr">四</div><div class="cal-hdr">五</div><div class="cal-hdr" style="color:var(--text);">週結</div>${gridRows}</div>
     </div>
-    <div class="card">
-      <div class="card-head"><span class="card-title">${STATE.calSel} 交易明細</span><span class="mut" style="font-size:11.5px;">${selTrades.length} 筆</span></div>
-      ${selTrades.length ? selTrades.map(t=>`<div class="short-row tnum"><span><span class="pill ${t.side==='BUY'?'pill-blue':'pill-red'}" style="padding:0 6px;font-size:10.5px;margin-right:6px;">${t.side}</span><b>${t.ticker}</b> ${t.qty} 股</span><span class="mut">$${Number(t.price||0).toFixed(2)} · ${t.reason||t.tag||''}</span></div>`).join('') : '<div class="mut" style="font-size:12px;">當日無成交異動。</div>'}
+    <div class="card jnl-wrap">
+      <div class="jnl-head">
+        <div class="jnl-head-left">
+          <span class="jnl-title">${STATE.calSel || ''} 交易日誌</span>
+          <span class="pill ${jEntry ? vm.cls : 'pill-dim'}">${jEntry ? vm.txt : '自動摘要（尚無 AI 日誌）'}</span>
+        </div>
+        ${dayDiffStr}
+      </div>
+      <div class="jnl-g2">
+        <div class="jnl-sec">
+          <div class="jnl-sec-lbl">① 市場環境與大盤摘要</div>
+          ${marketRows.map(([k,v]) => `<div class="jnl-kv"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')}
+        </div>
+        <div class="jnl-sec">
+          <div class="jnl-sec-lbl">② 當日執行與風控 KPI</div>
+          ${riskRows.map(([k,v]) => `<div class="jnl-kv"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')}
+        </div>
+      </div>
+      <div class="jnl-sec">
+        <div class="jnl-sec-lbl" style="display:flex;justify-content:space-between;"><span>③ 當日成交明細（計畫 vs 實際）</span><span class="tnum">${jTradesList ? jTradesList.length : selTrades.length} 筆</span></div>
+        ${tradesBlock}
+      </div>
+      <div class="jnl-g2">
+        <div class="jnl-sec">
+          <div class="jnl-sec-lbl">④ 紀律檢核（trade-performance-coach）</div>
+          ${chkItems.map(([ok,lbl]) => `<div class="jnl-chk"><span class="${ok?'up':'amb'}" style="font-weight:900;">${ok?'✓':'!'}</span><span style="color:${ok?'var(--text)':'var(--amber)'};">${lbl}</span></div>`).join('')}
+        </div>
+        <div class="jnl-sec">
+          <div class="jnl-sec-lbl">⑤ AI 覆盤筆記與反思</div>
+          <div class="jnl-note">${jEntry && jEntry.summary ? jEntry.summary : '此日期尚未寫入 AI 覆盤筆記，每日盤後可由自動化腳本寫入 data/journal_daily.json。'}</div>
+          ${lessonsHtml}
+          ${questionHtml}
+        </div>
+      </div>
+      <div class="jnl-sec">
+        <div class="jnl-sec-lbl">⑥ 明日作戰護欄（Next-Session Rules）</div>
+        <ul class="jnl-rules">${rulesList.map(r => `<li>${r}</li>`).join('')}</ul>
+      </div>
     </div>
 `;
 }
@@ -2420,15 +2536,16 @@ async function fetchJsonl(path) {
   try { const r = await fetch(path + '?t=' + Date.now()); if (!r.ok) return []; const t = await r.text(); return t.split('\n').filter(l=>l.trim()).map(l=>JSON.parse(l)); } catch(_) { return []; }
 }
 async function boot() {
-  const [snap, orders, wc, trades, rules, breadth] = await Promise.all([
+  const [snap, orders, wc, trades, rules, breadth, journalDaily] = await Promise.all([
     fetchJson('data/snapshot.json', null),
     fetchJson('data/orders_active.json', { orders:[], next_trade_date:'' }),
     fetchJson('data/watchlist_charts.json', { t1:[], ibd_2w:[], charts:{} }),
     fetchJsonl('data/trades.jsonl'),
     fetchJson('data/rules_chapters.json', { chapters:[] }),
     fetchJson('data/market_breadth.json', null),
+    fetchJson('data/journal_daily.json', {}),
   ]);
-  STATE.snap = snap; STATE.orders = orders; STATE.wc = wc; STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth;
+  STATE.snap = snap; STATE.orders = orders; STATE.wc = wc; STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.journalDaily = journalDaily || {};
   if (!STATE.snap) return;
   updateHeader(); renderScr(); renderWar(); renderPos(); renderOrd(); renderCal(); renderRev(); renderRules();
 }

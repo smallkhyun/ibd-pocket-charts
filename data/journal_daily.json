@@ -1,0 +1,34 @@
+{
+  "2026-12-18": {
+    "date": "2026-12-18",
+    "verdict": "OK",
+    "summary": "黃燈環境下維持紀律，風險敞口控制在上限內，未出現追價或擅自放寬止損紀錄。",
+    "market_context": {
+      "regime": "黃燈 40–60%",
+      "nasdaq_status": "FTD 11/30（出貨 1 日）",
+      "breadth": "新高 56 / 新低 33",
+      "stage2_pct": 29.95
+    },
+    "risk_check": {
+      "max_single_risk_pct": 0.75,
+      "actual_open_heat_pct": 0.70,
+      "heat_limit_pct": 4.5,
+      "consecutive_losses": 0,
+      "rule_violations": 0
+    },
+    "trades": [],
+    "checklist": {
+      "thesis_before_entry": true,
+      "followed_regime": true,
+      "stop_not_widened": true
+    },
+    "lessons_learned": [
+      "嚴守 +5% 黃金買區，突破日若量能不足 +40% 維持標準試單部位。"
+    ],
+    "coach_question": "若下週 ^IXIC 出貨日增加至 3 日以上，現有獲利倉位是否優先上移保護性止損？",
+    "next_session_rules": [
+      "維持黃燈 40–60% 總曝險上限，單筆風險嚴守 0.75%。",
+      "僅於買點上方 0%～+5% 進場，超過區間放棄追價。"
+    ]
+  }
+}
