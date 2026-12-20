@@ -2,10 +2,13 @@
 """
 Phase 2 daily 630-stock screener pool runner (aligned with Excel B2 AF5 12 Hard Rules).
 
-Data sources:
-  - Public CSV export: GROUP MOMO 的副本 (1dIIjvgGcmRcp9fMW_82QyMI4PkgQQKPnQCOj2OiGNTE)
-  - Public CSV export: TV綠色清單買點 (1UjKuFAunbUeVkd0rT4Q14DOmDJHsiocLVFce1QOsRJI)
-  - Optional (via GOOGLE_SERVICE_ACCOUNT_JSON): TV_IBD買點 / TV_IBD50 / pine_ibd_buy
+Data sources (zero hardcoded Drive IDs — all external IDs come from encrypted GitHub Secrets):
+  - GOOGLE_SERVICE_ACCOUNT_JSON + GOOGLE_DRIVE_CONFIG_JSON:
+      * group_momo_sheet_id (Momo Leaders + 120d/60d/30d/20d/10d/5d)
+      * tv_green_sheet_id (buy points & patterns)
+      * tv_ibd_buy_doc_id (4 buy-point sections)
+      * tv_ibd50_doc_id (IBD50 tickers)
+      * pine_ibd_buy_doc_id (Pine v6 switch buy points)
   - Local SSOT fallback: data/watchlist_charts.json, data/snapshot.json, data/fundamentals.json
 
 No alphabetical truncation, no hardcoded dates/counts/blacklists (E12).
@@ -38,22 +41,36 @@ US_EXCHANGE_JSON_URLS = {
 }
 SP500_CSV_URL = "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
 
-# External Google Sheet IDs (public reader links — safe without secret)
-GROUP_MOMO_SHEET_ID = "1dIIjvgGcmRcp9fMW_82QyMI4PkgQQKPnQCOj2OiGNTE"
-GROUP_MOMO_GIDS = {"Momo Leaders": "785324229", "120d": "281106140", "60d": "96807811", "30d": "2038662089", "20d": "1808155585", "10d": "523542136", "5d": "723926370"}
-TV_GREEN_SHEET_ID = "1UjKuFAunbUeVkd0rT4Q14DOmDJHsiocLVFce1QOsRJI"
-TV_GREEN_GID = "0"
-
-# Private Docs (require GOOGLE_SERVICE_ACCOUNT_JSON or anyoneWithLink)
-DOC_IDS = {
-    "TV_IBD_BUY": "1LTErm7zW9H2U4E92WnBCTkwfuqxUKovBDLKvLpDctGE",
-    "TV_IBD50": "1AQrReCbiKWiI4cdbfCq5my6r85qT4Vl6q0Cy6Il-yRc",
-    "PINE_IBD_BUY": "1Aix_finwcCzVhw6eSez4sGYsAaCyZBh6__KN3Nz3Tjc",
-}
-
 BATCH_SIZE = 150
 MAX_POOL = 630
 VALID_STAGES = {"Stage 2 初期", "Stage 2 推進"}
+
+
+def _load_drive_config() -> dict[str, str]:
+    raw = os.environ.get("GOOGLE_DRIVE_CONFIG_JSON", "").strip()
+    if not raw:
+        return {}
+    try:
+        obj = json.loads(raw)
+        return obj if isinstance(obj, dict) else {}
+    except Exception:
+        return {}
+
+
+def _get_authed_session():
+    raw_sa = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON", "").strip()
+    if not raw_sa:
+        return None
+    from google.oauth2.service_account import Credentials
+    from google.auth.transport.requests import AuthorizedSession
+    creds = Credentials.from_service_account_info(
+        json.loads(raw_sa),
+        scopes=[
+            "https://www.googleapis.com/auth/drive.readonly",
+            "https://www.googleapis.com/auth/spreadsheets.readonly",
+        ],
+    )
+    return AuthorizedSession(creds)
 
 
 def _http_get(url: str, timeout: int = 20) -> str:
@@ -82,103 +99,133 @@ def _norm_momo_disqualified(momo_rank: str) -> bool:
     return False
 
 
-def _load_tv_green_buy_points(source_status: dict) -> dict[str, dict]:
-    url = f"https://docs.google.com/spreadsheets/d/{TV_GREEN_SHEET_ID}/export?format=csv&gid={TV_GREEN_GID}"
-    out: dict[str, dict] = {}
-    try:
-        text = _http_get(url, timeout=20)
-        lines = text.splitlines()
-        hdr_idx = -1
-        for i, ln in enumerate(lines[:15]):
-            if "Symbol" in ln and "買點" in ln:
-                hdr_idx = i
-                break
-        if hdr_idx >= 0:
-            for r in csv.DictReader(io.StringIO("\n".join(lines[hdr_idx:]))):
-                sym = str(r.get("Symbol") or "").upper().strip()
-                bp = _parse_float(r.get("買點"))
-                if sym and bp is not None and bp > 0:
-                    out[sym] = {"buy_point": bp, "pattern": str(r.get("型態") or "").strip(), "source": "TV綠色清單買點"}
-        source_status["tv_green_sheet"] = {"ok": True, "count": len(out)}
-    except Exception as exc:
-        source_status["tv_green_sheet"] = {"ok": False, "error": str(exc)[:160]}
-    return out
-
-
-def _load_group_momo(source_status: dict) -> dict[str, str]:
-    """Read GROUP MOMO 的副本 Momo Leaders tab and map Ticker/Group -> lamp summary."""
-    url = f"https://docs.google.com/spreadsheets/d/{GROUP_MOMO_SHEET_ID}/export?format=csv&gid={GROUP_MOMO_GIDS['Momo Leaders']}"
-    group_map: dict[str, str] = {}
-    try:
-        text = _http_get(url, timeout=20)
-        rows = list(csv.DictReader(io.StringIO(text)))
-        for r in rows:
-            grp = str(r.get("Group") or "").strip().lower()
-            # Count active checkmarks across 120d/60d/30d/20d/10d/5d columns if present
-            lt_cols = [c for c in ("120d", "60d", "30d") if c in r]
-            st_cols = [c for c in ("20d", "10d", "5d") if c in r]
-            lt = sum(1 for c in lt_cols if str(r.get(c) or "").strip() not in ("", "0", "FALSE", "false"))
-            st = sum(1 for c in st_cols if str(r.get(c) or "").strip() not in ("", "0", "FALSE", "false"))
-            tot = lt + st
-            if tot == 0:
-                lbl = "0燈 熄燈(0+0)"
-            elif tot == 1 and st == 0:
-                lbl = f"1燈 ↓退潮({lt}+{st})"
-            elif tot >= 6:
-                lbl = f"6燈 滿貫({lt}+{st})"
-            elif tot == 5:
-                lbl = f"5燈 共振({lt}+{st})"
-            else:
-                lbl = f"{tot}燈 亮燈({lt}+{st})"
-            if grp:
-                group_map[grp] = lbl
-        source_status["group_momo_copy"] = {"ok": True, "groups": len(group_map)}
-    except Exception as exc:
-        source_status["group_momo_copy"] = {"ok": False, "error": str(exc)[:160]}
-    return group_map
-
-
-def _load_private_docs_optional(source_status: dict) -> tuple[dict[str, float], set[str]]:
-    """Try reading TV_IBD買點 / TV_IBD50 / pine_ibd_buy via Service Account if configured."""
-    bp_map: dict[str, float] = {}
+def _load_private_sources(source_status: dict) -> tuple[dict[str, dict], dict[str, str], dict[str, float], set[str]]:
+    """Read all private Sheets/Docs strictly via encrypted GitHub Secrets. Never prints IDs or URLs."""
+    tv_green_bps: dict[str, dict] = {}
+    momo_group_map: dict[str, str] = {}
+    doc_bps: dict[str, float] = {}
     ibd50_set: set[str] = set()
+
     raw_sa = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON", "").strip()
+    cfg = _load_drive_config()
     if not raw_sa:
-        for k in ("tv_ibd_buy_doc", "tv_ibd50_doc", "pine_ibd_buy_doc"):
-            source_status[k] = {"ok": False, "reason": "GOOGLE_SERVICE_ACCOUNT_JSON not set (private doc)"}
-        return bp_map, ibd50_set
+        for k in ("tv_green_sheet", "group_momo_copy", "tv_ibd_buy_doc", "tv_ibd50_doc", "pine_ibd_buy_doc"):
+            source_status[k] = {"ok": False, "reason": "skipped_missing_service_account_secret"}
+        return tv_green_bps, momo_group_map, doc_bps, ibd50_set
+    if not cfg:
+        for k in ("tv_green_sheet", "group_momo_copy", "tv_ibd_buy_doc", "tv_ibd50_doc", "pine_ibd_buy_doc"):
+            source_status[k] = {"ok": False, "reason": "skipped_missing_drive_config_secret"}
+        return tv_green_bps, momo_group_map, doc_bps, ibd50_set
+
     try:
-        import urllib.parse
+        import gspread
         from google.oauth2.service_account import Credentials
-        from google.auth.transport.requests import AuthorizedSession
         creds = Credentials.from_service_account_info(
             json.loads(raw_sa),
-            scopes=["https://www.googleapis.com/auth/drive.readonly"],
+            scopes=[
+                "https://www.googleapis.com/auth/drive.readonly",
+                "https://www.googleapis.com/auth/spreadsheets.readonly",
+            ],
         )
-        sess = AuthorizedSession(creds)
-        for name, doc_id in DOC_IDS.items():
-            key = name.lower() + "_doc"
-            try:
-                r = sess.get(f"https://www.googleapis.com/drive/v3/files/{doc_id}/export?mimeType=text/plain", timeout=20)
-                if r.status_code != 200:
-                    source_status[key] = {"ok": False, "status": r.status_code}
-                    continue
-                txt = r.text
-                if name == "PINE_IBD_BUY":
-                    for m in re.finditer(r'"([A-Z]{1,5})"\s*=>\s*\[\s*([0-9.]+)\s*,', txt):
-                        bp_map[m.group(1)] = float(m.group(2))
-                    source_status[key] = {"ok": True, "parsed": len(bp_map)}
-                elif name == "TV_IBD50":
-                    for m in re.findall(r"\b[A-Z]{1,5}\b", txt):
-                        ibd50_set.add(m)
-                    source_status[key] = {"ok": True, "parsed": len(ibd50_set)}
-                else:
-                    source_status[key] = {"ok": True, "chars": len(txt)}
-            except Exception as exc:
-                source_status[key] = {"ok": False, "error": str(exc)[:140]}
-    except Exception as exc:
-        source_status["service_account_error"] = str(exc)[:160]
-    return bp_map, ibd50_set
+        gc = gspread.authorize(creds)
+        sess = _get_authed_session()
+    except Exception:
+        source_status["service_account_auth"] = {"ok": False, "reason": "auth_init_failed"}
+        return tv_green_bps, momo_group_map, doc_bps, ibd50_set
+
+    # 1. TV綠色清單買點 Sheet
+    gid = str(cfg.get("tv_green_sheet_id") or "").strip()
+    if not gid:
+        source_status["tv_green_sheet"] = {"ok": False, "reason": "skipped_missing_config_key"}
+    else:
+        try:
+            sh = gc.open_by_key(gid)
+            ws = sh.sheet1
+            vals = ws.get_all_values()
+            hdr_idx = -1
+            for i, row in enumerate(vals[:15]):
+                joined = ",".join(str(x) for x in row)
+                if "Symbol" in joined and "買點" in joined:
+                    hdr_idx = i
+                    break
+            if hdr_idx >= 0:
+                headers = [str(h).strip() for h in vals[hdr_idx]]
+                for row in vals[hdr_idx + 1 :]:
+                    rec = {headers[j]: row[j] if j < len(row) else "" for j in range(len(headers))}
+                    sym = str(rec.get("Symbol") or "").upper().strip()
+                    bp = _parse_float(rec.get("買點"))
+                    if sym and bp is not None and bp > 0:
+                        tv_green_bps[sym] = {"buy_point": bp, "pattern": str(rec.get("型態") or "").strip(), "source": "TV綠色清單買點"}
+            source_status["tv_green_sheet"] = {"ok": True, "count": len(tv_green_bps)}
+        except Exception:
+            source_status["tv_green_sheet"] = {"ok": False, "reason": "read_failed"}
+
+    # 2. GROUP MOMO 的副本 Sheet
+    mid = str(cfg.get("group_momo_sheet_id") or "").strip()
+    if not mid:
+        source_status["group_momo_copy"] = {"ok": False, "reason": "skipped_missing_config_key"}
+    else:
+        try:
+            sh = gc.open_by_key(mid)
+            ws = sh.worksheet("Momo Leaders")
+            vals = ws.get_all_values()
+            if len(vals) >= 2:
+                headers = [str(h).strip() for h in vals[0]]
+                for row in vals[1:]:
+                    rec = {headers[j]: row[j] if j < len(row) else "" for j in range(len(headers))}
+                    grp = str(rec.get("Group") or "").strip().lower()
+                    lt_cols = [c for c in ("120d", "60d", "30d") if c in rec]
+                    st_cols = [c for c in ("20d", "10d", "5d") if c in rec]
+                    lt = sum(1 for c in lt_cols if str(rec.get(c) or "").strip() not in ("", "0", "FALSE", "false"))
+                    st = sum(1 for c in st_cols if str(rec.get(c) or "").strip() not in ("", "0", "FALSE", "false"))
+                    tot = lt + st
+                    if tot == 0:
+                        lbl = "0燈 熄燈(0+0)"
+                    elif tot == 1 and st == 0:
+                        lbl = f"1燈 ↓退潮({lt}+{st})"
+                    elif tot >= 6:
+                        lbl = f"6燈 滿貫({lt}+{st})"
+                    elif tot == 5:
+                        lbl = f"5燈 共振({lt}+{st})"
+                    else:
+                        lbl = f"{tot}燈 亮燈({lt}+{st})"
+                    if grp:
+                        momo_group_map[grp] = lbl
+            source_status["group_momo_copy"] = {"ok": True, "groups": len(momo_group_map)}
+        except Exception:
+            source_status["group_momo_copy"] = {"ok": False, "reason": "read_failed"}
+
+    # 3. Private Google Docs via Drive API export (text/plain)
+    doc_key_map = {
+        "tv_ibd_buy_doc": "tv_ibd_buy_doc_id",
+        "tv_ibd50_doc": "tv_ibd50_doc_id",
+        "pine_ibd_buy_doc": "pine_ibd_buy_doc_id",
+    }
+    for status_key, cfg_key in doc_key_map.items():
+        doc_id = str(cfg.get(cfg_key) or "").strip()
+        if not doc_id or sess is None:
+            source_status[status_key] = {"ok": False, "reason": "skipped_missing_config_key"}
+            continue
+        try:
+            r = sess.get(f"https://www.googleapis.com/drive/v3/files/{doc_id}/export?mimeType=text/plain", timeout=20)
+            if r.status_code != 200:
+                source_status[status_key] = {"ok": False, "status": r.status_code}
+                continue
+            txt = r.text
+            if status_key == "pine_ibd_buy_doc":
+                for m in re.finditer(r'"([A-Z]{1,5})"\s*=>\s*\[\s*([0-9.]+)\s*,', txt):
+                    doc_bps[m.group(1)] = float(m.group(2))
+                source_status[status_key] = {"ok": True, "parsed": len(doc_bps)}
+            elif status_key == "tv_ibd50_doc":
+                for m in re.findall(r"\b[A-Z]{1,5}\b", txt):
+                    ibd50_set.add(m)
+                source_status[status_key] = {"ok": True, "parsed": len(ibd50_set)}
+            else:
+                source_status[status_key] = {"ok": True, "chars": len(txt)}
+        except Exception:
+            source_status[status_key] = {"ok": False, "reason": "read_failed"}
+
+    return tv_green_bps, momo_group_map, doc_bps, ibd50_set
 
 
 def _load_local_buy_points() -> tuple[dict[str, float], dict[str, dict]]:
@@ -298,9 +345,7 @@ def main() -> None:
         sys.exit(1)
 
     source_status: dict = {}
-    tv_green_bps = _load_tv_green_buy_points(source_status)
-    momo_group_map = _load_group_momo(source_status)
-    doc_bps, ibd50_set = _load_private_docs_optional(source_status)
+    tv_green_bps, momo_group_map, doc_bps, ibd50_set = _load_private_sources(source_status)
     local_bps, local_meta = _load_local_buy_points()
 
     fund = {}
