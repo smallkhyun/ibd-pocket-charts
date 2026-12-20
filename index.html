@@ -226,15 +226,15 @@
   .v2-tv-hud:empty { display: none; }
   .v2-tv-hud {
     position: absolute; top: 6px; left: 6px; z-index: 6;
-    background: rgba(9, 15, 28, 0.78); border: 1px solid rgba(148, 163, 184, 0.16);
-    border-radius: 6px; padding: 2px 6px; font-size: 9.6px; color: #cbd5e1;
+    background: rgba(9, 15, 28, 0.82); border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 6px; padding: 3px 7px; font-size: 11px; color: #cbd5e1;
     font-variant-numeric: tabular-nums; white-space: nowrap; max-width: calc(100% - 62px);
     overflow: hidden; text-overflow: ellipsis; pointer-events: none; backdrop-filter: blur(4px);
   }
   .v2-tv-hud strong { color: #eef2f7; font-weight: 700; }
   .v2-tv-line-tag {
     position: absolute; right: 54px; z-index: 5; transform: translateY(-50%);
-    font-size: 9.5px; font-weight: 800; line-height: 1; padding: 3px 5px; border-radius: 3px;
+    font-size: 10.5px; font-weight: 800; line-height: 1; padding: 3px 6px; border-radius: 4px;
     pointer-events: none; display: none; white-space: nowrap;
   }
   .v2-tv-line-tag.bp { background: #f8fafc; color: #060a11; }
@@ -253,6 +253,17 @@
     pointer-events: none; display: none;
   }
   @media (min-width: 860px) {
+    .ch-sym { font-size: 19px; }
+    .zoom-btn { font-size: 13px; padding: 4px 12px; }
+    .ma-legend { font-size: 13px; gap: 10px; }
+    .tf { font-size: 12.5px; padding: 3px 9px; }
+    .v2-tv-hud {
+      top: 8px; left: 10px; border-radius: 7px; padding: 4px 10px;
+      font-size: 13px; max-width: calc(100% - 76px);
+    }
+    .v2-tv-line-tag {
+      right: 62px; font-size: 12px; padding: 4px 7px; border-radius: 4px;
+    }
     .v2-tv-vol-badge {
       right: 64px; bottom: 34px; border-radius: 8px; padding: 6px 11px;
       font-size: 13.5px; line-height: 1.32;
@@ -1031,7 +1042,7 @@ function mountTv() {
   const rightPad = calcRightPad(viewBars.length, w);
   tvChart = LWC.createChart(el, {
     width: w, height: h,
-    layout: { background: { type:'solid', color:'#090f1c' }, textColor:'#cbd5e1', fontSize:10.5 },
+    layout: { background: { type:'solid', color:'#090f1c' }, textColor:'#cbd5e1', fontSize: window.innerWidth >= 860 ? 12.5 : 11 },
     grid: { vertLines: { color:'rgba(148,163,184,0.06)' }, horzLines: { color:'rgba(148,163,184,0.07)' } },
     crosshair: {
       mode: LWC.CrosshairMode.Normal,
