@@ -667,17 +667,19 @@ const fmtM2 = (n, s=false) => { const v=Number(n||0); return (s&&v>=0?'+':'') + 
 const fmtPct = (n, d=2) => `${Number(n||0)>=0?'+':''}${Number(n||0).toFixed(d)}%`;
 const fmtVol = v => v>=1e6 ? (v/1e6).toFixed(2)+'M' : (v>=1e3 ? (v/1e3).toFixed(0)+'K' : String(v));
 
-const VALID_TABS = new Set(['scr','war','pos','ord','cal','rev','rules']);
+const VALID_TABS = new Set(['scr','war','pos','ord','cal','rev','rul']);
+function normTab(t) { return t === 'rules' ? 'rul' : t; }
 function getSavedTab() {
-  const h = (window.location.hash || '').replace(/^#/, '');
+  const h = normTab((window.location.hash || '').replace(/^#/, ''));
   if (VALID_TABS.has(h)) return h;
   try {
-    const s = sessionStorage.getItem('activeTab');
+    const s = normTab(sessionStorage.getItem('activeTab') || '');
     if (s && VALID_TABS.has(s)) return s;
   } catch(_) {}
   return 'scr';
 }
 function setTab(t) {
+  t = normTab(t);
   if (!VALID_TABS.has(t)) t = 'scr';
   STATE.tab = t;
   document.querySelectorAll('.pane').forEach(el => el.classList.toggle('active', el.id === 'tab-'+t));
@@ -687,6 +689,10 @@ function setTab(t) {
   try { history.replaceState(null, '', '#' + t); } catch(_) {}
   if (t === 'scr') requestAnimationFrame(mountTv);
 }
+window.addEventListener('hashchange', () => {
+  const h = normTab((window.location.hash || '').replace(/^#/, ''));
+  if (VALID_TABS.has(h) && h !== STATE.tab) setTab(h);
+});
 document.querySelectorAll('#mNavList button, #dNavList button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
 
 function getUsMarketSession() {
