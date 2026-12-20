@@ -17,12 +17,14 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SHEET_ID = os.environ.get("IBD_SHEET_ID", "1IVrhK2J0J9D7VsjOIC5ro_PdwORpAcTMBzxlaQAvlpY")
+GROUP_MOMO_SHEET_ID = "1dIIjvgGcmRcp9fMW_82QyMI4PkgQQKPnQCOj2OiGNTE"
+TV_GREEN_SHEET_ID = "1UjKuFAunbUeVkd0rT4Q14DOmDJHsiocLVFce1QOsRJI"
 
 
 def _get_client():
     raw = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON", "").strip()
     if not raw:
-        print("GOOGLE_SERVICE_ACCOUNT_JSON not set; skipping sheet sync cleanly.")
+        print("GOOGLE_SERVICE_ACCOUNT_JSON not set; skipping authenticated sheet sync cleanly.")
         return None
     import gspread
     from google.oauth2.service_account import Credentials
@@ -37,6 +39,7 @@ def sync_07a() -> None:
     gc = _get_client()
     if gc is None:
         return
+    # Protected tab name: NEVER rename T1_And_Regime
     sh = gc.open_by_key(SHEET_ID)
     ws = sh.worksheet("T1_And_Regime")
     rows = ws.get_all_values()
@@ -44,6 +47,24 @@ def sync_07a() -> None:
     out.write_text(json.dumps({"tab": "T1_And_Regime", "rows": rows}, ensure_ascii=False, indent=2), encoding="utf-8")
     (REPO / "docs/data/sheet_regime_sync.json").write_text(out.read_text(encoding="utf-8"), encoding="utf-8")
     print(f"SYNC 07A OK | T1_And_Regime rows={len(rows)}")
+
+    # Pull GROUP MOMO 的副本 (never use legacy GROUP MOMO with #DIV/0!)
+    try:
+        m_sh = gc.open_by_key(GROUP_MOMO_SHEET_ID)
+        m_ws = m_sh.worksheet("Momo Leaders")
+        m_rows = m_ws.get_all_values()
+        print(f"SYNC 07A OK | GROUP MOMO 的副本 rows={len(m_rows)}")
+    except Exception as exc:
+        print(f"WARN GROUP MOMO 的副本: {exc}")
+
+    # Pull TV綠色清單買點
+    try:
+        g_sh = gc.open_by_key(TV_GREEN_SHEET_ID)
+        g_ws = g_sh.worksheet("TV綠色清單買點")
+        g_rows = g_ws.get_all_values()
+        print(f"SYNC 07A OK | TV綠色清單買點 rows={len(g_rows)}")
+    except Exception as exc:
+        print(f"WARN TV綠色清單買點: {exc}")
 
 
 def sync_07c() -> None:
