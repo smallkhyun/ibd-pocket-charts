@@ -7,10 +7,13 @@ Generates data/market_breadth.json and docs/data/market_breadth.json:
   - Closing 52-week New High ticker list (with sector, close & 1M return)
   - Stan Weinstein Stage 1-4 distribution over the latest 6 trading days
 """
+from __future__ import annotations
 import csv
+import html as html_lib
 import io
 import json
 import re
+import sys
 import time
 import urllib.request
 from datetime import datetime, timezone
@@ -22,6 +25,11 @@ CACHE_UNIVERSE = REPO / "data/universe_2000.json"
 
 UA = "Mozilla/5.0 (compatible; MarketBreadthBot/1.0; +https://github.com/smallkhyun/ibd-pocket-charts)"
 
+SP500_CSV_URL = "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
+WIKI_SP_URLS = {
+    "SP400": "https://en.wikipedia.org/wiki/List_of_S%26P_400_companies",
+    "SP600": "https://en.wikipedia.org/wiki/List_of_S%26P_600_companies",
+}
 ISHARES_URLS = {
     "SPY_EQ": "https://www.ishares.com/us/products/239726/ishares-core-sp-500-etf/1467271812596.ajax?fileType=csv&fileName=IVV_holdings&dataType=fund",
     "IWM": "https://www.ishares.com/us/products/239710/ishares-russell-2000-etf/1467271812596.ajax?fileType=csv&fileName=IWM_holdings&dataType=fund",
@@ -69,46 +77,87 @@ def _parse_ishares_csv(text: str) -> list[dict]:
     return rows
 
 
-def _fetch_qqq_tickers() -> list[dict]:
-    """Fetch Nasdaq-100 constituents from Wikipedia table as fallback/supplement to SPY+IWM."""
+def _clean_cell(raw: str) -> str:
+    return html_lib.unescape(re.sub(r"<[^>]+>", "", raw)).strip()
+
+
+def _fetch_sp500_github() -> list[dict]:
+    """Fetch S&P 500 constituents with official GICS sectors from datasets/s-and-p-500-companies."""
     try:
-        html = _http_get("https://en.wikipedia.org/wiki/Nasdaq-100", timeout=20)
-        # Parse constituent table containing ticker & ICB/GICS industry
-        tables = re.findall(r"<table[^>]*id=[\"']constituents[\"'][^>]*>(.*?)</table>", html, re.S)
-        if not tables:
-            return []
+        text = _http_get(SP500_CSV_URL, timeout=25)
         rows = []
-        for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", tables[0], re.S)[1:]:
-            tds = [re.sub(r"<[^>]+>", "", td).strip() for td in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
-            if len(tds) >= 3:
-                tk = _norm_ticker(tds[0])
-                sec = tds[2] if len(tds) >= 3 and tds[2] else "Information Technology"
-                if tk:
-                    rows.append({"ticker": tk, "sector": sec})
+        reader = csv.DictReader(io.StringIO(text))
+        for r in reader:
+            tk = _norm_ticker(r.get("Symbol", ""))
+            if not tk:
+                continue
+            sec = (r.get("GICS Sector") or "Other").strip() or "Other"
+            rows.append({"ticker": tk, "sector": sec})
         return rows
     except Exception as exc:
-        print(f"QQQ constituent fetch warning: {exc}")
+        print(f"SP500 GitHub CSV fetch warning: {exc}")
+        return []
+
+
+def _fetch_wiki_sp_table(name: str, url: str) -> list[dict]:
+    """Fetch S&P 400 / S&P 600 constituents with official GICS sectors from Wikipedia."""
+    try:
+        page = _http_get(url, timeout=25)
+        tables = re.findall(r"<table[^>]*>.*?</table>", page, re.S)
+        for tbl in tables:
+            trs = re.findall(r"<tr[^>]*>.*?</tr>", tbl, re.S)
+            if len(trs) < 100:
+                continue
+            headers = [_clean_cell(c).lower() for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", trs[0], re.S)]
+            if "symbol" not in headers:
+                continue
+            sym_idx = headers.index("symbol")
+            sec_idx = next((i for i, h in enumerate(headers) if "sector" in h), -1)
+            rows = []
+            for tr in trs[1:]:
+                cells = [_clean_cell(c) for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", tr, re.S)]
+                if len(cells) <= sym_idx:
+                    continue
+                tk = _norm_ticker(cells[sym_idx])
+                if not tk:
+                    continue
+                sec = cells[sec_idx] if 0 <= sec_idx < len(cells) and cells[sec_idx] else "Other"
+                rows.append({"ticker": tk, "sector": sec})
+            if rows:
+                return rows
+        return []
+    except Exception as exc:
+        print(f"{name} Wikipedia fetch warning: {exc}")
         return []
 
 
 def fetch_universe() -> list[dict]:
-    """Build deduplicated SPY (IVV) + QQQ + IWM (Russell 2000) equity list with sectors."""
+    """Build deduplicated S&P 1500 (S&P 500 + 400 + 600) equity list with GICS sectors.
+    Falls back to iShares CSVs or cached universe_2000.json if needed.
+    """
     merged: dict[str, str] = {}
 
-    for name, url in ISHARES_URLS.items():
-        try:
-            text = _http_get(url, timeout=30)
-            parsed = _parse_ishares_csv(text)
-            print(f"FETCH {name}: {len(parsed)} equities")
-            for item in parsed:
-                merged.setdefault(item["ticker"], item["sector"])
-        except Exception as exc:
-            print(f"FETCH {name} warning: {exc}")
-
-    qqq = _fetch_qqq_tickers()
-    print(f"FETCH QQQ: {len(qqq)} equities")
-    for item in qqq:
+    sp500 = _fetch_sp500_github()
+    print(f"FETCH SP500: {len(sp500)} equities")
+    for item in sp500:
         merged.setdefault(item["ticker"], item["sector"])
+
+    for name, url in WIKI_SP_URLS.items():
+        parsed = _fetch_wiki_sp_table(name, url)
+        print(f"FETCH {name}: {len(parsed)} equities")
+        for item in parsed:
+            merged.setdefault(item["ticker"], item["sector"])
+
+    if len(merged) < 500:
+        for name, url in ISHARES_URLS.items():
+            try:
+                text = _http_get(url, timeout=30)
+                parsed = _parse_ishares_csv(text)
+                print(f"FETCH {name}: {len(parsed)} equities")
+                for item in parsed:
+                    merged.setdefault(item["ticker"], item["sector"])
+            except Exception as exc:
+                print(f"FETCH {name} warning: {exc}")
 
     if len(merged) >= 500:
         out = [{"ticker": k, "sector": v} for k, v in sorted(merged.items())]
@@ -243,7 +292,7 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
     return {
         "as_of": sorted(stage_days.keys())[-1] if stage_days else datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "is_sample": False,
-        "universe_source": "SPY+QQQ+IWM",
+        "universe_source": "SP1500 (S&P 500+400+600)",
         "universe_count": total_valid,
         "total_nh": sum(nh_by_sector.values()),
         "total_nl": sum(nl_by_sector.values()),
@@ -256,19 +305,19 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
 def main() -> None:
     meta = fetch_universe()
     if not meta:
-        print("Universe empty; aborting safely.")
-        return
+        print("Universe empty; failing so Actions alerts clearly.", file=sys.stderr)
+        sys.exit(1)
 
     result = build_from_yfinance(meta)
     if result is None:
-        print("No breadth data computed; keeping existing JSON if any.")
-        return
+        print("No breadth data computed; keeping existing JSON if any.", file=sys.stderr)
+        sys.exit(1)
 
     payload = json.dumps(result, ensure_ascii=False, indent=2)
     for out in OUT_PATHS:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(payload, encoding="utf-8")
-    print(f"BREADTH OK | source=SPY+QQQ+IWM | universe={result['universe_count']} | NH={result['total_nh']} | NL={result['total_nl']}")
+    print(f"BREADTH OK | source={result['universe_source']} | universe={result['universe_count']} | NH={result['total_nh']} | NL={result['total_nl']}")
 
 
 if __name__ == "__main__":
