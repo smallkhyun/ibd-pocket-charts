@@ -19,6 +19,10 @@ jobs:
           python-version: '3.11'
       - name: Run 07C hard exit gate
         run: python3 scripts/validate_gates.py --stage 07c
+      - name: Optional Google Sheet 07C push (requires GOOGLE_SERVICE_ACCOUNT_JSON)
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: python3 scripts/sync_sheets.py --mode 07c
       - name: Sync data/orders_active.json to docs/data/
         run: |
           cp data/orders_active.json docs/data/orders_active.json

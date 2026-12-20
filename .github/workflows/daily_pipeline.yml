@@ -26,6 +26,12 @@ jobs:
         run: python3 scripts/build_fundamentals.py
       - name: Step 4 - Scan position alerts (6 offensive/defensive rules)
         run: python3 scripts/scan_position_alerts.py
+      - name: Step 4b - Run 630-stock Stage 2 screener pool
+        run: python3 scripts/run_screener_pool.py
+      - name: Step 4c - Optional Google Sheet 07A pull (requires GOOGLE_SERVICE_ACCOUNT_JSON)
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: python3 scripts/sync_sheets.py --mode 07a
       - name: Step 5 - Hard exit gate (07A)
         run: python3 scripts/validate_gates.py --stage 07a
       - name: Step 6 - Verify PR #5 auto-settle & replay tests
@@ -38,8 +44,9 @@ jobs:
             git add data/market_breadth.json docs/data/market_breadth.json \
                     data/watchlist_charts.json docs/data/watchlist_charts.json \
                     data/fundamentals.json docs/data/fundamentals.json \
-                    data/position_alerts.json docs/data/position_alerts.json
-            git commit -m "chore(07a): update daily breadth, charts, fundamentals, and position alerts"
+                    data/position_alerts.json docs/data/position_alerts.json \
+                    data/candidates_today.json docs/data/candidates_today.json
+            git commit -m "chore(07a): update daily breadth, charts, fundamentals, alerts, and candidates"
             git pull --rebase origin main
             git push
           fi
