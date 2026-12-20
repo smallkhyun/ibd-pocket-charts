@@ -105,9 +105,25 @@ def hydrate_html(target_html: Path, snap: dict, sheet_snap: dict, bridge_script_
         html,
         count=1,
     )
-    html = re.sub(r"BUILD_REV = '[^']+';", "BUILD_REV = '335-v2-clean-final';", html, count=1)
+    html = re.sub(r"BUILD_REV = '[^']+';", "BUILD_REV = '338-v2-clean-final';", html, count=1)
 
     html = _patch_mobile_addon_row(html)
+
+    anti_fouc_css = """<style id="v2-anti-fouc">
+body:not(.v2-wall-mode) #view-aipicks > :not(#v2-aipicks-workspace) { display: none !important; }
+body:not(.v2-wall-mode):not(.v2-ws-ready) #view-aipicks::before {
+  content: '載入選股與 K 線資料中…';
+  display: block;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 13px;
+  padding: 56px 16px;
+}
+</style>"""
+    html = re.sub(r'\s*<style id="v2-anti-fouc">.*?</style>\s*', '\n', html, flags=re.S)
+    head_close = html.find("</head>")
+    if head_close != -1:
+        html = html[:head_close] + "\n" + anti_fouc_css + "\n" + html[head_close:]
 
     # Always strip any prior v2-ai-bridge (even if misplaced inside aiPicksTemplate) and append before the OUTERMOST </body>
     html = re.sub(r'\s*<script id="v2-ai-bridge">.*?</script>\s*', '\n', html, flags=re.S)
@@ -144,7 +160,7 @@ def main() -> None:
     print(
         f"HYDRATE OK | hydrated={hydrated} | "
         f"positions={len(sheet_snap['positions'])} | orders={len(sheet_snap['orders'])} | "
-        f"sha256={orders_doc['sha256'][:12]} | rev=335-v2-clean-final"
+        f"sha256={orders_doc['sha256'][:12]} | rev=338-v2-clean-final"
     )
 
 
