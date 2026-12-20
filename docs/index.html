@@ -459,6 +459,83 @@
   .rul-ch-b { display: none; padding: 0 12px 12px; font-size: 12.5px; color: var(--muted); line-height: 1.65; white-space: pre-wrap; border-top: 1px solid var(--line); }
   .rul-ch.open .rul-ch-b { display: block; padding-top: 10px; }
   .scr-input { flex: 1; min-width: 150px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 8px; padding: 7px 10px; color: var(--text); font-size: 12.5px; outline: none; }
+  /* ==================== 6. TRADE-JOURNAL STYLE REVIEW DASHBOARD ==================== */
+  .tj-wrap { display: flex; flex-direction: column; gap: 12px; }
+  .tj-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    background: #101013; border: 1px solid #222228; border-radius: 12px; padding: 10px 14px;
+    box-shadow: inset 0 1px rgba(255,255,255,.04), 0 1px 2px rgba(0,0,0,.35);
+  }
+  .tj-bar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tj-bar-title { font-size: 16px; font-weight: 700; color: #f4f4f4; letter-spacing: -.01em; }
+  .tj-bar-meta { font-size: 12px; color: #9c9ca6; }
+  .tj-seg { display: inline-flex; background: #17171b; border: 1px solid #26262c; border-radius: 8px; padding: 2px; gap: 2px; }
+  .tj-seg button { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; color: #9c9ca6; transition: all .15s; }
+  .tj-seg button.active { background: #26262c; color: #f4f4f4; box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+  .tj-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .tj-span-3, .tj-span-5, .tj-span-10, .tj-span-15 { grid-column: span 2 / span 2; }
+  .tj-span-kpi-full { grid-column: span 2 / span 2; }
+  @media (min-width: 720px) {
+    .tj-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .tj-span-3 { grid-column: span 3 / span 3; }
+    .tj-span-5 { grid-column: span 6 / span 6; }
+    .tj-span-10 { grid-column: span 6 / span 6; }
+    .tj-span-15 { grid-column: span 6 / span 6; }
+  }
+  @media (min-width: 1060px) {
+    .tj-grid { grid-template-columns: repeat(15, minmax(0, 1fr)); }
+    .tj-span-3 { grid-column: span 3 / span 3; }
+    .tj-span-5 { grid-column: span 5 / span 5; }
+    .tj-span-10 { grid-column: span 10 / span 10; }
+    .tj-span-15 { grid-column: span 15 / span 15; }
+  }
+  .tj-card {
+    background: #101013; border: 1px solid rgba(34,34,40,.9); border-radius: 12px; padding: 14px 16px;
+    box-shadow: inset 0 1px rgba(255,255,255,.04), 0 1px 2px rgba(0,0,0,.35);
+    display: flex; flex-direction: column; min-width: 0;
+  }
+  .tj-card-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 10px; }
+  .tj-card-lbl { font-size: 11.5px; font-weight: 600; letter-spacing: .07em; color: #9c9ca6; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; }
+  .tj-card-ico { color: #6e6e7a; font-size: 13px; line-height: 1; }
+  .tj-kpi-val { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; color: #f4f4f4; }
+  .tj-kpi-val.sm { font-size: 21px; }
+  .tj-kpi-sub { font-size: 12px; color: #9c9ca6; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .tj-prof { color: #0ca30c !important; }
+  .tj-loss { color: #d03b3b !important; }
+  .tj-brand { color: #1197e2 !important; }
+  .tj-gauge-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 2px; }
+  .tj-gauge-meta { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: #9c9ca6; font-variant-numeric: tabular-nums; text-align: right; }
+  .tj-ratio-bar { display: flex; gap: 2px; height: 6px; border-radius: 99px; overflow: hidden; margin: 10px 0 6px; background: #1e1e24; }
+  .tj-ratio-bar .w { background: #0ca30c; height: 100%; border-radius: 99px 0 0 99px; }
+  .tj-ratio-bar .l { background: #d03b3b; height: 100%; flex: 1; border-radius: 0 99px 99px 0; }
+  .tj-cal-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; }
+  .tj-cal-hdr { font-size: 11px; color: #8b8b95; text-align: center; font-weight: 600; padding-bottom: 4px; }
+  .tj-cal-cell {
+    min-height: 56px; border-radius: 7px; background: rgba(23,23,27,.65); border: 1px solid #1e1e24;
+    padding: 5px; display: flex; flex-direction: column; justify-content: space-between; font-variant-numeric: tabular-nums;
+  }
+  .tj-cal-cell.blank { background: transparent; border-color: transparent; }
+  .tj-cal-cell.pos { background: rgba(12,163,12,.12); border-color: rgba(12,163,12,.38); }
+  .tj-cal-cell.neg { background: rgba(208,59,59,.12); border-color: rgba(208,59,59,.38); }
+  .tj-cal-cell .dn { font-size: 11px; color: #9c9ca6; font-weight: 600; }
+  .tj-cal-cell .pv { font-size: 11px; font-weight: 700; text-align: right; white-space: nowrap; }
+  .tj-cal-wk {
+    min-height: 56px; border-radius: 7px; background: #141418; border: 1px solid #222228;
+    padding: 5px; display: flex; flex-direction: column; justify-content: center; align-items: center; font-variant-numeric: tabular-nums;
+  }
+  .tj-cal-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 12px; color: #9c9ca6; font-variant-numeric: tabular-nums; }
+  .tj-act-list { display: flex; flex-direction: column; gap: 4px; max-height: 330px; overflow-y: auto; }
+  .tj-act-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 8px; border-radius: 7px; font-size: 13px; font-variant-numeric: tabular-nums;
+    transition: background .12s;
+  }
+  .tj-act-row:hover { background: #1b1b20; }
+  .tj-pill { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; letter-spacing: .02em; }
+  .tj-pill.win { background: rgba(12,163,12,.16); color: #22c55e; }
+  .tj-pill.loss { background: rgba(208,59,59,.16); color: #f87171; }
+  .tj-pill.open { background: rgba(17,151,226,.16); color: #38bdf8; }
+  .tj-best-row { display: flex; justify-content: space-between; align-items: baseline; padding: 3px 0; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
@@ -1600,120 +1677,390 @@ function miniLineSvg(vals, dates, color, isArea, isBar) {
   const xl = `<text x="${pL}" y="${H-5}" fill="#64748b" font-size="9.5">${dates[0]||''}</text><text x="${W-pR}" y="${H-5}" fill="#64748b" font-size="9.5" text-anchor="end">${dates[dates.length-1]||''}</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${grid}${body}${xl}</svg>`;
 }
+function tjGaugeSvg(pct, label) {
+  const p = Math.max(0, Math.min(100, Number(pct) || 0));
+  const arcLen = 131.95; // pi * 42
+  const dash = (p / 100) * arcLen;
+  return `<svg width="96" height="58" viewBox="0 0 96 58" style="flex-shrink:0;">
+    <path d="M 6 50 A 42 42 0 0 1 90 50" fill="none" stroke="#1e1e24" stroke-width="8" stroke-linecap="round"/>
+    <path d="M 6 50 A 42 42 0 0 1 90 50" fill="none" stroke="#1197e2" stroke-width="8" stroke-linecap="round" stroke-dasharray="${dash.toFixed(1)} ${arcLen.toFixed(1)}"/>
+    <text x="48" y="48" text-anchor="middle" fill="#f4f4f4" font-size="16" font-weight="700" font-variant-numeric="tabular-nums">${label}</text>
+  </svg>`;
+}
+function tjRadarSvg(axes) {
+  const cx = 150, cy = 126, R = 82, n = axes.length;
+  const pt = (i, r) => {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+    return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+  };
+  const rings = [0.2, 0.4, 0.6, 0.8, 1.0].map(f =>
+    `<polygon points="${axes.map((_, i) => pt(i, R * f).map(v => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#1e1e24" stroke-width="1"/>`
+  ).join('');
+  const spokes = axes.map((_, i) => {
+    const [x, y] = pt(i, R);
+    return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#1e1e24" stroke-width="1"/>`;
+  }).join('');
+  const poly = axes.map((a, i) => pt(i, R * Math.max(0.08, Math.min(1, a.score / 100))).map(v => v.toFixed(1)).join(',')).join(' ');
+  const dots = axes.map((a, i) => {
+    const [x, y] = pt(i, R * Math.max(0.08, Math.min(1, a.score / 100)));
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="#1197e2"/>`;
+  }).join('');
+  const labels = axes.map((a, i) => {
+    const [x, y] = pt(i, R + 22);
+    return `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" fill="#8b8b95" font-size="11.5" font-weight="600">${a.label}</text>`;
+  }).join('');
+  return `<svg viewBox="0 0 300 250" style="width:100%;max-height:260px;display:block;">${rings}${spokes}<polygon points="${poly}" fill="rgba(17,151,226,0.26)" stroke="#1197e2" stroke-width="2"/>${dots}${labels}</svg>`;
+}
+function tjAreaSvg(vals, labels, isDrawdown) {
+  const W = 380, H = isDrawdown ? 96 : 190, pl = 52, pr = 10, pt = 10, pb = isDrawdown ? 16 : 24;
+  if (!vals.length) return `<div style="height:${H}px;display:flex;align-items:center;justify-content:center;color:#6e6e7a;font-size:12px;">尚無資料</div>`;
+  const minV = Math.min(0, ...vals), maxV = Math.max(0, ...vals);
+  const span = (maxV - minV) || 1;
+  const x = i => pl + (vals.length === 1 ? (W - pl - pr) / 2 : (i / (vals.length - 1)) * (W - pl - pr));
+  const y = v => pt + (1 - (v - minV) / span) * (H - pt - pb);
+  const y0 = y(0);
+  if (isDrawdown) {
+    const bw = Math.max(4, Math.min(20, (W - pl - pr) / Math.max(1, vals.length) * 0.72));
+    const bars = vals.map((v, i) => {
+      const yy = y(v);
+      return `<rect x="${(x(i) - bw / 2).toFixed(1)}" y="${y0.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, yy - y0).toFixed(1)}" rx="2" fill="#d03b3b" opacity="0.88"/>`;
+    }).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:${H}px;display:block;">
+      <line x1="${pl}" y1="${y0.toFixed(1)}" x2="${W - pr}" y2="${y0.toFixed(1)}" stroke="#30303a" stroke-width="1"/>
+      <text x="${pl - 6}" y="${(y0 + 4).toFixed(1)}" text-anchor="end" fill="#8b8b95" font-size="10">0%</text>
+      <text x="${pl - 6}" y="${(H - pb).toFixed(1)}" text-anchor="end" fill="#d03b3b" font-size="10">${minV.toFixed(1)}%</text>
+      ${bars}
+    </svg>`;
+  }
+  const linePts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const areaPts = `${x(0).toFixed(1)},${y0.toFixed(1)} ${linePts} ${x(vals.length - 1).toFixed(1)},${y0.toFixed(1)}`;
+  const lastPos = vals[vals.length - 1] >= 0;
+  const col = lastPos ? '#1197e2' : '#d03b3b';
+  const fill = lastPos ? 'rgba(17,151,226,0.22)' : 'rgba(208,59,59,0.22)';
+  const ticks = [maxV, (maxV + minV) / 2, minV];
+  const grid = ticks.map(tv => `<line x1="${pl}" y1="${y(tv).toFixed(1)}" x2="${W - pr}" y2="${y(tv).toFixed(1)}" stroke="#1e1e24" stroke-width="1"/><text x="${pl - 6}" y="${(y(tv) + 4).toFixed(1)}" text-anchor="end" fill="#8b8b95" font-size="10">${fmtM(tv, true)}</text>`).join('');
+  const lbls = `<text x="${pl}" y="${H - 4}" fill="#8b8b95" font-size="10">${labels[0] || ''}</text><text x="${W - pr}" y="${H - 4}" text-anchor="end" fill="#8b8b95" font-size="10">${labels[labels.length - 1] || ''}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:${H}px;display:block;">
+    ${grid}<line x1="${pl}" y1="${y0.toFixed(1)}" x2="${W - pr}" y2="${y0.toFixed(1)}" stroke="#30303a" stroke-width="1"/>
+    <polygon points="${areaPts}" fill="${fill}"/>
+    <polyline points="${linePts}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${lbls}
+  </svg>`;
+}
+function tjBarsSvg(vals, labels) {
+  const W = 380, H = 260, pl = 52, pr = 10, pt = 14, pb = 24;
+  if (!vals.length) return `<div style="height:${H}px;display:flex;align-items:center;justify-content:center;color:#6e6e7a;font-size:12px;">尚無資料</div>`;
+  const minV = Math.min(0, ...vals), maxV = Math.max(0, ...vals);
+  const span = (maxV - minV) || 1;
+  const x = i => pl + ((i + 0.5) / vals.length) * (W - pl - pr);
+  const y = v => pt + (1 - (v - minV) / span) * (H - pt - pb);
+  const y0 = y(0);
+  const bw = Math.max(5, Math.min(28, (W - pl - pr) / vals.length * 0.65));
+  const ticks = [maxV, 0, minV];
+  const grid = ticks.map(tv => `<line x1="${pl}" y1="${y(tv).toFixed(1)}" x2="${W - pr}" y2="${y(tv).toFixed(1)}" stroke="#1e1e24" stroke-width="1"/><text x="${pl - 6}" y="${(y(tv) + 4).toFixed(1)}" text-anchor="end" fill="#8b8b95" font-size="10">${fmtM(tv, true)}</text>`).join('');
+  const bars = vals.map((v, i) => {
+    const yy = y(v), hh = Math.max(2, Math.abs(y0 - yy));
+    const top = v >= 0 ? yy : y0;
+    return `<rect x="${(x(i) - bw / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" rx="2" fill="${v >= 0 ? '#0ca30c' : '#d03b3b'}"/>`;
+  }).join('');
+  const lbls = `<text x="${pl}" y="${H - 4}" fill="#8b8b95" font-size="10">${labels[0] || ''}</text><text x="${W - pr}" y="${H - 4}" text-anchor="end" fill="#8b8b95" font-size="10">${labels[labels.length - 1] || ''}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:${H}px;display:block;">
+    ${grid}<line x1="${pl}" y1="${y0.toFixed(1)}" x2="${W - pr}" y2="${y0.toFixed(1)}" stroke="#30303a" stroke-width="1"/>
+    ${bars}${lbls}
+  </svg>`;
+}
+
 function renderRev() {
-  const pf = STATE.snap.portfolio, eq = STATE.snap.equity_history || [];
+  if (!STATE.revRange) STATE.revRange = 'ALL';
+  if (!STATE.revActTab) STATE.revActTab = 'recent';
+  const pf = STATE.snap.portfolio, eqAll = STATE.snap.equity_history || [];
   const open = pf.open_positions || [], closed = pf.closed_positions || [];
   const lots = STATE.repScope === 'closed' ? closed : open.concat(closed);
 
-  // Charts: Cum PnL, Drawdown, Daily PnL
-  const dates = eq.slice(1).map(e=>e.date);
-  const cumPnl = eq.slice(1).map(e=>e.eq - eq[0].eq);
-  const dailyPnl = eq.slice(1).map((e,i)=>e.eq - eq[i].eq);
-  let peak = eq[0] ? eq[0].eq : 100000;
-  const ddPct = eq.slice(1).map(e => { peak = Math.max(peak, e.eq); return (e.eq/peak - 1)*100; });
+  // Date range slice on equity history
+  const rangeDays = { '7D': 7, '30D': 30, '90D': 90, 'YTD': 365, 'ALL': 9999 }[STATE.revRange] || 9999;
+  const eq = eqAll.length > rangeDays + 1 ? eqAll.slice(-(rangeDays + 1)) : eqAll;
+  const baseEq = eq[0] ? eq[0].eq : 100000;
+  const dates = eq.slice(1).map(e => e.date);
+  const cumPnl = eq.slice(1).map(e => e.eq - baseEq);
+  const dailyPnl = eq.slice(1).map((e, i) => e.eq - eq[i].eq);
+  let peak = baseEq, maxDdAmt = 0;
+  const ddPct = eq.slice(1).map(e => {
+    peak = Math.max(peak, e.eq);
+    maxDdAmt = Math.min(maxDdAmt, e.eq - peak);
+    return (e.eq / peak - 1) * 100;
+  });
   const maxDd = ddPct.length ? Math.min(...ddPct) : 0;
 
-  // Rolling stats helper
+  // Trade stats
   const calcStats = arr => {
-    const n = arr.length, wins = arr.filter(x=>(x.realized+x.unrealized)>0), losses = arr.filter(x=>(x.realized+x.unrealized)<0);
-    const wr = n ? wins.length/n*100 : 0;
-    const gW = wins.reduce((s,x)=>s+(x.realized+x.unrealized),0), gL = Math.abs(losses.reduce((s,x)=>s+(x.realized+x.unrealized),0));
-    const pfVal = gL>0 ? (gW/gL).toFixed(2) : (gW>0?'∞':'0.00');
-    const avgW = wins.length ? gW/wins.length : 0, avgL = losses.length ? -gL/losses.length : 0;
-    const rSum = arr.reduce((s,x)=>s+Number(x.r_mult||0),0);
-    const rrr = avgL<0 ? (avgW/Math.abs(avgL)).toFixed(2) : '—';
-    return { n, wr:wr.toFixed(0)+'%', pfVal, rrr, rSum:rSum.toFixed(2)+'R', avgW:fmtM(avgW,true), avgL:fmtM(avgL,true) };
+    const n = arr.length;
+    const wins = arr.filter(x => (Number(x.realized || 0) + Number(x.unrealized || 0)) > 0);
+    const losses = arr.filter(x => (Number(x.realized || 0) + Number(x.unrealized || 0)) < 0);
+    const flat = n - wins.length - losses.length;
+    const wrNum = n ? (wins.length / n * 100) : 0;
+    const gW = wins.reduce((s, x) => s + Number(x.realized || 0) + Number(x.unrealized || 0), 0);
+    const gL = Math.abs(losses.reduce((s, x) => s + Number(x.realized || 0) + Number(x.unrealized || 0), 0));
+    const pfNum = gL > 0 ? gW / gL : (gW > 0 ? 9.99 : 0);
+    const pfVal = gL > 0 ? pfNum.toFixed(2) : (gW > 0 ? '∞' : '0.00');
+    const avgW = wins.length ? gW / wins.length : 0;
+    const avgL = losses.length ? -gL / losses.length : 0;
+    const rrrNum = avgL < 0 ? (avgW / Math.abs(avgL)) : 0;
+    const rrr = avgL < 0 ? rrrNum.toFixed(2) : '—';
+    const rSum = arr.reduce((s, x) => s + Number(x.r_mult || 0), 0);
+    const netPnl = gW - gL;
+    const expVal = n ? netPnl / n : 0;
+    return { n, wC: wins.length, lC: losses.length, flat, wrNum, wr: wrNum.toFixed(1) + '%', pfNum, pfVal, rrrNum, rrr, rSum: rSum.toFixed(2) + 'R', avgW, avgL, gW, gL, netPnl, expVal };
   };
-  const rollRows = [10, 20, 50].map(k => {
-    const sub = lots.slice(-k), st = calcStats(sub);
-    return `<tr><td>近 ${k} 筆</td><td>${st.n}</td><td>${st.wr}</td><td>${st.pfVal}</td><td>${st.rrr}</td><td>${st.rSum}</td><td class="up">${st.avgW}</td><td class="dn">${st.avgL}</td></tr>`;
-  }).join('');
+  const sc = calcStats(lots);
+  const netDisplay = STATE.repScope === 'closed' ? Number(pf.realized_pnl || 0) : (Number(pf.realized_pnl || 0) + Number(pf.unrealized_pnl || 0));
 
-  // Setup breakdown
-  const byTag = {};
-  lots.forEach(l => {
-    const k = l.tag || '一般突破';
-    if (!byTag[k]) byTag[k] = [];
-    byTag[k].push(l);
+  // Day win rate & best/worst day
+  const winDays = dailyPnl.filter(v => v > 0).length;
+  const totalDays = dailyPnl.length;
+  const dayWr = totalDays ? (winDays / totalDays * 100) : 0;
+  let bestDay = { v: 0, d: '—' }, worstDay = { v: 0, d: '—' };
+  dailyPnl.forEach((v, i) => {
+    if (i === 0 || v > bestDay.v) bestDay = { v, d: (dates[i] || '').slice(5) };
+    if (i === 0 || v < worstDay.v) worstDay = { v, d: (dates[i] || '').slice(5) };
   });
-  const tagRows = Object.entries(byTag).map(([k, arr]) => {
-    const w = arr.filter(x=>(x.realized+x.unrealized)>0).length;
-    const pnl = arr.reduce((s,x)=>s+(x.realized+x.unrealized),0);
-    const avgR = arr.reduce((s,x)=>s+Number(x.r_mult||0),0) / arr.length;
-    return `<tr><td>${k}</td><td>${arr.length}</td><td>${w}/${arr.length-w}</td><td>${(w/arr.length*100).toFixed(0)}%</td><td class="${pnl>=0?'up':'dn'}">${fmtM2(pnl,true)}</td><td>${avgR.toFixed(2)}R</td></tr>`;
+
+  // Streaks & average hold days
+  let curStreak = 0, curSign = 0, bestW = 0, worstL = 0, tmpW = 0, tmpL = 0, totalHold = 0;
+  lots.forEach(x => {
+    const pnl = Number(x.realized || 0) + Number(x.unrealized || 0);
+    const endD = x.close_date || STATE.snap.as_of_date;
+    totalHold += Math.max(1, Math.round((new Date(endD) - new Date(x.open_date)) / 86400000));
+    if (pnl > 0) { tmpW++; tmpL = 0; bestW = Math.max(bestW, tmpW); curStreak = curSign === 1 ? curStreak + 1 : 1; curSign = 1; }
+    else if (pnl < 0) { tmpL++; tmpW = 0; worstL = Math.max(worstL, tmpL); curStreak = curSign === -1 ? curStreak + 1 : 1; curSign = -1; }
+  });
+  const avgHold = lots.length ? (totalHold / lots.length).toFixed(1) + ' 天' : '—';
+  const streakLbl = curSign === 1 ? `${curStreak}W` : (curSign === -1 ? `${curStreak}L` : '0');
+  const recov = Math.abs(maxDdAmt) > 0 ? (netDisplay / Math.abs(maxDdAmt)).toFixed(2) + 'x' : (netDisplay > 0 ? '∞' : '0.00x');
+
+  // Edge Score (0-100 across 6 axes matching LuxAlgo)
+  const edgeAxes = [
+    { label: '勝率', score: Math.min(100, sc.wrNum * 1.45) },
+    { label: '獲利因子', score: Math.min(100, sc.pfNum * 38) },
+    { label: '平均盈虧', score: Math.min(100, sc.rrrNum * 35) },
+    { label: '回撤', score: Math.max(10, 100 - Math.abs(maxDd) * 8) },
+    { label: '恢復', score: Math.max(10, Math.min(100, Math.abs(maxDdAmt) > 0 ? (netDisplay / Math.abs(maxDdAmt)) * 22 + 30 : 75)) },
+    { label: '一致性', score: Math.min(100, dayWr * 1.3) },
+  ];
+  const edgeScore = (edgeAxes.reduce((s, a) => s + a.score, 0) / edgeAxes.length).toFixed(2);
+  const wPct = (sc.avgW + Math.abs(sc.avgL)) > 0 ? (sc.avgW / (sc.avgW + Math.abs(sc.avgL)) * 100) : 50;
+
+  // December 2026 Monthly Calendar card (8 cols: Sun-Sat + Week)
+  const dayPnlMap = {};
+  dates.forEach((d, i) => { dayPnlMap[d] = dailyPnl[i]; });
+  const refParts = (STATE.snap.as_of_date || '2026-12-18').split('-');
+  const calY = Number(refParts[0]), calM = Number(refParts[1]); // 1-12
+  const firstDow = new Date(calY, calM - 1, 1).getDay();
+  const dim = new Date(calY, calM, 0).getDate();
+  const monthNames = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  let calCells = '', wkSum = 0, wkCount = 0, mTrDays = 0, mWinDays = 0, mTotal = 0;
+  for (let i = 0; i < firstDow; i++) { calCells += '<div class="tj-cal-cell blank"></div>'; wkCount++; }
+  for (let day = 1; day <= dim; day++) {
+    const key = `${calY}-${String(calM).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const v = dayPnlMap[key];
+    const has = v !== undefined;
+    if (has) { wkSum += v; mTotal += v; mTrDays++; if (v > 0) mWinDays++; }
+    const cls = has ? (v >= 0 ? 'pos' : 'neg') : '';
+    calCells += `<div class="tj-cal-cell ${cls}"><span class="dn">${day}</span><span class="pv ${has ? (v >= 0 ? 'tj-prof' : 'tj-loss') : ''}">${has ? fmtM(v, true) : ''}</span></div>`;
+    wkCount++;
+    if (wkCount === 7) {
+      calCells += `<div class="tj-cal-wk"><span style="font-size:10px;color:#6e6e7a;">週</span><b class="${wkSum > 0 ? 'tj-prof' : (wkSum < 0 ? 'tj-loss' : '')}" style="font-size:11.5px;">${wkSum !== 0 ? fmtM(wkSum, true) : '–'}</b></div>`;
+      wkSum = 0; wkCount = 0;
+    }
+  }
+  if (wkCount > 0) {
+    while (wkCount < 7) { calCells += '<div class="tj-cal-cell blank"></div>'; wkCount++; }
+    calCells += `<div class="tj-cal-wk"><span style="font-size:10px;color:#6e6e7a;">週</span><b class="${wkSum > 0 ? 'tj-prof' : (wkSum < 0 ? 'tj-loss' : '')}" style="font-size:11.5px;">${wkSum !== 0 ? fmtM(wkSum, true) : '–'}</b></div>`;
+  }
+
+  // Activity feed
+  const actRows = (STATE.revActTab === 'open' ? open : closed.concat(open)).slice(0, 12).map(x => {
+    const pnl = Number(x.realized || 0) + Number(x.unrealized || 0);
+    const badgeCls = x.status === 'OPEN' ? 'open' : (pnl >= 0 ? 'win' : 'loss');
+    const badgeTxt = x.status === 'OPEN' ? 'OPEN' : (pnl >= 0 ? 'WIN' : 'LOSS');
+    return `<div class="tj-act-row">
+      <div style="display:flex;align-items:center;gap:8px;"><span class="tj-pill ${badgeCls}">${badgeTxt}</span><b style="color:#f4f4f4;">${x.ticker}</b></div>
+      <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:11.5px;color:#8b8b95;">${x.close_date || x.open_date || ''}</span><b class="${pnl >= 0 ? 'tj-prof' : 'tj-loss'}" style="min-width:74px;text-align:right;">${fmtM2(pnl, true)}</b></div>
+    </div>`;
   }).join('');
 
-  // Sortable ledger
-  const ledger = lots.slice().sort((a,b)=>{
+  // Rolling stats + Setup breakdown + Sortable ledger
+  const rollRows = [10, 20, 50].map(k => {
+    const st = calcStats(lots.slice(-k));
+    return `<tr><td>近 ${k} 筆</td><td>${st.n}</td><td>${st.wr}</td><td>${st.pfVal}</td><td>${st.rrr}</td><td>${st.rSum}</td><td class="tj-prof">${fmtM(st.avgW, true)}</td><td class="tj-loss">${fmtM(st.avgL, true)}</td></tr>`;
+  }).join('');
+  const byTag = {};
+  lots.forEach(l => { const k = l.tag || '一般突破'; (byTag[k] = byTag[k] || []).push(l); });
+  const tagRows = Object.entries(byTag).map(([k, arr]) => {
+    const w = arr.filter(x => (Number(x.realized || 0) + Number(x.unrealized || 0)) > 0).length;
+    const pnl = arr.reduce((s, x) => s + Number(x.realized || 0) + Number(x.unrealized || 0), 0);
+    const avgR = arr.reduce((s, x) => s + Number(x.r_mult || 0), 0) / arr.length;
+    return `<tr><td>${k}</td><td>${arr.length}</td><td>${w}/${arr.length - w}</td><td>${(w / arr.length * 100).toFixed(0)}%</td><td class="${pnl >= 0 ? 'tj-prof' : 'tj-loss'}">${fmtM2(pnl, true)}</td><td>${avgR.toFixed(2)}R</td></tr>`;
+  }).join('');
+  const ledger = lots.slice().sort((a, b) => {
     const col = STATE.repSort.col, dir = STATE.repSort.dir;
-    const val = x => col==='symbol'?x.ticker:(col==='date'?x.open_date:(col==='pnl'?(x.realized+x.unrealized):(col==='r'?Number(x.r_mult||0):Number(x[col]||0))));
+    const val = x => col === 'symbol' ? x.ticker : (col === 'date' ? x.open_date : (col === 'pnl' ? (Number(x.realized || 0) + Number(x.unrealized || 0)) : (col === 'r' ? Number(x.r_mult || 0) : Number(x[col] || 0))));
     const va = val(a), vb = val(b);
     return va > vb ? dir : (va < vb ? -dir : 0);
   });
   const ledRows = ledger.map(x => {
-    const pnl = (x.realized||0) + (x.unrealized||0);
-    const slPct = x.entry ? ((x.initial_sl/x.entry - 1)*100).toFixed(1)+'%' : '—';
-    const r1 = (x.entry - x.initial_sl) * (x.init_qty||x.qty);
+    const pnl = Number(x.realized || 0) + Number(x.unrealized || 0);
+    const slPct = x.entry ? ((x.initial_sl / x.entry - 1) * 100).toFixed(1) + '%' : '—';
+    const r1 = (x.entry - x.initial_sl) * (x.init_qty || x.qty);
     const endD = x.close_date || STATE.snap.as_of_date;
-    const days = Math.max(1, Math.round((new Date(endD)-new Date(x.open_date))/86400000));
+    const days = Math.max(1, Math.round((new Date(endD) - new Date(x.open_date)) / 86400000));
     return `<tr>
-      <td>${x.ticker}</td><td>${(x.open_date||'').slice(5)}</td><td>${x.tag||'—'}</td><td>${x.qty}/${x.init_qty}</td>
-      <td>$${Number(x.entry||0).toFixed(2)}</td><td>$${Number(x.initial_sl||0).toFixed(2)} (${slPct})</td>
-      <td>${fmtM(r1)}</td><td>$${Number(x.close||x.entry||0).toFixed(2)}</td>
-      <td class="${pnl>=0?'up':'dn'}">${fmtM2(pnl,true)}</td><td class="${Number(x.pct||0)>=0?'up':'dn'}">${fmtPct(x.pct||0)}</td>
-      <td>${Number(x.r_mult||0).toFixed(2)}R</td><td>${days}</td><td>${x.status}</td>
+      <td><b>${x.ticker}</b></td><td>${(x.open_date || '').slice(5)}</td><td>${x.tag || '—'}</td><td>${x.qty}/${x.init_qty}</td>
+      <td>$${Number(x.entry || 0).toFixed(2)}</td><td>$${Number(x.initial_sl || 0).toFixed(2)} (${slPct})</td>
+      <td>${fmtM(r1)}</td><td>$${Number(x.close || x.entry || 0).toFixed(2)}</td>
+      <td class="${pnl >= 0 ? 'tj-prof' : 'tj-loss'}">${fmtM2(pnl, true)}</td><td class="${Number(x.pct || 0) >= 0 ? 'tj-prof' : 'tj-loss'}">${fmtPct(x.pct || 0)}</td>
+      <td>${Number(x.r_mult || 0).toFixed(2)}R</td><td>${days}</td><td>${x.status}</td>
     </tr>`;
   }).join('');
 
-  document.getElementById('tab-rev').innerHTML = `
-    <div class="hero" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-      <div><b style="font-size:15.5px;">統計報表 · 4D 復盤與流水帳</b><div class="mut" style="font-size:11.5px;">PTA 批次進度 ${pf.pta_progress||'4/20'} · 已實現 ${fmtM(pf.realized_pnl,true)} · 未實現 ${fmtM(pf.unrealized_pnl,true)}</div></div>
-      <div class="mode-seg">
-        <button class="${STATE.repScope==='all'?'active':''}" onclick="STATE.repScope='all';renderRev();">全部部位 (${open.length+closed.length}筆)</button>
-        <button class="${STATE.repScope==='closed'?'active':''}" onclick="STATE.repScope='closed';renderRev();">僅已平倉 (${closed.length}筆)</button>
+  document.getElementById('tab-rev').innerHTML = `<div class="tj-wrap">
+    <div class="tj-bar">
+      <div class="tj-bar-left">
+        <span class="tj-bar-title">復盤儀表板</span>
+        <span class="tj-bar-meta">16 張卡片 · PTA ${pf.pta_progress || '4/20'}</span>
+        <div class="tj-seg">
+          <button class="${STATE.repScope === 'all' ? 'active' : ''}" onclick="STATE.repScope='all';renderRev();">全部 (${open.length + closed.length})</button>
+          <button class="${STATE.repScope === 'closed' ? 'active' : ''}" onclick="STATE.repScope='closed';renderRev();">已平倉 (${closed.length})</button>
+        </div>
+      </div>
+      <div class="tj-seg">
+        ${['7D','30D','90D','YTD','ALL'].map(r => `<button class="${STATE.revRange === r ? 'active' : ''}" onclick="STATE.revRange='${r}';renderRev();">${r === 'ALL' ? '全部' : r}</button>`).join('')}
       </div>
     </div>
-    <div class="edge-kpis">
-      ${(() => {
-        const sc = calcStats(lots), allSc = calcStats(open.concat(closed)), clSc = calcStats(closed);
-        const wC = lots.filter(x=>(Number(x.realized||0)+Number(x.unrealized||0))>0).length;
-        const lC = lots.filter(x=>(Number(x.realized||0)+Number(x.unrealized||0))<0).length;
-        const gW = lots.reduce((a,x)=>a+Math.max(0,Number(x.realized||0)+Number(x.unrealized||0)),0);
-        const gL = Math.abs(lots.reduce((a,x)=>a+Math.min(0,Number(x.realized||0)+Number(x.unrealized||0)),0));
-        return `
-          <div class="ekpi"><div class="ekpi-top"><span>交易總筆數</span><span>${STATE.repScope==='all'?'全口徑':'已平倉'}</span></div><div class="ekpi-val" style="color:#7dd3fc;">${sc.n} 筆</div><div class="ekpi-sub">已平 ${closed.length} ｜ 持倉 ${open.length}（${wC}W/${lC}L）</div></div>
-          <div class="ekpi"><div class="ekpi-top"><span>勝率 Win %</span><span>${wC}W / ${lC}L</span></div><div class="ekpi-val ${parseFloat(sc.wr)>=40?'up':'dn'}">${sc.wr}</div><div class="ekpi-sub">${STATE.repScope==='all'?'已平倉 '+clSc.wr:'含持倉 '+allSc.wr}</div></div>
-          <div class="ekpi"><div class="ekpi-top"><span>整體盈虧比 PF</span><span>總盈 ÷ 總虧</span></div><div class="ekpi-val ${parseFloat(sc.pfVal)>=1.5?'up':(parseFloat(sc.pfVal)>=1?'amb':'dn')}">${sc.pfVal}</div><div class="ekpi-sub">盈 ${fmtM(gW)} ÷ 虧 ${fmtM(gL)}</div></div>
-          <div class="ekpi"><div class="ekpi-top"><span>平均賺賠比 RRR</span><span>總 R 倍數</span></div><div class="ekpi-val" style="color:#f8fafc;">${sc.rrr}</div><div class="ekpi-sub">均盈 ${sc.avgW} / 均虧 ${sc.avgL} · ${sc.rSum}</div></div>
-        `;
-      })()}
+
+    <div class="tj-grid">
+      <!-- Row 1: 5 Primary KPIs -->
+      <div class="tj-card tj-span-3">
+        <div class="tj-card-head"><span class="tj-card-lbl">淨損益</span><span class="tj-card-ico">$</span></div>
+        <div class="tj-kpi-val ${netDisplay >= 0 ? 'tj-prof' : 'tj-loss'}">${fmtM2(netDisplay, true)}</div>
+        <div class="tj-kpi-sub">${sc.n} 筆交易 · 已實現 ${fmtM(pf.realized_pnl, true)}</div>
+      </div>
+      <div class="tj-card tj-span-3">
+        <div class="tj-card-head"><span class="tj-card-lbl">交易勝率</span><span class="tj-card-ico">◎</span></div>
+        <div class="tj-gauge-row">
+          ${tjGaugeSvg(sc.wrNum, sc.wr)}
+          <div class="tj-gauge-meta"><span class="tj-prof">${sc.wC} 勝</span><span>${sc.flat} 平</span><span class="tj-loss">${sc.lC} 敗</span></div>
+        </div>
+      </div>
+      <div class="tj-card tj-span-3">
+        <div class="tj-card-head"><span class="tj-card-lbl">獲利因子</span><span class="tj-card-ico">⚖</span></div>
+        <div class="tj-kpi-val">${sc.pfVal}</div>
+        <div class="tj-kpi-sub">總獲利 ÷ 總虧損</div>
+      </div>
+      <div class="tj-card tj-span-3">
+        <div class="tj-card-head"><span class="tj-card-lbl">天勝率</span><span class="tj-card-ico">◷</span></div>
+        <div class="tj-gauge-row">
+          ${tjGaugeSvg(dayWr, dayWr.toFixed(1) + '%')}
+          <div class="tj-gauge-meta"><span>${totalDays} 天</span><span>${winDays} 勝日</span></div>
+        </div>
+      </div>
+      <div class="tj-card tj-span-3">
+        <div class="tj-card-head"><span class="tj-card-lbl">平均勝敗比</span><span class="tj-card-ico">⇅</span></div>
+        <div class="tj-kpi-val">${sc.rrr}</div>
+        <div class="tj-ratio-bar"><div class="w" style="width:${wPct.toFixed(1)}%"></div><div class="l"></div></div>
+        <div class="tj-kpi-sub" style="margin-top:0;"><span class="tj-prof">${fmtM(sc.avgW, true)}</span> · <span class="tj-loss">${fmtM(sc.avgL, true)}</span></div>
+      </div>
+
+      <!-- Row 2: 3 Core Charts -->
+      <div class="tj-card tj-span-5">
+        <div class="tj-card-head"><span class="tj-card-lbl">EDGE SCORE</span><span class="tnum"><b class="tj-brand" style="font-size:20px;">${edgeScore}</b> <span style="color:#8b8b95;font-size:12px;">/100</span></span></div>
+        ${tjRadarSvg(edgeAxes)}
+      </div>
+      <div class="tj-card tj-span-5">
+        <div class="tj-card-head"><span class="tj-card-lbl">每日淨累積損益</span><b class="tnum ${cumPnl[cumPnl.length - 1] >= 0 ? 'tj-brand' : 'tj-loss'}" style="font-size:13px;">${fmtM2(cumPnl[cumPnl.length - 1] || 0, true)}</b></div>
+        ${tjAreaSvg(cumPnl, dates, false)}
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0 2px;font-size:11px;">
+          <span style="color:#8b8b95;font-weight:600;">相對回撤</span>
+          <span class="tj-loss tnum" style="font-weight:700;">最大 ${maxDd.toFixed(2)}%</span>
+        </div>
+        ${tjAreaSvg(ddPct, dates, true)}
+      </div>
+      <div class="tj-card tj-span-5">
+        <div class="tj-card-head"><span class="tj-card-lbl">每日淨損益</span><span style="font-size:11.5px;color:#8b8b95;">${totalDays} 個交易日</span></div>
+        ${tjBarsSvg(dailyPnl, dates)}
+      </div>
+
+      <!-- Row 3: Calendar + Activity -->
+      <div class="tj-card tj-span-10">
+        <div class="tj-card-head">
+          <span class="tj-card-lbl">${monthNames[calM - 1]} ${calY}</span>
+          <button onclick="setTab('cal')" style="font-size:12px;color:#9c9ca6;text-decoration:underline;cursor:pointer;">完整行事曆</button>
+        </div>
+        <div class="tj-cal-grid">
+          ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat','週'].map(w => `<div class="tj-cal-hdr">${w}</div>`).join('')}
+          ${calCells}
+        </div>
+        <div class="tj-cal-foot">
+          <span>${mTrDays} 個交易日 · ${mWinDays} 個獲利日</span>
+          <span>月份：<b class="${mTotal >= 0 ? 'tj-prof' : 'tj-loss'}">${fmtM2(mTotal, true)}</b></span>
+        </div>
+      </div>
+      <div class="tj-card tj-span-5">
+        <div class="tj-card-head">
+          <span class="tj-card-lbl">活動</span>
+          <div class="tj-seg">
+            <button class="${STATE.revActTab === 'recent' ? 'active' : ''}" onclick="STATE.revActTab='recent';renderRev();">近期交易</button>
+            <button class="${STATE.revActTab === 'open' ? 'active' : ''}" onclick="STATE.revActTab='open';renderRev();">持倉中 (${open.length})</button>
+          </div>
+        </div>
+        <div class="tj-act-list">${actRows || '<div style="color:#6e6e7a;font-size:12px;padding:12px 0;">尚無交易紀錄</div>'}</div>
+      </div>
+
+      <!-- Row 4: 5 Secondary KPIs -->
+      <div class="tj-card tj-span-3">
+        <div class="tj-card-head"><span class="tj-card-lbl">最大回撤</span><span class="tj-card-ico">↘</span></div>
+        <div class="tj-kpi-val sm tj-loss">${fmtM2(maxDdAmt, true)}</div>
+        <div class="tj-kpi-sub">${Math.abs(maxDd).toFixed(2)}% · 恢復係數 ${recov}</div>
+      </div>
+      <div class="tj-card tj-span-3">
+        <div class="tj-card-head"><span class="tj-card-lbl">連勝／連敗</span><span class="tj-card-ico">🔥</span></div>
+        <div class="tj-kpi-val sm">${streakLbl}</div>
+        <div class="tj-kpi-sub">最佳 ${bestW}W · 最差 ${worstL}L</div>
+      </div>
+      <div class="tj-card tj-span-3">
+        <div class="tj-card-head"><span class="tj-card-lbl">每筆期望值</span><span class="tj-card-ico">Σ</span></div>
+        <div class="tj-kpi-val sm ${sc.expVal >= 0 ? 'tj-prof' : 'tj-loss'}">${fmtM2(sc.expVal, true)}</div>
+        <div class="tj-kpi-sub">總 R 倍數 ${sc.rSum}</div>
+      </div>
+      <div class="tj-card tj-span-3">
+        <div class="tj-card-head"><span class="tj-card-lbl">平均持倉時間</span><span class="tj-card-ico">◷</span></div>
+        <div class="tj-kpi-val sm">${avgHold}</div>
+        <div class="tj-kpi-sub">依開倉至結算日計算</div>
+      </div>
+      <div class="tj-card tj-span-3">
+        <div class="tj-card-head"><span class="tj-card-lbl">最佳／最差單日</span><span class="tj-card-ico">🏆</span></div>
+        <div class="tj-best-row"><b class="tj-prof">${fmtM2(bestDay.v, true)}</b><span style="font-size:11.5px;color:#8b8b95;">${bestDay.d}</span></div>
+        <div class="tj-best-row"><b class="tj-loss">${fmtM2(worstDay.v, true)}</b><span style="font-size:11.5px;color:#8b8b95;">${worstDay.d}</span></div>
+      </div>
+
+      <!-- Row 5: Detailed Tables (preserved) -->
+      <div class="tj-card tj-span-15">
+        <div class="tj-card-head"><span class="tj-card-lbl">滾動近期績效（Rolling 10 / 20 / 50）</span><span style="font-size:11.5px;color:#8b8b95;">左右滑動檢視</span></div>
+        <div class="rep-scroll"><table class="rep-tbl"><thead><tr><th>統計區間</th><th>筆數</th><th>勝率</th><th>PF</th><th>RRR</th><th>總R倍數</th><th>平均獲利</th><th>平均虧損</th></tr></thead><tbody>${rollRows}</tbody></table></div>
+      </div>
+      <div class="tj-card tj-span-15">
+        <div class="tj-card-head"><span class="tj-card-lbl">進場策略標籤拆解（Setup Breakdown）</span></div>
+        <div class="rep-scroll"><table class="rep-tbl"><thead><tr><th>策略標籤</th><th>筆數</th><th>勝/敗</th><th>勝率</th><th>損益</th><th>均R</th></tr></thead><tbody>${tagRows}</tbody></table></div>
+      </div>
+      <div class="tj-card tj-span-15">
+        <div class="tj-card-head"><span class="tj-card-lbl">成交與持倉流水帳（${ledger.length} 筆）</span><span style="font-size:11.5px;color:#8b8b95;">點表頭排序</span></div>
+        <div class="rep-scroll"><table class="rep-tbl"><thead><tr>
+          <th onclick="sortRep('symbol')">Symbol</th><th onclick="sortRep('date')">日期</th><th>策略</th><th>股數</th><th>進場價</th><th>初始止損(%)</th><th>1R風險</th><th>現價/出場</th>
+          <th onclick="sortRep('pnl')">損益($)</th><th>損益(%)</th><th onclick="sortRep('r')">R倍數</th><th>天數</th><th>狀態</th>
+        </tr></thead><tbody>${ledRows}</tbody></table></div>
+      </div>
     </div>
-    <div class="g2">
-      <div class="card"><div class="card-head"><span class="card-title">每日淨累積損益</span><b class="tnum ${cumPnl[cumPnl.length-1]>=0?'up':'dn'}">${fmtM2(cumPnl[cumPnl.length-1]||0,true)}</b></div>${miniLineSvg(cumPnl,dates,'#38d39f',true,false)}</div>
-      <div class="card"><div class="card-head"><span class="card-title">相對回撤</span><b class="tnum dn">最大 ${maxDd.toFixed(2)}%</b></div>${miniLineSvg(ddPct,dates,'#ff6b81',true,false)}</div>
-    </div>
-    <div class="card"><div class="card-head"><span class="card-title">每日淨損益</span></div>${miniLineSvg(dailyPnl,dates,'#38d39f',false,true)}</div>
-    <div class="card">
-      <div class="card-head"><span class="card-title">滾動近期績效（Rolling 10 / 20 / 50）</span><span class="mut" style="font-size:11.5px;">左右滑動檢視</span></div>
-      <div class="rep-scroll"><table class="rep-tbl"><thead><tr><th>統計區間</th><th>筆數</th><th>勝率</th><th>PF</th><th>RRR</th><th>總R倍數</th><th>平均獲利</th><th>平均虧損</th></tr></thead><tbody>${rollRows}</tbody></table></div>
-    </div>
-    <div class="card">
-      <div class="card-head"><span class="card-title">進場策略標籤拆解（Setup Breakdown）</span></div>
-      <div class="rep-scroll"><table class="rep-tbl"><thead><tr><th>策略標籤</th><th>筆數</th><th>勝/敗</th><th>勝率</th><th>損益</th><th>均R</th></tr></thead><tbody>${tagRows}</tbody></table></div>
-    </div>
-    <div class="card">
-      <div class="card-head"><span class="card-title">2026 月度績效矩陣（Monthly Tracker）</span></div>
-      <div class="rep-scroll"><table class="rep-tbl"><thead><tr><th>月份</th><th>筆數</th><th>已實現</th><th>未實現</th><th>淨損益</th><th>報酬%</th></tr></thead><tbody>
-        <tr><td>2026-12</td><td>${open.length+closed.length}</td><td class="dn">${fmtM2(pf.realized_pnl,true)}</td><td class="up">${fmtM2(pf.unrealized_pnl,true)}</td><td class="up">${fmtM2(pf.realized_pnl+pf.unrealized_pnl,true)}</td><td class="up">${fmtPct(pf.total_return_pct)}</td></tr>
-      </tbody></table></div>
-    </div>
-    <div class="card">
-      <div class="card-head"><span class="card-title">成交與持倉流水帳（${ledger.length} 筆）</span><span class="mut" style="font-size:11.5px;">點表頭排序 · 凍結代號</span></div>
-      <div class="rep-scroll"><table class="rep-tbl"><thead><tr>
-        <th onclick="sortRep('symbol')">Symbol</th><th onclick="sortRep('date')">日期</th><th>策略</th><th>股數</th><th>進場價</th><th>初始止損(%)</th><th>1R風險</th><th>現價/出場</th>
-        <th onclick="sortRep('pnl')">損益($)</th><th>損益(%)</th><th onclick="sortRep('r')">R倍數</th><th>天數</th><th>狀態</th>
-      </tr></thead><tbody>${ledRows}</tbody></table></div>
-    </div>`;
+  </div>`;
 }
 function sortRep(col) {
   if (STATE.repSort.col === col) STATE.repSort.dir *= -1;
