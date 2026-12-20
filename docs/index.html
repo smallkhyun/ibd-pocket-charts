@@ -61,6 +61,15 @@
   .st-left { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .st-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 8px rgba(242,190,104,.65); flex-shrink: 0; }
   .st-right { display: flex; align-items: center; gap: 5px; font-weight: 700; flex-shrink: 0; }
+  .live-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 10px; }
+  .live-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .live-status { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: #cbd5e1; background: rgba(255,255,255,0.05); border: 1px solid var(--line); border-radius: 99px; padding: 2px 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .live-status .ls-lbl { color: #7e8ea8; font-weight: 600; margin-right: 2px; }
+  .ls-dot { width: 6px; height: 6px; border-radius: 50%; background: #64748b; flex-shrink: 0; }
+  .ls-dot.live { background: #38d39f; box-shadow: 0 0 6px rgba(56,211,159,0.7); }
+  .ls-dot.warn { background: #f2be68; box-shadow: 0 0 6px rgba(242,190,104,0.6); }
+  .live-btn { background: rgba(96,165,250,0.14); color: #93c5fd; border: 1px solid rgba(96,165,250,0.35); border-radius: 99px; padding: 2px 10px; font-size: 11px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+  .live-btn:active { opacity: 0.7; }
   .nav-underline { display: grid; grid-template-columns: repeat(7, 1fr); padding: 0 4px; }
   .nav-underline button {
     text-align: center; font-size: 12px; font-weight: 600; color: var(--muted);
@@ -209,6 +218,42 @@
   }
   .tv-al-btn.on { color: var(--blue); border-color: rgba(96,165,250,0.55); background: rgba(30,58,138,0.55); }
 
+  /* Rules HTML body & Order shorthand */
+  .rul-ch-b .rule-acc-body { font-size: 12.5px; line-height: 1.62; color: #cbd5e1; }
+  .rul-ch-b .lead-note { background: rgba(96,165,250,0.08); border-left: 3px solid var(--blue); padding: 8px 10px; border-radius: 6px; margin-bottom: 10px; font-size: 12px; color: #dbeafe; }
+  .rul-ch-b h4 { font-size: 12.5px; font-weight: 800; color: #f8fafc; margin: 12px 0 6px; }
+  .rul-ch-b ul { margin: 4px 0 8px 16px; padding: 0; }
+  .rul-ch-b li { margin-bottom: 4px; }
+  .rul-ch-b table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 11.5px; display: block; overflow-x: auto; }
+  .rul-ch-b th, .rul-ch-b td { border: 1px solid var(--line); padding: 5px 7px; text-align: left; }
+  .rul-ch-b th { background: var(--panel); color: #94a3b8; font-weight: 700; }
+  .rul-ch-b b, .rul-ch-b strong { color: #f1f5f9; }
+  .tos-hdr { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 9px 11px 4px; }
+  .tos-hdr-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+  .tos-badge { font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 4px; letter-spacing: .3px; }
+  .tos-badge.b-working { background: rgba(96,165,250,.18); color: #93c5fd; }
+  .tos-badge.b-new { background: rgba(242,190,104,.18); color: #f2be68; }
+  .tos-sym { font-size: 14.5px; font-weight: 800; color: #f8fafc; }
+  .tos-pos { font-size: 11px; color: #94a3b8; font-variant-numeric: tabular-nums; }
+  .tos-type { font-size: 10.5px; font-weight: 800; color: #cbd5e1; background: rgba(255,255,255,.06); border: 1px solid var(--line); padding: 1px 6px; border-radius: 4px; }
+  .tos-meta { display: flex; justify-content: space-between; font-size: 10.5px; color: #64748b; padding: 0 11px 7px; font-variant-numeric: tabular-nums; }
+  .tos-leg-box { border-top: 1px solid var(--line); background: #080f1a; padding: 7px 11px; display: flex; flex-direction: column; gap: 5px; }
+  .tos-row { display: flex; align-items: flex-start; gap: 8px; }
+  .tos-lbl { flex: 0 0 54px; font-size: 10px; font-weight: 800; padding: 2px 4px; border-radius: 4px; text-align: center; letter-spacing: .2px; }
+  .tos-lbl.lbl-buy { background: rgba(96,165,250,.16); color: #60a5fa; }
+  .tos-lbl.lbl-oco { background: rgba(56,211,159,.14); color: #38d39f; }
+  .tos-lbl.lbl-sl { background: rgba(255,107,129,.15); color: #ff6b81; }
+  .tos-oco-brk { flex: 1; border-left: 2px solid rgba(148,163,184,.35); padding-left: 8px; display: flex; flex-direction: column; gap: 3px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  .tos-single { flex: 1; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  .col-panel { display: none; flex-wrap: wrap; gap: 6px; padding: 8px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; font-size: 11.5px; }
+  .col-panel.open { display: flex; }
+  .col-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 6px; background: #09101c; border: 1px solid var(--line); cursor: pointer; }
+  .ord-cmd-box { background: #070d17; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.2px; line-height: 1.55; color: #cbd5e1; white-space: pre-wrap; word-break: break-word; }
+  .ord-note { font-size: 11px; color: var(--muted); padding: 4px 2px 0; line-height: 1.45; }
+  .ord-abbr-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; font-size: 11.5px; }
+  .ord-abbr-item { background: #09101c; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+  .ord-abbr-item b { color: var(--blue); margin-right: 4px; }
+
   /* ==================== 2. WAR ROOM (1:1 full_dashboard_sample) ==================== */
   .hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   .exp-row { display: flex; justify-content: space-between; align-items: baseline; }
@@ -257,7 +302,7 @@
   .rbar-wrap { margin-top: 10px; }
   .rbar-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--dim); margin-bottom: 4px; }
   .rbar { position: relative; height: 10px; border-radius: 99px; background: #070d17; border: 1px solid var(--line); }
-  .r-fr { position: absolute; left: 25%; top: 0; bottom: 0; width: 50%; background: repeating-linear-gradient(135deg, rgba(56,211,159,.14) 0 4px, transparent 4px 8px); }
+  .r-fr { display: none; }
   .r-zero { position: absolute; left: 25%; top: -3px; bottom: -3px; width: 1.5px; background: var(--line-2); }
   .r-2r { position: absolute; left: 75%; top: -3px; bottom: -3px; width: 1.5px; background: rgba(96,165,250,.6); }
   .r-fill { position: absolute; top: 0; bottom: 0; border-radius: 99px; }
@@ -282,13 +327,21 @@
   .oco-leg.buy { border-left-color: var(--blue); } .oco-leg.tp { border-left-color: var(--green); } .oco-leg.sl { border-left-color: var(--red); }
 
   /* ==================== 5. CALENDAR (1:1 calendar_final_sample + TRUE ISO Mon-Fri) ==================== */
-  .cal-grid { display: grid; grid-template-columns: repeat(5, 1fr) 54px; gap: 5px; }
-  .cal-hdr { font-size: 11px; color: var(--muted); text-align: center; font-weight: 700; padding-bottom: 3px; }
-  .cal-cell { min-height: 58px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 5px 5px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; border-left: 3px solid transparent; }
+  .cal-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(52px, 1.12fr); gap: 4px; width: 100%; }
+  .cal-hdr { font-size: 10.5px; color: var(--muted); text-align: center; font-weight: 700; padding-bottom: 3px; }
+  .cal-cell { min-width: 0; min-height: 54px; overflow: hidden; background: rgba(255,255,255,0.03); border: 1px solid var(--line); border-radius: 7px; padding: 4px 3px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; border-left: 3px solid transparent; }
+  .cal-cell span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .cal-cell.win { border-left-color: var(--green); } .cal-cell.loss { border-left-color: var(--red); } .cal-cell.flat { border-left-color: var(--line-2); }
-  .cal-cell.sel { border-color: var(--blue); box-shadow: 0 0 0 1px rgba(96,165,250,.4); }
-  .cal-cell.empty { opacity: .2; cursor: default; }
-  .cal-wk { min-height: 58px; background: #09101c; border: 1px solid var(--line-2); border-radius: 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; }
+  .cal-cell.sel { border-color: var(--blue); box-shadow: 0 0 0 1.5px rgba(96,165,250,.55); }
+  .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+  .cal-wk { min-width: 0; min-height: 54px; overflow: hidden; background: #09101c; border: 1px solid var(--line-2); border-radius: 7px; padding: 4px 2px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; }
+  .cal-wk b { white-space: nowrap; font-size: 10px !important; }
+  .edge-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 8px; }
+  @media (min-width: 860px) { .edge-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .ekpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; }
+  .ekpi-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 10.5px; color: var(--muted); font-weight: 700; }
+  .ekpi-val { font-size: 18px; font-weight: 800; margin: 3px 0 2px; font-variant-numeric: tabular-nums; }
+  .ekpi-sub { font-size: 10.5px; color: #7e8ea8; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .short-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; gap: 8px; }
   .short-row:last-child { border-bottom: 0; }
 
@@ -334,9 +387,12 @@
   <main class="main">
     <!-- Mobile Finalized Header -->
     <div class="m-top">
-      <div class="status-line">
-        <div class="st-left"><span class="st-dot"></span><span id="mStatL">載入中…</span></div>
-        <div class="st-right tnum" id="mStatR">—</div>
+      <div class="live-bar">
+        <div class="live-left">
+          <span class="live-status" id="mListDate"><span class="ls-lbl">名單</span>—</span>
+          <span class="live-status" id="mLiveStatus"><span class="ls-dot"></span>美股休盤</span>
+        </div>
+        <button type="button" class="live-btn" id="mLiveBtn" onclick="refreshLiveStatus(true)">刷新</button>
       </div>
       <div class="nav-underline" id="mNavList">
         <button data-tab="scr" class="active">選股</button>
@@ -412,12 +468,63 @@ function setTab(t) {
 }
 document.querySelectorAll('#mNavList button, #dNavList button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
 
+function getUsMarketSession() {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York',
+      weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
+    }).formatToParts(new Date());
+    const gp = t => (parts.find(x => x.type === t) || {}).value || '';
+    const wd = gp('weekday');
+    if (wd === 'Sat' || wd === 'Sun') return 'CLOSED';
+    const hm = (parseInt(gp('hour') || '0', 10) % 24) * 100 + parseInt(gp('minute') || '0', 10);
+    if (hm >= 930 && hm < 1600) return 'REGULAR';
+    if (hm >= 400 && hm < 930) return 'PRE';
+    if (hm >= 1600 && hm < 2000) return 'POST';
+    return 'CLOSED';
+  } catch (e) { return 'CLOSED'; }
+}
+function refreshLiveStatus(manual) {
+  const el = document.getElementById('mLiveStatus');
+  const btn = document.getElementById('mLiveBtn');
+  if (!el) return;
+  const sess = getUsMarketSession();
+  const map = {
+    REGULAR: ['live', '盤中即時'],
+    PRE: ['warn', '盤前報價'],
+    POST: ['warn', '盤後報價'],
+    CLOSED: ['', '美股休盤'],
+  };
+  const [cls, txt] = map[sess] || map.CLOSED;
+  el.innerHTML = `<span class="ls-dot${cls ? ' ' + cls : ''}"></span>${txt}`;
+  if (manual && btn) {
+    btn.textContent = '更新中';
+    Promise.all([
+      fetchJson('data/snapshot.json', STATE.snap),
+      fetchJson('data/orders_active.json', STATE.orders),
+      fetchJson('data/watchlist_charts.json', STATE.wc),
+    ]).then(([sn, od, wc]) => {
+      if (sn) STATE.snap = sn;
+      if (od) STATE.orders = od;
+      if (wc) STATE.wc = wc;
+      btn.textContent = '已更新';
+      setTimeout(() => { btn.textContent = '刷新'; }, 1000);
+      renderAll();
+    }).catch(() => {
+      btn.textContent = '刷新';
+    });
+  }
+}
 function updateHeader() {
   const pf = STATE.snap.portfolio, rg = STATE.snap.regime;
   const ti = TIER_MAP[rg.ibd_tier || rg.tier] || TIER_MAP.YELLOW_40_60;
   const expPct = (pf.market_value / pf.nav * 100).toFixed(1);
-  document.getElementById('mStatL').innerHTML = `<b>${ti.short}</b> ${ti.range} · 曝險 ${expPct}%`;
-  document.getElementById('mStatR').innerHTML = `<span>${fmtM(pf.nav)}</span><span class="${pf.total_return_pct>=0?'up':'dn'}">${fmtPct(pf.total_return_pct)}</span>`;
+  const ldEl = document.getElementById('mListDate');
+  if (ldEl) {
+    const asof = (STATE.snap && STATE.snap.as_of_date) ? STATE.snap.as_of_date.slice(5).replace('-', '/') : '—';
+    ldEl.innerHTML = `<span class="ls-lbl">名單</span>${asof}`;
+  }
+  refreshLiveStatus(false);
   document.getElementById('dNav').innerHTML = `${fmtM(pf.nav)} <span class="${pf.total_return_pct>=0?'up':'dn'}" style="font-size:12.5px;">${fmtPct(pf.total_return_pct)}</span>`;
   document.getElementById('dSub').textContent = `${ti.lbl} · 曝險 ${expPct}%`;
   document.getElementById('dMeta').textContent = `${STATE.snap.as_of_date} 收盤基準 · ${(STATE.orders.next_trade_date||'').slice(5).replace('-','/')} 盤前計畫`;
@@ -518,7 +625,7 @@ function renderScr() {
           <div class="v2-tv-rs-tip" id="rsTip"></div>
           <div class="v2-tv-vol-badge" id="volBadge"></div>
           <div class="tv-al-corner">
-            <button type="button" class="tv-al-btn" id="btnAuto" onclick="event.stopPropagation();tvAuto();">A</button>
+            <button type="button" class="tv-al-btn on" id="btnAuto" onclick="event.stopPropagation();tvAuto();">A</button>
             <button type="button" class="tv-al-btn ${STATE.isLog?'on':''}" id="btnLog" onclick="event.stopPropagation();tvToggleLog();">L</button>
           </div>
         </div>
@@ -586,6 +693,7 @@ function setScrTf(nextTf) {
 function tvAuto() {
   if (!tvChart) return;
   const el = document.getElementById('tvCanvas');
+  const ba = document.getElementById('btnAuto'); if (ba) ba.classList.add('on');
   const n = STATE.lastBarCount || (STATE.tf === '1Y' ? 52 : (STATE.tf === '6M' ? 130 : 65));
   const rp = calcRightPad(n, el ? el.clientWidth : 340);
   tvChart.priceScale('right').applyOptions({ autoScale: true });
@@ -649,6 +757,7 @@ function mountTv() {
       horzLine: { color:'rgba(173,201,235,0.35)', width:1, style:LWC.LineStyle.Dashed, labelBackgroundColor:'#1e293b' },
     },
     rightPriceScale: {
+      autoScale: true,
       borderColor:'rgba(173,201,235,0.14)',
       mode: STATE.isLog ? LWC.PriceScaleMode.Logarithmic : LWC.PriceScaleMode.Normal,
       scaleMargins: { top: 0.16, bottom: 0.24 },
@@ -922,33 +1031,132 @@ function renderPos() {
 }
 
 /* ==================== 4. ORDERS ==================== */
+function copyOrdCmd() {
+  const el = document.getElementById('ordCmdText');
+  if (!el) return;
+  const txt = el.textContent || '';
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => {
+      const b = document.getElementById('btnCopyOrd');
+      if (b) { b.textContent = '已複製 ✓'; setTimeout(() => { b.textContent = '複製指令'; }, 1400); }
+    }).catch(() => {});
+  }
+}
 function renderOrd() {
   const od = STATE.orders, all = od.orders || [];
   const buys = all.filter(o=>o.order_type==='BUY_STP_LMT');
   const rests = all.filter(o=>o.order_type!=='BUY_STP_LMT');
-  const nav = STATE.snap.portfolio.nav;
-  const newExp = buys.reduce((s,o)=>s+(o.limit_price||o.trigger)*o.qty,0)/nav*100;
-  const newRisk = buys.reduce((s,o)=>s+Math.max(0,(o.limit_price||o.trigger)-o.stop_loss)*o.qty,0)/nav*100;
+  const nav = STATE.snap.portfolio.nav || 100000;
+  const getSl = o => {
+    const v = (o.initial_sl != null && o.initial_sl !== '') ? o.initial_sl : o.stop_loss;
+    return (v != null && isFinite(Number(v))) ? Number(v) : null;
+  };
+  const newExp = buys.reduce((s,o)=>s+(Number(o.limit_price||o.trigger)||0)*(Number(o.qty)||0),0)/nav*100;
+  const newRisk = buys.reduce((s,o)=>{
+    const sl = getSl(o), px = Number(o.limit_price||o.trigger)||0;
+    return s + (sl != null ? Math.max(0, px - sl) * (Number(o.qty)||0) : 0);
+  },0)/nav*100;
+  const maxSlPct = buys.reduce((m,o)=>{
+    const sl = getSl(o), px = Number(o.limit_price||o.trigger)||0;
+    return (sl != null && px > 0) ? Math.max(m, Math.abs((sl/px - 1)*100)) : m;
+  },0);
+
   const ocoMap = {};
   rests.forEach(o => {
-    const k = o.lot_id || o.ticker;
-    (ocoMap[k] = ocoMap[k] || { ticker:o.ticker, lot:o.lot_id, tp:null, sl:null });
+    const k = o.oco_group || o.lot_id || o.ticker;
+    (ocoMap[k] = ocoMap[k] || { ticker:o.ticker, lot:o.lot_id, oco:o.oco_group, tp:null, sl:null });
     if (o.order_type==='SELL_LMT') ocoMap[k].tp = o; else ocoMap[k].sl = o;
   });
 
-  const buyCards = buys.map(o => `<div class="oco-card">
-    <div class="oco-top"><div><b style="font-size:14.5px;">${o.ticker}</b> <span class="pill pill-blue" style="padding:1px 6px;font-size:10px;">NEW ENTRY</span></div><span class="pill pill-amber" style="padding:1px 6px;font-size:10px;">PENDING</span></div>
-    <div class="oco-body tnum">
-      <div class="oco-leg buy"><b class="blu">BUY</b><span>${o.qty} 股 · 觸發 $${Number(o.trigger).toFixed(2)}</span><b>限 $${Number(o.limit_price).toFixed(2)}</b></div>
-      <div class="oco-leg sl"><b class="dn">SL</b><span>保護止損</span><b class="dn">$${Number(o.stop_loss).toFixed(2)} (${((o.stop_loss/(o.limit_price||o.trigger)-1)*100).toFixed(2)}%)</b></div>
+  const posMap = {};
+  ((STATE.snap && STATE.snap.portfolio && STATE.snap.portfolio.open_positions) || []).forEach(p => {
+    posMap[p.lot_id || p.ticker] = p;
+    posMap[p.ticker] = posMap[p.ticker] || p;
+  });
+
+  const buyCards = buys.map(o => {
+    const sl = getSl(o), px = Number(o.limit_price||o.trigger)||0;
+    const slPct = (sl != null && px > 0) ? ((sl/px - 1)*100).toFixed(2)+'%' : '—';
+    const dt = (o.date || od.next_trade_date || '').slice(5).replace('-', '/');
+    return `<div class="oco-card" style="padding:0;overflow:hidden;">
+      <div class="tos-hdr">
+        <div class="tos-hdr-left">
+          <span class="tos-badge b-new">${o.status||'PENDING'}</span>
+          <span class="tos-sym">${o.ticker}</span>
+          <span class="tos-pos">NEW ${o.qty}sh</span>
+        </div>
+        <span class="tos-type">STP-LMT</span>
+      </div>
+      <div class="tos-meta"><span>TIF: DAY ${dt} · ${o.lot_id||''}</span></div>
+      <div class="tos-leg-box">
+        <div class="tos-row">
+          <span class="tos-lbl lbl-buy">BUY</span>
+          <div class="tos-single"><span class="blu">BUY STP-LMT ${o.qty}sh @$${Number(o.trigger).toFixed(2)} / $${Number(o.limit_price).toFixed(2)}</span></div>
+        </div>
+        <div class="tos-row">
+          <span class="tos-lbl lbl-sl">SL</span>
+          <div class="tos-single"><span class="dn">SELL STP ${o.qty}sh @${sl!=null?'$'+sl.toFixed(2)+' ('+slPct+')':'—'}</span></div>
+        </div>
+      </div>
+      ${o.note ? `<div class="ord-note" style="padding:5px 11px 8px;">${o.note}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  const restCards = Object.values(ocoMap).map(g => {
+    const pos = posMap[g.lot] || posMap[g.ticker];
+    const posTxt = pos ? `POS ${pos.qty}sh · ENTRY $${Number(pos.entry||pos.avg_cost||0).toFixed(2)}` : (g.lot || '');
+    const dt = ((g.tp&&g.tp.date)||(g.sl&&g.sl.date)||od.next_trade_date||'').slice(5).replace('-', '/');
+    const tpRatio = (pos && g.tp && pos.qty) ? (Math.round(g.tp.qty/pos.qty*100)===50 ? '1/2' : (Math.round(g.tp.qty/pos.qty*100)===33 ? '1/3' : '')) : '';
+    const slIsBe = pos && g.sl && Math.abs(Number(g.sl.trigger) - Number(pos.entry||pos.avg_cost||0)) < 0.05;
+    return `<div class="oco-card" style="padding:0;overflow:hidden;">
+      <div class="tos-hdr">
+        <div class="tos-hdr-left">
+          <span class="tos-badge b-working">WORKING</span>
+          <span class="tos-sym">${g.ticker}</span>
+          <span class="tos-pos">${posTxt}</span>
+        </div>
+        <span class="tos-type">OCO</span>
+      </div>
+      <div class="tos-meta"><span>TIF: GTC ${dt} · #${g.oco||g.lot||''}</span></div>
+      <div class="tos-leg-box">
+        <div class="tos-row">
+          <span class="tos-lbl lbl-oco">OCO 1</span>
+          <div class="tos-oco-brk">
+            ${g.tp ? `<div class="up">SELL LMT ${tpRatio?tpRatio+'('+g.tp.qty+')':g.tp.qty+'sh'} @$${Number(g.tp.limit_price).toFixed(2)}</div>` : ''}
+            ${g.sl ? `<div class="${slIsBe?'amb':'dn'}">SELL STP ${g.sl.qty}sh @$${Number(g.sl.trigger).toFixed(2)}${slIsBe?' (BE)':''}</div>` : ''}
+          </div>
+        </div>
+      </div>
+      ${(g.tp&&g.tp.note)||(g.sl&&g.sl.note) ? `<div class="ord-note" style="padding:5px 11px 8px;">${[g.tp&&g.tp.note, g.sl&&g.sl.note].filter(Boolean).join(' · ')}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  // Broker shorthand command text
+  const cmdLines = [];
+  if (buys.length) {
+    cmdLines.push(`# ${od.next_trade_date} 新建倉 BUY STP LMT`);
+    buys.forEach(o => {
+      const sl = getSl(o);
+      cmdLines.push(`BUY ${o.qty} ${o.ticker} STP-LMT @ ${Number(o.trigger).toFixed(2)}/${Number(o.limit_price).toFixed(2)} | SL ${sl!=null?sl.toFixed(2):'—'} (GTC)`);
+    });
+  }
+  const ocoVals = Object.values(ocoMap);
+  if (ocoVals.length) {
+    cmdLines.push('', '# 持倉保護 OCO');
+    ocoVals.forEach(g => {
+      const parts = [];
+      if (g.tp) parts.push(`LMT ${g.tp.qty} @ ${Number(g.tp.limit_price).toFixed(2)}`);
+      if (g.sl) parts.push(`STP ${g.sl.qty} @ ${Number(g.sl.trigger).toFixed(2)}`);
+      cmdLines.push(`OCO ${g.ticker} [${g.lot||''}]: ${parts.join(' / ')}`);
+    });
+  }
+  const skipped = od.skipped_candidates || [];
+  const histRows = (STATE.trades || []).slice().reverse().map(t => `<div class="oco-card" style="padding:9px 11px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;" class="tnum">
+      <div><b>${t.ticker}</b> <span class="mut" style="font-size:11px;">${t.action||t.side||''} · ${t.qty||''}股</span></div>
+      <span class="mut" style="font-size:11px;">${t.date||''}</span>
     </div>
-  </div>`).join('');
-  const restCards = Object.values(ocoMap).map(g => `<div class="oco-card">
-    <div class="oco-top"><div><b style="font-size:14px;">${g.ticker}</b> <span class="mut" style="font-size:11px;">${g.lot||''}</span></div><span class="pill pill-dim" style="padding:1px 6px;font-size:10px;">OCO</span></div>
-    <div class="oco-body tnum">
-      ${g.tp ? `<div class="oco-leg tp"><b class="up">LMT</b><span>${g.tp.qty} 股 · 減半賣出 (TP)</span><b class="up">$${Number(g.tp.limit_price).toFixed(2)}</b></div>` : ''}
-      ${g.sl ? `<div class="oco-leg sl"><b class="dn">STP</b><span>${g.sl.qty} 股 · 保護止損</span><b class="dn">$${Number(g.sl.trigger).toFixed(2)}</b></div>` : ''}
-    </div>
+    <div class="mut tnum" style="font-size:11.5px;margin-top:3px;">成交價 $${Number(t.price||0).toFixed(2)}${t.note?' · '+t.note:''}</div>
   </div>`).join('');
 
   document.getElementById('tab-ord').innerHTML = `
@@ -964,17 +1172,33 @@ function renderOrd() {
       ${STATE.gateOpen ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px;font-size:12px;" class="mut tnum">
         <div><span class="up">✓</span> 單日新曝險 <b style="color:var(--text);">${newExp.toFixed(2)}%</b> ≤ 上限 10.00%</div>
         <div><span class="up">✓</span> 單日新風險 <b style="color:var(--text);">${newRisk.toFixed(2)}%</b> ≤ 上限 1.00%</div>
-        <div><span class="up">✓</span> 硬止損幅度均 ≤ 7.00%</div>
+        <div><span class="up">✓</span> 最大硬止損幅度 <b style="color:var(--text);">${maxSlPct.toFixed(2)}%</b> ≤ 7.00%</div>
       </div>` : ''}
     </div>
     <div class="subtabs" style="grid-template-columns:1fr 1fr;">
       <button class="subtab ${STATE.ordTab==='active'?'active':''}" onclick="STATE.ordTab='active';renderOrd();">掛單中 ${all.length}</button>
       <button class="subtab ${STATE.ordTab==='hist'?'active':''}" onclick="STATE.ordTab='hist';renderOrd();">歷史紀錄 ${STATE.trades.length}</button>
     </div>
-    ${STATE.ordTab==='active'
-      ? `<div class="mut" style="font-size:11px;font-weight:800;">NEW ENTRY · 新買進（${buys.length} 筆）</div><div class="g2">${buyCards}</div>
-         <div class="mut" style="font-size:11px;font-weight:800;margin-top:4px;">WORKING · 持倉保護 OCO（${Object.keys(ocoMap).length} 組 / ${rests.length} 筆）</div><div class="g2">${restCards}</div>`
-      : `<div class="card">${STATE.trades.slice().reverse().map(t=>`<div class="short-row tnum"><span><b>${t.ticker}</b> <span class="pill ${t.side==='BUY'?'pill-blue':'pill-red'}" style="padding:0 6px;font-size:10px;">${t.side}</span> ${t.qty} 股 · ${t.date}</span><span class="mut">$${Number(t.price||0).toFixed(2)}</span></div>`).join('')}</div>`}`;
+    ${STATE.ordTab==='active' ? `
+      <div class="sec-kicker">NEW ENTRY · 新買進（${buys.length} 筆）</div>
+      ${buyCards || '<div class="card mut" style="font-size:12.5px;text-align:center;">今日無新買進委託</div>'}
+      <div class="sec-kicker">WORKING · 持倉保護 OCO（${ocoVals.length} 組 / ${rests.length} 筆）</div>
+      ${restCards || '<div class="card mut" style="font-size:12.5px;text-align:center;">目前無持倉 OCO</div>'}
+      <div class="sec-kicker" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>交易指令與簡寫（OCO / STP-LMT）</span>
+        <button class="fpill" id="btnCopyOrd" style="padding:3px 9px;font-size:11px;" onclick="copyOrdCmd();">複製指令</button>
+      </div>
+      <div class="card" style="padding:10px;">
+        <div class="ord-cmd-box" id="ordCmdText">${cmdLines.join('\n')}</div>
+        <div class="ord-abbr-grid">
+          <div class="ord-abbr-item"><b>STP-LMT</b>觸價限價買進（防跳空追高）</div>
+          <div class="ord-abbr-item"><b>OCO</b>二擇一取消單（TP / STP 連動）</div>
+          <div class="ord-abbr-item"><b>LMT (TP)</b>目標價限價賣出鎖利</div>
+          <div class="ord-abbr-item"><b>STP / SL</b>觸價保護止損出場</div>
+        </div>
+      </div>
+      ${skipped.length ? `<div class="sec-kicker">跳過候選（${skipped.length} 檔）</div><div class="card" style="padding:9px 11px;display:flex;flex-direction:column;gap:5px;font-size:12px;">${skipped.map(x=>`<div><b>${x.ticker}</b> <span class="mut">· ${x.reason||''}</span></div>`).join('')}</div>` : ''}
+    ` : (histRows || '<div class="card mut" style="font-size:12.5px;text-align:center;">尚無歷史成交紀錄</div>')}`;
 }
 
 /* ==================== 5. CALENDAR (TRUE ISO Mon-Fri) ==================== */
@@ -1007,7 +1231,7 @@ function renderCal() {
     const arr = byWeek[wk], wSum = arr.filter(Boolean).reduce((s,d)=>s+d.diff,0);
     return arr.map(d => !d ? '<div class="cal-cell empty"></div>' : `<div class="cal-cell ${d.isBase?'flat':(d.diff>=0?'win':'loss')} ${STATE.calSel===d.full?'sel':''}" onclick="STATE.calSel='${d.full}';renderCal();">
       <span class="mut tnum" style="font-size:10px;">${d.date}</span>
-      <span class="tnum ${d.isBase?'':(d.diff>=0?'up':'dn')}" style="font-size:11px;font-weight:800;line-height:1.2;">${d.isBase?'起算':(fmtM(d.diff,true)+'<br>'+fmtPct(d.pct))}</span>
+      <span class="tnum ${d.isBase?'':(d.diff>=0?'up':'dn')}" style="font-size:9.5px;font-weight:800;line-height:1.25;">${d.isBase?'起算':(fmtM(d.diff,true)+'<br><span style="font-size:8.5px;opacity:.85;">'+fmtPct(d.pct)+'</span>')}</span>
     </div>`).join('') + `<div class="cal-wk tnum"><span class="mut" style="font-size:10px;">W${wi+1}</span><b class="${wSum>=0?'up':'dn'}" style="font-size:11px;">${fmtM(wSum,true)}</b></div>`;
   }).join('');
   const selTrades = STATE.trades.filter(t => t.date === STATE.calSel);
@@ -1132,6 +1356,21 @@ function renderRev() {
         <button class="${STATE.repScope==='closed'?'active':''}" onclick="STATE.repScope='closed';renderRev();">僅已平倉 (${closed.length}筆)</button>
       </div>
     </div>
+    <div class="edge-kpis">
+      ${(() => {
+        const sc = calcStats(lots), allSc = calcStats(open.concat(closed)), clSc = calcStats(closed);
+        const wC = lots.filter(x=>(Number(x.realized||0)+Number(x.unrealized||0))>0).length;
+        const lC = lots.filter(x=>(Number(x.realized||0)+Number(x.unrealized||0))<0).length;
+        const gW = lots.reduce((a,x)=>a+Math.max(0,Number(x.realized||0)+Number(x.unrealized||0)),0);
+        const gL = Math.abs(lots.reduce((a,x)=>a+Math.min(0,Number(x.realized||0)+Number(x.unrealized||0)),0));
+        return `
+          <div class="ekpi"><div class="ekpi-top"><span>交易總筆數</span><span>${STATE.repScope==='all'?'全口徑':'已平倉'}</span></div><div class="ekpi-val" style="color:#7dd3fc;">${sc.n} 筆</div><div class="ekpi-sub">已平 ${closed.length} ｜ 持倉 ${open.length}（${wC}W/${lC}L）</div></div>
+          <div class="ekpi"><div class="ekpi-top"><span>勝率 Win %</span><span>${wC}W / ${lC}L</span></div><div class="ekpi-val ${parseFloat(sc.wr)>=40?'up':'dn'}">${sc.wr}</div><div class="ekpi-sub">${STATE.repScope==='all'?'已平倉 '+clSc.wr:'含持倉 '+allSc.wr}</div></div>
+          <div class="ekpi"><div class="ekpi-top"><span>整體盈虧比 PF</span><span>總盈 ÷ 總虧</span></div><div class="ekpi-val ${parseFloat(sc.pfVal)>=1.5?'up':(parseFloat(sc.pfVal)>=1?'amb':'dn')}">${sc.pfVal}</div><div class="ekpi-sub">盈 ${fmtM(gW)} ÷ 虧 ${fmtM(gL)}</div></div>
+          <div class="ekpi"><div class="ekpi-top"><span>平均賺賠比 RRR</span><span>總 R 倍數</span></div><div class="ekpi-val" style="color:#f8fafc;">${sc.rrr}</div><div class="ekpi-sub">均盈 ${sc.avgW} / 均虧 ${sc.avgL} · ${sc.rSum}</div></div>
+        `;
+      })()}
+    </div>
     <div class="g2">
       <div class="card"><div class="card-head"><span class="card-title">每日淨累積損益</span><b class="tnum ${cumPnl[cumPnl.length-1]>=0?'up':'dn'}">${fmtM2(cumPnl[cumPnl.length-1]||0,true)}</b></div>${miniLineSvg(cumPnl,dates,'#38d39f',true,false)}</div>
       <div class="card"><div class="card-head"><span class="card-title">相對回撤</span><b class="tnum dn">最大 ${maxDd.toFixed(2)}%</b></div>${miniLineSvg(ddPct,dates,'#ff6b81',true,false)}</div>
@@ -1170,7 +1409,13 @@ function renderRules() {
   const rg = STATE.snap.regime || {}, tierKey = rg.ibd_tier || rg.tier || 'YELLOW_40_60';
   const ti = TIER_MAP[tierKey] || TIER_MAP.YELLOW_40_60;
   const tbl = Object.entries(TIER_MAP).map(([k,v])=>`<div class="t-row ${k===tierKey?'now':''}"><b style="color:${v.color};">${v.lbl}${k===tierKey?' ●':''}</b><span class="tnum">${v.risk}</span><span class="tnum">${v.dayExp}</span><span class="tnum">${v.maxHeat}</span></div>`).join('');
-  const chs = ((STATE.rules && STATE.rules.chapters)||[]).filter(c=>!STATE.rulQ || (c.title+c.body).toLowerCase().includes(STATE.rulQ.toLowerCase()));
+  const rawChs = Array.isArray(STATE.rules) ? STATE.rules : ((STATE.rules && STATE.rules.chapters) || []);
+  const q = (STATE.rulQ || '').trim().toLowerCase();
+  const chs = rawChs.filter(c => {
+    if (!q) return true;
+    const plain = ((c.title || '') + ' ' + (c.html || c.body || '').replace(/<[^>]+>/g, ' ')).toLowerCase();
+    return plain.includes(q);
+  });
   document.getElementById('tab-rul').innerHTML = `
     <div class="hero">
       <div style="display:flex;justify-content:space-between;align-items:center;"><b style="font-size:15px;">當前生效速查卡</b><span class="pill pill-amber">${ti.lbl}</span></div>
@@ -1183,11 +1428,11 @@ function renderRules() {
     </div>
     <div class="card" style="padding:0;overflow:hidden;"><div class="t-row" style="background:var(--panel);color:var(--muted);font-size:11px;font-weight:700;"><span>五燈水位</span><span>單筆</span><span>單日</span><span>總風險</span></div>${tbl}</div>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-      <input class="scr-input" placeholder="搜尋 10 章規則關鍵字" value="${STATE.rulQ}" oninput="STATE.rulQ=this.value;renderRules();" />
+      <input class="scr-input" placeholder="搜尋 ${rawChs.length || 10} 章規則關鍵字" value="${STATE.rulQ}" oninput="STATE.rulQ=this.value;renderRules();" />
       <button class="fpill" onclick="document.querySelectorAll('.rul-ch').forEach(x=>x.classList.add('open'))">全展</button>
       <button class="fpill" onclick="document.querySelectorAll('.rul-ch').forEach(x=>x.classList.remove('open'))">全收</button>
     </div>
-    <div style="display:flex;flex-direction:column;gap:8px;">${chs.map(c=>`<div class="rul-ch" onclick="this.classList.toggle('open')"><div class="rul-ch-h"><span>${c.title}</span><span class="mut">▾</span></div><div class="rul-ch-b">${(c.body||'').replace(/</g,'&lt;')}</div></div>`).join('')}</div>`;
+    <div style="display:flex;flex-direction:column;gap:8px;">${chs.length ? chs.map(c=>`<div class="rul-ch" onclick="this.classList.toggle('open')"><div class="rul-ch-h"><span>${c.title}</span><span class="mut">▾</span></div><div class="rul-ch-b">${c.html || (c.body||'').replace(/</g,'&lt;')}</div></div>`).join('') : '<div class="card mut" style="font-size:12.5px;text-align:center;">找不到符合的規則章節</div>'}</div>`;
 }
 
 async function fetchJson(path, fallback) {
