@@ -95,8 +95,8 @@
   .live-btn:active { opacity: 0.7; }
   .nav-underline { display: grid; grid-template-columns: repeat(7, 1fr); padding: 0 4px; }
   .nav-underline button {
-    text-align: center; font-size: 12px; font-weight: 600; color: var(--muted);
-    padding: 6px 0 8px; white-space: nowrap; border-bottom: 2px solid transparent;
+    text-align: center; font-size: 14.5px; font-weight: 700; color: var(--muted);
+    padding: 8px 0 9px; white-space: nowrap; border-bottom: 2px solid transparent;
     transition: color .16s var(--ease), border-color .16s var(--ease);
   }
   .nav-underline button.active { color: var(--text); font-weight: 800; border-bottom-color: var(--blue); }
@@ -546,11 +546,24 @@ const fmtM2 = (n, s=false) => { const v=Number(n||0); return (s&&v>=0?'+':'') + 
 const fmtPct = (n, d=2) => `${Number(n||0)>=0?'+':''}${Number(n||0).toFixed(d)}%`;
 const fmtVol = v => v>=1e6 ? (v/1e6).toFixed(2)+'M' : (v>=1e3 ? (v/1e3).toFixed(0)+'K' : String(v));
 
+const VALID_TABS = new Set(['scr','war','pos','ord','cal','rev','rules']);
+function getSavedTab() {
+  const h = (window.location.hash || '').replace(/^#/, '');
+  if (VALID_TABS.has(h)) return h;
+  try {
+    const s = sessionStorage.getItem('activeTab');
+    if (s && VALID_TABS.has(s)) return s;
+  } catch(_) {}
+  return 'scr';
+}
 function setTab(t) {
+  if (!VALID_TABS.has(t)) t = 'scr';
   STATE.tab = t;
   document.querySelectorAll('.pane').forEach(el => el.classList.toggle('active', el.id === 'tab-'+t));
   document.querySelectorAll('#mNavList button, #dNavList button').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
   document.getElementById('dTitle').textContent = TITLES[t] || t;
+  try { sessionStorage.setItem('activeTab', t); } catch(_) {}
+  try { history.replaceState(null, '', '#' + t); } catch(_) {}
   if (t === 'scr') requestAnimationFrame(mountTv);
 }
 document.querySelectorAll('#mNavList button, #dNavList button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
@@ -1782,6 +1795,7 @@ function initPullToRefresh() {
       ico.className = 'ptr-spin';
       ico.textContent = '';
       txt.textContent = '重新整理中…';
+      try { sessionStorage.setItem('activeTab', STATE.tab || 'scr'); } catch(_) {}
       setTimeout(() => { window.location.reload(); }, 180);
     } else {
       bar.classList.remove('ready');
@@ -1792,6 +1806,7 @@ function initPullToRefresh() {
   document.addEventListener('touchend', endPull, { passive: true });
   document.addEventListener('touchcancel', endPull, { passive: true });
 }
+setTab(getSavedTab());
 initPullToRefresh();
 boot();
 </script>
