@@ -1,0 +1,31 @@
+name: Build Watchlist Fundamentals & Earnings Guard
+
+on:
+  schedule:
+    - cron: '55 21 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fundamentals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Build fundamentals.json
+        run: python3 scripts/build_fundamentals.py
+      - name: Commit updated fundamentals data
+        run: |
+          if [ -n "$(git status --porcelain data/fundamentals.json docs/data/fundamentals.json 2>/dev/null)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/fundamentals.json docs/data/fundamentals.json
+            git commit -m "chore: update daily fundamentals.json"
+            git push
+          fi
