@@ -226,11 +226,13 @@
   .v2-tv-hud:empty { display: none; }
   .v2-tv-hud {
     position: absolute; top: 6px; left: 6px; z-index: 6;
-    background: rgba(9, 15, 28, 0.82); border: 1px solid rgba(148, 163, 184, 0.22);
-    border-radius: 6px; padding: 2px 5px; font-size: 10px; letter-spacing: -0.02em; color: #cbd5e1;
-    font-variant-numeric: tabular-nums; white-space: nowrap; max-width: calc(100% - 58px);
-    overflow: hidden; text-overflow: ellipsis; pointer-events: none; backdrop-filter: blur(4px);
+    display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 5px; row-gap: 1px;
+    background: rgba(9, 15, 28, 0.84); border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 6px; padding: 3px 6px; font-size: 10px; line-height: 1.3; letter-spacing: -0.015em; color: #cbd5e1;
+    font-variant-numeric: tabular-nums; max-width: calc(100% - 62px);
+    pointer-events: none; backdrop-filter: blur(4px);
   }
+  .v2-tv-hud span { white-space: nowrap; }
   .v2-tv-hud strong { color: #eef2f7; font-weight: 700; }
   .v2-tv-line-tag {
     position: absolute; right: 54px; z-index: 5; transform: translateY(-50%);
@@ -259,7 +261,7 @@
     .tf { font-size: 12.5px; padding: 3px 9px; }
     .v2-tv-hud {
       top: 8px; left: 10px; border-radius: 7px; padding: 4px 10px;
-      font-size: 13px; max-width: calc(100% - 76px);
+      column-gap: 8px; font-size: 13px; max-width: calc(100% - 76px);
     }
     .v2-tv-line-tag {
       right: 62px; font-size: 12px; padding: 4px 7px; border-radius: 4px;
@@ -1310,7 +1312,7 @@ function mountTv() {
     if (!bar) return;
     const pc = prev ? prev.close : bar.open, chg = pc ? (bar.close/pc - 1)*100 : 0;
     const col = chg >= 0 ? '#38d39f' : '#ff6b81';
-    hud.innerHTML = `O<strong>${bar.open.toFixed(2)}</strong> H<strong>${bar.high.toFixed(2)}</strong> L<strong>${bar.low.toFixed(2)}</strong> C<strong style="color:${col}">${bar.close.toFixed(2)}(${fmtPct(chg,1)})</strong> V<strong>${fmtVol(bar.volume)}</strong>${atrPct!=null?` ATR<strong style="color:#38bdf8">${atrPct.toFixed(1)}%</strong>`:''}`;
+    hud.innerHTML = `<span>O<strong>${bar.open.toFixed(2)}</strong></span><span>H<strong>${bar.high.toFixed(2)}</strong></span><span>L<strong>${bar.low.toFixed(2)}</strong></span><span>C<strong style="color:${col}">${bar.close.toFixed(2)}(${fmtPct(chg,1)})</strong></span><span>V<strong>${fmtVol(bar.volume)}</strong></span>${atrPct!=null?`<span>ATR<strong style="color:#38bdf8">${atrPct.toFixed(1)}%</strong></span>`:''}`;
   };
   setHud(lastBar, viewBars[viewBars.length - 2]);
 
@@ -1518,7 +1520,7 @@ function renderWar() {
     ? `<div class="breadth-summary"><span class="fact-pill">事實</span>收盤創 52 週新低 <b>${totalNl}</b> 檔、新高 <b>${totalNh}</b> 檔。${topLow && topLow.low>0 ? `新低最多的產業是<b>${topLow.name}</b>（${topLow.low} 檔）` : ''}${topLow && topLow.low>0 && topHigh && topHigh.high>0 ? '，' : ''}${topHigh && topHigh.high>0 ? `新高最多的是<b>${topHigh.name}</b>（${topHigh.high} 檔）` : ''}。</div>`
     : '';
 
-  const segLabel = v => v >= 8 ? `${v.toFixed(2)}%` : (v >= 5 ? `${v.toFixed(1)}%` : '');
+  const segLabel = v => v >= 16 ? `${v.toFixed(2)}%` : (v >= 10.5 ? `${v.toFixed(1)}%` : '');
   const stages = (br && (br.stage_6d || br.stages)) || [];
   const stLegend = `<div class="stage-legend">
     <span class="stage-legend-item"><span class="stage-dot" style="background:#9bb1da"></span>S1 打底</span>
@@ -1529,7 +1531,8 @@ function renderWar() {
   const stHtml = stages.length
     ? stLegend + stages.map(r => {
         const s1 = Number(r.s1||0), s2 = Number(r.s2||0), s3 = Number(r.s3||0), s4 = Number(r.s4||0);
-        return `<div class="stage-row"><span class="stage-date">${r.date}</span><div class="stage-bar"><div class="seg s1" style="flex:${s1}">${segLabel(s1)}</div><div class="seg s2" style="flex:${s2}">${segLabel(s2)}</div><div class="seg s3" style="flex:${s3}">${segLabel(s3)}</div><div class="seg s4" style="flex:${s4}">${segLabel(s4)}</div></div></div>`;
+        const tip = `${r.date}  S1:${s1.toFixed(2)}%  S2:${s2.toFixed(2)}%  S3:${s3.toFixed(2)}%  S4:${s4.toFixed(2)}%`;
+        return `<div class="stage-row" title="${tip}"><span class="stage-date">${r.date}</span><div class="stage-bar"><div class="seg s1" style="flex:${s1}" title="Stage 1 打底 ${s1.toFixed(2)}%">${segLabel(s1)}</div><div class="seg s2" style="flex:${s2}" title="Stage 2 上升 ${s2.toFixed(2)}%">${segLabel(s2)}</div><div class="seg s3" style="flex:${s3}" title="Stage 3 頭部 ${s3.toFixed(2)}%">${segLabel(s3)}</div><div class="seg s4" style="flex:${s4}" title="Stage 4 下降 ${s4.toFixed(2)}%">${segLabel(s4)}</div></div></div>`;
       }).join('')
     : '<div style="font-size:12px;color:var(--dim);padding:6px 0;">待排程寫入近 6 日 Stage 1–4 佔比。</div>';
 
