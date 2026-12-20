@@ -4261,6 +4261,18 @@
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" crossorigin>
+
+<style id="v2-anti-fouc">
+body:not(.v2-wall-mode) #view-aipicks > :not(#v2-aipicks-workspace) { display: none !important; }
+body:not(.v2-wall-mode):not(.v2-ws-ready) #view-aipicks::before {
+  content: '載入選股與 K 線資料中…';
+  display: block;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 13px;
+  padding: 56px 16px;
+}
+</style>
 </head>
 <body class="mode-aipicks">
   <div id="ptrIndicator">↓ 下拉重新整理</div>
@@ -10416,7 +10428,7 @@ renderOpenPositions();
 
   const __BAKED_SHEET_SNAPSHOT = {"ok": true, "date": "2026-12-21", "asOfDate": "2026-12-18", "engineVersion": "v2-deterministic-ssot", "ordersSha256": "3e160e265cc2d79741e3f09c49c5292677d18cd277e574880e63d2523d23fc01", "positions": [{"id": "1", "symbol": "INTA", "entry": 48.49, "initQty": 51, "price": 48.49, "qty": 0, "soldQty": 51, "activeSl": 45.27, "status": "CLOSED", "realized": -164.22, "unrealized": 0.0}, {"id": "2", "symbol": "PRVA", "entry": 26.4, "initQty": 94, "price": 26.65, "qty": 94, "soldQty": 0, "activeSl": 25.0, "status": "OPEN", "realized": 0.0, "unrealized": 23.5}, {"id": "3", "symbol": "DOCU", "entry": 85.9, "initQty": 29, "price": 85.9, "qty": 0, "soldQty": 29, "activeSl": 79.89, "status": "CLOSED", "realized": -153.89, "unrealized": 0.0}, {"id": "4", "symbol": "U", "entry": 54.31, "initQty": 46, "price": 54.31, "qty": 0, "soldQty": 46, "activeSl": 50.51, "status": "CLOSED", "realized": -176.18, "unrealized": 0.0}, {"id": "5", "symbol": "VIK", "entry": 102.03, "initQty": 24, "price": 102.03, "qty": 0, "soldQty": 24, "activeSl": 96.56, "status": "CLOSED", "realized": -132.48, "unrealized": 0.0}, {"id": "6", "symbol": "SHOP", "entry": 150.78, "initQty": 16, "price": 165.71, "qty": 8, "soldQty": 8, "activeSl": 150.78, "status": "OPEN", "realized": 121.44, "unrealized": 119.44}, {"id": "7", "symbol": "CPA", "entry": 149.43, "initQty": 16, "price": 156.25, "qty": 16, "soldQty": 0, "activeSl": 149.43, "status": "OPEN", "realized": 0.0, "unrealized": 109.12}, {"id": "8", "symbol": "ANET", "entry": 212.26, "initQty": 11, "price": 226.32, "qty": 11, "soldQty": 0, "activeSl": 199.52, "status": "OPEN", "realized": 0.0, "unrealized": 154.66}, {"id": "9", "symbol": "BBIO", "entry": 92.3, "initQty": 27, "price": 92.05, "qty": 27, "soldQty": 0, "activeSl": 87.51, "status": "OPEN", "realized": 0.0, "unrealized": -6.75}, {"id": "10", "symbol": "PLTR", "entry": 195.77, "initQty": 20, "price": 204.26, "qty": 20, "soldQty": 0, "activeSl": 184.02, "status": "OPEN", "realized": 0.0, "unrealized": 169.8}, {"id": "11", "symbol": "ANET", "entry": 221.92, "initQty": 5, "price": 226.32, "qty": 5, "soldQty": 0, "activeSl": 208.6, "status": "OPEN", "realized": 0.0, "unrealized": 22.0}], "orders": [{"orderId": "PM-20261221-PRVA-TP1", "symbol": "PRVA", "side": "SELL", "type": "LMT", "qty": 47, "stopPrice": 0.0, "limitPrice": 31.68, "status": "PENDING"}, {"orderId": "PM-20261221-PRVA-SL2", "symbol": "PRVA", "side": "SELL", "type": "STP", "qty": 94, "stopPrice": 25.0, "limitPrice": 0.0, "status": "PENDING"}, {"orderId": "PM-20261221-SHOP-TP3", "symbol": "SHOP", "side": "SELL", "type": "LMT", "qty": 4, "stopPrice": 0.0, "limitPrice": 180.94, "status": "PENDING"}, {"orderId": "PM-20261221-SHOP-SL4", "symbol": "SHOP", "side": "SELL", "type": "STP", "qty": 8, "stopPrice": 150.78, "limitPrice": 0.0, "status": "PENDING"}, {"orderId": "PM-20261221-CPA-TP5", "symbol": "CPA", "side": "SELL", "type": "LMT", "qty": 8, "stopPrice": 0.0, "limitPrice": 179.32, "status": "PENDING"}, {"orderId": "PM-20261221-CPA-SL6", "symbol": "CPA", "side": "SELL", "type": "STP", "qty": 16, "stopPrice": 149.43, "limitPrice": 0.0, "status": "PENDING"}, {"orderId": "PM-20261221-ANET-TP7", "symbol": "ANET", "side": "SELL", "type": "LMT", "qty": 5, "stopPrice": 0.0, "limitPrice": 254.71, "status": "PENDING"}, {"orderId": "PM-20261221-ANET-SL8", "symbol": "ANET", "side": "SELL", "type": "STP", "qty": 11, "stopPrice": 199.52, "limitPrice": 0.0, "status": "PENDING"}, {"orderId": "PM-20261221-BBIO-TP9", "symbol": "BBIO", "side": "SELL", "type": "LMT", "qty": 13, "stopPrice": 0.0, "limitPrice": 110.76, "status": "PENDING"}, {"orderId": "PM-20261221-BBIO-SL10", "symbol": "BBIO", "side": "SELL", "type": "STP", "qty": 27, "stopPrice": 87.51, "limitPrice": 0.0, "status": "PENDING"}, {"orderId": "PM-20261221-PLTR-TP11", "symbol": "PLTR", "side": "SELL", "type": "LMT", "qty": 10, "stopPrice": 0.0, "limitPrice": 227.51, "status": "PENDING"}, {"orderId": "PM-20261221-PLTR-SL12", "symbol": "PLTR", "side": "SELL", "type": "STP", "qty": 20, "stopPrice": 184.02, "limitPrice": 0.0, "status": "PENDING"}, {"orderId": "PM-20261221-ANET-TP13", "symbol": "ANET", "side": "SELL", "type": "LMT", "qty": 2, "stopPrice": 0.0, "limitPrice": 254.71, "status": "PENDING"}, {"orderId": "PM-20261221-ANET-SL14", "symbol": "ANET", "side": "SELL", "type": "STP", "qty": 5, "stopPrice": 208.6, "limitPrice": 0.0, "status": "PENDING"}, {"orderId": "PM-20261221-FTNT-BUY15", "symbol": "FTNT", "side": "BUY", "type": "STP_LMT", "qty": 52, "stopPrice": 190.01, "limitPrice": 190.96, "status": "PENDING"}, {"orderId": "PM-20261221-VCEL-BUY16", "symbol": "VCEL", "side": "BUY", "type": "STP_LMT", "qty": 1, "stopPrice": 63.89, "limitPrice": 64.21, "status": "PENDING"}]};
 window.__BAKED_SHEET_SNAPSHOT = __BAKED_SHEET_SNAPSHOT;
-window.BUILD_REV = '335-v2-clean-final';
+window.BUILD_REV = '338-v2-clean-final';
   const _hydrateSheetIfChanged = (sd, saveToCache) => {
     if (!sd || typeof sd !== 'object') return false;
     let sig = '';
@@ -17470,7 +17482,7 @@ window.addEventListener('message', (ev) => {
     st.textContent = `
       /* ==================== ERGONOMIC MOBILE-FIRST UNIFIED UI (K-LINE WALL SCALE) ==================== */
       .v2-subtabs {
-        display:grid; grid-template-columns:1fr 1.42fr 0.88fr; gap:4px;
+        display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px;
         background:#0a101d; border:1px solid #1f2b3d; border-radius:11px;
         padding:4px; margin-bottom:10px;
       }
@@ -17719,7 +17731,7 @@ window.addEventListener('message', (ev) => {
         .v2-ctrl-row { margin-bottom:6px; gap:6px; }
         .v2-search, .v2-sort { min-height:36px; padding:6px 10px; font-size:13.5px; }
         .v2-tbl-box { margin-bottom:8px; }
-        .v2-tbl-scroll { max-height:176px; }
+        .v2-tbl-scroll { max-height:288px; }
         .v2-tbl th { padding:7px 5px; font-size:12px; }
         .v2-tbl td { padding:7px 5px; font-size:13.5px; }
         .v2-tbl th:nth-child(1), .v2-tbl td:nth-child(1) { width:33%; }
@@ -18464,7 +18476,7 @@ window.addEventListener('message', (ev) => {
   }
 
   /* ==================== PAGE 1: AI PICKS (T1 LIST + IBD 2-WEEK BUY POINTS) ==================== */
-  function mountAiPicksWorkspace(chartsData) {
+  function mountAiPicksWorkspace(chartsData, snapData) {
     const sec = document.getElementById('view-aipicks');
     if (!sec) return;
     let origWrap = document.getElementById('picksWallWrap');
@@ -18490,11 +18502,94 @@ window.addEventListener('message', (ev) => {
     const ibdList = (chartsData && (chartsData.ibd_2w || chartsData.ibd_buypoints_2w)) || [];
     const chartsMap = (chartsData && chartsData.charts) || {};
 
-    let activeTab = 't1';
+    var SECTOR_ZH_MAP = {
+      CDNA: '器官移植', ANT: '人工智慧', IBM: '企業資訊', DRI: '連鎖餐飲',
+      BB: '資安軟體', CCL: '郵輪旅遊', OSPN: '身分資安', GEN: '資安軟體',
+      FTNT: '企業資安', EXTR: '網通設備', PLTR: '數據軟體', ANET: '雲端網通',
+      MU: '記憶體', MRNA: 'mRNA生技', WDC: '儲存設備', FUJIY: '影像醫療',
+      IQMX: '量子運算', KRYS: '基因療法', LSCC: '半導體', CHEF: '餐飲批發',
+      CPA: '航空運輸', LYV: '娛樂票務', FFIV: '應用網通', ATEN: '資安網通',
+      A: '生技儀器', TPC: '土木工程', RLAY: '腫瘤生技', CSCO: '網通設備',
+      VRSK: '數據分析', SHOP: '電商平台', CMG: '連鎖餐飲', ORKA: '免疫生技',
+      VSTS: '制服租賃', XSW: '軟體ETF', GE: '航太工業', ABBV: '大型製藥',
+      ALKS: '神經生技', META: '社群媒體', CVNA: '二手車電', SEZL: '支付科技',
+      RCL: '郵輪旅遊', SHW: '工業塗料', ATAT: '飯店旅宿', PAYC: '人資軟體',
+      H: '飯店旅宿', IHG: '飯店旅宿', CHH: '飯店旅宿', ABNB: '旅宿平台',
+      AERO: '航空運輸', MSGE: '現場娛樂', CRWD: '雲端資安', LION: '影視娛樂',
+      TOST: '餐飲科技', U: '遊戲引擎', BBIO: '罕病生技', RBRK: '資料資安',
+      BBY: '消費電子', EXEL: '腫瘤生技', CHYM: '數位銀行', ULTA: '美妝零售',
+      HAYW: '泳池設備', DOCU: '電子簽章', INTA: '雲端軟體', ETON: '專科製藥',
+      FLYW: '跨境支付', KNSA: '免疫生技', LLY: '大型製藥', VCEL: '再生醫學',
+      NTAP: '企業資料', PRVA: '醫療照護'
+    };
+
+    function buildHoldingsList(sd) {
+      const raw = (sd && sd.portfolio && sd.portfolio.open_positions) || [];
+      const map = new Map();
+      raw.forEach((p) => {
+        const sym = String(p.ticker || p.symbol || '').trim();
+        if (!sym) return;
+        const qty = Number(p.qty || 0);
+        const entry = Number(p.entry || 0);
+        const close = Number(p.close || 0);
+        const sl = Number(p.active_sl || p.initial_sl || 0);
+        const unrl = Number(p.unrealized || 0);
+        const ser = chartsMap[sym];
+        if (!map.has(sym)) {
+          map.set(sym, {
+            ticker: sym,
+            sector: SECTOR_ZH_MAP[sym] || '',
+            date: p.open_date || '',
+            qty: 0,
+            costSum: 0,
+            close: close,
+            buy_point: entry,
+            initial_sl: sl,
+            unrealized: 0,
+            mkt_val: 0,
+            rs: ser && ser.rs_est != null ? ser.rs_est : null,
+            rs1m: ser && ser.rs1m_est != null ? ser.rs1m_est : null,
+            is_free_roll: !!p.is_free_roll,
+            lots: 0,
+            earn: p.earn || '',
+            note: p.tag || '',
+          });
+        }
+        const g = map.get(sym);
+        g.qty += qty;
+        g.costSum += qty * entry;
+        g.unrealized += unrl;
+        g.mkt_val += Number(p.mkt_val || (qty * close));
+        if (sl > 0 && (g.initial_sl <= 0 || sl > g.initial_sl)) g.initial_sl = sl;
+        if (p.open_date && (!g.date || p.open_date < g.date)) g.date = p.open_date;
+        if (close > 0) g.close = close;
+        g.lots += 1;
+        g.is_free_roll = g.is_free_roll || !!p.is_free_roll;
+      });
+      return Array.from(map.values()).map((g) => {
+        const avgEntry = g.qty > 0 ? (g.costSum / g.qty) : g.buy_point;
+        const pnlPct = (avgEntry > 0 && g.close > 0) ? ((g.close / avgEntry - 1) * 100) : null;
+        return Object.assign({}, g, {
+          buy_point: avgEntry,
+          dist_pct: pnlPct,
+        });
+      });
+    }
+
+    let holdingsList = buildHoldingsList(snapData);
+    window.__V2_UPDATE_HOLDINGS_WS__ = function(sd) {
+      holdingsList = buildHoldingsList(sd);
+      if (activeTab === 'holdings' && !holdingsList.some((r) => r.ticker === selectedSym)) {
+        selectedSym = (holdingsList[0] && holdingsList[0].ticker) || '';
+      }
+      renderWorkspace();
+    };
+
+    let activeTab = holdingsList.length ? 'holdings' : 't1';
     let searchQ = '';
     let sortMode = 'default';
     let activeTf = '3m';
-    let selectedSym = (t1List[0] && t1List[0].ticker) || (ibdList[0] && ibdList[0].ticker) || '';
+    let selectedSym = (holdingsList[0] && holdingsList[0].ticker) || (t1List[0] && t1List[0].ticker) || (ibdList[0] && ibdList[0].ticker) || '';
 
     function computeChgPct(r) {
       if (r.chg_pct != null && !isNaN(Number(r.chg_pct))) return Number(r.chg_pct);
@@ -18508,14 +18603,22 @@ window.addEventListener('message', (ev) => {
       return null;
     }
 
+
     function getFilteredRows() {
-      const base = activeTab === 't1' ? t1List : ibdList;
+      const base = activeTab === 'holdings' ? holdingsList : (activeTab === 't1' ? t1List : ibdList);
       const q = searchQ.trim().toLowerCase();
       let list = base.filter((r) => {
+        if (sortMode === 'zone_m5_p2') {
+          if (r.dist_pct == null || isNaN(Number(r.dist_pct))) return false;
+          const d = Number(r.dist_pct);
+          if (d < -5 || d > 2) return false;
+        }
         if (!q) return true;
+        const zhSec = SECTOR_ZH_MAP[r.ticker] || '';
         return (r.ticker || '').toLowerCase().includes(q) ||
                (r.company || '').toLowerCase().includes(q) ||
                (r.sector || '').toLowerCase().includes(q) ||
+               zhSec.toLowerCase().includes(q) ||
                (r.pattern || '').toLowerCase().includes(q);
       }).map((r) => Object.assign({}, r, { _chg: computeChgPct(r) }));
 
@@ -18523,7 +18626,7 @@ window.addEventListener('message', (ev) => {
         list.sort((a, b) => (a.dist_pct == null ? 999 : Number(a.dist_pct)) - (b.dist_pct == null ? 999 : Number(b.dist_pct)));
       } else if (sortMode === 'dist_desc') {
         list.sort((a, b) => (b.dist_pct == null ? -999 : Number(b.dist_pct)) - (a.dist_pct == null ? -999 : Number(a.dist_pct)));
-      } else if (sortMode === 'dist') {
+      } else if (sortMode === 'dist' || sortMode === 'zone_m5_p2') {
         list.sort((a, b) => Math.abs(a.dist_pct == null ? 999 : Number(a.dist_pct)) - Math.abs(b.dist_pct == null ? 999 : Number(b.dist_pct)));
       } else if (sortMode === 'rs1m_desc' || sortMode === 'rs1m') {
         list.sort((a, b) => (b.rs1m == null ? -999 : Number(b.rs1m)) - (a.rs1m == null ? -999 : Number(a.rs1m)));
@@ -18550,6 +18653,8 @@ window.addEventListener('message', (ev) => {
     }
 
     function renderWorkspace() {
+      document.body.classList.add('v2-ws-ready');
+      document.body.classList.toggle('v2-wall-mode', activeTab === 'wall');
       if (origWrap) origWrap.style.display = activeTab === 'wall' ? '' : 'none';
       const rows = getFilteredRows();
       if (activeTab !== 'wall' && rows.length && !rows.some((r) => r.ticker === selectedSym)) {
@@ -18558,9 +18663,9 @@ window.addEventListener('message', (ev) => {
 
       const tabsHtml =
         '<div class="v2-subtabs">' +
+          '<button type="button" class="v2-subtab ' + (activeTab === 'holdings' ? 'active' : '') + '" data-v2tab="holdings">持倉 <span class="v2-cnt-badge">' + holdingsList.length + '</span></button>' +
           '<button type="button" class="v2-subtab ' + (activeTab === 't1' ? 'active' : '') + '" data-v2tab="t1">T1 <span class="v2-cnt-badge">' + t1List.length + '</span></button>' +
           '<button type="button" class="v2-subtab ' + (activeTab === 'ibd' ? 'active' : '') + '" data-v2tab="ibd">IBD <span class="v2-cnt-badge">' + ibdList.length + '</span></button>' +
-          (origWrap ? '<button type="button" class="v2-subtab ' + (activeTab === 'wall' ? 'active' : '') + '" data-v2tab="wall">K線牆</button>' : '') +
         '</div>';
 
       if (activeTab === 'wall') {
@@ -18574,7 +18679,9 @@ window.addEventListener('message', (ev) => {
         const distNum = r.dist_pct == null ? null : Number(r.dist_pct);
         let distCls = 'v2-muted';
         if (distNum != null && !isNaN(distNum)) {
-          if (distNum >= 0 && distNum <= 5) distCls = 'v2-pos';
+          if (activeTab === 'holdings') {
+            distCls = distNum > 0 ? 'v2-pos' : (distNum < 0 ? 'v2-neg' : 'v2-muted');
+          } else if (distNum >= 0 && distNum <= 5) distCls = 'v2-pos';
           else if (distNum > 5) distCls = 'v2-warn';
           else if (distNum >= -3) distCls = 'v2-near';
           else distCls = 'v2-muted';
@@ -18583,7 +18690,7 @@ window.addEventListener('message', (ev) => {
         const rs1mVal = r.rs1m != null ? Number(r.rs1m) : null;
         const rsCls = (rs1mVal != null && rs1mVal < 80) || rs1mVal == null ? 'v2-rs-badge low' : 'v2-rs-badge';
         const rsBadge = '<span class="' + rsCls + '" title="1M RS">' + (rs1mVal != null ? esc(rs1mVal) : '—') + '</span>';
-        const rawSec = String(r.sector || r.company || '').trim();
+        const rawSec = String(r.sector || SECTOR_ZH_MAP[r.ticker] || '').trim();
         const secTxt = rawSec ? rawSec.slice(0, 4) : '';
         const dateTxt = r.date ? String(r.date).slice(5) : '';
         const subLine = [secTxt, dateTxt].filter(Boolean).join(' · ');
@@ -18605,6 +18712,7 @@ window.addEventListener('message', (ev) => {
             '<option value="chg_desc"' + (sortMode === 'chg_desc' ? ' selected' : '') + '>漲跌 由高至低</option>' +
             '<option value="chg_asc"' + (sortMode === 'chg_asc' ? ' selected' : '') + '>漲跌 由低至高</option>' +
             '<option value="dist"' + (sortMode === 'dist' ? ' selected' : '') + '>距買點 由近至遠</option>' +
+            '<option value="zone_m5_p2"' + (sortMode === 'zone_m5_p2' ? ' selected' : '') + '>距買點 -5%～+2%</option>' +
             (activeTab === 'ibd' ? '<option value="date"' + (sortMode === 'date' ? ' selected' : '') + '>收錄日最新</option>' : '') +
           '</select>' +
         '</div>' +
@@ -18612,7 +18720,7 @@ window.addEventListener('message', (ev) => {
           '<th data-v2sort="rs1m" class="' + (isSortOn('rs1m') ? 'sort-on' : '') + '">代號 / 1M RS' + sortArrowHtml('rs1m') + '</th>' +
           '<th class="r">現價</th>' +
           '<th class="r ' + (isSortOn('chg') ? 'sort-on' : '') + '" data-v2sort="chg">漲跌' + sortArrowHtml('chg') + '</th>' +
-          '<th class="r ' + (isSortOn('dist') ? 'sort-on' : '') + '" data-v2sort="dist">距買點' + sortArrowHtml('dist') + '</th>' +
+          '<th class="r ' + (isSortOn('dist') ? 'sort-on' : '') + '" data-v2sort="dist">' + (activeTab === 'holdings' ? '損益' : '距買點') + sortArrowHtml('dist') + '</th>' +
         '</tr></thead><tbody>' + (tblRowsHtml || '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:20px;">無符合條件標的</td></tr>') + '</tbody></table></div></div>' +
         '<div id="v2PickChartHost"></div>';
 
@@ -18634,6 +18742,8 @@ window.addEventListener('message', (ev) => {
           distPct: selObj.dist_pct,
           rs: selObj.rs != null ? selObj.rs : (ser && ser.rs_est),
           rs1m: selObj.rs1m != null ? selObj.rs1m : (ser && ser.rs1m_est),
+          col2Label: activeTab === 'holdings' ? '均價' : '買點',
+          slTitle: activeTab === 'holdings' ? (selObj.is_free_roll ? '保本' : '止損') : undefined,
           metaBadge: metaParts.join(' · '),
           tf: activeTf,
           onTfChange: (nextTf) => { activeTf = nextTf; renderWorkspace(); },
@@ -19016,16 +19126,30 @@ window.addEventListener('message', (ev) => {
   async function bootAiBridge() {
     injectBaseStyles();
     ensureLightweightCharts(); // start loading TradingView module early
-    const [chartsData, snapData, styleRows, journalRows, orderRows, exitRows] = await Promise.all([
-      fetchJsonSafe('data/watchlist_charts.json'),
-      fetchJsonSafe('data/snapshot.json'),
-      fetchSheetRows('AI_UI_Style').catch(() => []),
-      fetchSheetRows('AI_Journal').catch(() => []),
-      fetchSheetRows('AI_New_Orders').catch(() => []),
-      fetchSheetRows('AI_Exit_Actions').catch(() => []),
+    const chartsP = fetchJsonSafe('data/watchlist_charts.json');
+    const snapP = fetchJsonSafe('data/snapshot.json');
+    const styleP = fetchSheetRows('AI_UI_Style').catch(() => []);
+    const journalP = fetchSheetRows('AI_Journal').catch(() => []);
+    const orderP = fetchSheetRows('AI_New_Orders').catch(() => []);
+    const exitP = fetchSheetRows('AI_Exit_Actions').catch(() => []);
+
+    // Mount AI Picks immediately when watchlist_charts.json arrives (never block on Google Sheets!)
+    const chartsData = await chartsP;
+    let snapEarly = null;
+    if (chartsData) {
+      snapEarly = await Promise.race([snapP, new Promise((r) => setTimeout(() => r(null), 120))]);
+      mountAiPicksWorkspace(chartsData, snapEarly);
+    } else {
+      document.body.classList.add('v2-ws-ready');
+    }
+
+    const [snapData, styleRows, journalRows, orderRows, exitRows] = await Promise.all([
+      snapP, styleP, journalP, orderP, exitP,
     ]);
+    if (snapData && !snapEarly && typeof window.__V2_UPDATE_HOLDINGS_WS__ === 'function') {
+      window.__V2_UPDATE_HOLDINGS_WS__(snapData);
+    }
     applyCloudCss(styleRows);
-    if (chartsData) mountAiPicksWorkspace(chartsData);
     mountHoldingsEnhancements(chartsData, snapData);
     syncRulesActiveTier(snapData);
     renderAiJournal(journalRows);
