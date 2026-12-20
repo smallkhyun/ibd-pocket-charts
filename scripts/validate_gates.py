@@ -56,17 +56,17 @@ def gate_07a() -> list[str]:
         if not charts:
             errors.append("watchlist_charts.json has empty charts map")
         req_fields = ("cr_pct", "atr21_pct", "base20_depth_pct", "sma50_slope_10d", "rs_vs_21ma")
-        missing_price = 0
-        missing_fields = 0
+        missing_price = []
+        missing_fields = []
         for sym, c in charts.items():
             if not c.get("ohlc") or c.get("close") is None:
-                missing_price += 1
+                missing_price.append(sym)
             if any(k not in c for k in req_fields):
-                missing_fields += 1
-        if missing_price > 0:
-            errors.append(f"watchlist_charts.json has {missing_price} ticker(s) missing OHLC/close")
-        if missing_fields > 0:
-            errors.append(f"watchlist_charts.json has {missing_fields} ticker(s) missing 5 structural fields")
+                missing_fields.append(sym)
+        if missing_price:
+            errors.append(f"watchlist_charts.json missing OHLC/close for: {', '.join(sorted(missing_price))}")
+        if missing_fields:
+            errors.append(f"watchlist_charts.json missing 5 structural fields for: {', '.join(sorted(missing_fields))}")
     except Exception as exc:
         errors.append(f"watchlist_charts.json check failed: {exc}")
 

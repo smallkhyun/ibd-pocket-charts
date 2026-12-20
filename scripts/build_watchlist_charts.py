@@ -151,7 +151,18 @@ def main() -> None:
             try:
                 sub = df[sym] if len(batch) > 1 else df
                 sub = sub.dropna(subset=["Close", "Open", "High", "Low"])
-                if len(sub) < 30:
+                if len(sub) < 5:
+                    # Single-ticker fallback retry
+                    try:
+                        sub = yf.Ticker(sym).history(period="15mo", interval="1d", auto_adjust=False)
+                        sub = sub.dropna(subset=["Close", "Open", "High", "Low"])
+                    except Exception:
+                        pass
+                if sub is None or len(sub) < 5:
+                    print(f"SKIP {sym}: insufficient OHLC bars from yfinance")
+                    # Remove broken empty stub so downstream gates stay clean
+                    if sym in charts and (not charts[sym].get("ohlc") or charts[sym].get("close") is None):
+                        charts.pop(sym, None)
                     continue
                 sub = sub.tail(MAX_BARS)
                 ohlc = []
