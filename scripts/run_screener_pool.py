@@ -26,29 +26,112 @@ BATCH_SIZE = 150
 MAX_POOL = 630
 
 
+US_EXCHANGE_JSON_URLS = {
+    "NASDAQ": "https://raw.githubusercontent.com/rreichel3/US-Stock-Symbols/main/nasdaq/nasdaq_full_tickers.json",
+    "NYSE": "https://raw.githubusercontent.com/rreichel3/US-Stock-Symbols/main/nyse/nyse_full_tickers.json",
+}
+ORD_PATH = REPO / "data/orders_active.json"
+SNAP_PATH = REPO / "data/snapshot.json"
+
+
+def _parse_float(val: object) -> float:
+    try:
+        return float(str(val or "0").replace("$", "").replace(",", "").strip() or 0)
+    except Exception:
+        return 0.0
+
+
 def _load_pool() -> list[dict]:
-    pool: dict[str, str] = {}
+    """Build 630-stock pool WITHOUT alphabetical truncation:
+    1) Always include all watchlist_charts.json + open positions + pending orders
+    2) Rank remaining active US equities by dollar volume & market cap descending (full A–Z coverage!)
+    """
+    priority: dict[str, str] = {}
     if WC_PATH.exists():
         wc = json.loads(WC_PATH.read_text(encoding="utf-8"))
         for sym in (wc.get("charts") or {}).keys():
-            pool[str(sym).upper().strip()] = "Watchlist"
-    if CACHE_UNIVERSE.exists():
-        for item in json.loads(CACHE_UNIVERSE.read_text(encoding="utf-8")):
-            t = str(item.get("ticker") or "").upper().strip()
-            if t:
-                pool.setdefault(t, str(item.get("sector") or "Other"))
-    else:
+            priority[str(sym).upper().strip()] = "Watchlist"
+    if ORD_PATH.exists():
+        for o in (json.loads(ORD_PATH.read_text(encoding="utf-8")).get("orders") or []):
+            if o.get("ticker"):
+                priority.setdefault(str(o["ticker"]).upper().strip(), "Order")
+    if SNAP_PATH.exists():
+        snap = json.loads(SNAP_PATH.read_text(encoding="utf-8"))
+        for p in ((snap.get("portfolio") or {}).get("open_positions") or []):
+            if p.get("ticker"):
+                priority.setdefault(str(p["ticker"]).upper().strip(), "Holding")
+
+    # Sector & market-cap / dollar-volume ranking from live NASDAQ+NYSE JSON (full A-Z)
+    sec_norm = {
+        "Technology": "Information Technology",
+        "Finance": "Financials",
+        "Basic Materials": "Materials",
+        "Telecommunications": "Communication Services",
+    }
+    ranked_candidates: dict[str, dict] = {}
+    for ex, url in US_EXCHANGE_JSON_URLS.items():
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            data = json.loads(urllib.request.urlopen(req, timeout=25).read().decode("utf-8", errors="replace"))
+            for r in data:
+                sym = str(r.get("symbol") or "").upper().strip().replace(".", "-")
+                if not sym or "-" in sym or len(sym) > 5 or not sym.isalpha():
+                    continue
+                name = str(r.get("name") or "").lower()
+                if any(k in name for k in ("warrant", "rights", "unit", "preferred", "depositary", "etf", "fund", "trust", "acquisition corp", "note", "bond")):
+                    continue
+                raw_sec = str(r.get("sector") or "").strip()
+                sec = sec_norm.get(raw_sec, raw_sec) or "Other"
+                if sec == "Miscellaneous":
+                    continue
+                price = _parse_float(r.get("lastsale"))
+                vol = _parse_float(r.get("volume"))
+                mcap = _parse_float(r.get("marketCap"))
+                if price < 15.0 or mcap <= 0:
+                    continue
+                dvol = price * vol
+                ranked_candidates[sym] = {"ticker": sym, "sector": sec, "market_cap": mcap, "dollar_volume": dvol}
+        except Exception as exc:
+            print(f"WARN {ex} JSON fetch: {exc}")
+
+    # Enrich priority tickers with real sector from ranked_candidates
+    out: list[dict] = []
+    seen: set[str] = set()
+    for sym, fallback_sec in sorted(priority.items()):
+        if not sym or sym in seen:
+            continue
+        sec = (ranked_candidates.get(sym) or {}).get("sector") or fallback_sec
+        out.append({"ticker": sym, "sector": sec})
+        seen.add(sym)
+
+    # Sort remaining candidates by (dollar_volume, market_cap) descending — NO alphabetical truncation!
+    extras = sorted(
+        (v for k, v in ranked_candidates.items() if k not in seen),
+        key=lambda x: (x["dollar_volume"], x["market_cap"]),
+        reverse=True,
+    )
+    for item in extras:
+        if len(out) >= MAX_POOL:
+            break
+        out.append({"ticker": item["ticker"], "sector": item["sector"]})
+        seen.add(item["ticker"])
+
+    # Fallback: add S&P 500 only if listings API failed completely
+    if len(out) < MAX_POOL:
         try:
             req = urllib.request.Request(SP500_CSV_URL, headers={"User-Agent": "Mozilla/5.0"})
             text = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", errors="replace")
             for r in csv.DictReader(io.StringIO(text)):
                 t = str(r.get("Symbol") or "").upper().strip().replace(".", "-")
-                if t:
-                    pool.setdefault(t, str(r.get("GICS Sector") or "Other"))
+                if t and t not in seen:
+                    out.append({"ticker": t, "sector": str(r.get("GICS Sector") or "Other")})
+                    seen.add(t)
+                    if len(out) >= MAX_POOL:
+                        break
         except Exception as exc:
             print(f"WARN pool CSV fetch: {exc}")
-    items = [{"ticker": k, "sector": v} for k, v in sorted(pool.items())]
-    return items[:MAX_POOL]
+
+    return out[:MAX_POOL]
 
 
 def main() -> None:
@@ -143,6 +226,7 @@ def main() -> None:
     payload = json.dumps({
         "as_of_date": as_of,
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "selection_method": "watchlist_plus_top_dollar_volume_and_market_cap",
         "pool_size": len(pool),
         "scanned_count": scanned,
         "candidate_count": len(candidates),
