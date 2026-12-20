@@ -199,9 +199,9 @@
     font-size: 9.6px; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums;
     pointer-events: none; display: none;
   }
-  .tv-al-corner { position: absolute; right: 3px; bottom: 2px; z-index: 8; display: flex; gap: 3px; }
+  .tv-al-corner { position: absolute; right: 3px; bottom: 2px; z-index: 30; display: flex; gap: 3px; pointer-events: auto; }
   .tv-al-btn {
-    width: 21px; height: 20px; border-radius: 4px; padding: 0;
+    width: 24px; height: 22px; border-radius: 4px; padding: 0; touch-action: manipulation; -webkit-user-select: none; user-select: none;
     font-size: 10.5px; font-weight: 800; line-height: 1;
     background: rgba(15, 23, 42, 0.9); color: #94a3b8;
     border: 1px solid rgba(148, 163, 184, 0.26);
@@ -368,7 +368,7 @@
 </div>
 
 <script>
-const BUILD_REV = '401-final-1to1';
+const BUILD_REV = '402-final-1to1';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -451,7 +451,7 @@ function getScrRows() {
   const src = STATE.scrPool === 't1' ? (wc.t1 || []) : (wc.ibd_2w || []);
   return src.map(r => Object.assign({
     sym: r.ticker,
-    ind: (r.sector || r.company || r.pattern || '').slice(0, 7),
+    ind: (r.sector || r.company || r.pattern || '').replace(/\s+/g, '').slice(0, 4),
     dt: (r.date || STATE.snap.as_of_date).slice(5),
     close: Number(r.close || 0),
     pivot: Number(r.buy_point || 0),
@@ -468,7 +468,7 @@ function renderScr() {
   const inZone = d => d >= -5 && d <= 2;
   const go = STATE.scrPool === 'pos' ? rows : rows.filter(x => inZone(x.dist));
   const wait = STATE.scrPool === 'pos' ? [] : rows.filter(x => !inZone(x.dist));
-  const rowHtml = x => `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}" onclick="STATE.selTk='${x.sym}';renderScr();">
+  const rowHtml = x => `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
     <div><div class="sym">${x.sym}<span class="rs-pill">${x.rs1m}</span></div><div class="ind">${x.ind} · ${x.dt}</div></div>
     <div class="num">$${x.close.toFixed(2)}</div>
     <div class="num ${x.chg>=0?'up':'dn'}">${fmtPct(x.chg)}</div>
@@ -505,9 +505,9 @@ function renderScr() {
             <span style="color:#2563eb">— RS</span>
           </div>
           <div class="tf-pills">
-            <button class="tf ${STATE.tf==='3M'?'active':''}" onclick="STATE.tf='3M';renderScr();">3M</button>
-            <button class="tf ${STATE.tf==='6M'?'active':''}" onclick="STATE.tf='6M';renderScr();">6M</button>
-            <button class="tf ${STATE.tf==='1Y'?'active':''}" onclick="STATE.tf='1Y';renderScr();">1Y週</button>
+            <button class="tf ${STATE.tf==='3M'?'active':''}" onclick="setScrTf('3M');">3M</button>
+            <button class="tf ${STATE.tf==='6M'?'active':''}" onclick="setScrTf('6M');">6M</button>
+            <button class="tf ${STATE.tf==='1Y'?'active':''}" onclick="setScrTf('1Y');">1Y週</button>
           </div>
         </div>
         <div class="tv-wrap">
@@ -518,12 +518,21 @@ function renderScr() {
           <div class="v2-tv-rs-tip" id="rsTip"></div>
           <div class="v2-tv-vol-badge" id="volBadge"></div>
           <div class="tv-al-corner">
-            <button type="button" class="tv-al-btn" id="btnAuto" onclick="tvAuto()">A</button>
-            <button type="button" class="tv-al-btn ${STATE.isLog?'on':''}" id="btnLog" onclick="tvToggleLog()">L</button>
+            <button type="button" class="tv-al-btn" id="btnAuto" onclick="event.stopPropagation();tvAuto();">A</button>
+            <button type="button" class="tv-al-btn ${STATE.isLog?'on':''}" id="btnLog" onclick="event.stopPropagation();tvToggleLog();">L</button>
           </div>
         </div>
       </div>
     </div>`;
+  requestAnimationFrame(mountTv);
+}
+function selectScrTk(sym) {
+  STATE.selTk = sym;
+  document.querySelectorAll('#tab-scr .trow').forEach(btn => {
+    btn.classList.toggle('sel', btn.dataset.sym === sym);
+  });
+  const chSym = document.getElementById('chSym');
+  if (chSym) chSym.textContent = sym;
   requestAnimationFrame(mountTv);
 }
 function toggleZoom() {
@@ -569,11 +578,20 @@ function resampleWeekly(bars) {
   }
   return out;
 }
+function setScrTf(nextTf) {
+  STATE.tf = nextTf;
+  document.querySelectorAll('#tab-scr .tf').forEach(b => b.classList.toggle('active', b.textContent.startsWith(nextTf)));
+  requestAnimationFrame(mountTv);
+}
 function tvAuto() {
   if (!tvChart) return;
-  const n = STATE.tf === '1Y' ? 52 : (STATE.tf === '6M' ? 130 : 65);
-  const rp = calcRightPad(n, document.getElementById('tvCanvas').clientWidth);
+  const el = document.getElementById('tvCanvas');
+  const n = STATE.lastBarCount || (STATE.tf === '1Y' ? 52 : (STATE.tf === '6M' ? 130 : 65));
+  const rp = calcRightPad(n, el ? el.clientWidth : 340);
+  tvChart.priceScale('right').applyOptions({ autoScale: true });
+  tvChart.timeScale().applyOptions({ rightOffset: rp });
   tvChart.timeScale().setVisibleLogicalRange({ from: -1, to: n - 1 + rp });
+  if (typeof STATE.syncOverlays === 'function') setTimeout(STATE.syncOverlays, 30);
 }
 function tvToggleLog() {
   STATE.isLog = !STATE.isLog;
@@ -607,6 +625,7 @@ function mountTv() {
   }));
   const isWeekly = STATE.tf === '1Y';
   const viewBars = isWeekly ? resampleWeekly(allBars) : (STATE.tf === '6M' ? allBars.slice(-130) : allBars.slice(-65));
+  STATE.lastBarCount = viewBars.length;
   const byTime = new Map(viewBars.map((b, i) => [b.time, i]));
   const atrPct = computeAtrPct(allBars);
   const lastBar = viewBars[viewBars.length - 1];
@@ -726,6 +745,7 @@ function mountTv() {
   };
   tvChart.timeScale().setVisibleLogicalRange({ from:-1, to:viewBars.length - 1 + rightPad });
   setTimeout(syncOverlays, 45);
+  STATE.syncOverlays = syncOverlays;
   tvChart.timeScale().subscribeVisibleLogicalRangeChange(syncOverlays);
   tvChart.subscribeCrosshairMove(param => {
     if (!param || !param.time) { setHud(lastBar, viewBars[viewBars.length-2]); return; }

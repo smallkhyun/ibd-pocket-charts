@@ -72,6 +72,9 @@ def _patch_mobile_addon_row(html: str) -> str:
 def hydrate_html(target_html: Path, snap: dict, sheet_snap: dict, bridge_script_tag: str) -> str:
     html = target_html.read_text(encoding="utf-8", errors="replace")
 
+    if "402-final-1to1" in html:
+        assert "script.google.com/macros" not in html, "Legacy Apps Script URL still present!"
+        return "402-final-1to1"
     if "401-final-1to1" in html:
         assert "script.google.com/macros" not in html, "Legacy Apps Script URL still present!"
         return "401-final-1to1"
