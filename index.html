@@ -214,7 +214,7 @@
   .pool-pill.active { color: #93c5fd; border-color: rgba(96,165,250,0.48); background: rgba(96,165,250,0.16); }
   .table-card { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
   @media (min-width: 960px) { .table-card { flex: 1; } }
-  .thead { display: grid; grid-template-columns: 1.56fr 0.76fr 0.72fr 0.76fr; align-items: center; padding: 7px 10px; font-size: 12px; color: var(--muted); font-weight: 700; line-height: 1.2; border-bottom: 1px solid var(--line); flex-shrink: 0; }
+  .thead { display: grid; grid-template-columns: 1.48fr 0.74fr 0.84fr 0.74fr; align-items: center; padding: 7px 10px; font-size: 12px; color: var(--muted); font-weight: 700; line-height: 1.2; border-bottom: 1px solid var(--line); flex-shrink: 0; }
   .thead .r { text-align: right; justify-self: end; }
   .th-sort { display: inline-flex; align-items: center; justify-content: flex-end; gap: 2px; background: none; border: none; color: inherit; font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.2; cursor: pointer; padding: 1px 3px; border-radius: 5px; touch-action: manipulation; white-space: nowrap; }
   .th-sort:active { background: rgba(255,255,255,.06); }
@@ -269,10 +269,38 @@
   .grp-bar { display: flex; justify-content: space-between; align-items: center; padding: 5px 10px; font-size: 12.5px; font-weight: 700; background: rgba(255,255,255,0.03); border-bottom: 1px solid rgba(148,163,184,0.09); }
   .grp-bar.go { color: var(--green); } .grp-bar.wait { color: var(--muted); border-top: 1px solid rgba(148,163,184,0.09); }
   .trow {
-    width: 100%; display: grid; grid-template-columns: 1.56fr 0.76fr 0.72fr 0.76fr;
+    width: 100%; display: grid; grid-template-columns: 1.48fr 0.74fr 0.84fr 0.74fr;
     align-items: center; padding: 7px 10px; text-align: left;
     border-bottom: 1px solid rgba(148,163,184,0.08);
     position: relative;
+  }
+  .px-cell { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 2px; line-height: 1.2; }
+  .px-ext { font-size: 10.5px; font-weight: 600; color: #94a3b8; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .chg-cell { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 3px; line-height: 1.15; }
+  .chg-pill {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 60px; padding: 3px 6px; border-radius: 5px;
+    font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em; color: #fff; white-space: nowrap;
+  }
+  .chg-pill.up { background: #10a352; }
+  .chg-pill.dn { background: #e12d4b; }
+  .chg-pill.flat { background: rgba(148,163,184,0.22); color: var(--muted); }
+  .ext-row {
+    display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px;
+    font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+    color: #cbd5e1; white-space: nowrap; line-height: 1.1;
+  }
+  .ext-tag {
+    display: inline-block; font-size: 8.5px; font-weight: 700; line-height: 1.25;
+    padding: 0 3px; border-radius: 3px;
+    color: #94a3b8; border: 1px solid rgba(148,163,184,0.42);
+    background: rgba(148,163,184,0.06); letter-spacing: 0;
+  }
+  @media (min-width: 960px) {
+    .chg-pill { min-width: 68px; padding: 3px 7px; font-size: 13px; }
+    .px-ext, .ext-row { font-size: 11px; }
+    .ext-tag { font-size: 9px; padding: 0 4px; }
   }
   .trow:last-child { border-bottom: 0; }
   .trow.sel { background: rgba(96,165,250,0.13); box-shadow: inset 3px 0 0 var(--blue); }
@@ -1182,7 +1210,7 @@ const STATE = {
   snap: null, orders: null, wc: null, trades: [], rules: null, breadth: null, fund: {},
   poolData: null, poolQuery: '', poolFilter: 'all', scrRsMode: 'rs1m', sparkMode: (function(){ try { return localStorage.getItem('pm_spark_mode') === '1M' ? '1M' : '2M'; } catch(_) { return '2M'; } })(),
   poolCharts: {}, poolShardsLoaded: {}, poolShardsPending: {},
-  customWl: null, customWlRemote: null, actOpenSym: '',
+  customWl: null, customWlRemote: null, actOpenSym: '', liveExt: {},
 };
 let tvChart = null, tvRo = null, atrxChart = null, atrxRo = null;
 
@@ -1237,10 +1265,39 @@ const US_HOLIDAYS = new Set([
   '2027-05-31', '2027-06-18', '2027-07-05', '2027-09-06', '2027-11-25', '2027-12-24'
 ]);
 const CF_LIVE_DEFAULT_URL = 'https://gentle-dust-7421.allen-quotes.workers.dev'; // 公開 repo 不寫死帳號名網址；由瀏覽器本機設定（點擊狀態燈填入）
-const CF_LIVE_INTERVAL_MS = 3000; // 盤中正規時段每 3 秒更新一次
+const CF_LIVE_INTERVALS = { REGULAR: 3000, PRE: 15000, POST: 30000 }; // 盤中 3 秒｜盤前 15 秒｜盤後 30 秒
+const CF_LIVE_MAX_SYMS = 35; // 單次請求上限 35 檔，嚴防 Cloudflare subrequest 與 Yahoo 限流
 let _cfLiveTimer = null;
+let _cfLiveTimerSess = '';
 let _cfLiveInFlight = false;
 let _cfLiveLastOk = '';
+let _cfLiveLastFetchTs = 0;
+
+function isLiveSessionActive(sess) {
+  const s = sess || getUsMarketSession();
+  return s === 'REGULAR' || s === 'PRE' || s === 'POST';
+}
+function getExtQuote(sym) {
+  const q = STATE.liveExt && STATE.liveExt[String(sym || '').toUpperCase()];
+  if (!q || !(q.extPrice > 0) || q.extChgPct == null || !isFinite(q.extChgPct)) return null;
+  return q;
+}
+function buildPxCellHtml(sym, close) {
+  const ext = getExtQuote(sym);
+  const main = close > 0 ? '$' + Number(close).toFixed(2) : '—';
+  return ext
+    ? `<div class="num px-cell c-px"><span>${main}</span><span class="px-ext">$${Number(ext.extPrice).toFixed(2)}</span></div>`
+    : `<div class="num px-cell c-px"><span>${main}</span></div>`;
+}
+function buildChgCellHtml(sym, chg) {
+  const ext = getExtQuote(sym);
+  const cls = chg == null ? 'flat' : (chg >= 0 ? 'up' : 'dn');
+  const pill = `<span class="chg-pill ${cls}">${chg == null ? '—' : fmtPct(chg)}</span>`;
+  const extHtml = ext
+    ? `<span class="ext-row"><span>${fmtPct(ext.extChgPct)}</span><span class="ext-tag">${ext.extLabel || '盤前'}</span></span>`
+    : '';
+  return `<div class="chg-cell c-chg">${pill}${extHtml}</div>`;
+}
 
 function getCfLiveUrl() {
   try { return (localStorage.getItem('pm_cf_proxy_url') || CF_LIVE_DEFAULT_URL).trim().replace(/\/+$/, ''); }
@@ -1257,7 +1314,7 @@ function configureCfLiveUrl() {
   } catch (e) {}
   syncCfLiveTimer();
   refreshLiveStatus(false);
-  if (cleaned && getUsMarketSession() === 'REGULAR') fetchCfLiveQuotes(true);
+  if (cleaned && isLiveSessionActive()) fetchCfLiveQuotes(true);
 }
 function getUsMarketSession() {
   try {
@@ -1280,19 +1337,61 @@ function getUsMarketSession() {
 }
 function collectLiveSymbols() {
   const s = new Set();
+  const add = tk => {
+    if (!tk || s.size >= CF_LIVE_MAX_SYMS) return;
+    const u = String(tk).toUpperCase().trim();
+    if (u) s.add(u);
+  };
+  if (STATE.selTk) add(STATE.selTk);
+  // 1. 優先抓取當前選股清單捲動視窗內可見的標的
+  if (STATE.tab === 'scr') {
+    const sc = document.getElementById('scrTblScroll');
+    const btns = Array.from(document.querySelectorAll('#tab-scr .trow[data-sym]'));
+    if (sc && btns.length) {
+      const topY = sc.scrollTop - 80;
+      const botY = sc.scrollTop + sc.clientHeight + 240;
+      btns.forEach(b => {
+        if (b.offsetTop >= topY && b.offsetTop <= botY) add(b.dataset.sym);
+      });
+    }
+    btns.forEach(b => add(b.dataset.sym));
+  }
+  // 2. 補齊持倉與自選清單
   if (STATE.snap && STATE.snap.portfolio && Array.isArray(STATE.snap.portfolio.open_positions)) {
-    STATE.snap.portfolio.open_positions.forEach(p => { if (p && p.ticker) s.add(String(p.ticker).toUpperCase()); });
+    STATE.snap.portfolio.open_positions.forEach(p => { if (p && p.ticker) add(p.ticker); });
+  }
+  if (typeof getCustomWlSet === 'function') {
+    getCustomWlSet().forEach(tk => add(tk));
   }
   if (STATE.wc) {
-    (STATE.wc.t1 || []).forEach(r => { const tk = r.ticker || r.sym; if (tk) s.add(String(tk).toUpperCase()); });
-    (STATE.wc.ibd_2w || []).forEach(r => { const tk = r.ticker || r.sym; if (tk) s.add(String(tk).toUpperCase()); });
-    Object.keys(STATE.wc.charts || {}).forEach(tk => { if (tk) s.add(String(tk).toUpperCase()); });
+    (STATE.wc.t1 || []).forEach(r => add(r.ticker || r.sym));
+    (STATE.wc.ibd_2w || []).forEach(r => add(r.ticker || r.sym));
   }
   return Array.from(s);
 }
-function applyLiveQuotesToState(quotes) {
+function applyLiveQuotesToState(quotes, sess) {
   if (!quotes) return 0;
   let updated = 0;
+  const isReg = sess === 'REGULAR';
+  Object.keys(quotes).forEach(rawTk => {
+    const tk = String(rawTk || '').toUpperCase();
+    const q = quotes[rawTk];
+    if (!tk || !q) return;
+    const prePx = Number(q.prePrice || 0);
+    const prePct = q.preChgPct != null ? Number(q.preChgPct) : null;
+    const postPx = Number(q.postPrice || 0);
+    const postPct = q.postChgPct != null ? Number(q.postChgPct) : null;
+    if ((sess === 'PRE' || q.session === 'PRE' || (prePx > 0 && prePct != null && sess !== 'POST')) && prePx > 0 && prePct != null && isFinite(prePct)) {
+      STATE.liveExt[tk] = { extPrice: +prePx.toFixed(2), extChgPct: +prePct.toFixed(2), extLabel: '盤前' };
+      updated++;
+    } else if ((sess === 'POST' || q.session === 'POST' || (postPx > 0 && postPct != null)) && postPx > 0 && postPct != null && isFinite(postPct)) {
+      STATE.liveExt[tk] = { extPrice: +postPx.toFixed(2), extChgPct: +postPct.toFixed(2), extLabel: '盤後' };
+      updated++;
+    } else if (isReg && STATE.liveExt[tk]) {
+      delete STATE.liveExt[tk];
+    }
+  });
+  if (!isReg) return updated;
   const pf = STATE.snap && STATE.snap.portfolio;
   if (pf && Array.isArray(pf.open_positions)) {
     let totalMv = 0;
@@ -1328,6 +1427,7 @@ function applyLiveQuotesToState(quotes) {
         const q = quotes[tk];
         if (q && Number(q.close) > 0) {
           r.close = +Number(q.close).toFixed(2);
+          if (q.chgPct != null && isFinite(Number(q.chgPct))) r.chg_1d = +Number(q.chgPct).toFixed(2);
           const bp = Number(r.buy_point || r.pivot || 0);
           if (bp > 0) r.dist_pct = +(((r.close - bp) / bp) * 100).toFixed(2);
         }
@@ -1355,68 +1455,91 @@ function applyLiveQuotesToState(quotes) {
   }
   return updated;
 }
+function patchScrLiveDom(quotes, sess) {
+  const isReg = sess === 'REGULAR';
+  document.querySelectorAll('#tab-scr .trow[data-sym]').forEach(btn => {
+    const tk = String(btn.dataset.sym || '').toUpperCase();
+    const q = quotes[tk];
+    if (!q) return;
+    const pxEl = btn.querySelector('.c-px');
+    const chgEl = btn.querySelector('.c-chg');
+    if (pxEl) {
+      const curMain = isReg && Number(q.close) > 0 ? Number(q.close) : parseFloat((pxEl.querySelector('span')?.textContent || '').replace(/[^0-9.]/g, '')) || Number(q.close || 0);
+      pxEl.outerHTML = buildPxCellHtml(tk, curMain);
+    }
+    if (chgEl) {
+      let curChg = isReg && q.chgPct != null && isFinite(Number(q.chgPct)) ? Number(q.chgPct) : null;
+      if (curChg == null) {
+        const raw = (chgEl.querySelector('.chg-pill')?.textContent || '').replace(/[^0-9.+-]/g, '');
+        const parsed = parseFloat(raw);
+        curChg = isFinite(parsed) ? parsed : (q.chgPct != null ? Number(q.chgPct) : null);
+      }
+      chgEl.outerHTML = buildChgCellHtml(tk, curChg);
+    }
+  });
+}
 async function fetchCfLiveQuotes(isManual) {
   if (_cfLiveInFlight) return;
   const sess = getUsMarketSession();
-  // 盤前、盤後、休盤一律不自動更新（僅盤中正規時段 3 秒更新）
-  if (!isManual && sess !== 'REGULAR') return;
+  if (!isManual && !isLiveSessionActive(sess)) return;
+  if (!isManual && Date.now() - _cfLiveLastFetchTs < 2000) return;
   const baseUrl = getCfLiveUrl();
   const syms = collectLiveSymbols();
   if (!baseUrl || !syms.length) return;
   _cfLiveInFlight = true;
+  _cfLiveLastFetchTs = Date.now();
   try {
     const resp = await fetch(`${baseUrl}?symbols=${encodeURIComponent(syms.join(','))}`, { cache: 'no-store' });
     if (!resp.ok) throw new Error('HTTP ' + resp.status);
     const data = await resp.json();
     const quotes = data && (data.quotes || data);
-    const n = applyLiveQuotesToState(quotes);
+    const n = applyLiveQuotesToState(quotes, sess);
     const now = new Date();
     _cfLiveLastOk = [now.getHours(), now.getMinutes(), now.getSeconds()].map(v => String(v).padStart(2, '0')).join(':');
     const el = document.getElementById('mLiveStatus');
-    if (el && sess === 'REGULAR') {
-      el.innerHTML = `<span class="ls-dot live"></span>盤中即時 ${_cfLiveLastOk}`;
+    if (el) {
+      if (sess === 'REGULAR') el.innerHTML = `<span class="ls-dot live"></span>盤中即時 ${_cfLiveLastOk}`;
+      else if (sess === 'PRE') el.innerHTML = `<span class="ls-dot warn"></span>盤前即時 ${_cfLiveLastOk}`;
+      else if (sess === 'POST') el.innerHTML = `<span class="ls-dot warn"></span>盤後即時 ${_cfLiveLastOk}`;
     }
     if (n > 0) {
       if (STATE.tab === 'pos' && typeof renderPos === 'function') renderPos();
       else if (STATE.tab === 'war' && typeof renderWar === 'function') renderWar();
-      else if (STATE.tab === 'scr') {
-        document.querySelectorAll('#tab-scr .trow').forEach(btn => {
-          const tk = btn.dataset.sym;
-          const q = quotes[tk];
-          if (!q || !(Number(q.close) > 0)) return;
-          const pxEl = btn.querySelector('.c-px');
-          if (pxEl) pxEl.textContent = '$' + Number(q.close).toFixed(2);
-        });
-      }
+      else if (STATE.tab === 'scr') patchScrLiveDom(quotes, sess);
     }
   } catch (err) {
     const el = document.getElementById('mLiveStatus');
-    if (el && getUsMarketSession() === 'REGULAR') {
-      el.innerHTML = `<span class="ls-dot warn"></span>盤中離線`;
+    const curSess = getUsMarketSession();
+    if (el && isLiveSessionActive(curSess)) {
+      const lbl = curSess === 'REGULAR' ? '盤中離線' : (curSess === 'PRE' ? '盤前離線' : '盤後離線');
+      el.innerHTML = `<span class="ls-dot warn"></span>${lbl}`;
     }
   } finally {
     _cfLiveInFlight = false;
   }
 }
 function syncCfLiveTimer() {
-  if (_cfLiveTimer) { clearInterval(_cfLiveTimer); _cfLiveTimer = null; }
-  // 嚴格限定：僅美股正規盤中（REGULAR）啟動 3 秒自動輪詢；盤前、盤後、休盤全數暫停
-  if (getUsMarketSession() !== 'REGULAR') return;
+  const sess = getUsMarketSession();
+  const ms = CF_LIVE_INTERVALS[sess] || 0;
+  if (_cfLiveTimer && _cfLiveTimerSess === sess && ms > 0) return;
+  if (_cfLiveTimer) { clearInterval(_cfLiveTimer); _cfLiveTimer = null; _cfLiveTimerSess = ''; }
+  if (!ms) return;
+  _cfLiveTimerSess = sess;
   _cfLiveTimer = setInterval(() => {
     if (document.hidden) return;
-    if (getUsMarketSession() !== 'REGULAR') {
-      clearInterval(_cfLiveTimer);
-      _cfLiveTimer = null;
+    const cur = getUsMarketSession();
+    if (cur !== _cfLiveTimerSess) {
+      syncCfLiveTimer();
       refreshLiveStatus(false);
       return;
     }
     fetchCfLiveQuotes(false);
-  }, CF_LIVE_INTERVAL_MS);
+  }, ms);
 }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
   syncCfLiveTimer();
-  if (getUsMarketSession() === 'REGULAR') fetchCfLiveQuotes(false);
+  if (isLiveSessionActive()) fetchCfLiveQuotes(false);
   else refreshLiveStatus(false);
 });
 function refreshLiveStatus(manual) {
@@ -1424,10 +1547,11 @@ function refreshLiveStatus(manual) {
   const btn = document.getElementById('mLiveBtn');
   if (!el) return;
   const sess = getUsMarketSession();
+  const hasUrl = !!getCfLiveUrl();
   const map = {
-    REGULAR: [getCfLiveUrl() ? 'live' : 'warn', getCfLiveUrl() ? (_cfLiveLastOk ? `盤中即時 ${_cfLiveLastOk}` : '盤中即時') : '待設報價網址'],
-    PRE: ['warn', '盤前報價'],
-    POST: ['warn', '盤後報價'],
+    REGULAR: [hasUrl ? 'live' : 'warn', hasUrl ? (_cfLiveLastOk ? `盤中即時 ${_cfLiveLastOk}` : '盤中即時') : '待設報價網址'],
+    PRE: ['warn', hasUrl ? (_cfLiveLastOk ? `盤前即時 ${_cfLiveLastOk}` : '盤前報價') : '待設報價網址'],
+    POST: ['warn', hasUrl ? (_cfLiveLastOk ? `盤後即時 ${_cfLiveLastOk}` : '盤後報價') : '待設報價網址'],
     CLOSED: ['', '美股休盤'],
   };
   const [cls, txt] = map[sess] || map.CLOSED;
@@ -1443,7 +1567,7 @@ function refreshLiveStatus(manual) {
       if (sn) STATE.snap = sn;
       if (od) STATE.orders = od;
       if (wc) STATE.wc = wc;
-      if (sess === 'REGULAR') fetchCfLiveQuotes(true);
+      if (isLiveSessionActive(sess)) fetchCfLiveQuotes(true);
       btn.textContent = '已更新';
       setTimeout(() => { btn.textContent = '刷新'; }, 1000);
       renderAll();
@@ -2004,8 +2128,8 @@ function onPoolSearch(val) {
     return `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}${actOpenCls}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
     <span role="button" tabindex="0" class="trow-act${inWl?' in-wl':''}" title="${inWl?'自自選移除':'加入自選'}" onclick="toggleQuickWl(event,'${x.sym}')">${inWl?'✓':'+'}</span>
     <div class="sym-spark-cell"><div class="sym-info"><div class="sym"><span class="sym-tap" onclick="toggleSymAct(event,'${x.sym}')">${x.sym}</span><span class="rs-pill m12" title="RS(12M)">${isFinite(Number(x.rs))?Math.round(Number(x.rs)):x.rs}</span><span class="rs-pill" title="RS(1M)">${isFinite(Number(x.rs1m))?Math.round(Number(x.rs1m)):x.rs1m}</span>${rsDotMini(x.rsDot)}</div><div class="ind">${x.ind}${x.dt?' · '+x.dt:''}</div></div>${buildSparkSvg(x.sym, x.spark)}</div>
-    <div class="num">${x.close>0?'$'+x.close.toFixed(2):'—'}</div>
-    <div class="num ${x.chg==null?'mut':(x.chg>=0?'up':'dn')}">${x.chg==null?'—':fmtPct(x.chg)}</div>
+    ${buildPxCellHtml(x.sym, x.close)}
+    ${buildChgCellHtml(x.sym, x.chg)}
     <div class="num ${x.dist==null?'mut':(x.dist>0?'up':(inZone(x.dist)?'blu':'mut'))}">${x.dist==null?'—':fmtPct(x.dist)}</div>
   </button>`;
   }).join('');
@@ -2069,8 +2193,8 @@ function renderScr() {
     return `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}${actOpenCls}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
     ${actBtn}
     <div class="sym-spark-cell"><div class="sym-info"><div class="sym"><span class="sym-tap" onclick="toggleSymAct(event,'${x.sym}')">${x.sym}</span><span class="rs-pill m12" title="RS(12M)">${isFinite(Number(x.rs))?Math.round(Number(x.rs)):x.rs}</span><span class="rs-pill" title="RS(1M)">${isFinite(Number(x.rs1m))?Math.round(Number(x.rs1m)):x.rs1m}</span>${rsDotHtml(x.sym, x.rsDot)}</div><div class="ind">${isTml||isCustomWl ? x.ind : `${x.ind}${x.dt ? ' · ' + x.dt : ''}`}</div></div>${buildSparkSvg(x.sym, x.spark)}</div>
-    <div class="num">${x.close>0?'$'+x.close.toFixed(2):'—'}</div>
-    <div class="num ${x.chg==null?'mut':(x.chg>=0?'up':'dn')}">${x.chg==null?'—':fmtPct(x.chg)}</div>
+    ${buildPxCellHtml(x.sym, x.close)}
+    ${buildChgCellHtml(x.sym, x.chg)}
     <div class="num ${x.dist==null?'mut':(x.dist>0?'up':(inZone(x.dist)?'blu':'mut'))}">${x.dist==null?'—':fmtPct(x.dist)}</div>
   </button>`;
   };
@@ -2193,6 +2317,9 @@ function renderScr() {
     if (_newScrEl) _newScrEl.scrollTop = _prevScrTop;
   }
   requestAnimationFrame(mountTv);
+  if (_prevScrPool && _prevScrPool !== STATE.scrPool && isLiveSessionActive()) {
+    fetchCfLiveQuotes(false);
+  }
 }
 function initScrSplitter() {
   const bar = document.getElementById('scrSplitter');
@@ -4690,6 +4817,8 @@ async function boot() {
   STATE.snap = snap; STATE.orders = orders; STATE.wc = wc; STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.journalDaily = journalDaily || {}; STATE.momoRank = momoRank; STATE.eventCal = eventCal; STATE.tml = tml; STATE.tmlCharts = (tmlChartsObj && tmlChartsObj.charts) || {}; STATE.poolData = poolData; STATE.fund = (fundObj && fundObj.tickers) || {};
   if (!STATE.snap) return;
   updateHeader(); renderScr(); renderWar(); renderPos(); renderOrd(); renderCal(); renderRev(); renderRules();
+  syncCfLiveTimer();
+  if (isLiveSessionActive()) fetchCfLiveQuotes(false);
 }
 function initPullToRefresh() {
   const bar = document.getElementById('ptrBar');
@@ -5146,7 +5275,7 @@ setTab(getSavedTab());
 initPullToRefresh();
 boot();
 syncCfLiveTimer();
-if (getUsMarketSession() === 'REGULAR') fetchCfLiveQuotes(false);
+if (isLiveSessionActive()) fetchCfLiveQuotes(false);
 </script>
 </body>
 </html>
