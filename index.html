@@ -3023,13 +3023,19 @@ function mountTv() {
         vertLine: { color:'rgba(173,201,235,0.35)', width:1, style:LWC.LineStyle.Dashed, labelVisible:false },
         horzLine: { color:'rgba(173,201,235,0.35)', width:1, style:LWC.LineStyle.Dashed, labelBackgroundColor:'#1e293b' },
       },
-      rightPriceScale: { autoScale: true, borderColor:'rgba(173,201,235,0.14)', scaleMargins: { top: 0.12, bottom: 0.12 } },
+      rightPriceScale: { autoScale: true, borderColor:'rgba(173,201,235,0.14)', scaleMargins: { top: 0.06, bottom: 0.06 } },
       timeScale: { visible: false, borderColor:'rgba(173,201,235,0.14)', rightOffset: rightPad, rightBarStaysOnScroll: false },
       handleScroll: { mouseWheel:true, pressedMouseMove:true, horzTouchDrag:true, vertTouchDrag:false },
       handleScale: { axisPressedMouseMove:true, mouseWheel:true, pinch:true },
     });
     const atrxSeries = atrxChart.addLineSeries({
       lineWidth: 2, priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: true,
+      autoscaleInfoProvider: original => {
+        const res = original();
+        const minV = res && res.priceRange ? Math.min(-4.5, res.priceRange.minValue) : -4.5;
+        const maxV = res && res.priceRange ? Math.max(10.5, res.priceRange.maxValue) : 10.5;
+        return { priceRange: { minValue: minV, maxValue: maxV } };
+      },
     });
     const linePts = viewAtrx.map(d => d.val == null
       ? { time: d.time }
