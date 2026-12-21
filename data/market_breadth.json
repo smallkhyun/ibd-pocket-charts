@@ -561,5 +561,87 @@
       "s3": 23.53,
       "s4": 36.71
     }
-  ]
+  ],
+  "market_regime_state": {
+    "qqq": {
+      "close": 677.9,
+      "dist_count_25d": 9,
+      "stalling_count_25d": 0,
+      "dist_dates": [
+        "2026-11-13",
+        "2026-11-16",
+        "2026-11-17",
+        "2026-11-19",
+        "2026-11-20",
+        "2026-11-25",
+        "2026-12-04",
+        "2026-12-10",
+        "2026-12-15"
+      ],
+      "stalling_dates": [],
+      "nearest_expiry_days": 1,
+      "rally_day_count": 19,
+      "latest_ftd_date": "2026-12-18",
+      "ftd_gain_pct": 1.57,
+      "ftd_quality": "VALID",
+      "ftd_low_intact": true,
+      "ema21": 654.66,
+      "dist_21e_pct": 3.55
+    },
+    "spy": {
+      "close": 727.39,
+      "dist_count_25d": 9,
+      "stalling_count_25d": 0,
+      "dist_dates": [
+        "2026-11-13",
+        "2026-11-16",
+        "2026-11-17",
+        "2026-11-19",
+        "2026-11-20",
+        "2026-11-25",
+        "2026-12-04",
+        "2026-12-10",
+        "2026-12-15"
+      ],
+      "stalling_dates": [],
+      "nearest_expiry_days": 1,
+      "rally_day_count": 19,
+      "latest_ftd_date": "2026-12-17",
+      "ftd_gain_pct": 3.3,
+      "ftd_quality": "HIGH_CONVICTION",
+      "ftd_low_intact": true
+    },
+    "qqq_above_21e": true,
+    "qqq_consec_below_21e": 0,
+    "qqq_21e_cycle_broken": false,
+    "exposure_tier": "20-40%",
+    "risk_per_trade_pct": 0.5,
+    "max_open_heat_pct": 3.0,
+    "daily_new_exposure_cap_pct": 5.0,
+    "daily_new_heat_cap_pct": 0.5
+  },
+  "index_diffusion": {
+    "QQQE": {
+      "close": 115.85,
+      "chg_1d": 1.51,
+      "dist_21e_pct": 2.84,
+      "dist_50s_pct": 0.9
+    },
+    "RSP": {
+      "close": 215.04,
+      "chg_1d": 1.16,
+      "dist_21e_pct": 0.25,
+      "dist_50s_pct": -0.55
+    },
+    "IWM": {
+      "close": 266.81,
+      "chg_1d": 0.71,
+      "dist_21e_pct": -0.41,
+      "dist_50s_pct": -2.3
+    },
+    "VIX": {
+      "close": 17.39,
+      "chg_1d": -14.67
+    }
+  }
 }
