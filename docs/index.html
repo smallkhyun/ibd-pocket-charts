@@ -3489,11 +3489,12 @@ function initPullToRefresh() {
   const txt = document.getElementById('ptrTxt');
   if (!bar || !ico || !txt) return;
   let startY = 0, startX = 0, pulling = false, active = false, triggered = false;
-  const THRESHOLD = 66;
+  const TOP_ZONE = 110;
+  const THRESHOLD = 72;
   const atTop = () => (window.scrollY || document.documentElement.scrollTop || 0) <= 2;
   const inBlockedEl = el => {
     if (!el || !el.closest) return false;
-    if (el.closest('.tv-wrap, .chart-card.zoomed, input, textarea, select')) return true;
+    if (el.closest('.tv-wrap, .chart-card.zoomed, .scr-splitter, .momo-modal, .momo-backdrop, input, textarea, select')) return true;
     const sc = el.closest('.tbl-scroll');
     if (sc && sc.scrollTop > 0) return true;
     return false;
@@ -3502,7 +3503,11 @@ function initPullToRefresh() {
     if (triggered || e.touches.length !== 1 || !atTop() || inBlockedEl(e.target)) {
       active = false; pulling = false; return;
     }
-    startY = e.touches[0].clientY;
+    const y0 = e.touches[0].clientY;
+    if (y0 > TOP_ZONE) {
+      active = false; pulling = false; return;
+    }
+    startY = y0;
     startX = e.touches[0].clientX;
     active = true; pulling = false;
     bar.style.transition = 'none';
@@ -3512,8 +3517,8 @@ function initPullToRefresh() {
     const dy = e.touches[0].clientY - startY;
     const dx = Math.abs(e.touches[0].clientX - startX);
     if (!pulling) {
-      if (dy < 8) return;
-      if (dx > dy * 0.9 || !atTop()) { active = false; return; }
+      if (dy < 14) return;
+      if (dx > dy * 0.85 || !atTop()) { active = false; return; }
       pulling = true;
     }
     if (dy <= 0) {
