@@ -1,6 +1,6 @@
 {
   "as_of_date": "2026-12-18",
-  "generated_utc": "2026-12-21T02:31:32Z",
+  "generated_utc": "2026-12-21T02:39:57Z",
   "selection_method": "watchlist_plus_top_dollar_volume_and_market_cap",
   "source_status": {
     "tv_green_sheet": {
@@ -80,7 +80,7 @@
       "eps_yoy_q2": null,
       "sales_yoy_q1": 20.49,
       "sales_yoy_q2": null,
-      "roe_pct": 153.1,
+      "roe_pct": null,
       "tie_breaker_rank": 1
     },
     {
@@ -135,7 +135,7 @@
       "eps_yoy_q2": null,
       "sales_yoy_q1": 4.73,
       "sales_yoy_q2": null,
-      "roe_pct": 34.8,
+      "roe_pct": null,
       "tie_breaker_rank": 2
     },
     {
@@ -189,7 +189,7 @@
       "eps_yoy_q2": null,
       "sales_yoy_q1": 34.9,
       "sales_yoy_q2": null,
-      "roe_pct": 118.6,
+      "roe_pct": null,
       "tie_breaker_rank": 3
     },
     {
@@ -241,7 +241,7 @@
       "eps_yoy_q2": null,
       "sales_yoy_q1": -7.05,
       "sales_yoy_q2": null,
-      "roe_pct": 2.6,
+      "roe_pct": null,
       "tie_breaker_rank": 4
     },
     {
@@ -295,7 +295,7 @@
       "eps_yoy_q2": null,
       "sales_yoy_q1": 28.29,
       "sales_yoy_q2": null,
-      "roe_pct": 2.3,
+      "roe_pct": null,
       "tie_breaker_rank": 5
     },
     {
@@ -347,7 +347,7 @@
       "eps_yoy_q2": null,
       "sales_yoy_q1": 32.1,
       "sales_yoy_q2": null,
-      "roe_pct": 5.4,
+      "roe_pct": null,
       "tie_breaker_rank": 6
     },
     {
@@ -402,7 +402,7 @@
       "eps_yoy_q2": null,
       "sales_yoy_q1": 26.47,
       "sales_yoy_q2": null,
-      "roe_pct": 9.4,
+      "roe_pct": null,
       "tie_breaker_rank": 7
     },
     {
@@ -454,7 +454,7 @@
       "eps_yoy_q2": null,
       "sales_yoy_q1": 39.29,
       "sales_yoy_q2": null,
-      "roe_pct": 33.0,
+      "roe_pct": null,
       "tie_breaker_rank": 8
     }
   ],
@@ -1245,7 +1245,7 @@
       "eps_yoy_q2": null,
       "sales_yoy_q1": -7.05,
       "sales_yoy_q2": null,
-      "roe_pct": 2.6,
+      "roe_pct": null,
       "tie_breaker_rank": 4
     },
     {
@@ -1300,7 +1300,7 @@
       "eps_yoy_q2": null,
       "sales_yoy_q1": 4.73,
       "sales_yoy_q2": null,
-      "roe_pct": 34.8,
+      "roe_pct": null,
       "tie_breaker_rank": 2
     },
     {
@@ -1729,7 +1729,7 @@
       "eps_yoy_q2": null,
       "sales_yoy_q1": 20.49,
       "sales_yoy_q2": null,
-      "roe_pct": 153.1,
+      "roe_pct": null,
       "tie_breaker_rank": 1
     },
     {
@@ -3048,7 +3048,7 @@
       "eps_yoy_q2": null,
       "sales_yoy_q1": 39.29,
       "sales_yoy_q2": null,
-      "roe_pct": 33.0,
+      "roe_pct": null,
       "tie_breaker_rank": 8
     },
     {
@@ -3426,7 +3426,7 @@
       "eps_yoy_q2": null,
       "sales_yoy_q1": 34.9,
       "sales_yoy_q2": null,
-      "roe_pct": 118.6,
+      "roe_pct": null,
       "tie_breaker_rank": 3
     },
     {
@@ -5070,7 +5070,7 @@
       "eps_yoy_q2": null,
       "sales_yoy_q1": 26.47,
       "sales_yoy_q2": null,
-      "roe_pct": 9.4,
+      "roe_pct": null,
       "tie_breaker_rank": 7
     },
     {
@@ -5159,7 +5159,7 @@
       "eps_yoy_q2": null,
       "sales_yoy_q1": 28.29,
       "sales_yoy_q2": null,
-      "roe_pct": 2.3,
+      "roe_pct": null,
       "tie_breaker_rank": 5
     },
     {
@@ -7000,7 +7000,7 @@
       "eps_yoy_q2": null,
       "sales_yoy_q1": 32.1,
       "sales_yoy_q2": null,
-      "roe_pct": 5.4,
+      "roe_pct": null,
       "tie_breaker_rank": 6
     },
     {
