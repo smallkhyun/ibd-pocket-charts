@@ -1,7 +1,7 @@
 {
   "schema_version": "3.0",
   "as_of_date": "2026-12-18",
-  "updated_utc": "2026-12-21T07:37:07Z",
+  "updated_utc": "2026-12-21T08:05:40Z",
   "tml_health_summary": {
     "total": 9,
     "total_count": 9,
@@ -12,12 +12,7 @@
     "above_21e_pct": 100.0,
     "above_50s_pct": 100.0,
     "added_today": [],
-    "removed_today": [
-      {
-        "ticker": "CDW",
-        "reason": "財報覆核未達A/B組門檻"
-      }
-    ],
+    "removed_today": [],
     "warning_level": "GREEN",
     "leader_breadth_warning": false,
     "by_sector": {
