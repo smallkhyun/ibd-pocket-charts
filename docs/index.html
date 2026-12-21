@@ -2219,20 +2219,37 @@ function renderWar() {
       <div class="kpi-card"><div class="kpi-label">風險敞口</div><div class="kpi-num">${heatPct.toFixed(2)}%</div><div class="kpi-sub tnum">上限 ${ti.maxHeat}</div></div>
       <div class="kpi-card"><div class="kpi-label">持倉檔數</div><div class="kpi-num">${uniq} 檔</div><div class="kpi-sub up">${pf.free_roll_count||0} 檔 Free Roll</div></div>
     </div>
-    <div class="ftd-grid">
-      <div class="idx-card">
-        <div class="idx-head"><span class="idx-name">^IXIC</span><span class="pill pill-green">FTD 11/30</span></div>
-        <div class="idx-price">24,888.18</div>
-        <div class="idx-chg">+1.92% · 收漲</div>
-        <div class="idx-meta"><div class="idx-meta-row"><span>FTD 後出貨</span><b class="tnum">1 日</b></div><div class="idx-meta-row"><span>滾動 25 日</span><b class="tnum">4 日</b></div></div>
-      </div>
-      <div class="idx-card">
-        <div class="idx-head"><span class="idx-name">^GSPC</span><span class="pill pill-amber">反彈 D3</span></div>
-        <div class="idx-price">7,301.33</div>
-        <div class="idx-chg">+1.46% · 收漲</div>
-        <div class="idx-meta"><div class="idx-meta-row"><span>最早 D4</span><b class="tnum">12/21</b></div><div class="idx-meta-row"><span>滾動 25 日</span><b class="tnum">7 日</b></div></div>
-      </div>
-    </div>
+    ${(() => {
+      const mftd = (STATE.breadth && STATE.breadth.major_indices_ftd) || {};
+      const fmtCard = (sym, fallbackClose, fallbackChg) => {
+        const d = mftd[sym];
+        if (!d) {
+          return `<div class="idx-card">
+            <div class="idx-head"><span class="idx-name">${sym}</span><span class="pill pill-dim">待更新</span></div>
+            <div class="idx-price">${fallbackClose}</div>
+            <div class="idx-chg">${fallbackChg}</div>
+            <div class="idx-meta"><div class="idx-meta-row"><span>滾動 25 日</span><b class="tnum">—</b></div></div>
+          </div>`;
+        }
+        const mmdd = dt => dt ? String(dt).slice(5).replace('-', '/') : '';
+        let pillCls = 'pill-amber', pillTxt = `反彈 D${d.rally_day || 0}`;
+        if (d.status === 'FTD_CONFIRMED') { pillCls = 'pill-green'; pillTxt = `FTD ${mmdd(d.ftd_date)}`; }
+        else if (d.status === 'FTD_UNDER_PRESSURE') { pillCls = 'pill-amber'; pillTxt = `FTD警戒 ${mmdd(d.ftd_date)}`; }
+        else if (d.status === 'CORRECTION') { pillCls = 'earn-crit'; pillTxt = '修正中'; }
+        const chg = Number(d.chg_1d || 0);
+        const chgTxt = `${chg>=0?'+':''}${chg.toFixed(2)}% · ${chg>=0?'收漲':'收跌'}`;
+        const row1 = (d.status === 'FTD_CONFIRMED' || d.status === 'FTD_UNDER_PRESSURE')
+          ? `<div class="idx-meta-row"><span>FTD 後出貨</span><b class="tnum">${d.post_ftd_dist_count ?? 0} 日</b></div>`
+          : `<div class="idx-meta-row"><span>反彈低點</span><b class="tnum">${d.rally_low != null ? Number(d.rally_low).toLocaleString('en-US',{maximumFractionDigits:2}) : '—'}</b></div>`;
+        return `<div class="idx-card">
+          <div class="idx-head"><span class="idx-name">${sym}</span><span class="pill ${pillCls}">${pillTxt}</span></div>
+          <div class="idx-price">${Number(d.close||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
+          <div class="idx-chg ${chg>=0?'up':'dn'}">${chgTxt}</div>
+          <div class="idx-meta">${row1}<div class="idx-meta-row"><span>滾動 25 日</span><b class="tnum">${d.dist_count_25d ?? 0} 日</b></div></div>
+        </div>`;
+      };
+      return `<div class="ftd-grid">${fmtCard('^IXIC','—','—')}${fmtCard('^GSPC','—','—')}</div>`;
+    })()}
     ${buildIndexDiffusionHtml()}
     ${(() => {
       const th = STATE.tml && STATE.tml.tml_health_summary;

@@ -670,6 +670,134 @@ def compute_index_diffusion(yf_module=None) -> dict:
     return out
 
 
+def _analyze_index_ftd(bars: list[dict]) -> dict:
+    """O'Neil / ftd-detector state machine on real index daily bars (^IXIC / ^GSPC)."""
+    if len(bars) < 2:
+        return {}
+    # Compute rolling 25d distribution days
+    dist_dates_all: list[str] = []
+    for i in range(1, len(bars)):
+        chg = (bars[i]["close"] / bars[i - 1]["close"] - 1.0) * 100.0 if bars[i - 1]["close"] > 0 else 0.0
+        if chg <= -0.2 and bars[i]["volume"] > bars[i - 1]["volume"]:
+            dist_dates_all.append(bars[i]["date"])
+    recent_dates = {b["date"] for b in bars[-25:]}
+    dist_25d = [d for d in dist_dates_all if d in recent_dates]
+
+    # Simple rally attempt / FTD replay across fetched bars
+    rally_active = False
+    rally_low = None
+    rally_day = 0
+    rally_d1_date = None
+    ftd_date = None
+    ftd_low = None
+    ftd_gain = None
+    ftd_active = False
+    ftd_low_broken = False
+
+    # Look for recent local swing high drawdown -> rally attempt
+    for i in range(1, len(bars)):
+        b, p = bars[i], bars[i - 1]
+        chg = (b["close"] / p["close"] - 1.0) * 100.0 if p["close"] > 0 else 0.0
+        vol_up = b["volume"] > p["volume"]
+
+        # Undercut rally low invalidates active rally/FTD
+        if rally_active and rally_low is not None and b["low"] < rally_low:
+            rally_active = False
+            rally_day = 0
+            rally_d1_date = None
+            ftd_active = False
+            ftd_low_broken = False
+
+        if not rally_active:
+            # Start Day 1 on an up close after a prior down move
+            look_hi = max(x["high"] for x in bars[max(0, i - 25):i])
+            dd = (b["low"] / look_hi - 1.0) * 100.0 if look_hi > 0 else 0.0
+            if chg > 0 and dd <= -3.0:
+                rally_active = True
+                rally_low = min(p["low"], b["low"])
+                rally_day = 1
+                rally_d1_date = b["date"]
+        else:
+            rally_day += 1
+            if not ftd_active:
+                # Day 4-10 FTD check (also allow Day 4-10 up >= 1.25% & vol > prev)
+                if 4 <= rally_day <= 10 and chg >= 1.25 and vol_up:
+                    ftd_active = True
+                    ftd_date = b["date"]
+                    ftd_low = b["low"]
+                    ftd_gain = round(chg, 2)
+                    ftd_low_broken = False
+            else:
+                if ftd_low is not None and b["close"] < ftd_low:
+                    ftd_low_broken = True
+                elif ftd_low is not None and b["close"] >= ftd_low:
+                    ftd_low_broken = False
+
+    # Post-FTD distribution days
+    post_ftd_dd = [d for d in dist_dates_all if ftd_date and d > ftd_date] if ftd_active else []
+
+    cl = bars[-1]["close"]
+    pc = bars[-2]["close"]
+    chg_1d = round((cl / pc - 1.0) * 100.0, 2) if pc > 0 else 0.0
+
+    if ftd_active:
+        status = "FTD_UNDER_PRESSURE" if (ftd_low_broken or len(post_ftd_dd) >= 5) else "FTD_CONFIRMED"
+    elif rally_active:
+        status = "RALLY_ATTEMPT"
+    else:
+        status = "CORRECTION"
+
+    return {
+        "as_of": bars[-1]["date"],
+        "close": round(cl, 2),
+        "chg_1d": chg_1d,
+        "status": status,
+        "ftd_date": ftd_date,
+        "ftd_gain_pct": ftd_gain,
+        "ftd_low": round(ftd_low, 2) if ftd_low is not None else None,
+        "ftd_low_broken": bool(ftd_low_broken),
+        "rally_day": rally_day if rally_active else 0,
+        "rally_low": round(rally_low, 2) if rally_low is not None else None,
+        "post_ftd_dist_count": len(post_ftd_dd),
+        "dist_count_25d": len(dist_25d),
+        "dist_dates_25d": dist_25d,
+    }
+
+
+def compute_major_indices_ftd(yf_module=None) -> dict:
+    """Download ^IXIC and ^GSPC (6mo daily) and compute real FTD / DD status."""
+    if yf_module is None:
+        import yfinance as yf_module
+    out: dict[str, dict] = {}
+    for sym in ("^IXIC", "^GSPC"):
+        try:
+            df = yf_module.download(sym, period="6mo", interval="1d", auto_adjust=False, progress=False)
+            if df is None or df.empty:
+                continue
+            bars: list[dict] = []
+            for idx, row in df.iterrows():
+                def _v(col):
+                    val = row[col]
+                    if hasattr(val, "iloc"):
+                        val = val.iloc[0]
+                    return float(val)
+                try:
+                    o, h, l, c, v = _v("Open"), _v("High"), _v("Low"), _v("Close"), _v("Volume")
+                    if any(x != x for x in (o, h, l, c, v)) or c <= 0:
+                        continue
+                    bars.append({
+                        "date": idx.strftime("%Y-%m-%d"),
+                        "open": o, "high": h, "low": l, "close": c, "volume": v,
+                    })
+                except Exception:
+                    continue
+            if len(bars) >= 5:
+                out[sym] = _analyze_index_ftd(bars)
+        except Exception as exc:
+            print(f"MAJOR FTD {sym} warn: {exc}")
+    return out
+
+
 def main() -> None:
     meta = fetch_universe()
     if not meta:
@@ -692,6 +820,12 @@ def main() -> None:
         result["index_diffusion"] = compute_index_diffusion()
     except Exception as exc:
         print(f"DIFFUSION warn: {exc}")
+
+    # Real ^IXIC & ^GSPC FTD / rolling 25d distribution day tracker
+    try:
+        result["major_indices_ftd"] = compute_major_indices_ftd()
+    except Exception as exc:
+        print(f"MAJOR FTD warn: {exc}")
 
     payload = json.dumps(result, ensure_ascii=False, indent=2)
     for out in OUT_PATHS:
