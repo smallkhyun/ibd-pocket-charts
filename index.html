@@ -170,7 +170,25 @@
     .chart-head { margin-bottom: 7px; }
   }
   .scr-left { display: flex; flex-direction: column; gap: 6px; min-height: 0; flex-shrink: 0; }
-  @media (min-width: 960px) { .scr-left { height: 100%; } }
+  .scr-splitter {
+    display: flex; align-items: center; justify-content: center;
+    height: 18px; cursor: row-resize; touch-action: none;
+    user-select: none; -webkit-user-select: none; flex-shrink: 0; z-index: 5;
+  }
+  .scr-splitter span {
+    width: 46px; height: 4px; border-radius: 99px;
+    background: rgba(148,163,184,0.42); transition: background .15s, width .15s;
+  }
+  .scr-splitter.dragging span, .scr-splitter:active span {
+    width: 66px; background: #60a5fa;
+  }
+  @media (min-width: 960px) { .scr-left { height: 100%; } .scr-splitter { display: none; } }
+  @media (max-width: 959px) {
+    .scr-layout { gap: 0; }
+    .scr-left { height: var(--scr-split, 40%); flex: 0 0 auto; overflow: hidden; }
+    .scr-left .table-card { flex: 1; min-height: 0; }
+    #tab-scr .chart-card { flex: 1; min-height: 180px; }
+  }
   .subtabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; flex-shrink: 0; }
   .subtab {
     background: var(--surface); border: 1px solid var(--line); border-radius: 9px;
@@ -1406,8 +1424,11 @@ function renderScr() {
     <div class="num ${x.dist>0?'up':(inZone(x.dist)?'blu':'mut')}">${fmtPct(x.dist)}</div>
   </button>`;
 
+  const savedSplit = (() => {
+    try { const v = parseFloat(localStorage.getItem('pm_scr_split_pct') || '40'); return isFinite(v) ? Math.max(22, Math.min(72, v)) : 40; } catch(_) { return 40; }
+  })();
   document.getElementById('tab-scr').innerHTML = `
-    <div class="scr-layout">
+    <div class="scr-layout" id="scrLayout" style="--scr-split:${savedSplit}%;">
       <div class="scr-left">
         <div class="subtabs">
           <button class="subtab ${STATE.scrPool==='pos'?'active':''}" onclick="STATE.scrPool='pos';renderScr();">持倉<span class="cnt-chip">${uniqPos}</span></button>
@@ -1435,6 +1456,7 @@ function renderScr() {
           </div>
         </div>
       </div>
+      <div class="scr-splitter" id="scrSplitter" title="上下拖曳調整表格與 K 棒比例（連點兩下重設）"><span></span></div>
       <div class="chart-card" id="chartCard">
         <div class="chart-head">
           <span style="display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;"><span class="ch-sym" id="chSym">${STATE.selTk}</span><span id="chEarn">${earnBadgeHtml(lookupEarnDate(STATE.selTk))}</span><span id="chPat" class="pill pill-dim" style="display:none;white-space:nowrap;"></span></span>
@@ -1470,7 +1492,63 @@ function renderScr() {
         </div>
       </div>
     </div>`;
+  initScrSplitter();
   requestAnimationFrame(mountTv);
+}
+function initScrSplitter() {
+  const bar = document.getElementById('scrSplitter');
+  const layout = document.getElementById('scrLayout');
+  if (!bar || !layout) return;
+  let dragging = false, startY = 0, startPx = 0, totalH = 1;
+  const applyPct = pct => {
+    const clamped = Math.max(22, Math.min(72, pct));
+    layout.style.setProperty('--scr-split', clamped.toFixed(1) + '%');
+    if (tvChart) {
+      const el = document.getElementById('tvCanvas');
+      if (el && el.clientWidth > 0 && el.clientHeight > 0) {
+        try { tvChart.resize(el.clientWidth, el.clientHeight); } catch(_) {}
+      }
+    }
+    return clamped;
+  };
+  bar.addEventListener('pointerdown', e => {
+    if (window.innerWidth >= 960) return;
+    const left = layout.querySelector('.scr-left');
+    if (!left) return;
+    dragging = true;
+    bar.classList.add('dragging');
+    try { bar.setPointerCapture(e.pointerId); } catch(_) {}
+    startY = e.clientY;
+    startPx = left.getBoundingClientRect().height;
+    totalH = Math.max(1, layout.getBoundingClientRect().height);
+    e.preventDefault();
+  });
+  bar.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    applyPct((startPx + (e.clientY - startY)) / totalH * 100);
+  });
+  const endDrag = e => {
+    if (!dragging) return;
+    dragging = false;
+    bar.classList.remove('dragging');
+    try { bar.releasePointerCapture(e.pointerId); } catch(_) {}
+    const cur = parseFloat(layout.style.getPropertyValue('--scr-split')) || 40;
+    try { localStorage.setItem('pm_scr_split_pct', cur.toFixed(1)); } catch(_) {}
+    requestAnimationFrame(() => {
+      if (tvChart) {
+        const el = document.getElementById('tvCanvas');
+        if (el && el.clientWidth > 0 && el.clientHeight > 0) {
+          try { tvChart.resize(el.clientWidth, el.clientHeight); } catch(_) {}
+        }
+      }
+    });
+  };
+  bar.addEventListener('pointerup', endDrag);
+  bar.addEventListener('pointercancel', endDrag);
+  bar.addEventListener('dblclick', () => {
+    applyPct(40);
+    try { localStorage.setItem('pm_scr_split_pct', '40'); } catch(_) {}
+  });
 }
 function selectScrTk(sym) {
   STATE.selTk = sym;
