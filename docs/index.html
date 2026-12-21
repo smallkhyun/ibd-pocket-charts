@@ -3266,8 +3266,9 @@ function renderMomoChart(sym) {
   const el = document.getElementById('momoChartEl');
   if (!el) return;
   if (_momoTvChart) { try { _momoTvChart.remove(); } catch(_) {} _momoTvChart = null; }
-  el.innerHTML = '<div class="v2-tv-rs-tip" id="momoRsTip"></div>';
+  el.innerHTML = '<div class="v2-tv-rs-tip" id="momoRsTip"></div><div class="v2-tv-vol-badge" id="momoVolBadge"></div>';
   const rsTip = document.getElementById('momoRsTip');
+  const volBadge = document.getElementById('momoVolBadge');
   const lvl = lookupMomoLevels(sym);
   const wcCharts = (STATE.wc && STATE.wc.charts) || {};
   const ch = wcCharts[sym] || (_momoCharts && _momoCharts[sym]);
@@ -3333,6 +3334,14 @@ function renderMomoChart(sym) {
     const pc = i > 0 ? viewBars[i - 1].close : b.open;
     return { time: b.time, value: b.volume, color: b.close >= pc ? 'rgba(34,197,94,0.42)' : 'rgba(239,68,68,0.42)' };
   }));
+  const vmPts = viewBars.filter(b => b.volMa50 > 0).map(b => ({ time: b.time, value: b.volMa50 }));
+  if (vmPts.length) chart.addLineSeries({ color: '#38bdf8', lineWidth: 1.2, priceScaleId: 'vol', priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }).setData(vmPts);
+  if (volBadge && last) {
+    const lastVm = last.volMa50 || last.volume || 1;
+    const volDiff = Math.round((last.volume / lastVm - 1) * 100);
+    volBadge.innerHTML = `<div style="color:#eef2f7;">${fmtVol(last.volume)}</div><div style="color:${volDiff>=0?'#38d39f':'#94a3b8'};">${volDiff>=0?'+':''}${volDiff}%</div>`;
+    volBadge.style.display = 'block';
+  }
   const addMa = (key, color, w) => {
     const pts = viewBars.filter(b => b[key] != null).map(b => ({ time: b.time, value: b[key] }));
     if (pts.length) chart.addLineSeries({ color, lineWidth: w, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }).setData(pts);
@@ -3378,6 +3387,10 @@ function renderMomoChart(sym) {
   chart.timeScale().setVisibleLogicalRange({ from: 0, to: viewBars.length - 1 + momoPadRight });
   if (rsTip && rsSer && lastRsVal != null && rsInfo.rs12 != null) {
     const syncTip = () => {
+      if (volBadge) {
+        const axisW = Math.max(48, Math.round(chart.priceScale('right').width() || 54));
+        volBadge.style.right = (axisW + 6) + 'px';
+      }
       const yRs = rsSer.priceToCoordinate(lastRsVal);
       const xEnd = chart.timeScale().timeToCoordinate(last.time);
       if (yRs != null && xEnd != null) {
