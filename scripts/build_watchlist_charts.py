@@ -235,45 +235,51 @@ def _load_private_buy_points() -> tuple[dict[str, dict], dict[str, dict], dict[s
 
 
 def _sync_watchlist_buy_points(wc: dict, ibd_map: dict[str, dict], green_map: dict[str, dict], pine_map: dict[str, tuple[float, float | None]]) -> int:
-    """Apply authoritative buy_point & initial_sl precedence to ibd_2w and t1 rows.
-    Precedence:
-      - ibd_2w: IBD買點 tab -> TV綠色清單買點 tab -> pine_ibd_buy doc
-      - t1:     TV綠色清單買點 tab -> IBD買點 tab -> pine_ibd_buy doc
+    """Apply authoritative buy_point & initial_sl precedence strictly to ibd_2w.
+    Precedence for ibd_2w: IBD買點 tab -> TV綠色清單買點 tab -> pine_ibd_buy doc.
+    Note: t1 (自選) is maintained by daily report calculation and NOT overwritten by TV綠色清單買點.
     """
     if not (ibd_map or green_map or pine_map):
         return 0
     changed = 0
     charts = wc.get("charts") or {}
-    for list_key in ("ibd_2w", "t1"):
-        for row in (wc.get(list_key) or []):
-            sym = str(row.get("ticker") or row.get("sym") or "").upper().strip()
-            if not sym:
-                continue
-            src = (ibd_map.get(sym) or green_map.get(sym)) if list_key == "ibd_2w" else (green_map.get(sym) or ibd_map.get(sym))
-            new_bp = src["buy_point"] if (src and src.get("buy_point")) else None
-            new_sl = src["initial_sl"] if (src and src.get("initial_sl")) else None
-            if sym in pine_map:
-                p_bp, p_sl = pine_map[sym]
-                if new_bp is None:
-                    new_bp = p_bp
-                if new_sl is None and p_sl is not None:
-                    new_sl = p_sl
-            if new_bp is not None and new_bp > 0:
-                if row.get("buy_point") != new_bp:
-                    row["buy_point"] = new_bp
-                    changed += 1
-                if new_sl is None:
-                    new_sl = round(new_bp * 0.93, 2)
-                row["initial_sl"] = new_sl
-                sl_pct = (new_sl / new_bp - 1.0) * 100.0
-                row["sl_pct"] = f"{sl_pct:.1f}%"
-                cl = _parse_float((charts.get(sym) or {}).get("close") or row.get("close"))
-                if cl is not None and cl > 0:
-                    row["close"] = round(cl, 2)
-                    row["dist_pct"] = round((cl / new_bp - 1.0) * 100.0, 2)
-            if src:
-                if src.get("pattern") and not row.get("pattern"):
-                    row["pattern"] = src["pattern"]
+    for row in (wc.get("ibd_2w") or []):
+        sym = str(row.get("ticker") or row.get("sym") or "").upper().strip()
+        if not sym:
+            continue
+        src = ibd_map.get(sym) or green_map.get(sym)
+        new_bp = src["buy_point"] if (src and src.get("buy_point")) else None
+        new_sl = src["initial_sl"] if (src and src.get("initial_sl")) else None
+        if sym in pine_map:
+            p_bp, p_sl = pine_map[sym]
+            if new_bp is None:
+                new_bp = p_bp
+            if new_sl is None and p_sl is not None:
+                new_sl = p_sl
+        if new_bp is not None and new_bp > 0:
+            if row.get("buy_point") != new_bp:
+                row["buy_point"] = new_bp
+                changed += 1
+            if new_sl is None:
+                new_sl = round(new_bp * 0.93, 2)
+            row["initial_sl"] = new_sl
+            sl_pct = (new_sl / new_bp - 1.0) * 100.0
+            row["sl_pct"] = f"{sl_pct:.1f}%"
+            cl = _parse_float((charts.get(sym) or {}).get("close") or row.get("close"))
+            if cl is not None and cl > 0:
+                row["close"] = round(cl, 2)
+                row["dist_pct"] = round((cl / new_bp - 1.0) * 100.0, 2)
+        if src and src.get("pattern") and not row.get("pattern"):
+            row["pattern"] = src["pattern"]
+    # Refresh only close & dist_pct on t1 (keep daily report buy_point & initial_sl intact)
+    for row in (wc.get("t1") or []):
+        sym = str(row.get("ticker") or row.get("sym") or "").upper().strip()
+        cl = _parse_float((charts.get(sym) or {}).get("close") or row.get("close"))
+        bp = _parse_float(row.get("buy_point"))
+        if cl is not None and cl > 0:
+            row["close"] = round(cl, 2)
+            if bp is not None and bp > 0:
+                row["dist_pct"] = round((cl / bp - 1.0) * 100.0, 2)
     return changed
 
 
