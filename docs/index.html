@@ -1915,20 +1915,11 @@ function toggleScrRsMode() {
   renderScr();
 }
 function cycleScrSort(k) {
-  const rsKeys = new Set(['rs', 'rs1m']);
   if (!Array.isArray(STATE.scrSorts)) STATE.scrSorts = [];
-  if (rsKeys.has(k)) {
-    STATE.scrSorts = STATE.scrSorts.filter(s => rsKeys.has(s.key));
-    const idx = STATE.scrSorts.findIndex(s => s.key === k);
-    if (idx === -1) STATE.scrSorts.push({ key: k, dir: -1 });
-    else if (STATE.scrSorts[idx].dir === -1) STATE.scrSorts[idx].dir = 1;
-    else STATE.scrSorts.splice(idx, 1);
-  } else {
-    const cur = STATE.scrSorts.length === 1 && STATE.scrSorts[0].key === k ? STATE.scrSorts[0] : null;
-    if (!cur) STATE.scrSorts = [{ key: k, dir: -1 }];
-    else if (cur.dir === -1) STATE.scrSorts = [{ key: k, dir: 1 }];
-    else STATE.scrSorts = [];
-  }
+  const idx = STATE.scrSorts.findIndex(s => s.key === k);
+  if (idx === -1) STATE.scrSorts.push({ key: k, dir: -1 });
+  else if (STATE.scrSorts[idx].dir === -1) STATE.scrSorts[idx].dir = 1;
+  else STATE.scrSorts.splice(idx, 1);
   STATE.scrSortKey = STATE.scrSorts.length ? STATE.scrSorts[0].key : '';
   STATE.scrSortDir = STATE.scrSorts.length ? STATE.scrSorts[0].dir : 0;
   renderScr();
