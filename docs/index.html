@@ -1878,14 +1878,12 @@ function renderWar() {
     <span class="stage-legend-item"><span class="stage-dot" style="background:#e8bc72"></span>S3 頭部</span>
     <span class="stage-legend-item"><span class="stage-dot" style="background:#e87c86"></span>S4 下降</span>
   </div>`;
-  const stLatest = stages.length ? stages[stages.length - 1] : null;
-  const stLatestRow = stLatest ? `<div class="stage-latest-nums"><span class="mut">${stLatest.date}</span><span style="color:#9bb1da">S1 <b>${Number(stLatest.s1||0).toFixed(2)}%</b></span><span style="color:#6ed6a6">S2 <b>${Number(stLatest.s2||0).toFixed(2)}%</b></span><span style="color:#e8bc72">S3 <b>${Number(stLatest.s3||0).toFixed(2)}%</b></span><span style="color:#e87c86">S4 <b>${Number(stLatest.s4||0).toFixed(2)}%</b></span></div>` : '';
   const stHtml = stages.length
     ? stLegend + stages.map(r => {
         const s1 = Number(r.s1||0), s2 = Number(r.s2||0), s3 = Number(r.s3||0), s4 = Number(r.s4||0);
         const tip = `${r.date}  S1:${s1.toFixed(2)}%  S2:${s2.toFixed(2)}%  S3:${s3.toFixed(2)}%  S4:${s4.toFixed(2)}%`;
         return `<div class="stage-row" title="${tip}"><span class="stage-date">${r.date}</span><div class="stage-bar"><div class="seg s1" style="flex:${s1}" title="Stage 1 打底 ${s1.toFixed(2)}%">${segLabel(s1)}</div><div class="seg s2" style="flex:${s2}" title="Stage 2 上升 ${s2.toFixed(2)}%">${segLabel(s2)}</div><div class="seg s3" style="flex:${s3}" title="Stage 3 頭部 ${s3.toFixed(2)}%">${segLabel(s3)}</div><div class="seg s4" style="flex:${s4}" title="Stage 4 下降 ${s4.toFixed(2)}%">${segLabel(s4)}</div></div></div>`;
-      }).join('') + stLatestRow
+      }).join('')
     : '<div style="font-size:12px;color:var(--dim);padding:6px 0;">待排程寫入近 6 日 Stage 1–4 佔比。</div>';
 
   document.getElementById('tab-war').innerHTML = `
