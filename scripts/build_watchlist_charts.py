@@ -187,11 +187,25 @@ def _load_private_buy_points() -> tuple[dict[str, dict], dict[str, dict], dict[s
                 status["tv_green_tab"] = {"ok": False, "reason": "read_failed"}
 
             # 2) IBD買點 tab (header row 1: B=source, C=Date, D=Symbol, E=Company, F=pattern, G=Entry point, H=Spot, I=Stop Price, J=stop loss, L=analysis)
+            # Only accept entries within the last 90 days (prevent stale 2025 entries like ZS 318.46 from leaking in)
             try:
+                from datetime import timedelta
+                cutoff_dt = datetime.now(timezone.utc).date() - timedelta(days=90)
                 ws_i = sh.worksheet("IBD買點")
                 vals_i = ws_i.get_all_values()
+                last_seen_date = None
                 for row in vals_i[1:]:
                     if len(row) < 9:
+                        continue
+                    raw_dt = str(row[2] or "").strip().replace("/", "-")
+                    if raw_dt:
+                        try:
+                            parts = [int(x) for x in raw_dt.split("-")[:3]]
+                            if len(parts) == 3:
+                                last_seen_date = datetime(parts[0], parts[1], parts[2]).date()
+                        except Exception:
+                            pass
+                    if last_seen_date is not None and last_seen_date < cutoff_dt:
                         continue
                     sym = str(row[3] or "").upper().strip()
                     if not sym or not sym.replace("-", "").isalpha():
@@ -208,6 +222,7 @@ def _load_private_buy_points() -> tuple[dict[str, dict], dict[str, dict], dict[s
                             "sl_pct": str(row[9] or "").strip(),
                             "analysis": str(row[11] or "").strip() if len(row) > 11 else "",
                             "company": str(row[4] or "").strip(),
+                            "date": last_seen_date.isoformat() if last_seen_date else "",
                         }
                 status["ibd_buy_tab"] = {"ok": True, "count": len(ibd_map)}
             except Exception:

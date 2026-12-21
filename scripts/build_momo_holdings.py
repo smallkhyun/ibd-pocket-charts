@@ -299,7 +299,21 @@ def main() -> None:
                     levels_map[tk] = {"buy_point": round(bp, 2), "initial_sl": round(sl, 2), "level_src": "自選"}
         except Exception:
             pass
-    # Also read full private IBD買點 (283+) / TV綠色清單買點 / pine_ibd_buy if encrypted secrets are present
+    # Load screener pool buy points (data/candidates_today.json) with AI structural support stop within -7%
+    cand_path = REPO / "data/candidates_today.json"
+    if cand_path.exists():
+        try:
+            cand_obj = json.loads(cand_path.read_text(encoding="utf-8"))
+            for row in (cand_obj.get("candidates") or []):
+                tk = str(row.get("symbol") or "").upper().strip()
+                bp = float(row.get("buy_point") or 0)
+                if tk and bp > 0 and tk not in levels_map:
+                    sl = _calc_structural_sl(charts.get(tk), bp)
+                    levels_map[tk] = {"buy_point": round(bp, 2), "initial_sl": round(sl, 2), "level_src": "篩選池"}
+        except Exception:
+            pass
+
+    # Also read fresh (<=90d) private IBD買點 / TV綠色清單買點 / pine_ibd_buy if encrypted secrets are present
     try:
         from scripts.build_watchlist_charts import _load_private_buy_points
         ibd_m, green_m, pine_m, _st = _load_private_buy_points()
