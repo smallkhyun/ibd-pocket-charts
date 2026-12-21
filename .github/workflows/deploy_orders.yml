@@ -4,6 +4,9 @@ on:
   push:
     paths:
       - 'data/orders_active.json'
+  schedule:
+    - cron: '0 2 * * 2-6'
+    - cron: '0 12 * * 1-5'
   workflow_dispatch:
 
 permissions:
