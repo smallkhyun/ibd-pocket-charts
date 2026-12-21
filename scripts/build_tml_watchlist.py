@@ -51,8 +51,8 @@ TML_GROUP_ZH = {
 SECTOR_ZH = {
     "Technology": "科技",
     "Information Technology": "科技",
-    "Health Care": "醫療生技",
-    "Healthcare": "醫療生技",
+    "Health Care": "生技醫療",
+    "Healthcare": "生技醫療",
     "Financials": "金融",
     "Financial": "金融",
     "Consumer Discretionary": "非必需消費",
@@ -187,12 +187,14 @@ def compute_chart_metrics(chart: dict[str, Any] | None) -> dict[str, Any]:
 
     ema21_list = chart.get("ema21") or _calc_ema(closes, 21)
     sma50_list = chart.get("sma50") or _calc_sma(closes, 50)
+    sma65_list = _calc_sma(closes, 65) if n >= 65 else []
     sma150_list = _calc_sma(closes, 150) if n >= 150 else []
     sma200_list = _calc_sma(closes, 200) if n >= 200 else []
     vma50_list = chart.get("vol_ma50") or _calc_sma(vols, 50)
 
     e21 = _last_valid(ema21_list)
     s50 = _last_valid(sma50_list)
+    s65 = _last_valid(sma65_list)
     s150 = _last_valid(sma150_list)
     s150_prev = _last_valid(sma150_list[:-20]) if len(sma150_list) > 20 else None
     if s150_prev is None and sma150_list:
@@ -290,6 +292,8 @@ def compute_chart_metrics(chart: dict[str, Any] | None) -> dict[str, Any]:
         "chg_1d": chg_1d,
         "ema21": round(e21, 2) if e21 is not None else None,
         "sma50": round(s50, 2) if s50 is not None else None,
+        "sma65": round(s65, 2) if s65 is not None else None,
+        "below_65s": bool(s65 is not None and cl < s65),
         "sma150": round(s150, 2) if s150 is not None else None,
         "s150_rising": s150_rising,
         "below_150s": bool(s150 is not None and cl < s150),
@@ -490,14 +494,15 @@ def eval_entry_v2(
     avg_dvol = float(cand.get("avg_dvol_50d_m") or 0.0)
     is_recent_ipo = bool(m.get("is_recent_ipo"))
 
-    # 1. Liquidity Gate (TraderLion: price > $15 [$30+ preferred], Dollar Vol >= $30M AND Avg Vol >= 0.5M)
-    if avg_dvol < 30.0 or avg_vol < 0.5:
+    # 1. Liquidity Gate (Ross 12/14: price >= $15 [$30+/$100+ preferred], Dollar Vol >= $30M AND Avg Vol >= 0.5M,
+    #    or high-volume teens >= $15 with Avg Vol >= 3.0M such as liquid biotech leaders)
+    if close < 15.0:
         return False, "", "NONE"
-    min_px = 15.0 if is_recent_ipo else 20.0
-    if close < min_px:
+    liq_ok = (avg_dvol >= 30.0 and avg_vol >= 0.5) or (avg_vol >= 3.0 and avg_dvol >= 20.0)
+    if not liq_ok:
         return False, "", "NONE"
 
-    # 2. Weinstein Stage 1 / Stage 2 + Early Base (<= 2) + Base Depth < 40%
+    # 2. Weinstein Stage 1 / Stage 2 + Early Base (<= 2) + Base Depth < 40% + Off 52W High <= 25%
     stage = str(cand.get("weinstein_stage") or "")
     if stage not in ("Stage 1", "Stage 1 打底", "Stage 2 初期", "Stage 2 推進"):
         return False, "", "NONE"
@@ -506,6 +511,9 @@ def eval_entry_v2(
         return False, "", "NONE"
     base_depth = cand.get("base_depth_pct")
     if base_depth is not None and float(base_depth) >= 40.0:
+        return False, "", "NONE"
+    dd_52w = m.get("drawdown_from_52w_high_pct")
+    if dd_52w is not None and float(dd_52w) > 25.0:
         return False, "", "NONE"
 
     # 3. Moving Average Architecture: above 50S, rising 150S (30W), rising 200S
@@ -604,11 +612,13 @@ def eval_prune_v2(
     days_no_progress: int,
     momo_lights: int,
     momo_trend: str,
+    below_65s: bool = True,
 ) -> str | None:
     if heavy_50s_break:
         return "單日放量≥1.4x跌破50S逾2%"
-    if consec_below_50s >= 2 and days_since_50s_break >= 3:
-        return "2-Close破50S且3日未放量站回"
+    # Ross 12/14: give leaders breathing room between 50S and 65S; prune only if 65S also broken or 5d below 50S
+    if consec_below_50s >= 2 and ((below_65s and days_since_50s_break >= 3) or days_since_50s_break >= 5):
+        return "2-Close破50S/65S且未放量站回"
     if rs_12m < 70.0 and rs_1m < 70.0:
         return "12M與1M RS雙破70"
     if consec_rs_below_21ma >= 10:
@@ -654,8 +664,10 @@ def _entry_sort_key(row: dict[str, Any]) -> tuple[int, int, int, int, int, int, 
     ud_bonus = 1 if (m.get("ud_vol_ratio") is not None and float(m["ud_vol_ratio"]) > 1.2) else 0
     fps = set(str(x) for x in (row.get("volume_footprints") or []))
     fp_bonus = 1 if (fps & {"HVE", "HV1", "Pocket Pivot", "HVIPO"}) else 0
-    inst_bonus = 1 if (float(row.get("avg_dvol_50d_m") or 0.0) >= 100.0) else 0
-    quality_pts = ud_bonus + fp_bonus + inst_bonus + (1 if row.get("_fwd_eps_strong") else 0)
+    inst_bonus = 1 if (float(row.get("avg_dvol_50d_m") or 0.0) >= 100.0 or (float(row.get("close") or 0.0) >= 100.0 and float(row.get("avg_vol_50d_m") or 0.0) >= 5.0)) else 0
+    near_hi_bonus = 1 if (m.get("drawdown_from_52w_high_pct") is not None and float(m["drawdown_from_52w_high_pct"]) <= 15.0) else 0
+    rvol_bonus = 1 if (m.get("vol_ratio") is not None and float(m["vol_ratio"]) >= 1.3) else 0
+    quality_pts = ud_bonus + fp_bonus + inst_bonus + near_hi_bonus + rvol_bonus + (1 if row.get("_fwd_eps_strong") else 0)
     rs1m = float(row.get("rs_1m") or 0.0)
     dvol = float(row.get("avg_dvol_50d_m") or 0.0)
     return (is_bp, is_nh, rs_ideal, grp_rank, lights, quality_pts, rs1m, dvol)
@@ -915,6 +927,7 @@ def build_tml_v2(
         days_in = int(prev.get("days_in_tml") or 1) + inc
         pct_since = round((close / entry_close - 1.0) * 100.0, 2) if entry_close > 0 else 0.0
 
+        below_65s = bool(m.get("below_65s")) if m.get("sma65") is not None else below_50s
         prune_reason = eval_prune_v2(
             consec_below_21e=c_b21,
             consec_below_50s=c_b50,
@@ -928,7 +941,13 @@ def build_tml_v2(
             days_no_progress=days_no_prog,
             momo_lights=momo_lights,
             momo_trend=momo_trend,
+            below_65s=below_65s,
         )
+
+        # If a previously unverified 'T' incumbent now has verified fundamentals that FAIL both A and B, prune it
+        f_grp_chk, f_meta_chk = classify_tml_fundamental_group(fund_map.get(sym), bool(m.get("is_recent_ipo")), rs1m)
+        if not prune_reason and f_grp_chk == "FAIL" and prev.get("tml_group") in (None, "", "T"):
+            prune_reason = "財報覆核未達A/B組門檻"
 
         if prune_reason:
             rem = {

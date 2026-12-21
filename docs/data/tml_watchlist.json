@@ -1,18 +1,23 @@
 {
   "schema_version": "3.0",
   "as_of_date": "2026-12-18",
-  "updated_utc": "2026-12-21T07:28:32Z",
+  "updated_utc": "2026-12-21T07:37:07Z",
   "tml_health_summary": {
-    "total": 10,
-    "total_count": 10,
-    "strong_count": 9,
+    "total": 9,
+    "total_count": 9,
+    "strong_count": 8,
     "early_warn_count": 1,
     "deteriorating_count": 0,
     "broken_count": 0,
     "above_21e_pct": 100.0,
     "above_50s_pct": 100.0,
     "added_today": [],
-    "removed_today": [],
+    "removed_today": [
+      {
+        "ticker": "CDW",
+        "reason": "財報覆核未達A/B組門檻"
+      }
+    ],
     "warning_level": "GREEN",
     "leader_breadth_warning": false,
     "by_sector": {
@@ -20,13 +25,12 @@
       "科技": 2,
       "醫療生技": 2,
       "數位基建與資料中心": 1,
-      "非必需消費": 1,
       "生技醫療": 1
     },
-    "cross_sector_count": 6,
+    "cross_sector_count": 5,
     "group_a_count": 7,
     "group_b_count": 2,
-    "inst_liquid_count": 8
+    "inst_liquid_count": 7
   },
   "items": [
     {
@@ -353,61 +357,6 @@
       "tml_rank": 6
     },
     {
-      "ticker": "CDW",
-      "symbol": "CDW",
-      "sector": "Consumer Discretionary",
-      "sector_zh": "非必需消費",
-      "theme": "非必需消費",
-      "theme_etf": "",
-      "entry_channel": "CROSS_SECTOR",
-      "tml_group": "T",
-      "tml_group_zh": "技術面",
-      "eps_yoy_q1": 6.5,
-      "sales_yoy_q1": 17.7,
-      "fwd_eps_growth_pct": 45.2,
-      "inst_liquid": true,
-      "ud_vol_ratio": 1.33,
-      "weekly_closing_range_pct": 80.1,
-      "momo_lights": 3,
-      "momo_lamps": 3,
-      "momo_trend": "亮燈",
-      "momo_rank": "3燈 亮燈(2+1)",
-      "close": 186.1,
-      "chg_1d": 3.22,
-      "rs_1m": 86.0,
-      "rs_score": 94.0,
-      "rsnh_group": true,
-      "rs_dot_label": "RSNHBP",
-      "rs_above_21ma": true,
-      "weinstein_stage": "Stage 2 推進",
-      "dist_21e_pct": 6.85,
-      "dist_50s_pct": 12.16,
-      "buy_point": null,
-      "initial_sl": null,
-      "avg_dvol_50d_m": 288.05,
-      "volume_footprints": [
-        "HV1",
-        "Pocket Pivot"
-      ],
-      "added_date": "2026-12-18",
-      "last_rsnh_date": "2026-12-18",
-      "days_in_tml": 1,
-      "entry_close": 186.1,
-      "peak_close_in_tml": 186.1,
-      "days_no_progress": 0,
-      "pct_since_added": 0.0,
-      "consec_below_21e": 0,
-      "consec_below_50s": 0,
-      "consec_rs_below_21ma": 0,
-      "days_since_50s_break": 0,
-      "drawdown_from_52w_high_pct": 2.74,
-      "defensive_signals": [],
-      "health_status": "STRONG",
-      "tml_status": "強勢",
-      "is_new_today": false,
-      "tml_rank": 7
-    },
-    {
       "ticker": "KNSA",
       "symbol": "KNSA",
       "sector": "Health Care",
@@ -457,7 +406,7 @@
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false,
-      "tml_rank": 8
+      "tml_rank": 7
     },
     {
       "ticker": "VCEL",
@@ -512,7 +461,7 @@
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false,
-      "tml_rank": 9
+      "tml_rank": 8
     },
     {
       "ticker": "BBIO",
@@ -566,8 +515,19 @@
       "health_status": "EARLY_WARN",
       "tml_status": "初警",
       "is_new_today": false,
-      "tml_rank": 10
+      "tml_rank": 9
     }
   ],
-  "removed_log": []
+  "removed_log": [
+    {
+      "ticker": "CDW",
+      "symbol": "CDW",
+      "removed_date": "2026-12-18",
+      "reason": "財報覆核未達A/B組門檻",
+      "entry_close": 186.1,
+      "exit_close": 186.1,
+      "pct_return": 0.0,
+      "days_in_tml": 1
+    }
+  ]
 }

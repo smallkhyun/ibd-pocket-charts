@@ -256,6 +256,35 @@ class TestTmlWatchlistV2(unittest.TestCase):
         _, wl, _ = build_tml_v2(cands, {}, {"charts": {}}, momo_rank=momo_rank, momo_holdings=momo_holdings, fetch_charts=False)
         self.assertEqual(len(wl["items"]), MAX_TML_FOCUS)
 
+    def test_10_ross_65s_breathing_room_and_unverified_t_prune(self):
+        # Ross 12/14: holding above 65S gives breathing room at day 3 below 50S
+        self.assertIsNone(eval_prune_v2(2, 2, 3, False, 90, 85, 0, 10.0, "Stage 2 推進", 4, 5, "共振", below_65s=False))
+        # Once 65S is also broken at day 3 -> PRUNED
+        self.assertIsNotNone(eval_prune_v2(2, 2, 3, False, 90, 85, 0, 10.0, "Stage 2 推進", 4, 5, "共振", below_65s=True))
+        # Unverified 'T' incumbent that later fails fundamental audit -> PRUNED
+        prev_state = {
+            "as_of_date": "2026-12-17",
+            "entries": [{
+                "ticker": "WEAKF",
+                "theme": "非必需消費",
+                "momo_lights": 3,
+                "tml_group": "T",
+                "entry_close": 100.0,
+                "days_in_tml": 1,
+                "consec_below_21e": 0,
+                "consec_below_50s": 0,
+                "consec_rs_below_21ma": 0,
+                "days_since_50s_break": 0,
+                "weinstein_stage": "Stage 2 推進",
+            }],
+        }
+        cands = {"as_of_date": "2026-12-18", "candidates": [_cand("WEAKF")]}
+        fund = {"WEAKF": {"eps_yoy_q1": 6.5, "rev_yoy_q1": 17.7}}
+        st, wl, _ = build_tml_v2(cands, prev_state, {"charts": {}}, fetch_charts=False, fundamentals=fund)
+        self.assertEqual(len(st["entries"]), 0)
+        self.assertEqual(len(wl["tml_health_summary"]["removed_today"]), 1)
+        self.assertIn("財報", wl["tml_health_summary"]["removed_today"][0]["reason"])
+
 
 if __name__ == "__main__":
     unittest.main()
