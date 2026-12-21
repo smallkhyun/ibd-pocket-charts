@@ -88,13 +88,17 @@ def sync_07a() -> None:
 
 
 def sync_07c() -> None:
+    """Safely PULL approved orders from AI_New_Orders and latest entries from AI_Journal.
+    NEVER clears or overwrites AI_New_Orders or T1_And_Regime.
+    """
+    import hashlib
     gc = _get_client()
     if gc is None:
         return
     cfg = _load_drive_config()
     journal_id = str(cfg.get("journal_sheet_id") or "").strip()
     if not journal_id:
-        print("journal_sheet_id not configured in GOOGLE_DRIVE_CONFIG_JSON; skipping 07C sheet push.")
+        print("journal_sheet_id not configured in GOOGLE_DRIVE_CONFIG_JSON; skipping 07C sheet pull.")
         return
 
     od_path = REPO / "data/orders_active.json"
@@ -102,30 +106,85 @@ def sync_07c() -> None:
         print("data/orders_active.json missing.", file=sys.stderr)
         sys.exit(1)
     od = json.loads(od_path.read_text(encoding="utf-8"))
-    buys = [
-        o for o in (od.get("orders") or [])
-        if str(o.get("order_type") or "") == "BUY_STP_LMT" and str(o.get("status") or "").upper() == "PENDING"
-    ]
+
     sh = gc.open_by_key(journal_id)
-    ws = sh.worksheet("AI_New_Orders")
-    header = ["date", "ticker", "qty", "trigger", "limit_price", "initial_sl", "tag", "note", "status"]
-    values = [header] + [
-        [
-            o.get("date", od.get("next_trade_date", "")),
-            o.get("ticker", ""),
-            o.get("qty", ""),
-            o.get("trigger", ""),
-            o.get("limit_price", ""),
-            o.get("initial_sl", ""),
-            "AI核准買單",
-            o.get("note", ""),
-            "APPROVED",
-        ]
-        for o in buys
-    ]
-    ws.clear()
-    ws.update("A1", values)
-    print(f"SYNC 07C OK | AI_New_Orders rows={len(buys)}")
+
+    # 1. Pull APPROVED BUY_STP_LMT orders from AI_New_Orders (keep all existing OCO/exit legs intact)
+    ws_new = sh.worksheet("AI_New_Orders")
+    records = ws_new.get_all_records()
+    kept_orders = [o for o in (od.get("orders") or []) if str(o.get("order_type") or "") != "BUY_STP_LMT"]
+    approved_buys = []
+    archived_cnt = 0
+    for r in records:
+        status = str(r.get("status") or "").strip().upper()
+        if status == "ARCHIVED":
+            archived_cnt += 1
+            continue
+        if status != "APPROVED":
+            continue
+        sym = str(r.get("ticker") or "").strip().upper()
+        if not sym:
+            continue
+        try:
+            qty = int(float(r.get("qty") or 0))
+            trig = round(float(r.get("trigger") or 0), 2)
+            lmt = round(float(r.get("limit_price") or trig), 2)
+            sl = round(float(r.get("initial_sl") or 0), 2)
+        except Exception:
+            continue
+        if qty <= 0 or trig <= 0 or sl <= 0:
+            continue
+        approved_buys.append({
+            "date": str(r.get("date") or od.get("next_trade_date") or ""),
+            "ticker": sym,
+            "order_type": "BUY_STP_LMT",
+            "qty": qty,
+            "trigger": trig,
+            "limit_price": lmt,
+            "initial_sl": sl,
+            "status": "PENDING",
+            "tag": str(r.get("tag") or "AI新倉"),
+            "note": str(r.get("note") or ""),
+        })
+
+    od["orders"] = kept_orders + approved_buys
+    if approved_buys and approved_buys[-1].get("date"):
+        od["next_trade_date"] = approved_buys[-1]["date"]
+    canonical = json.dumps(od["orders"], ensure_ascii=False, sort_keys=True)
+    od["sha256"] = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+    od_text = json.dumps(od, ensure_ascii=False, indent=2)
+    od_path.write_text(od_text, encoding="utf-8")
+    (REPO / "docs/data/orders_active.json").write_text(od_text, encoding="utf-8")
+
+    # 2. Pull AI_Journal entries into data/journal_daily.json & docs/data/journal_daily.json
+    jd_path = REPO / "data/journal_daily.json"
+    jd = json.loads(jd_path.read_text(encoding="utf-8")) if jd_path.exists() else {}
+    j_added = 0
+    try:
+        ws_j = sh.worksheet("AI_Journal")
+        for jr in ws_j.get_all_records():
+            dt = str(jr.get("date") or "").strip()
+            if not dt:
+                continue
+            jd[dt] = {
+                "date": dt,
+                "regime": str(jr.get("regime") or ""),
+                "summary": str(jr.get("summary") or ""),
+                "review_text": str(jr.get("review_text") or ""),
+                "next_plan": str(jr.get("next_plan") or ""),
+            }
+            j_added += 1
+        jd_text = json.dumps(jd, ensure_ascii=False, indent=2)
+        jd_path.write_text(jd_text, encoding="utf-8")
+        (REPO / "docs/data/journal_daily.json").write_text(jd_text, encoding="utf-8")
+    except Exception:
+        print("WARN AI_Journal read failed; keeping existing journal_daily.json.")
+
+    print(
+        f"SYNC 07C PULL OK | orders_total={len(od['orders'])} | exit_legs={len(kept_orders)} | "
+        f"approved_buys={len(approved_buys)} | archived={archived_cnt} | journal_rows={j_added}"
+    )
 
 
 def main() -> None:
