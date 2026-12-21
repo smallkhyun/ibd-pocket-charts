@@ -366,6 +366,9 @@
   .nh-toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 10px 10px 4px; margin-top: 12px; background: transparent; border: none; border-top: 1px solid var(--line); border-radius: 0; font-size: 13px; font-weight: 700; color: #cbd5e1; cursor: pointer; }
   .nh-body { display: none; margin-top: 10px; } .nh-body.open { display: block; }
   .ticker-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 5px; }
+  .nh-grp { margin-top: 10px; }
+  .nh-grp:first-child { margin-top: 2px; }
+  .nh-grp-hd { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; color: #cbd5e1; padding: 3px 2px 5px; border-bottom: 1px solid rgba(148,163,184,0.12); margin-bottom: 6px; }
   .tchip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 5px 9px; font-variant-numeric: tabular-nums; }
   .stage-legend { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 12px; font-size: 12px; color: #cbd5e1; }
   .stage-legend-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
@@ -1847,8 +1850,18 @@ function renderWar() {
     : '<div style="font-size:12px;color:var(--dim);padding:6px 0;">尚無市場廣度資料（每日 21:45 UTC 由 market_breadth.yml 自動抓取並寫入 data/market_breadth.json）。</div>';
 
   const nhList = ((br && br.new_high_list) || []).slice().sort((a, b) => Number(b.ret_1d ?? b.ret_1m ?? 0) - Number(a.ret_1d ?? a.ret_1m ?? 0));
+  const nhBySec = {};
+  nhList.forEach(x => {
+    const sk = secZh(x.sector) || '其他';
+    if (!nhBySec[sk]) nhBySec[sk] = [];
+    nhBySec[sk].push(x);
+  });
+  const nhGroupsHtml = Object.entries(nhBySec)
+    .sort((a, b) => b[1].length - a[1].length)
+    .map(([sk, arr]) => `<div class="nh-grp"><div class="nh-grp-hd"><span>${sk}</span><span class="mut tnum" style="font-size:11px;">${arr.length} 檔</span></div><div class="ticker-grid">${arr.map(x => { const chg = Number(x.ret_1d ?? x.ret_1m ?? 0); return `<span class="tchip"><b>${x.ticker}</b><span class="${chg>=0?'up':'down'}">${chg>=0?'+':''}${chg.toFixed(2)}%</span></span>`; }).join('')}</div></div>`)
+    .join('');
   const nhChips = nhList.length
-    ? `<button class="nh-toggle" onclick="const b=this.nextElementSibling;const o=b.classList.toggle('open');this.querySelector('.nh-arr').textContent=o?'▾':'▸';"><span><span class="nh-arr">▸</span> 收盤新高清單（${nhList.length} 檔）</span><span class="mut tnum" style="font-size:11.5px;">依 1D 漲幅排序</span></button><div class="nh-body"><div class="ticker-grid">${nhList.map(x => { const chg = Number(x.ret_1d ?? x.ret_1m ?? 0); return `<span class="tchip"><b>${x.ticker}</b><span class="mut">${secZh(x.sector)}</span><span class="${chg>=0?'up':'down'}">${chg>=0?'+':''}${chg.toFixed(2)}%</span></span>`; }).join('')}</div></div>`
+    ? `<button class="nh-toggle" onclick="const b=this.nextElementSibling;const o=b.classList.toggle('open');this.querySelector('.nh-arr').textContent=o?'▾':'▸';"><span><span class="nh-arr">▸</span> 收盤新高清單（${nhList.length} 檔）</span><span class="mut tnum" style="font-size:11.5px;">依族群分類 · 1D 排序</span></button><div class="nh-body">${nhGroupsHtml}</div>`
     : '';
 
   const breadthSummary = br && sectors.length
