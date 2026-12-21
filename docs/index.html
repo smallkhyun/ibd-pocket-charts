@@ -3007,8 +3007,8 @@ function renderMomoHoldList(etf) {
   const etfCh = (_momoCharts && _momoCharts[etf]) || {};
   const allRows = [{ symbol: etf, name: (item.name_zh || item.name_en || 'ETF 本身') + '（ETF 本身）', weight_pct: null, close: etfCh.close, chg_1d: etfCh.chg_1d }].concat(top10);
   _momoModalList = allRows.map(r => r.symbol);
-  const sortBar = `<div style="display:flex;align-items:center;gap:5px;padding:7px 9px;border-bottom:1px solid var(--line);background:rgba(15,23,42,0.75);position:sticky;top:0;z-index:2;">
-    <span class="mut" style="font-size:10.5px;margin-right:auto;">排序</span>
+  const sortBar = `<div style="display:flex;align-items:center;gap:5px;padding:7px 9px;border-bottom:1px solid var(--line);background:rgba(15,23,42,0.75);position:sticky;top:0;z-index:2;flex-wrap:wrap;">
+    <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;margin-right:auto;"><span style="padding:0 4px;border-radius:4px;background:rgba(96,165,250,0.16);color:#93c5fd;border:1px solid rgba(96,165,250,0.35);font-weight:700;">IBD</span><span style="padding:0 4px;border-radius:4px;background:rgba(245,158,11,0.18);color:#fbbf24;border:1px solid rgba(245,158,11,0.35);font-weight:700;">程式</span></span>
     <button type="button" class="momo-fpill ${_momoModalSort==='wt'?'active':''}" style="padding:2px 8px;font-size:10.5px;" onclick="setMomoModalSort('wt')">權重</button>
     <button type="button" class="momo-fpill ${_momoModalSort==='rs1m'?'active':''}" style="padding:2px 8px;font-size:10.5px;" onclick="setMomoModalSort('rs1m')">RS(1M)</button>
     <button type="button" class="momo-fpill ${_momoModalSort==='chg'?'active':''}" style="padding:2px 8px;font-size:10.5px;" onclick="setMomoModalSort('chg')">漲跌</button>
@@ -3017,13 +3017,15 @@ function renderMomoHoldList(etf) {
     const wt = r.weight_pct != null ? `${Number(r.weight_pct).toFixed(1)}%` : 'ETF';
     const px = r.close != null ? `$${Number(r.close).toFixed(2)}` : '—';
     const chg = r.chg_1d != null ? `<div class="${r.chg_1d>=0?'up':'down'}" style="font-size:10.5px;">${r.chg_1d>=0?'+':''}${Number(r.chg_1d).toFixed(2)}%</div>` : '';
-    const lv = lookupMomoLevels(r.symbol, r);
+  const lv = lookupMomoLevels(r.symbol, r);
     const ri = lookupMomoRsInfo(r.symbol, r);
     const rs1mPill = ri.rs1m != null ? `<span class="rs-pill" style="margin-left:5px;">${ri.rs1m}</span>` : '';
     const dotHtml = ri.dotType === 2
       ? `<span class="rs-dot bp" style="margin-left:4px;" title="RSNHBP"></span>`
       : (ri.dotType === 1 ? `<span class="rs-dot nh" style="margin-left:4px;" title="RSNH"></span>` : '');
-    const lvLine = lv ? `<div style="font-size:10px;color:#93c5fd;margin-top:2px;font-variant-numeric:tabular-nums;">${lv.tag} 買$${lv.bp.toFixed(2)} · <span style="color:#f472b6;">止$${lv.sl.toFixed(2)}</span></div>` : '';
+    const isAlgo = lv && (lv.tag === '篩選池' || lv.tag === '程式');
+    const srcTag = lv ? `<span style="display:inline-block;padding:0 4px;border-radius:4px;font-size:9.5px;font-weight:700;margin-right:3px;${isAlgo?'background:rgba(245,158,11,0.18);color:#fbbf24;border:1px solid rgba(245,158,11,0.35);':'background:rgba(96,165,250,0.16);color:#93c5fd;border:1px solid rgba(96,165,250,0.35);'}">${isAlgo?'程式':lv.tag}</span>` : '';
+    const lvLine = lv ? `<div style="font-size:10px;color:#cbd5e1;margin-top:2px;font-variant-numeric:tabular-nums;">${srcTag}買$${lv.bp.toFixed(2)} · <span style="color:#f472b6;">止$${lv.sl.toFixed(2)}</span></div>` : '';
     const selCls = r.symbol === _momoModalSym ? ' sel' : '';
     return `<button type="button" class="momo-hold-row${selCls}" data-sym="${r.symbol}" onclick="renderMomoChart('${r.symbol}')">
       <div style="min-width:0;"><div class="momo-hold-sym" style="display:flex;align-items:center;">${r.symbol}${rs1mPill}${dotHtml}</div><div class="momo-hold-nm">${r.name||''}</div>${lvLine}</div>
@@ -3181,8 +3183,9 @@ function renderMomoChart(sym) {
   const last = viewBars[viewBars.length - 1];
   const prev = viewBars.length >= 2 ? viewBars[viewBars.length - 2] : last;
   const chg = prev.close ? ((last.close / prev.close - 1) * 100) : 0;
+  const isAlgoMeta = lvl && (lvl.tag === '篩選池' || lvl.tag === '程式');
   const lvlMeta = lvl
-    ? ` · <span style="color:#f8fafc;">${lvl.tag}買 $${lvl.bp.toFixed(2)}</span> (${((last.close/lvl.bp-1)*100)>=0?'+':''}${((last.close/lvl.bp-1)*100).toFixed(1)}%) · <span style="color:#f472b6;">止 $${lvl.sl.toFixed(2)}</span>`
+    ? ` · <span style="color:${isAlgoMeta?'#fbbf24':'#93c5fd'};font-weight:700;">[${isAlgoMeta?'程式':lvl.tag}]</span> <span style="color:#f8fafc;">買 $${lvl.bp.toFixed(2)}</span> (${((last.close/lvl.bp-1)*100)>=0?'+':''}${((last.close/lvl.bp-1)*100).toFixed(1)}%) · <span style="color:#f472b6;">止 $${lvl.sl.toFixed(2)}</span>`
     : '';
   if (chMeta) chMeta.innerHTML = `$${Number(last.close).toFixed(2)} <span class="${chg>=0?'up':'down'}">${chg>=0?'+':''}${chg.toFixed(2)}%</span> · ${last.time}${lvlMeta}`;
   const LWC = window.LightweightCharts;
