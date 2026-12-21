@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import json
 import math
+import os
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -229,7 +231,68 @@ def main() -> None:
             charts[k].pop("_rs_w", None)
             charts[k].pop("_r1m", None)
 
-    # Enrich holdings with latest close, 1D%, RS, RS1M, and latest RSNH dot
+    # Load authoritative buy points & stop losses (local watchlist/positions + optional private sheets/doc)
+    wc_path = REPO / "data/watchlist_charts.json"
+    snap_path = REPO / "data/snapshot.json"
+    levels_map: dict[str, dict] = {}
+    if snap_path.exists():
+        try:
+            op_list = ((json.loads(snap_path.read_text(encoding="utf-8")).get("portfolio") or {}).get("open_positions") or [])
+            for p in op_list:
+                tk = str(p.get("ticker") or "").upper().strip()
+                en = float(p.get("entry") or 0)
+                sl = float(p.get("active_sl") or p.get("initial_sl") or 0)
+                if tk and en > 0:
+                    levels_map[tk] = {"buy_point": round(en, 2), "initial_sl": round(sl if sl > 0 else en * 0.93, 2), "level_src": "持倉"}
+        except Exception:
+            pass
+    if wc_path.exists():
+        try:
+            wc_obj = json.loads(wc_path.read_text(encoding="utf-8"))
+            for row in (wc_obj.get("ibd_2w") or []):
+                tk = str(row.get("ticker") or row.get("sym") or "").upper().strip()
+                bp = float(row.get("buy_point") or 0)
+                sl = float(row.get("initial_sl") or 0)
+                if tk and bp > 0:
+                    levels_map[tk] = {"buy_point": round(bp, 2), "initial_sl": round(sl if sl > 0 else bp * 0.93, 2), "level_src": "IBD"}
+            for row in (wc_obj.get("t1") or []):
+                tk = str(row.get("ticker") or row.get("sym") or "").upper().strip()
+                bp = float(row.get("buy_point") or 0)
+                sl = float(row.get("initial_sl") or 0)
+                if tk and bp > 0:
+                    levels_map[tk] = {"buy_point": round(bp, 2), "initial_sl": round(sl if sl > 0 else bp * 0.93, 2), "level_src": "自選"}
+        except Exception:
+            pass
+    # Also read full private IBD買點 (283+) / TV綠色清單買點 / pine_ibd_buy if encrypted secrets are present
+    try:
+        from scripts.build_watchlist_charts import _load_private_buy_points
+        ibd_m, green_m, pine_m, _st = _load_private_buy_points()
+        for tk, obj in ibd_m.items():
+            if tk not in levels_map and obj.get("buy_point"):
+                bp = float(obj["buy_point"])
+                sl = float(obj["initial_sl"]) if obj.get("initial_sl") else round(bp * 0.93, 2)
+                levels_map[tk] = {"buy_point": round(bp, 2), "initial_sl": round(sl, 2), "level_src": "IBD"}
+        for tk, obj in green_m.items():
+            if tk not in levels_map and obj.get("buy_point"):
+                bp = float(obj["buy_point"])
+                sl = float(obj["initial_sl"]) if obj.get("initial_sl") else round(bp * 0.93, 2)
+                levels_map[tk] = {"buy_point": round(bp, 2), "initial_sl": round(sl, 2), "level_src": "綠清單"}
+        for tk, (bp, sl) in pine_m.items():
+            if tk not in levels_map and bp > 0:
+                levels_map[tk] = {"buy_point": round(bp, 2), "initial_sl": round(sl if sl else bp * 0.93, 2), "level_src": "Pine"}
+    except Exception:
+        pass
+
+    # Enrich charts & holdings with latest close, 1D%, RS, RS1M, RSNH dot, and buy_point/initial_sl
+    levels_attached = 0
+    for k, ch in charts.items():
+        lv = levels_map.get(k)
+        if lv:
+            ch["buy_point"] = lv["buy_point"]
+            ch["initial_sl"] = lv["initial_sl"]
+            ch["level_src"] = lv["level_src"]
+            levels_attached += 1
+
     for etf, rows in holdings.items():
         for h in rows:
             ch = charts.get(h["symbol"])
@@ -242,6 +305,11 @@ def main() -> None:
                 last_i = len(ch.get("ohlc") or []) - 1
                 hit = next((d[1] for d in dots if isinstance(d, list) and d[0] == last_i), 0)
                 h["rs_dot"] = hit
+            lv = levels_map.get(h["symbol"])
+            if lv:
+                h["buy_point"] = lv["buy_point"]
+                h["initial_sl"] = lv["initial_sl"]
+                h["level_src"] = lv["level_src"]
 
     now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     hold_payload = json.dumps({
@@ -263,7 +331,7 @@ def main() -> None:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(chart_payload, encoding="utf-8")
 
-    print(f"MOMO HOLDINGS OK | etfs={ok_etf}/{len(etfs)} | charts={len(charts)}/{len(sym_list)}")
+    print(f"MOMO HOLDINGS OK | etfs={ok_etf}/{len(etfs)} | charts={len(charts)}/{len(sym_list)} | levels={levels_attached}")
 
 
 if __name__ == "__main__":

@@ -3035,7 +3035,7 @@ function setMomoChartTf(tf) {
   if (b6) b6.classList.toggle('active', tf === '6M');
   if (_momoModalSym) renderMomoChart(_momoModalSym);
 }
-function lookupMomoLevels(sym) {
+function lookupMomoLevels(sym, holdingRow) {
   const tk = String(sym || '').toUpperCase();
   const pf = (STATE.snap && STATE.snap.portfolio) || {};
   const op = (pf.open_positions || []).find(p => String(p.ticker || '').toUpperCase() === tk);
@@ -3055,6 +3055,12 @@ function lookupMomoLevels(sym) {
     const bp = Number(op.entry);
     const sl = Number(op.active_sl || op.initial_sl || bp * 0.93);
     return { bp, sl, tag: '持倉', pattern: '' };
+  }
+  const mc = (_momoCharts && _momoCharts[tk]) || holdingRow;
+  if (mc && Number(mc.buy_point) > 0) {
+    const bp = Number(mc.buy_point);
+    const sl = Number(mc.initial_sl || bp * 0.93);
+    return { bp, sl, tag: mc.level_src || 'IBD', pattern: '' };
   }
   return null;
 }
@@ -3257,7 +3263,7 @@ async function openMomoEtfModal(etf) {
       const wt = r.weight_pct != null ? `${Number(r.weight_pct).toFixed(1)}%` : 'ETF';
       const px = r.close != null ? `$${Number(r.close).toFixed(2)}` : '—';
       const chg = r.chg_1d != null ? `<div class="${r.chg_1d>=0?'up':'down'}" style="font-size:10.5px;">${r.chg_1d>=0?'+':''}${Number(r.chg_1d).toFixed(2)}%</div>` : '';
-      const lv = lookupMomoLevels(r.symbol);
+      const lv = lookupMomoLevels(r.symbol, r);
       const ri = lookupMomoRsInfo(r.symbol, r);
       const rs1mPill = ri.rs1m != null ? `<span class="rs-pill" style="margin-left:5px;">${ri.rs1m}</span>` : '';
       const dotHtml = ri.dotType === 2

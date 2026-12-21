@@ -35,7 +35,10 @@ jobs:
           GOOGLE_DRIVE_CONFIG_JSON: ${{ secrets.GOOGLE_DRIVE_CONFIG_JSON }}
         run: python3 scripts/build_momo_rank.py
       - name: Step 4a2 - Build MOMO ETF Top-10 holdings & 6M K-line charts
-        run: python3 scripts/build_momo_holdings.py
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          GOOGLE_DRIVE_CONFIG_JSON: ${{ secrets.GOOGLE_DRIVE_CONFIG_JSON }}
+        run: PYTHONPATH=. python3 scripts/build_momo_holdings.py
       - name: Step 4b - Run 630-stock Stage 2 screener pool
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
