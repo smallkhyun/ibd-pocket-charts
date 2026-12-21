@@ -369,6 +369,35 @@ def _sma_series(vals: list[float], win: int, decimals: int = 2) -> list[float | 
     return out
 
 
+def _calc_5w_base_bp(highs: list[float], lows: list[float], closes: list[float]) -> float | None:
+    """Return true >= 5-week (25-150 trading days) base left-edge breakout pivot.
+    Requires 7%-45% base depth and no prior breakout (>3% above pivot) earlier than 15 days ago.
+    Returns None if no valid >= 5-week base exists (never fabricates a 2-3 day high).
+    """
+    n = len(closes)
+    if n < 30:
+        return None
+    start = max(0, n - 150)
+    end = n - 25
+    if end <= start:
+        return None
+    best_i = start
+    best_h = highs[start]
+    for i in range(start + 1, end):
+        if highs[i] > best_h:
+            best_h = highs[i]
+            best_i = i
+    if (n - 1) - best_i < 25 or best_h <= 0:
+        return None
+    base_low = min(lows[best_i:])
+    depth = (best_h - base_low) / best_h * 100.0
+    if not (7.0 <= depth <= 45.0):
+        return None
+    if any(closes[i] > best_h * 1.03 for i in range(best_i + 1, max(best_i + 1, n - 15))):
+        return None
+    return round(best_h, 2)
+
+
 def _calc_struct_sl(lows: list[float], ema21: list[float], sma50: list[float | None], bp: float) -> float:
     hard = bp * 0.93
     ceil_sl = bp * 0.985
@@ -594,8 +623,7 @@ def main() -> None:
 
                 chg_1d = round((cl / closes[-2] - 1.0) * 100.0, 2) if len(closes) >= 2 and closes[-2] > 0 else 0.0
                 spark_42 = [round(float(x), 2) for x in closes[-42:]]
-                piv_win = highs[-65:-1] if len(highs) >= 25 else highs[:-1]
-                auto_bp = round(max(piv_win), 2) if piv_win else round(cl, 2)
+                auto_bp = _calc_5w_base_bp(highs, lows, closes)
                 eff_bp = float(merged_bp.get(sym) or auto_bp or 0.0)
                 ch_entry = _build_pool_chart_entry(dates, opens, highs, lows, closes, vols, bench_close, eff_bp)
                 pool_charts[sym] = ch_entry
