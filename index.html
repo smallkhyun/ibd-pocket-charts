@@ -2489,7 +2489,7 @@ function onPoolSearch(val) {
   const rsKey = STATE.scrRsMode === 'rs' ? 'rs' : 'rs1m';
   const is12m = rsKey === 'rs';
   const wlSet = getCustomWlSet();
-  const html = list.map(x => {
+  const poolRowHtml = x => {
     const inWl = wlSet.has(String(x.sym || '').toUpperCase());
     const actOpenCls = (STATE.actOpenSym && STATE.actOpenSym === String(x.sym || '').toUpperCase()) ? ' act-open' : '';
     const lq = getLiveRegQuote(x.sym);
@@ -2503,15 +2503,24 @@ function onPoolSearch(val) {
     ${buildChgCellHtml(x.sym, dispChg)}
     <div class="num ${dispDist==null?'mut':(dispDist>0?'up':(inZone(dispDist)?'blu':'mut'))}">${dispDist==null?'—':fmtPct(dispDist)}</div>
   </button>`;
-  }).join('');
-  scrollEl.innerHTML = `<div class="grp-bar go"><span>篩選結果</span><span>${list.length} 檔</span></div>` + (html || '<div style="padding:18px;text-align:center;color:var(--dim);font-size:12.5px;">查無符合代號</div>');
+  };
+  const hasSort = (Array.isArray(STATE.scrSorts) && STATE.scrSorts.length) || STATE.scrSortKey;
+  if (hasSort) {
+    scrollEl.innerHTML = `<div class="grp-bar go"><span>篩選結果</span><span>${list.length} 檔</span></div>` + (list.length ? list.map(poolRowHtml).join('') : '<div style="padding:18px;text-align:center;color:var(--dim);font-size:12.5px;">查無符合代號</div>');
+  } else {
+    const goList = list.filter(x => inZone(x.dist));
+    const waitList = list.filter(x => !inZone(x.dist));
+    scrollEl.innerHTML = `<div class="grp-bar go"><span>可出手區（-5%～+2%）</span><span>${goList.length} 檔</span></div>`
+      + (goList.length ? goList.map(poolRowHtml).join('') : '<div style="padding:18px;text-align:center;color:var(--dim);font-size:12.5px;">目前無符合名單</div>')
+      + (waitList.length ? `<div class="grp-bar wait"><span>觀察蓄勢</span><span>${waitList.length} 檔</span></div>` + waitList.map(poolRowHtml).join('') : '');
+  }
 }
 function renderScr() {
   const pf = STATE.snap.portfolio, wc = STATE.wc;
   const uniqPos = new Set((pf.open_positions||[]).map(p=>p.ticker)).size;
   const rows = getScrRows();
   if (!rows.find(r => r.sym === STATE.selTk) && rows.length) STATE.selTk = rows[0].sym;
-  const inZone = d => d >= -5 && d <= 2;
+  const inZone = d => d != null && d >= -5 && d <= 2;
   const isTml = STATE.scrPool === 'tml';
   const isPool = STATE.scrPool === 'pool';
   const isCustomWl = STATE.scrPool === 't1';
@@ -2520,8 +2529,8 @@ function renderScr() {
   const wlTotal = wlSet.size;
   const tmlA = isTml ? rows.filter(x => x.tmlGroup === 'A' || x.tmlGroup === 'A-') : [];
   const tmlB = isTml ? rows.filter(x => x.tmlGroup !== 'A' && x.tmlGroup !== 'A-') : [];
-  const go = (STATE.scrPool === 'pos' || isTml || isPool || isCustomWl) ? rows : rows.filter(x => inZone(x.dist));
-  const wait = (STATE.scrPool === 'pos' || isTml || isPool || isCustomWl) ? [] : rows.filter(x => !inZone(x.dist));
+  const go = (STATE.scrPool === 'pos' || isTml || isCustomWl) ? rows : rows.filter(x => inZone(x.dist));
+  const wait = (STATE.scrPool === 'pos' || isTml || isCustomWl) ? [] : rows.filter(x => !inZone(x.dist));
   const rsDotHtml = (sym, explicitDot) => {
     if (explicitDot === 'RSNHBP') return '<i class="rs-dot bp" title="RSNHBP"></i>';
     if (explicitDot === 'RSNH') return '<i class="rs-dot nh" title="RSNH"></i>';
@@ -2637,7 +2646,7 @@ function renderScr() {
               <div class="grp-bar wait" style="color:#c084fc;"><span>B 組（營收／新 IPO）</span><span>${tmlB.length} 檔</span></div>
               ${tmlB.length ? tmlB.map(rowHtml).join('') : '<div style="padding:14px;text-align:center;color:var(--dim);font-size:12.5px;">目前無符合名單</div>'}
             ` : `
-              <div class="grp-bar go"><span>${STATE.scrPool==='pos'?'持倉部位':(isPool?'美股篩選池（依 RS(1M) 排序）':'可出手區（-5%～+2%）')}</span><span>${go.length} 檔</span></div>
+              <div class="grp-bar go"><span>${STATE.scrPool==='pos'?'持倉部位':'可出手區（-5%～+2%）'}</span><span>${go.length} 檔</span></div>
               ${go.length ? go.map(rowHtml).join('') : '<div style="padding:18px;text-align:center;color:var(--dim);font-size:12.5px;">目前無符合名單</div>'}
               ${wait.length ? `<div class="grp-bar wait"><span>觀察蓄勢</span><span>${wait.length} 檔</span></div>${wait.map(rowHtml).join('')}` : ''}
             `}
