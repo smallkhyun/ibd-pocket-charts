@@ -1,7 +1,7 @@
 {
   "schema_version": "3.0",
   "as_of_date": "2026-12-18",
-  "updated_utc": "2026-12-21T08:05:40Z",
+  "updated_utc": "2026-12-21T08:14:57Z",
   "entries": [
     {
       "ticker": "FTNT",
@@ -275,6 +275,61 @@
       "tml_rank": 5
     },
     {
+      "ticker": "BAH",
+      "symbol": "BAH",
+      "sector": "Consumer Discretionary",
+      "sector_zh": "非必需消費",
+      "theme": "非必需消費",
+      "theme_etf": "",
+      "entry_channel": "CROSS_SECTOR",
+      "tml_group": "T",
+      "tml_group_zh": "技術面",
+      "eps_yoy_q1": null,
+      "sales_yoy_q1": null,
+      "fwd_eps_growth_pct": null,
+      "inst_liquid": true,
+      "ud_vol_ratio": 1.53,
+      "weekly_closing_range_pct": 85.5,
+      "momo_lights": 3,
+      "momo_lamps": 3,
+      "momo_trend": "亮燈",
+      "momo_rank": "3燈 亮燈(2+1)",
+      "close": 107.1,
+      "chg_1d": 4.92,
+      "rs_1m": 97.0,
+      "rs_score": 96.0,
+      "rsnh_group": true,
+      "rs_dot_label": "RSNHBP",
+      "rs_above_21ma": true,
+      "weinstein_stage": "Stage 2 推進",
+      "dist_21e_pct": 8.32,
+      "dist_50s_pct": 21.58,
+      "buy_point": null,
+      "initial_sl": null,
+      "avg_dvol_50d_m": 240.23,
+      "volume_footprints": [
+        "HV1",
+        "Pocket Pivot"
+      ],
+      "added_date": "2026-12-18",
+      "last_rsnh_date": "2026-12-10",
+      "days_in_tml": 1,
+      "entry_close": 107.1,
+      "peak_close_in_tml": 107.1,
+      "days_no_progress": 0,
+      "pct_since_added": 0.0,
+      "consec_below_21e": 0,
+      "consec_below_50s": 0,
+      "consec_rs_below_21ma": 0,
+      "days_since_50s_break": 0,
+      "drawdown_from_52w_high_pct": 4.88,
+      "defensive_signals": [],
+      "health_status": "STRONG",
+      "tml_status": "強勢",
+      "is_new_today": true,
+      "tml_rank": 6
+    },
+    {
       "ticker": "HNGE",
       "symbol": "HNGE",
       "sector": "Information Technology",
@@ -324,7 +379,7 @@
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false,
-      "tml_rank": 6
+      "tml_rank": 7
     },
     {
       "ticker": "KNSA",
@@ -376,7 +431,7 @@
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false,
-      "tml_rank": 7
+      "tml_rank": 8
     },
     {
       "ticker": "VCEL",
@@ -431,7 +486,7 @@
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false,
-      "tml_rank": 8
+      "tml_rank": 9
     },
     {
       "ticker": "BBIO",
@@ -485,13 +540,15 @@
       "health_status": "EARLY_WARN",
       "tml_status": "初警",
       "is_new_today": false,
-      "tml_rank": 9
+      "tml_rank": 10
     }
   ],
   "history_log": [
     {
       "date": "2026-12-18",
-      "added": [],
+      "added": [
+        "BAH"
+      ],
       "removed": [
         {
           "ticker": "CDW",
