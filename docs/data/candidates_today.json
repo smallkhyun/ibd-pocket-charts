@@ -1,6 +1,6 @@
 {
   "as_of_date": "2026-12-18",
-  "generated_utc": "2026-12-20T16:55:04Z",
+  "generated_utc": "2026-12-21T00:25:43Z",
   "selection_method": "watchlist_plus_top_dollar_volume_and_market_cap",
   "source_status": {
     "tv_green_sheet": {
@@ -122,8 +122,8 @@
       "status": "自選",
       "close": 198.07,
       "weinstein_stage": "Stage 2 初期",
-      "buy_point": 209.06,
-      "dist_to_bp_pct": -5.26,
+      "buy_point": 199.62,
+      "dist_to_bp_pct": -0.78,
       "atr21_pct": 5.2,
       "avg_vol_50d_m": 2.09,
       "avg_dvol_50d_m": 414.06,
@@ -1948,8 +1948,8 @@
       "status": "自選",
       "close": 198.07,
       "weinstein_stage": "Stage 2 初期",
-      "buy_point": 209.06,
-      "dist_to_bp_pct": -5.26,
+      "buy_point": 199.62,
+      "dist_to_bp_pct": -0.78,
       "atr21_pct": 5.2,
       "avg_vol_50d_m": 2.09,
       "avg_dvol_50d_m": 414.06,
