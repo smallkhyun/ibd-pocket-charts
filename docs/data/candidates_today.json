@@ -1,6 +1,6 @@
 {
   "as_of_date": "2026-12-18",
-  "generated_utc": "2026-12-21T07:10:09Z",
+  "generated_utc": "2026-12-21T07:28:29Z",
   "selection_method": "watchlist_plus_top_dollar_volume_and_market_cap",
   "source_status": {
     "tv_green_sheet": {
@@ -2775,55 +2775,6 @@
       ]
     },
     {
-      "symbol": "MGNI",
-      "sector": "Information Technology",
-      "status": "篩選池",
-      "close": 32.88,
-      "weinstein_stage": "Stage 2 推進",
-      "buy_point": 29.88,
-      "dist_to_bp_pct": 10.04,
-      "atr21_pct": 3.89,
-      "avg_vol_50d_m": 3.079,
-      "avg_dvol_50d_m": 101.23,
-      "rs_score": 98,
-      "rs_rating": 98.0,
-      "rs_1m": 93,
-      "dist_21e_pct": 10.6,
-      "dist_50s_pct": 23.03,
-      "momo_rank": "3燈 亮燈(2+1)",
-      "rsnh_group": false,
-      "rs_dot_label": "NONE",
-      "group_chorus_count": 56,
-      "is_group_chorus": true,
-      "base_stage": 3,
-      "base_depth_pct": 38.12,
-      "rmv_5": 4.36,
-      "volume_footprints": [],
-      "pyramid_plan": {
-        "tranche_1": {
-          "pct": 50,
-          "price": 29.88,
-          "stop": 27.79
-        },
-        "tranche_2": {
-          "pct": 30,
-          "price": 30.63,
-          "stop": 28.98
-        },
-        "tranche_3": {
-          "pct": 20,
-          "price": 31.22,
-          "stop": 29.88
-        }
-      },
-      "t5_blackout": false,
-      "passed_12_rules": false,
-      "verdict": "",
-      "fail_reasons": [
-        "無有效買點或距買點超出 -8%~+2%"
-      ]
-    },
-    {
       "symbol": "RBRK",
       "sector": "Information Technology",
       "status": "自選",
@@ -3209,6 +3160,55 @@
       "sales_yoy_q2": null,
       "roe_pct": 33.0,
       "tie_breaker_rank": 9
+    },
+    {
+      "symbol": "MGNI",
+      "sector": "Information Technology",
+      "status": "篩選池",
+      "close": 32.88,
+      "weinstein_stage": "Stage 2 推進",
+      "buy_point": 29.88,
+      "dist_to_bp_pct": 10.04,
+      "atr21_pct": 3.89,
+      "avg_vol_50d_m": 3.079,
+      "avg_dvol_50d_m": 101.23,
+      "rs_score": 98,
+      "rs_rating": 98.0,
+      "rs_1m": 92,
+      "dist_21e_pct": 10.6,
+      "dist_50s_pct": 23.03,
+      "momo_rank": "3燈 亮燈(2+1)",
+      "rsnh_group": false,
+      "rs_dot_label": "NONE",
+      "group_chorus_count": 56,
+      "is_group_chorus": true,
+      "base_stage": 3,
+      "base_depth_pct": 38.12,
+      "rmv_5": 4.36,
+      "volume_footprints": [],
+      "pyramid_plan": {
+        "tranche_1": {
+          "pct": 50,
+          "price": 29.88,
+          "stop": 27.79
+        },
+        "tranche_2": {
+          "pct": 30,
+          "price": 30.63,
+          "stop": 28.98
+        },
+        "tranche_3": {
+          "pct": 20,
+          "price": 31.22,
+          "stop": 29.88
+        }
+      },
+      "t5_blackout": false,
+      "passed_12_rules": false,
+      "verdict": "",
+      "fail_reasons": [
+        "無有效買點或距買點超出 -8%~+2%"
+      ]
     },
     {
       "symbol": "OSPN",
@@ -3673,41 +3673,6 @@
       ]
     },
     {
-      "symbol": "CRS",
-      "sector": "Industrials",
-      "status": "篩選池",
-      "close": 312.81,
-      "weinstein_stage": "Stage 4 下降",
-      "buy_point": null,
-      "dist_to_bp_pct": null,
-      "atr21_pct": 4.94,
-      "avg_vol_50d_m": 1.105,
-      "avg_dvol_50d_m": 345.67,
-      "rs_score": 32,
-      "rs_rating": 31.5,
-      "rs_1m": 91,
-      "dist_21e_pct": 3.42,
-      "dist_50s_pct": 2.09,
-      "momo_rank": "3燈 亮燈(2+1)",
-      "rsnh_group": false,
-      "rs_dot_label": "NONE",
-      "group_chorus_count": 30,
-      "is_group_chorus": true,
-      "base_stage": 1,
-      "base_depth_pct": 23.67,
-      "rmv_5": 4.25,
-      "volume_footprints": [],
-      "pyramid_plan": null,
-      "t5_blackout": false,
-      "passed_12_rules": false,
-      "verdict": "",
-      "fail_reasons": [
-        "非Stage 2初期/推進 (Stage 4 下降)",
-        "無有效買點或距買點超出 -8%~+2%",
-        "RS分數 < 70 (32)"
-      ]
-    },
-    {
       "symbol": "CRWV",
       "sector": "Information Technology",
       "status": "篩選池",
@@ -4092,6 +4057,41 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (39)"
+      ]
+    },
+    {
+      "symbol": "CRS",
+      "sector": "Industrials",
+      "status": "篩選池",
+      "close": 312.81,
+      "weinstein_stage": "Stage 4 下降",
+      "buy_point": null,
+      "dist_to_bp_pct": null,
+      "atr21_pct": 4.94,
+      "avg_vol_50d_m": 1.105,
+      "avg_dvol_50d_m": 345.67,
+      "rs_score": 32,
+      "rs_rating": 31.5,
+      "rs_1m": 90,
+      "dist_21e_pct": 3.42,
+      "dist_50s_pct": 2.09,
+      "momo_rank": "3燈 亮燈(2+1)",
+      "rsnh_group": false,
+      "rs_dot_label": "NONE",
+      "group_chorus_count": 30,
+      "is_group_chorus": true,
+      "base_stage": 1,
+      "base_depth_pct": 23.67,
+      "rmv_5": 4.25,
+      "volume_footprints": [],
+      "pyramid_plan": null,
+      "t5_blackout": false,
+      "passed_12_rules": false,
+      "verdict": "",
+      "fail_reasons": [
+        "非Stage 2初期/推進 (Stage 4 下降)",
+        "無有效買點或距買點超出 -8%~+2%",
+        "RS分數 < 70 (32)"
       ]
     },
     {
@@ -11566,46 +11566,6 @@
       ]
     },
     {
-      "symbol": "VTR",
-      "sector": "Real Estate",
-      "status": "篩選池",
-      "close": 89.71,
-      "weinstein_stage": "Stage 3 頭部",
-      "buy_point": null,
-      "dist_to_bp_pct": null,
-      "atr21_pct": 2.09,
-      "avg_vol_50d_m": 3.64,
-      "avg_dvol_50d_m": 326.51,
-      "rs_score": 81,
-      "rs_rating": 80.6,
-      "rs_1m": 68,
-      "dist_21e_pct": 1.23,
-      "dist_50s_pct": 2.73,
-      "momo_rank": "1燈 ↓退潮(1+0)",
-      "rsnh_group": false,
-      "rs_dot_label": "NONE",
-      "group_chorus_count": 7,
-      "is_group_chorus": true,
-      "base_stage": 1,
-      "base_depth_pct": 8.36,
-      "rmv_5": 2.86,
-      "volume_footprints": [
-        "HV1",
-        "Pocket Pivot"
-      ],
-      "pyramid_plan": null,
-      "t5_blackout": false,
-      "passed_12_rules": false,
-      "verdict": "",
-      "fail_reasons": [
-        "非Stage 2初期/推進 (Stage 3 頭部)",
-        "無有效買點或距買點超出 -8%~+2%",
-        "ATR21% 超出 3%~7% (2.09%)",
-        "1M RS < 70 (68)",
-        "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
-    },
-    {
       "symbol": "NEM",
       "sector": "Materials",
       "status": "篩選池",
@@ -11698,6 +11658,46 @@
         "50日均量 < 0.5M (0.108M)",
         "1M RS < 70 (67)",
         "距21E% < 0 (-1.91%)"
+      ]
+    },
+    {
+      "symbol": "VTR",
+      "sector": "Real Estate",
+      "status": "篩選池",
+      "close": 89.71,
+      "weinstein_stage": "Stage 3 頭部",
+      "buy_point": null,
+      "dist_to_bp_pct": null,
+      "atr21_pct": 2.09,
+      "avg_vol_50d_m": 3.64,
+      "avg_dvol_50d_m": 326.51,
+      "rs_score": 81,
+      "rs_rating": 80.6,
+      "rs_1m": 67,
+      "dist_21e_pct": 1.23,
+      "dist_50s_pct": 2.73,
+      "momo_rank": "1燈 ↓退潮(1+0)",
+      "rsnh_group": false,
+      "rs_dot_label": "NONE",
+      "group_chorus_count": 7,
+      "is_group_chorus": true,
+      "base_stage": 1,
+      "base_depth_pct": 8.36,
+      "rmv_5": 2.86,
+      "volume_footprints": [
+        "HV1",
+        "Pocket Pivot"
+      ],
+      "pyramid_plan": null,
+      "t5_blackout": false,
+      "passed_12_rules": false,
+      "verdict": "",
+      "fail_reasons": [
+        "非Stage 2初期/推進 (Stage 3 頭部)",
+        "無有效買點或距買點超出 -8%~+2%",
+        "ATR21% 超出 3%~7% (2.09%)",
+        "1M RS < 70 (67)",
+        "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
       ]
     },
     {
@@ -12192,82 +12192,6 @@
       ]
     },
     {
-      "symbol": "CME",
-      "sector": "Financials",
-      "status": "篩選池",
-      "close": 312.28,
-      "weinstein_stage": "Stage 2 初期",
-      "buy_point": null,
-      "dist_to_bp_pct": null,
-      "atr21_pct": 1.74,
-      "avg_vol_50d_m": 2.072,
-      "avg_dvol_50d_m": 647.11,
-      "rs_score": 87,
-      "rs_rating": 87.3,
-      "rs_1m": 64,
-      "dist_21e_pct": -0.07,
-      "dist_50s_pct": 2.18,
-      "momo_rank": "3燈 亮燈(2+1)",
-      "rsnh_group": false,
-      "rs_dot_label": "NONE",
-      "group_chorus_count": 20,
-      "is_group_chorus": true,
-      "base_stage": 1,
-      "base_depth_pct": 7.46,
-      "rmv_5": 1.64,
-      "volume_footprints": [
-        "HV1",
-        "Pocket Pivot"
-      ],
-      "pyramid_plan": null,
-      "t5_blackout": false,
-      "passed_12_rules": false,
-      "verdict": "",
-      "fail_reasons": [
-        "無有效買點或距買點超出 -8%~+2%",
-        "ATR21% 超出 3%~7% (1.74%)",
-        "1M RS < 70 (64)",
-        "距21E% < 0 (-0.07%)"
-      ]
-    },
-    {
-      "symbol": "IR",
-      "sector": "Industrials",
-      "status": "篩選池",
-      "close": 83.48,
-      "weinstein_stage": "Stage 2 初期",
-      "buy_point": null,
-      "dist_to_bp_pct": null,
-      "atr21_pct": 3.61,
-      "avg_vol_50d_m": 4.179,
-      "avg_dvol_50d_m": 348.84,
-      "rs_score": 83,
-      "rs_rating": 82.6,
-      "rs_1m": 64,
-      "dist_21e_pct": -0.67,
-      "dist_50s_pct": 1.66,
-      "momo_rank": "3燈 亮燈(2+1)",
-      "rsnh_group": false,
-      "rs_dot_label": "NONE",
-      "group_chorus_count": 30,
-      "is_group_chorus": true,
-      "base_stage": 1,
-      "base_depth_pct": 13.0,
-      "rmv_5": 3.11,
-      "volume_footprints": [
-        "Pocket Pivot"
-      ],
-      "pyramid_plan": null,
-      "t5_blackout": false,
-      "passed_12_rules": false,
-      "verdict": "",
-      "fail_reasons": [
-        "無有效買點或距買點超出 -8%~+2%",
-        "1M RS < 70 (64)",
-        "距21E% < 0 (-0.67%)"
-      ]
-    },
-    {
       "symbol": "IRM",
       "sector": "Real Estate",
       "status": "篩選池",
@@ -12384,6 +12308,45 @@
       ]
     },
     {
+      "symbol": "CME",
+      "sector": "Financials",
+      "status": "篩選池",
+      "close": 312.28,
+      "weinstein_stage": "Stage 2 初期",
+      "buy_point": null,
+      "dist_to_bp_pct": null,
+      "atr21_pct": 1.74,
+      "avg_vol_50d_m": 2.072,
+      "avg_dvol_50d_m": 647.11,
+      "rs_score": 87,
+      "rs_rating": 87.3,
+      "rs_1m": 63,
+      "dist_21e_pct": -0.07,
+      "dist_50s_pct": 2.18,
+      "momo_rank": "3燈 亮燈(2+1)",
+      "rsnh_group": false,
+      "rs_dot_label": "NONE",
+      "group_chorus_count": 20,
+      "is_group_chorus": true,
+      "base_stage": 1,
+      "base_depth_pct": 7.46,
+      "rmv_5": 1.64,
+      "volume_footprints": [
+        "HV1",
+        "Pocket Pivot"
+      ],
+      "pyramid_plan": null,
+      "t5_blackout": false,
+      "passed_12_rules": false,
+      "verdict": "",
+      "fail_reasons": [
+        "無有效買點或距買點超出 -8%~+2%",
+        "ATR21% 超出 3%~7% (1.74%)",
+        "1M RS < 70 (63)",
+        "距21E% < 0 (-0.07%)"
+      ]
+    },
+    {
       "symbol": "COR",
       "sector": "Health Care",
       "status": "篩選池",
@@ -12457,6 +12420,43 @@
         "無有效買點或距買點超出 -8%~+2%",
         "50日均量 < 0.5M (0.366M)",
         "1M RS < 70 (63)"
+      ]
+    },
+    {
+      "symbol": "IR",
+      "sector": "Industrials",
+      "status": "篩選池",
+      "close": 83.48,
+      "weinstein_stage": "Stage 2 初期",
+      "buy_point": null,
+      "dist_to_bp_pct": null,
+      "atr21_pct": 3.61,
+      "avg_vol_50d_m": 4.179,
+      "avg_dvol_50d_m": 348.84,
+      "rs_score": 83,
+      "rs_rating": 82.6,
+      "rs_1m": 63,
+      "dist_21e_pct": -0.67,
+      "dist_50s_pct": 1.66,
+      "momo_rank": "3燈 亮燈(2+1)",
+      "rsnh_group": false,
+      "rs_dot_label": "NONE",
+      "group_chorus_count": 30,
+      "is_group_chorus": true,
+      "base_stage": 1,
+      "base_depth_pct": 13.0,
+      "rmv_5": 3.11,
+      "volume_footprints": [
+        "Pocket Pivot"
+      ],
+      "pyramid_plan": null,
+      "t5_blackout": false,
+      "passed_12_rules": false,
+      "verdict": "",
+      "fail_reasons": [
+        "無有效買點或距買點超出 -8%~+2%",
+        "1M RS < 70 (63)",
+        "距21E% < 0 (-0.67%)"
       ]
     },
     {
@@ -15109,45 +15109,6 @@
       ]
     },
     {
-      "symbol": "WM",
-      "sector": "Utilities",
-      "status": "篩選池",
-      "close": 236.37,
-      "weinstein_stage": "Stage 2 初期",
-      "buy_point": null,
-      "dist_to_bp_pct": null,
-      "atr21_pct": 1.79,
-      "avg_vol_50d_m": 2.204,
-      "avg_dvol_50d_m": 520.91,
-      "rs_score": 86,
-      "rs_rating": 86.1,
-      "rs_1m": 51,
-      "dist_21e_pct": -1.21,
-      "dist_50s_pct": 0.27,
-      "momo_rank": "3燈 亮燈(2+1)",
-      "rsnh_group": false,
-      "rs_dot_label": "NONE",
-      "group_chorus_count": 8,
-      "is_group_chorus": true,
-      "base_stage": 1,
-      "base_depth_pct": 7.23,
-      "rmv_5": 1.98,
-      "volume_footprints": [
-        "HV1",
-        "Pocket Pivot"
-      ],
-      "pyramid_plan": null,
-      "t5_blackout": false,
-      "passed_12_rules": false,
-      "verdict": "",
-      "fail_reasons": [
-        "無有效買點或距買點超出 -8%~+2%",
-        "ATR21% 超出 3%~7% (1.79%)",
-        "1M RS < 70 (51)",
-        "距21E% < 0 (-1.21%)"
-      ]
-    },
-    {
       "symbol": "CNQ",
       "sector": "Energy",
       "status": "篩選池",
@@ -15297,6 +15258,45 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (50)",
         "距50S% < 0 (-0.68%)"
+      ]
+    },
+    {
+      "symbol": "WM",
+      "sector": "Utilities",
+      "status": "篩選池",
+      "close": 236.37,
+      "weinstein_stage": "Stage 2 初期",
+      "buy_point": null,
+      "dist_to_bp_pct": null,
+      "atr21_pct": 1.79,
+      "avg_vol_50d_m": 2.204,
+      "avg_dvol_50d_m": 520.91,
+      "rs_score": 86,
+      "rs_rating": 86.1,
+      "rs_1m": 50,
+      "dist_21e_pct": -1.21,
+      "dist_50s_pct": 0.27,
+      "momo_rank": "3燈 亮燈(2+1)",
+      "rsnh_group": false,
+      "rs_dot_label": "NONE",
+      "group_chorus_count": 8,
+      "is_group_chorus": true,
+      "base_stage": 1,
+      "base_depth_pct": 7.23,
+      "rmv_5": 1.98,
+      "volume_footprints": [
+        "HV1",
+        "Pocket Pivot"
+      ],
+      "pyramid_plan": null,
+      "t5_blackout": false,
+      "passed_12_rules": false,
+      "verdict": "",
+      "fail_reasons": [
+        "無有效買點或距買點超出 -8%~+2%",
+        "ATR21% 超出 3%~7% (1.79%)",
+        "1M RS < 70 (50)",
+        "距21E% < 0 (-1.21%)"
       ]
     },
     {
@@ -22608,6 +22608,46 @@
       ]
     },
     {
+      "symbol": "ACGL",
+      "sector": "Financials",
+      "status": "篩選池",
+      "close": 100.19,
+      "weinstein_stage": "Stage 2 初期",
+      "buy_point": null,
+      "dist_to_bp_pct": null,
+      "atr21_pct": 2.12,
+      "avg_vol_50d_m": 2.168,
+      "avg_dvol_50d_m": 217.23,
+      "rs_score": 75,
+      "rs_rating": 75.2,
+      "rs_1m": 26,
+      "dist_21e_pct": -3.03,
+      "dist_50s_pct": -4.22,
+      "momo_rank": "3燈 亮燈(2+1)",
+      "rsnh_group": false,
+      "rs_dot_label": "NONE",
+      "group_chorus_count": 20,
+      "is_group_chorus": true,
+      "base_stage": 1,
+      "base_depth_pct": 13.61,
+      "rmv_5": 1.62,
+      "volume_footprints": [
+        "HV1",
+        "Pocket Pivot"
+      ],
+      "pyramid_plan": null,
+      "t5_blackout": false,
+      "passed_12_rules": false,
+      "verdict": "",
+      "fail_reasons": [
+        "無有效買點或距買點超出 -8%~+2%",
+        "ATR21% 超出 3%~7% (2.12%)",
+        "1M RS < 70 (26)",
+        "距21E% < 0 (-3.03%)",
+        "距50S% < 0 (-4.22%)"
+      ]
+    },
+    {
       "symbol": "ORLY",
       "sector": "Consumer Discretionary",
       "status": "篩選池",
@@ -22762,46 +22802,6 @@
         "1M RS < 70 (25)",
         "距21E% < 0 (-4.42%)",
         "距50S% < 0 (-5.3%)"
-      ]
-    },
-    {
-      "symbol": "ACGL",
-      "sector": "Financials",
-      "status": "篩選池",
-      "close": 100.19,
-      "weinstein_stage": "Stage 2 初期",
-      "buy_point": null,
-      "dist_to_bp_pct": null,
-      "atr21_pct": 2.12,
-      "avg_vol_50d_m": 2.168,
-      "avg_dvol_50d_m": 217.23,
-      "rs_score": 75,
-      "rs_rating": 75.2,
-      "rs_1m": 25,
-      "dist_21e_pct": -3.03,
-      "dist_50s_pct": -4.22,
-      "momo_rank": "3燈 亮燈(2+1)",
-      "rsnh_group": false,
-      "rs_dot_label": "NONE",
-      "group_chorus_count": 20,
-      "is_group_chorus": true,
-      "base_stage": 1,
-      "base_depth_pct": 13.61,
-      "rmv_5": 1.62,
-      "volume_footprints": [
-        "HV1",
-        "Pocket Pivot"
-      ],
-      "pyramid_plan": null,
-      "t5_blackout": false,
-      "passed_12_rules": false,
-      "verdict": "",
-      "fail_reasons": [
-        "無有效買點或距買點超出 -8%~+2%",
-        "ATR21% 超出 3%~7% (2.12%)",
-        "1M RS < 70 (25)",
-        "距21E% < 0 (-3.03%)",
-        "距50S% < 0 (-4.22%)"
       ]
     },
     {
