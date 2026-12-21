@@ -1,34 +1,9 @@
 {
   "2026-12-18": {
     "date": "2026-12-18",
-    "verdict": "OK",
-    "summary": "黃燈環境下維持紀律，風險敞口控制在上限內，未出現追價或擅自放寬止損紀錄。",
-    "market_context": {
-      "regime": "黃燈 40–60%",
-      "nasdaq_status": "FTD 11/30（出貨 1 日）",
-      "breadth": "新高 56 / 新低 33",
-      "stage2_pct": 29.95
-    },
-    "risk_check": {
-      "max_single_risk_pct": 0.75,
-      "actual_open_heat_pct": 0.70,
-      "heat_limit_pct": 4.5,
-      "consecutive_losses": 0,
-      "rule_violations": 0
-    },
-    "trades": [],
-    "checklist": {
-      "thesis_before_entry": true,
-      "followed_regime": true,
-      "stop_not_widened": true
-    },
-    "lessons_learned": [
-      "嚴守 +5% 黃金買區，突破日若量能不足 +40% 維持標準試單部位。"
-    ],
-    "coach_question": "若下週 ^IXIC 出貨日增加至 3 日以上，現有獲利倉位是否優先上移保護性止損？",
-    "next_session_rules": [
-      "維持黃燈 40–60% 總曝險上限，單筆風險嚴守 0.75%。",
-      "僅於買點上方 0%～+5% 進場，超過區間放棄追價。"
-    ]
+    "regime": "YELLOW_40_60 (UP) / HALF_SIZE",
+    "summary": "淨值 $100,086.44 (+0.09%)｜曝險 16.51%｜Open Heat 0.70%｜7 批持倉（2 批 Free Roll）｜TML 領袖 5/5 強勢",
+    "review_text": "【大盤與領袖姿態】QQQ（12/18）與 SPY（12/17）接連確認 FTD，VIX 回落至 17.39，QQQE 領漲、RSP 站回 21E、IWM 待補漲；TML 領袖 5 檔 100% 站上 21E/50S。惟 25 日派發日達 9 天且近期連 4 筆小額止損，系統啟動 HALF_SIZE 半倉煞車。【既有持倉】7 批全數 PASS，SHOP、CPA 保本 Free Roll，PRVA 出現 1 項 downside_reversal 列觀察，總 Open Heat 僅 0.70% 遠低於 6.5% 上限。【紀律復盤】PTA 4/20 累積中，嚴守 100% 盤前 Set-and-Forget 掛單與半倉風險上限。",
+    "next_plan": "次一交易日（2026-12-21）盤前維持既有 7 組 OCO 掛單，歸檔未過濾網且超限之 OSPN，聚焦核准 FTNT（26 股，BUY STP LMT $190.01 / $190.96，硬止損 $177.59，曝險 4.94% / 風險 0.323%），嚴格落實半倉上限。"
   }
 }
