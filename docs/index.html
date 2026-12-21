@@ -4387,6 +4387,8 @@ function toggleMomoSparkMode() {
 function renderMomoHoldList(etf) {
   const listEl = document.getElementById('momoHoldList');
   if (!listEl) return;
+  const _keepTop = listEl.dataset.etf === etf ? listEl.scrollTop : 0;
+  listEl.dataset.etf = etf;
   const item = ((STATE.momoRank && STATE.momoRank.items) || []).find(x => x.ticker === etf) || {};
   const top10 = ((_momoHoldings && _momoHoldings[etf]) || []).slice();
   const is12m = STATE.scrRsMode === 'rs';
@@ -4443,6 +4445,7 @@ function renderMomoHoldList(etf) {
       <div class="momo-hold-px">${px}${chg}</div>
     </button>`;
   }).join('') + (top10.length ? '' : '<div style="padding:12px;color:var(--dim);font-size:11.5px;text-align:center;">尚無該 ETF 前 10 大持股資料（將於下次排程自動更新）。</div>');
+  if (_keepTop > 0) listEl.scrollTop = _keepTop;
 }
 function ensureMomoModalDom() {
   if (document.getElementById('momoModalBg')) return;
