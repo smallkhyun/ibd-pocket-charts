@@ -424,6 +424,19 @@
   .ev-days { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .ev-days.soon { color: #fbbf24; }
   .ev-days.crit { color: #fb7185; }
+  .ma-gauges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .ma-gbox { background: var(--panel); border: 1px solid rgba(148,163,184,0.12); border-radius: 10px; padding: 9px 10px; }
+  .ma-glbl { font-size: 11px; color: var(--muted); }
+  .ma-gval { font-size: 19px; font-weight: 800; margin: 3px 0 6px; font-variant-numeric: tabular-nums; }
+  .ma-gtrack { height: 7px; border-radius: 999px; background: rgba(148,163,184,0.14); overflow: hidden; }
+  .ma-gfill { height: 100%; border-radius: 999px; }
+  .nhnl-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; height: 86px; align-items: center; position: relative; }
+  .nhnl-grid::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(148,163,184,0.28); }
+  .nhnl-col { height: 100%; display: flex; align-items: center; justify-content: center; position: relative; }
+  .nhnl-bar { width: 100%; max-width: 26px; border-radius: 3px; position: absolute; }
+  .nhnl-bar.pos { bottom: 50%; background: #38d39f; }
+  .nhnl-bar.neg { top: 50%; background: #fb7185; }
+  .nhnl-row-lbl { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; text-align: center; font-size: 9.5px; font-variant-numeric: tabular-nums; }
   .momo-tbl tbody tr:hover { background: rgba(96,165,250,0.08); }
   .momo-tbl tbody tr:nth-child(even) { background: rgba(255,255,255,0.018); }
   .momo-tbl tbody tr.momo-row-click { cursor: pointer; }
@@ -1812,6 +1825,41 @@ function buildMomoCardHtml() {
     </div>
   </div>`;
 }
+function buildMaBreadthCardHtml() {
+  const br = STATE.breadth;
+  if (!br || (!br.ma_pct && !(br.nhnl_10d && br.nhnl_10d.length))) return '';
+  const mp = br.ma_pct;
+  const gCls = v => v >= 55 ? '#38d39f' : (v >= 40 ? '#fbbf24' : '#fb7185');
+  const gHtml = mp ? `<div class="ma-gauges">
+    <div class="ma-gbox"><div class="ma-glbl">站上 21 EMA</div><div class="ma-gval" style="color:${gCls(mp.ema21)}">${Number(mp.ema21||0).toFixed(1)}%</div><div class="ma-gtrack"><div class="ma-gfill" style="width:${Math.min(100,mp.ema21||0)}%;background:#60a5fa;"></div></div></div>
+    <div class="ma-gbox"><div class="ma-glbl">站上 50 SMA</div><div class="ma-gval" style="color:${gCls(mp.sma50)}">${Number(mp.sma50||0).toFixed(1)}%</div><div class="ma-gtrack"><div class="ma-gfill" style="width:${Math.min(100,mp.sma50||0)}%;background:#38d39f;"></div></div></div>
+    <div class="ma-gbox"><div class="ma-glbl">站上 200 SMA</div><div class="ma-gval" style="color:${gCls(mp.sma200)}">${Number(mp.sma200||0).toFixed(1)}%</div><div class="ma-gtrack"><div class="ma-gfill" style="width:${Math.min(100,mp.sma200||0)}%;background:#fbbf24;"></div></div></div>
+  </div>` : '';
+  const nhnl = Array.isArray(br.nhnl_10d) ? br.nhnl_10d : [];
+  let nhnlHtml = '';
+  if (nhnl.length) {
+    const mx = Math.max(1, ...nhnl.map(x => Math.abs(Number(x.net || 0))));
+    const last = nhnl[nhnl.length - 1];
+    const cols = nhnl.map(x => {
+      const n = Number(x.net || 0);
+      const h = Math.max(4, Math.round(Math.abs(n) / mx * 46));
+      return `<div class="nhnl-col" title="${x.date} 新高 ${x.nh} / 新低 ${x.nl}（淨 ${n>=0?'+':''}${n}）"><div class="nhnl-bar ${n>=0?'pos':'neg'}" style="height:${h}%;"></div></div>`;
+    }).join('');
+    const vals = nhnl.map(x => { const n = Number(x.net || 0); return `<span class="${n>=0?'up':'dn'}" style="font-weight:700;">${n>=0?'+':''}${n}</span>`; }).join('');
+    const dts = nhnl.map(x => `<span class="mut">${x.date}</span>`).join('');
+    nhnlHtml = `<div style="margin-top:${mp?'14px':'0'};">
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px;"><span>近 10 日 NH − NL（淨新高檔數）</span><span class="${last.net>=0?'up':'dn'} tnum">最新 ${last.net>=0?'+':''}${last.net} 檔</span></div>
+      <div class="nhnl-row-lbl" style="margin-bottom:2px;">${vals}</div>
+      <div class="nhnl-grid">${cols}</div>
+      <div class="nhnl-row-lbl" style="margin-top:5px;">${dts}</div>
+    </div>`;
+  }
+  const uc = br.universe_count ? Number(br.universe_count).toLocaleString() + ' 檔' : '';
+  return `<div class="card">
+    <div class="card-head"><span class="card-title">均線站上比例${uc?` <span class="mut tnum" style="font-size:12px;font-weight:600;">（${uc}）</span>`:''}</span><span class="mut" style="font-size:11px;">${br.as_of||''}</span></div>
+    ${gHtml}${nhnlHtml}
+  </div>`;
+}
 function buildEventCalendarHtml() {
   const ec = STATE.eventCal;
   const macros = (ec && ec.macro_events) || [];
@@ -1956,6 +2004,7 @@ function renderWar() {
       <span class="breadth-badge">${br && !br.is_sample ? '全市場（正式）' : '自動排程'}</span>
     </div>
     ${breadthSummary}
+    ${buildMaBreadthCardHtml()}
     <div class="card">
       <div class="nh-card-head">
         <span class="nh-card-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M8 20v-7"/><path d="M12 20V6"/><path d="M16 20v-10"/></svg>52 週新高與新低（依產業）</span>

@@ -345,6 +345,10 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
     nl_by_sector: dict[str, int] = {}
     new_high_list: list[dict] = []
     stage_days: dict[str, dict[int, int]] = {}
+    nhnl_days: dict[str, dict[str, int]] = {}
+    above_21e = 0
+    above_50s = 0
+    above_200s = 0
     total_valid = 0
 
     for start in range(0, len(symbols), BATCH_SIZE):
@@ -396,6 +400,34 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
                 elif last_c <= lo_252 * 1.001:
                     nl_by_sector[sec] = nl_by_sector.get(sec, 0) + 1
 
+                # MA breadth (% above 21 EMA / 50 SMA / 200 SMA)
+                tail_e = closes[-80:]
+                k21 = 2.0 / 22.0
+                e21 = float(tail_e[:21].mean())
+                for v in tail_e[21:]:
+                    e21 = float(v) * k21 + e21 * (1.0 - k21)
+                if last_c > e21:
+                    above_21e += 1
+                if last_c > float(closes[-50:].mean()):
+                    above_50s += 1
+                if last_c > float(closes[-200:].mean()):
+                    above_200s += 1
+
+                # 10-day rolling NH - NL breadth series
+                for offset in range(1, 11):
+                    idx = -offset
+                    if len(closes) < 251 + offset:
+                        continue
+                    end_i = idx + 1 if idx != -1 else None
+                    win = closes[idx - 251 : end_i]
+                    c_d = float(closes[idx])
+                    d_lbl = dates[idx]
+                    bucket = nhnl_days.setdefault(d_lbl, {"nh": 0, "nl": 0})
+                    if c_d >= float(win.max()) * 0.999:
+                        bucket["nh"] += 1
+                    elif c_d <= float(win.min()) * 1.001:
+                        bucket["nl"] += 1
+
                 for offset in range(1, 7):
                     idx = -offset
                     if len(closes) < 210 + offset:
@@ -436,6 +468,12 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
             "s4": round(counts[4] / tot * 100, 2),
         })
 
+    nhnl_10d = []
+    for d in sorted(nhnl_days.keys())[-10:]:
+        nh_v = nhnl_days[d]["nh"]
+        nl_v = nhnl_days[d]["nl"]
+        nhnl_10d.append({"date": d[5:].replace("-", "/"), "nh": nh_v, "nl": nl_v, "net": nh_v - nl_v})
+
     new_high_list.sort(key=lambda x: x.get("ret_1d", x.get("ret_1m", 0)), reverse=True)
     return {
         "as_of": sorted(stage_days.keys())[-1] if stage_days else datetime.now(timezone.utc).strftime("%Y-%m-%d"),
@@ -444,6 +482,12 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
         "universe_count": total_valid,
         "total_nh": sum(nh_by_sector.values()),
         "total_nl": sum(nl_by_sector.values()),
+        "ma_pct": {
+            "ema21": round(above_21e / total_valid * 100, 1),
+            "sma50": round(above_50s / total_valid * 100, 1),
+            "sma200": round(above_200s / total_valid * 100, 1),
+        },
+        "nhnl_10d": nhnl_10d,
         "by_sector": sector_rows,
         "new_high_list": new_high_list[:150],
         "stage_6d": stage_series,
