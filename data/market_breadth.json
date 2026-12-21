@@ -563,7 +563,7 @@
     }
   ],
   "rs_rating_anchors": {
-    "source": "tradingview_seed_fred6725_rs_rating",
+    "source": "fred6725_rs_log_live",
     "universe_count": 2427,
     "rs_ref": 1.0132,
     "anchors": [
