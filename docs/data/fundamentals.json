@@ -1,5 +1,5 @@
 {
-  "as_of_utc": "2026-12-21T12:27:17Z",
+  "as_of_utc": "2026-12-21T12:33:40Z",
   "count": 73,
   "tickers": {
     "A": {
@@ -43,7 +43,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 5.95
     },
     "ABBV": {
       "eps_yoy_q1": 2270.0,
@@ -86,7 +86,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 2.32
     },
     "ABNB": {
       "eps_yoy_q1": 42.99,
@@ -129,7 +129,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 2.84
     },
     "AERO": {
       "eps_yoy_q1": -60.41,
@@ -203,7 +203,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 9.63
     },
     "ANET": {
       "eps_yoy_q1": 82.09,
@@ -246,7 +246,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 4.6
     },
     "ANT": {
       "eps_yoy_q1": null,
@@ -256,7 +256,7 @@
       "next_earnings_date": null,
       "earnings_dates": [],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 9.96
     },
     "ATAT": {
       "eps_yoy_q1": -2.65,
@@ -299,7 +299,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 12.12
     },
     "ATEN": {
       "eps_yoy_q1": 35.29,
@@ -342,50 +342,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
-    },
-    "BAH": {
-      "eps_yoy_q1": 5.63,
-      "eps_yoy_q2": null,
-      "rev_yoy_q1": -3.88,
-      "rev_yoy_q2": null,
-      "next_earnings_date": "2027-01-22",
-      "earnings_dates": [
-        {
-          "d": "2025-05-23",
-          "s": -0.3
-        },
-        {
-          "d": "2025-07-25",
-          "s": 2.2
-        },
-        {
-          "d": "2025-10-24",
-          "s": -1.4
-        },
-        {
-          "d": "2026-01-23",
-          "s": 37.1
-        },
-        {
-          "d": "2026-05-22",
-          "s": 30.7
-        },
-        {
-          "d": "2026-07-24",
-          "s": 21.9
-        },
-        {
-          "d": "2026-10-23",
-          "s": 19.0
-        },
-        {
-          "d": "2027-01-22",
-          "s": null
-        }
-      ],
-      "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 12.79
     },
     "BB": {
       "eps_yoy_q1": 50.0,
@@ -428,7 +385,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 7.47
     },
     "BBIO": {
       "eps_yoy_q1": 55.79,
@@ -471,7 +428,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 8.42
     },
     "BBY": {
       "eps_yoy_q1": 151.52,
@@ -514,7 +471,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 3.14
     },
     "CCL": {
       "eps_yoy_q1": 5.26,
@@ -557,7 +514,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 4.0
     },
     "CDNA": {
       "eps_yoy_q1": 1066.67,
@@ -600,7 +557,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 13.45
     },
     "CHEF": {
       "eps_yoy_q1": 52.27,
@@ -643,7 +600,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 15.86
     },
     "CHH": {
       "eps_yoy_q1": -66.84,
@@ -686,7 +643,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 6.46
     },
     "CHYM": {
       "eps_yoy_q1": 173.33,
@@ -725,7 +682,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 9.45
     },
     "CMG": {
       "eps_yoy_q1": -6.9,
@@ -768,7 +725,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 3.05
     },
     "CPA": {
       "eps_yoy_q1": null,
@@ -811,7 +768,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 11.74
     },
     "CRWD": {
       "eps_yoy_q1": 166.67,
@@ -854,7 +811,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 5.42
     },
     "CSCO": {
       "eps_yoy_q1": 58.33,
@@ -897,7 +854,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 3.55
     },
     "CVNA": {
       "eps_yoy_q1": 85.71,
@@ -940,7 +897,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 4.07
     },
     "DOCU": {
       "eps_yoy_q1": 42.5,
@@ -983,7 +940,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 4.25
     },
     "DRI": {
       "eps_yoy_q1": -6.85,
@@ -1026,7 +983,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 5.89
     },
     "ETON": {
       "eps_yoy_q1": 1614.29,
@@ -1069,7 +1026,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 12.7
     },
     "EXEL": {
       "eps_yoy_q1": 23.19,
@@ -1112,7 +1069,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 8.18
     },
     "EXTR": {
       "eps_yoy_q1": 200.0,
@@ -1155,7 +1112,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 13.5
     },
     "FFIV": {
       "eps_yoy_q1": null,
@@ -1198,7 +1155,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 10.92
     },
     "FLYW": {
       "eps_yoy_q1": 147.83,
@@ -1241,7 +1198,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 8.17
     },
     "FTNT": {
       "eps_yoy_q1": 38.71,
@@ -1284,7 +1241,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 4.82
     },
     "FUJIY": {
       "eps_yoy_q1": 2.76,
@@ -1370,7 +1327,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 2.81
     },
     "GEN": {
       "eps_yoy_q1": 128.57,
@@ -1413,7 +1370,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 7.31
     },
     "H": {
       "eps_yoy_q1": 217.65,
@@ -1456,7 +1413,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 7.36
     },
     "HAYW": {
       "eps_yoy_q1": 36.36,
@@ -1499,7 +1456,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 16.53
     },
     "HNGE": {
       "eps_yoy_q1": 3400.0,
@@ -1538,7 +1495,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 10.36
     },
     "IBM": {
       "eps_yoy_q1": 25.0,
@@ -1581,7 +1538,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 2.82
     },
     "IHG": {
       "eps_yoy_q1": null,
@@ -1667,14 +1624,14 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 13.65
     },
     "IQMX": {
       "eps_yoy_q1": -65.31,
       "eps_yoy_q2": null,
       "rev_yoy_q1": 69.25,
       "rev_yoy_q2": null,
-      "next_earnings_date": null,
+      "next_earnings_date": "2026-11-03",
       "earnings_dates": [
         {
           "d": "2026-11-03",
@@ -1682,7 +1639,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 28.56
     },
     "KNSA": {
       "eps_yoy_q1": 143.48,
@@ -1725,7 +1682,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 11.19
     },
     "KRYS": {
       "eps_yoy_q1": -22.93,
@@ -1768,7 +1725,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 8.14
     },
     "LION": {
       "eps_yoy_q1": 87.18,
@@ -1811,7 +1768,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 11.94
     },
     "LLY": {
       "eps_yoy_q1": 16.26,
@@ -1854,7 +1811,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 2.91
     },
     "LSCC": {
       "eps_yoy_q1": 300.0,
@@ -1897,7 +1854,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 13.67
     },
     "LYV": {
       "eps_yoy_q1": 131.51,
@@ -1940,7 +1897,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 2.91
     },
     "META": {
       "eps_yoy_q1": 264.76,
@@ -1983,7 +1940,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 1.65
     },
     "MRNA": {
       "eps_yoy_q1": 174.51,
@@ -2026,7 +1983,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 7.93
     },
     "MSGE": {
       "eps_yoy_q1": 141.3,
@@ -2069,7 +2026,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 5.52
     },
     "MU": {
       "eps_yoy_q1": 795.43,
@@ -2112,7 +2069,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 3.59
     },
     "NAVN": {
       "eps_yoy_q1": 99.13,
@@ -2147,7 +2104,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 11.6
     },
     "NTAP": {
       "eps_yoy_q1": 50.33,
@@ -2190,7 +2147,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 11.06
     },
     "ORKA": {
       "eps_yoy_q1": -14.55,
@@ -2233,7 +2190,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 12.79
     },
     "OSPN": {
       "eps_yoy_q1": 17.65,
@@ -2276,7 +2233,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 11.78
     },
     "PAYC": {
       "eps_yoy_q1": 52.55,
@@ -2319,7 +2276,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 8.02
     },
     "PLTR": {
       "eps_yoy_q1": 144.45,
@@ -2362,7 +2319,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 4.0
     },
     "PRVA": {
       "eps_yoy_q1": 100.0,
@@ -2448,7 +2405,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 5.81
     },
     "RCL": {
       "eps_yoy_q1": 12.37,
@@ -2491,7 +2448,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 3.07
     },
     "RLAY": {
       "eps_yoy_q1": 13.95,
@@ -2534,7 +2491,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 12.67
     },
     "SEZL": {
       "eps_yoy_q1": 84.0,
@@ -2577,7 +2534,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 13.21
     },
     "SHOP": {
       "eps_yoy_q1": 80.0,
@@ -2620,7 +2577,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 5.12
     },
     "SHW": {
       "eps_yoy_q1": 0.9,
@@ -2663,7 +2620,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 5.93
     },
     "TOST": {
       "eps_yoy_q1": 81.25,
@@ -2706,7 +2663,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 4.12
     },
     "TPC": {
       "eps_yoy_q1": 457.14,
@@ -2749,7 +2706,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 9.95
     },
     "U": {
       "eps_yoy_q1": 183.33,
@@ -2792,7 +2749,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 5.11
     },
     "ULTA": {
       "eps_yoy_q1": 14.79,
@@ -2835,7 +2792,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 2.12
     },
     "VCEL": {
       "eps_yoy_q1": 170.0,
@@ -2878,7 +2835,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 10.55
     },
     "VRSK": {
       "eps_yoy_q1": 5.59,
@@ -2921,7 +2878,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 7.77
     },
     "VSTS": {
       "eps_yoy_q1": 220.0,
@@ -2964,7 +2921,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 11.47
     },
     "WDC": {
       "eps_yoy_q1": 50.81,
@@ -3007,7 +2964,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 6.07
     },
     "XSW": {
       "eps_yoy_q1": null,
@@ -3017,7 +2974,50 @@
       "next_earnings_date": null,
       "earnings_dates": [],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": 8.58
+    },
+    "ZETA": {
+      "eps_yoy_q1": 800.0,
+      "eps_yoy_q2": null,
+      "rev_yoy_q1": 46.12,
+      "rev_yoy_q2": null,
+      "next_earnings_date": "2027-02-23",
+      "earnings_dates": [
+        {
+          "d": "2025-05-01",
+          "s": -1.6
+        },
+        {
+          "d": "2025-08-05",
+          "s": 12.8
+        },
+        {
+          "d": "2025-11-05",
+          "s": 47.2
+        },
+        {
+          "d": "2026-02-25",
+          "s": 58.1
+        },
+        {
+          "d": "2026-05-01",
+          "s": 39.2
+        },
+        {
+          "d": "2026-08-04",
+          "s": 39.8
+        },
+        {
+          "d": "2026-11-09",
+          "s": 39.2
+        },
+        {
+          "d": "2027-02-23",
+          "s": null
+        }
+      ],
+      "t5_blackout": false,
+      "implied_move_pct": 4.93
     }
   }
 }
