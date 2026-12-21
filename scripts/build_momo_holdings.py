@@ -177,7 +177,7 @@ def main() -> None:
     for start in range(0, len(sym_list), BATCH_SIZE):
         batch = sym_list[start : start + BATCH_SIZE]
         try:
-            df = yf.download(batch, period="9mo", interval="1d", auto_adjust=False, group_by="ticker", threads=True, progress=False)
+            df = yf.download(batch, period="14mo", interval="1d", auto_adjust=False, group_by="ticker", threads=True, progress=False)
         except Exception:
             continue
         if df is None or df.empty:
@@ -188,6 +188,14 @@ def main() -> None:
                 sub = sub.dropna(subset=["Close", "Open", "High", "Low"])
                 if len(sub) < 10:
                     continue
+                full_closes = [float(x) for x in sub["Close"].values]
+                full_last_i = len(full_closes) - 1
+                def _pr(lag: int) -> float:
+                    base = full_closes[max(0, full_last_i - lag)]
+                    return (full_closes[-1] / base) if base > 0 else 1.0
+                # Fred6725 4-quarter weighted performance ratio over FULL 14mo history (before MAX_BARS tail!)
+                rs_w = 0.4 * _pr(63) + 0.2 * _pr(126) + 0.2 * _pr(189) + 0.2 * _pr(252)
+                r1m = (full_closes[-1] / full_closes[-22] - 1.0) if len(full_closes) >= 22 else (full_closes[-1] / full_closes[0] - 1.0)
                 sub = sub.tail(MAX_BARS)
                 ohlc = []
                 closes = []
@@ -223,14 +231,6 @@ def main() -> None:
                         max_rs = rv
                     if pv > max_px:
                         max_px = pv
-
-                r1m = (closes[-1] / closes[-22] - 1.0) if len(closes) >= 22 else (closes[-1] / closes[0] - 1.0)
-                last_i = len(closes) - 1
-                def _pr(lag: int) -> float:
-                    base = closes[max(0, last_i - lag)]
-                    return (closes[-1] / base) if base > 0 else 1.0
-                # Fred6725 4-quarter weighted performance ratio (0.4/0.2/0.2/0.2)
-                rs_w = 0.4 * _pr(63) + 0.2 * _pr(126) + 0.2 * _pr(189) + 0.2 * _pr(252)
 
                 prev_cl = closes[-2] if len(closes) >= 2 else closes[-1]
                 chg_1d = round((closes[-1] / prev_cl - 1.0) * 100.0, 2) if prev_cl > 0 else 0.0
