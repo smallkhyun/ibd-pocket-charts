@@ -1345,12 +1345,25 @@ function earnBadgeHtml(earnStr) {
   return `<span class="pill ${cls} tnum">財報 ${m[2]}/${m[3]}</span>`;
 }
 const POOL_SEC_ZH = {
-  'Information Technology':'科技', 'Technology':'科技', 'Health Care':'生技醫療', 'Healthcare':'生技醫療',
-  'Financials':'金融', 'Financial':'金融', 'Industrials':'工業', 'Consumer Discretionary':'非必消',
-  'Consumer Cyclical':'非必消', 'Consumer Staples':'必消', 'Consumer Defensive':'必消',
-  'Communication Services':'通訊', 'Energy':'能源', 'Materials':'原物料', 'Basic Materials':'原物料',
-  'Utilities':'公用', 'Real Estate':'房地產', 'Watchlist':'自選觀察',
+  'Information Technology':'科技軟體', 'Technology':'科技軟體', 'Health Care':'生技醫療', 'Healthcare':'生技醫療',
+  'Financials':'金融服務', 'Financial':'金融服務', 'Industrials':'工業製造', 'Consumer Discretionary':'非必消費',
+  'Consumer Cyclical':'非必消費', 'Consumer Staples':'必需消費', 'Consumer Defensive':'必需消費',
+  'Communication Services':'通訊服務', 'Energy':'能源產業', 'Materials':'原物料業', 'Basic Materials':'原物料業',
+  'Utilities':'公用事業', 'Real Estate':'房地產業', 'Watchlist':'成長領袖', 'ExternalList':'成長領袖', 'Other':'美股成長',
 };
+function lookupZhInd4(sym, rawSecOrTheme) {
+  const wc = STATE.wc || {};
+  const hit = (wc.ibd_2w || []).find(r => r.ticker === sym) || (wc.t1 || []).find(r => r.ticker === sym);
+  if (hit && (hit.sector || hit.company)) {
+    const s = String(hit.sector || hit.company).replace(/\s+/g, '');
+    if (/[\u4e00-\u9fff]/.test(s)) return s.slice(0, 4);
+  }
+  const raw = String(rawSecOrTheme || '').trim();
+  if (POOL_SEC_ZH[raw]) return POOL_SEC_ZH[raw];
+  const zh = raw.replace(/\s+/g, '');
+  if (/[\u4e00-\u9fff]/.test(zh)) return zh.slice(0, 4);
+  return '美股成長';
+}
 function getScrRows() {
   const pf = STATE.snap.portfolio, wc = STATE.wc;
   if (STATE.scrPool === 'pos') {
@@ -1370,7 +1383,7 @@ function getScrRows() {
       const distBp = (cl > 0 && bp > 0) ? ((cl / bp - 1) * 100) : null;
       return {
         sym: r.ticker || r.symbol,
-        ind: `${r.theme || r.sector_zh || r.sector || ''} · ${r.momo_lights ?? r.momo_lamps ?? 0}燈 · D${r.days_in_tml || 1}`,
+        ind: lookupZhInd4(r.ticker || r.symbol, r.theme || r.sector_zh || r.sector),
         tmlGroup: r.tml_group || 'T',
         dt: r.health_status || r.tml_status || 'STRONG',
         close: cl,
@@ -1397,7 +1410,7 @@ function getScrRows() {
       const r = all[i];
       const sym = r.symbol || r.ticker || '';
       if (!sym) continue;
-      const secZh = POOL_SEC_ZH[r.sector] || (r.sector || '其他');
+      const secZh = lookupZhInd4(sym, r.sector);
       const dot = String(r.rs_dot_label || 'NONE').toUpperCase();
       const distBp = r.dist_to_bp_pct != null ? Number(r.dist_to_bp_pct) : (r.auto_dist_pct != null ? Number(r.auto_dist_pct) : null);
       if (pfMode === 'pass12' && !r.passed_12_rules) continue;
@@ -1414,8 +1427,8 @@ function getScrRows() {
           : null);
       out.push({
         sym,
-        ind: `${secZh}${r.passed_12_rules ? ' · ★12' : ''}`,
-        dt: (r.weinstein_stage || '').replace('Stage ', 'S').slice(0, 4) || '',
+        ind: secZh,
+        dt: '',
         close: cl,
         pivot: bp,
         sl: Number(r.auto_initial_sl || (bp > 0 ? (bp * 0.93).toFixed(2) : 0)),
