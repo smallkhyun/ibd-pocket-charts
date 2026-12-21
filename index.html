@@ -283,16 +283,134 @@
   }
   .tv-al-btn.on { color: var(--blue); border-color: rgba(96,165,250,0.55); background: rgba(30,58,138,0.55); }
 
-  /* Rules HTML body & Order shorthand */
-  .rul-ch-b .rule-acc-body { font-size: 12.5px; line-height: 1.62; color: #cbd5e1; }
-  .rul-ch-b .lead-note { background: rgba(96,165,250,0.08); border-left: 3px solid var(--blue); padding: 8px 10px; border-radius: 6px; margin-bottom: 10px; font-size: 12px; color: #dbeafe; }
-  .rul-ch-b h4 { font-size: 12.5px; font-weight: 800; color: #f8fafc; margin: 12px 0 6px; }
-  .rul-ch-b ul { margin: 4px 0 8px 16px; padding: 0; }
-  .rul-ch-b li { margin-bottom: 4px; }
-  .rul-ch-b table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 11.5px; display: block; overflow-x: auto; }
-  .rul-ch-b th, .rul-ch-b td { border: 1px solid var(--line); padding: 5px 7px; text-align: left; }
-  .rul-ch-b th { background: var(--panel); color: #94a3b8; font-weight: 700; }
-  .rul-ch-b b, .rul-ch-b strong { color: #f1f5f9; }
+  /* ==================== 7. RULES (Enhanced Readability Layout) ==================== */
+  .rul-wrap { display: flex; flex-direction: column; gap: 16px; max-width: 960px; width: 100%; }
+  .rul-hero {
+    background: linear-gradient(135deg, rgba(30,41,59,.92), rgba(15,23,42,.96));
+    border: 1px solid var(--line-2); border-radius: 14px; padding: 18px 20px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.22);
+  }
+  .rul-hero-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .rul-hero-title { font-size: 17px; font-weight: 800; color: #f8fafc; letter-spacing: .01em; }
+  .rul-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .rul-kpi {
+    background: rgba(15,23,42,.68); border: 1px solid rgba(148,163,184,.16);
+    border-radius: 10px; padding: 11px 14px;
+  }
+  .rul-kpi-lbl { font-size: 12.5px; color: #94a3b8; margin-bottom: 4px; }
+  .rul-kpi-val { font-size: 19px; font-weight: 800; color: #f8fafc; font-variant-numeric: tabular-nums; }
+  .rul-tier-card { padding: 0; overflow: hidden; border-radius: 14px; }
+  .t-row { display: grid; grid-template-columns: 1.35fr .85fr .85fr 1fr; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 14px; align-items: center; font-variant-numeric: tabular-nums; }
+  .t-row:last-child { border-bottom: 0; }
+  .t-row.hdr { background: var(--panel); color: #94a3b8; font-size: 12.5px; font-weight: 700; padding: 10px 16px; }
+  .t-row.now { background: rgba(242,190,104,.11); border-left: 4px solid var(--amber); padding-left: 12px; }
+  .t-now-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; font-size: 11px; font-weight: 800; color: #1e293b; background: var(--amber); border-radius: 999px; vertical-align: middle; }
+  .rul-toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .rul-toolbar .scr-input { min-width: 190px; height: 40px; padding: 8px 13px; font-size: 14px; border-radius: 10px; }
+  .rul-toolbar .fpill { height: 40px; padding: 0 14px; font-size: 13.5px; font-weight: 700; border-radius: 10px; }
+  .rul-count { font-size: 13px; color: #94a3b8; padding: 0 4px; font-variant-numeric: tabular-nums; }
+  .rul-list { display: flex; flex-direction: column; gap: 10px; }
+  .rul-ch { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; transition: border-color .15s; }
+  .rul-ch:hover { border-color: rgba(148,163,184,.36); }
+  .rul-ch.open { border-color: rgba(96,165,250,.42); }
+  .rul-ch-h {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 15px 18px; cursor: pointer; font-weight: 700; font-size: 15.5px; line-height: 1.45;
+    color: #f1f5f9; user-select: none; transition: background .15s;
+  }
+  .rul-ch-h:hover { background: rgba(148,163,184,.06); }
+  .rul-ch.open .rul-ch-h { background: rgba(59,130,246,.08); color: #ffffff; }
+  .rul-ch-arrow { color: #94a3b8; font-size: 15px; flex-shrink: 0; transition: transform .18s ease; }
+  .rul-ch.open .rul-ch-arrow { transform: rotate(180deg); color: var(--blue); }
+  .rul-ch-b {
+    display: none; padding: 18px 20px 22px; font-size: 14.5px; color: #dbe4f0;
+    line-height: 1.8; white-space: normal; border-top: 1px solid var(--line);
+    background: rgba(9,14,24,.35);
+  }
+  .rul-ch-b.is-plain { white-space: pre-wrap; }
+  .rul-ch.open .rul-ch-b { display: block; }
+  .rul-ch-b .rule-acc-body { font-size: 14.5px; line-height: 1.8; color: #dbe4f0; }
+  .rul-ch-b .lead-note {
+    background: rgba(96,165,250,0.10); border: 1px solid rgba(96,165,250,0.22);
+    border-left: 4px solid var(--blue); padding: 12px 15px; border-radius: 8px;
+    margin: 0 0 16px; font-size: 14px; line-height: 1.7; color: #e0f2fe;
+  }
+  .rul-ch-b h4 {
+    font-size: 15.5px; font-weight: 800; color: #f8fafc;
+    margin: 22px 0 10px; padding: 0 0 7px 10px;
+    border-left: 3px solid var(--blue); border-bottom: 1px solid rgba(148,163,184,0.16);
+  }
+  .rul-ch-b h4:first-child { margin-top: 2px; }
+  .rul-ch-b ul, .rul-ch-b ol { margin: 8px 0 12px 20px; padding: 0; }
+  .rul-ch-b li { margin-bottom: 9px; line-height: 1.78; }
+  .rul-ch-b .sub-pts { margin: 7px 0 4px 18px; color: #cbd5e1; }
+  .rul-ch-b .sub-pts li { margin-bottom: 6px; font-size: 14px; line-height: 1.72; }
+  .rul-ch-b .li-lead { color: #f8fafc; }
+  .rul-ch-b code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px; color: #93c5fd; background: rgba(30,41,59,.9);
+    border: 1px solid rgba(148,163,184,.2); border-radius: 5px; padding: 1px 6px;
+  }
+  .rul-ch-b .kv-cards {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 12px; margin: 10px 0 16px;
+  }
+  .rul-ch-b .kv-card {
+    background: rgba(15,23,42,.72); border: 1px solid rgba(148,163,184,.18);
+    border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .rul-ch-b .kv-hd { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
+  .rul-ch-b .kv-hd strong { font-size: 14.8px; color: #f8fafc; }
+  .rul-ch-b .kv-hd .pill { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(148,163,184,.16); color: #e2e8f0; white-space: normal; line-height: 1.4; }
+  .rul-ch-b .kv-hd .pill.info { background: rgba(96,165,250,.18); color: #bfdbfe; }
+  .rul-ch-b .kv-hd .pill.pos { background: rgba(52,211,153,.16); color: #a7f3d0; }
+  .rul-ch-b .kv-hd .pill.warn { background: rgba(251,191,36,.16); color: #fde68a; }
+  .rul-ch-b .kv-line { font-size: 13.8px; line-height: 1.72; color: #cbd5e1; }
+  .rul-ch-b .pat-fig {
+    margin-top: 10px; max-width: 280px; background: rgba(8,15,26,.85);
+    border: 1px solid rgba(148,163,184,.18); border-radius: 8px; padding: 8px 10px;
+  }
+  .rul-ch-b .pat-fig svg { width: 100%; height: auto; display: block; }
+  .rul-ch-b .pat-fig-sm { max-width: 260px; }
+  .rul-ch-b .acc-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+  .rul-ch-b .abbr-group-title {
+    font-size: 14px; font-weight: 800; color: #93c5fd; margin-bottom: 10px;
+    padding-bottom: 5px; border-bottom: 1px solid rgba(96,165,250,.28);
+  }
+  .rul-ch-b .abbr-list { display: flex; flex-direction: column; gap: 8px; }
+  .rul-ch-b .abbr-row {
+    display: flex; flex-direction: column; gap: 3px; padding: 9px 11px;
+    background: rgba(15,23,42,.68); border: 1px solid rgba(148,163,184,.14); border-radius: 8px;
+  }
+  .rul-ch-b .abbr-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px; font-weight: 800; color: #7dd3fc;
+  }
+  .rul-ch-b .abbr-desc { font-size: 13.5px; color: #cbd5e1; line-height: 1.6; }
+  .rul-ch-b .tl-new {
+    display: inline-block; margin-right: 5px; padding: 1px 5px; font-size: 10.5px;
+    font-weight: 800; color: #052e16; background: #34d399; border-radius: 4px; vertical-align: middle;
+  }
+  .rul-ch-b table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13.5px; display: block; overflow-x: auto; border-radius: 8px; }
+  .rul-ch-b th, .rul-ch-b td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; line-height: 1.55; }
+  .rul-ch-b th { background: rgba(15,23,42,.95); color: #cbd5e1; font-weight: 700; white-space: nowrap; }
+  .rul-ch-b tr:nth-child(even) td { background: rgba(148,163,184,.04); }
+  .rul-ch-b b, .rul-ch-b strong { color: #f8fafc; }
+  .rul-ch-b [style*="font-size:12.5px"] { font-size: 14px !important; line-height: 1.7 !important; }
+  @media (max-width: 640px) {
+    .rul-hero { padding: 14px 14px; }
+    .rul-kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .rul-kpi-val { font-size: 17px; }
+    .t-row { grid-template-columns: 1.35fr .75fr .75fr .9fr; gap: 4px; padding: 10px 11px; font-size: 13px; }
+    .t-row.hdr { padding: 9px 11px; font-size: 12px; }
+    .t-row.now { padding-left: 8px; }
+    .rul-ch-h { font-size: 14.5px; padding: 13px 14px; }
+    .rul-ch-b { font-size: 14px; line-height: 1.75; padding: 14px 14px 18px; }
+    .rul-ch-b .rule-acc-body { font-size: 14px; line-height: 1.75; }
+    .rul-ch-b .kv-cards { grid-template-columns: 1fr; }
+    .rul-ch-b table { font-size: 13px; }
+    .rul-ch-b th, .rul-ch-b td { padding: 7px 9px; }
+  }
   .tos-hdr { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 9px 11px 4px; }
   .tos-hdr-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
   .tos-badge { font-size: 10.5px; font-weight: 800; padding: 2px 6px; border-radius: 4px; letter-spacing: .3px; }
@@ -602,13 +720,6 @@
   .rep-tbl td { padding: 7px 9px; border-bottom: 1px solid rgba(148,163,184,0.09); text-align: right; font-variant-numeric: tabular-nums; }
   .rep-tbl tr:last-child td { border-bottom: 0; }
 
-  /* ==================== 7. RULES (Preserved verbatim from v400) ==================== */
-  .t-row { display: grid; grid-template-columns: 1.1fr .9fr .8fr 1fr; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--line); font-size: 12px; align-items: center; }
-  .t-row.now { background: rgba(242,190,104,.09); border-left: 3px solid var(--amber); }
-  .rul-ch { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-  .rul-ch-h { display: flex; justify-content: space-between; align-items: center; padding: 11px 12px; cursor: pointer; font-weight: 700; font-size: 13px; }
-  .rul-ch-b { display: none; padding: 0 12px 12px; font-size: 12.5px; color: var(--muted); line-height: 1.65; white-space: pre-wrap; border-top: 1px solid var(--line); }
-  .rul-ch.open .rul-ch-b { display: block; padding-top: 10px; }
   .scr-input { flex: 1; min-width: 150px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 8px; padding: 7px 10px; color: var(--text); font-size: 12.5px; outline: none; }
   /* ==================== 6. TRADE-JOURNAL STYLE REVIEW DASHBOARD ==================== */
   .tj-wrap { display: flex; flex-direction: column; gap: 12px; }
@@ -3029,11 +3140,11 @@ function sortRep(col) {
   renderRev();
 }
 
-/* ==================== 7. RULES (Preserved verbatim from v400) ==================== */
+/* ==================== 7. RULES (Enhanced Readability Layout) ==================== */
 function renderRules() {
   const rg = STATE.snap.regime || {}, tierKey = rg.ibd_tier || rg.tier || 'YELLOW_40_60';
   const ti = TIER_MAP[tierKey] || TIER_MAP.YELLOW_40_60;
-  const tbl = Object.entries(TIER_MAP).map(([k,v])=>`<div class="t-row ${k===tierKey?'now':''}"><b style="color:${v.color};">${v.lbl}${k===tierKey?' ●':''}</b><span class="tnum">${v.risk}</span><span class="tnum">${v.dayExp}</span><span class="tnum">${v.maxHeat}</span></div>`).join('');
+  const tbl = Object.entries(TIER_MAP).map(([k,v])=>`<div class="t-row ${k===tierKey?'now':''}"><b style="color:${v.color};">${v.lbl}${k===tierKey?'<span class="t-now-tag">目前</span>':''}</b><span>${v.risk}</span><span>${v.dayExp}</span><span>${v.maxHeat}</span></div>`).join('');
   const rawChs = Array.isArray(STATE.rules) ? STATE.rules : ((STATE.rules && STATE.rules.chapters) || []);
   const q = (STATE.rulQ || '').trim().toLowerCase();
   const chs = rawChs.filter(c => {
@@ -3041,23 +3152,40 @@ function renderRules() {
     const plain = ((c.title || '') + ' ' + (c.html || c.body || '').replace(/<[^>]+>/g, ' ')).toLowerCase();
     return plain.includes(q);
   });
+  const listHtml = chs.length
+    ? chs.map(c => {
+        const cleanTitle = String(c.title || '').replace(/^[▶▸▾\s]+/, '');
+        const isHtml = Boolean(c.html);
+        const bodyHtml = isHtml ? c.html : String(c.body || '').replace(/</g, '&lt;');
+        return `<div class="rul-ch${q ? ' open' : ''}"><div class="rul-ch-h" onclick="this.parentElement.classList.toggle('open')"><span>${cleanTitle}</span><span class="rul-ch-arrow">▾</span></div><div class="rul-ch-b${isHtml ? '' : ' is-plain'}">${bodyHtml}</div></div>`;
+      }).join('')
+    : '<div class="card mut" style="font-size:14px;text-align:center;padding:24px;">找不到符合的規則章節</div>';
   document.getElementById('tab-rul').innerHTML = `
-    <div class="hero">
-      <div style="display:flex;justify-content:space-between;align-items:center;"><b style="font-size:15px;">當前生效速查卡</b><span class="pill pill-amber">${ti.lbl}</span></div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;font-size:12px;" class="tnum">
-        <div><div class="mut" style="font-size:12px;">單筆風險</div><b>${ti.risk}</b></div>
-        <div><div class="mut" style="font-size:12px;">單日新曝險</div><b>${ti.dayExp}</b></div>
-        <div><div class="mut" style="font-size:12px;">總風險上限</div><b>${ti.maxHeat}</b></div>
-        <div><div class="mut" style="font-size:12px;">曝險上限</div><b>${ti.cap}</b></div>
+    <div class="rul-wrap">
+      <div class="rul-hero">
+        <div class="rul-hero-top">
+          <b class="rul-hero-title">當前生效速查卡</b>
+          <span class="pill pill-amber" style="font-size:13px;padding:4px 12px;">${ti.lbl}</span>
+        </div>
+        <div class="rul-kpi-grid">
+          <div class="rul-kpi"><div class="rul-kpi-lbl">單筆風險</div><div class="rul-kpi-val">${ti.risk}</div></div>
+          <div class="rul-kpi"><div class="rul-kpi-lbl">單日新曝險</div><div class="rul-kpi-val">${ti.dayExp}</div></div>
+          <div class="rul-kpi"><div class="rul-kpi-lbl">總風險上限</div><div class="rul-kpi-val">${ti.maxHeat}</div></div>
+          <div class="rul-kpi"><div class="rul-kpi-lbl">曝險上限</div><div class="rul-kpi-val">${ti.cap}</div></div>
+        </div>
       </div>
-    </div>
-    <div class="card" style="padding:0;overflow:hidden;"><div class="t-row" style="background:var(--panel);color:var(--muted);font-size:12px;font-weight:700;"><span>五燈水位</span><span>單筆</span><span>單日</span><span>總風險</span></div>${tbl}</div>
-    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-      <input class="scr-input" placeholder="搜尋 ${rawChs.length || 10} 章規則關鍵字" value="${STATE.rulQ}" oninput="STATE.rulQ=this.value;renderRules();" />
-      <button class="fpill" onclick="document.querySelectorAll('.rul-ch').forEach(x=>x.classList.add('open'))">全展</button>
-      <button class="fpill" onclick="document.querySelectorAll('.rul-ch').forEach(x=>x.classList.remove('open'))">全收</button>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:8px;">${chs.length ? chs.map(c=>`<div class="rul-ch" onclick="this.classList.toggle('open')"><div class="rul-ch-h"><span>${c.title}</span><span class="mut">▾</span></div><div class="rul-ch-b">${c.html || (c.body||'').replace(/</g,'&lt;')}</div></div>`).join('') : '<div class="card mut" style="font-size:12.5px;text-align:center;">找不到符合的規則章節</div>'}</div>`;
+      <div class="card rul-tier-card">
+        <div class="t-row hdr"><span>五燈水位</span><span>單筆</span><span>單日</span><span>總風險</span></div>
+        ${tbl}
+      </div>
+      <div class="rul-toolbar">
+        <input class="scr-input" placeholder="搜尋 ${rawChs.length || 10} 章規則關鍵字…" value="${(STATE.rulQ || '').replace(/"/g, '&quot;')}" oninput="STATE.rulQ=this.value;renderRules();" />
+        <span class="rul-count">${q ? `找到 ${chs.length} / ${rawChs.length} 章` : `共 ${rawChs.length} 章`}</span>
+        <button class="fpill" onclick="document.querySelectorAll('.rul-ch').forEach(x=>x.classList.add('open'))">全部展開</button>
+        <button class="fpill" onclick="document.querySelectorAll('.rul-ch').forEach(x=>x.classList.remove('open'))">全部收合</button>
+      </div>
+      <div class="rul-list">${listHtml}</div>
+    </div>`;
 }
 
 async function fetchJson(path, fallback) {
