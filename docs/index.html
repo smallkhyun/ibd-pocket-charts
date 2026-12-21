@@ -1512,6 +1512,8 @@ function getCustomWl() {
     const pick = (remote && (!local || Number(remote.updated || 0) > Number(local.updated || 0))) ? remote : local;
     STATE.customWl = JSON.parse(JSON.stringify(pick));
     try { localStorage.setItem('pm_custom_wl_v1', JSON.stringify(STATE.customWl)); } catch(_) {}
+    // 雲端尚未初始化（GET 回 null）時，把本機既有名單自動推上雲端
+    if (local && !remote && STATE.customWlRemoteOk) scheduleWlCloudPush();
     return STATE.customWl;
   }
   const seedTickers = (((STATE.wc && STATE.wc.t1) || []).map(r => String(r.ticker || '').toUpperCase()).filter(Boolean));
@@ -1519,7 +1521,12 @@ function getCustomWl() {
     sections: [{ id: 'sec_default', name: '核心追蹤', tickers: Array.from(new Set(seedTickers)) }],
     activeAddSec: 'sec_default',
   };
-  saveCustomWl();
+  // 只有確認雲端是空的（GET 成功且回 null）才把 T1 種子名單推上雲端，避免讀取失敗時覆蓋雲端
+  if (STATE.customWlRemoteOk) saveCustomWl();
+  else {
+    STATE.customWl.updated = Date.now();
+    try { localStorage.setItem('pm_custom_wl_v1', JSON.stringify(STATE.customWl)); } catch(_) {}
+  }
   return STATE.customWl;
 }
 function saveCustomWl() {
@@ -1527,54 +1534,74 @@ function saveCustomWl() {
   try { localStorage.setItem('pm_custom_wl_v1', JSON.stringify(STATE.customWl)); } catch(_) {}
   scheduleWlCloudPush();
 }
-const WL_GH_REPO = 'smallkhyun/ibd-pocket-charts';
-const WL_GH_PATHS = ['docs/data/custom_watchlist.json', 'data/custom_watchlist.json'];
+const WL_SYNC_URL = 'https://watchlist-sync.allen-quotes.workers.dev/';
 let _wlPushTimer = null, _wlPushBusy = false, _wlPushAgain = false;
-function getWlGhToken() { try { return (localStorage.getItem('pm_gh_token') || '').trim(); } catch(_) { return ''; } }
-function scheduleWlCloudPush() {
-  if (!getWlGhToken()) return;
-  clearTimeout(_wlPushTimer);
-  _wlPushTimer = setTimeout(pushCustomWlToGithub, 1200);
+async function fetchWlCloud() {
+  // 回傳 { ok, data }；data 為 null 代表雲端尚未初始化
+  try {
+    const r = await fetch(WL_SYNC_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return { ok: false, data: null };
+    const d = await r.json();
+    if (d && Array.isArray(d.sections)) return { ok: true, data: d };
+    return { ok: true, data: null };
+  } catch(_) { return { ok: false, data: null }; }
 }
-async function pushCustomWlToGithub() {
-  const token = getWlGhToken();
-  if (!token || !STATE.customWl) return;
+async function putWlCloud(wl) {
+  const r = await fetch(WL_SYNC_URL, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(wl), cache: 'no-store',
+  });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const j = await r.json().catch(() => null);
+  if (!j || !j.ok) throw new Error('rejected');
+  return j;
+}
+function scheduleWlCloudPush() {
+  clearTimeout(_wlPushTimer);
+  _wlPushTimer = setTimeout(pushCustomWlToCloud, 800);
+}
+async function pushCustomWlToCloud() {
+  if (!STATE.customWl) return;
   if (_wlPushBusy) { _wlPushAgain = true; return; }
   _wlPushBusy = true;
   try {
-    const body = JSON.stringify(STATE.customWl, null, 2);
-    const b64 = btoa(unescape(encodeURIComponent(body)));
-    const hdr = { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json' };
-    for (const path of WL_GH_PATHS) {
-      const url = `https://api.github.com/repos/${WL_GH_REPO}/contents/${path}`;
-      let sha;
-      const g = await fetch(url + '?ref=main', { headers: hdr });
-      if (g.ok) sha = (await g.json()).sha;
-      else if (g.status !== 404) throw new Error('GET ' + g.status);
-      const p = await fetch(url, {
-        method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, hdr),
-        body: JSON.stringify({ message: 'chore(wl): sync personal watchlist', content: b64, branch: 'main', sha }),
-      });
-      if (!p.ok) throw new Error('PUT ' + p.status);
-    }
-    showWlToast('自選已同步上線');
+    await putWlCloud(STATE.customWl);
+    STATE.customWlRemote = JSON.parse(JSON.stringify(STATE.customWl));
+    showWlToast('自選名單已同步到雲端');
   } catch (e) {
-    showWlToast('同步失敗：' + (e && e.message ? e.message : e) + '（請檢查 Token）');
+    showWlToast('雲端同步失敗：' + (e && e.message ? e.message : e) + '（名單仍保存在本機）');
   } finally {
     _wlPushBusy = false;
     if (_wlPushAgain) { _wlPushAgain = false; scheduleWlCloudPush(); }
   }
 }
-function setWlGhToken() {
-  const cur = getWlGhToken();
-  const v = window.prompt('貼上 GitHub Token（需對此 repo 有 Contents 寫入權限，只存在這台裝置）。留空清除：', cur ? '（已設定）' : '');
-  if (v === null) return;
-  const t = v.trim();
+function applyWlRemote(remote) {
+  STATE.customWlRemote = remote;
+  STATE.customWl = JSON.parse(JSON.stringify(remote));
+  try { localStorage.setItem('pm_custom_wl_v1', JSON.stringify(STATE.customWl)); } catch(_) {}
+  if (typeof renderScr === 'function') renderScr();
+}
+async function syncWlCloudNow() {
+  clearTimeout(_wlPushTimer);
+  showWlToast('正在同步雲端…');
+  const res = await fetchWlCloud();
+  if (!res.ok) { showWlToast('雲端同步失敗：無法連線（名單仍保存在本機）'); return; }
+  STATE.customWlRemoteOk = true;
+  const local = STATE.customWl || getCustomWl();
+  const remote = res.data;
+  STATE.customWlRemote = remote;
+  if (remote && (!local || Number(remote.updated || 0) > Number(local.updated || 0))) {
+    applyWlRemote(remote);
+    showWlToast('已從雲端拉回最新自選名單');
+    return;
+  }
   try {
-    if (!t) { localStorage.removeItem('pm_gh_token'); showWlToast('已清除同步 Token'); }
-    else if (t !== '（已設定）') { localStorage.setItem('pm_gh_token', t); showWlToast('Token 已儲存，正在同步…'); }
-  } catch(_) {}
-  if (getWlGhToken()) { if (!STATE.customWl) getCustomWl(); STATE.customWl.updated = Date.now(); try { localStorage.setItem('pm_custom_wl_v1', JSON.stringify(STATE.customWl)); } catch(_) {} pushCustomWlToGithub(); }
+    await putWlCloud(local);
+    STATE.customWlRemote = JSON.parse(JSON.stringify(local));
+    showWlToast('自選名單已同步到雲端');
+  } catch (e) {
+    showWlToast('雲端同步失敗：' + (e && e.message ? e.message : e) + '（名單仍保存在本機）');
+  }
 }
 function getCustomWlSet() {
   const wl = getCustomWl();
@@ -2007,7 +2034,7 @@ function renderScr() {
             </select>
             <button type="button" class="wl-btn" onclick="addWlFromInput()">+ 加入</button>
             <button type="button" class="wl-btn sec" onclick="createWlSection()">+ 分區</button>
-            <button type="button" class="wl-btn sec" title="設定雲端同步 Token" onclick="setWlGhToken()">${getWlGhToken()?'☁✓':'☁'}</button>
+            <button type="button" class="wl-btn sec" title="自動雲端同步（免 Token）：點一下立即雙向同步" onclick="syncWlCloudNow()">☁</button>
           </div>` : ''}
           ${isPool ? `<div class="pool-bar">
             <input type="search" class="pool-inp" id="poolSearchInp" placeholder="搜代號/族群…" value="${(STATE.poolQuery||'').replace(/"/g,'&quot;')}" oninput="onPoolSearch(this.value)">
@@ -4346,9 +4373,10 @@ async function boot() {
     fetchJson('data/tml_charts.json', { charts:{} }),
     fetchJson('data/candidates_today.json', { candidates:[] }),
     fetchJson('data/fundamentals.json', { tickers:{} }),
-    fetchJson('data/custom_watchlist.json', null),
+    fetchWlCloud(),
   ]);
-  STATE.customWlRemote = wlRemote;
+  STATE.customWlRemoteOk = !!(wlRemote && wlRemote.ok);
+  STATE.customWlRemote = (wlRemote && wlRemote.ok) ? wlRemote.data : null;
   STATE.snap = snap; STATE.orders = orders; STATE.wc = wc; STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.journalDaily = journalDaily || {}; STATE.momoRank = momoRank; STATE.eventCal = eventCal; STATE.tml = tml; STATE.tmlCharts = (tmlChartsObj && tmlChartsObj.charts) || {}; STATE.poolData = poolData; STATE.fund = (fundObj && fundObj.tickers) || {};
   if (!STATE.snap) return;
   updateHeader(); renderScr(); renderWar(); renderPos(); renderOrd(); renderCal(); renderRev(); renderRules();
