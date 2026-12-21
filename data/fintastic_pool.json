@@ -1,0 +1,2006 @@
+{
+  "updated_utc": "2026-12-21T12:21:35Z",
+  "count": 500,
+  "items": [
+    {
+      "symbol": "NTSK",
+      "category": "Cyber Security"
+    },
+    {
+      "symbol": "GKOS",
+      "category": "MedTech / Devices"
+    },
+    {
+      "symbol": "CDNA",
+      "category": "Molecular Diagnostics"
+    },
+    {
+      "symbol": "SN",
+      "category": "Electronic"
+    },
+    {
+      "symbol": "KNSA",
+      "category": "S-Cap Biotech"
+    },
+    {
+      "symbol": "S",
+      "category": "Cyber Security"
+    },
+    {
+      "symbol": "ANF",
+      "category": "Apparel"
+    },
+    {
+      "symbol": "GMAB",
+      "category": "Commercial Biotech"
+    },
+    {
+      "symbol": "MGNI",
+      "category": "Ad Tech"
+    },
+    {
+      "symbol": "INSM",
+      "category": "Commercial Biotech"
+    },
+    {
+      "symbol": "TBBB",
+      "category": "Retail"
+    },
+    {
+      "symbol": "BOX",
+      "category": "SaaS-SCap"
+    },
+    {
+      "symbol": "CBOE",
+      "category": "Financial"
+    },
+    {
+      "symbol": "EXLS",
+      "category": "IT Consulting"
+    },
+    {
+      "symbol": "HNGE",
+      "category": "SaaS Health"
+    },
+    {
+      "symbol": "RBLX",
+      "category": "Game"
+    },
+    {
+      "symbol": "FLYW",
+      "category": "FinTech Pay"
+    },
+    {
+      "symbol": "DIS",
+      "category": "Media"
+    },
+    {
+      "symbol": "MRNA",
+      "category": "Commercial Biotech"
+    },
+    {
+      "symbol": "ASO",
+      "category": "Retail"
+    },
+    {
+      "symbol": "U",
+      "category": "Game"
+    },
+    {
+      "symbol": "OSW",
+      "category": "Entertainment"
+    },
+    {
+      "symbol": "FROG",
+      "category": "SaaS Dev"
+    },
+    {
+      "symbol": "ACN",
+      "category": "IT Consulting"
+    },
+    {
+      "symbol": "SPOT",
+      "category": "Net Media"
+    },
+    {
+      "symbol": "DOCU",
+      "category": "SaaS"
+    },
+    {
+      "symbol": "CHYM",
+      "category": "FinTech Neobank"
+    },
+    {
+      "symbol": "ALLE",
+      "category": "Building Product"
+    },
+    {
+      "symbol": "CART",
+      "category": "E-commerce"
+    },
+    {
+      "symbol": "BSY",
+      "category": "SaaS Design"
+    },
+    {
+      "symbol": "ADPT",
+      "category": "Molecular Diagnostics"
+    },
+    {
+      "symbol": "MCK",
+      "category": "Healthcare Distributors"
+    },
+    {
+      "symbol": "KVYO",
+      "category": "SaaS-SCap"
+    },
+    {
+      "symbol": "EW",
+      "category": "MedTech / Devices"
+    },
+    {
+      "symbol": "TGTX",
+      "category": "S-Cap Biotech"
+    },
+    {
+      "symbol": "NDAQ",
+      "category": "Financial"
+    },
+    {
+      "symbol": "ZETA",
+      "category": "SaaS-SCap"
+    },
+    {
+      "symbol": "DUOL",
+      "category": "Education"
+    },
+    {
+      "symbol": "ULTA",
+      "category": "Beauty"
+    },
+    {
+      "symbol": "WMG",
+      "category": "Entertainment"
+    },
+    {
+      "symbol": "ATAT",
+      "category": "Hotel"
+    },
+    {
+      "symbol": "CPAY",
+      "category": "FinTech Pay"
+    },
+    {
+      "symbol": "OLLI",
+      "category": "Retail"
+    },
+    {
+      "symbol": "PG",
+      "category": "Consumer Staples"
+    },
+    {
+      "symbol": "GEN",
+      "category": "IT Software"
+    },
+    {
+      "symbol": "TMDX",
+      "category": "MedTech / Devices"
+    },
+    {
+      "symbol": "EXEL",
+      "category": "Commercial Biotech"
+    },
+    {
+      "symbol": "NAVN",
+      "category": "SaaS-SCap"
+    },
+    {
+      "symbol": "INTA",
+      "category": "SaaS-SCap"
+    },
+    {
+      "symbol": "AMGN",
+      "category": "Large-Cap Pharma"
+    },
+    {
+      "symbol": "EL",
+      "category": "Beauty"
+    },
+    {
+      "symbol": "LLY",
+      "category": "Large-Cap Pharma"
+    },
+    {
+      "symbol": "MA",
+      "category": "FinTech Pay"
+    },
+    {
+      "symbol": "AER",
+      "category": "Equipment Lease"
+    },
+    {
+      "symbol": "CELH",
+      "category": "Food"
+    },
+    {
+      "symbol": "CAH",
+      "category": "Healthcare Distributors"
+    },
+    {
+      "symbol": "RYTM",
+      "category": "S-Cap Biotech"
+    },
+    {
+      "symbol": "PANW",
+      "category": "Cyber Security"
+    },
+    {
+      "symbol": "V",
+      "category": "FinTech Pay"
+    },
+    {
+      "symbol": "ELF",
+      "category": "Beauty"
+    },
+    {
+      "symbol": "THC",
+      "category": "Managed Care"
+    },
+    {
+      "symbol": "XMTR",
+      "category": "E-commerce"
+    },
+    {
+      "symbol": "ZBH",
+      "category": "MedTech / Devices"
+    },
+    {
+      "symbol": "ABNB",
+      "category": "TravelTech"
+    },
+    {
+      "symbol": "MAR",
+      "category": "Hotel"
+    },
+    {
+      "symbol": "LNG",
+      "category": "Energy"
+    },
+    {
+      "symbol": "CCL",
+      "category": "Travel"
+    },
+    {
+      "symbol": "RCL",
+      "category": "Travel"
+    },
+    {
+      "symbol": "LIFE",
+      "category": "FinTech Neobank"
+    },
+    {
+      "symbol": "CVNA",
+      "category": "Auto Retail & Aftermarket"
+    },
+    {
+      "symbol": "COST",
+      "category": "Big-Box Retail"
+    },
+    {
+      "symbol": "ZIM",
+      "category": "Shipping"
+    },
+    {
+      "symbol": "WMT",
+      "category": "Big-Box Retail"
+    },
+    {
+      "symbol": "ARQT",
+      "category": "S-Cap Biotech"
+    },
+    {
+      "symbol": "ITRI",
+      "category": "Electronic"
+    },
+    {
+      "symbol": "COR",
+      "category": "Healthcare Distributors"
+    },
+    {
+      "symbol": "YOU",
+      "category": "Cyber Security"
+    },
+    {
+      "symbol": "CHWY",
+      "category": "E-commerce"
+    },
+    {
+      "symbol": "IBM",
+      "category": "IT Consulting"
+    },
+    {
+      "symbol": "TGT",
+      "category": "Big-Box Retail"
+    },
+    {
+      "symbol": "AMT",
+      "category": "REITs"
+    },
+    {
+      "symbol": "R",
+      "category": "Freight"
+    },
+    {
+      "symbol": "FOXA",
+      "category": "Media"
+    },
+    {
+      "symbol": "BB",
+      "category": "Cyber Security"
+    },
+    {
+      "symbol": "LDOS",
+      "category": "Weapon"
+    },
+    {
+      "symbol": "RKT",
+      "category": "FinTech Lending"
+    },
+    {
+      "symbol": "LOW",
+      "category": "Home Improvement"
+    },
+    {
+      "symbol": "HLT",
+      "category": "Hotel"
+    },
+    {
+      "symbol": "CMG",
+      "category": "Restaurant"
+    },
+    {
+      "symbol": "OKTA",
+      "category": "Cyber Security"
+    },
+    {
+      "symbol": "CPRT",
+      "category": "Auto Retail & Aftermarket"
+    },
+    {
+      "symbol": "LTH",
+      "category": "Leisure"
+    },
+    {
+      "symbol": "INFY",
+      "category": "IT Consulting"
+    },
+    {
+      "symbol": "ABBV",
+      "category": "Large-Cap Pharma"
+    },
+    {
+      "symbol": "GTLB",
+      "category": "SaaS Dev"
+    },
+    {
+      "symbol": "MCD",
+      "category": "Restaurant"
+    },
+    {
+      "symbol": "LSCC",
+      "category": "Semi. Analog"
+    },
+    {
+      "symbol": "NET",
+      "category": "Internet Infrastructure"
+    },
+    {
+      "symbol": "RBRK",
+      "category": "SaaS Dev"
+    },
+    {
+      "symbol": "APPF",
+      "category": "SaaS-SCap"
+    },
+    {
+      "symbol": "ASND",
+      "category": "Commercial Biotech"
+    },
+    {
+      "symbol": "ECL",
+      "category": "Chemical"
+    },
+    {
+      "symbol": "KO",
+      "category": "Food"
+    },
+    {
+      "symbol": "H",
+      "category": "Hotel"
+    },
+    {
+      "symbol": "GPN",
+      "category": "FinTech Pay"
+    },
+    {
+      "symbol": "GDDY",
+      "category": "Internet Infrastructure"
+    },
+    {
+      "symbol": "APP",
+      "category": "Ad Tech"
+    },
+    {
+      "symbol": "WM",
+      "category": "Industrial"
+    },
+    {
+      "symbol": "TLN",
+      "category": "Electric Utility"
+    },
+    {
+      "symbol": "SIG",
+      "category": "Beauty"
+    },
+    {
+      "symbol": "HD",
+      "category": "Home Improvement"
+    },
+    {
+      "symbol": "UPS",
+      "category": "Freight"
+    },
+    {
+      "symbol": "LOAR",
+      "category": "Aerospace"
+    },
+    {
+      "symbol": "HUM",
+      "category": "Managed Care"
+    },
+    {
+      "symbol": "VEEV",
+      "category": "SaaS Health"
+    },
+    {
+      "symbol": "SWKS",
+      "category": "CommTech"
+    },
+    {
+      "symbol": "RMD",
+      "category": "MedTech / Devices"
+    },
+    {
+      "symbol": "CIBR",
+      "category": "ETF"
+    },
+    {
+      "symbol": "LYV",
+      "category": "Entertainment"
+    },
+    {
+      "symbol": "PLTR",
+      "category": "SaaS"
+    },
+    {
+      "symbol": "AWI",
+      "category": "Building Product"
+    },
+    {
+      "symbol": "IOT",
+      "category": "SaaS"
+    },
+    {
+      "symbol": "SEZL",
+      "category": "FinTech Lending"
+    },
+    {
+      "symbol": "CPNG",
+      "category": "E-commerce"
+    },
+    {
+      "symbol": "AOS",
+      "category": "Building Product"
+    },
+    {
+      "symbol": "SHOP",
+      "category": "E-commerce"
+    },
+    {
+      "symbol": "ALSN",
+      "category": "Car Parts"
+    },
+    {
+      "symbol": "ISRG",
+      "category": "MedTech / Devices"
+    },
+    {
+      "symbol": "TEVA",
+      "category": "Large-Cap Pharma"
+    },
+    {
+      "symbol": "TOST",
+      "category": "FinTech Pay"
+    },
+    {
+      "symbol": "ADSK",
+      "category": "SaaS Design"
+    },
+    {
+      "symbol": "VMC",
+      "category": "Construction & Materials"
+    },
+    {
+      "symbol": "CRWD",
+      "category": "Cyber Security"
+    },
+    {
+      "symbol": "AAPL",
+      "category": "FANGMAN"
+    },
+    {
+      "symbol": "NBIX",
+      "category": "Commercial Biotech"
+    },
+    {
+      "symbol": "RNG",
+      "category": "SaaS Comm"
+    },
+    {
+      "symbol": "FAST",
+      "category": "Industrial"
+    },
+    {
+      "symbol": "LPX",
+      "category": "Materials"
+    },
+    {
+      "symbol": "HST",
+      "category": "REITs"
+    },
+    {
+      "symbol": "SPG",
+      "category": "REITs"
+    },
+    {
+      "symbol": "GVA",
+      "category": "Construction & Materials"
+    },
+    {
+      "symbol": "IR",
+      "category": "Machinery"
+    },
+    {
+      "symbol": "CB",
+      "category": "Insurance"
+    },
+    {
+      "symbol": "PAY",
+      "category": "SaaS-SCap"
+    },
+    {
+      "symbol": "EMR",
+      "category": "Data Center Equip"
+    },
+    {
+      "symbol": "VRTX",
+      "category": "Commercial Biotech"
+    },
+    {
+      "symbol": "PDD",
+      "category": "China"
+    },
+    {
+      "symbol": "WELL",
+      "category": "REITs"
+    },
+    {
+      "symbol": "NYT",
+      "category": "Media"
+    },
+    {
+      "symbol": "MIRM",
+      "category": "S-Cap Biotech"
+    },
+    {
+      "symbol": "WRB",
+      "category": "Insurance"
+    },
+    {
+      "symbol": "BLK",
+      "category": "Invest Bank"
+    },
+    {
+      "symbol": "AMG",
+      "category": "Financial"
+    },
+    {
+      "symbol": "NXPI",
+      "category": "Semi. Analog"
+    },
+    {
+      "symbol": "SBUX",
+      "category": "Restaurant"
+    },
+    {
+      "symbol": "SNPS",
+      "category": "Semi. EDA"
+    },
+    {
+      "symbol": "ARES",
+      "category": "Financial"
+    },
+    {
+      "symbol": "WPM",
+      "category": "Precious Metal"
+    },
+    {
+      "symbol": "PGR",
+      "category": "Insurance"
+    },
+    {
+      "symbol": "SHW",
+      "category": "Building Product"
+    },
+    {
+      "symbol": "TSLA",
+      "category": "Car Maker"
+    },
+    {
+      "symbol": "CAKE",
+      "category": "Restaurant"
+    },
+    {
+      "symbol": "MLM",
+      "category": "Construction & Materials"
+    },
+    {
+      "symbol": "DHT",
+      "category": "Shipping"
+    },
+    {
+      "symbol": "TXRH",
+      "category": "Restaurant"
+    },
+    {
+      "symbol": "AZO",
+      "category": "Auto Retail & Aftermarket"
+    },
+    {
+      "symbol": "HPQ",
+      "category": "IT Hardware"
+    },
+    {
+      "symbol": "PYPL",
+      "category": "FinTech Pay"
+    },
+    {
+      "symbol": "AMZN",
+      "category": "FANGMAN"
+    },
+    {
+      "symbol": "P",
+      "category": "IT Storage"
+    },
+    {
+      "symbol": "MPWR",
+      "category": "Semi. Analog"
+    },
+    {
+      "symbol": "GRMN",
+      "category": "Electronic"
+    },
+    {
+      "symbol": "GD",
+      "category": "Weapon"
+    },
+    {
+      "symbol": "ANET",
+      "category": "AI Network"
+    },
+    {
+      "symbol": "CHEF",
+      "category": "Food"
+    },
+    {
+      "symbol": "GM",
+      "category": "Car Maker"
+    },
+    {
+      "symbol": "CAR",
+      "category": "Travel"
+    },
+    {
+      "symbol": "SNAP",
+      "category": "Social Media"
+    },
+    {
+      "symbol": "TCOM",
+      "category": "TravelTech"
+    },
+    {
+      "symbol": "FRO",
+      "category": "Energy Transport"
+    },
+    {
+      "symbol": "CSX",
+      "category": "Freight"
+    },
+    {
+      "symbol": "ESTC",
+      "category": "SaaS Dev"
+    },
+    {
+      "symbol": "HALO",
+      "category": "Commercial Biotech"
+    },
+    {
+      "symbol": "KMB",
+      "category": "Consumer Staples"
+    },
+    {
+      "symbol": "SSNC",
+      "category": "IT Software"
+    },
+    {
+      "symbol": "ENTG",
+      "category": "Semi Sub Sys"
+    },
+    {
+      "symbol": "TEM",
+      "category": "Molecular Diagnostics"
+    },
+    {
+      "symbol": "RTX",
+      "category": "Weapon"
+    },
+    {
+      "symbol": "NEE",
+      "category": "Electric Utility"
+    },
+    {
+      "symbol": "LYFT",
+      "category": "TravelTech"
+    },
+    {
+      "symbol": "EOG",
+      "category": "Energy"
+    },
+    {
+      "symbol": "VSXY",
+      "category": "Apparel"
+    },
+    {
+      "symbol": "AEM",
+      "category": "Precious Metal"
+    },
+    {
+      "symbol": "URI",
+      "category": "Equipment Lease"
+    },
+    {
+      "symbol": "META",
+      "category": "FANGMAN"
+    },
+    {
+      "symbol": "DE",
+      "category": "Machinery"
+    },
+    {
+      "symbol": "W",
+      "category": "Home Furniture"
+    },
+    {
+      "symbol": "TEL",
+      "category": "AI Network"
+    },
+    {
+      "symbol": "JNJ",
+      "category": "Large-Cap Pharma"
+    },
+    {
+      "symbol": "SEI",
+      "category": "Energy Service"
+    },
+    {
+      "symbol": "RELY",
+      "category": "FinTech Pay"
+    },
+    {
+      "symbol": "PHM",
+      "category": "Homebuilder"
+    },
+    {
+      "symbol": "TXG",
+      "category": "Genomics & Tools"
+    },
+    {
+      "symbol": "SYK",
+      "category": "MedTech / Devices"
+    },
+    {
+      "symbol": "DHI",
+      "category": "Homebuilder"
+    },
+    {
+      "symbol": "ATI",
+      "category": "Steel"
+    },
+    {
+      "symbol": "LHX",
+      "category": "Weapon"
+    },
+    {
+      "symbol": "NEM",
+      "category": "Precious Metal"
+    },
+    {
+      "symbol": "MSFT",
+      "category": "FANGMAN"
+    },
+    {
+      "symbol": "TTD",
+      "category": "Ad Tech"
+    },
+    {
+      "symbol": "GNRC",
+      "category": "Data Center Equip"
+    },
+    {
+      "symbol": "BC",
+      "category": "Leisure"
+    },
+    {
+      "symbol": "SPHR",
+      "category": "Entertainment"
+    },
+    {
+      "symbol": "VLO",
+      "category": "Energy"
+    },
+    {
+      "symbol": "BOOT",
+      "category": "Apparel"
+    },
+    {
+      "symbol": "SPCX",
+      "category": "Space"
+    },
+    {
+      "symbol": "XOM",
+      "category": "Energy"
+    },
+    {
+      "symbol": "GFL",
+      "category": "Industrial"
+    },
+    {
+      "symbol": "FDX",
+      "category": "Freight"
+    },
+    {
+      "symbol": "AIG",
+      "category": "Insurance"
+    },
+    {
+      "symbol": "TXN",
+      "category": "Semi. Analog"
+    },
+    {
+      "symbol": "WDAY",
+      "category": "SaaS"
+    },
+    {
+      "symbol": "FRSH",
+      "category": "SaaS-SCap"
+    },
+    {
+      "symbol": "EBAY",
+      "category": "E-commerce"
+    },
+    {
+      "symbol": "GE",
+      "category": "Aerospace"
+    },
+    {
+      "symbol": "CNC",
+      "category": "Managed Care"
+    },
+    {
+      "symbol": "VSEC",
+      "category": "Aerospace"
+    },
+    {
+      "symbol": "XYZ",
+      "category": "FinTech Pay"
+    },
+    {
+      "symbol": "TOL",
+      "category": "Homebuilder"
+    },
+    {
+      "symbol": "DAL",
+      "category": "Travel"
+    },
+    {
+      "symbol": "CRH",
+      "category": "Construction & Materials"
+    },
+    {
+      "symbol": "CSCO",
+      "category": "AI Network"
+    },
+    {
+      "symbol": "FLR",
+      "category": "Construction & Materials"
+    },
+    {
+      "symbol": "THO",
+      "category": "Leisure"
+    },
+    {
+      "symbol": "GLBE",
+      "category": "E-commerce"
+    },
+    {
+      "symbol": "AN",
+      "category": "Auto Retail & Aftermarket"
+    },
+    {
+      "symbol": "CBRE",
+      "category": "Real Estate"
+    },
+    {
+      "symbol": "SKYY",
+      "category": "ETF"
+    },
+    {
+      "symbol": "COCO",
+      "category": "Food"
+    },
+    {
+      "symbol": "TTWO",
+      "category": "Game"
+    },
+    {
+      "symbol": "ILMN",
+      "category": "Genomics & Tools"
+    },
+    {
+      "symbol": "TVTX",
+      "category": "S-Cap Biotech"
+    },
+    {
+      "symbol": "HROW",
+      "category": "S-Cap Biotech"
+    },
+    {
+      "symbol": "WIX",
+      "category": "SaaS-SCap"
+    },
+    {
+      "symbol": "XPO",
+      "category": "Freight"
+    },
+    {
+      "symbol": "CEG",
+      "category": "Electric Utility"
+    },
+    {
+      "symbol": "AS",
+      "category": "Leisure"
+    },
+    {
+      "symbol": "PRM",
+      "category": "Chemical"
+    },
+    {
+      "symbol": "TPR",
+      "category": "Apparel"
+    },
+    {
+      "symbol": "TJX",
+      "category": "Retail"
+    },
+    {
+      "symbol": "DOW",
+      "category": "Chemical"
+    },
+    {
+      "symbol": "TEAM",
+      "category": "SaaS Dev"
+    },
+    {
+      "symbol": "NTRA",
+      "category": "Molecular Diagnostics"
+    },
+    {
+      "symbol": "TWST",
+      "category": "Genomics & Tools"
+    },
+    {
+      "symbol": "ZM",
+      "category": "SaaS Comm"
+    },
+    {
+      "symbol": "TRMB",
+      "category": "Electronic"
+    },
+    {
+      "symbol": "DXCM",
+      "category": "MedTech / Devices"
+    },
+    {
+      "symbol": "PH",
+      "category": "Machinery"
+    },
+    {
+      "symbol": "MNST",
+      "category": "Food"
+    },
+    {
+      "symbol": "PODD",
+      "category": "MedTech / Devices"
+    },
+    {
+      "symbol": "BX",
+      "category": "Financial"
+    },
+    {
+      "symbol": "EQT",
+      "category": "Energy"
+    },
+    {
+      "symbol": "FAS",
+      "category": "ETF"
+    },
+    {
+      "symbol": "WYNN",
+      "category": "Gambling"
+    },
+    {
+      "symbol": "CF",
+      "category": "Chemical"
+    },
+    {
+      "symbol": "PWR",
+      "category": "Data Center Eng."
+    },
+    {
+      "symbol": "INTU",
+      "category": "SaaS"
+    },
+    {
+      "symbol": "MAGS",
+      "category": "ETF"
+    },
+    {
+      "symbol": "LOGI",
+      "category": "IT Hardware"
+    },
+    {
+      "symbol": "RRX",
+      "category": "Data Center Equip"
+    },
+    {
+      "symbol": "FOUR",
+      "category": "FinTech Pay"
+    },
+    {
+      "symbol": "UAL",
+      "category": "Travel"
+    },
+    {
+      "symbol": "LEN",
+      "category": "Homebuilder"
+    },
+    {
+      "symbol": "APH",
+      "category": "AI Network"
+    },
+    {
+      "symbol": "JCI",
+      "category": "Building Product"
+    },
+    {
+      "symbol": "FTAI",
+      "category": "Aerospace"
+    },
+    {
+      "symbol": "IVZ",
+      "category": "Financial"
+    },
+    {
+      "symbol": "FTNT",
+      "category": "Cyber Security"
+    },
+    {
+      "symbol": "NTAP",
+      "category": "IT Storage"
+    },
+    {
+      "symbol": "JD",
+      "category": "China"
+    },
+    {
+      "symbol": "OPPJ",
+      "category": "ETF"
+    },
+    {
+      "symbol": "WFC",
+      "category": "Bank"
+    },
+    {
+      "symbol": "AXP",
+      "category": "Consumer Finance"
+    },
+    {
+      "symbol": "DLR",
+      "category": "REITs"
+    },
+    {
+      "symbol": "Z",
+      "category": "Real Estate"
+    },
+    {
+      "symbol": "NVO",
+      "category": "Large-Cap Pharma"
+    },
+    {
+      "symbol": "QCOM",
+      "category": "CommTech"
+    },
+    {
+      "symbol": "HCC",
+      "category": "Coal"
+    },
+    {
+      "symbol": "SNOW",
+      "category": "SaaS Dev"
+    },
+    {
+      "symbol": "AKAM",
+      "category": "Internet Infrastructure"
+    },
+    {
+      "symbol": "AVGO",
+      "category": "Semi. AI Compute"
+    },
+    {
+      "symbol": "PINS",
+      "category": "Social Media"
+    },
+    {
+      "symbol": "SCHW",
+      "category": "Invest Bank"
+    },
+    {
+      "symbol": "CDNS",
+      "category": "Semi. EDA"
+    },
+    {
+      "symbol": "ADI",
+      "category": "Semi. Analog"
+    },
+    {
+      "symbol": "HWM",
+      "category": "Aerospace"
+    },
+    {
+      "symbol": "STLD",
+      "category": "Steel"
+    },
+    {
+      "symbol": "CAI",
+      "category": "Molecular Diagnostics"
+    },
+    {
+      "symbol": "CRM",
+      "category": "SaaS"
+    },
+    {
+      "symbol": "PBF",
+      "category": "Energy"
+    },
+    {
+      "symbol": "JPM",
+      "category": "Invest Bank"
+    },
+    {
+      "symbol": "FANG",
+      "category": "Energy"
+    },
+    {
+      "symbol": "RIOT",
+      "category": "AI Compute Serv."
+    },
+    {
+      "symbol": "MGM",
+      "category": "Gambling"
+    },
+    {
+      "symbol": "ONON",
+      "category": "Apparel"
+    },
+    {
+      "symbol": "PCAR",
+      "category": "Machinery"
+    },
+    {
+      "symbol": "B",
+      "category": "Precious Metal"
+    },
+    {
+      "symbol": "ADBE",
+      "category": "SaaS Design"
+    },
+    {
+      "symbol": "DRS",
+      "category": "Weapon"
+    },
+    {
+      "symbol": "F",
+      "category": "Car Maker"
+    },
+    {
+      "symbol": "AAL",
+      "category": "Travel"
+    },
+    {
+      "symbol": "KEYS",
+      "category": "Semi-Equip"
+    },
+    {
+      "symbol": "LVS",
+      "category": "Gambling"
+    },
+    {
+      "symbol": "EDU",
+      "category": "Education"
+    },
+    {
+      "symbol": "KBH",
+      "category": "Homebuilder"
+    },
+    {
+      "symbol": "DASH",
+      "category": "TravelTech"
+    },
+    {
+      "symbol": "UNH",
+      "category": "Managed Care"
+    },
+    {
+      "symbol": "NU",
+      "category": "FinTech Neobank"
+    },
+    {
+      "symbol": "MDGL",
+      "category": "Commercial Biotech"
+    },
+    {
+      "symbol": "UBER",
+      "category": "TravelTech"
+    },
+    {
+      "symbol": "KRMN",
+      "category": "Weapon"
+    },
+    {
+      "symbol": "HPE",
+      "category": "Server & Component"
+    },
+    {
+      "symbol": "NRG",
+      "category": "Electric Utility"
+    },
+    {
+      "symbol": "VST",
+      "category": "Electric Utility"
+    },
+    {
+      "symbol": "DLO",
+      "category": "FinTech Pay"
+    },
+    {
+      "symbol": "BLLN",
+      "category": "Molecular Diagnostics"
+    },
+    {
+      "symbol": "BKNG",
+      "category": "TravelTech"
+    },
+    {
+      "symbol": "AMD",
+      "category": "Semi. AI Compute"
+    },
+    {
+      "symbol": "IBKR",
+      "category": "Invest Bank"
+    },
+    {
+      "symbol": "FIGR",
+      "category": "Crypto"
+    },
+    {
+      "symbol": "EXPE",
+      "category": "TravelTech"
+    },
+    {
+      "symbol": "SYF",
+      "category": "Consumer Finance"
+    },
+    {
+      "symbol": "TECK",
+      "category": "Coal"
+    },
+    {
+      "symbol": "LASR",
+      "category": "Weapon"
+    },
+    {
+      "symbol": "AFRM",
+      "category": "FinTech Lending"
+    },
+    {
+      "symbol": "GNTX",
+      "category": "Car Parts"
+    },
+    {
+      "symbol": "GTES",
+      "category": "Machinery"
+    },
+    {
+      "symbol": "COF",
+      "category": "Bank"
+    },
+    {
+      "symbol": "WSM",
+      "category": "Home Furniture"
+    },
+    {
+      "symbol": "Q",
+      "category": "Semi Sub Sys"
+    },
+    {
+      "symbol": "FUTU",
+      "category": "China"
+    },
+    {
+      "symbol": "HUBS",
+      "category": "SaaS"
+    },
+    {
+      "symbol": "TT",
+      "category": "Building Product"
+    },
+    {
+      "symbol": "GLNG",
+      "category": "Energy Transport"
+    },
+    {
+      "symbol": "EME",
+      "category": "Data Center Eng."
+    },
+    {
+      "symbol": "DKS",
+      "category": "Leisure"
+    },
+    {
+      "symbol": "OSCR",
+      "category": "Managed Care"
+    },
+    {
+      "symbol": "MNDY",
+      "category": "SaaS-SCap"
+    },
+    {
+      "symbol": "C",
+      "category": "Bank"
+    },
+    {
+      "symbol": "LIF",
+      "category": "Social Media"
+    },
+    {
+      "symbol": "CARR",
+      "category": "Industrial"
+    },
+    {
+      "symbol": "NXT",
+      "category": "Solar"
+    },
+    {
+      "symbol": "RUN",
+      "category": "Solar"
+    },
+    {
+      "symbol": "TSM",
+      "category": "Semi-Fab"
+    },
+    {
+      "symbol": "SYM",
+      "category": "Machinery"
+    },
+    {
+      "symbol": "SHLS",
+      "category": "Solar"
+    },
+    {
+      "symbol": "PGY",
+      "category": "FinTech Lending"
+    },
+    {
+      "symbol": "BE",
+      "category": "Data Center Equip"
+    },
+    {
+      "symbol": "GS",
+      "category": "Invest Bank"
+    },
+    {
+      "symbol": "NFLX",
+      "category": "Net Media"
+    },
+    {
+      "symbol": "JBL",
+      "category": "EMS ODM"
+    },
+    {
+      "symbol": "BWXT",
+      "category": "Nuclear"
+    },
+    {
+      "symbol": "ASX",
+      "category": "Semi-Fab"
+    },
+    {
+      "symbol": "ORCL",
+      "category": "AI Compute Serv."
+    },
+    {
+      "symbol": "MS",
+      "category": "Invest Bank"
+    },
+    {
+      "symbol": "COHR",
+      "category": "AI Network"
+    },
+    {
+      "symbol": "DGII",
+      "category": "CommTech"
+    },
+    {
+      "symbol": "AVAV",
+      "category": "Drone"
+    },
+    {
+      "symbol": "ON",
+      "category": "Semi. Analog"
+    },
+    {
+      "symbol": "RMBS",
+      "category": "Semi. AI Compute"
+    },
+    {
+      "symbol": "JEF",
+      "category": "Invest Bank"
+    },
+    {
+      "symbol": "CRSP",
+      "category": "Genomics & Tools"
+    },
+    {
+      "symbol": "TWLO",
+      "category": "SaaS Comm"
+    },
+    {
+      "symbol": "MTSI",
+      "category": "Semi. Analog"
+    },
+    {
+      "symbol": "QLD",
+      "category": "ETF"
+    },
+    {
+      "symbol": "AROC",
+      "category": "Energy Service"
+    },
+    {
+      "symbol": "ENVA",
+      "category": "FinTech Lending"
+    },
+    {
+      "symbol": "ETN",
+      "category": "Data Center Equip"
+    },
+    {
+      "symbol": "MU",
+      "category": "IT Storage"
+    },
+    {
+      "symbol": "IBIT",
+      "category": "Crypto"
+    },
+    {
+      "symbol": "AA",
+      "category": "Materials"
+    },
+    {
+      "symbol": "RKLB",
+      "category": "Space"
+    },
+    {
+      "symbol": "SOFI",
+      "category": "FinTech Neobank"
+    },
+    {
+      "symbol": "SMTC",
+      "category": "CommTech"
+    },
+    {
+      "symbol": "HSBC",
+      "category": "Bank"
+    },
+    {
+      "symbol": "TCEHY",
+      "category": "China"
+    },
+    {
+      "symbol": "SMCI",
+      "category": "Server & Component"
+    },
+    {
+      "symbol": "MELI",
+      "category": "E-commerce"
+    },
+    {
+      "symbol": "DAR",
+      "category": "Food"
+    },
+    {
+      "symbol": "BAC",
+      "category": "Bank"
+    },
+    {
+      "symbol": "MTRN",
+      "category": "Materials"
+    },
+    {
+      "symbol": "FCX",
+      "category": "Materials"
+    },
+    {
+      "symbol": "GOOG",
+      "category": "FANGMAN"
+    },
+    {
+      "symbol": "SCCO",
+      "category": "Materials"
+    },
+    {
+      "symbol": "VIAV",
+      "category": "CommTech"
+    },
+    {
+      "symbol": "ASML",
+      "category": "Semi-Equip"
+    },
+    {
+      "symbol": "SMH",
+      "category": "ETF"
+    },
+    {
+      "symbol": "MDB",
+      "category": "SaaS Dev"
+    },
+    {
+      "symbol": "SANM",
+      "category": "EMS ODM"
+    },
+    {
+      "symbol": "IONQ",
+      "category": "Quantum computing"
+    },
+    {
+      "symbol": "MCHP",
+      "category": "Semi. Analog"
+    },
+    {
+      "symbol": "DELL",
+      "category": "Server & Component"
+    },
+    {
+      "symbol": "STM",
+      "category": "Semi. Analog"
+    },
+    {
+      "symbol": "POWL",
+      "category": "Data Center Equip"
+    },
+    {
+      "symbol": "NMRK",
+      "category": "Real Estate"
+    },
+    {
+      "symbol": "GEV",
+      "category": "Nuclear"
+    },
+    {
+      "symbol": "FN",
+      "category": "EMS ODM"
+    },
+    {
+      "symbol": "PAAS",
+      "category": "Precious Metal"
+    },
+    {
+      "symbol": "AXON",
+      "category": "Weapon"
+    },
+    {
+      "symbol": "DKNG",
+      "category": "Gambling"
+    },
+    {
+      "symbol": "SITM",
+      "category": "Semi. AI Compute"
+    },
+    {
+      "symbol": "BA",
+      "category": "Aerospace"
+    },
+    {
+      "symbol": "COHU",
+      "category": "Semi-Equip"
+    },
+    {
+      "symbol": "LMND",
+      "category": "FinTech Neobank"
+    },
+    {
+      "symbol": "AEIS",
+      "category": "Electronic"
+    },
+    {
+      "symbol": "NOK",
+      "category": "CommTech"
+    },
+    {
+      "symbol": "OUST",
+      "category": "Electronic"
+    },
+    {
+      "symbol": "ROAD",
+      "category": "Construction & Materials"
+    },
+    {
+      "symbol": "FSLR",
+      "category": "Solar"
+    },
+    {
+      "symbol": "NOW",
+      "category": "SaaS"
+    },
+    {
+      "symbol": "MP",
+      "category": "Materials"
+    },
+    {
+      "symbol": "ALKT",
+      "category": "SaaS-SCap"
+    },
+    {
+      "symbol": "AIS",
+      "category": "ETF"
+    },
+    {
+      "symbol": "KLAC",
+      "category": "Semi-Equip"
+    },
+    {
+      "symbol": "LITE",
+      "category": "AI Network"
+    },
+    {
+      "symbol": "CMI",
+      "category": "Machinery"
+    },
+    {
+      "symbol": "DDOG",
+      "category": "SaaS Dev"
+    },
+    {
+      "symbol": "NVDA",
+      "category": "FANGMAN"
+    },
+    {
+      "symbol": "GFS",
+      "category": "Semi-Fab"
+    },
+    {
+      "symbol": "NVT",
+      "category": "Data Center Equip"
+    },
+    {
+      "symbol": "MKSI",
+      "category": "Semi Sub Sys"
+    },
+    {
+      "symbol": "CRCL",
+      "category": "Crypto"
+    },
+    {
+      "symbol": "CORT",
+      "category": "S-Cap Biotech"
+    },
+    {
+      "symbol": "ALB",
+      "category": "Materials"
+    },
+    {
+      "symbol": "MRVL",
+      "category": "Semi. AI Compute"
+    },
+    {
+      "symbol": "NESR",
+      "category": "Energy Service"
+    },
+    {
+      "symbol": "PENG",
+      "category": "Data Center Equip"
+    },
+    {
+      "symbol": "VRT",
+      "category": "Data Center Equip"
+    },
+    {
+      "symbol": "AGX",
+      "category": "Data Center Eng."
+    },
+    {
+      "symbol": "CIEN",
+      "category": "AI Network"
+    },
+    {
+      "symbol": "URGN",
+      "category": "S-Cap Biotech"
+    },
+    {
+      "symbol": "HOOD",
+      "category": "Invest Bank"
+    },
+    {
+      "symbol": "FIG",
+      "category": "SaaS Design"
+    },
+    {
+      "symbol": "WDC",
+      "category": "IT Storage"
+    },
+    {
+      "symbol": "BAND",
+      "category": "SaaS Comm"
+    },
+    {
+      "symbol": "FORM",
+      "category": "Semi-Equip"
+    },
+    {
+      "symbol": "GLW",
+      "category": "AI Network"
+    },
+    {
+      "symbol": "BROS",
+      "category": "Restaurant"
+    },
+    {
+      "symbol": "BLBD",
+      "category": "Car Maker"
+    },
+    {
+      "symbol": "SE",
+      "category": "Game"
+    },
+    {
+      "symbol": "CLS",
+      "category": "EMS ODM"
+    },
+    {
+      "symbol": "KTOS",
+      "category": "Drone"
+    },
+    {
+      "symbol": "FIX",
+      "category": "Data Center Eng."
+    },
+    {
+      "symbol": "CRS",
+      "category": "Steel"
+    },
+    {
+      "symbol": "RDW",
+      "category": "Space"
+    },
+    {
+      "symbol": "STX",
+      "category": "IT Storage"
+    },
+    {
+      "symbol": "PL",
+      "category": "Space"
+    },
+    {
+      "symbol": "INIO",
+      "category": "Data Center Equip"
+    },
+    {
+      "symbol": "TER",
+      "category": "Semi-Equip"
+    },
+    {
+      "symbol": "WULF",
+      "category": "AI Compute Serv."
+    },
+    {
+      "symbol": "FLEX",
+      "category": "EMS ODM"
+    },
+    {
+      "symbol": "AXTI",
+      "category": "Semi Sub Sys"
+    },
+    {
+      "symbol": "BIDU",
+      "category": "China"
+    },
+    {
+      "symbol": "MXL",
+      "category": "Semi. Analog"
+    },
+    {
+      "symbol": "DOCN",
+      "category": "Internet Infrastructure"
+    },
+    {
+      "symbol": "ARM",
+      "category": "Semi. AI Compute"
+    },
+    {
+      "symbol": "UPST",
+      "category": "FinTech Lending"
+    },
+    {
+      "symbol": "ALAB",
+      "category": "AI Network"
+    },
+    {
+      "symbol": "DAVE",
+      "category": "FinTech Neobank"
+    },
+    {
+      "symbol": "CAT",
+      "category": "Machinery"
+    },
+    {
+      "symbol": "CAMT",
+      "category": "Semi-Equip"
+    },
+    {
+      "symbol": "TSEM",
+      "category": "Semi-Fab"
+    },
+    {
+      "symbol": "KLIC",
+      "category": "Semi-Equip"
+    },
+    {
+      "symbol": "ONTO",
+      "category": "Semi-Equip"
+    },
+    {
+      "symbol": "AMAT",
+      "category": "Semi-Equip"
+    },
+    {
+      "symbol": "COIN",
+      "category": "Crypto"
+    },
+    {
+      "symbol": "CRWV",
+      "category": "AI Compute Serv."
+    },
+    {
+      "symbol": "ONDS",
+      "category": "Drone"
+    },
+    {
+      "symbol": "LRCX",
+      "category": "Semi-Equip"
+    },
+    {
+      "symbol": "QBTS",
+      "category": "Quantum computing"
+    },
+    {
+      "symbol": "SIMO",
+      "category": "IT Storage"
+    },
+    {
+      "symbol": "RDDT",
+      "category": "Social Media"
+    },
+    {
+      "symbol": "LBRT",
+      "category": "Energy Service"
+    },
+    {
+      "symbol": "VICR",
+      "category": "Semi. Analog"
+    },
+    {
+      "symbol": "AMKR",
+      "category": "Semi-Fab"
+    },
+    {
+      "symbol": "FPS",
+      "category": "Data Center Eng."
+    },
+    {
+      "symbol": "OKLO",
+      "category": "Nuclear"
+    },
+    {
+      "symbol": "RH",
+      "category": "Home Furniture"
+    },
+    {
+      "symbol": "NBIS",
+      "category": "AI Compute Serv."
+    },
+    {
+      "symbol": "STRL",
+      "category": "Data Center Eng."
+    },
+    {
+      "symbol": "TTMI",
+      "category": "Server & Component"
+    },
+    {
+      "symbol": "SNDK",
+      "category": "IT Storage"
+    },
+    {
+      "symbol": "INTC",
+      "category": "Semi. AI Compute"
+    },
+    {
+      "symbol": "ACMR",
+      "category": "Semi-Equip"
+    },
+    {
+      "symbol": "CRDO",
+      "category": "AI Network"
+    },
+    {
+      "symbol": "UCTT",
+      "category": "Semi Sub Sys"
+    },
+    {
+      "symbol": "INOD",
+      "category": "SaaS-SCap"
+    },
+    {
+      "symbol": "IREN",
+      "category": "AI Compute Serv."
+    },
+    {
+      "symbol": "HIMS",
+      "category": "SaaS Health"
+    },
+    {
+      "symbol": "AAOI",
+      "category": "AI Network"
+    }
+  ]
+}

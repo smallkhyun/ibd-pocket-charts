@@ -42,7 +42,8 @@ US_EXCHANGE_JSON_URLS = {
 SP500_CSV_URL = "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
 
 BATCH_SIZE = 150
-MAX_POOL = 630
+MAX_POOL = 950
+FINTASTIC_POOL_PATH = REPO / "data/fintastic_pool.json"
 VALID_STAGES = {"Stage 2 初期", "Stage 2 推進"}
 
 
@@ -280,6 +281,16 @@ def _load_pool(extra_syms: set[str]) -> tuple[list[dict], set[str]]:
             if sym:
                 open_tickers.add(sym)
                 priority.setdefault(sym, "Holding")
+    if FINTASTIC_POOL_PATH.exists():
+        try:
+            fp = json.loads(FINTASTIC_POOL_PATH.read_text(encoding="utf-8"))
+            for it in (fp.get("items") or []):
+                sym = str(it.get("symbol") or "").upper().strip()
+                cat = str(it.get("category") or "").strip() or "ExternalList"
+                if sym:
+                    priority.setdefault(sym, cat)
+        except Exception:
+            pass
     for sym in extra_syms:
         if sym:
             priority.setdefault(sym, "ExternalList")

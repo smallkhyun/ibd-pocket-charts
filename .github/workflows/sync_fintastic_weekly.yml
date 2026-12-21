@@ -1,0 +1,39 @@
+name: Weekly Sync FinTasticRS 500 Pool
+
+on:
+  schedule:
+    # Every Monday 01:00 UTC (08:00 +07:00 / 09:00 +08:00, before US market open)
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync_fintastic_pool:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Sync FinTasticRS 500 ticker universe
+        env:
+          FINTASTIC_RS_SHEET_ID: ${{ secrets.FINTASTIC_RS_SHEET_ID }}
+        run: python3 scripts/sync_fintastic_pool.py
+
+      - name: Commit & push updated pool list
+        run: |
+          git config user.name "allen"
+          git config user.email "allen@users.noreply.github.com"
+          git add data/fintastic_pool.json docs/data/fintastic_pool.json
+          if git diff --cached --quiet; then
+            echo "No changes to fintastic_pool.json"
+          else
+            git commit -m "chore(pool): weekly sync FinTasticRS 500 universe"
+            git push origin main
+          fi
