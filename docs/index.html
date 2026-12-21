@@ -669,7 +669,7 @@
     </div>
     <nav class="snav" id="dNavList">
       <button data-tab="scr" class="active">選股 <span class="cnt tnum" id="dCntScr">—</span></button>
-      <button data-tab="war">戰情 <span class="cnt">FTD</span></button>
+      <button data-tab="war">市場 <span class="cnt">FTD</span></button>
       <button data-tab="pos">部位 <span class="cnt tnum" id="dCntPos">—</span></button>
       <button data-tab="ord">掛單 <span class="cnt tnum" id="dCntOrd">—</span></button>
       <button data-tab="cal">月曆 <span class="cnt">12月</span></button>
@@ -690,7 +690,7 @@
       </div>
       <div class="nav-underline" id="mNavList">
         <button data-tab="scr" class="active">選股</button>
-        <button data-tab="war">戰情</button>
+        <button data-tab="war">市場</button>
         <button data-tab="pos">部位</button>
         <button data-tab="ord">掛單</button>
         <button data-tab="cal">月曆</button>
@@ -739,7 +739,7 @@ const STATE = {
 };
 let tvChart = null, tvRo = null;
 
-const TITLES = { scr:'選股雷達', war:'戰情總覽', pos:'部位控管', ord:'掛單終端', cal:'交易月曆', rev:'復盤報表', rul:'交易規則' };
+const TITLES = { scr:'選股雷達', war:'市場總覽', pos:'部位控管', ord:'掛單終端', cal:'交易月曆', rev:'復盤報表', rul:'交易規則' };
 const TIER_MAP = {
   GREEN_80_100:{ lbl:'綠燈 80%–100%', short:'綠燈', range:'80%–100%', color:'#38d39f', risk:'1.00%', dayExp:'20%', maxHeat:'6.5%', cap:'100%' },
   YELLOW_60_80:{ lbl:'黃綠 60%–80%', short:'黃綠', range:'60%–80%', color:'#a3e635', risk:'0.85%', dayExp:'15%', maxHeat:'5.5%', cap:'80%' },
