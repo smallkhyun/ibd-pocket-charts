@@ -47,6 +47,7 @@ def main() -> None:
             "as_of_date": as_of,
             "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "market_regime_state": breadth.get("market_regime_state") or {},
+            "index_diffusion": breadth.get("index_diffusion") or {},
             "breadth_summary": {
                 "universe_count": breadth.get("universe_count"),
                 "total_nh": breadth.get("total_nh"),
