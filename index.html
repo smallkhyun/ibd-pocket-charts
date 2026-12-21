@@ -1337,7 +1337,7 @@ function getScrRows() {
     const items = (STATE.tml && STATE.tml.items) || [];
     return items.map(r => {
       const rp = getRsPair(r.symbol, { rs1m: r.rs_1m, rs: r.rs_score });
-      const grpTag = r.tml_group === 'A' ? 'A盈 · ' : (r.tml_group === 'B' ? 'B營 · ' : '');
+      const grpTag = (r.tml_group === 'A' || r.tml_group === 'A-') ? 'A盈 · ' : (r.tml_group === 'B' ? 'B營 · ' : '');
       return {
         sym: r.ticker || r.symbol,
         ind: `${grpTag}${r.theme || r.sector_zh || r.sector || ''} · ${r.momo_lights ?? r.momo_lamps ?? 0}燈 · D${r.days_in_tml || 1}`,

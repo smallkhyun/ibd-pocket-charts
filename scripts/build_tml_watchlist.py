@@ -35,13 +35,15 @@ DOCS_DATA = REPO / "docs" / "data"
 OUT_STATE = "tml_state.json"
 OUT_WATCHLIST = "tml_watchlist.json"
 OUT_CHARTS = "tml_charts.json"
-MAX_CROSS_SECTOR = 3
+MAX_CROSS_SECTOR = 6
+MAX_CROSS_PER_SECTOR = 3
 MAX_TML_FOCUS = 15
 MAX_HISTORY_DAYS = 30
 MAX_REMOVED_LOG = 100
 
 TML_GROUP_ZH = {
     "A": "A組 盈餘",
+    "A-": "準A 盈餘",
     "B": "B組 營收/IPO",
     "T": "技術面",
 }
@@ -391,6 +393,8 @@ def classify_tml_fundamental_group(
     if eps_q1 is not None and sales_q1 is not None:
         if eps_q1 >= 25.0 and sales_q1 >= 25.0:
             return "A", meta
+        if eps_q1 >= 25.0 and sales_q1 >= 20.0:
+            return "A-", meta
         if sales_q1 >= 25.0 or (is_recent_ipo and rs_1m >= 90.0):
             return "B", meta
         return "FAIL", meta
@@ -474,6 +478,7 @@ def eval_entry_v2(
     cand: dict[str, Any],
     m: dict[str, Any],
     theme_stage2_counts: dict[str, int],
+    sector_stage2_counts: dict[str, int] | None = None,
 ) -> tuple[bool, str, str]:
     """
     TraderLion / Ross Haber Technical & Liquidity Entry Gate.
@@ -485,15 +490,11 @@ def eval_entry_v2(
     avg_dvol = float(cand.get("avg_dvol_50d_m") or 0.0)
     is_recent_ipo = bool(m.get("is_recent_ipo"))
 
-    # 1. Liquidity Gate (TraderLion: $30M+ Dollar Volume; $30+ / 1M+ vol standard,
-    #    relaxed to $15+ / 0.5M+ for recent IPOs or $100+ high-priced $100M+ institutional names)
-    if avg_dvol < 30.0:
+    # 1. Liquidity Gate (TraderLion: price > $15 [$30+ preferred], Dollar Vol >= $30M AND Avg Vol >= 0.5M)
+    if avg_dvol < 30.0 or avg_vol < 0.5:
         return False, "", "NONE"
-    min_px = 15.0 if is_recent_ipo else 30.0
+    min_px = 15.0 if is_recent_ipo else 20.0
     if close < min_px:
-        return False, "", "NONE"
-    vol_ok = (avg_vol >= 1.0) or (close >= 100.0 and avg_dvol >= 100.0 and avg_vol >= 0.5) or (is_recent_ipo and avg_vol >= 0.5)
-    if not vol_ok:
         return False, "", "NONE"
 
     # 2. Weinstein Stage 1 / Stage 2 + Early Base (<= 2) + Base Depth < 40%
@@ -553,7 +554,7 @@ def eval_entry_v2(
     if dot_15 == "NONE":
         return False, "", "NONE"
 
-    # Theme channel vs Cross-sector leader channel
+    # Theme channel (strong thematic ETF >= 4 lamps + >= 3 Stage 2 chorus)
     theme = cand.get("_theme") or ""
     theme_lights = int(cand.get("_theme_lights") or 0)
     if theme and theme_lights >= 4:
@@ -561,10 +562,13 @@ def eval_entry_v2(
             return True, "THEME", dot_15
         return False, "", "NONE"
 
-    # Cross-sector leader channel (unmapped to a theme ETF)
-    if not theme:
-        sector_lights, _ = parse_momo_label(str(cand.get("_broad_momo_rank") or cand.get("momo_rank") or ""))
-        if rs1m >= 95.0 and rs12 >= 90.0 and dot_10 != "NONE" and sector_lights >= 3:
+    # Cross-sector / Broad-sector leader channel:
+    # Catches top RS leaders in strong broad sectors (e.g., Biotech/Tech) even if unmapped or niche ETF < 4 lamps
+    sector_lights, _ = parse_momo_label(str(cand.get("_broad_momo_rank") or cand.get("momo_rank") or ""))
+    sec_key = str(cand.get("sector") or "")
+    sec_chorus_ok = (sector_stage2_counts is None) or (sector_stage2_counts.get(sec_key, 0) >= 3)
+    if sector_lights >= 3 and sec_chorus_ok and dot_10 != "NONE":
+        if (rs12 >= 92.0 and rs1m >= 82.0) or (rs12 >= 90.0 and rs1m >= 90.0):
             return True, "CROSS_SECTOR", dot_10
 
     return False, "", "NONE"
@@ -644,7 +648,7 @@ def _entry_sort_key(row: dict[str, Any]) -> tuple[int, int, int, int, int, int, 
     is_bp = 1 if dot == "RSNHBP" else 0
     is_nh = 1 if dot in ("RSNHBP", "RSNH") else 0
     rs_ideal = 1 if float(row.get("rs_score") or 0.0) > 97.0 else 0
-    grp_rank = {"A": 2, "B": 1, "T": 0}.get(str(row.get("_tml_group") or "T"), 0)
+    grp_rank = {"A": 3, "A-": 2, "B": 1, "T": 0}.get(str(row.get("_tml_group") or "T"), 0)
     lights = int(row.get("_theme_lights") or row.get("_broad_lights") or 0)
     m = row.get("_m") or {}
     ud_bonus = 1 if (m.get("ud_vol_ratio") is not None and float(m["ud_vol_ratio"]) > 1.2) else 0
@@ -766,6 +770,7 @@ def build_tml_v2(
     # Build enriched candidate map
     cand_map: dict[str, dict[str, Any]] = {}
     theme_stage2_counts: Counter[str] = Counter()
+    sector_stage2_counts: Counter[str] = Counter()
     for c in cands_data.get("candidates") or []:
         sym = str(c.get("symbol") or "").strip().upper()
         if not sym:
@@ -775,6 +780,8 @@ def build_tml_v2(
         row["_broad_momo_rank"] = row.get("momo_rank") or ""
         row["_broad_lights"] = broad_lights
         row["_broad_trend"] = broad_trend
+        if str(row.get("weinstein_stage") or "") in ("Stage 2 初期", "Stage 2 推進"):
+            sector_stage2_counts[str(row.get("sector") or "")] += 1
         if sym in sym_momo:
             sm = sym_momo[sym]
             row["_theme"] = sm["theme"]
@@ -818,7 +825,7 @@ def build_tml_v2(
         if sym in prev_entries:
             continue
         m = compute_chart_metrics(all_charts.get(sym))
-        ok, channel, dot = eval_entry_v2(c, m, theme_stage2_counts)
+        ok, channel, dot = eval_entry_v2(c, m, theme_stage2_counts, sector_stage2_counts)
         if ok:
             tech_finalists.append((sym, c, m, channel, dot))
 
@@ -1060,7 +1067,7 @@ def build_tml_v2(
             if cap <= 0 or theme_counts[theme] >= cap:
                 continue
         else:
-            if cross_count >= MAX_CROSS_SECTOR:
+            if cross_count >= MAX_CROSS_SECTOR or theme_counts[theme] >= MAX_CROSS_PER_SECTOR:
                 continue
 
         close = float(c.get("close") or m.get("close") or 0.0)
@@ -1189,7 +1196,7 @@ def build_tml_v2(
         broken_count=hc.get("BROKEN", 0),
     )
     by_sector = dict(Counter(e["theme"] for e in kept_entries).most_common())
-    group_a_cnt = sum(1 for e in kept_entries if e.get("tml_group") == "A")
+    group_a_cnt = sum(1 for e in kept_entries if e.get("tml_group") in ("A", "A-"))
     group_b_cnt = sum(1 for e in kept_entries if e.get("tml_group") == "B")
     inst_liq_cnt = sum(1 for e in kept_entries if e.get("inst_liquid"))
 
