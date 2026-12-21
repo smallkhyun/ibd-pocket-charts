@@ -1,5 +1,5 @@
 {
-  "as_of_utc": "2026-12-21T00:45:15Z",
+  "as_of_utc": "2026-12-21T00:57:36Z",
   "count": 70,
   "tickers": {
     "A": {
@@ -9,7 +9,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-24",
       "t5_blackout": false,
-      "implied_move_pct": 6.09
+      "implied_move_pct": null
     },
     "ABBV": {
       "eps_yoy_q1": 2270.0,
@@ -18,7 +18,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-03",
       "t5_blackout": false,
-      "implied_move_pct": 2.4
+      "implied_move_pct": null
     },
     "ABNB": {
       "eps_yoy_q1": 42.99,
@@ -27,7 +27,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-11",
       "t5_blackout": false,
-      "implied_move_pct": 2.73
+      "implied_move_pct": null
     },
     "AERO": {
       "eps_yoy_q1": -60.41,
@@ -45,7 +45,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-24",
       "t5_blackout": false,
-      "implied_move_pct": 10.53
+      "implied_move_pct": null
     },
     "ANET": {
       "eps_yoy_q1": 82.09,
@@ -54,7 +54,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-09",
       "t5_blackout": false,
-      "implied_move_pct": 4.73
+      "implied_move_pct": null
     },
     "ANT": {
       "eps_yoy_q1": null,
@@ -63,7 +63,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": null,
       "t5_blackout": false,
-      "implied_move_pct": 10.09
+      "implied_move_pct": null
     },
     "ATAT": {
       "eps_yoy_q1": -2.65,
@@ -72,7 +72,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-03-16",
       "t5_blackout": false,
-      "implied_move_pct": 11.99
+      "implied_move_pct": null
     },
     "ATEN": {
       "eps_yoy_q1": 35.29,
@@ -81,7 +81,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-03",
       "t5_blackout": false,
-      "implied_move_pct": 13.01
+      "implied_move_pct": null
     },
     "BB": {
       "eps_yoy_q1": 50.0,
@@ -90,7 +90,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-04-08",
       "t5_blackout": false,
-      "implied_move_pct": 7.82
+      "implied_move_pct": null
     },
     "BBIO": {
       "eps_yoy_q1": 55.79,
@@ -99,7 +99,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-23",
       "t5_blackout": false,
-      "implied_move_pct": 8.37
+      "implied_move_pct": null
     },
     "BBY": {
       "eps_yoy_q1": 151.52,
@@ -108,7 +108,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-03-02",
       "t5_blackout": false,
-      "implied_move_pct": 3.15
+      "implied_move_pct": null
     },
     "CCL": {
       "eps_yoy_q1": 5.26,
@@ -117,7 +117,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-03-29",
       "t5_blackout": false,
-      "implied_move_pct": 3.9
+      "implied_move_pct": null
     },
     "CDNA": {
       "eps_yoy_q1": 1066.67,
@@ -126,7 +126,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-24",
       "t5_blackout": false,
-      "implied_move_pct": 12.26
+      "implied_move_pct": null
     },
     "CHEF": {
       "eps_yoy_q1": 52.27,
@@ -135,7 +135,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-10",
       "t5_blackout": false,
-      "implied_move_pct": 7.58
+      "implied_move_pct": null
     },
     "CHH": {
       "eps_yoy_q1": -66.84,
@@ -144,7 +144,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-18",
       "t5_blackout": false,
-      "implied_move_pct": 10.14
+      "implied_move_pct": null
     },
     "CHYM": {
       "eps_yoy_q1": 173.33,
@@ -153,7 +153,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-24",
       "t5_blackout": false,
-      "implied_move_pct": 9.86
+      "implied_move_pct": null
     },
     "CMG": {
       "eps_yoy_q1": -6.9,
@@ -162,7 +162,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-02",
       "t5_blackout": false,
-      "implied_move_pct": 3.46
+      "implied_move_pct": null
     },
     "CPA": {
       "eps_yoy_q1": null,
@@ -171,7 +171,7 @@
       "rev_yoy_q2": 25.72,
       "next_earnings_date": "2027-02-10",
       "t5_blackout": false,
-      "implied_move_pct": 8.26
+      "implied_move_pct": null
     },
     "CRWD": {
       "eps_yoy_q1": 166.67,
@@ -180,7 +180,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-03-02",
       "t5_blackout": false,
-      "implied_move_pct": 5.39
+      "implied_move_pct": null
     },
     "CSCO": {
       "eps_yoy_q1": 58.33,
@@ -189,7 +189,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-10",
       "t5_blackout": false,
-      "implied_move_pct": 3.53
+      "implied_move_pct": null
     },
     "CVNA": {
       "eps_yoy_q1": 85.71,
@@ -198,7 +198,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-17",
       "t5_blackout": false,
-      "implied_move_pct": 4.1
+      "implied_move_pct": null
     },
     "DOCU": {
       "eps_yoy_q1": 42.5,
@@ -207,7 +207,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-03-16",
       "t5_blackout": false,
-      "implied_move_pct": 3.99
+      "implied_move_pct": null
     },
     "DRI": {
       "eps_yoy_q1": -6.85,
@@ -216,7 +216,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-03-25",
       "t5_blackout": false,
-      "implied_move_pct": 5.93
+      "implied_move_pct": null
     },
     "ETON": {
       "eps_yoy_q1": 1614.29,
@@ -225,7 +225,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-03-25",
       "t5_blackout": false,
-      "implied_move_pct": 13.0
+      "implied_move_pct": null
     },
     "EXEL": {
       "eps_yoy_q1": 23.19,
@@ -234,7 +234,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-09",
       "t5_blackout": false,
-      "implied_move_pct": 8.04
+      "implied_move_pct": null
     },
     "EXTR": {
       "eps_yoy_q1": 200.0,
@@ -243,7 +243,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-01-27",
       "t5_blackout": false,
-      "implied_move_pct": 12.32
+      "implied_move_pct": null
     },
     "FFIV": {
       "eps_yoy_q1": null,
@@ -252,7 +252,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-01-26",
       "t5_blackout": false,
-      "implied_move_pct": 11.08
+      "implied_move_pct": null
     },
     "FLYW": {
       "eps_yoy_q1": 147.83,
@@ -261,7 +261,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-23",
       "t5_blackout": false,
-      "implied_move_pct": 8.51
+      "implied_move_pct": null
     },
     "FTNT": {
       "eps_yoy_q1": 38.71,
@@ -270,7 +270,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-04",
       "t5_blackout": false,
-      "implied_move_pct": 5.1
+      "implied_move_pct": null
     },
     "FUJIY": {
       "eps_yoy_q1": 2.76,
@@ -288,7 +288,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-01-21",
       "t5_blackout": false,
-      "implied_move_pct": 2.57
+      "implied_move_pct": null
     },
     "GEN": {
       "eps_yoy_q1": 128.57,
@@ -297,7 +297,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-04",
       "t5_blackout": false,
-      "implied_move_pct": 6.33
+      "implied_move_pct": null
     },
     "H": {
       "eps_yoy_q1": 217.65,
@@ -306,7 +306,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-11",
       "t5_blackout": false,
-      "implied_move_pct": 7.09
+      "implied_move_pct": null
     },
     "HAYW": {
       "eps_yoy_q1": 36.36,
@@ -315,7 +315,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-25",
       "t5_blackout": false,
-      "implied_move_pct": 15.71
+      "implied_move_pct": null
     },
     "IBM": {
       "eps_yoy_q1": 25.0,
@@ -324,7 +324,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-01-27",
       "t5_blackout": false,
-      "implied_move_pct": 3.28
+      "implied_move_pct": null
     },
     "IHG": {
       "eps_yoy_q1": null,
@@ -342,16 +342,16 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-02",
       "t5_blackout": false,
-      "implied_move_pct": 12.36
+      "implied_move_pct": null
     },
     "IQMX": {
       "eps_yoy_q1": -65.31,
       "eps_yoy_q2": null,
       "rev_yoy_q1": 69.25,
       "rev_yoy_q2": null,
-      "next_earnings_date": "2026-11-03",
+      "next_earnings_date": null,
       "t5_blackout": false,
-      "implied_move_pct": 27.8
+      "implied_move_pct": null
     },
     "KNSA": {
       "eps_yoy_q1": 143.48,
@@ -360,7 +360,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-23",
       "t5_blackout": false,
-      "implied_move_pct": 10.67
+      "implied_move_pct": null
     },
     "KRYS": {
       "eps_yoy_q1": -22.93,
@@ -369,7 +369,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-16",
       "t5_blackout": false,
-      "implied_move_pct": 9.55
+      "implied_move_pct": null
     },
     "LION": {
       "eps_yoy_q1": 87.18,
@@ -378,7 +378,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-04",
       "t5_blackout": false,
-      "implied_move_pct": 14.73
+      "implied_move_pct": null
     },
     "LLY": {
       "eps_yoy_q1": 16.26,
@@ -387,7 +387,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-03",
       "t5_blackout": false,
-      "implied_move_pct": 2.69
+      "implied_move_pct": null
     },
     "LSCC": {
       "eps_yoy_q1": 300.0,
@@ -396,7 +396,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-08",
       "t5_blackout": false,
-      "implied_move_pct": 14.83
+      "implied_move_pct": null
     },
     "LYV": {
       "eps_yoy_q1": 131.51,
@@ -405,7 +405,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-18",
       "t5_blackout": false,
-      "implied_move_pct": 2.68
+      "implied_move_pct": null
     },
     "META": {
       "eps_yoy_q1": 264.76,
@@ -414,7 +414,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-01-27",
       "t5_blackout": false,
-      "implied_move_pct": 1.62
+      "implied_move_pct": null
     },
     "MRNA": {
       "eps_yoy_q1": 174.51,
@@ -423,7 +423,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-12",
       "t5_blackout": false,
-      "implied_move_pct": 7.84
+      "implied_move_pct": null
     },
     "MSGE": {
       "eps_yoy_q1": 141.3,
@@ -432,7 +432,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-03",
       "t5_blackout": false,
-      "implied_move_pct": 7.94
+      "implied_move_pct": null
     },
     "MU": {
       "eps_yoy_q1": 795.43,
@@ -441,7 +441,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-03-24",
       "t5_blackout": false,
-      "implied_move_pct": 3.52
+      "implied_move_pct": null
     },
     "NTAP": {
       "eps_yoy_q1": 50.33,
@@ -450,7 +450,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-03-04",
       "t5_blackout": false,
-      "implied_move_pct": 10.43
+      "implied_move_pct": null
     },
     "ORKA": {
       "eps_yoy_q1": -14.55,
@@ -459,7 +459,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-03-11",
       "t5_blackout": false,
-      "implied_move_pct": 12.21
+      "implied_move_pct": null
     },
     "OSPN": {
       "eps_yoy_q1": 17.65,
@@ -468,7 +468,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-25",
       "t5_blackout": false,
-      "implied_move_pct": 10.87
+      "implied_move_pct": null
     },
     "PAYC": {
       "eps_yoy_q1": 52.55,
@@ -477,7 +477,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-10",
       "t5_blackout": false,
-      "implied_move_pct": 7.78
+      "implied_move_pct": null
     },
     "PLTR": {
       "eps_yoy_q1": 144.45,
@@ -486,7 +486,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-01",
       "t5_blackout": false,
-      "implied_move_pct": 4.04
+      "implied_move_pct": null
     },
     "PRVA": {
       "eps_yoy_q1": 100.0,
@@ -504,7 +504,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-03-11",
       "t5_blackout": false,
-      "implied_move_pct": 6.44
+      "implied_move_pct": null
     },
     "RCL": {
       "eps_yoy_q1": 12.37,
@@ -513,7 +513,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-01-26",
       "t5_blackout": false,
-      "implied_move_pct": 3.57
+      "implied_move_pct": null
     },
     "RLAY": {
       "eps_yoy_q1": 13.95,
@@ -522,7 +522,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-25",
       "t5_blackout": false,
-      "implied_move_pct": 13.29
+      "implied_move_pct": null
     },
     "SEZL": {
       "eps_yoy_q1": 84.0,
@@ -531,7 +531,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-24",
       "t5_blackout": false,
-      "implied_move_pct": 13.62
+      "implied_move_pct": null
     },
     "SHOP": {
       "eps_yoy_q1": 80.0,
@@ -540,7 +540,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-10",
       "t5_blackout": false,
-      "implied_move_pct": 5.01
+      "implied_move_pct": null
     },
     "SHW": {
       "eps_yoy_q1": 0.9,
@@ -549,7 +549,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-01-26",
       "t5_blackout": false,
-      "implied_move_pct": 5.21
+      "implied_move_pct": null
     },
     "TOST": {
       "eps_yoy_q1": 81.25,
@@ -558,7 +558,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-11",
       "t5_blackout": false,
-      "implied_move_pct": 4.15
+      "implied_move_pct": null
     },
     "TPC": {
       "eps_yoy_q1": 457.14,
@@ -567,7 +567,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-24",
       "t5_blackout": false,
-      "implied_move_pct": 8.69
+      "implied_move_pct": null
     },
     "U": {
       "eps_yoy_q1": 183.33,
@@ -576,7 +576,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-10",
       "t5_blackout": false,
-      "implied_move_pct": 5.26
+      "implied_move_pct": null
     },
     "ULTA": {
       "eps_yoy_q1": 14.79,
@@ -585,7 +585,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-03-11",
       "t5_blackout": false,
-      "implied_move_pct": 2.68
+      "implied_move_pct": null
     },
     "VCEL": {
       "eps_yoy_q1": 170.0,
@@ -594,7 +594,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-25",
       "t5_blackout": false,
-      "implied_move_pct": 10.39
+      "implied_move_pct": null
     },
     "VRSK": {
       "eps_yoy_q1": 5.59,
@@ -603,7 +603,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-17",
       "t5_blackout": false,
-      "implied_move_pct": 7.13
+      "implied_move_pct": null
     },
     "VSTS": {
       "eps_yoy_q1": 220.0,
@@ -612,7 +612,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-01-28",
       "t5_blackout": false,
-      "implied_move_pct": 9.96
+      "implied_move_pct": null
     },
     "WDC": {
       "eps_yoy_q1": 50.81,
@@ -621,7 +621,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-01-28",
       "t5_blackout": false,
-      "implied_move_pct": 6.04
+      "implied_move_pct": null
     },
     "XSW": {
       "eps_yoy_q1": null,
@@ -630,7 +630,7 @@
       "rev_yoy_q2": null,
       "next_earnings_date": null,
       "t5_blackout": false,
-      "implied_move_pct": 8.58
+      "implied_move_pct": null
     }
   }
 }
