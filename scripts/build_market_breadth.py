@@ -856,6 +856,42 @@ def compute_major_indices_ftd(yf_module=None) -> dict:
     return out
 
 
+def _preserve_manual_ftd_overrides(computed: dict, prior_path: Path) -> dict:
+    """Carry forward any active manual_ftd_override until a newer FTD supersedes it."""
+    if not computed or not prior_path.exists():
+        return computed
+    try:
+        prior = json.loads(prior_path.read_text(encoding="utf-8"))
+        prev_map = prior.get("major_indices_ftd") or {}
+    except Exception:
+        return computed
+    for sym, cur in computed.items():
+        prev = prev_map.get(sym)
+        if not isinstance(prev, dict) or not prev.get("manual_ftd_override"):
+            continue
+        prev_ftd = prev.get("ftd_date")
+        if not prev_ftd:
+            continue
+        comp_ftd = cur.get("ftd_date")
+        if comp_ftd and comp_ftd > prev_ftd:
+            continue
+        ftd_low = prev.get("ftd_low")
+        cur_close = cur.get("close")
+        low_broken = bool(ftd_low is not None and cur_close is not None and float(cur_close) < float(ftd_low))
+        dist_dates = cur.get("dist_dates_25d") or []
+        post_dd = sum(1 for d in dist_dates if str(d) > str(prev_ftd))
+        cur["ftd_date"] = prev_ftd
+        cur["ftd_gain_pct"] = prev.get("ftd_gain_pct")
+        cur["ftd_low"] = ftd_low
+        cur["ftd_low_broken"] = low_broken
+        cur["post_ftd_dist_count"] = post_dd
+        cur["status"] = "FTD_UNDER_PRESSURE" if (low_broken or post_dd >= 5) else "FTD_CONFIRMED"
+        cur["manual_ftd_override"] = True
+        if prev.get("manual_ftd_note"):
+            cur["manual_ftd_note"] = prev["manual_ftd_note"]
+    return computed
+
+
 def main() -> None:
     meta = fetch_universe()
     if not meta:
@@ -881,7 +917,9 @@ def main() -> None:
 
     # Real ^IXIC & ^GSPC FTD / rolling 25d distribution day tracker
     try:
-        result["major_indices_ftd"] = compute_major_indices_ftd()
+        result["major_indices_ftd"] = _preserve_manual_ftd_overrides(
+            compute_major_indices_ftd(), OUT_PATHS[0]
+        )
     except Exception as exc:
         print(f"MAJOR FTD warn: {exc}")
 
