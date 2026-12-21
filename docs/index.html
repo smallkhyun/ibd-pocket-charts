@@ -201,7 +201,7 @@
   .cnt-chip { display: inline-block; background: rgba(96,165,250,0.22); color: var(--blue); font-size: 11px; padding: 0 5px; border-radius: 999px; }
   .table-card { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
   @media (min-width: 960px) { .table-card { flex: 1; } }
-  .thead { display: grid; grid-template-columns: 1.32fr 0.84fr 0.78fr 0.82fr; align-items: center; padding: 7px 10px; font-size: 12px; color: var(--muted); font-weight: 700; line-height: 1.2; border-bottom: 1px solid var(--line); flex-shrink: 0; }
+  .thead { display: grid; grid-template-columns: 1.56fr 0.76fr 0.72fr 0.76fr; align-items: center; padding: 7px 10px; font-size: 12px; color: var(--muted); font-weight: 700; line-height: 1.2; border-bottom: 1px solid var(--line); flex-shrink: 0; }
   .thead .r { text-align: right; justify-self: end; }
   .th-sort { display: inline-flex; align-items: center; justify-content: flex-end; gap: 2px; background: none; border: none; color: inherit; font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.2; cursor: pointer; padding: 1px 3px; border-radius: 5px; touch-action: manipulation; white-space: nowrap; }
   .th-sort:active { background: rgba(255,255,255,.06); }
@@ -215,18 +215,23 @@
   .grp-bar { display: flex; justify-content: space-between; align-items: center; padding: 5px 10px; font-size: 12.5px; font-weight: 700; background: rgba(255,255,255,0.03); border-bottom: 1px solid rgba(148,163,184,0.09); }
   .grp-bar.go { color: var(--green); } .grp-bar.wait { color: var(--muted); border-top: 1px solid rgba(148,163,184,0.09); }
   .trow {
-    width: 100%; display: grid; grid-template-columns: 1.32fr 0.84fr 0.78fr 0.82fr;
+    width: 100%; display: grid; grid-template-columns: 1.56fr 0.76fr 0.72fr 0.76fr;
     align-items: center; padding: 7px 10px; text-align: left;
     border-bottom: 1px solid rgba(148,163,184,0.08);
   }
   .trow:last-child { border-bottom: 0; }
   .trow.sel { background: rgba(96,165,250,0.13); box-shadow: inset 3px 0 0 var(--blue); }
+  .sym-spark-cell { display: flex; align-items: center; justify-content: space-between; gap: 5px; min-width: 0; }
+  .sym-info { min-width: 0; flex: 1; }
+  .scr-spark { width: 42px; height: 20px; flex-shrink: 0; display: block; }
+  @media (min-width: 960px) { .scr-spark { width: 56px; height: 22px; } }
   .sym { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 4px; line-height: 1.1; }
   .rs-pill { font-size: 11.5px; font-weight: 800; color: var(--purple); background: var(--purple-soft); padding: 1px 6px; border-radius: 999px; font-variant-numeric: tabular-nums; }
   .rs-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
   .rs-dot.nh { background: #34d399; }
   .rs-dot.bp { background: #f472b6; }
-  .ind { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 132px; }
+  .ind { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 102px; }
+  @media (min-width: 960px) { .ind { max-width: 148px; } }
   .num { text-align: right; font-variant-numeric: tabular-nums; font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
   .r { text-align: right; }
 
@@ -1374,6 +1379,28 @@ function scrSortArr(k) {
   if (STATE.scrSortKey !== k) return '<span class="arr">↕</span>';
   return '<span class="arr">' + (STATE.scrSortDir === -1 ? '▼' : '▲') + '</span>';
 }
+function buildSparkSvg(sym) {
+  const ch = ((STATE.wc && STATE.wc.charts) || {})[sym] || ((STATE.tmlCharts || {})[sym]);
+  if (!ch || !Array.isArray(ch.ohlc) || ch.ohlc.length < 2) return '';
+  const slice = ch.ohlc.slice(-22);
+  const vals = slice.map(b => Number(b[4])).filter(v => isFinite(v) && v > 0);
+  if (vals.length < 2) return '';
+  let min = vals[0], max = vals[0];
+  for (let i = 1; i < vals.length; i++) {
+    if (vals[i] < min) min = vals[i];
+    if (vals[i] > max) max = vals[i];
+  }
+  const span = max - min || 1;
+  const w = 54, h = 22, pad = 2.5;
+  const pts = vals.map((v, i) => {
+    const x = (i / (vals.length - 1)) * w;
+    const y = h - pad - ((v - min) / span) * (h - pad * 2);
+    return x.toFixed(1) + ',' + y.toFixed(1);
+  }).join(' ');
+  const up = vals[vals.length - 1] >= vals[0];
+  const color = up ? '#60a5fa' : '#f87171';
+  return `<svg class="scr-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="${color}" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/></svg>`;
+}
 function renderScr() {
   const pf = STATE.snap.portfolio, wc = STATE.wc;
   const uniqPos = new Set((pf.open_positions||[]).map(p=>p.ticker)).size;
@@ -1415,12 +1442,12 @@ function renderScr() {
     return `<div class="tml-delta-strip">${aHtml}${rHtml}</div>`;
   })();
   const rowHtml = x => isTml ? `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
-    <div><div class="sym">${x.sym}<span class="rs-pill">${x.rs1m}</span>${rsDotHtml(x.sym, x.rsDot)}</div><div class="ind">${x.ind}</div></div>
+    <div class="sym-spark-cell"><div class="sym-info"><div class="sym">${x.sym}<span class="rs-pill">${x.rs1m}</span>${rsDotHtml(x.sym, x.rsDot)}</div><div class="ind">${x.ind}</div></div>${buildSparkSvg(x.sym)}</div>
     <div class="num">${tmlBadge(x.tmlStatus, x.healthStatus)}</div>
     <div class="num ${x.dist>=0?'up':'dn'}">${fmtPct(x.dist,1)}</div>
     <div class="num ${x.dist50>=0?'up':'dn'}">${fmtPct(x.dist50,1)}</div>
   </button>` : `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
-    <div><div class="sym">${x.sym}<span class="rs-pill">${x.rs1m}</span>${rsDotHtml(x.sym)}</div><div class="ind">${x.ind} · ${x.dt}</div></div>
+    <div class="sym-spark-cell"><div class="sym-info"><div class="sym">${x.sym}<span class="rs-pill">${x.rs1m}</span>${rsDotHtml(x.sym)}</div><div class="ind">${x.ind} · ${x.dt}</div></div>${buildSparkSvg(x.sym)}</div>
     <div class="num">$${x.close.toFixed(2)}</div>
     <div class="num ${x.chg>=0?'up':'dn'}">${fmtPct(x.chg)}</div>
     <div class="num ${x.dist>0?'up':(inZone(x.dist)?'blu':'mut')}">${fmtPct(x.dist)}</div>
