@@ -410,6 +410,31 @@
   .momo-badge.rise { background: rgba(96,165,250,0.15); color: #93c5fd; border: 1px solid rgba(96,165,250,0.35); }
   .momo-badge.cool { background: rgba(242,190,104,0.14); color: #f2be68; border: 1px solid rgba(242,190,104,0.3); }
   .momo-badge.fade { background: rgba(255,107,129,0.13); color: #fb7185; border: 1px solid rgba(255,107,129,0.28); }
+  .momo-tbl tbody tr:hover { background: rgba(96,165,250,0.06); }
+  .momo-tbl tbody tr:nth-child(even) { background: rgba(255,255,255,0.018); }
+  .momo-desktop-only { display: none; }
+  .momo-mobile-only { display: table-cell; }
+  .momo-mobile-block { display: block; }
+  @media (min-width: 860px) {
+    .momo-desktop-only { display: table-cell; }
+    .momo-mobile-only, .momo-mobile-block { display: none; }
+    .momo-filters { gap: 8px; margin-bottom: 14px; }
+    .momo-fpill { padding: 6px 14px; font-size: 13px; }
+    .momo-tbl { font-size: 13.5px; }
+    .momo-tbl th { font-size: 12.5px; padding: 8px 8px 10px; border-bottom: 1px solid var(--line-2); }
+    .momo-tbl th.momo-st-start, .momo-tbl td.momo-st-start { border-left: 1px solid rgba(148,163,184,0.18); }
+    .momo-tbl th.momo-win, .momo-tbl td.momo-win { width: 58px; }
+    .momo-tbl td { padding: 10px 8px; border-bottom: 1px solid rgba(148,163,184,0.09); }
+    .momo-tbl td.momo-col-tk { width: 128px; white-space: nowrap; }
+    .momo-tbl td.momo-col-grp { text-align: left; }
+    .momo-tk { font-size: 15px; }
+    .momo-alt { font-size: 11px; padding: 2px 5px; }
+    .momo-zh { font-size: 14px; font-weight: 600; color: #e2e8f0; margin-top: 0; display: inline; }
+    .momo-en { font-size: 12px; color: var(--muted); display: inline; margin-left: 8px; }
+    .momo-dot { width: 14px; height: 14px; vertical-align: middle; }
+    .momo-badge { font-size: 12.5px; padding: 4px 11px; border-radius: 7px; }
+    .momo-legend { font-size: 12px !important; margin-top: 12px !important; gap: 18px !important; }
+  }
 
   /* ==================== 3. POSITIONS (1:1 positions_sample + sector_allocation_sample) ==================== */
   .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -1695,11 +1720,14 @@ function buildMomoCardHtml() {
     const lps = Array.isArray(x.lamps) ? x.lamps : [false,false,false,false,false,false];
     const ltDots = lps.slice(0,3).map(on => `<span class="momo-dot ${on?'on':'off'}"></span>`).join('');
     const stDots = lps.slice(3,6).map(on => `<span class="momo-dot ${on?'on st':'off'}"></span>`).join('');
+    const dWins = lps.map((on, i) => `<td class="momo-desktop-only momo-win${i===3?' momo-st-start':''}"><span class="momo-dot ${on?(i<3?'on':'on st'):'off'}"></span></td>`).join('');
     const alt = (Array.isArray(x.alt_tickers) && x.alt_tickers.length)
       ? `<span class="momo-alt" title="同族群同燈數併入">${x.alt_tickers.join('/')}</span>` : '';
     return `<tr>
-      <td><span class="momo-tk">${x.ticker}</span>${alt}<div class="momo-zh">${x.name_zh||''}</div><div class="momo-en">${x.name_en||''}</div></td>
-      <td><span class="momo-lamps">${ltDots}<span class="momo-sep"></span>${stDots}</span></td>
+      <td class="momo-col-tk"><span class="momo-tk">${x.ticker}</span>${alt}<div class="momo-mobile-block"><div class="momo-zh">${x.name_zh||''}</div><div class="momo-en">${x.name_en||''}</div></div></td>
+      <td class="momo-desktop-only momo-col-grp"><span class="momo-zh">${x.name_zh||''}</span><span class="momo-en">${x.name_en||''}</span></td>
+      <td class="momo-mobile-only"><span class="momo-lamps">${ltDots}<span class="momo-sep"></span>${stDots}</span></td>
+      ${dWins}
       <td><span class="momo-badge ${badgeCls(x)}">${x.label}</span></td>
     </tr>`;
   }).join('');
@@ -1716,11 +1744,24 @@ function buildMomoCardHtml() {
     </div>
     <div style="overflow-x:auto;">
       <table class="momo-tbl">
-        <thead><tr><th>ETF / 族群（中英）</th><th>長 120·60·30 ｜ 短 20·10·5</th><th>燈數 / 趨勢</th></tr></thead>
-        <tbody>${rowsHtml || '<tr><td colspan="3" style="text-align:center;color:var(--dim);padding:12px 0;">此篩選條件目前無族群</td></tr>'}</tbody>
+        <thead>
+          <tr>
+            <th>ETF</th>
+            <th class="momo-desktop-only" style="text-align:left;">族群名稱（中 / 英）</th>
+            <th class="momo-mobile-only">長 120·60·30 ｜ 短 20·10·5</th>
+            <th class="momo-desktop-only momo-win">120d</th>
+            <th class="momo-desktop-only momo-win">60d</th>
+            <th class="momo-desktop-only momo-win">30d</th>
+            <th class="momo-desktop-only momo-win momo-st-start">20d</th>
+            <th class="momo-desktop-only momo-win">10d</th>
+            <th class="momo-desktop-only momo-win">5d</th>
+            <th>燈數 / 趨勢</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml || '<tr><td colspan="9" style="text-align:center;color:var(--dim);padding:14px 0;">此篩選條件目前無族群</td></tr>'}</tbody>
       </table>
     </div>
-    <div style="margin-top:8px;font-size:10.5px;color:var(--dim);display:flex;gap:12px;flex-wrap:wrap;">
+    <div class="momo-legend" style="margin-top:8px;font-size:10.5px;color:var(--dim);display:flex;gap:12px;flex-wrap:wrap;">
       <span><span class="momo-dot on" style="width:8px;height:8px;vertical-align:middle;margin-right:4px;"></span>長天期亮燈 (120/60/30d)</span>
       <span><span class="momo-dot on st" style="width:8px;height:8px;vertical-align:middle;margin-right:4px;"></span>短天期亮燈 (20/10/5d)</span>
       <span>同族群且同燈數已自動合併顯示</span>
