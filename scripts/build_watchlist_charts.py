@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import json
 import math
+import os
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -99,6 +101,180 @@ def _compute_metrics(ohlc: list[list], sma50: list[float | None], rs: list[float
         "sma50_slope_10d": sma50_slope_10d,
         "rs_vs_21ma": rs_vs_21ma,
     }
+
+
+def _parse_float(val: object) -> float | None:
+    try:
+        s = str(val or "").replace("$", "").replace(",", "").replace("%", "").strip()
+        if not s or s in ("—", "-", "N/A", "#DIV/0!", "None"):
+            return None
+        f = float(s)
+        return f if math.isfinite(f) else None
+    except Exception:
+        return None
+
+
+def _load_private_buy_points() -> tuple[dict[str, dict], dict[str, dict], dict[str, tuple[float, float | None]], dict]:
+    """Read IBD買點 + TV綠色清單買點 (from tv_green_sheet_id) and pine_ibd_buy_doc_id via encrypted secrets.
+    Zero hardcoded Drive IDs, zero IDs or URLs printed to logs.
+    """
+    ibd_map: dict[str, dict] = {}
+    green_map: dict[str, dict] = {}
+    pine_map: dict[str, tuple[float, float | None]] = {}
+    status: dict = {}
+
+    raw_sa = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON", "").strip()
+    raw_cfg = os.environ.get("GOOGLE_DRIVE_CONFIG_JSON", "").strip()
+    if not raw_sa or not raw_cfg:
+        status["skipped"] = True
+        status["reason"] = "missing_secrets"
+        return ibd_map, green_map, pine_map, status
+    try:
+        cfg = json.loads(raw_cfg)
+        if not isinstance(cfg, dict):
+            return ibd_map, green_map, pine_map, {"skipped": True, "reason": "invalid_config"}
+    except Exception:
+        return ibd_map, green_map, pine_map, {"skipped": True, "reason": "invalid_config"}
+
+    try:
+        import gspread
+        from google.oauth2.service_account import Credentials
+        from google.auth.transport.requests import AuthorizedSession
+        creds = Credentials.from_service_account_info(
+            json.loads(raw_sa),
+            scopes=[
+                "https://www.googleapis.com/auth/drive.readonly",
+                "https://www.googleapis.com/auth/spreadsheets.readonly",
+            ],
+        )
+        gc = gspread.authorize(creds)
+        sess = AuthorizedSession(creds)
+    except Exception:
+        return ibd_map, green_map, pine_map, {"skipped": True, "reason": "auth_init_failed"}
+
+    green_id = str(cfg.get("tv_green_sheet_id") or "").strip()
+    if green_id:
+        try:
+            sh = gc.open_by_key(green_id)
+            # 1) TV綠色清單買點 tab
+            try:
+                ws_g = sh.worksheet("TV綠色清單買點")
+                vals_g = ws_g.get_all_values()
+                hdr_idx = -1
+                for i, row in enumerate(vals_g[:15]):
+                    joined = ",".join(str(x) for x in row)
+                    if "Symbol" in joined and "買點" in joined:
+                        hdr_idx = i
+                        break
+                if hdr_idx >= 0:
+                    hdr = [str(h).strip() for h in vals_g[hdr_idx]]
+                    for row in vals_g[hdr_idx + 1 :]:
+                        rec = {hdr[j]: row[j] if j < len(row) else "" for j in range(len(hdr))}
+                        sym = str(rec.get("Symbol") or "").upper().strip()
+                        bp = _parse_float(rec.get("買點"))
+                        sl = _parse_float(rec.get("初始止損"))
+                        if sym and bp is not None and bp > 0:
+                            green_map[sym] = {
+                                "buy_point": round(bp, 2),
+                                "initial_sl": round(sl, 2) if (sl is not None and sl > 0) else None,
+                                "pattern": str(rec.get("型態") or "").strip(),
+                                "sector": str(rec.get("板塊") or "").strip(),
+                                "sl_pct": str(rec.get("止損%") or "").strip(),
+                                "date": str(rec.get("日期") or "").strip().replace("/", "-"),
+                            }
+                status["tv_green_tab"] = {"ok": True, "count": len(green_map)}
+            except Exception:
+                status["tv_green_tab"] = {"ok": False, "reason": "read_failed"}
+
+            # 2) IBD買點 tab (header row 1: B=source, C=Date, D=Symbol, E=Company, F=pattern, G=Entry point, H=Spot, I=Stop Price, J=stop loss, L=analysis)
+            try:
+                ws_i = sh.worksheet("IBD買點")
+                vals_i = ws_i.get_all_values()
+                for row in vals_i[1:]:
+                    if len(row) < 9:
+                        continue
+                    sym = str(row[3] or "").upper().strip()
+                    if not sym or not sym.replace("-", "").isalpha():
+                        continue
+                    bp = _parse_float(row[6])
+                    if bp is None or bp <= 0:
+                        continue
+                    sl = _parse_float(row[8])
+                    if sym not in ibd_map:
+                        ibd_map[sym] = {
+                            "buy_point": round(bp, 2),
+                            "initial_sl": round(sl, 2) if (sl is not None and sl > 0) else None,
+                            "pattern": str(row[5] or "").strip(),
+                            "sl_pct": str(row[9] or "").strip(),
+                            "analysis": str(row[11] or "").strip() if len(row) > 11 else "",
+                            "company": str(row[4] or "").strip(),
+                        }
+                status["ibd_buy_tab"] = {"ok": True, "count": len(ibd_map)}
+            except Exception:
+                status["ibd_buy_tab"] = {"ok": False, "reason": "read_failed"}
+        except Exception:
+            status["tv_green_sheet"] = {"ok": False, "reason": "open_failed"}
+
+    # 3) pine_ibd_buy doc (Pine v6: "SYM" => [bp, sl])
+    pine_id = str(cfg.get("pine_ibd_buy_doc_id") or "").strip()
+    if pine_id:
+        try:
+            r = sess.get(f"https://www.googleapis.com/drive/v3/files/{pine_id}/export?mimeType=text/plain", timeout=20)
+            if r.status_code == 200:
+                for m in re.finditer(r'"([A-Z]{1,5})"\s*=>\s*\[\s*([0-9.]+)\s*,\s*([0-9.]+)\s*\]', r.text):
+                    bp = float(m.group(2))
+                    sl = float(m.group(3))
+                    pine_map[m.group(1)] = (round(bp, 2), round(sl, 2) if sl > 0 else None)
+                status["pine_ibd_buy_doc"] = {"ok": True, "count": len(pine_map)}
+            else:
+                status["pine_ibd_buy_doc"] = {"ok": False, "status": r.status_code}
+        except Exception:
+            status["pine_ibd_buy_doc"] = {"ok": False, "reason": "read_failed"}
+
+    return ibd_map, green_map, pine_map, status
+
+
+def _sync_watchlist_buy_points(wc: dict, ibd_map: dict[str, dict], green_map: dict[str, dict], pine_map: dict[str, tuple[float, float | None]]) -> int:
+    """Apply authoritative buy_point & initial_sl precedence to ibd_2w and t1 rows.
+    Precedence:
+      - ibd_2w: IBD買點 tab -> TV綠色清單買點 tab -> pine_ibd_buy doc
+      - t1:     TV綠色清單買點 tab -> IBD買點 tab -> pine_ibd_buy doc
+    """
+    if not (ibd_map or green_map or pine_map):
+        return 0
+    changed = 0
+    charts = wc.get("charts") or {}
+    for list_key in ("ibd_2w", "t1"):
+        for row in (wc.get(list_key) or []):
+            sym = str(row.get("ticker") or row.get("sym") or "").upper().strip()
+            if not sym:
+                continue
+            src = (ibd_map.get(sym) or green_map.get(sym)) if list_key == "ibd_2w" else (green_map.get(sym) or ibd_map.get(sym))
+            new_bp = src["buy_point"] if (src and src.get("buy_point")) else None
+            new_sl = src["initial_sl"] if (src and src.get("initial_sl")) else None
+            if sym in pine_map:
+                p_bp, p_sl = pine_map[sym]
+                if new_bp is None:
+                    new_bp = p_bp
+                if new_sl is None and p_sl is not None:
+                    new_sl = p_sl
+            if new_bp is not None and new_bp > 0:
+                if row.get("buy_point") != new_bp:
+                    row["buy_point"] = new_bp
+                    changed += 1
+                if new_sl is None:
+                    new_sl = round(new_bp * 0.93, 2)
+                row["initial_sl"] = new_sl
+                sl_pct = (new_sl / new_bp - 1.0) * 100.0
+                row["sl_pct"] = f"{sl_pct:.1f}%"
+                cl = _parse_float((charts.get(sym) or {}).get("close") or row.get("close"))
+                if cl is not None and cl > 0:
+                    row["close"] = round(cl, 2)
+                    row["dist_pct"] = round((cl / new_bp - 1.0) * 100.0, 2)
+            if src:
+                if src.get("pattern") and not row.get("pattern"):
+                    row["pattern"] = src["pattern"]
+    return changed
 
 
 def main() -> None:
@@ -223,12 +399,16 @@ def main() -> None:
         print("No watchlist charts updated; aborting.", file=sys.stderr)
         sys.exit(1)
 
+    # Sync authoritative buy points & stop losses from private sheets/doc (if secrets are configured)
+    ibd_map, green_map, pine_map, bp_status = _load_private_buy_points()
+    bp_updated = _sync_watchlist_buy_points(wc, ibd_map, green_map, pine_map)
+    wc["buy_points_sync"] = bp_status
     wc["updated_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     payload = json.dumps(wc, ensure_ascii=False)
     for p in WC_PATHS:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(payload, encoding="utf-8")
-    print(f"WATCHLIST CHARTS OK | updated={updated}/{len(all_syms)} | last_date={next(iter(charts.values())).get('last_date')}")
+    print(f"WATCHLIST CHARTS OK | updated={updated}/{len(all_syms)} | bp_synced={bp_updated} | last_date={next(iter(charts.values())).get('last_date')}")
 
 
 if __name__ == "__main__":

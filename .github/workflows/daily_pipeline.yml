@@ -20,7 +20,10 @@ jobs:
         run: pip install -r requirements.txt
       - name: Step 1 - Market breadth (2,500 US stocks + Weinstein Stage 1-4)
         run: python3 scripts/build_market_breadth.py
-      - name: Step 2 - Watchlist charts + 5 structural quantitative fields
+      - name: Step 2 - Watchlist charts + 5 structural quantitative fields + private buy points
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          GOOGLE_DRIVE_CONFIG_JSON: ${{ secrets.GOOGLE_DRIVE_CONFIG_JSON }}
         run: python3 scripts/build_watchlist_charts.py
       - name: Step 3 - Fundamentals & T-5 earnings guard
         run: python3 scripts/build_fundamentals.py
