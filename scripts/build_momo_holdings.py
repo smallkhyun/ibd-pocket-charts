@@ -263,6 +263,47 @@ def main() -> None:
             charts[k].pop("_rs_w", None)
             charts[k].pop("_r1m", None)
 
+    # Override rs_est / rs1m_est with authoritative 625-stock screener pool & watchlist RS when available
+    auth_rs: dict[str, tuple[int | None, int | None]] = {}
+    cand_path = REPO / "data/candidates_today.json"
+    if cand_path.exists():
+        try:
+            for c in (json.loads(cand_path.read_text(encoding="utf-8")).get("candidates") or []):
+                tk = str(c.get("symbol") or "").upper().strip()
+                if tk:
+                    r12 = c.get("rs_score")
+                    r1m = c.get("rs_1m")
+                    auth_rs[tk] = (
+                        int(round(float(r12))) if r12 is not None else None,
+                        int(round(float(r1m))) if r1m is not None else None,
+                    )
+        except Exception:
+            pass
+    wc_auth_path = REPO / "data/watchlist_charts.json"
+    if wc_auth_path.exists():
+        try:
+            wc_obj = json.loads(wc_auth_path.read_text(encoding="utf-8"))
+            for grp in ("ibd_2w", "t1"):
+                for r in (wc_obj.get(grp) or []):
+                    tk = str(r.get("ticker") or "").upper().strip()
+                    if tk:
+                        r12 = r.get("rs")
+                        r1m = r.get("rs1m")
+                        prev_12, prev_1 = auth_rs.get(tk, (None, None))
+                        auth_rs[tk] = (
+                            int(round(float(r12))) if r12 is not None else prev_12,
+                            int(round(float(r1m))) if r1m is not None else prev_1,
+                        )
+        except Exception:
+            pass
+    for k in c_keys:
+        if k in auth_rs:
+            a12, a1 = auth_rs[k]
+            if a12 is not None:
+                charts[k]["rs_est"] = a12
+            if a1 is not None:
+                charts[k]["rs1m_est"] = a1
+
     # Load authoritative buy points & stop losses (local watchlist/positions + optional private sheets/doc)
     wc_path = REPO / "data/watchlist_charts.json"
     snap_path = REPO / "data/snapshot.json"
