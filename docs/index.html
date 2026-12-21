@@ -299,6 +299,52 @@
     border-radius: 999px; padding: 6px 14px; font-size: 12px; font-weight: 700;
     box-shadow: 0 8px 24px rgba(0,0,0,0.5); pointer-events: none; transition: opacity .2s;
   }
+  .pm-kpi-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  @media (min-width: 760px) { .pm-kpi-strip { grid-template-columns: repeat(4, 1fr); } }
+  .pm-kpi-pill {
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 7px 9px; border-radius: 10px; font-size: 12px; font-weight: 800;
+    background: rgba(15,23,42,0.75); border: 1px solid var(--line); color: var(--text);
+    white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .pm-kpi-pill.amb { border-color: rgba(242,190,104,0.4); background: rgba(242,190,104,0.1); color: #f2be68; }
+  .pm-kpi-pill.grn { border-color: rgba(56,211,159,0.4); background: rgba(56,211,159,0.1); color: #38d39f; }
+  .pm-kpi-pill.blu { border-color: rgba(96,165,250,0.4); background: rgba(96,165,250,0.1); color: #93c5fd; }
+  .pm-buy-list { display: flex; flex-direction: column; gap: 7px; }
+  .pm-buy-cap {
+    background: rgba(59,130,246,0.07); border: 1px solid rgba(96,165,250,0.34);
+    border-radius: 11px; padding: 9px 11px; display: flex; flex-direction: column; gap: 5px;
+  }
+  .pm-cap-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .pm-cap-line { font-size: 12.5px; color: #cbd5e1; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .pm-oco-grid { display: grid; grid-template-columns: 1fr; gap: 7px; }
+  @media (min-width: 720px) { .pm-oco-grid { grid-template-columns: 1fr 1fr; } }
+  .pm-oco-cap {
+    background: rgba(15,23,42,0.68); border: 1px solid var(--line);
+    border-radius: 11px; padding: 9px 11px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .pm-oco-cap.free { border-color: rgba(34,211,238,0.42); background: rgba(34,211,238,0.06); }
+  .pm-tag {
+    display: inline-block; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+    background: rgba(148,163,184,0.14); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.24);
+    white-space: nowrap;
+  }
+  .pm-tag.cyan { color: #22d3ee; background: rgba(34,211,238,0.14); border-color: rgba(34,211,238,0.38); }
+  .pm-tag.grn { color: #38d39f; background: rgba(56,211,159,0.14); border-color: rgba(56,211,159,0.36); }
+  .pm-tag.red { color: #ff6b81; background: rgba(255,107,129,0.14); border-color: rgba(255,107,129,0.36); }
+  .pm-tag.amb { color: #f2be68; background: rgba(242,190,104,0.14); border-color: rgba(242,190,104,0.36); }
+  .pm-tag.blu { color: #93c5fd; background: rgba(96,165,250,0.14); border-color: rgba(96,165,250,0.36); }
+  .pm-tags { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .pm-details { margin-top: 7px; border-top: 1px solid rgba(148,163,184,0.12); padding-top: 6px; }
+  .pm-details summary { font-size: 12px; font-weight: 700; color: #93c5fd; cursor: pointer; user-select: none; }
+  .pm-details-body { margin-top: 6px; font-size: 12.5px; color: var(--muted); line-height: 1.65; }
+  .pm-next-btn {
+    font-size: 11.5px; font-weight: 800; color: #93c5fd; background: rgba(59,130,246,0.16);
+    border: 1px solid rgba(96,165,250,0.45); border-radius: 999px; padding: 3px 10px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .pm-next-btn:hover { background: rgba(59,130,246,0.28); color: #fff; }
+  .jnl-bullets { margin: 0; padding-left: 17px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; line-height: 1.62; color: var(--text); }
   @media (min-width: 960px) {
     .wl-bar { padding: 8px 10px; gap: 6px; }
     .wl-inp, .wl-sel, .wl-btn { font-size: 12.5px; padding: 5px 8px; }
@@ -3338,6 +3384,24 @@ function getIsoMonday(iso) {
   dt.setUTCDate(dt.getUTCDate() - dow);
   return { monKey: dt.toISOString().slice(0,10), dow };
 }
+function fmtRatio(qty, totalQty) {
+  const q = Number(qty || 0), tot = Number(totalQty || 0);
+  if (!(tot > 0) || !(q > 0)) return '—';
+  const r = q / tot;
+  if (r >= 0.98) return '100%';
+  if (r >= 0.45 && r <= 0.55) return '1/2';
+  if (r >= 0.30 && r <= 0.36) return '1/3';
+  if (r >= 0.22 && r <= 0.28) return '1/4';
+  return Math.round(r * 100) + '%';
+}
+function fmtPosSizeFrac(expPct, stdPct = 10) {
+  const r = Number(expPct || 0) / stdPct;
+  if (r >= 0.90) return '滿倉';
+  if (r >= 0.45 && r <= 0.68) return '≈ 1/2倉';
+  if (r >= 0.30 && r < 0.45) return '≈ 1/3倉';
+  if (r >= 0.20 && r < 0.30) return '= 1/4倉';
+  return `${Math.round(r * 100)}%倉`;
+}
 function renderCal() {
   const eq = STATE.snap.equity_history || [];
   const days = eq.map((e, i) => {
@@ -3424,66 +3488,152 @@ function renderCal() {
   if (isPremarketView) {
     const rawReg = oa.market_regime || (latestJnl && latestJnl.regime) || (STATE.snap.regime && (STATE.snap.regime.ibd_tier || STATE.snap.regime.tier)) || 'YELLOW_40_60';
     const brakeRaw = String(oa.brake_mode || 'NORMAL_100');
-    const brakeZh = brakeRaw.includes('HALF') ? '半倉煞車 (HALF_SIZE)' : (brakeRaw.includes('HALT') ? '熔斷停單 (HALTED)' : '常態解鎖 (NORMAL_100)');
+    const brakeShort = brakeRaw.includes('HALF') ? '半倉煞車' : (brakeRaw.includes('HALT') ? '熔斷停單' : '常態解鎖');
     const regShort = rawReg.includes('YELLOW_40_60') ? '黃燈 40%–60%' : (rawReg.includes('ORANGE') ? '橘燈 20%–40%' : (rawReg.includes('GREEN_80') ? '深綠燈 80%–100%' : (rawReg.includes('YELLOW_60') ? '綠燈 60%–80%' : rawReg)));
-    const unlockTag = brakeRaw.includes('HALF') ? '半倉' : (rawReg.includes('UNLOCKED') || brakeRaw === 'NORMAL_100' ? '解鎖' : '');
-    const capTxt = brakeRaw.includes('HALF') ? '≤ 5.0% 曝險 / ≤ 0.50% 風險' : (rawReg.includes('YELLOW_40_60') ? '≤ 10.0% 曝險 / ≤ 1.00% 風險' : '依當日燈號上限');
-    const tpOrds = sellOrds.filter(o => String(o.order_type || '').toUpperCase().includes('LMT'));
-    const slOrds = sellOrds.filter(o => !String(o.order_type || '').toUpperCase().includes('LMT'));
-    const fmtOrdPrice = v => (v != null && isFinite(Number(v)) && Number(v) > 0) ? '$' + Number(v).toFixed(2) : '—';
-    const buyHtml = buyOrds.length ? buyOrds.map(o => `<div class="jnl-trade">
-      <div class="jnl-trade-top">
-        <span style="display:inline-flex;align-items:center;gap:6px;"><span class="pill pill-blue">${o.order_type || 'BUY_STP_LMT'}</span><b>${o.ticker}</b><span class="mut tnum">${o.qty} 股</span></span>
-        <span class="tnum" style="font-size:12.5px;color:#93c5fd;">觸 ${fmtOrdPrice(o.trigger)} / 限 ${fmtOrdPrice(o.limit_price)} · <span style="color:#ff6b81;">止損 ${fmtOrdPrice(o.initial_sl)}</span></span>
-      </div>
-      ${o.note ? `<div class="mut" style="font-size:13px;line-height:1.6;">${o.note}</div>` : ''}
-    </div>`).join('') : '<div class="mut" style="font-size:13.5px;">本日無核准新建倉買單。</div>';
-    const renderSellList = (list, pillCls, fallbackLbl) => list.length ? list.map(o => `<div class="jnl-trade">
-      <div class="jnl-trade-top">
-        <span style="display:inline-flex;align-items:center;gap:6px;"><span class="pill ${pillCls}">${o.order_type || fallbackLbl}</span><b>${o.ticker}</b><span class="mut tnum">${o.qty} 股 @ ${fmtOrdPrice(o.limit_price || o.trigger || o.initial_sl)}</span></span>
-        <span class="mut" style="font-size:12px;">${o.lot_id || ''}</span>
-      </div>
-      ${o.note ? `<div class="mut" style="font-size:12.5px;line-height:1.5;">${o.note}</div>` : ''}
-    </div>`).join('') : '<div class="mut" style="font-size:13px;">無</div>';
+    const capShort = brakeRaw.includes('HALF') ? '≤5% / ≤0.5%' : (rawReg.includes('YELLOW_40_60') ? '≤10% / ≤1.0%' : '依燈號上限');
+    const navNow = Number((STATE.snap.portfolio && STATE.snap.portfolio.nav) || 100000);
+    const fmtPx2 = v => (v != null && isFinite(Number(v)) && Number(v) > 0) ? Number(v).toFixed(2) : '—';
+
+    // ② Buy capsules
+    const buyCapsHtml = buyOrds.length ? buyOrds.map(o => {
+      const sym = o.symbol || o.ticker;
+      const qty = Number(o.qty || 0);
+      const trig = Number(o.stopPrice || o.trigger || 0);
+      const lmt = Number(o.limitPrice || o.limit_price || trig);
+      const sl = Number(o.initialStopLoss || o.initial_sl || 0);
+      const expPct = navNow > 0 && lmt > 0 ? (qty * lmt / navNow * 100) : 0;
+      const slPct = (sl > 0 && lmt > 0) ? Math.round((sl / lmt - 1) * 100) : -7;
+      const note = String(o.note || '');
+      const tpMatch = note.match(/減半\s*\$?([0-9.]+)/);
+      const tpPx = tpMatch ? Number(tpMatch[1]) : (lmt > 0 ? +(lmt * 1.10).toFixed(2) : 0);
+      const tags = [];
+      const tmlM = note.match(/TML\s*#\d+/i); if (tmlM) tags.push(['blu', tmlM[0]]);
+      const bugM = note.match(/([A-Z]{2,5})\s*(\d+燈)/); if (bugM) tags.push(['grn', `${bugM[1]} ${bugM[2]}`]);
+      if (/RSNHBP/i.test(note)) tags.push(['amb', 'RSNHBP']);
+      else if (/RSNH/i.test(note)) tags.push(['grn', 'RSNH']);
+      const baseM = note.match(/Base\s*\d+/i); if (baseM) tags.push(['', baseM[0]]);
+      if (/突破成交/.test(note)) tags.push(['cyan', '突破成交']);
+      const slRatio = fmtRatio(qty, qty);
+      const tpRatio = fmtRatio(Math.round(qty / 2), qty);
+      return `<div class="pm-buy-cap">
+        <div class="pm-cap-top">
+          <span style="display:inline-flex;align-items:center;gap:6px;">
+            <b style="font-size:14px;">${sym}</b>
+            <span class="mut tnum" style="font-size:12px;">${qty}股 (${expPct.toFixed(1)}% ${fmtPosSizeFrac(expPct)})</span>
+          </span>
+          <span class="pm-tags">${tags.map(([cls, txt]) => `<span class="pm-tag ${cls}">${txt}</span>`).join('')}</span>
+        </div>
+        <div class="pm-cap-line">
+          <span class="blu" style="font-weight:800;">BUY STP_LMT</span> ${fmtPx2(trig)}/${fmtPx2(lmt)}
+          <span class="mut">｜</span><span class="dn" style="font-weight:800;">SL ${slRatio}@${fmtPx2(sl)} (${slPct}%)</span>
+          <span class="mut">｜</span><span class="up" style="font-weight:800;">TP ${tpRatio}@${fmtPx2(tpPx)}</span>
+        </div>
+      </div>`;
+    }).join('') : '<div class="mut" style="font-size:13px;">本日無核准新建倉買單。</div>';
+
+    // ③ Consolidated OCO capsules grouped by ticker
+    const posQtyMap = {};
+    const posFreeMap = {};
+    ((STATE.snap && STATE.snap.portfolio && STATE.snap.portfolio.open_positions) || []).forEach(p => {
+      const tk = p.ticker;
+      posQtyMap[tk] = (posQtyMap[tk] || 0) + Number(p.qty || 0);
+      if (p.is_free_roll) posFreeMap[tk] = true;
+    });
+    const ocoGroups = {};
+    sellOrds.forEach(o => {
+      const sym = o.symbol || o.ticker;
+      if (!ocoGroups[sym]) ocoGroups[sym] = { sym, tps: [], sls: [], notes: [] };
+      const typ = String(o.type || o.order_type || '').toUpperCase();
+      if (typ.includes('LMT')) ocoGroups[sym].tps.push(o);
+      else ocoGroups[sym].sls.push(o);
+      if (o.note) ocoGroups[sym].notes.push(String(o.note));
+    });
+    const ocoCapsHtml = Object.values(ocoGroups).map(g => {
+      const slSumQty = g.sls.reduce((s, x) => s + Number(x.qty || 0), 0);
+      const totalQty = slSumQty || posQtyMap[g.sym] || 0;
+      const joinedNote = g.notes.join(' ');
+      const isFree = Boolean(posFreeMap[g.sym] || /Free\s*Roll|保本|BE\s*\$|已出半倉/i.test(joinedNote));
+      const lotsBadge = g.sls.length >= 2 ? `${g.sls.length}批` : '';
+      const tpPart = g.tps.map(t => {
+        const px = t.limitPrice || t.limit_price || t.trigger;
+        const rStr = fmtRatio(t.qty, totalQty);
+        const tag = /2\.?0?R/i.test(t.note || '') ? ', 2R' : '';
+        return `<span class="up" style="font-weight:800;">LMT ${rStr}</span> (${t.qty}@${fmtPx2(px)}${tag})`;
+      }).join('・');
+      const slParts = g.sls.map(s => {
+        const px = s.stopPrice || s.trigger || s.initialStopLoss || s.initial_sl;
+        const n = String(s.note || '');
+        const pctM = n.match(/(-?\d+(?:\.\d+)?%)/);
+        const extra = /ATR/i.test(n) ? ', 2×ATR' : (/BE|保本/i.test(n) ? ', BE' : (pctM ? `, ${pctM[1]}` : ''));
+        return `${s.qty}@${fmtPx2(px)}${extra}`;
+      }).join('・');
+      const slRatio = fmtRatio(slSumQty, totalQty);
+      const slPart = `<span class="dn" style="font-weight:800;">STP ${slRatio}</span> (${slParts})`;
+      const lineHtml = tpPart
+        ? `OCO: ${tpPart} <span class="mut">/</span> ${slPart}`
+        : `${slPart}${/已出半倉/.test(joinedNote) ? ' <span class="mut">｜</span><span style="color:#22d3ee;">已出 1/2・餘 1/2 續抱</span>' : ''}`;
+      return `<div class="pm-oco-cap${isFree?' free':''}">
+        <div class="pm-cap-top">
+          <span style="display:inline-flex;align-items:center;gap:5px;">
+            <b style="font-size:13.5px;">${g.sym}</b>
+            <span class="mut tnum" style="font-size:11.5px;">(${totalQty}股${lotsBadge ? ' · ' + lotsBadge : ''})</span>
+          </span>
+          ${isFree ? '<span class="pm-tag cyan">Free Roll</span>' : ''}
+        </div>
+        <div class="pm-cap-line">${lineHtml}</div>
+      </div>`;
+    }).join('');
+
+    // ④ Guardrails + Skipped single-line pills + collapsed details
     const skipped = Array.isArray(oa.skipped_candidates) ? oa.skipped_candidates : [];
-    const skippedHtml = skipped.length
-      ? `<ul class="jnl-rules" style="margin-top:6px;">${skipped.map(s => `<li><b>${s.ticker}</b>：${s.reason || ''}</li>`).join('')}</ul>`
-      : '<div class="mut" style="font-size:13px;margin-top:6px;">無候補跳過名單。</div>';
+    const skipPillsHtml = skipped.map(s => {
+      const sym = s.symbol || s.ticker;
+      const rsn = String(s.reason || '');
+      const pctM = rsn.match(/(-?\d+(?:\.\d+)?%)/);
+      const shortTxt = /ARCHIVED|歸檔/i.test(rsn) ? `${sym} 歸檔` : (pctM ? `${sym} ${pctM[1]}` : sym);
+      return `<span class="pm-tag" title="${rsn}">${shortTxt}</span>`;
+    }).join('');
+    const fullNoteLines = []
+      .concat(buyOrds.map(o => `<div><b>${o.symbol||o.ticker}：</b>${o.note||''}</div>`))
+      .concat(skipped.map(s => `<div><b>${s.symbol||s.ticker}：</b>${s.reason||''}</div>`))
+      .concat(latestJnl && latestJnl.next_plan ? [`<div style="margin-top:6px;"><b>原計畫摘要：</b>${latestJnl.next_plan}</div>`] : [])
+      .join('');
+
     detailCardHtml = `
     <div class="card jnl-wrap">
       <div class="jnl-head">
         <div class="jnl-head-left">
           <span class="jnl-title">${preDate} 盤前交易計畫</span>
-          <span class="pill pill-blue">PREMARKET · ${regShort}${unlockTag ? ' ' + unlockTag : ''}</span>
+          <span class="pill pill-blue">PREMARKET</span>
         </div>
-        <span class="mut tnum" style="font-size:12.5px;">共 ${allOrd.length} 筆預掛（${buyOrds.length} 買 / ${sellOrds.length} 賣）</span>
+        <span class="mut tnum" style="font-size:12px;">${allOrd.length} 筆（${buyOrds.length}買 / ${preSummary.tp_orders ?? sellOrds.filter(o=>String(o.order_type||'').includes('LMT')).length}停利 / ${preSummary.sl_orders ?? sellOrds.filter(o=>!String(o.order_type||'').includes('LMT')).length}止損）</span>
+      </div>
+      <div class="pm-kpi-strip">
+        <div class="pm-kpi-pill amb">${regShort}</div>
+        <div class="pm-kpi-pill grn">${brakeShort}</div>
+        <div class="pm-kpi-pill">單日上限 ${capShort}</div>
+        <div class="pm-kpi-pill blu">本次 +${preExpPct != null ? preExpPct.toFixed(2) : '—'}% / 風險 ${preHeatPct != null ? preHeatPct.toFixed(2) : '—'}%</div>
       </div>
       <div class="jnl-sec">
-        <div class="jnl-sec-lbl">① 水位與單日配額</div>
-        <div class="jnl-kv"><span class="k">大盤燈號</span><span class="v">${rawReg}</span></div>
-        <div class="jnl-kv"><span class="k">風控模式</span><span class="v">${brakeZh}</span></div>
-        <div class="jnl-kv"><span class="k">單日新增上限</span><span class="v">${capTxt}</span></div>
-        <div class="jnl-kv"><span class="k">本次計畫新增</span><span class="v tnum">曝險 ${preExpPct != null ? preExpPct.toFixed(2) + '%' : '—'} / 風險 ${preHeatPct != null ? preHeatPct.toFixed(2) + '%' : '—'}</span></div>
+        <div class="jnl-sec-lbl" style="display:flex;justify-content:space-between;"><span>新建倉買單（BUY STP LMT）</span><span class="tnum">${buyOrds.length} 筆</span></div>
+        <div class="pm-buy-list">${buyCapsHtml}</div>
       </div>
       <div class="jnl-sec">
-        <div class="jnl-sec-lbl" style="display:flex;justify-content:space-between;"><span>② 盤前新建倉買單（BUY STP LMT）</span><span class="tnum">${buyOrds.length} 筆</span></div>
-        ${buyHtml}
-      </div>
-      <div class="jnl-g2">
-        <div class="jnl-sec">
-          <div class="jnl-sec-lbl" style="display:flex;justify-content:space-between;"><span>③A 獲利了結限價單（SELL LMT）</span><span class="tnum">${tpOrds.length} 筆</span></div>
-          ${renderSellList(tpOrds, 'pill-green', 'SELL_LMT')}
-        </div>
-        <div class="jnl-sec">
-          <div class="jnl-sec-lbl" style="display:flex;justify-content:space-between;"><span>③B 既有持倉止損保護單（SELL STP）</span><span class="tnum">${slOrds.length} 筆</span></div>
-          ${renderSellList(slOrds, 'pill-red', 'SELL_STP')}
-        </div>
+        <div class="jnl-sec-lbl" style="display:flex;justify-content:space-between;"><span>持倉 OCO 保護與停利</span><span class="tnum">${Object.keys(ocoGroups).length} 檔</span></div>
+        <div class="pm-oco-grid">${ocoCapsHtml}</div>
       </div>
       <div class="jnl-sec">
-        <div class="jnl-sec-lbl">④ 盤前作戰護欄與候補名單</div>
-        ${latestJnl && latestJnl.next_plan ? `<div class="jnl-note">${latestJnl.next_plan}</div>` : '<div class="mut" style="font-size:13px;">尚無前日 AI 作戰護欄文字。</div>'}
-        <div class="jnl-sec-lbl" style="margin-top:10px;">候補／未執行標的（${skipped.length} 檔）</div>
-        ${skippedHtml}
+        <div class="jnl-sec-lbl">盤前護欄與候補名單</div>
+        <ul class="jnl-rules" style="margin-bottom:8px;">
+          <li>100% 盤前預掛執行，盤中不追價。</li>
+          <li>聖誕縮短交易週控管量縮滑價風險。</li>
+          <li>達 MIN(2R, +10%) 鎖利 1/2 並上移 BE。</li>
+        </ul>
+        <div class="pm-tags">${skipPillsHtml || '<span class="mut" style="font-size:12px;">無候補名單</span>'}</div>
+        <details class="pm-details">
+          <summary>查看完整計畫備註</summary>
+          <div class="pm-details-body">${fullNoteLines || '無額外備註。'}</div>
+        </details>
       </div>
     </div>`;
   } else {
@@ -3547,16 +3697,33 @@ function renderCal() {
       : (selTrades.length
           ? selTrades.map(t => `<div class="jnl-trade"><div class="jnl-trade-top"><span style="display:inline-flex;align-items:center;gap:6px;"><span class="pill ${t.side==='BUY'?'pill-blue':'pill-red'}">${t.side}</span><b>${t.ticker}</b><span class="mut tnum">${t.qty} 股 @ $${Number(t.price||0).toFixed(2)}</span></span><span class="mut" style="font-size:13px;">${t.reason||t.tag||''}</span></div></div>`).join('')
           : '<div class="mut" style="font-size:13.5px;">當日無成交異動。</div>');
-    const reviewBody = jEntry && (jEntry.review_text || jEntry.summary)
-      ? `${jEntry.summary ? `<div class="jnl-note" style="font-weight:700;margin-bottom:6px;">${jEntry.summary}</div>` : ''}${jEntry.review_text ? `<div class="jnl-note">${jEntry.review_text}</div>` : ''}`
-      : '<div class="jnl-note">此日期尚未寫入 AI 覆盤筆記，每日盤後可由自動化腳本寫入 data/journal_daily.json。</div>';
+    const rawRev = String((jEntry && jEntry.review_text) || '');
+    const revSecSplit = rawRev.split(/【持倉與新制出場】|【既有持倉】/);
+    const mktLine = revSecSplit[0] ? revSecSplit[0].replace(/^【[^】]+】/, '').trim() : '';
+    const posLine = revSecSplit[1] ? revSecSplit[1].trim() : '';
+    const sumLine = String((jEntry && jEntry.summary) || '');
+    const reviewBullets = jEntry && (rawRev || sumLine)
+      ? `<ul class="jnl-bullets">
+          ${sumLine ? `<li><b>總覽：</b>${sumLine}</li>` : ''}
+          ${mktLine ? `<li><b>大盤與領袖：</b>${mktLine.slice(0, 110)}${mktLine.length > 110 ? '…' : ''}</li>` : ''}
+          ${posLine ? `<li><b>持倉異動：</b>${posLine.slice(0, 110)}${posLine.length > 110 ? '…' : ''}</li>` : ''}
+        </ul>
+        ${rawRev ? `<details class="pm-details"><summary>展開完整覆盤</summary><div class="pm-details-body">${rawRev}</div></details>` : ''}`
+      : '<div class="jnl-note">此日期尚未寫入 AI 覆盤筆記。</div>';
     const lessonsHtml = jEntry && jEntry.lessons_learned && jEntry.lessons_learned.length
       ? `<div class="jnl-note"><b>教訓：</b>${jEntry.lessons_learned.join(' ')}</div>` : '';
     const questionHtml = jEntry && jEntry.coach_question
       ? `<div class="jnl-q"><b>反思提問：</b>${jEntry.coach_question}</div>` : '';
-    const rulesList = (jEntry && jEntry.next_session_rules && jEntry.next_session_rules.length)
-      ? jEntry.next_session_rules
-      : (jEntry && jEntry.next_plan ? [jEntry.next_plan] : ['維持目前燈號曝險紀律，僅在買點上方 0%～+5% 區間進場。']);
+    const shortGuardrails = (jEntry && jEntry.next_session_rules && jEntry.next_session_rules.length)
+      ? jEntry.next_session_rules.slice(0, 3)
+      : [
+          '維持當日大盤燈號曝險上限，不超額開倉。',
+          '所有止損一律採盤前預掛，絕不放寬。',
+          '達 MIN(2R, +10%) 鎖利 1/2 並上移 BE。',
+        ];
+    const nextPlanBtn = preDate
+      ? `<button type="button" class="pm-next-btn" onclick="STATE.calSel='${preDate}';renderCal();">切換至 ${preDate.slice(5).replace('-','/')} 盤前計畫 →</button>`
+      : '';
     detailCardHtml = `
     <div class="card jnl-wrap">
       <div class="jnl-head">
@@ -3580,21 +3747,24 @@ function renderCal() {
         <div class="jnl-sec-lbl" style="display:flex;justify-content:space-between;"><span>③ 當日成交明細（計畫 vs 實際）</span><span class="tnum">${jTradesList ? jTradesList.length : selTrades.length} 筆</span></div>
         ${tradesBlock}
       </div>
-      <div class="jnl-g2">
-        <div class="jnl-sec">
-          <div class="jnl-sec-lbl">④ 紀律檢核（trade-performance-coach）</div>
-          ${chkItems.map(([ok,lbl]) => `<div class="jnl-chk"><span class="${ok?'up':'amb'}" style="font-weight:900;">${ok?'✓':'!'}</span><span style="color:${ok?'var(--text)':'var(--amber)'};">${lbl}</span></div>`).join('')}
-        </div>
-        <div class="jnl-sec">
-          <div class="jnl-sec-lbl">⑤ AI 覆盤筆記與反思</div>
-          ${reviewBody}
-          ${lessonsHtml}
-          ${questionHtml}
+      <div class="jnl-sec">
+        <div class="jnl-sec-lbl">④ 紀律檢核（trade-performance-coach）</div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px 18px;">
+          ${chkItems.map(([ok,lbl]) => `<div class="jnl-chk" style="margin:0;"><span class="${ok?'up':'amb'}" style="font-weight:900;">${ok?'✓':'!'}</span><span style="color:${ok?'var(--text)':'var(--amber)'};">${lbl}</span></div>`).join('')}
         </div>
       </div>
       <div class="jnl-sec">
-        <div class="jnl-sec-lbl">⑥ 明日作戰護欄（Next-Session Rules）</div>
-        <ul class="jnl-rules">${rulesList.map(r => `<li>${r}</li>`).join('')}</ul>
+        <div class="jnl-sec-lbl">⑤ AI 覆盤筆記精簡摘要</div>
+        ${reviewBullets}
+        ${lessonsHtml}
+        ${questionHtml}
+      </div>
+      <div class="jnl-sec">
+        <div class="jnl-sec-lbl" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span>⑥ 明日作戰護欄（Next-Session Rules）</span>
+          ${nextPlanBtn}
+        </div>
+        <ul class="jnl-rules">${shortGuardrails.map(r => `<li>${r}</li>`).join('')}</ul>
       </div>
     </div>`;
   }
