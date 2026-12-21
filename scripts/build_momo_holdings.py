@@ -225,9 +225,12 @@ def main() -> None:
                         max_px = pv
 
                 r1m = (closes[-1] / closes[-22] - 1.0) if len(closes) >= 22 else (closes[-1] / closes[0] - 1.0)
-                r3m = (closes[-1] / closes[-64] - 1.0) if len(closes) >= 64 else r1m
-                r6m = (closes[-1] / closes[-127] - 1.0) if len(closes) >= 127 else r3m
-                rs_w = 0.5 * r3m + 0.5 * r6m
+                last_i = len(closes) - 1
+                def _pr(lag: int) -> float:
+                    base = closes[max(0, last_i - lag)]
+                    return (closes[-1] / base) if base > 0 else 1.0
+                # Fred6725 4-quarter weighted performance ratio (0.4/0.2/0.2/0.2)
+                rs_w = 0.4 * _pr(63) + 0.2 * _pr(126) + 0.2 * _pr(189) + 0.2 * _pr(252)
 
                 prev_cl = closes[-2] if len(closes) >= 2 else closes[-1]
                 chg_1d = round((closes[-1] / prev_cl - 1.0) * 100.0, 2) if prev_cl > 0 else 0.0
@@ -249,21 +252,51 @@ def main() -> None:
                 continue
         time.sleep(0.25)
 
-    # Cross-sectional RS percentile ranks (1-99) across all fetched MOMO symbols
+    # Cross-sectional RS percentile ranks (1-99) + Fred6725 full-market RS Rating when anchors exist
     c_keys = list(charts.keys())
     n_c = len(c_keys)
+    anchors_obj = {}
+    mb_path = REPO / "data/market_breadth.json"
+    if mb_path.exists():
+        try:
+            anchors_obj = (json.loads(mb_path.read_text(encoding="utf-8")).get("rs_rating_anchors") or {})
+        except Exception:
+            anchors_obj = {}
+    mb_anchors = anchors_obj.get("anchors") or []
+    mb_ref = float(anchors_obj.get("rs_ref") or 0.0)
     if n_c > 0:
+        from scripts.rs_rating import compute_rs_rating
         by_w = sorted(c_keys, key=lambda k: charts[k].get("_rs_w", 0.0))
         by_1 = sorted(c_keys, key=lambda k: charts[k].get("_r1m", 0.0))
         for rank, k in enumerate(by_w):
-            charts[k]["rs_est"] = max(1, min(99, round((rank + 1) / n_c * 99)))
+            rw = float(charts[k].get("_rs_w") or 0.0)
+            if len(mb_anchors) == 7 and mb_ref > 0 and rw > 0:
+                score_norm = (rw / mb_ref) * 100.0
+                rr = compute_rs_rating(score_norm, mb_anchors)
+                if rr is not None:
+                    charts[k]["rs_rating"] = rr
+                    charts[k]["rs_est"] = int(round(rr))
+                else:
+                    charts[k]["rs_est"] = max(1, min(99, round((rank + 1) / n_c * 99)))
+            else:
+                charts[k]["rs_est"] = max(1, min(99, round((rank + 1) / n_c * 99)))
+        mb_1m_obj = (json.loads(mb_path.read_text(encoding="utf-8")).get("rs_1m_anchors") or {}) if mb_path.exists() else {}
+        mb_1m_pts = mb_1m_obj.get("anchors") or []
+        mb_1m_ref = float(mb_1m_obj.get("rs_ref") or 0.0)
         for rank, k in enumerate(by_1):
+            r1m_ratio = 1.0 + float(charts[k].get("_r1m") or 0.0)
+            if len(mb_1m_pts) == 7 and mb_1m_ref > 0 and r1m_ratio > 0:
+                rr1 = compute_rs_rating((r1m_ratio / mb_1m_ref) * 100.0, mb_1m_pts)
+                if rr1 is not None:
+                    charts[k]["rs1m_rating"] = rr1
+                    charts[k]["rs1m_est"] = int(round(rr1))
+                    continue
             charts[k]["rs1m_est"] = max(1, min(99, round((rank + 1) / n_c * 99)))
         for k in c_keys:
             charts[k].pop("_rs_w", None)
             charts[k].pop("_r1m", None)
 
-    # Override rs_est / rs1m_est with authoritative 625-stock screener pool & watchlist RS when available
+    # Override rs1m_est (and rs_est only if Fred6725 anchors unavailable) from candidates_today/watchlist
     auth_rs: dict[str, tuple[int | None, int | None]] = {}
     cand_path = REPO / "data/candidates_today.json"
     if cand_path.exists():
@@ -299,7 +332,7 @@ def main() -> None:
     for k in c_keys:
         if k in auth_rs:
             a12, a1 = auth_rs[k]
-            if a12 is not None:
+            if a12 is not None and not (len(mb_anchors) == 7 and mb_ref > 0):
                 charts[k]["rs_est"] = a12
             if a1 is not None:
                 charts[k]["rs1m_est"] = a1
@@ -392,6 +425,8 @@ def main() -> None:
                 h["close"] = ch["close"]
                 h["chg_1d"] = ch["chg_1d"]
                 h["rs_est"] = ch.get("rs_est")
+                if ch.get("rs_rating") is not None:
+                    h["rs_rating"] = ch.get("rs_rating")
                 h["rs1m_est"] = ch.get("rs1m_est")
                 dots = ch.get("rs_dots") or []
                 last_i = len(ch.get("ohlc") or []) - 1

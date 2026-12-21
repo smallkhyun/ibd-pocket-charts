@@ -508,6 +508,33 @@ def main() -> None:
         for rank, idx in enumerate(by_r1):
             raw_rows[idx]["rs_1m"] = max(1, min(99, round((rank + 1) / n_tot * 99)))
 
+        # Apply Fred6725 full-market RS Rating (12M & 1M) from 2,427-stock market_breadth.json anchors
+        mb_path = REPO / "data/market_breadth.json"
+        if mb_path.exists():
+            try:
+                from scripts.rs_rating import compute_rs_rating
+                mb_obj = json.loads(mb_path.read_text(encoding="utf-8"))
+                anc12 = mb_obj.get("rs_rating_anchors") or {}
+                pts12 = anc12.get("anchors") or []
+                ref12 = float(anc12.get("rs_ref") or 0.0)
+                if len(pts12) == 7 and ref12 > 0:
+                    for rr in raw_rows:
+                        val = compute_rs_rating(((1.0 + float(rr["rs_weighted"])) / ref12) * 100.0, pts12)
+                        if val is not None:
+                            rr["rs_rating"] = val
+                            rr["rs_score"] = int(round(val))
+                anc1m = mb_obj.get("rs_1m_anchors") or {}
+                pts1m = anc1m.get("anchors") or []
+                ref1m = float(anc1m.get("rs_ref") or 0.0)
+                if len(pts1m) == 7 and ref1m > 0:
+                    for rr in raw_rows:
+                        val1 = compute_rs_rating(((1.0 + float(rr["rs_1m_raw"])) / ref1m) * 100.0, pts1m)
+                        if val1 is not None:
+                            rr["rs_1m_rating"] = val1
+                            rr["rs_1m"] = int(round(val1))
+            except Exception:
+                pass
+
     # Count Stage 2 confirmed stocks per sector (P1 group chorus)
     stage2_by_sec: dict[str, int] = {}
     for r in raw_rows:

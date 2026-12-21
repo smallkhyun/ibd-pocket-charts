@@ -350,6 +350,8 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
     above_50s = 0
     above_200s = 0
     total_valid = 0
+    rs_stock_list: list[float] = []
+    rs1m_stock_list: list[float] = []
 
     for start in range(0, len(symbols), BATCH_SIZE):
         batch = symbols[start : start + BATCH_SIZE]
@@ -413,6 +415,23 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
                 if last_c > float(closes[-200:].mean()):
                     above_200s += 1
 
+                # Fred6725 RS Rating raw 4-quarter weighted perf (0.4/0.2/0.2/0.2)
+                try:
+                    last_i = len(closes) - 1
+                    rw = (
+                        0.4 * (last_c / float(closes[max(0, last_i - 63)]))
+                        + 0.2 * (last_c / float(closes[max(0, last_i - 126)]))
+                        + 0.2 * (last_c / float(closes[max(0, last_i - 189)]))
+                        + 0.2 * (last_c / float(closes[max(0, last_i - 252)]))
+                    )
+                    if rw > 0:
+                        rs_stock_list.append(rw)
+                    r1m_v = last_c / float(closes[max(0, last_i - 21)])
+                    if r1m_v > 0:
+                        rs1m_stock_list.append(r1m_v)
+                except Exception:
+                    pass
+
                 # 10-day rolling NH - NL breadth series
                 for offset in range(1, 11):
                     idx = -offset
@@ -474,8 +493,42 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
         nl_v = nhnl_days[d]["nl"]
         nhnl_10d.append({"date": d[5:].replace("-", "/"), "nh": nh_v, "nl": nl_v, "net": nh_v - nl_v})
 
+    # Compute Fred6725 full-market 7 percentile anchors (12M RS Rating + 1M RS) relative to ^GSPC
+    rs_rating_anchors = None
+    rs_1m_anchors = None
+    try:
+        from scripts.rs_rating import build_anchors_from_scores, calc_weighted_perf
+        spx_df = yf.download("^GSPC", period="14mo", interval="1d", auto_adjust=True, progress=False)
+        if spx_df is not None and not spx_df.empty:
+            sc = spx_df["Close"]
+            if hasattr(sc, "ndim") and getattr(sc, "ndim", 1) > 1:
+                sc = sc.iloc[:, 0]
+            spx_closes = [float(x) for x in sc.dropna().values]
+            rs_ref = calc_weighted_perf(spx_closes)
+            if rs_ref and rs_ref > 0 and len(rs_stock_list) >= 100:
+                norm_scores = [(w / rs_ref) * 100.0 for w in rs_stock_list]
+                pts = build_anchors_from_scores(norm_scores)
+                if len(pts) == 7:
+                    rs_rating_anchors = {
+                        "universe_count": len(norm_scores),
+                        "rs_ref": round(rs_ref, 4),
+                        "anchors": pts,  # [p99, p90, p70, p50, p30, p10, p2]
+                    }
+            if len(spx_closes) >= 22 and len(rs1m_stock_list) >= 100:
+                spx_1m = spx_closes[-1] / spx_closes[-22] if spx_closes[-22] > 0 else 1.0
+                norm_1m = [(w / spx_1m) * 100.0 for w in rs1m_stock_list]
+                pts_1m = build_anchors_from_scores(norm_1m)
+                if len(pts_1m) == 7:
+                    rs_1m_anchors = {
+                        "universe_count": len(norm_1m),
+                        "rs_ref": round(spx_1m, 4),
+                        "anchors": pts_1m,
+                    }
+    except Exception as exc:
+        print(f"RS ANCHORS warn: {exc}")
+
     new_high_list.sort(key=lambda x: x.get("ret_1d", x.get("ret_1m", 0)), reverse=True)
-    return {
+    res_obj = {
         "as_of": sorted(stage_days.keys())[-1] if stage_days else datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "is_sample": False,
         "universe_source": "SPY+QQQ+R2K (2,500 US stocks)",
@@ -492,6 +545,11 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
         "new_high_list": new_high_list[:150],
         "stage_6d": stage_series,
     }
+    if rs_rating_anchors:
+        res_obj["rs_rating_anchors"] = rs_rating_anchors
+    if rs_1m_anchors:
+        res_obj["rs_1m_anchors"] = rs_1m_anchors
+    return res_obj
 
 
 def _compute_index_dist_and_ftd(closes: list[float], highs: list[float], lows: list[float], vols: list[float], dates: list[str]) -> dict:

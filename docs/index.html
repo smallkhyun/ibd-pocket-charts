@@ -1268,8 +1268,8 @@ function getRsPair(tk, r) {
   const t1Ref = ((STATE.wc && STATE.wc.t1) || []).find(x => String(x.ticker || x.sym || '').toUpperCase() === sym);
   const c = (STATE.wc.charts || {})[sym] || {};
   return {
-    rs: (t1Ref && t1Ref.rs) || (r && r.rs) || c.rs_est || '—',
-    rs1m: (t1Ref && t1Ref.rs1m) || (r && r.rs1m) || c.rs1m_est || '—',
+    rs: c.rs_rating ?? (t1Ref && t1Ref.rs) ?? (r && r.rs) ?? c.rs_est ?? '—',
+    rs1m: c.rs1m_est ?? (t1Ref && t1Ref.rs1m) ?? (r && r.rs1m) ?? '—',
   };
 }
 function lookupEarnDate(sym) {
@@ -3587,8 +3587,8 @@ function lookupMomoRsInfo(sym, holdingRow) {
   const t1 = ((STATE.wc && STATE.wc.t1) || []).find(r => String(r.ticker || r.sym || '').toUpperCase() === tk);
   const ibd = ((STATE.wc && STATE.wc.ibd_2w) || []).find(r => String(r.ticker || r.sym || '').toUpperCase() === tk);
   const ref = t1 || ibd;
-  const rs12 = (ref && ref.rs) || ch.rs_est || (holdingRow && holdingRow.rs_est) || null;
-  const rs1m = (ref && ref.rs1m) || ch.rs1m_est || (holdingRow && holdingRow.rs1m_est) || null;
+  const rs12 = ch.rs_rating ?? (ref && ref.rs) ?? ch.rs_est ?? (holdingRow && (holdingRow.rs_rating ?? holdingRow.rs_est)) ?? null;
+  const rs1m = ch.rs1m_est ?? (ref && ref.rs1m) ?? (holdingRow && holdingRow.rs1m_est) ?? null;
   const dots = Array.isArray(ch.rs_dots) ? ch.rs_dots : (Array.isArray(ch.ohlc) ? computeFallbackRsDots(ch.ohlc, ch.rs) : []);
   const lastIdx = Array.isArray(ch.ohlc) ? ch.ohlc.length - 1 : -1;
   let dotType = (holdingRow && holdingRow.rs_dot) ? holdingRow.rs_dot : 0;

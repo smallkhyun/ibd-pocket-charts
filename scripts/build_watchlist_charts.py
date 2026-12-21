@@ -410,6 +410,34 @@ def main() -> None:
                 entry["rs"] = rs_raw
                 entry["rs_dots"] = rs_dots
                 entry.update(_compute_metrics(ohlc, sma50, rs_raw))
+
+                # Fred6725 full-market RS Rating (12M) & RS(1M) using 2,427-stock anchors
+                try:
+                    mb_path = REPO / "data/market_breadth.json"
+                    if mb_path.exists() and len(ohlc) >= 22:
+                        from scripts.rs_rating import calc_weighted_perf, compute_rs_rating
+                        mb_obj = json.loads(mb_path.read_text(encoding="utf-8"))
+                        cls_seq = [float(b[4]) for b in ohlc]
+                        anc12 = mb_obj.get("rs_rating_anchors") or {}
+                        pts12, ref12 = anc12.get("anchors") or [], float(anc12.get("rs_ref") or 0.0)
+                        if len(pts12) == 7 and ref12 > 0:
+                            rw = calc_weighted_perf(cls_seq)
+                            if rw:
+                                rr = compute_rs_rating((rw / ref12) * 100.0, pts12)
+                                if rr is not None:
+                                    entry["rs_rating"] = rr
+                                    entry["rs_est"] = int(round(rr))
+                        anc1m = mb_obj.get("rs_1m_anchors") or {}
+                        pts1m, ref1m = anc1m.get("anchors") or [], float(anc1m.get("rs_ref") or 0.0)
+                        if len(pts1m) == 7 and ref1m > 0 and cls_seq[-22] > 0:
+                            r1m_v = cls_seq[-1] / cls_seq[-22]
+                            rr1 = compute_rs_rating((r1m_v / ref1m) * 100.0, pts1m)
+                            if rr1 is not None:
+                                entry["rs1m_rating"] = rr1
+                                entry["rs1m_est"] = int(round(rr1))
+                except Exception:
+                    pass
+
                 charts[sym] = entry
                 updated += 1
             except Exception as exc:
