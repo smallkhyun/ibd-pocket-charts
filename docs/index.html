@@ -790,7 +790,7 @@ const TIER_MAP = {
   ORANGE_20_40:{ lbl:'橘燈 20%–40%', short:'橘燈', range:'20%–40%', color:'#fb923c', risk:'0.50%', dayExp:'6%', maxHeat:'3.0%', cap:'40%' },
   RED_0_20:    { lbl:'紅燈 0%–20%',  short:'紅燈', range:'0%–20%',  color:'#ff6b81', risk:'0.25%', dayExp:'0%', maxHeat:'1.5%', cap:'20%' },
 };
-const KNOWN_SEC = { PRVA:'醫療', SHOP:'科技', CPA:'工業', ANET:'科技', BBIO:'生技', PLTR:'科技', FTNT:'科技', VCEL:'生技' };
+const KNOWN_SEC = { PRVA:'醫療', SHOP:'科技', CPA:'工業', ANET:'科技', BBIO:'生技', PLTR:'科技', FTNT:'科技', VCEL:'生技', OSPN:'科技', CRWD:'科技', NTAP:'科技', CDNA:'生技', IBM:'科技', DOCU:'科技', INTA:'科技', U:'科技' };
 const SEC_COLOR = { '科技':'#f2be68', '生技':'#60a5fa', '醫療':'#38d39f', '工業':'#a78bfa', '其他':'#94a3b8' };
 
 const fmtM = (n, s=false) => { const v=Number(n||0); return (s&&v>=0?'+':'') + (v<0?'-':'') + '$' + Math.abs(Math.round(v)).toLocaleString(); };
@@ -1075,8 +1075,13 @@ function getDailyChg(tk) {
   return p ? (cur/p - 1)*100 : 0;
 }
 function getRsPair(tk, r) {
-  const c = (STATE.wc.charts || {})[tk] || {};
-  return { rs: (r && r.rs) || c.rs_est || '—', rs1m: (r && r.rs1m) || c.rs1m_est || '—' };
+  const sym = String(tk || '').toUpperCase();
+  const t1Ref = ((STATE.wc && STATE.wc.t1) || []).find(x => String(x.ticker || x.sym || '').toUpperCase() === sym);
+  const c = (STATE.wc.charts || {})[sym] || {};
+  return {
+    rs: (t1Ref && t1Ref.rs) || (r && r.rs) || c.rs_est || '—',
+    rs1m: (t1Ref && t1Ref.rs1m) || (r && r.rs1m) || c.rs1m_est || '—',
+  };
 }
 function lookupEarnDate(sym) {
   if (!sym) return '';
@@ -2164,9 +2169,10 @@ function renderPos() {
   const secRows = secEntries.map(([k,v]) => {
     const pctNav = v.val / pf.nav * 100;
     const badges = [...v.held].map(t=>`<span class="tk-badge">${t}</span>`).join('') + [...v.pend].map(t=>`<span class="tk-badge pend">${t}</span>`).join('');
+    const overCap = pctNav > 30;
     return `<div class="sec-item">
-      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;"><span><b style="color:${SEC_COLOR[k]||'#94a3b8'};">●</b> ${k}</span><b class="tnum">${pctNav.toFixed(1)}%</b></div>
-      <div style="height:5px;background:#070d17;border-radius:99px;overflow:hidden;"><div style="width:${Math.min(100,pctNav/30*100).toFixed(1)}%;height:100%;background:${SEC_COLOR[k]||'#94a3b8'};border-radius:99px;"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;"><span><b style="color:${SEC_COLOR[k]||'#94a3b8'};">●</b> ${k}${overCap?' <span class="pill pill-red" style="padding:0 6px;font-size:9.5px;">超限 &gt;30%</span>':''}</span><b class="tnum${overCap?' dn':''}">${pctNav.toFixed(1)}%</b></div>
+      <div style="height:5px;background:#070d17;border-radius:99px;overflow:hidden;"><div style="width:${Math.min(100,pctNav/30*100).toFixed(1)}%;height:100%;background:${overCap?'#fb7185':(SEC_COLOR[k]||'#94a3b8')};border-radius:99px;"></div></div>
       <div style="display:flex;flex-wrap:wrap;gap:4px;">${badges}</div>
     </div>`;
   }).join('');
@@ -2756,7 +2762,10 @@ function renderRev() {
 
   // December 2026 Monthly Calendar card (8 cols: Sun-Sat + Week)
   const dayPnlMap = {};
-  dates.forEach((d, i) => { dayPnlMap[d] = dailyPnl[i]; });
+  eq.slice(1).forEach((e, i) => {
+    const k = e.fullDate || e.date;
+    if (k) dayPnlMap[k] = dailyPnl[i];
+  });
   const refParts = (STATE.snap.as_of_date || '2026-12-18').split('-');
   const calY = Number(refParts[0]), calM = Number(refParts[1]); // 1-12
   const firstDow = new Date(calY, calM - 1, 1).getDay();
@@ -2784,12 +2793,15 @@ function renderRev() {
 
   // Activity feed
   const actRows = (STATE.revActTab === 'open' ? open : closed.concat(open)).slice(0, 12).map(x => {
-    const pnl = Number(x.realized || 0) + Number(x.unrealized || 0);
+    const rz = Number(x.realized || 0), uz = Number(x.unrealized || 0);
+    const pnl = rz + uz;
     const badgeCls = x.status === 'OPEN' ? 'open' : (pnl >= 0 ? 'win' : 'loss');
     const badgeTxt = x.status === 'OPEN' ? 'OPEN' : (pnl >= 0 ? 'WIN' : 'LOSS');
+    const mixNote = (x.status === 'OPEN' && Math.abs(rz) > 0.01)
+      ? `<div style="font-size:10px;color:#8b8b95;text-align:right;line-height:1.2;">總損益（含已實現 ${fmtM2(rz, true)}）</div>` : '';
     return `<div class="tj-act-row">
       <div style="display:flex;align-items:center;gap:8px;"><span class="tj-pill ${badgeCls}">${badgeTxt}</span><b style="color:#f4f4f4;">${x.ticker}</b></div>
-      <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:11.5px;color:#8b8b95;">${x.close_date || x.open_date || ''}</span><b class="${pnl >= 0 ? 'tj-prof' : 'tj-loss'}" style="min-width:74px;text-align:right;">${fmtM2(pnl, true)}</b></div>
+      <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:11.5px;color:#8b8b95;">${x.close_date || x.open_date || ''}</span><div style="min-width:74px;text-align:right;"><b class="${pnl >= 0 ? 'tj-prof' : 'tj-loss'}">${fmtM2(pnl, true)}</b>${mixNote}</div></div>
     </div>`;
   }).join('');
 
