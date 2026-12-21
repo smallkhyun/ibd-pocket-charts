@@ -275,6 +275,24 @@
 
   .tv-wrap { flex: 1; min-height: 0; width: 100%; border-radius: 9px; overflow: hidden; background: #090f1c; border: 1px solid rgba(148,163,184,0.12); position: relative; }
   .tv-canvas { width: 100%; height: 100%; }
+  .v2-tv-earn-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
+  .tv-e-line {
+    position: absolute; top: 0; bottom: 26px; width: 0;
+    border-left: 1px dashed rgba(242, 190, 104, 0.36);
+  }
+  .tv-e-line.beat { border-left-color: rgba(56, 211, 159, 0.36); }
+  .tv-e-line.miss { border-left-color: rgba(255, 107, 129, 0.38); }
+  .tv-e-badge {
+    position: absolute; bottom: 27px; transform: translateX(-50%);
+    width: 17px; height: 17px; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10.5px; font-weight: 900; line-height: 1;
+    background: rgba(15, 23, 42, 0.92); color: #f2be68;
+    border: 1px solid rgba(242, 190, 104, 0.72);
+    pointer-events: auto; cursor: default;
+  }
+  .tv-e-badge.beat { color: #38d39f; border-color: rgba(56, 211, 159, 0.78); }
+  .tv-e-badge.miss { color: #ff6b81; border-color: rgba(255, 107, 129, 0.78); }
   .v2-tv-hud:empty { display: none; }
   .v2-tv-hud {
     position: absolute; top: 6px; left: 6px; z-index: 6;
@@ -1017,7 +1035,7 @@ const STATE = {
   repScope: 'all', // all | closed
   repSort: { col: 'date', dir: -1 },
   rulQ: '',
-  snap: null, orders: null, wc: null, trades: [], rules: null, breadth: null,
+  snap: null, orders: null, wc: null, trades: [], rules: null, breadth: null, fund: {},
   poolData: null, poolQuery: '', poolFilter: 'all', scrRsMode: 'rs1m', sparkMode: (function(){ try { return localStorage.getItem('pm_spark_mode') === '1M' ? '1M' : '2M'; } catch(_) { return '2M'; } })(),
   poolCharts: {}, poolShardsLoaded: {}, poolShardsPending: {},
 };
@@ -1656,6 +1674,7 @@ function renderScr() {
         </div>
         <div class="tv-wrap">
           <div class="tv-canvas" id="tvCanvas"></div>
+          <div class="v2-tv-earn-layer" id="earnLayer"></div>
           <div class="v2-tv-hud" id="tvHud"></div>
           <div class="v2-tv-line-tag bp" id="bpTag">買點</div>
           <div class="v2-tv-line-tag sl" id="slTag">-7.0%</div>
@@ -2118,8 +2137,8 @@ function mountTv() {
   if (!x) return;
   const ch = (STATE.wc.charts || {})[x.sym] || (STATE.tmlCharts || {})[x.sym] || (_momoCharts || {})[x.sym] || (STATE.poolCharts || {})[x.sym];
   const LWC = window.LightweightCharts;
-  const bpTag = document.getElementById('bpTag'), slTag = document.getElementById('slTag'), rsTip = document.getElementById('rsTip'), volBadge = document.getElementById('volBadge'), hud = document.getElementById('tvHud');
-  el.innerHTML = ''; if (hud) hud.innerHTML = '';
+  const bpTag = document.getElementById('bpTag'), slTag = document.getElementById('slTag'), rsTip = document.getElementById('rsTip'), volBadge = document.getElementById('volBadge'), hud = document.getElementById('tvHud'), earnLayer = document.getElementById('earnLayer');
+  el.innerHTML = ''; if (hud) hud.innerHTML = ''; if (earnLayer) earnLayer.innerHTML = '';
   bpTag.style.display = slTag.style.display = rsTip.style.display = volBadge.style.display = 'none';
   if (!ch || !ch.ohlc || !ch.ohlc.length) {
     const sk = getPoolShardKey(x.sym);
@@ -2259,12 +2278,50 @@ function mountTv() {
   volBadge.innerHTML = `<div style="color:#eef2f7;">${fmtVol(lastBar.volume)}</div><div style="color:${volDiff>=0?'#38d39f':'#94a3b8'};">${volDiff>=0?'+':''}${volDiff}%</div>`;
   volBadge.style.display = 'block';
 
+  // Map historical earnings dates (from fundamentals.json) onto visible viewBars
+  const earnMarkers = [];
+  const fRec = (STATE.fund || {})[x.sym];
+  const rawEarns = (fRec && Array.isArray(fRec.earnings_dates)) ? fRec.earnings_dates : [];
+  if (rawEarns.length && viewBars.length) {
+    const firstT = viewBars[0].time, lastT = viewBars[viewBars.length - 1].time;
+    const seenIdx = new Set();
+    rawEarns.forEach(ev => {
+      const d = ev && ev.d ? String(ev.d).slice(0, 10) : '';
+      if (!d || d < firstT || d > lastT) return;
+      let idx = -1;
+      for (let i = 0; i < viewBars.length; i++) {
+        if (viewBars[i].time >= d) { idx = i; break; }
+      }
+      if (idx < 0 || seenIdx.has(idx)) return;
+      seenIdx.add(idx);
+      const s = ev.s != null && isFinite(Number(ev.s)) ? Number(ev.s) : null;
+      const cls = s == null ? '' : (s >= 0 ? 'beat' : 'miss');
+      const tip = `財報 ${d}${s != null ? ` (EPS ${s >= 0 ? '+' : ''}${s.toFixed(1)}%)` : ''}`;
+      earnMarkers.push({ idx, cls, tip });
+    });
+  }
+
   const syncOverlays = () => {
     if (!tvChart) return;
     const axisW = Math.max(48, Math.round(tvChart.priceScale('right').width() || 54));
     bpTag.style.right = (axisW + 2) + 'px';
     slTag.style.right = (axisW + 2) + 'px';
     volBadge.style.right = (axisW + 6) + 'px';
+    if (earnLayer) {
+      if (earnMarkers.length && el.clientHeight >= 150) {
+        let eHtml = '';
+        for (let i = 0; i < earnMarkers.length; i++) {
+          const em = earnMarkers[i];
+          const xPos = tvChart.timeScale().logicalToCoordinate(em.idx);
+          if (xPos == null || xPos < 8 || xPos > el.clientWidth - axisW - 8) continue;
+          const xp = Math.round(xPos);
+          eHtml += `<div class="tv-e-line ${em.cls}" style="left:${xp}px;"></div><div class="tv-e-badge ${em.cls}" style="left:${xp}px;" title="${em.tip}">E</div>`;
+        }
+        earnLayer.innerHTML = eHtml;
+      } else {
+        earnLayer.innerHTML = '';
+      }
+    }
     if (x.pivot > 0) {
       const yBp = cs.priceToCoordinate(x.pivot);
       if (yBp != null && yBp > 14 && yBp < el.clientHeight - 36) { bpTag.style.top = yBp+'px'; bpTag.style.display = 'block'; } else bpTag.style.display = 'none';
@@ -3643,7 +3700,7 @@ async function fetchJsonl(path) {
   try { const r = await fetch(path + '?t=' + Date.now()); if (!r.ok) return []; const t = await r.text(); return t.split('\n').filter(l=>l.trim()).map(l=>JSON.parse(l)); } catch(_) { return []; }
 }
 async function boot() {
-  const [snap, orders, wc, trades, rules, breadth, journalDaily, momoRank, eventCal, tml, tmlChartsObj, poolData] = await Promise.all([
+  const [snap, orders, wc, trades, rules, breadth, journalDaily, momoRank, eventCal, tml, tmlChartsObj, poolData, fundObj] = await Promise.all([
     fetchJson('data/snapshot.json', null),
     fetchJson('data/orders_active.json', { orders:[], next_trade_date:'' }),
     fetchJson('data/watchlist_charts.json', { t1:[], ibd_2w:[], charts:{} }),
@@ -3656,8 +3713,9 @@ async function boot() {
     fetchJson('data/tml_watchlist.json', { items:[], tml_health_summary:null }),
     fetchJson('data/tml_charts.json', { charts:{} }),
     fetchJson('data/candidates_today.json', { candidates:[] }),
+    fetchJson('data/fundamentals.json', { tickers:{} }),
   ]);
-  STATE.snap = snap; STATE.orders = orders; STATE.wc = wc; STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.journalDaily = journalDaily || {}; STATE.momoRank = momoRank; STATE.eventCal = eventCal; STATE.tml = tml; STATE.tmlCharts = (tmlChartsObj && tmlChartsObj.charts) || {}; STATE.poolData = poolData;
+  STATE.snap = snap; STATE.orders = orders; STATE.wc = wc; STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.journalDaily = journalDaily || {}; STATE.momoRank = momoRank; STATE.eventCal = eventCal; STATE.tml = tml; STATE.tmlCharts = (tmlChartsObj && tmlChartsObj.charts) || {}; STATE.poolData = poolData; STATE.fund = (fundObj && fundObj.tickers) || {};
   if (!STATE.snap) return;
   updateHeader(); renderScr(); renderWar(); renderPos(); renderOrd(); renderCal(); renderRev(); renderRules();
 }

@@ -21,6 +21,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 WC_PATH = REPO / "data/watchlist_charts.json"
 ORD_PATH = REPO / "data/orders_active.json"
+TML_PATH = REPO / "data/tml_watchlist.json"
 OUT_PATHS = [REPO / "data/fundamentals.json", REPO / "docs/data/fundamentals.json"]
 
 
@@ -82,6 +83,32 @@ def _extract_next_earnings(tkr) -> str | None:
     except Exception:
         pass
     return None
+
+
+def _extract_earnings_history(tkr) -> list[dict]:
+    """Return recent quarterly earnings dates (past ~15m + next) as [{d: 'YYYY-MM-DD', s: surprise_pct|None}]."""
+    out: list[dict] = []
+    seen: set[str] = set()
+    try:
+        edf = tkr.get_earnings_dates(limit=10)
+        if edf is not None and not edf.empty:
+            for idx, row in edf.iterrows():
+                d_str = str(idx)[:10]
+                if len(d_str) != 10 or d_str in seen:
+                    continue
+                seen.add(d_str)
+                surp = None
+                for col in ("Surprise(%)", "Surprise %", "surprisePercent"):
+                    if col in row.index:
+                        val = _safe_num(row[col])
+                        if val is not None:
+                            surp = round(val, 1)
+                            break
+                out.append({"d": d_str, "s": surp})
+    except Exception:
+        pass
+    out.sort(key=lambda x: x["d"])
+    return out[-8:]
 
 
 def _extract_implied_move(tkr, price: float | None) -> float | None:
@@ -148,6 +175,12 @@ def load_tickers() -> list[str]:
         for o in od.get("orders") or []:
             if o.get("ticker"):
                 syms.add(str(o["ticker"]).upper().strip())
+    if TML_PATH.exists():
+        td = json.loads(TML_PATH.read_text(encoding="utf-8"))
+        for it in td.get("items") or []:
+            tk = it.get("ticker") or it.get("symbol")
+            if tk:
+                syms.add(str(tk).upper().strip())
     return sorted(s for s in syms if s)
 
 
@@ -172,6 +205,7 @@ def main() -> None:
             "rev_yoy_q1": None,
             "rev_yoy_q2": None,
             "next_earnings_date": None,
+            "earnings_dates": [],
             "t5_blackout": False,
             "implied_move_pct": None,
         }
@@ -185,6 +219,7 @@ def main() -> None:
             rec["rev_yoy_q1"] = rq1
             rec["rev_yoy_q2"] = rq2
             rec["next_earnings_date"] = _extract_next_earnings(t)
+            rec["earnings_dates"] = _extract_earnings_history(t)
             rec["t5_blackout"] = _is_t5_blackout(rec["next_earnings_date"])
             price = None
             try:
