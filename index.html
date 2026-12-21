@@ -283,6 +283,24 @@
   }
   .tv-al-btn.on { color: var(--blue); border-color: rgba(96,165,250,0.55); background: rgba(30,58,138,0.55); }
 
+  /* ==================== TML LEADER TAB & MARKET HEALTH BAR ==================== */
+  .tml-st { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
+  .tml-st.strong { background: rgba(56,211,159,.15); color: #38d39f; border: 1px solid rgba(56,211,159,.35); }
+  .tml-st.pullback { background: rgba(242,190,104,.15); color: #f2be68; border: 1px solid rgba(242,190,104,.35); }
+  .tml-st.warn { background: rgba(255,107,129,.16); color: #ff6b81; border: 1px solid rgba(255,107,129,.4); }
+  .tml-health-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: linear-gradient(135deg, rgba(16,24,40,.92), rgba(11,18,32,.96));
+    border: 1px solid var(--line-2); border-radius: 12px; padding: 11px 14px;
+    margin-bottom: 10px; cursor: pointer; transition: border-color .15s;
+  }
+  .tml-health-bar:hover { border-color: rgba(96,165,250,.48); }
+  .tml-health-bar.is-warn { border-color: rgba(255,107,129,.55); background: linear-gradient(135deg, rgba(45,18,28,.72), rgba(15,20,34,.95)); }
+  .tml-hb-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tml-hb-title { font-size: 13.5px; font-weight: 800; color: #f8fafc; }
+  .tml-hb-metrics { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: #cbd5e1; font-variant-numeric: tabular-nums; }
+  .tml-hb-metrics b { color: #f8fafc; }
+  .tml-momo-tag { color: #93c5fd; font-weight: 700; }
   /* ==================== 7. RULES (Enhanced Readability Layout) ==================== */
   .rul-wrap { display: flex; flex-direction: column; gap: 16px; max-width: 960px; width: 100%; }
   .rul-hero {
@@ -1239,6 +1257,29 @@ function getScrRows() {
     });
     return out;
   }
+  if (STATE.scrPool === 'tml') {
+    const items = (STATE.tml && STATE.tml.items) || [];
+    return items.map(r => {
+      const rp = getRsPair(r.symbol, { rs1m: r.rs_1m, rs: r.rs_score });
+      return {
+        sym: r.symbol,
+        ind: `${r.sector_zh || r.sector || ''} · ${r.momo_lamps || 0}燈 · D${r.days_in_tml || 1}`,
+        dt: r.tml_status || '領袖強勢',
+        close: Number(r.close || 0),
+        pivot: Number(r.buy_point || 0),
+        sl: Number(r.initial_sl || (r.buy_point ? Number(r.buy_point) * 0.93 : 0)),
+        dist: r.dist_21e_pct != null ? Number(r.dist_21e_pct) : 0,
+        dist50: r.dist_50s_pct != null ? Number(r.dist_50s_pct) : 0,
+        chg: r.chg_1d != null ? Number(r.chg_1d) : getDailyChg(r.symbol),
+        rs1m: rp.rs1m,
+        rs: rp.rs,
+        rsDot: r.rs_dot_label || 'NONE',
+        tmlStatus: r.tml_status || '領袖強勢',
+        daysInTml: r.days_in_tml || 1,
+        pctSince: r.pct_since_added != null ? Number(r.pct_since_added) : 0,
+      };
+    });
+  }
   const src = STATE.scrPool === 't1' ? (wc.t1 || []) : (wc.ibd_2w || []);
   return src.map(r => Object.assign({
     sym: r.ticker,
@@ -1267,10 +1308,13 @@ function renderScr() {
   const rows = getScrRows();
   if (!rows.find(r => r.sym === STATE.selTk) && rows.length) STATE.selTk = rows[0].sym;
   const inZone = d => d >= -5 && d <= 2;
-  const go = STATE.scrPool === 'pos' ? rows : rows.filter(x => inZone(x.dist));
-  const wait = STATE.scrPool === 'pos' ? [] : rows.filter(x => !inZone(x.dist));
-  const rsDotHtml = sym => {
-    const ch = ((STATE.wc && STATE.wc.charts) || {})[sym];
+  const isTml = STATE.scrPool === 'tml';
+  const go = (STATE.scrPool === 'pos' || isTml) ? rows : rows.filter(x => inZone(x.dist));
+  const wait = (STATE.scrPool === 'pos' || isTml) ? [] : rows.filter(x => !inZone(x.dist));
+  const rsDotHtml = (sym, explicitDot) => {
+    if (explicitDot === 'RSNHBP') return '<i class="rs-dot bp" title="RSNHBP"></i>';
+    if (explicitDot === 'RSNH') return '<i class="rs-dot nh" title="RSNH"></i>';
+    const ch = ((STATE.wc && STATE.wc.charts) || {})[sym] || ((STATE.tmlCharts || {})[sym]);
     if (!ch || !ch.ohlc || !ch.ohlc.length || !Array.isArray(ch.rs_dots)) return '';
     const lastIdx = ch.ohlc.length - 1;
     const hit = ch.rs_dots.find(d => Array.isArray(d) && d[0] === lastIdx);
@@ -1279,7 +1323,17 @@ function renderScr() {
     if (hit[1] === 1) return '<i class="rs-dot nh" title="RSNH"></i>';
     return '';
   };
-  const rowHtml = x => `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
+  const tmlBadge = st => {
+    const cls = st === '警戒' ? 'warn' : (st === '回測21E觀察' ? 'pullback' : 'strong');
+    const lbl = st === '回測21E觀察' ? '回測21E' : st;
+    return `<span class="tml-st ${cls}">${lbl}</span>`;
+  };
+  const rowHtml = x => isTml ? `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
+    <div><div class="sym">${x.sym}<span class="rs-pill">${x.rs1m}</span>${rsDotHtml(x.sym, x.rsDot)}</div><div class="ind">${x.ind}</div></div>
+    <div class="num">${tmlBadge(x.tmlStatus)}</div>
+    <div class="num ${x.dist>=0?'up':'dn'}">${fmtPct(x.dist,1)}</div>
+    <div class="num ${x.dist50>=0?'up':'dn'}">${fmtPct(x.dist50,1)}</div>
+  </button>` : `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
     <div><div class="sym">${x.sym}<span class="rs-pill">${x.rs1m}</span>${rsDotHtml(x.sym)}</div><div class="ind">${x.ind} · ${x.dt}</div></div>
     <div class="num">$${x.close.toFixed(2)}</div>
     <div class="num ${x.chg>=0?'up':'dn'}">${fmtPct(x.chg)}</div>
@@ -1293,19 +1347,22 @@ function renderScr() {
           <button class="subtab ${STATE.scrPool==='pos'?'active':''}" onclick="STATE.scrPool='pos';renderScr();">持倉<span class="cnt-chip">${uniqPos}</span></button>
           <button class="subtab ${STATE.scrPool==='t1'?'active':''}" onclick="STATE.scrPool='t1';renderScr();">自選<span class="cnt-chip">${(wc.t1||[]).length}</span></button>
           <button class="subtab ${STATE.scrPool==='ibd'?'active':''}" onclick="STATE.scrPool='ibd';renderScr();">IBD<span class="cnt-chip">${(wc.ibd_2w||[]).length}</span></button>
+          <button class="subtab ${STATE.scrPool==='tml'?'active':''}" onclick="STATE.scrPool='tml';renderScr();">TML<span class="cnt-chip">${((STATE.tml&&STATE.tml.items)||[]).length}</span></button>
         </div>
         <div class="table-card">
-          <div class="thead"><div class="th-sym-wrap"><span>代號</span><button type="button" class="th-sort ${STATE.scrSortKey==='rs1m'?'on':''}" onclick="cycleScrSort('rs1m')">RS(1M) ${scrSortArr('rs1m')}</button></div><span class="r">現價</span><button type="button" class="th-sort r ${STATE.scrSortKey==='chg'?'on':''}" onclick="cycleScrSort('chg')">漲跌 ${scrSortArr('chg')}</button><button type="button" class="th-sort r ${STATE.scrSortKey==='dist'?'on':''}" onclick="cycleScrSort('dist')">距買點 ${scrSortArr('dist')}</button></div>
+          ${isTml
+            ? `<div class="thead"><div class="th-sym-wrap"><span>代號</span><button type="button" class="th-sort ${STATE.scrSortKey==='rs1m'?'on':''}" onclick="cycleScrSort('rs1m')">RS(1M) ${scrSortArr('rs1m')}</button></div><span class="r">狀態</span><button type="button" class="th-sort r ${STATE.scrSortKey==='dist'?'on':''}" onclick="cycleScrSort('dist')">21E% ${scrSortArr('dist')}</button><button type="button" class="th-sort r ${STATE.scrSortKey==='dist50'?'on':''}" onclick="cycleScrSort('dist50')">50S% ${scrSortArr('dist50')}</button></div>`
+            : `<div class="thead"><div class="th-sym-wrap"><span>代號</span><button type="button" class="th-sort ${STATE.scrSortKey==='rs1m'?'on':''}" onclick="cycleScrSort('rs1m')">RS(1M) ${scrSortArr('rs1m')}</button></div><span class="r">現價</span><button type="button" class="th-sort r ${STATE.scrSortKey==='chg'?'on':''}" onclick="cycleScrSort('chg')">漲跌 ${scrSortArr('chg')}</button><button type="button" class="th-sort r ${STATE.scrSortKey==='dist'?'on':''}" onclick="cycleScrSort('dist')">距買點 ${scrSortArr('dist')}</button></div>`}
           <div class="tbl-scroll">
             ${STATE.scrSortKey ? (() => {
               const k = STATE.scrSortKey, d = STATE.scrSortDir;
               const num = v => { const n = Number(v); return isFinite(n) ? n : -999999; };
               const sorted = rows.slice().sort((a, b) => (num(a[k]) - num(b[k])) * d);
-              const lbl = { rs1m:'RS(1M)', chg:'漲跌幅', dist:'距買點' }[k] || k;
+              const lbl = { rs1m:'RS(1M)', chg:'漲跌幅', dist:(isTml?'距21E%':'距買點'), dist50:'距50S%' }[k] || k;
               return `<div class="grp-bar sort"><span>依 ${lbl} ${d===-1?'由高到低':'由低到高'}</span><span>${sorted.length} 檔</span></div>` + sorted.map(rowHtml).join('');
             })() : `
-              <div class="grp-bar go"><span>${STATE.scrPool==='pos'?'持倉部位':'可出手區（-5%～+2%）'}</span><span>${go.length} 檔</span></div>
-              ${go.map(rowHtml).join('')}
+              <div class="grp-bar go"><span>${STATE.scrPool==='pos'?'持倉部位':(isTml?'TML 核心領袖池':'可出手區（-5%～+2%）')}</span><span>${go.length} 檔</span></div>
+              ${go.length ? go.map(rowHtml).join('') : '<div style="padding:18px;text-align:center;color:var(--dim);font-size:12.5px;">目前無符合名單</div>'}
               ${wait.length ? `<div class="grp-bar wait"><span>觀察蓄勢</span><span>${wait.length} 檔</span></div>${wait.map(rowHtml).join('')}` : ''}
             `}
           </div>
@@ -1715,7 +1772,7 @@ function mountTv() {
   const rows = getScrRows();
   const x = rows.find(r => r.sym === STATE.selTk) || rows[0];
   if (!x) return;
-  const ch = (STATE.wc.charts || {})[x.sym];
+  const ch = (STATE.wc.charts || {})[x.sym] || (STATE.tmlCharts || {})[x.sym];
   const LWC = window.LightweightCharts;
   const bpTag = document.getElementById('bpTag'), slTag = document.getElementById('slTag'), rsTip = document.getElementById('rsTip'), volBadge = document.getElementById('volBadge'), hud = document.getElementById('tvHud');
   el.innerHTML = ''; if (hud) hud.innerHTML = '';
@@ -2176,6 +2233,25 @@ function renderWar() {
       </div>
     </div>
     ${buildIndexDiffusionHtml()}
+    ${(() => {
+      const th = STATE.tml && STATE.tml.tml_health_summary;
+      if (!th) return '';
+      const isWarn = Boolean(th.leader_breadth_warning);
+      const addN = (th.added_today || []).length;
+      const remN = (th.removed_today || []).length;
+      return `<div class="tml-health-bar${isWarn?' is-warn':''}" onclick="STATE.scrPool='tml';setTab('scr');renderScr();" title="點擊前往選股雷達 → TML 領袖池">
+        <div class="tml-hb-left">
+          <span class="tml-hb-title">TML 領袖健康度</span>
+          <span class="pill ${isWarn?'earn-crit':'pill-green'}" style="font-size:11px;">${isWarn?'領袖廣度警戒':'多頭健康'}</span>
+        </div>
+        <div class="tml-hb-metrics">
+          <span>檔數 <b>${th.total_count||0}</b></span>
+          <span>站上21E <b class="${(th.above_21e_pct||0)>=50?'up':'dn'}">${(th.above_21e_pct||0).toFixed(1)}%</b></span>
+          <span>站上50S <b>${(th.above_50s_pct||0).toFixed(1)}%</b></span>
+          <span>異動 <b class="up">+${addN}</b> / <b class="${remN>=3?'dn':''}">-${remN}</b></span>
+        </div>
+      </div>`;
+    })()}
     <div class="breadth-head">
       <span class="breadth-title">市場廣度</span>
       <span class="breadth-badge">${br && !br.is_sample ? '全市場（正式）' : '自動排程'}</span>
@@ -3195,7 +3271,7 @@ async function fetchJsonl(path) {
   try { const r = await fetch(path + '?t=' + Date.now()); if (!r.ok) return []; const t = await r.text(); return t.split('\n').filter(l=>l.trim()).map(l=>JSON.parse(l)); } catch(_) { return []; }
 }
 async function boot() {
-  const [snap, orders, wc, trades, rules, breadth, journalDaily, momoRank, eventCal] = await Promise.all([
+  const [snap, orders, wc, trades, rules, breadth, journalDaily, momoRank, eventCal, tml, tmlChartsObj] = await Promise.all([
     fetchJson('data/snapshot.json', null),
     fetchJson('data/orders_active.json', { orders:[], next_trade_date:'' }),
     fetchJson('data/watchlist_charts.json', { t1:[], ibd_2w:[], charts:{} }),
@@ -3205,8 +3281,10 @@ async function boot() {
     fetchJson('data/journal_daily.json', {}),
     fetchJson('data/momo_rank.json', null),
     fetchJson('data/event_calendar.json', null),
+    fetchJson('data/tml_watchlist.json', { items:[], tml_health_summary:null }),
+    fetchJson('data/tml_charts.json', { charts:{} }),
   ]);
-  STATE.snap = snap; STATE.orders = orders; STATE.wc = wc; STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.journalDaily = journalDaily || {}; STATE.momoRank = momoRank; STATE.eventCal = eventCal;
+  STATE.snap = snap; STATE.orders = orders; STATE.wc = wc; STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.journalDaily = journalDaily || {}; STATE.momoRank = momoRank; STATE.eventCal = eventCal; STATE.tml = tml; STATE.tmlCharts = (tmlChartsObj && tmlChartsObj.charts) || {};
   if (!STATE.snap) return;
   updateHeader(); renderScr(); renderWar(); renderPos(); renderOrd(); renderCal(); renderRev(); renderRules();
 }

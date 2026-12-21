@@ -46,6 +46,8 @@ jobs:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           GOOGLE_DRIVE_CONFIG_JSON: ${{ secrets.GOOGLE_DRIVE_CONFIG_JSON }}
         run: python3 scripts/run_screener_pool.py
+      - name: Step 4b1 - Build autonomous TML leader watchlist (hysteresis 10-20)
+        run: python3 scripts/build_tml_watchlist.py
       - name: Step 4b2 - Export full 8-tab B2 Excel in /tmp/ and upload to private Drive
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
@@ -66,8 +68,8 @@ jobs:
           python3 scripts/build_daily_briefing.py
       - name: Step 5 - Hard exit gate (07A)
         run: python3 scripts/validate_gates.py --stage 07a
-      - name: Step 6 - Verify PR #5 auto-settle, replay & P0/P2 risk/audit tests
-        run: PYTHONPATH=. python3 -m unittest tests/test_auto_settle.py tests/test_replay_verification.py tests/test_risk_and_audit.py -v
+      - name: Step 6 - Verify PR #5 auto-settle, replay, P0/P2 risk/audit & TML tests
+        run: PYTHONPATH=. python3 -m unittest tests/test_auto_settle.py tests/test_replay_verification.py tests/test_risk_and_audit.py tests/test_tml_watchlist.py -v
       - name: Step 7 - Commit updated data artifacts
         run: |
           if [ -n "$(git status --porcelain data/ docs/data/ 2>/dev/null)" ]; then
@@ -81,7 +83,9 @@ jobs:
                     data/momo_rank.json docs/data/momo_rank.json \
                     data/momo_holdings.json docs/data/momo_holdings.json \
                     data/momo_charts.json docs/data/momo_charts.json \
-                    data/candidates_today.json docs/data/candidates_today.json
+                    data/candidates_today.json docs/data/candidates_today.json \
+                    data/tml_watchlist.json docs/data/tml_watchlist.json \
+                    data/tml_charts.json docs/data/tml_charts.json
             git commit -m "chore(07a): update daily breadth, charts, fundamentals, alerts, and candidates"
             git pull --rebase origin main
             git push

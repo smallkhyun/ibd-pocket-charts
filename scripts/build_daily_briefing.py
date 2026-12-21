@@ -35,6 +35,7 @@ def main() -> None:
         momo = _read_json(REPO / "data/momo_rank.json", {})
         alerts = _read_json(REPO / "data/position_alerts.json", {})
         cands = _read_json(REPO / "data/candidates_today.json", {})
+        tml = _read_json(REPO / "data/tml_watchlist.json", {})
         risk = _read_json(TMP_RISK, {"data_quality": "PARTIAL", "recommendation": "HALTED"})
         pta = _read_json(TMP_PTA, {"closed_count": 0, "sample_status": "accumulating"})
 
@@ -66,6 +67,8 @@ def main() -> None:
             "positions_audit": alerts,
             "candidates_passed_12": passed,
             "candidates_top30": all_cands[:30],
+            "tml_watchlist": tml.get("items") or [],
+            "tml_health_summary": tml.get("tml_health_summary") or {},
             "pta_metrics": pta,
         }
         TMP_BRIEF.write_text(json.dumps(brief, ensure_ascii=False, indent=2), encoding="utf-8")
