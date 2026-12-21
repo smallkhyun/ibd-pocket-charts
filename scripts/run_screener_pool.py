@@ -438,18 +438,42 @@ def main() -> None:
                 r1m = (cl / closes[-22] - 1.0) if len(closes) >= 22 else 0.0
                 rs_weighted = 0.4 * r3 + 0.2 * r6 + 0.2 * r9 + 0.2 * r12
 
-                # RS New High detection vs ^GSPC
+                # P1 structure: base_depth_pct (35d), base_stage proxy, rmv_5, volume_footprints
+                hi35 = max(highs[-35:])
+                lo35 = min(lows[-35:])
+                base_depth_pct = round((hi35 - lo35) / hi35 * 100.0, 2) if hi35 > 0 else 0.0
+                if sma150 is not None and sma150 > 0:
+                    ext150 = (cl / sma150 - 1.0) * 100.0
+                    base_stage = 1 if ext150 <= 22.0 else (2 if ext150 <= 45.0 else 3)
+                else:
+                    base_stage = 1
+                rngs5 = [(highs[i] - lows[i]) / closes[i] * 100.0 for i in range(-5, 0) if closes[i] > 0]
+                rmv_5 = round(sum(rngs5) / len(rngs5), 2) if rngs5 else None
+                vol_fps: list[str] = []
+                max_v_year = max(vols[-252:]) if len(vols) >= 252 else max(vols)
+                if vols[-1] >= max_v_year * 0.999 and cl >= closes[-2]:
+                    vol_fps.append("HVE")
+                elif len(vols) >= 22 and vols[-1] >= max(vols[-22:-1]) * 0.999 and cl >= closes[-2]:
+                    vol_fps.append("HV1")
+                down_vols_10 = [vols[i] for i in range(-11, -1) if closes[i] < closes[i - 1]]
+                if down_vols_10 and vols[-1] > max(down_vols_10) and cl > closes[-2]:
+                    vol_fps.append("Pocket Pivot")
+
+                # RS New High / RS New High Before Price detection vs ^GSPC
                 rs_line = []
                 for dt_s, c_val in zip(dates, closes):
                     bc = bench_close.get(dt_s)
                     if bc and bc > 0:
                         rs_line.append((c_val / bc, c_val))
                 rsnh_group = False
+                rs_dot_label = "NONE"
                 if len(rs_line) >= 30:
                     cur_rs = rs_line[-1][0]
                     max_rs = max(x[0] for x in rs_line)
+                    max_px = max(x[1] for x in rs_line)
                     if cur_rs >= max_rs * 0.998:
                         rsnh_group = True
+                        rs_dot_label = "RSNHBP" if cl < max_px * 0.995 else "RSNH"
 
                 raw_rows.append({
                     "symbol": sym,
@@ -464,6 +488,11 @@ def main() -> None:
                     "rs_weighted": rs_weighted,
                     "rs_1m_raw": r1m,
                     "rsnh_group": rsnh_group,
+                    "rs_dot_label": rs_dot_label,
+                    "base_stage": base_stage,
+                    "base_depth_pct": base_depth_pct,
+                    "rmv_5": rmv_5,
+                    "volume_footprints": vol_fps,
                 })
             except Exception:
                 continue
@@ -478,6 +507,12 @@ def main() -> None:
             raw_rows[idx]["rs_score"] = max(1, min(99, round((rank + 1) / n_tot * 99)))
         for rank, idx in enumerate(by_r1):
             raw_rows[idx]["rs_1m"] = max(1, min(99, round((rank + 1) / n_tot * 99)))
+
+    # Count Stage 2 confirmed stocks per sector (P1 group chorus)
+    stage2_by_sec: dict[str, int] = {}
+    for r in raw_rows:
+        if r["weinstein_stage"] in VALID_STAGES:
+            stage2_by_sec[r["sector"]] = stage2_by_sec.get(r["sector"], 0) + 1
 
     # Evaluate exact 12 Hard Rules (AF5 formula)
     evaluated: list[dict] = []
@@ -528,6 +563,18 @@ def main() -> None:
         if t5_blackout:
             fails.append("觸犯 T+5 財報禁區")
 
+        chorus_cnt = int(stage2_by_sec.get(r["sector"], 0))
+        pyramid_plan = None
+        if bp is not None and bp > 0:
+            p1 = round(bp, 2)
+            p2 = round(bp * 1.025, 2)
+            p3 = round(bp * 1.045, 2)
+            pyramid_plan = {
+                "tranche_1": {"pct": 50, "price": p1, "stop": round(p1 * 0.93, 2)},
+                "tranche_2": {"pct": 30, "price": p2, "stop": round(p1 * 0.97, 2)},
+                "tranche_3": {"pct": 20, "price": p3, "stop": round(p1, 2)},
+            }
+
         evaluated.append({
             "symbol": sym,
             "sector": r["sector"],
@@ -545,6 +592,14 @@ def main() -> None:
             "dist_50s_pct": r["dist_50s_pct"],
             "momo_rank": momo_rank,
             "rsnh_group": rsnh_grp,
+            "rs_dot_label": r.get("rs_dot_label", "NONE"),
+            "group_chorus_count": chorus_cnt,
+            "is_group_chorus": chorus_cnt >= 3,
+            "base_stage": r.get("base_stage", 1),
+            "base_depth_pct": r.get("base_depth_pct"),
+            "rmv_5": r.get("rmv_5"),
+            "volume_footprints": r.get("volume_footprints") or [],
+            "pyramid_plan": pyramid_plan,
             "t5_blackout": t5_blackout,
             "passed_12_rules": len(fails) == 0,
             "verdict": "篩選通過確認" if len(fails) == 0 else "",
@@ -553,12 +608,36 @@ def main() -> None:
 
     # Whole 630-stock table sorted by 1M RS descending (Rule 3)
     evaluated.sort(key=lambda x: (x["rs_1m"], x["rs_score"]), reverse=True)
-    # Passed list sorted by RSNH group priority, then 1M RS descending (Rule 12)
-    passed = sorted(
-        (x for x in evaluated if x["passed_12_rules"]),
-        key=lambda x: (1 if x["rsnh_group"] else 0, x["rs_1m"], x["rs_score"]),
-        reverse=True,
-    )
+    # P1: Enrich ONLY passed candidates with brief fundamentals (graceful null fallback)
+    passed_raw = [x for x in evaluated if x["passed_12_rules"]]
+    for x in passed_raw:
+        f_item = fund.get(x["symbol"]) or {}
+        x["eps_yoy_q1"] = f_item.get("eps_yoy_q1")
+        x["eps_yoy_q2"] = f_item.get("eps_yoy_q2")
+        x["sales_yoy_q1"] = f_item.get("rev_yoy_q1")
+        x["sales_yoy_q2"] = f_item.get("rev_yoy_q2")
+        x["roe_pct"] = f_item.get("roe_pct")
+        if x["roe_pct"] is None:
+            try:
+                info = yf.Ticker(x["symbol"]).info or {}
+                roe = info.get("returnOnEquity")
+                if roe is not None:
+                    x["roe_pct"] = round(float(roe) * 100.0, 1)
+            except Exception:
+                x["roe_pct"] = None
+
+    # P1 Tie-Breaker sort: (1) RSNHBP > RSNH > NONE -> (2) Group Chorus -> (3) Base Stage 1 -> (4) Tightness (RMV/ATR) -> (5) Fundamentals
+    def _tb_key(x: dict):
+        rs_prio = 2 if x.get("rs_dot_label") == "RSNHBP" else (1 if (x.get("rs_dot_label") == "RSNH" or x.get("rsnh_group")) else 0)
+        chorus_prio = 1 if x.get("is_group_chorus") else 0
+        base_prio = 1 if x.get("base_stage") == 1 else 0
+        tight = -(float(x.get("rmv_5") or x.get("atr21_pct") or 99.0))
+        eps_v = float(x.get("eps_yoy_q1") or 0.0)
+        return (rs_prio, chorus_prio, base_prio, tight, eps_v, x["rs_1m"])
+
+    passed = sorted(passed_raw, key=_tb_key, reverse=True)
+    for idx, x in enumerate(passed, 1):
+        x["tie_breaker_rank"] = idx
 
     payload = json.dumps({
         "as_of_date": as_of,

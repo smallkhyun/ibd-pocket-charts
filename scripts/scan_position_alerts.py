@@ -1,12 +1,8 @@
 #!/usr/bin/env python3
 """
-Scan all open positions in data/snapshot.json for 6 offensive/defensive alerts:
-  - time_stop_10_14d       (holding >= 10 trading days)
-  - take_profit_2r_3r      (r_mult >= 2.0 or >= 3.0)
-  - two_close_below_ema21  (last 2 closes < ema21)
-  - two_close_below_sma50  (last 2 closes < sma50)
-  - earnings_t5_blackout   (t5_blackout == True in data/fundamentals.json)
-Outputs data/position_alerts.json and docs/data/position_alerts.json.
+P0-3: Persistent 6-point offensive/defensive position audit scanner.
+Outputs data/position_alerts.json & docs/data/position_alerts.json.
+Also preserves prior highest_price_since_entry and gap_day_low across daily runs.
 """
 from __future__ import annotations
 
@@ -22,13 +18,195 @@ FUND_PATH = REPO / "data/fundamentals.json"
 OUT_PATHS = [REPO / "data/position_alerts.json", REPO / "docs/data/position_alerts.json"]
 
 
-def _days_held(open_date: str, as_of: str) -> int:
+def _trading_days_held(open_date: str, as_of: str) -> int:
     try:
         d0 = datetime.strptime(open_date[:10], "%Y-%m-%d").date()
         d1 = datetime.strptime(as_of[:10], "%Y-%m-%d").date()
-        return max(0, (d1 - d0).days)
+        # Count weekdays between d0 and d1
+        days = max(0, (d1 - d0).days)
+        return max(0, int(round(days * 5 / 7)))
     except Exception:
         return 0
+
+
+def _consec_below_ma(ohlc: list, ma: list) -> int:
+    cnt = 0
+    for i in range(min(len(ohlc), len(ma)) - 1, -1, -1):
+        mv = ma[i]
+        if mv is None:
+            break
+        if float(ohlc[i][4]) < float(mv):
+            cnt += 1
+        else:
+            break
+    return cnt
+
+
+def _detect_reversal_candles(ohlc: list, vol_ma50: list) -> dict:
+    """Detect 4 key institutional reversal / distribution candle patterns on the latest bar."""
+    out = {
+        "downside_reversal": False,
+        "wedge_drop": False,
+        "unfilled_gap_down": False,
+        "shooting_star_2x": False,
+    }
+    if len(ohlc) < 3:
+        return out
+    o, h, l, c, v = (float(x) for x in ohlc[-1][1:6])
+    po, ph, pl, pc, pv = (float(x) for x in ohlc[-2][1:6])
+    rng = h - l
+    close_pos = ((c - l) / rng) if rng > 0 else 0.5
+    v50 = float(vol_ma50[-1]) if (vol_ma50 and vol_ma50[-1]) else pv
+
+    # 1. Downside reversal: made new 10d high, closed in bottom 25% of range and red
+    hi10 = max(float(b[2]) for b in ohlc[-10:-1]) if len(ohlc) >= 10 else ph
+    if h >= hi10 and c < pc and close_pos <= 0.25:
+        out["downside_reversal"] = True
+
+    # 2. Wedge drop: sharp drop > 2.5% on rising vol after multi-day tight drift
+    if len(ohlc) >= 5 and pc > 0 and (c / pc - 1.0) <= -0.025 and v > pv * 1.15:
+        prior_rng = max(float(b[2]) for b in ohlc[-5:-1]) - min(float(b[3]) for b in ohlc[-5:-1])
+        if prior_rng / pc <= 0.06:
+            out["wedge_drop"] = True
+
+    # 3. Unfilled gap down: high below prior low
+    if h < pl and c < pc:
+        out["unfilled_gap_down"] = True
+
+    # 4. Shooting star on >= 2x average volume
+    body = abs(c - o)
+    upper_wick = h - max(o, c)
+    if v50 > 0 and v >= 2.0 * v50 and upper_wick >= max(body * 2.0, rng * 0.55) and close_pos <= 0.35:
+        out["shooting_star_2x"] = True
+
+    return out
+
+
+def audit_single_position(
+    p: dict,
+    ch: dict,
+    f: dict,
+    as_of: str,
+    prev_state: dict | None = None,
+    regime_tier: str = "40-60%",
+) -> dict:
+    """Pure function for deterministic 6-point offensive/defensive audit (unit-testable)."""
+    sym = str(p.get("ticker") or "").upper().strip()
+    lot_id = str(p.get("lot_id") or sym)
+    open_date = str(p.get("open_date") or as_of)
+    entry = float(p.get("entry") or 0.0)
+    init_sl = float(p.get("initial_sl") or entry * 0.93)
+    active_sl = float(p.get("active_sl") or init_sl)
+    close_px = float(p.get("close") or entry)
+    is_fr = bool(p.get("is_free_roll")) or (active_sl >= entry and entry > 0)
+    tag = str(p.get("tag") or "")
+
+    ohlc = ch.get("ohlc") or []
+    ema21 = ch.get("ema21") or []
+    sma50 = ch.get("sma50") or []
+    vol_ma50 = ch.get("vol_ma50") or []
+    rs_arr = ch.get("rs") or []
+    if ohlc:
+        close_px = float(ohlc[-1][4])
+
+    # 1. Persistent highest_price_since_entry, current_r, free_roll_ready
+    prev_hi = float((prev_state or {}).get("highest_price_since_entry") or 0.0)
+    post_entry_highs = [float(b[2]) for b in ohlc if str(b[0]) >= open_date[:10]]
+    highest_since = max([entry, close_px, prev_hi] + post_entry_highs)
+    risk_per_sh = max(0.01, entry - init_sl)
+    current_r = round((close_px - entry) / risk_per_sh, 2) if entry > init_sl else float(p.get("r_mult") or 0.0)
+    gain_pct = ((close_px / entry - 1.0) * 100.0) if entry > 0 else 0.0
+    max_gain_pct = ((highest_since / entry - 1.0) * 100.0) if entry > 0 else 0.0
+    free_roll_ready = bool((current_r >= 2.0 or gain_pct >= 10.0) and not is_fr)
+
+    # 2. days_held, hold_8w_active, time_stop_flag
+    days_held = _trading_days_held(open_date, as_of)
+    hold_8w_active = bool(max_gain_pct >= 20.0 and days_held <= 40)
+    is_probe = "試單" in tag or "1/4" in tag
+    time_stop_flag = bool((is_probe and days_held >= 10 and current_r < 0.5) or (not is_probe and days_held >= 65 and current_r < 0.5))
+
+    # 3. consec_below_21e / consec_below_50s
+    consec_below_21e = _consec_below_ma(ohlc, ema21)
+    consec_below_50s = _consec_below_ma(ohlc, sma50)
+
+    # 4. gap_day_low persistence & breach flag
+    gap_day_low = (prev_state or {}).get("gap_day_low")
+    if gap_day_low is None and ohlc:
+        # Detect entry gap-up day (> +3% gap above prior close)
+        for i in range(1, len(ohlc)):
+            if str(ohlc[i][0])[:10] == open_date[:10]:
+                if float(ohlc[i - 1][4]) > 0 and float(ohlc[i][1]) >= float(ohlc[i - 1][4]) * 1.03:
+                    gap_day_low = round(float(ohlc[i][3]), 2)
+                break
+    below_gap_day_low = bool(gap_day_low is not None and close_px < float(gap_day_low))
+
+    # 5. RS below 21MA + 4 reversal candles -> defensive_signal_count
+    rs_valid = [float(x) for x in rs_arr if x is not None]
+    rs_below_21ma = False
+    if len(rs_valid) >= 21:
+        rs_ma21 = sum(rs_valid[-21:]) / 21.0
+        rs_below_21ma = bool(rs_valid[-1] < rs_ma21)
+    reversals = _detect_reversal_candles(ohlc, vol_ma50)
+    defensive_signal_count = int(rs_below_21ma) + sum(1 for v in reversals.values() if v) + int(consec_below_21e >= 2) + int(below_gap_day_low)
+
+    # 6. Earnings T-1 cushion check
+    t5 = bool(f.get("t5_blackout"))
+    days_to_earn = None
+    if f.get("next_earnings_date"):
+        try:
+            d_e = datetime.strptime(str(f["next_earnings_date"])[:10], "%Y-%m-%d").date()
+            d_n = datetime.strptime(as_of[:10], "%Y-%m-%d").date()
+            days_to_earn = (d_e - d_n).days
+        except Exception:
+            pass
+    is_green_regime = regime_tier in ("60-80%", "80-100%")
+    req_cushion = 5.0 if is_green_regime else 10.0
+    earnings_t1_cushion_ok = True if (days_to_earn is None or days_to_earn > 1) else bool(gain_pct >= req_cushion)
+
+    # Build alerts
+    alerts = []
+    if free_roll_ready:
+        alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 2R–3R 或 +10% 保護提醒（可上移 BE）"})
+    if hold_8w_active:
+        alerts.append({"code": "HOLD_8W_ACTIVE", "level": "INFO", "msg": f"15 日內漲幅達 +{max_gain_pct:.1f}% ≥ 20%，啟動 8 週持有只守 50S 規則"})
+    if time_stop_flag:
+        alerts.append({"code": "TIME_STOP", "level": "WARN", "msg": f"持有 {days_held} 交易日滯漲（{current_r:+.2f}R），檢視汰弱換強"})
+    if consec_below_21e >= 2 and not hold_8w_active:
+        alerts.append({"code": "TWO_CLOSE_BELOW_EMA21", "level": "WARN", "msg": f"連續 {consec_below_21e} 日收破 21EMA，檢視次日盤前減碼／出場"})
+    if consec_below_50s >= 2:
+        alerts.append({"code": "TWO_CLOSE_BELOW_SMA50", "level": "CRITICAL", "msg": f"連續 {consec_below_50s} 日收破 50SMA，建議次日盤前撤離"})
+    if below_gap_day_low:
+        alerts.append({"code": "BELOW_GAP_DAY_LOW", "level": "CRITICAL", "msg": f"跌破跳空日低點 ${gap_day_low:.2f}"})
+    if defensive_signal_count >= 2:
+        alerts.append({"code": "DEFENSIVE_CLUSTER", "level": "WARN", "msg": f"防守訊號累計 {defensive_signal_count} 項（RS破21MA／反轉K／破線）"})
+    if t5:
+        alerts.append({"code": "EARNINGS_T5", "level": "WARN", "msg": f"進入財報 T-5 警戒區（{f.get('next_earnings_date')}）"})
+    if not earnings_t1_cushion_ok:
+        alerts.append({"code": "EARNINGS_T1_LOW_CUSHION", "level": "CRITICAL", "msg": f"財報 T-1 浮盈 {gain_pct:.1f}% 低於安全緩衝 {req_cushion:.0f}%"})
+
+    return {
+        "lot_id": lot_id,
+        "ticker": sym,
+        "days_held": days_held,
+        "r_mult": current_r,
+        "current_r": current_r,
+        "gain_pct": round(gain_pct, 2),
+        "is_free_roll": is_fr,
+        "highest_price_since_entry": round(highest_since, 2),
+        "free_roll_ready": free_roll_ready,
+        "hold_8w_active": hold_8w_active,
+        "time_stop_flag": time_stop_flag,
+        "consec_below_21e": consec_below_21e,
+        "consec_below_50s": consec_below_50s,
+        "gap_day_low": gap_day_low,
+        "below_gap_day_low": below_gap_day_low,
+        "rs_below_21ma": rs_below_21ma,
+        **reversals,
+        "defensive_signal_count": defensive_signal_count,
+        "earnings_t1_cushion_ok": earnings_t1_cushion_ok,
+        "status": "TRIGGER" if alerts else "PASS",
+        "alerts": alerts,
+    }
 
 
 def main() -> None:
@@ -39,14 +217,20 @@ def main() -> None:
     snap = json.loads(SNAP_PATH.read_text(encoding="utf-8"))
     as_of = str(snap.get("as_of_date") or datetime.now(timezone.utc).strftime("%Y-%m-%d"))
     open_pos = ((snap.get("portfolio") or {}).get("open_positions") or [])
+    regime_tier = str(((snap.get("regime") or {}).get("tier_key")) or "40-60%")
 
-    charts = {}
-    if WC_PATH.exists():
-        charts = (json.loads(WC_PATH.read_text(encoding="utf-8")).get("charts") or {})
+    charts = json.loads(WC_PATH.read_text(encoding="utf-8")).get("charts") or {} if WC_PATH.exists() else {}
+    fund = json.loads(FUND_PATH.read_text(encoding="utf-8")).get("tickers") or {} if FUND_PATH.exists() else {}
 
-    fund = {}
-    if FUND_PATH.exists():
-        fund = (json.loads(FUND_PATH.read_text(encoding="utf-8")).get("tickers") or {})
+    # Preserve prior persisted fields (highest_price_since_entry, gap_day_low)
+    prev_map: dict[str, dict] = {}
+    if OUT_PATHS[0].exists():
+        try:
+            old = json.loads(OUT_PATHS[0].read_text(encoding="utf-8"))
+            for row in (old.get("positions") or []):
+                prev_map[str(row.get("lot_id") or row.get("ticker"))] = row
+        except Exception:
+            prev_map = {}
 
     results = []
     trigger_count = 0
@@ -55,58 +239,17 @@ def main() -> None:
         if not sym:
             continue
         lot_id = str(p.get("lot_id") or sym)
-        open_date = str(p.get("open_date") or as_of)
-        days = _days_held(open_date, as_of)
-        r_mult = float(p.get("r_mult") or 0.0)
-        is_fr = bool(p.get("is_free_roll"))
-
-        alerts = []
-        # 1. Time stop (10-14 trading days)
-        if days >= 14 and r_mult < 1.0:
-            alerts.append({"code": "TIME_STOP_14D", "level": "WARN", "msg": f"持有 {days} 天未明顯推進，檢視是否汰弱換強"})
-        elif days >= 10 and r_mult < 0.5:
-            alerts.append({"code": "TIME_STOP_10D", "level": "INFO", "msg": f"持有 {days} 天逼近 10–14 天時間停損觀察區"})
-
-        # 2. Offensive 2R / 3R scale-out / BE
-        if r_mult >= 3.0 and not is_fr:
-            alerts.append({"code": "PROFIT_3R", "level": "ACTION", "msg": f"已達 +{r_mult:.2f}R，檢查分批鎖利與移動停利"})
-        elif r_mult >= 2.0 and not is_fr:
-            alerts.append({"code": "PROFIT_2R", "level": "ACTION", "msg": f"已達 +{r_mult:.2f}R，可執行分批鎖利並上移保本 BE"})
-
-        # 3. 2 consecutive closes below EMA21 / SMA50
-        ch = charts.get(sym) or {}
-        ohlc = ch.get("ohlc") or []
-        ema21 = ch.get("ema21") or []
-        sma50 = ch.get("sma50") or []
-        if len(ohlc) >= 2 and len(ema21) >= 2 and ema21[-1] is not None and ema21[-2] is not None:
-            c1, c2 = float(ohlc[-1][4]), float(ohlc[-2][4])
-            if c1 < float(ema21[-1]) and c2 < float(ema21[-2]):
-                alerts.append({"code": "TWO_CLOSE_BELOW_EMA21", "level": "WARN", "msg": "連續兩日收盤跌破 21EMA，檢視減碼或出場"})
-        if len(ohlc) >= 2 and len(sma50) >= 2 and sma50[-1] is not None and sma50[-2] is not None:
-            c1, c2 = float(ohlc[-1][4]), float(ohlc[-2][4])
-            if c1 < float(sma50[-1]) and c2 < float(sma50[-2]):
-                alerts.append({"code": "TWO_CLOSE_BELOW_SMA50", "level": "CRITICAL", "msg": "連續兩日收盤跌破 50SMA，建議隔日盤前全數撤離"})
-
-        # 4. Earnings T-5 blackout
-        f = fund.get(sym) or {}
-        if f.get("t5_blackout"):
-            alerts.append({
-                "code": "EARNINGS_T5",
-                "level": "WARN",
-                "msg": f"進入財報 T-5 警戒區（財報日 {f.get('next_earnings_date')}，預期波動 {f.get('implied_move_pct')}%）",
-            })
-
-        if alerts:
+        res = audit_single_position(
+            p,
+            charts.get(sym) or {},
+            fund.get(sym) or {},
+            as_of,
+            prev_state=prev_map.get(lot_id),
+            regime_tier=regime_tier,
+        )
+        if res["status"] == "TRIGGER":
             trigger_count += 1
-        results.append({
-            "lot_id": lot_id,
-            "ticker": sym,
-            "days_held": days,
-            "r_mult": round(r_mult, 2),
-            "is_free_roll": is_fr,
-            "status": "TRIGGER" if alerts else "PASS",
-            "alerts": alerts,
-        })
+        results.append(res)
 
     payload = json.dumps({
         "as_of_date": as_of,

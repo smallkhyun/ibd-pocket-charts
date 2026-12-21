@@ -56,10 +56,18 @@ jobs:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           GOOGLE_DRIVE_CONFIG_JSON: ${{ secrets.GOOGLE_DRIVE_CONFIG_JSON }}
         run: python3 scripts/sync_sheets.py --mode 07a
+      - name: Step 4d - Build private account risk state, PTA metrics & upload daily_briefing_latest.json
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          GOOGLE_DRIVE_CONFIG_JSON: ${{ secrets.GOOGLE_DRIVE_CONFIG_JSON }}
+        run: |
+          python3 scripts/build_account_risk_state.py
+          python3 scripts/build_pta_metrics.py
+          python3 scripts/build_daily_briefing.py
       - name: Step 5 - Hard exit gate (07A)
         run: python3 scripts/validate_gates.py --stage 07a
-      - name: Step 6 - Verify PR #5 auto-settle & replay tests
-        run: PYTHONPATH=. python3 -m unittest tests/test_auto_settle.py tests/test_replay_verification.py -v
+      - name: Step 6 - Verify PR #5 auto-settle, replay & P0/P2 risk/audit tests
+        run: PYTHONPATH=. python3 -m unittest tests/test_auto_settle.py tests/test_replay_verification.py tests/test_risk_and_audit.py -v
       - name: Step 7 - Commit updated data artifacts
         run: |
           if [ -n "$(git status --porcelain data/ docs/data/ 2>/dev/null)" ]; then

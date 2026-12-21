@@ -494,6 +494,146 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
     }
 
 
+def _compute_index_dist_and_ftd(closes: list[float], highs: list[float], lows: list[float], vols: list[float], dates: list[str]) -> dict:
+    """Compute rolling 25-trading-day Distribution/Stalling days, rally day count, FTD state."""
+    n = len(closes)
+    if n < 30:
+        return {"dist_count_25d": 0, "stalling_count_25d": 0, "dist_dates": [], "stalling_dates": [], "nearest_expiry_days": None, "rally_day_count": 0, "latest_ftd_date": None, "ftd_gain_pct": None, "ftd_quality": None, "ftd_low_intact": None}
+
+    start_i = max(1, n - 25)
+    dist_dates: list[str] = []
+    stalling_dates: list[str] = []
+    dist_indices: list[int] = []
+    for i in range(start_i, n):
+        pc = closes[i - 1]
+        if pc <= 0:
+            continue
+        chg_pct = (closes[i] / pc - 1.0) * 100.0
+        vol_up = vols[i] > vols[i - 1]
+        rng = highs[i] - lows[i]
+        close_pos = ((closes[i] - lows[i]) / rng) if rng > 0 else 0.5
+        if chg_pct <= -0.2 and vol_up:
+            dist_dates.append(dates[i])
+            dist_indices.append(i)
+        elif 0.0 <= chg_pct < 0.4 and vol_up and close_pos <= 0.45 and highs[i] >= max(highs[max(0, i - 20) : i]) * 0.995:
+            stalling_dates.append(dates[i])
+
+    # Nearest rolling 25d expiry (trading days remaining before oldest dist day drops out)
+    nearest_expiry_days = (dist_indices[0] + 25 - (n - 1)) if dist_indices else None
+
+    # Rally day count & latest FTD (look back up to 90 bars)
+    lb_start = max(1, n - 90)
+    swing_low = closes[lb_start]
+    swing_low_idx = lb_start
+    latest_ftd_idx = None
+    ftd_gain_pct = None
+    ftd_low = None
+    rally_day = 0
+    for i in range(lb_start, n):
+        if lows[i] < swing_low:
+            swing_low = lows[i]
+            swing_low_idx = i
+            rally_day = 0
+        else:
+            if closes[i] > closes[i - 1] or rally_day > 0:
+                rally_day += 1
+            if rally_day >= 4 and closes[i - 1] > 0:
+                g = (closes[i] / closes[i - 1] - 1.0) * 100.0
+                if g >= 1.25 and vols[i] > vols[i - 1]:
+                    latest_ftd_idx = i
+                    ftd_gain_pct = round(g, 2)
+                    ftd_low = lows[i]
+    ftd_low_intact = bool(closes[-1] >= ftd_low) if ftd_low is not None else None
+    ftd_quality = ("HIGH_CONVICTION" if (ftd_gain_pct is not None and ftd_gain_pct >= 1.75) else ("VALID" if (ftd_gain_pct is not None and ftd_gain_pct >= 1.25) else None))
+    return {
+        "close": round(closes[-1], 2),
+        "dist_count_25d": len(dist_dates),
+        "stalling_count_25d": len(stalling_dates),
+        "dist_dates": dist_dates,
+        "stalling_dates": stalling_dates,
+        "nearest_expiry_days": nearest_expiry_days,
+        "rally_day_count": rally_day,
+        "latest_ftd_date": dates[latest_ftd_idx] if latest_ftd_idx is not None else None,
+        "ftd_gain_pct": ftd_gain_pct,
+        "ftd_quality": ftd_quality,
+        "ftd_low_intact": ftd_low_intact,
+    }
+
+
+def _map_exposure_tier(qqq_state: dict, spy_state: dict, qqq_cycle_broken: bool) -> dict:
+    """Map index health to official 5-tier IBD exposure matrix."""
+    d_max = max(int(qqq_state.get("dist_count_25d", 0)), int(spy_state.get("dist_count_25d", 0)))
+    ftd_ok = bool(qqq_state.get("latest_ftd_date")) and (qqq_state.get("ftd_low_intact") is not False)
+    if (not ftd_ok and d_max >= 6) or (qqq_cycle_broken and d_max >= 6):
+        return {"exposure_tier": "0-20%", "risk_per_trade_pct": 0.25, "max_open_heat_pct": 1.5, "daily_new_exposure_cap_pct": 0.0, "daily_new_heat_cap_pct": 0.0}
+    if qqq_cycle_broken or d_max >= 5:
+        return {"exposure_tier": "20-40%", "risk_per_trade_pct": 0.5, "max_open_heat_pct": 3.0, "daily_new_exposure_cap_pct": 5.0, "daily_new_heat_cap_pct": 0.5}
+    if d_max == 4 or not ftd_ok:
+        return {"exposure_tier": "40-60%", "risk_per_trade_pct": 0.75, "max_open_heat_pct": 4.5, "daily_new_exposure_cap_pct": 10.0, "daily_new_heat_cap_pct": 1.0}
+    if d_max in (2, 3):
+        return {"exposure_tier": "60-80%", "risk_per_trade_pct": 0.75, "max_open_heat_pct": 5.5, "daily_new_exposure_cap_pct": 15.0, "daily_new_heat_cap_pct": 1.5}
+    return {"exposure_tier": "80-100%", "risk_per_trade_pct": 1.0, "max_open_heat_pct": 6.5, "daily_new_exposure_cap_pct": 20.0, "daily_new_heat_cap_pct": 2.0}
+
+
+def compute_market_regime_state(yf_module=None) -> dict:
+    """Download QQQ & SPY to build structured P0-1 market_regime_state."""
+    if yf_module is None:
+        import yfinance as yf_module
+    states: dict[str, dict] = {}
+    qqq_above_21e = None
+    qqq_consec_below_21e = 0
+    qqq_21e_cycle_broken = False
+    for sym in ("QQQ", "SPY"):
+        try:
+            df = yf_module.download(sym, period="8mo", interval="1d", auto_adjust=False, progress=False)
+            if df is None or df.empty:
+                continue
+            def _col(name: str) -> list[float]:
+                s = df[name]
+                if hasattr(s, "ndim") and getattr(s, "ndim", 1) > 1:
+                    s = s.iloc[:, 0]
+                return [float(x) for x in s.dropna().values]
+            df = df.dropna()
+            closes = _col("Close")
+            highs = _col("High")
+            lows = _col("Low")
+            vols = _col("Volume")
+            dates = [d.strftime("%Y-%m-%d") for d in df.index]
+            st = _compute_index_dist_and_ftd(closes, highs, lows, vols, dates)
+            if sym == "QQQ" and len(closes) >= 22:
+                k21 = 2.0 / 22.0
+                e21_series = [sum(closes[:21]) / 21.0] * 21
+                cur = e21_series[-1]
+                for v in closes[21:]:
+                    cur = v * k21 + cur * (1.0 - k21)
+                    e21_series.append(cur)
+                qqq_above_21e = bool(closes[-1] >= e21_series[-1])
+                consec = 0
+                for i in range(len(closes) - 1, 20, -1):
+                    if closes[i] < e21_series[i]:
+                        consec += 1
+                    else:
+                        break
+                qqq_consec_below_21e = consec
+                qqq_21e_cycle_broken = bool(consec >= 2 and lows[-1] < lows[-2])
+                st["ema21"] = round(e21_series[-1], 2)
+                st["dist_21e_pct"] = round((closes[-1] / e21_series[-1] - 1.0) * 100.0, 2)
+            states[sym] = st
+        except Exception as exc:
+            print(f"REGIME {sym} warn: {exc}")
+    q_st = states.get("QQQ", {})
+    s_st = states.get("SPY", {})
+    tier = _map_exposure_tier(q_st, s_st, qqq_21e_cycle_broken)
+    return {
+        "qqq": q_st,
+        "spy": s_st,
+        "qqq_above_21e": qqq_above_21e,
+        "qqq_consec_below_21e": qqq_consec_below_21e,
+        "qqq_21e_cycle_broken": qqq_21e_cycle_broken,
+        **tier,
+    }
+
+
 def main() -> None:
     meta = fetch_universe()
     if not meta:
@@ -505,11 +645,18 @@ def main() -> None:
         print("No breadth data computed; keeping existing JSON if any.", file=sys.stderr)
         sys.exit(1)
 
+    # P0-1: append structured market_regime_state (QQQ/SPY dist days, FTD, 21E cycle, 5-tier map)
+    try:
+        result["market_regime_state"] = compute_market_regime_state()
+    except Exception as exc:
+        print(f"REGIME STATE warn: {exc}")
+
     payload = json.dumps(result, ensure_ascii=False, indent=2)
     for out in OUT_PATHS:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(payload, encoding="utf-8")
-    print(f"BREADTH OK | source={result['universe_source']} | universe={result['universe_count']} | NH={result['total_nh']} | NL={result['total_nl']}")
+    mrs = result.get("market_regime_state") or {}
+    print(f"BREADTH OK | source={result['universe_source']} | universe={result['universe_count']} | NH={result['total_nh']} | NL={result['total_nl']} | tier={mrs.get('exposure_tier')}")
 
 
 if __name__ == "__main__":
