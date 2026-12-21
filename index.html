@@ -256,9 +256,54 @@
     width: 100%; display: grid; grid-template-columns: 1.56fr 0.76fr 0.72fr 0.76fr;
     align-items: center; padding: 7px 10px; text-align: left;
     border-bottom: 1px solid rgba(148,163,184,0.08);
+    position: relative;
   }
   .trow:last-child { border-bottom: 0; }
   .trow.sel { background: rgba(96,165,250,0.13); box-shadow: inset 3px 0 0 var(--blue); }
+  .trow-act {
+    position: absolute; top: 50%; left: 3px; transform: translateY(-50%);
+    width: 19px; height: 19px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; line-height: 1;
+    border: 1px solid rgba(96,165,250,0.55); background: rgba(15,23,42,0.95); color: #93c5fd;
+    opacity: 0; pointer-events: none; transition: opacity .14s, background .14s, color .14s, transform .14s;
+    z-index: 4; cursor: pointer;
+  }
+  .trow-act.in-wl { border-color: rgba(56,211,159,0.55); color: #38d39f; }
+  .trow-act.del { border-color: rgba(255,107,129,0.55); color: #ff6b81; font-size: 12px; }
+  .trow:hover .trow-act, .trow:focus-within .trow-act, .trow.sel .trow-act {
+    opacity: 1; pointer-events: auto;
+  }
+  .trow .sym-spark-cell { transition: padding-left .12s ease; }
+  .trow:hover .sym-spark-cell, .trow:focus-within .sym-spark-cell, .trow.sel .sym-spark-cell {
+    padding-left: 18px;
+  }
+  .trow-act:hover { background: rgba(59,130,246,0.28); color: #fff; transform: translateY(-50%) scale(1.08); }
+  .trow-act.in-wl:hover { background: rgba(56,211,159,0.24); color: #6ee7b7; }
+  .trow-act.del:hover { background: rgba(255,107,129,0.28); color: #fff; }
+  .wl-bar { display: flex; align-items: center; gap: 5px; padding: 6px 8px; border-bottom: 1px solid var(--line); background: rgba(9,15,28,0.62); flex-shrink: 0; flex-wrap: nowrap; }
+  .wl-inp { flex: 1; min-width: 68px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 7px; color: var(--text); font-size: 12px; padding: 4px 7px; outline: none; text-transform: uppercase; }
+  .wl-inp:focus { border-color: rgba(96,165,250,0.55); }
+  .wl-sel { background: var(--surface-2); border: 1px solid var(--line); border-radius: 7px; color: var(--text); font-size: 11.5px; padding: 4px 5px; max-width: 96px; outline: none; }
+  .wl-btn { font-size: 11.5px; font-weight: 700; color: #93c5fd; background: rgba(96,165,250,0.14); border: 1px solid rgba(96,165,250,0.38); border-radius: 7px; padding: 4px 7px; white-space: nowrap; flex-shrink: 0; }
+  .wl-btn:hover { background: rgba(96,165,250,0.25); }
+  .wl-btn.sec { color: #cbd5e1; background: var(--surface-2); border-color: var(--line); }
+  .wl-sec-acts { display: inline-flex; align-items: center; gap: 4px; }
+  .wl-sec-btn { font-size: 10.5px; font-weight: 700; color: var(--muted); background: rgba(255,255,255,0.04); border: 1px solid rgba(148,163,184,0.2); border-radius: 5px; padding: 1px 5px; line-height: 1.3; }
+  .wl-sec-btn:hover { color: var(--text); border-color: rgba(148,163,184,0.45); }
+  .wl-sec-btn.active { color: #38d39f; border-color: rgba(56,211,159,0.45); background: rgba(56,211,159,0.12); }
+  .wl-sec-btn.danger:hover { color: #ff6b81; border-color: rgba(255,107,129,0.5); }
+  .wl-toast {
+    position: fixed; bottom: 74px; left: 50%; transform: translateX(-50%); z-index: 9998;
+    background: rgba(15,23,42,0.96); color: #eef2f7; border: 1px solid rgba(96,165,250,0.45);
+    border-radius: 999px; padding: 6px 14px; font-size: 12px; font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5); pointer-events: none; transition: opacity .2s;
+  }
+  @media (min-width: 960px) {
+    .wl-bar { padding: 8px 10px; gap: 6px; }
+    .wl-inp, .wl-sel, .wl-btn { font-size: 12.5px; padding: 5px 8px; }
+    .wl-toast { bottom: 26px; }
+  }
   .sym-spark-cell { display: flex; align-items: center; justify-content: space-between; gap: 5px; min-width: 0; }
   .sym-info { min-width: 0; flex: 1; }
   .scr-spark { width: 42px; height: 20px; flex-shrink: 0; display: block; }
@@ -1051,6 +1096,7 @@ const STATE = {
   snap: null, orders: null, wc: null, trades: [], rules: null, breadth: null, fund: {},
   poolData: null, poolQuery: '', poolFilter: 'all', scrRsMode: 'rs1m', sparkMode: (function(){ try { return localStorage.getItem('pm_spark_mode') === '1M' ? '1M' : '2M'; } catch(_) { return '2M'; } })(),
   poolCharts: {}, poolShardsLoaded: {}, poolShardsPending: {},
+  customWl: null,
 };
 let tvChart = null, tvRo = null;
 
@@ -1401,6 +1447,182 @@ function lookupZhInd4(sym, rawSecOrTheme) {
   if (/[\u4e00-\u9fff]/.test(zh)) return zh.slice(0, 4);
   return '美股成長';
 }
+function getCustomWl() {
+  if (STATE.customWl && Array.isArray(STATE.customWl.sections)) return STATE.customWl;
+  try {
+    const raw = localStorage.getItem('pm_custom_wl_v1');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.sections)) {
+        STATE.customWl = parsed;
+        return STATE.customWl;
+      }
+    }
+  } catch(_) {}
+  const seedTickers = (((STATE.wc && STATE.wc.t1) || []).map(r => String(r.ticker || '').toUpperCase()).filter(Boolean));
+  STATE.customWl = {
+    sections: [{ id: 'sec_default', name: '核心追蹤', tickers: Array.from(new Set(seedTickers)) }],
+    activeAddSec: 'sec_default',
+  };
+  saveCustomWl();
+  return STATE.customWl;
+}
+function saveCustomWl() {
+  try { localStorage.setItem('pm_custom_wl_v1', JSON.stringify(STATE.customWl)); } catch(_) {}
+}
+function getCustomWlSet() {
+  const wl = getCustomWl();
+  const s = new Set();
+  (wl.sections || []).forEach(sec => (sec.tickers || []).forEach(t => s.add(String(t).toUpperCase())));
+  return s;
+}
+function showWlToast(msg) {
+  let el = document.getElementById('wlToast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'wlToast';
+    el.className = 'wl-toast';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.opacity = '1';
+  clearTimeout(window._wlToastTimer);
+  window._wlToastTimer = setTimeout(() => { el.style.opacity = '0'; }, 1800);
+}
+function resolveTickerRow(symRaw, secId) {
+  const sym = String(symRaw || '').trim().toUpperCase();
+  const wc = STATE.wc || {};
+  const poolHit = ((STATE.poolData && STATE.poolData.candidates) || []).find(p => String(p.symbol || p.ticker || '').toUpperCase() === sym);
+  const wcHit = (wc.ibd_2w || []).find(r => String(r.ticker || '').toUpperCase() === sym) || (wc.t1 || []).find(r => String(r.ticker || '').toUpperCase() === sym);
+  const tmlHit = ((STATE.tml && STATE.tml.items) || []).find(r => String(r.ticker || r.symbol || '').toUpperCase() === sym);
+  const posHit = ((STATE.snap && STATE.snap.portfolio && STATE.snap.portfolio.open_positions) || []).find(p => String(p.ticker || '').toUpperCase() === sym);
+  const src = poolHit || tmlHit || wcHit || posHit || {};
+  const cl = Number((poolHit && poolHit.close) || (wcHit && wcHit.close) || (tmlHit && tmlHit.close) || (posHit && posHit.close) || 0);
+  const bp = Number((wcHit && wcHit.buy_point) || (poolHit && (poolHit.buy_point || poolHit.auto_buy_point)) || (tmlHit && tmlHit.buy_point) || 0);
+  const sl = Number((wcHit && wcHit.initial_sl) || (tmlHit && tmlHit.initial_sl) || (poolHit && poolHit.auto_initial_sl) || (bp > 0 ? (bp * 0.93).toFixed(2) : 0));
+  const distBp = (wcHit && wcHit.dist_pct != null) ? Number(wcHit.dist_pct)
+    : (poolHit && poolHit.dist_to_bp_pct != null ? Number(poolHit.dist_to_bp_pct)
+    : (poolHit && poolHit.auto_dist_pct != null ? Number(poolHit.auto_dist_pct)
+    : ((cl > 0 && bp > 0) ? ((cl / bp - 1) * 100) : null)));
+  const chObj = ((wc.charts) || {})[sym] || ((STATE.tmlCharts || {})[sym]) || (_momoCharts || {})[sym] || ((STATE.poolCharts || {})[sym]);
+  const chgVal = (poolHit && poolHit.chg_1d != null) ? Number(poolHit.chg_1d)
+    : ((tmlHit && tmlHit.chg_1d != null) ? Number(tmlHit.chg_1d)
+    : ((chObj && Array.isArray(chObj.ohlc) && chObj.ohlc.length >= 2)
+      ? ((Number(chObj.ohlc[chObj.ohlc.length-1][4]) / Number(chObj.ohlc[chObj.ohlc.length-2][4]) - 1) * 100)
+      : (getDailyChg(sym) || null)));
+  const rsSrc = poolHit ? { rs1m: poolHit.rs_1m, rs: poolHit.rs_score } : (wcHit || tmlHit || null);
+  const rp = getRsPair(sym, rsSrc);
+  const dot = poolHit ? String(poolHit.rs_dot_label || 'NONE').toUpperCase() : (tmlHit ? String(tmlHit.rs_dot_label || 'NONE').toUpperCase() : '');
+  const rawSec = (wcHit && wcHit.sector) || (tmlHit && (tmlHit.theme || tmlHit.sector_zh || tmlHit.sector)) || (poolHit && poolHit.sector) || '';
+  return {
+    sym,
+    secId: secId || '',
+    ind: lookupZhInd4(sym, rawSec),
+    dt: '',
+    close: cl,
+    pivot: bp,
+    sl,
+    dist: distBp,
+    chg: chgVal,
+    rs1m: rp.rs1m,
+    rs: rp.rs,
+    rsDot: dot,
+    spark: (poolHit && Array.isArray(poolHit.spark)) ? poolHit.spark : null,
+  };
+}
+function addToCustomWl(symRaw, secId) {
+  const sym = String(symRaw || '').trim().toUpperCase().replace(/[^A-Z0-9.\-]/g, '');
+  if (!sym) return;
+  const wl = getCustomWl();
+  if (!wl.sections.length) {
+    wl.sections.push({ id: 'sec_' + Date.now(), name: '核心追蹤', tickers: [] });
+    wl.activeAddSec = wl.sections[0].id;
+  }
+  const target = wl.sections.find(s => s.id === secId) || wl.sections.find(s => s.id === wl.activeAddSec) || wl.sections[0];
+  if (!target.tickers.includes(sym)) {
+    target.tickers.push(sym);
+    saveCustomWl();
+    showWlToast(`已加入「${target.name}」：${sym}`);
+  } else {
+    showWlToast(`${sym} 已在「${target.name}」內`);
+  }
+  renderScr();
+}
+function toggleQuickWl(ev, sym) {
+  if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+  const wl = getCustomWl();
+  const s = String(sym || '').toUpperCase();
+  const inSec = wl.sections.find(sec => (sec.tickers || []).includes(s));
+  if (inSec) {
+    inSec.tickers = inSec.tickers.filter(t => t !== s);
+    saveCustomWl();
+    showWlToast(`已自「${inSec.name}」移除：${s}`);
+    renderScr();
+  } else {
+    addToCustomWl(s, wl.activeAddSec);
+  }
+}
+function removeFromCustomWl(ev, sym, secId) {
+  if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+  const wl = getCustomWl();
+  const sec = wl.sections.find(s => s.id === secId);
+  if (!sec) return;
+  sec.tickers = (sec.tickers || []).filter(t => t !== sym);
+  saveCustomWl();
+  showWlToast(`已移除 ${sym}`);
+  renderScr();
+}
+function addWlFromInput() {
+  const inp = document.getElementById('wlAddInp');
+  const sel = document.getElementById('wlAddSec');
+  if (!inp) return;
+  const val = (inp.value || '').trim().toUpperCase();
+  if (!val) return;
+  const secId = sel ? sel.value : getCustomWl().activeAddSec;
+  inp.value = '';
+  addToCustomWl(val, secId);
+}
+function setWlActiveSec(secId) {
+  const wl = getCustomWl();
+  wl.activeAddSec = secId;
+  saveCustomWl();
+  const sec = wl.sections.find(s => s.id === secId);
+  if (sec) showWlToast(`快速 + 目標分區：${sec.name}`);
+  renderScr();
+}
+function createWlSection() {
+  const name = (window.prompt('輸入新分區名稱（例如：AI 軟體、生技觀察、突破候補）') || '').trim();
+  if (!name) return;
+  const wl = getCustomWl();
+  const id = 'sec_' + Date.now();
+  wl.sections.push({ id, name: name.slice(0, 16), tickers: [] });
+  wl.activeAddSec = id;
+  saveCustomWl();
+  renderScr();
+}
+function renameWlSection(secId) {
+  const wl = getCustomWl();
+  const sec = wl.sections.find(s => s.id === secId);
+  if (!sec) return;
+  const name = (window.prompt('重新命名分區：', sec.name) || '').trim();
+  if (!name) return;
+  sec.name = name.slice(0, 16);
+  saveCustomWl();
+  renderScr();
+}
+function deleteWlSection(secId) {
+  const wl = getCustomWl();
+  const sec = wl.sections.find(s => s.id === secId);
+  if (!sec) return;
+  if (sec.tickers.length && !window.confirm(`確定刪除分區「${sec.name}」（內含 ${sec.tickers.length} 檔）？`)) return;
+  wl.sections = wl.sections.filter(s => s.id !== secId);
+  if (!wl.sections.length) {
+    wl.sections.push({ id: 'sec_' + Date.now(), name: '核心追蹤', tickers: [] });
+  }
+  if (wl.activeAddSec === secId) wl.activeAddSec = wl.sections[0].id;
+  saveCustomWl();
+  renderScr();
+}
 function getScrRows() {
   const pf = STATE.snap.portfolio, wc = STATE.wc;
   if (STATE.scrPool === 'pos') {
@@ -1481,7 +1703,15 @@ function getScrRows() {
     }
     return out;
   }
-  const src = STATE.scrPool === 't1' ? (wc.t1 || []) : (wc.ibd_2w || []);
+  if (STATE.scrPool === 't1') {
+    const wl = getCustomWl();
+    const out = [];
+    (wl.sections || []).forEach(sec => {
+      (sec.tickers || []).forEach(sym => out.push(resolveTickerRow(sym, sec.id)));
+    });
+    return out;
+  }
+  const src = wc.ibd_2w || [];
   return src.map(r => Object.assign({
     sym: r.ticker,
     ind: (r.sector || r.company || r.pattern || '').replace(/\s+/g, '').slice(0, 4),
@@ -1561,12 +1791,17 @@ function onPoolSearch(val) {
   }) : rows;
   const rsKey = STATE.scrRsMode === 'rs' ? 'rs' : 'rs1m';
   const is12m = rsKey === 'rs';
-  const html = list.map(x => `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
+  const wlSet = getCustomWlSet();
+  const html = list.map(x => {
+    const inWl = wlSet.has(String(x.sym || '').toUpperCase());
+    return `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
+    <span role="button" tabindex="0" class="trow-act${inWl?' in-wl':''}" title="${inWl?'自自選移除':'加入自選'}" onclick="toggleQuickWl(event,'${x.sym}')">${inWl?'✓':'+'}</span>
     <div class="sym-spark-cell"><div class="sym-info"><div class="sym">${x.sym}<span class="rs-pill${is12m?' m12':''}">${is12m?x.rs:x.rs1m}</span>${rsDotMini(x.rsDot)}</div><div class="ind">${x.ind}${x.dt?' · '+x.dt:''}</div></div>${buildSparkSvg(x.sym, x.spark)}</div>
-    <div class="num">$${x.close.toFixed(2)}</div>
+    <div class="num">${x.close>0?'$'+x.close.toFixed(2):'—'}</div>
     <div class="num ${x.chg==null?'mut':(x.chg>=0?'up':'dn')}">${x.chg==null?'—':fmtPct(x.chg)}</div>
     <div class="num ${x.dist==null?'mut':(x.dist>0?'up':(inZone(x.dist)?'blu':'mut'))}">${x.dist==null?'—':fmtPct(x.dist)}</div>
-  </button>`).join('');
+  </button>`;
+  }).join('');
   scrollEl.innerHTML = `<div class="grp-bar go"><span>篩選結果</span><span>${list.length} 檔</span></div>` + (html || '<div style="padding:18px;text-align:center;color:var(--dim);font-size:12.5px;">查無符合代號</div>');
 }
 function renderScr() {
@@ -1577,10 +1812,14 @@ function renderScr() {
   const inZone = d => d >= -5 && d <= 2;
   const isTml = STATE.scrPool === 'tml';
   const isPool = STATE.scrPool === 'pool';
+  const isCustomWl = STATE.scrPool === 't1';
+  const cwl = getCustomWl();
+  const wlSet = getCustomWlSet();
+  const wlTotal = wlSet.size;
   const tmlA = isTml ? rows.filter(x => x.tmlGroup === 'A' || x.tmlGroup === 'A-') : [];
   const tmlB = isTml ? rows.filter(x => x.tmlGroup !== 'A' && x.tmlGroup !== 'A-') : [];
-  const go = (STATE.scrPool === 'pos' || isTml || isPool) ? rows : rows.filter(x => inZone(x.dist));
-  const wait = (STATE.scrPool === 'pos' || isTml || isPool) ? [] : rows.filter(x => !inZone(x.dist));
+  const go = (STATE.scrPool === 'pos' || isTml || isPool || isCustomWl) ? rows : rows.filter(x => inZone(x.dist));
+  const wait = (STATE.scrPool === 'pos' || isTml || isPool || isCustomWl) ? [] : rows.filter(x => !inZone(x.dist));
   const rsDotHtml = (sym, explicitDot) => {
     if (explicitDot === 'RSNHBP') return '<i class="rs-dot bp" title="RSNHBP"></i>';
     if (explicitDot === 'RSNH') return '<i class="rs-dot nh" title="RSNH"></i>';
@@ -1614,12 +1853,19 @@ function renderScr() {
   })();
   const rsKey = STATE.scrRsMode === 'rs' ? 'rs' : 'rs1m';
   const is12m = rsKey === 'rs';
-  const rowHtml = x => `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
-    <div class="sym-spark-cell"><div class="sym-info"><div class="sym">${x.sym}<span class="rs-pill${is12m?' m12':''}">${is12m?x.rs:x.rs1m}</span>${rsDotHtml(x.sym, x.rsDot)}</div><div class="ind">${isTml ? x.ind : `${x.ind}${x.dt ? ' · ' + x.dt : ''}`}</div></div>${buildSparkSvg(x.sym, x.spark)}</div>
-    <div class="num">$${x.close.toFixed(2)}</div>
+  const rowHtml = x => {
+    const inWl = wlSet.has(String(x.sym || '').toUpperCase());
+    const actBtn = isCustomWl
+      ? `<span role="button" tabindex="0" class="trow-act del" title="自此分區移除" onclick="removeFromCustomWl(event,'${x.sym}','${x.secId}')">×</span>`
+      : `<span role="button" tabindex="0" class="trow-act${inWl?' in-wl':''}" title="${inWl?'已在自選（點擊移除）':'加入自選'}" onclick="toggleQuickWl(event,'${x.sym}')">${inWl?'✓':'+'}</span>`;
+    return `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
+    ${actBtn}
+    <div class="sym-spark-cell"><div class="sym-info"><div class="sym">${x.sym}<span class="rs-pill${is12m?' m12':''}">${is12m?x.rs:x.rs1m}</span>${rsDotHtml(x.sym, x.rsDot)}</div><div class="ind">${isTml||isCustomWl ? x.ind : `${x.ind}${x.dt ? ' · ' + x.dt : ''}`}</div></div>${buildSparkSvg(x.sym, x.spark)}</div>
+    <div class="num">${x.close>0?'$'+x.close.toFixed(2):'—'}</div>
     <div class="num ${x.chg==null?'mut':(x.chg>=0?'up':'dn')}">${x.chg==null?'—':fmtPct(x.chg)}</div>
     <div class="num ${x.dist==null?'mut':(x.dist>0?'up':(inZone(x.dist)?'blu':'mut'))}">${x.dist==null?'—':fmtPct(x.dist)}</div>
   </button>`;
+  };
 
   const savedSplit = (() => {
     try { const v = parseFloat(localStorage.getItem('pm_scr_split_pct') || '40'); return isFinite(v) ? Math.max(15, Math.min(82, v)) : 40; } catch(_) { return 40; }
@@ -1629,12 +1875,20 @@ function renderScr() {
       <div class="scr-left">
         <div class="subtabs">
           <button class="subtab ${STATE.scrPool==='pos'?'active':''}" onclick="STATE.scrPool='pos';renderScr();">持倉<span class="cnt-chip">${uniqPos}</span></button>
-          <button class="subtab ${STATE.scrPool==='t1'?'active':''}" onclick="STATE.scrPool='t1';renderScr();">自選<span class="cnt-chip">${(wc.t1||[]).length}</span></button>
+          <button class="subtab ${STATE.scrPool==='t1'?'active':''}" onclick="STATE.scrPool='t1';renderScr();">自選<span class="cnt-chip">${wlTotal}</span></button>
           <button class="subtab ${STATE.scrPool==='ibd'?'active':''}" onclick="STATE.scrPool='ibd';renderScr();">IBD<span class="cnt-chip">${(wc.ibd_2w||[]).length}</span></button>
           <button class="subtab ${STATE.scrPool==='tml'?'active':''}" onclick="STATE.scrPool='tml';renderScr();">TML<span class="cnt-chip">${((STATE.tml&&STATE.tml.items)||[]).length}</span></button>
           <button class="subtab ${STATE.scrPool==='pool'?'active':''}" onclick="STATE.scrPool='pool';renderScr();">全池<span class="cnt-chip">${((STATE.poolData&&STATE.poolData.candidates)||[]).length}</span></button>
         </div>
         <div class="table-card">
+          ${isCustomWl ? `<div class="wl-bar">
+            <input type="text" class="wl-inp" id="wlAddInp" placeholder="輸入代號 (如 NVDA)" onkeydown="if(event.key==='Enter'){addWlFromInput();}">
+            <select class="wl-sel" id="wlAddSec" onchange="setWlActiveSec(this.value)">
+              ${cwl.sections.map(sec => `<option value="${sec.id}" ${sec.id===cwl.activeAddSec?'selected':''}>${sec.name}</option>`).join('')}
+            </select>
+            <button type="button" class="wl-btn" onclick="addWlFromInput()">+ 加入</button>
+            <button type="button" class="wl-btn sec" onclick="createWlSection()">+ 分區</button>
+          </div>` : ''}
           ${isPool ? `<div class="pool-bar">
             <input type="search" class="pool-inp" id="poolSearchInp" placeholder="搜代號/族群…" value="${(STATE.poolQuery||'').replace(/"/g,'&quot;')}" oninput="onPoolSearch(this.value)">
             <div class="pool-pills">
@@ -1652,7 +1906,18 @@ function renderScr() {
               const sorted = rows.slice().sort((a, b) => (num(a[k]) - num(b[k])) * d);
               const lbl = { rs1m:'RS(1M)', rs:'RS(12M)', chg:'漲跌幅', dist:'距買點' }[k] || k;
               return `<div class="grp-bar sort"><span>依 ${lbl} ${d===-1?'由高到低':'由低到高'}</span><span>${sorted.length} 檔</span></div>` + sorted.map(rowHtml).join('');
-            })() : isTml ? `
+            })() : isCustomWl ? cwl.sections.map(sec => {
+              const secRows = (sec.tickers || []).map(sym => resolveTickerRow(sym, sec.id));
+              const isTarget = sec.id === cwl.activeAddSec;
+              return `<div class="grp-bar go">
+                <span style="display:inline-flex;align-items:center;gap:6px;"><span>${sec.name}</span><span class="mut tnum" style="font-size:11px;font-weight:600;">${secRows.length} 檔</span></span>
+                <span class="wl-sec-acts">
+                  <button type="button" class="wl-sec-btn${isTarget?' active':''}" title="設為其他清單 + 號預設加入分區" onclick="setWlActiveSec('${sec.id}')">${isTarget?'★目標':'設目標'}</button>
+                  <button type="button" class="wl-sec-btn" onclick="renameWlSection('${sec.id}')">改名</button>
+                  <button type="button" class="wl-sec-btn danger" onclick="deleteWlSection('${sec.id}')">刪除</button>
+                </span>
+              </div>` + (secRows.length ? secRows.map(rowHtml).join('') : '<div style="padding:12px;text-align:center;color:var(--dim);font-size:12px;">尚無標的（可輸入代號或在全池／IBD 移上按 + 加入）</div>');
+            }).join('') : isTml ? `
               <div class="grp-bar go"><span>A 組（盈餘成長）</span><span>${tmlA.length} 檔</span></div>
               ${tmlA.length ? tmlA.map(rowHtml).join('') : '<div style="padding:14px;text-align:center;color:var(--dim);font-size:12.5px;">目前無符合名單</div>'}
               <div class="grp-bar wait" style="color:#c084fc;"><span>B 組（營收／新 IPO）</span><span>${tmlB.length} 檔</span></div>
