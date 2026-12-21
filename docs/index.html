@@ -731,6 +731,20 @@
   .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
   .cal-wk { min-width: 0; min-height: 54px; overflow: hidden; background: #09101c; border: 1px solid var(--line-2); border-radius: 7px; padding: 4px 2px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; }
   .cal-wk b { white-space: nowrap; font-size: 10px !important; }
+  @media (min-width: 860px) {
+    .cal-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(110px, 1.15fr); gap: 8px; }
+    .cal-hdr { font-size: 13.5px; padding-bottom: 6px; letter-spacing: .04em; }
+    .cal-cell { min-height: 98px; padding: 10px 12px; border-radius: 10px; border-left-width: 4px; transition: border-color .15s, background .15s; }
+    .cal-cell:hover { background: rgba(255,255,255,0.06); }
+    .cal-cell > span:first-child { font-size: 13px !important; font-weight: 600; }
+    .cal-cell > span:nth-child(2) { font-size: 15.5px !important; line-height: 1.35 !important; }
+    .cal-cell > span:nth-child(2) span { font-size: 12.5px !important; }
+    .cal-cell .pill, .cal-cell [class*="macro"], .cal-cell [class*="ev-"] { font-size: 11px !important; padding: 2px 6px !important; }
+    .cal-wk { min-height: 98px; padding: 10px 8px; border-radius: 10px; gap: 6px; }
+    .cal-wk span { font-size: 12.5px !important; font-weight: 700; }
+    .cal-wk b { font-size: 15px !important; }
+    #tab-cal .card { padding: 16px 20px; }
+  }
   .edge-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 8px; }
   @media (min-width: 860px) { .edge-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .ekpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; }
