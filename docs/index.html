@@ -747,10 +747,14 @@
   .momo-modal-close { width: 32px; height: 32px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); font-size: 16px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
   .momo-modal-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; }
   .momo-hold-list { flex: 0 0 auto; max-height: 268px; overflow-y: auto; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); }
-  .momo-hold-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 7px 11px; border-bottom: 1px solid rgba(148,163,184,0.08); cursor: pointer; }
+  .momo-hold-row { position: relative; display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 6px; width: 100%; text-align: left; padding: 7px 11px; border-bottom: 1px solid rgba(148,163,184,0.08); cursor: pointer; transition: padding-left .12s ease; }
   .momo-hold-row:last-child { border-bottom: none; }
   .momo-hold-row:hover { background: rgba(96,165,250,0.08); }
   .momo-hold-row.sel { background: rgba(96,165,250,0.16); border-left: 3px solid #60a5fa; padding-left: 8px; }
+  .momo-hold-row:hover .trow-act, .momo-hold-row:focus-within .trow-act, .momo-hold-row.sel .trow-act { opacity: 1; pointer-events: auto; }
+  .momo-hold-row:hover, .momo-hold-row:focus-within { padding-left: 26px; }
+  .momo-hold-row.sel:hover, .momo-hold-row.sel:focus-within, .momo-hold-row.sel { padding-left: 26px; }
+  .momo-hold-row .scr-spark { width: 38px; height: 18px; }
   .momo-hold-sym { font-weight: 800; font-size: 13px; color: var(--text); }
   .momo-hold-nm { font-size: 10.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
   .momo-hold-wt { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -1547,6 +1551,7 @@ function addToCustomWl(symRaw, secId) {
     showWlToast(`${sym} 已在「${target.name}」內`);
   }
   renderScr();
+  if (typeof _momoModalEtf !== 'undefined' && _momoModalEtf) renderMomoHoldList(_momoModalEtf);
 }
 function toggleQuickWl(ev, sym) {
   if (ev) { ev.stopPropagation(); ev.preventDefault(); }
@@ -1558,6 +1563,7 @@ function toggleQuickWl(ev, sym) {
     saveCustomWl();
     showWlToast(`已自「${inSec.name}」移除：${s}`);
     renderScr();
+    if (typeof _momoModalEtf !== 'undefined' && _momoModalEtf) renderMomoHoldList(_momoModalEtf);
   } else {
     addToCustomWl(s, wl.activeAddSec);
   }
@@ -4183,15 +4189,29 @@ function setMomoModalSort(mode) {
   _momoModalSort = mode;
   if (_momoModalEtf) renderMomoHoldList(_momoModalEtf);
 }
+function toggleMomoRsMode() {
+  STATE.scrRsMode = STATE.scrRsMode === 'rs' ? 'rs1m' : 'rs';
+  _momoModalSort = 'rs';
+  if (_momoModalEtf) renderMomoHoldList(_momoModalEtf);
+}
+function toggleMomoSparkMode() {
+  STATE.sparkMode = STATE.sparkMode === '1M' ? '2M' : '1M';
+  try { localStorage.setItem('pm_spark_mode', STATE.sparkMode); } catch(_) {}
+  if (_momoModalEtf) renderMomoHoldList(_momoModalEtf);
+}
 function renderMomoHoldList(etf) {
   const listEl = document.getElementById('momoHoldList');
   if (!listEl) return;
   const item = ((STATE.momoRank && STATE.momoRank.items) || []).find(x => x.ticker === etf) || {};
   const top10 = ((_momoHoldings && _momoHoldings[etf]) || []).slice();
-  if (_momoModalSort === 'rs1m') {
+  const is12m = STATE.scrRsMode === 'rs';
+  const wlSet = getCustomWlSet();
+  if (_momoModalSort === 'rs1m' || _momoModalSort === 'rs') {
     top10.sort((a, b) => {
-      const ra = Number((lookupMomoRsInfo(a.symbol, a).rs1m) ?? -1);
-      const rb = Number((lookupMomoRsInfo(b.symbol, b).rs1m) ?? -1);
+      const raInfo = lookupMomoRsInfo(a.symbol, a);
+      const rbInfo = lookupMomoRsInfo(b.symbol, b);
+      const ra = Number((is12m ? raInfo.rs12 : raInfo.rs1m) ?? -1);
+      const rb = Number((is12m ? rbInfo.rs12 : rbInfo.rs1m) ?? -1);
       return rb - ra;
     });
   } else if (_momoModalSort === 'chg') {
@@ -4202,27 +4222,36 @@ function renderMomoHoldList(etf) {
   const etfCh = (_momoCharts && _momoCharts[etf]) || {};
   const allRows = [{ symbol: etf, name: (item.name_zh || item.name_en || 'ETF 本身') + '（ETF 本身）', weight_pct: null, close: etfCh.close, chg_1d: etfCh.chg_1d }].concat(top10);
   _momoModalList = allRows.map(r => r.symbol);
-  const sortBar = `<div style="display:flex;align-items:center;gap:5px;padding:7px 9px;border-bottom:1px solid var(--line);background:#0d1526;position:sticky;top:0;z-index:6;">
-    <span class="mut" style="font-size:10.5px;margin-right:auto;">排序</span>
-    <button type="button" class="momo-fpill ${_momoModalSort==='wt'?'active':''}" style="padding:2px 8px;font-size:10.5px;" onclick="setMomoModalSort('wt')">權重</button>
-    <button type="button" class="momo-fpill ${_momoModalSort==='rs1m'?'active':''}" style="padding:2px 8px;font-size:10.5px;" onclick="setMomoModalSort('rs1m')">RS(1M)</button>
-    <button type="button" class="momo-fpill ${_momoModalSort==='chg'?'active':''}" style="padding:2px 8px;font-size:10.5px;" onclick="setMomoModalSort('chg')">漲跌</button>
+  const sortBar = `<div style="display:flex;align-items:center;gap:4px;padding:7px 9px;border-bottom:1px solid var(--line);background:#0d1526;position:sticky;top:0;z-index:6;flex-wrap:nowrap;">
+    <span class="mut" style="font-size:10.5px;margin-right:auto;white-space:nowrap;">排序</span>
+    <button type="button" class="rs-sw${is12m?' m12':''}" onclick="toggleMomoRsMode()" title="切換 1M / 12M RS">${is12m?'12M':'1M'}</button>
+    <button type="button" class="spark-sw" onclick="toggleMomoSparkMode()" title="切換小線圖區間 1M / 2M">${STATE.sparkMode==='1M'?'1M線':'2M線'}</button>
+    <button type="button" class="momo-fpill ${_momoModalSort==='wt'?'active':''}" style="padding:2px 6px;font-size:10.5px;" onclick="setMomoModalSort('wt')">權重</button>
+    <button type="button" class="momo-fpill ${(_momoModalSort==='rs1m'||_momoModalSort==='rs')?'active':''}" style="padding:2px 6px;font-size:10.5px;" onclick="setMomoModalSort('rs')">RS</button>
+    <button type="button" class="momo-fpill ${_momoModalSort==='chg'?'active':''}" style="padding:2px 6px;font-size:10.5px;" onclick="setMomoModalSort('chg')">漲跌</button>
   </div>`;
   listEl.innerHTML = sortBar + allRows.map(r => {
     const wt = r.weight_pct != null ? `${Number(r.weight_pct).toFixed(1)}%` : 'ETF';
     const px = r.close != null ? `$${Number(r.close).toFixed(2)}` : '—';
     const chg = r.chg_1d != null ? `<div class="${r.chg_1d>=0?'up':'down'}" style="font-size:10.5px;">${r.chg_1d>=0?'+':''}${Number(r.chg_1d).toFixed(2)}%</div>` : '';
-  const lv = lookupMomoLevels(r.symbol, r);
+    const lv = lookupMomoLevels(r.symbol, r);
     const ri = lookupMomoRsInfo(r.symbol, r);
-    const rs1mPill = ri.rs1m != null ? `<span class="rs-pill" style="margin-left:5px;">${ri.rs1m}</span>` : '';
+    const rsValRaw = is12m ? ri.rs12 : ri.rs1m;
+    const rsVal = rsValRaw != null ? Math.round(Number(rsValRaw)) : null;
+    const rsPill = rsVal != null ? `<span class="rs-pill${is12m?' m12':''}" style="margin-left:5px;">${rsVal}</span>` : '';
     const dotHtml = ri.dotType === 2
       ? `<span class="rs-dot bp" style="margin-left:4px;" title="RSNHBP"></span>`
       : (ri.dotType === 1 ? `<span class="rs-dot nh" style="margin-left:4px;" title="RSNH"></span>` : '');
-    const listTag = (lv && lv.badge) ? `<span style="display:inline-block;padding:0 4px;border-radius:4px;font-size:9.5px;font-weight:700;margin-left:5px;${lv.badge==='自選'?'background:rgba(56,211,159,0.16);color:#38d39f;border:1px solid rgba(56,211,159,0.35);':'background:rgba(96,165,250,0.16);color:#93c5fd;border:1px solid rgba(96,165,250,0.35);'}">${lv.badge}</span>` : '';
+    const inWl = wlSet.has(String(r.symbol || '').toUpperCase());
+    const badgeLbl = inWl ? '自選' : ((lv && lv.badge === 'IBD') ? 'IBD' : '');
+    const listTag = badgeLbl ? `<span style="display:inline-block;padding:0 4px;border-radius:4px;font-size:9.5px;font-weight:700;margin-left:5px;${badgeLbl==='自選'?'background:rgba(56,211,159,0.16);color:#38d39f;border:1px solid rgba(56,211,159,0.35);':'background:rgba(96,165,250,0.16);color:#93c5fd;border:1px solid rgba(96,165,250,0.35);'}">${badgeLbl}</span>` : '';
     const lvLine = (lv && lv.bp > 0) ? `<div style="font-size:10px;color:#cbd5e1;margin-top:2px;font-variant-numeric:tabular-nums;">買$${lv.bp.toFixed(2)} · <span style="color:#f472b6;">止$${lv.sl.toFixed(2)}</span></div>` : '';
     const selCls = r.symbol === _momoModalSym ? ' sel' : '';
+    const spark = buildSparkSvg(r.symbol);
     return `<button type="button" class="momo-hold-row${selCls}" data-sym="${r.symbol}" onclick="renderMomoChart('${r.symbol}')">
-      <div style="min-width:0;"><div class="momo-hold-sym" style="display:flex;align-items:center;">${r.symbol}${rs1mPill}${dotHtml}${listTag}</div><div class="momo-hold-nm">${r.name||''}</div>${lvLine}</div>
+      <span role="button" tabindex="0" class="trow-act${inWl?' in-wl':''}" title="${inWl?'已在自選（點擊移除）':'加入自選'}" onclick="toggleQuickWl(event,'${r.symbol}')">${inWl?'✓':'+'}</span>
+      <div style="min-width:0;"><div class="momo-hold-sym" style="display:flex;align-items:center;">${r.symbol}${rsPill}${dotHtml}${listTag}</div><div class="momo-hold-nm">${r.name||''}</div>${lvLine}</div>
+      ${spark || '<span></span>'}
       <span class="momo-hold-wt">${wt}</span>
       <div class="momo-hold-px">${px}${chg}</div>
     </button>`;
