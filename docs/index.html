@@ -1288,7 +1288,7 @@ function setTab(t) {
   else if (STATE.snap) {
     if (t === 'pos' && typeof renderPos === 'function') renderPos();
     else if (t === 'ord' && typeof renderOrd === 'function') renderOrd();
-    else if (t === 'war' && typeof renderWar === 'function') renderWar();
+    else if (t === 'war' && typeof renderWar === 'function') { renderWar(); if (isLiveSessionActive()) fetchCfLiveQuotes(false); }
   }
 }
 window.addEventListener('hashchange', () => {
@@ -1388,6 +1388,13 @@ function collectLiveSymbols() {
   }
   if (STATE.orders && Array.isArray(STATE.orders.orders)) {
     STATE.orders.orders.forEach(o => { if (o && o.ticker) add(o.ticker); });
+  }
+  // 0.5 若在市場總覽分頁，優先抓取大盤指數、跨指數擴散度與 TML 領袖（共 ~16 檔）
+  if (STATE.tab === 'war') {
+    ['^IXIC', '^GSPC', 'QQQE', 'RSP', 'IWM', '^VIX'].forEach(add);
+    if (STATE.tml && Array.isArray(STATE.tml.items)) {
+      STATE.tml.items.forEach(r => { if (r && (r.ticker || r.symbol)) add(r.ticker || r.symbol); });
+    }
   }
   // 1. 優先抓取當前選股清單捲動視窗內可見的標的
   if (STATE.tab === 'scr') {
@@ -3638,25 +3645,40 @@ function buildIndexDiffusionHtml() {
   ];
   const fmtMa = v => v == null ? '—' : `<b class="${v>=0?'up':'dn'}">${v>=0?'+':''}${Number(v).toFixed(1)}%</b>`;
   const cards = meta.map(m => {
-    const x = diff[m.key];
-    if (!x) return '';
+    const base = diff[m.key];
+    if (!base) return '';
     const isVix = m.key === 'VIX';
-    const px = isVix ? Number(x.close).toFixed(2) : ('$' + Number(x.close).toFixed(2));
-    const chgCls = isVix ? (x.chg_1d <= 0 ? 'up' : 'dn') : (x.chg_1d >= 0 ? 'up' : 'dn');
+    const lq = getLiveRegQuote(isVix ? '^VIX' : m.key);
+    const liveClose = (lq && Number(lq.close) > 0) ? Number(lq.close) : Number(base.close);
+    const liveChg = (lq && lq.chgPct != null && isFinite(Number(lq.chgPct))) ? Number(lq.chgPct) : Number(base.chg_1d);
+    let dist21 = base.dist_21e_pct;
+    let dist50 = base.dist_50s_pct;
+    if (lq && Number(lq.close) > 0 && Number(base.close) > 0) {
+      if (base.dist_21e_pct != null) {
+        const ma21 = Number(base.close) / (1 + Number(base.dist_21e_pct) / 100);
+        if (ma21 > 0) dist21 = ((liveClose / ma21) - 1) * 100;
+      }
+      if (base.dist_50s_pct != null) {
+        const ma50 = Number(base.close) / (1 + Number(base.dist_50s_pct) / 100);
+        if (ma50 > 0) dist50 = ((liveClose / ma50) - 1) * 100;
+      }
+    }
+    const px = isVix ? liveClose.toFixed(2) : ('$' + liveClose.toFixed(2));
+    const chgCls = isVix ? (liveChg <= 0 ? 'up' : 'dn') : (liveChg >= 0 ? 'up' : 'dn');
     let pill = '';
     if (isVix) {
-      pill = x.close < 20 ? '<span class="pill pill-green" style="padding:1px 6px;font-size:9.5px;">低波</span>' : (x.close <= 25 ? '<span class="pill pill-amber" style="padding:1px 6px;font-size:9.5px;">警戒</span>' : '<span class="pill pill-red" style="padding:1px 6px;font-size:9.5px;">恐慌</span>');
-    } else if (x.dist_21e_pct != null) {
-      pill = x.dist_21e_pct >= 0 ? '<span class="pill pill-green" style="padding:1px 6px;font-size:9.5px;">多頭</span>' : '<span class="pill pill-amber" style="padding:1px 6px;font-size:9.5px;">破21E</span>';
+      pill = liveClose < 20 ? '<span class="pill pill-green" style="padding:1px 6px;font-size:9.5px;">低波</span>' : (liveClose <= 25 ? '<span class="pill pill-amber" style="padding:1px 6px;font-size:9.5px;">警戒</span>' : '<span class="pill pill-red" style="padding:1px 6px;font-size:9.5px;">恐慌</span>');
+    } else if (dist21 != null) {
+      pill = dist21 >= 0 ? '<span class="pill pill-green" style="padding:1px 6px;font-size:9.5px;">多頭</span>' : '<span class="pill pill-amber" style="padding:1px 6px;font-size:9.5px;">破21E</span>';
     }
     const bottom = isVix
       ? `<div class="diff-ma"><span>安全 &lt;20</span><span>警戒 &gt;25</span></div>`
-      : `<div class="diff-ma"><span>21E ${fmtMa(x.dist_21e_pct)}</span><span>50S ${fmtMa(x.dist_50s_pct)}</span></div>`;
+      : `<div class="diff-ma"><span>21E ${fmtMa(dist21)}</span><span>50S ${fmtMa(dist50)}</span></div>`;
     return `<div class="diff-card">
       <div class="diff-hd"><span class="diff-sym">${m.key}</span>${pill}</div>
       <div class="diff-nm">${m.name}</div>
       <div class="diff-px">${px}</div>
-      <div class="diff-chg ${chgCls}">${x.chg_1d>=0?'+':''}${Number(x.chg_1d).toFixed(2)}%</div>
+      <div class="diff-chg ${chgCls}">${liveChg>=0?'+':''}${liveChg.toFixed(2)}%</div>
       ${bottom}
     </div>`;
   }).join('');
@@ -3838,14 +3860,17 @@ function renderWar() {
         if (d.status === 'FTD_CONFIRMED') { pillCls = 'pill-green'; pillTxt = `FTD ${mmdd(d.ftd_date)}`; }
         else if (d.status === 'FTD_UNDER_PRESSURE') { pillCls = 'pill-amber'; pillTxt = `FTD警戒 ${mmdd(d.ftd_date)}`; }
         else if (d.status === 'CORRECTION') { pillCls = 'earn-crit'; pillTxt = '修正中'; }
-        const chg = Number(d.chg_1d || 0);
-        const chgTxt = `${chg>=0?'+':''}${chg.toFixed(2)}% · ${chg>=0?'收漲':'收跌'}`;
+        const lqIdx = getLiveRegQuote(sym);
+        const dispClose = (lqIdx && Number(lqIdx.close) > 0) ? Number(lqIdx.close) : Number(d.close || 0);
+        const chg = (lqIdx && lqIdx.chgPct != null && isFinite(Number(lqIdx.chgPct))) ? Number(lqIdx.chgPct) : Number(d.chg_1d || 0);
+        const isLiveIdx = Boolean(lqIdx && getUsMarketSession() === 'REGULAR');
+        const chgTxt = `${chg>=0?'+':''}${chg.toFixed(2)}% · ${isLiveIdx ? (chg>=0?'盤中漲':'盤中跌') : (chg>=0?'收漲':'收跌')}`;
         const row1 = (d.status === 'FTD_CONFIRMED' || d.status === 'FTD_UNDER_PRESSURE')
           ? `<div class="idx-meta-row"><span>FTD 後出貨</span><b class="tnum">${d.post_ftd_dist_count ?? 0} 日</b></div>`
           : `<div class="idx-meta-row"><span>反彈低點</span><b class="tnum">${d.rally_low != null ? Number(d.rally_low).toLocaleString('en-US',{maximumFractionDigits:2}) : '—'}</b></div>`;
         return `<div class="idx-card">
           <div class="idx-head"><span class="idx-name">${sym}</span><span class="pill ${pillCls}">${pillTxt}</span></div>
-          <div class="idx-price">${Number(d.close||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
+          <div class="idx-price">${dispClose.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
           <div class="idx-chg ${chg>=0?'up':'dn'}">${chgTxt}</div>
           <div class="idx-meta">${row1}<div class="idx-meta-row"><span>滾動 25 日</span><b class="tnum">${d.dist_count_25d ?? 0} 日</b></div></div>
         </div>`;
@@ -3858,7 +3883,30 @@ function renderWar() {
       if (!th) return '';
       const lvl = th.warning_level || (th.leader_breadth_warning ? 'YELLOW' : 'GREEN');
       const isWarn = lvl === 'RED' || Boolean(th.leader_breadth_warning);
-      const tot = th.total ?? th.total_count ?? 0;
+      const tmlItems = (STATE.tml && Array.isArray(STATE.tml.items)) ? STATE.tml.items : [];
+      const tot = tmlItems.length || th.total || th.total_count || 0;
+      let pct21 = Number(th.above_21e_pct || 0);
+      let pct50 = Number(th.above_50s_pct || 0);
+      if (tmlItems.length > 0 && getUsMarketSession() === 'REGULAR') {
+        let ok21 = 0, n21 = 0, ok50 = 0, n50 = 0, usedLive = false;
+        tmlItems.forEach(it => {
+          const tk = String(it.ticker || it.symbol || '').toUpperCase();
+          const lq = getLiveRegQuote(tk);
+          const baseClose = Number(it.close || 0);
+          const px = (lq && Number(lq.close) > 0) ? Number(lq.close) : baseClose;
+          if (lq && Number(lq.close) > 0) usedLive = true;
+          if (it.dist_21e_pct != null && baseClose > 0 && px > 0) {
+            const ma21 = baseClose / (1 + Number(it.dist_21e_pct) / 100);
+            if (ma21 > 0) { n21++; if (px >= ma21) ok21++; }
+          }
+          if (it.dist_50s_pct != null && baseClose > 0 && px > 0) {
+            const ma50 = baseClose / (1 + Number(it.dist_50s_pct) / 100);
+            if (ma50 > 0) { n50++; if (px >= ma50) ok50++; }
+          }
+        });
+        if (usedLive && n21 > 0) pct21 = (ok21 / n21) * 100;
+        if (usedLive && n50 > 0) pct50 = (ok50 / n50) * 100;
+      }
       const badN = Number(th.deteriorating_count || 0) + Number(th.broken_count || 0);
       return `<div class="tml-health-bar${isWarn?' is-warn':''}" onclick="STATE.scrPool='tml';setTab('scr');renderScr();" title="點擊前往選股雷達 → TML 領袖池">
         <div class="tml-hb-left">
@@ -3867,8 +3915,8 @@ function renderWar() {
         </div>
         <div class="tml-hb-metrics">
           <span>檔數 <b>${tot}</b></span>
-          <span>站上21E <b class="${(th.above_21e_pct||0)>=60?'up':((th.above_21e_pct||0)<50?'dn':'')}">${(th.above_21e_pct||0).toFixed(1)}%</b></span>
-          <span>站上50S <b>${(th.above_50s_pct||0).toFixed(1)}%</b></span>
+          <span>站上21E <b class="${pct21>=60?'up':(pct21<50?'dn':'')}">${pct21.toFixed(1)}%</b></span>
+          <span>站上50S <b>${pct50.toFixed(1)}%</b></span>
           <span>警戒+破位 <b class="${badN>0?'dn':''}">${badN}</b></span>
         </div>
       </div>`;
