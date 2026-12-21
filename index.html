@@ -3445,7 +3445,7 @@ function mountTv() {
 
   const lastVm = lastBar.volMa50 || lastBar.volume || 1;
   const volDiff = Math.round((lastBar.volume / lastVm - 1) * 100);
-  volBadge.innerHTML = `<div style="color:#eef2f7;">${fmtVol(lastBar.volume)}</div><div style="color:${volDiff>=0?'#38d39f':'#94a3b8'};">${volDiff>=0?'+':''}${volDiff}%</div>`;
+  volBadge.innerHTML = `<div style="color:#eef2f7;">${fmtVol(lastBar.volume)}</div><div style="color:${volDiff>=0?'#38d39f':'#ff6b81'};">${volDiff>=0?'+':''}${volDiff}%</div>`;
   volBadge.style.display = 'block';
 
   // Map historical earnings dates (from fundamentals.json) onto visible viewBars
@@ -5682,7 +5682,7 @@ function renderMomoChart(sym) {
   if (volBadge && last) {
     const lastVm = last.volMa50 || last.volume || 1;
     const volDiff = Math.round((last.volume / lastVm - 1) * 100);
-    volBadge.innerHTML = `<div style="color:#eef2f7;">${fmtVol(last.volume)}</div><div style="color:${volDiff>=0?'#38d39f':'#94a3b8'};">${volDiff>=0?'+':''}${volDiff}%</div>`;
+    volBadge.innerHTML = `<div style="color:#eef2f7;">${fmtVol(last.volume)}</div><div style="color:${volDiff>=0?'#38d39f':'#ff6b81'};">${volDiff>=0?'+':''}${volDiff}%</div>`;
     volBadge.style.display = 'block';
   }
   const addMa = (key, color, w) => {
