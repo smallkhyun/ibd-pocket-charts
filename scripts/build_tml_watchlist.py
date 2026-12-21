@@ -377,6 +377,10 @@ def classify_tml_fundamental_group(
         except Exception:
             return None
 
+    eps_latest = _fnum("eps_latest")
+    unprofitable = bool(eps_latest is not None and eps_latest <= 0.0)
+    recent_ipo = bool(is_recent_ipo or f.get("is_ipo_3y"))
+
     eps_q1 = _fnum("eps_yoy_q1")
     eps_q2 = _fnum("eps_yoy_q2")
     sales_q1 = _fnum("sales_yoy_q1") if f.get("sales_yoy_q1") is not None else _fnum("rev_yoy_q1")
@@ -384,10 +388,13 @@ def classify_tml_fundamental_group(
     fwd_eps = _fnum("fwd_eps_growth_pct")
     inst_pct = _fnum("inst_own_pct")
 
-    eps_accel = bool(eps_q1 is not None and eps_q2 is not None and eps_q1 > eps_q2)
+    eps_accel = bool(not unprofitable and eps_q1 is not None and eps_q2 is not None and eps_q1 > eps_q2)
     fwd_strong = bool(fwd_eps is not None and fwd_eps >= 50.0)
 
     meta = {
+        "eps_latest": eps_latest,
+        "is_profitable": (not unprofitable) if eps_latest is not None else None,
+        "is_ipo_3y": recent_ipo,
         "eps_yoy_q1": eps_q1,
         "eps_yoy_q2": eps_q2,
         "sales_yoy_q1": sales_q1,
@@ -399,42 +406,44 @@ def classify_tml_fundamental_group(
     }
 
     if eps_q1 is not None and sales_q1 is not None:
-        if eps_q1 >= 25.0 and sales_q1 >= 25.0:
+        if not unprofitable and eps_q1 >= 25.0 and sales_q1 >= 25.0:
             return "A", meta
-        if eps_q1 >= 25.0 and sales_q1 >= 20.0:
+        if not unprofitable and eps_q1 >= 25.0 and sales_q1 >= 20.0:
             return "A-", meta
-        if sales_q1 >= 25.0 or (is_recent_ipo and rs_1m >= 90.0):
+        if sales_q1 >= 25.0 or (recent_ipo and rs_1m >= 90.0):
             return "B", meta
         return "FAIL", meta
 
     if sales_q1 is not None:
         if sales_q1 >= 25.0:
             return "B", meta
-        if is_recent_ipo and rs_1m >= 90.0:
+        if recent_ipo and rs_1m >= 90.0:
             return "B", meta
         return "FAIL", meta
 
     if eps_q1 is not None:
-        if eps_q1 >= 25.0:
+        if not unprofitable and eps_q1 >= 25.0:
             return "A", meta
-        if is_recent_ipo and rs_1m >= 90.0:
+        if recent_ipo and rs_1m >= 90.0:
             return "B", meta
         return "FAIL", meta
 
-    if is_recent_ipo and rs_1m >= 90.0:
+    if recent_ipo and rs_1m >= 90.0:
         return "B", meta
 
     return "T", meta
 
 
 def _fetch_tml_fundamentals(symbols: list[str], local_fund: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    """Load fundamentals from local data/fundamentals.json, filling missing finalists via yfinance."""
+    """Load fundamentals from local data/fundamentals.json, filling missing finalists or profitability via yfinance."""
     out: dict[str, dict[str, Any]] = {}
     need: list[str] = []
     for sym in dict.fromkeys(symbols):
         lf = local_fund.get(sym)
         if isinstance(lf, dict) and (lf.get("eps_yoy_q1") is not None or lf.get("rev_yoy_q1") is not None):
             out[sym] = dict(lf)
+            if lf.get("eps_latest") is None:
+                need.append(sym)
         else:
             need.append(sym)
 
@@ -446,7 +455,10 @@ def _fetch_tml_fundamentals(symbols: list[str], local_fund: dict[str, Any]) -> d
     except Exception:
         return out
 
-    for sym in need[:35]:
+    now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
+    three_yrs_ms = 3 * 365 * 24 * 3600 * 1000
+
+    for sym in need[:40]:
         try:
             info = yf.Ticker(sym).info or {}
             eqg = info.get("earningsQuarterlyGrowth")
@@ -455,6 +467,7 @@ def _fetch_tml_fundamentals(symbols: list[str], local_fund: dict[str, Any]) -> d
             teps = info.get("trailingEps")
             feps = info.get("forwardEps")
             inst = info.get("heldPercentInstitutions")
+            ftd = info.get("firstTradeDateMilliseconds")
 
             eps_yoy = None
             raw_e = eqg if eqg is not None else eg
@@ -465,17 +478,25 @@ def _fetch_tml_fundamentals(symbols: list[str], local_fund: dict[str, Any]) -> d
             if rg is not None and math.isfinite(float(rg)):
                 rev_yoy = round(float(rg) * 100.0, 1)
 
+            eps_latest = round(float(teps), 4) if (teps is not None and math.isfinite(float(teps))) else None
+            is_ipo_3y = bool(ftd is not None and (now_ms - int(ftd)) <= three_yrs_ms)
+
             fwd_growth = None
             if teps is not None and feps is not None and float(teps) > 0:
                 fwd_growth = round((float(feps) / float(teps) - 1.0) * 100.0, 1)
 
             inst_pct = round(float(inst) * 100.0, 1) if (inst is not None and math.isfinite(float(inst))) else None
 
+            base = out.get(sym) or {}
             out[sym] = {
-                "eps_yoy_q1": eps_yoy,
-                "rev_yoy_q1": rev_yoy,
-                "fwd_eps_growth_pct": fwd_growth,
-                "inst_own_pct": inst_pct,
+                "eps_latest": base.get("eps_latest") if base.get("eps_latest") is not None else eps_latest,
+                "is_ipo_3y": bool(base.get("is_ipo_3y") or is_ipo_3y),
+                "eps_yoy_q1": base.get("eps_yoy_q1") if base.get("eps_yoy_q1") is not None else eps_yoy,
+                "eps_yoy_q2": base.get("eps_yoy_q2"),
+                "rev_yoy_q1": base.get("rev_yoy_q1") if base.get("rev_yoy_q1") is not None else rev_yoy,
+                "rev_yoy_q2": base.get("rev_yoy_q2"),
+                "fwd_eps_growth_pct": base.get("fwd_eps_growth_pct") if base.get("fwd_eps_growth_pct") is not None else fwd_growth,
+                "inst_own_pct": base.get("inst_own_pct") if base.get("inst_own_pct") is not None else inst_pct,
             }
         except Exception:
             continue

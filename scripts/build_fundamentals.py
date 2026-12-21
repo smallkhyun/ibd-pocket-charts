@@ -57,6 +57,20 @@ def _extract_q_yoy(stmt, row_candidates: list[str]) -> tuple[float | None, float
     return (q1, q2)
 
 
+def _extract_latest_val(stmt, row_candidates: list[str]) -> float | None:
+    if stmt is None or getattr(stmt, "empty", True):
+        return None
+    for name in row_candidates:
+        if name in stmt.index:
+            series = stmt.loc[name]
+            cols = sorted(series.index, reverse=True)
+            for c in cols:
+                v = _safe_num(series[c])
+                if v is not None:
+                    return round(v, 4)
+    return None
+
+
 def _extract_next_earnings(tkr) -> str | None:
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     try:
@@ -200,6 +214,7 @@ def main() -> None:
     ok_count = 0
     for i, sym in enumerate(tickers, 1):
         rec = {
+            "eps_latest": None,
             "eps_yoy_q1": None,
             "eps_yoy_q2": None,
             "rev_yoy_q1": None,
@@ -214,6 +229,7 @@ def main() -> None:
             q_stmt = getattr(t, "quarterly_income_stmt", None)
             eq1, eq2 = _extract_q_yoy(q_stmt, ["Diluted EPS", "Basic EPS"])
             rq1, rq2 = _extract_q_yoy(q_stmt, ["Total Revenue", "Operating Revenue"])
+            rec["eps_latest"] = _extract_latest_val(q_stmt, ["Diluted EPS", "Basic EPS"])
             rec["eps_yoy_q1"] = eq1
             rec["eps_yoy_q2"] = eq2
             rec["rev_yoy_q1"] = rq1

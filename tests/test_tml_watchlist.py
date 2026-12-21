@@ -285,6 +285,24 @@ class TestTmlWatchlistV2(unittest.TestCase):
         self.assertEqual(len(wl["tml_health_summary"]["removed_today"]), 1)
         self.assertIn("財報", wl["tml_health_summary"]["removed_today"][0]["reason"])
 
+    def test_11_unprofitable_narrowing_loss_routes_to_group_b(self):
+        # Unprofitable stock (eps_latest <= 0) whose loss narrowed (+99% YoY) + high revenue -> Group B (not A)
+        grp_b, meta_b = classify_tml_fundamental_group(
+            {"eps_latest": -0.12, "eps_yoy_q1": 99.1, "rev_yoy_q1": 40.3},
+            is_recent_ipo=False,
+            rs_1m=95.0,
+        )
+        self.assertEqual(grp_b, "B")
+        self.assertFalse(meta_b["is_profitable"])
+        # Profitable stock (eps_latest > 0) with strong EPS & sales -> Group A
+        grp_a, meta_a = classify_tml_fundamental_group(
+            {"eps_latest": 1.45, "eps_yoy_q1": 55.0, "rev_yoy_q1": 38.0},
+            is_recent_ipo=False,
+            rs_1m=92.0,
+        )
+        self.assertEqual(grp_a, "A")
+        self.assertTrue(meta_a["is_profitable"])
+
 
 if __name__ == "__main__":
     unittest.main()
