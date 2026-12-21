@@ -187,7 +187,9 @@
     .scr-layout { gap: 0; }
     .scr-left { height: var(--scr-split, 40%); flex: 0 0 auto; overflow: hidden; }
     .scr-left .table-card { flex: 1; min-height: 0; }
-    #tab-scr .chart-card { flex: 1; min-height: 180px; }
+    #tab-scr .chart-card { flex: 1; min-height: 92px; overflow: hidden; }
+    #tab-scr .table-card { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    #tab-scr .tbl-scroll { max-height: none !important; flex: 1; min-height: 0; overflow-y: auto; }
   }
   .subtabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; flex-shrink: 0; }
   .subtab {
@@ -208,7 +210,7 @@
   .th-sort.on .arr { opacity: 1; color: var(--blue); }
   .th-sym-wrap { display: flex; align-items: center; gap: 4px; min-width: 0; }
   .grp-bar.sort { color: #93c5fd; }
-  .tbl-scroll { max-height: 256px; overflow-y: auto; scrollbar-width: thin; }
+  .tbl-scroll { max-height: none; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
   @media (min-width: 960px) { .tbl-scroll { max-height: none; flex: 1; } }
   .grp-bar { display: flex; justify-content: space-between; align-items: center; padding: 5px 10px; font-size: 12.5px; font-weight: 700; background: rgba(255,255,255,0.03); border-bottom: 1px solid rgba(148,163,184,0.09); }
   .grp-bar.go { color: var(--green); } .grp-bar.wait { color: var(--muted); border-top: 1px solid rgba(148,163,184,0.09); }
@@ -1425,7 +1427,7 @@ function renderScr() {
   </button>`;
 
   const savedSplit = (() => {
-    try { const v = parseFloat(localStorage.getItem('pm_scr_split_pct') || '40'); return isFinite(v) ? Math.max(22, Math.min(72, v)) : 40; } catch(_) { return 40; }
+    try { const v = parseFloat(localStorage.getItem('pm_scr_split_pct') || '40'); return isFinite(v) ? Math.max(15, Math.min(82, v)) : 40; } catch(_) { return 40; }
   })();
   document.getElementById('tab-scr').innerHTML = `
     <div class="scr-layout" id="scrLayout" style="--scr-split:${savedSplit}%;">
@@ -1501,14 +1503,17 @@ function initScrSplitter() {
   if (!bar || !layout) return;
   let dragging = false, startY = 0, startPx = 0, totalH = 1;
   const applyPct = pct => {
-    const clamped = Math.max(22, Math.min(72, pct));
+    const clamped = Math.max(15, Math.min(82, pct));
     layout.style.setProperty('--scr-split', clamped.toFixed(1) + '%');
-    if (tvChart) {
-      const el = document.getElementById('tvCanvas');
-      if (el && el.clientWidth > 0 && el.clientHeight > 0) {
-        try { tvChart.resize(el.clientWidth, el.clientHeight); } catch(_) {}
-      }
+    const el = document.getElementById('tvCanvas');
+    if (tvChart && el && el.clientWidth > 0 && el.clientHeight > 0) {
+      try { tvChart.resize(el.clientWidth, el.clientHeight); } catch(_) {}
     }
+    const tight = el && el.clientHeight > 0 && el.clientHeight < 155;
+    ['bpTag','slTag','rsTip','volBadge'].forEach(id => {
+      const node = document.getElementById(id);
+      if (node && tight) node.style.display = 'none';
+    });
     return clamped;
   };
   bar.addEventListener('pointerdown', e => {
