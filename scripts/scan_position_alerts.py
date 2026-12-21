@@ -29,6 +29,22 @@ def _trading_days_held(open_date: str, as_of: str) -> int:
         return 0
 
 
+def _calc_atr14(ohlc: list) -> float:
+    """Compute 14-day Average True Range (absolute dollars)."""
+    if len(ohlc) < 2:
+        return 0.0
+    trs: list[float] = []
+    for i in range(1, len(ohlc)):
+        h = float(ohlc[i][2])
+        l = float(ohlc[i][3])
+        pc = float(ohlc[i - 1][4])
+        trs.append(max(h - l, abs(h - pc), abs(l - pc)))
+    if not trs:
+        return 0.0
+    window = trs[-14:] if len(trs) >= 14 else trs
+    return round(sum(window) / len(window), 2)
+
+
 def _consec_below_ma(ohlc: list, ma: list) -> int:
     cnt = 0
     for i in range(min(len(ohlc), len(ma)) - 1, -1, -1):
@@ -109,7 +125,7 @@ def audit_single_position(
     if ohlc:
         close_px = float(ohlc[-1][4])
 
-    # 1. Persistent highest_price_since_entry, current_r, free_roll_ready
+    # 1. Persistent highest_price_since_entry, current_r, free_roll_ready (MIN(2R, +10%))
     prev_hi = float((prev_state or {}).get("highest_price_since_entry") or 0.0)
     post_entry_highs = [float(b[2]) for b in ohlc if str(b[0]) >= open_date[:10]]
     highest_since = max([entry, close_px, prev_hi] + post_entry_highs)
@@ -118,6 +134,19 @@ def audit_single_position(
     gain_pct = ((close_px / entry - 1.0) * 100.0) if entry > 0 else 0.0
     max_gain_pct = ((highest_since / entry - 1.0) * 100.0) if entry > 0 else 0.0
     free_roll_ready = bool((current_r >= 2.0 or gain_pct >= 10.0) and not is_fr)
+
+    # Pre-computed adaptive Set-and-Forget trailing stop levels (2×ATR14 & 3w+20% super leader)
+    atr14 = _calc_atr14(ohlc)
+    chandelier_2atr14 = round(highest_since - 2.0 * atr14, 2) if atr14 > 0 else round(highest_since, 2)
+    sma50_last = None
+    for mv in reversed(sma50):
+        if mv is not None:
+            sma50_last = float(mv)
+            break
+    if sma50_last is not None and sma50_last > 0:
+        super_leader_sl = round(max(entry, highest_since * 0.80, sma50_last * 0.98), 2)
+    else:
+        super_leader_sl = round(max(entry, highest_since * 0.80), 2)
 
     # 2. days_held, hold_8w_active, time_stop_flag
     days_held = _trading_days_held(open_date, as_of)
@@ -166,7 +195,7 @@ def audit_single_position(
     # Build alerts
     alerts = []
     if free_roll_ready:
-        alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 2R–3R 或 +10% 保護提醒（可上移 BE）"})
+        alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%) 門檻（盤前減倉並上移 BE）"})
     if hold_8w_active:
         alerts.append({"code": "HOLD_8W_ACTIVE", "level": "INFO", "msg": f"15 日內漲幅達 +{max_gain_pct:.1f}% ≥ 20%，啟動 8 週持有只守 50S 規則"})
     if time_stop_flag:
@@ -193,6 +222,9 @@ def audit_single_position(
         "gain_pct": round(gain_pct, 2),
         "is_free_roll": is_fr,
         "highest_price_since_entry": round(highest_since, 2),
+        "atr14": atr14,
+        "chandelier_2atr14": chandelier_2atr14,
+        "super_leader_sl": super_leader_sl,
         "free_roll_ready": free_roll_ready,
         "hold_8w_active": hold_8w_active,
         "time_stop_flag": time_stop_flag,

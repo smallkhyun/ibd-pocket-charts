@@ -106,6 +106,22 @@ class TestPositionsAudit(unittest.TestCase):
         self.assertGreaterEqual(res["defensive_signal_count"], 2)
         self.assertEqual(res["status"], "TRIGGER")
 
+    def test_atr14_chandelier_and_super_leader_sl(self):
+        ohlc = [[f"2026-12-{i:02d}", 100, 105, 99, 102, 100000] for i in range(1, 20)]
+        p = {"ticker": "LDR", "open_date": "2026-12-01", "entry": 100.0, "initial_sl": 93.0, "active_sl": 100.0}
+        res_with_sma = audit_single_position(p, {"ohlc": ohlc, "sma50": [100.0] * len(ohlc)}, {}, "2026-12-19")
+        self.assertEqual(res_with_sma["atr14"], 6.0)
+        self.assertEqual(res_with_sma["chandelier_2atr14"], round(105.0 - 12.0, 2))
+        self.assertEqual(res_with_sma["super_leader_sl"], 100.0)  # max(100, 105*0.8=84, 100*0.98=98)
+
+        res_high = audit_single_position(
+            {**p, "entry": 100.0},
+            {"ohlc": [[f"2026-12-{i:02d}", 140, 150, 144, 148, 100000] for i in range(1, 20)]},
+            {},
+            "2026-12-19",
+        )
+        self.assertEqual(res_high["super_leader_sl"], 120.0)  # no sma50 -> max(100, 150*0.8=120)
+
 
 class TestRegimeAndPta(unittest.TestCase):
     def test_exposure_tier_mapping(self):
