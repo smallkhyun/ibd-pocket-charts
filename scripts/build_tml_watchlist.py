@@ -244,11 +244,12 @@ def compute_chart_metrics(chart: dict[str, Any] | None) -> dict[str, Any]:
         else:
             rs_above_21ma = True
 
-    # Rolling 15-day and 10-day RSNH / RSNHBP lookup
+    # Rolling 15-day / 10-day RSNH/RSNHBP (for entry gate) + exact latest-bar dot (for display parity)
     dots = chart.get("rs_dots") or []
     last_rsnh_date = None
     best_dot_15 = "NONE"
     best_dot_10 = "NONE"
+    dot_today = "NONE"
     for d in reversed(dots):
         if not isinstance(d, (list, tuple)) or len(d) < 2:
             continue
@@ -260,6 +261,8 @@ def compute_chart_metrics(chart: dict[str, Any] | None) -> dict[str, Any]:
             if last_rsnh_date is None:
                 last_rsnh_date = dates[idx]
             lbl = "RSNHBP" if code == 2 else "RSNH"
+            if age == 0:
+                dot_today = lbl
             if age <= 15 and best_dot_15 != "RSNHBP":
                 best_dot_15 = lbl
             if age <= 10 and best_dot_10 != "RSNHBP":
@@ -312,6 +315,7 @@ def compute_chart_metrics(chart: dict[str, Any] | None) -> dict[str, Any]:
         "drawdown_from_52w_high_pct": dd_52w,
         "rs_above_21ma": rs_above_21ma,
         "last_rsnh_date": last_rsnh_date,
+        "dot_today": dot_today,
         "dot_15d": best_dot_15,
         "dot_10d": best_dot_10,
         "defensive_signals": def_sigs,
@@ -977,9 +981,11 @@ def build_tml_v2(
                 bp,
             )
 
-        dot = str(m.get("dot_15d") or c.get("rs_dot_label") or prev.get("rs_dot_label") or "NONE").upper()
-        if dot == "NONE" and c.get("rsnh_group"):
-            dot = "RSNH"
+        dot = str(c.get("rs_dot_label") or "").upper()
+        if dot not in ("RSNHBP", "RSNH"):
+            dot = str(m.get("dot_today") or "NONE").upper()
+            if dot not in ("RSNHBP", "RSNH"):
+                dot = "NONE"
         channel = str(prev.get("entry_channel") or ("THEME" if theme_etf else "CROSS_SECTOR"))
         f_grp, f_meta = classify_tml_fundamental_group(fund_map.get(sym), bool(m.get("is_recent_ipo")), rs1m)
         if f_grp == "FAIL":
@@ -1139,7 +1145,7 @@ def build_tml_v2(
             "rs_1m": round(float(c.get("rs_1m") or 0.0), 0),
             "rs_score": round(float(c.get("rs_score") or 0.0), 0),
             "rsnh_group": True,
-            "rs_dot_label": c["_dot"],
+            "rs_dot_label": str(c.get("rs_dot_label") or m.get("dot_today") or "NONE").upper() if str(c.get("rs_dot_label") or m.get("dot_today") or "NONE").upper() in ("RSNHBP", "RSNH") else "NONE",
             "rs_above_21ma": bool(m.get("rs_above_21ma", True)),
             "weinstein_stage": str(c.get("weinstein_stage") or ""),
             "dist_21e_pct": round(float(d21), 2) if d21 is not None else None,

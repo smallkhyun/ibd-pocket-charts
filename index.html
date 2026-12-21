@@ -1405,6 +1405,8 @@ function getScrRows() {
       const cl = Number(r.close || 0);
       const bp = Number(r.buy_point || 0);
       const distBp = (cl > 0 && bp > 0) ? ((cl / bp - 1) * 100) : null;
+      const poolHit = ((STATE.poolData && STATE.poolData.candidates) || []).find(p => (p.symbol || p.ticker) === (r.ticker || r.symbol));
+      const exactDot = poolHit ? String(poolHit.rs_dot_label || 'NONE').toUpperCase() : String(r.rs_dot_label || 'NONE').toUpperCase();
       return {
         sym: r.ticker || r.symbol,
         ind: lookupZhInd4(r.ticker || r.symbol, r.theme || r.sector_zh || r.sector),
@@ -1417,7 +1419,7 @@ function getScrRows() {
         chg: r.chg_1d != null ? Number(r.chg_1d) : getDailyChg(r.ticker || r.symbol),
         rs1m: rp.rs1m,
         rs: rp.rs,
-        rsDot: r.rs_dot_label || 'NONE',
+        rsDot: exactDot,
         tmlStatus: r.tml_status || '強勢',
         healthStatus: r.health_status || 'STRONG',
         daysInTml: r.days_in_tml || 1,
