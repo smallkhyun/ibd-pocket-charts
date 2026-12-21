@@ -1,25 +1,27 @@
 #!/usr/bin/env python3
 """
-Autonomous TML (True Market Leader) Watchlist Engine (Hysteresis: Strict Entry, Stable Retention).
+TML (True Market Leader) Watchlist Engine v2 — Cross-Day Persistent State Machine.
 
-Differentiation:
-- 自選 / AF5: Tactical buy-point list (distance to buy point strictly -8% to +2%).
-- TML: Core bull-market leader pool (NO upper cap on distance from buy point; keeps +15% to +40%
-  leaders to monitor leader breadth health and catch 21 EMA pullbacks / secondary entries).
+Solves two core failure modes of single-day snapshots:
+1. Survivorship bias: keeps tracked leaders in data/tml_state.json even when weakening,
+   so leader_breadth_warning reflects real deterioration before confirmed breakdown.
+2. Missed consolidators: rolling 15-day RSNH/RSNHBP entry window + dual-pass RS +
+   cross-sector leader channel (cap 3) + theme-strength caps (5-6 lamps: 3/theme, 4 lamps: 2/theme).
 
+Does NOT pad quotas: bull markets naturally hold 10-20 leaders; corrections naturally shrink to 0-3.
 Dual-writes:
-- data/tml_watchlist.json & docs/data/tml_watchlist.json
-- data/tml_charts.json & docs/data/tml_charts.json (6M/1Y OHLCV + MA + RS for any TML stock
-  not already present in watchlist_charts.json)
+- data/tml_state.json & docs/data/tml_state.json (public technical state only)
+- data/tml_watchlist.json & docs/data/tml_watchlist.json (frontend & briefing payload)
+- data/tml_charts.json & docs/data/tml_charts.json (extra OHLCV for symbols absent from wc)
 
-Strictly E12-compliant: zero hardcoded tickers or dates.
+Strictly E12-compliant: zero hardcoded tickers, dates, or blacklists.
 """
 from __future__ import annotations
 
 import json
 import math
 import re
-from collections import Counter, defaultdict
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -28,11 +30,11 @@ REPO = Path(__file__).resolve().parent.parent
 DATA = REPO / "data"
 DOCS_DATA = REPO / "docs" / "data"
 
+OUT_STATE = "tml_state.json"
 OUT_WATCHLIST = "tml_watchlist.json"
 OUT_CHARTS = "tml_charts.json"
-MAX_TML = 20
-TARGET_TML = 15
-MAX_PER_GROUP = 2
+MAX_CROSS_SECTOR = 3
+MAX_HISTORY_DAYS = 30
 MAX_REMOVED_LOG = 100
 
 SECTOR_ZH = {
@@ -55,6 +57,13 @@ SECTOR_ZH = {
     "Basic Materials": "原物料",
 }
 
+HEALTH_ZH = {
+    "STRONG": "強勢",
+    "EARLY_WARN": "初警",
+    "DETERIORATING": "警戒",
+    "BROKEN": "破位",
+}
+
 
 def _read_json(path: Path, default: Any) -> Any:
     if not path.exists():
@@ -73,7 +82,6 @@ def _dual_write(filename: str, payload: dict[str, Any]) -> None:
 
 
 def parse_momo_label(label: str) -> tuple[int, str]:
-    """Parse '4燈 ↑轉強(2+2)' -> (4, '轉強'), '1燈 ↓退潮(1+0)' -> (1, '退潮')."""
     s = str(label or "").strip()
     m = re.search(r"(\d+)\s*燈", s)
     lamps = int(m.group(1)) if m else 0
@@ -89,8 +97,12 @@ def is_momo_cold(lamps: int, trend: str) -> bool:
     return lamps == 0 or (lamps == 1 and "退潮" in trend)
 
 
-def is_momo_leader(lamps: int, trend: str) -> bool:
-    return lamps >= 4 or (lamps == 3 and "轉強" in trend)
+def theme_cap_for_lights(lights: int) -> int:
+    if lights >= 5:
+        return 3
+    if lights == 4:
+        return 2
+    return 0
 
 
 def _calc_ema(vals: list[float], span: int) -> list[float]:
@@ -114,8 +126,7 @@ def _calc_sma(vals: list[float], win: int) -> list[float | None]:
     return out
 
 
-def _calc_structural_sl(closes: list[float], lows: list[float], ema21: list[float], sma50: list[float | None], bp: float) -> float:
-    """AI structural support stop within [-7.0%, -1.5%] of buy point."""
+def _calc_structural_sl(lows: list[float], ema21: list[float], sma50: list[float | None], bp: float) -> float:
     hard_sl = bp * 0.93
     max_sl = bp * 0.985
     cands: list[float] = []
@@ -128,175 +139,318 @@ def _calc_structural_sl(closes: list[float], lows: list[float], ema21: list[floa
     if sma50 and sma50[-1] is not None:
         cands.append(float(sma50[-1]))
     valid = [x for x in cands if hard_sl <= x <= max_sl]
-    if valid:
-        return round(min(valid), 2)
-    return round(hard_sl, 2)
+    return round(min(valid), 2) if valid else round(hard_sl, 2)
 
 
-def has_recent_14x_up_volume(chart: dict[str, Any] | None, lookback: int = 20) -> bool:
-    """Check if last `lookback` bars contain an up-close bar with vol >= 1.4x vol_ma50."""
-    if not chart:
-        return False
-    ohlc = chart.get("ohlc") or []
-    vma50 = chart.get("vol_ma50") or []
-    if len(ohlc) < 2:
-        return False
-    start = max(1, len(ohlc) - lookback)
-    for i in range(start, len(ohlc)):
-        bar = ohlc[i]
-        prev = ohlc[i - 1]
-        if len(bar) < 6 or len(prev) < 5:
-            continue
-        close_cur = float(bar[4])
-        close_prev = float(prev[4])
-        vol = float(bar[5] or 0.0)
-        ma = vma50[i] if i < len(vma50) else None
-        if ma and float(ma) > 0 and close_cur > close_prev and vol >= 1.4 * float(ma):
-            return True
-    return False
-
-
-def calc_consec_below_50s(chart: dict[str, Any] | None) -> int:
-    if not chart:
-        return 0
-    ohlc = chart.get("ohlc") or []
-    sma50 = chart.get("sma50") or []
-    cnt = 0
-    for i in range(len(ohlc) - 1, -1, -1):
-        ma = sma50[i] if i < len(sma50) else None
-        if ma is None:
-            break
-        if float(ohlc[i][4]) < float(ma):
-            cnt += 1
-        else:
-            break
-    return cnt
-
-
-def calc_rs_below_21ma(chart: dict[str, Any] | None) -> bool:
-    if not chart:
-        return False
-    rsv = chart.get("rs_vs_21ma")
-    if isinstance(rsv, dict) and "above" in rsv:
-        return not bool(rsv["above"])
-    rs = chart.get("rs") or []
-    if len(rs) >= 21:
-        ma21 = sum(float(x) for x in rs[-21:] if x is not None) / 21.0
-        return float(rs[-1]) < ma21
-    return False
-
-
-def calc_latest_rs_dot(chart: dict[str, Any] | None) -> str:
-    if not chart:
-        return "NONE"
-    ohlc = chart.get("ohlc") or []
-    dots = chart.get("rs_dots") or []
-    if not ohlc or not dots:
-        return "NONE"
-    last_idx = len(ohlc) - 1
-    for d in reversed(dots):
-        if isinstance(d, (list, tuple)) and len(d) >= 2 and d[0] >= last_idx - 5:
-            if d[1] == 2:
-                return "RSNHBP"
-            if d[1] == 1:
-                return "RSNH"
-    return "NONE"
-
-
-def eval_entry_eligible(
-    cand: dict[str, Any],
-    chart: dict[str, Any] | None = None,
-) -> tuple[bool, list[str]]:
-    """Evaluate strict TML entry rules (ALL AND; NO upper buy-point distance cap)."""
-    reasons: list[str] = []
-    close = float(cand.get("close") or 0.0)
-    avg_vol = float(cand.get("avg_vol_50d_m") or 0.0)
-    avg_dvol = float(cand.get("avg_dvol_50d_m") or 0.0)
-    if close < 15.0:
-        reasons.append("股價<$15")
-    if avg_vol < 0.5:
-        reasons.append("均量<0.5M")
-    if avg_dvol < 25.0:
-        reasons.append("均額<$25M")
-
-    stage = str(cand.get("weinstein_stage") or "")
-    if stage not in ("Stage 2 初期", "Stage 2 推進"):
-        reasons.append("非Stage 2")
-    d21 = cand.get("dist_21e_pct")
-    d50 = cand.get("dist_50s_pct")
-    if d21 is None or float(d21) < 0.0:
-        reasons.append("未站上21E")
-    if d50 is None or float(d50) < 0.0:
-        reasons.append("未站上50S")
-
-    lamps, trend = parse_momo_label(str(cand.get("momo_rank") or ""))
-    chorus_cnt = int(cand.get("group_chorus_count") or 0)
-    if not is_momo_leader(lamps, trend):
-        reasons.append("族群MOMO未達標")
-    if chorus_cnt < 3:
-        reasons.append("合唱團<3檔")
-
-    dot = str(cand.get("rs_dot_label") or "NONE").upper()
-    if dot == "NONE" and chart:
-        dot = calc_latest_rs_dot(chart)
-    has_rsnh = bool(cand.get("rsnh_group")) or dot in ("RSNHBP", "RSNH")
-    rs_1m = float(cand.get("rs_1m") or 0.0)
-    rs_12m = float(cand.get("rs_score") or 0.0)
-    if not has_rsnh:
-        reasons.append("無RSNH/RSNHBP")
-    if not (rs_1m >= 85.0 or rs_12m >= 80.0):
-        reasons.append("RS未達門檻")
-
-    fps = [str(x) for x in (cand.get("volume_footprints") or [])]
-    has_fp = any(fp in ("Pocket Pivot", "HVE", "HV1", "HVIPO") for fp in fps)
-    if not has_fp and not has_recent_14x_up_volume(chart, lookback=20):
-        reasons.append("近20日無機構量能足跡")
-
-    return (len(reasons) == 0), reasons
-
-
-def eval_exit_reason(
-    consec_below_50s: int,
-    rs_below_21ma: bool,
-    rs_1m: float,
-    weinstein_stage: str,
-    consec_momo_cold: int,
-) -> str | None:
-    """Return exit reason string if any retention rule is violated, else None."""
-    if consec_below_50s >= 2:
-        return "連續2日收盤跌破50S"
-    if rs_below_21ma and rs_1m < 70.0:
-        return "RS跌破21MA且1M RS<70"
-    if any(s in str(weinstein_stage or "") for s in ("Stage 3", "Stage 4")):
-        return f"Weinstein轉入{weinstein_stage}"
-    if consec_momo_cold >= 3:
-        return "族群MOMO連3日熄燈/1燈退潮"
+def _last_valid(seq: list[Any]) -> float | None:
+    for v in reversed(seq or []):
+        if v is not None:
+            try:
+                fv = float(v)
+                if math.isfinite(fv):
+                    return fv
+            except Exception:
+                continue
     return None
 
 
-def classify_tml_status(
-    dist_21e_pct: float | None,
-    dist_50s_pct: float | None,
+def compute_chart_metrics(chart: dict[str, Any] | None) -> dict[str, Any]:
+    """Extract objective technical indicators from OHLCV chart dict."""
+    if not chart:
+        return {}
+    ohlc = chart.get("ohlc") or []
+    if not ohlc:
+        return {}
+    closes = [float(b[4]) for b in ohlc if len(b) >= 6]
+    highs = [float(b[2]) for b in ohlc if len(b) >= 6]
+    lows = [float(b[3]) for b in ohlc if len(b) >= 6]
+    vols = [float(b[5] or 0.0) for b in ohlc if len(b) >= 6]
+    dates = [str(b[0]) for b in ohlc if len(b) >= 6]
+    n = len(closes)
+    if n < 2:
+        return {}
+
+    cl = closes[-1]
+    pc = closes[-2]
+    chg_1d = round((cl / pc - 1.0) * 100.0, 2) if pc > 0 else 0.0
+
+    ema21_list = chart.get("ema21") or _calc_ema(closes, 21)
+    sma50_list = chart.get("sma50") or _calc_sma(closes, 50)
+    sma200_list = _calc_sma(closes, 200) if n >= 200 else []
+    vma50_list = chart.get("vol_ma50") or _calc_sma(vols, 50)
+
+    e21 = _last_valid(ema21_list)
+    s50 = _last_valid(sma50_list)
+    s200 = _last_valid(sma200_list)
+    s200_prev = _last_valid(sma200_list[:-20]) if len(sma200_list) > 20 else None
+    if s200_prev is None and sma200_list:
+        s200_prev = next((x for x in sma200_list if x is not None), None)
+    s200_rising = (s200 is not None and s200_prev is not None and s200 >= float(s200_prev)) if s200 is not None else True
+
+    vma50 = _last_valid(vma50_list)
+    vol_ratio = (vols[-1] / vma50) if (vma50 and vma50 > 0) else 1.0
+
+    hi52 = max(highs[-252:]) if highs else cl
+    dd_52w = round(max(0.0, (1.0 - cl / hi52) * 100.0), 2) if hi52 > 0 else 0.0
+
+    # RS line vs 21MA
+    rsv = chart.get("rs_vs_21ma")
+    if isinstance(rsv, dict) and "above" in rsv:
+        rs_above_21ma = bool(rsv["above"])
+    else:
+        rs_seq = [float(x) for x in (chart.get("rs") or []) if x is not None]
+        if len(rs_seq) >= 21:
+            rs_above_21ma = rs_seq[-1] >= (sum(rs_seq[-21:]) / 21.0)
+        else:
+            rs_above_21ma = True
+
+    # Rolling 15-day and 10-day RSNH / RSNHBP lookup
+    dots = chart.get("rs_dots") or []
+    last_rsnh_date = None
+    best_dot_15 = "NONE"
+    best_dot_10 = "NONE"
+    for d in reversed(dots):
+        if not isinstance(d, (list, tuple)) or len(d) < 2:
+            continue
+        idx, code = int(d[0]), int(d[1])
+        if idx < 0 or idx >= n:
+            continue
+        age = (n - 1) - idx
+        if code in (1, 2):
+            if last_rsnh_date is None:
+                last_rsnh_date = dates[idx]
+            lbl = "RSNHBP" if code == 2 else "RSNH"
+            if age <= 15 and best_dot_15 != "RSNHBP":
+                best_dot_15 = lbl
+            if age <= 10 and best_dot_10 != "RSNHBP":
+                best_dot_10 = lbl
+
+    # Defensive reversal candle check (last bar)
+    def_sigs: list[str] = []
+    op = float(ohlc[-1][1])
+    hi = highs[-1]
+    lo = lows[-1]
+    rng = max(hi - lo, 1e-6)
+    body = abs(cl - op)
+    upper_wick = hi - max(op, cl)
+    cr = (cl - lo) / rng
+    if hi > highs[-2] and cl < pc and vol_ratio >= 1.2:
+        def_sigs.append("downside_reversal")
+    if upper_wick >= 2.0 * max(body, rng * 0.05) and cr <= 0.4 and vol_ratio >= 1.2:
+        def_sigs.append("shooting_star_2x")
+    if hi < lows[-2] * 0.995:
+        def_sigs.append("unfilled_gap_down")
+
+    # Single-day heavy breakdown below 50S (>= 1.4x vol and <= -2% below 50S)
+    heavy_50s_break = bool(s50 is not None and s50 > 0 and cl <= s50 * 0.98 and vol_ratio >= 1.4)
+    # Volume reclaim above 50S
+    vol_reclaim_50s = bool(s50 is not None and cl >= s50 and chg_1d > 0 and vol_ratio >= 1.2)
+
+    return {
+        "last_date": dates[-1],
+        "close": round(cl, 2),
+        "chg_1d": chg_1d,
+        "ema21": round(e21, 2) if e21 is not None else None,
+        "sma50": round(s50, 2) if s50 is not None else None,
+        "sma200": round(s200, 2) if s200 is not None else None,
+        "s200_rising": s200_rising,
+        "dist_21e_pct": round((cl / e21 - 1.0) * 100.0, 2) if e21 else None,
+        "dist_50s_pct": round((cl / s50 - 1.0) * 100.0, 2) if s50 else None,
+        "below_21e": bool(e21 is not None and cl < e21),
+        "below_50s": bool(s50 is not None and cl < s50),
+        "below_200s": bool(s200 is not None and cl < s200),
+        "vol_ratio": round(vol_ratio, 2),
+        "drawdown_from_52w_high_pct": dd_52w,
+        "rs_above_21ma": rs_above_21ma,
+        "last_rsnh_date": last_rsnh_date,
+        "dot_15d": best_dot_15,
+        "dot_10d": best_dot_10,
+        "defensive_signals": def_sigs,
+        "heavy_50s_break": heavy_50s_break,
+        "vol_reclaim_50s": vol_reclaim_50s,
+    }
+
+
+def build_momo_stock_map(momo_rank: dict[str, Any], momo_holdings: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    rank_map = {str(it.get("ticker") or "").upper(): it for it in (momo_rank.get("items") or []) if it.get("ticker")}
+    hmap = momo_holdings.get("holdings") or {}
+    best: dict[str, dict[str, Any]] = {}
+    for etf, info in hmap.items():
+        etf_u = str(etf or "").upper()
+        rm = rank_map.get(etf_u) or {}
+        lights = int(rm.get("rank") or 0)
+        label = str(rm.get("label") or "")
+        trend = str(rm.get("trend") or "")
+        name_zh = str(rm.get("name_zh") or "")
+        lst = info if isinstance(info, list) else (info.get("holdings") or info.get("items") or [])
+        for h in lst:
+            sym = str(h.get("symbol") or h.get("ticker") or "").strip().upper()
+            if not sym:
+                continue
+            prev = best.get(sym)
+            if not prev or lights > prev["momo_lights"]:
+                best[sym] = {
+                    "theme_etf": etf_u,
+                    "theme": name_zh or etf_u,
+                    "momo_lights": lights,
+                    "momo_rank": label,
+                    "momo_trend": trend,
+                }
+    return best
+
+
+def eval_entry_v2(
+    cand: dict[str, Any],
+    m: dict[str, Any],
+    theme_stage2_counts: dict[str, int],
+) -> tuple[bool, str, str]:
+    """
+    Returns (eligible, channel, dot_label).
+    channel is 'THEME' | 'CROSS_SECTOR' | ''.
+    """
+    close = float(cand.get("close") or m.get("close") or 0.0)
+    avg_vol = float(cand.get("avg_vol_50d_m") or 0.0)
+    avg_dvol = float(cand.get("avg_dvol_50d_m") or 0.0)
+    if close < 15.0 or avg_vol < 0.4 or avg_dvol < 25.0:
+        return False, "", "NONE"
+
+    stage = str(cand.get("weinstein_stage") or "")
+    if stage not in ("Stage 2 初期", "Stage 2 推進"):
+        return False, "", "NONE"
+    base_stage = cand.get("base_stage")
+    if base_stage is not None and int(base_stage) > 2:
+        return False, "", "NONE"
+
+    d50 = m.get("dist_50s_pct") if m.get("dist_50s_pct") is not None else cand.get("dist_50s_pct")
+    if d50 is None or float(d50) < 0.0:
+        return False, "", "NONE"
+    if m.get("sma200") is not None and (m.get("below_200s") or not m.get("s200_rising", True)):
+        return False, "", "NONE"
+    if m.get("sma50") is not None and m.get("sma200") is not None and float(m["sma50"]) < float(m["sma200"]):
+        return False, "", "NONE"
+
+    rs12 = float(cand.get("rs_score") or 0.0)
+    rs1m = float(cand.get("rs_1m") or 0.0)
+    rs_ok = (rs12 >= 85.0) or (rs12 >= 70.0 and rs1m >= 95.0)
+    if not rs_ok:
+        return False, "", "NONE"
+
+    # RS >= RS 21MA
+    if m and not m.get("rs_above_21ma", True):
+        return False, "", "NONE"
+
+    # Rolling 15-day RSNH/RSNHBP
+    dot_15 = str(m.get("dot_15d") or "NONE")
+    dot_10 = str(m.get("dot_10d") or "NONE")
+    cand_dot = str(cand.get("rs_dot_label") or "NONE").upper()
+    if cand_dot in ("RSNHBP", "RSNH"):
+        if dot_15 != "RSNHBP":
+            dot_15 = cand_dot
+        if dot_10 != "RSNHBP":
+            dot_10 = cand_dot
+    elif cand.get("rsnh_group") and dot_15 == "NONE":
+        dot_15 = "RSNH"
+        dot_10 = "RSNH"
+
+    if dot_15 == "NONE":
+        return False, "", "NONE"
+
+    # Theme channel vs Cross-sector leader channel
+    theme = cand.get("_theme") or ""
+    theme_lights = int(cand.get("_theme_lights") or 0)
+    if theme and theme_lights >= 4:
+        if theme_stage2_counts.get(theme, 0) >= 3:
+            return True, "THEME", dot_15
+        return False, "", "NONE"
+
+    # Cross-sector leader channel (unmapped to a theme ETF)
+    if not theme:
+        sector_lights, _ = parse_momo_label(str(cand.get("_broad_momo_rank") or cand.get("momo_rank") or ""))
+        if rs1m >= 95.0 and rs12 >= 90.0 and dot_10 != "NONE" and sector_lights >= 3:
+            return True, "CROSS_SECTOR", dot_10
+
+    return False, "", "NONE"
+
+
+def classify_health_v2(
+    consec_below_21e: int,
     consec_below_50s: int,
-    rs_below_21ma: bool,
+    below_200s: bool,
+    rs_above_21ma: bool,
+    drawdown_52w: float,
+    defensive_signals: list[str],
 ) -> str:
-    d21 = float(dist_21e_pct) if dist_21e_pct is not None else 0.0
-    d50 = float(dist_50s_pct) if dist_50s_pct is not None else 0.0
-    if d50 < 0.0 or consec_below_50s >= 1 or rs_below_21ma:
-        return "警戒"
-    if d21 <= 2.0:
-        return "回測21E觀察"
-    return "領袖強勢"
+    if consec_below_50s >= 2 or below_200s or drawdown_52w > 25.0:
+        return "BROKEN"
+    if consec_below_21e >= 2 or consec_below_50s == 1 or not rs_above_21ma:
+        return "DETERIORATING"
+    if consec_below_21e == 1 or drawdown_52w > 10.0 or len(defensive_signals) >= 1:
+        return "EARLY_WARN"
+    return "STRONG"
 
 
-def rank_key(item: dict[str, Any]) -> tuple[int, int, int, float, float]:
-    dot = str(item.get("rs_dot_label") or "NONE").upper()
+def eval_prune_v2(
+    consec_below_21e: int,
+    consec_below_50s: int,
+    days_since_50s_break: int,
+    heavy_50s_break: bool,
+    rs_12m: float,
+    rs_1m: float,
+    consec_rs_below_21ma: int,
+    drawdown_52w: float,
+    weinstein_stage: str,
+    days_no_progress: int,
+    momo_lights: int,
+    momo_trend: str,
+) -> str | None:
+    if heavy_50s_break:
+        return "單日放量≥1.4x跌破50S逾2%"
+    if consec_below_50s >= 2 and days_since_50s_break >= 3:
+        return "2-Close破50S且3日未放量站回"
+    if rs_12m < 70.0 and rs_1m < 70.0:
+        return "12M與1M RS雙破70"
+    if consec_rs_below_21ma >= 10:
+        return "RS線連10日低於21MA"
+    if drawdown_52w > 25.0:
+        return "距52週高回撤逾25%"
+    if any(s in str(weinstein_stage or "") for s in ("Stage 3", "Stage 4")):
+        return f"轉入{weinstein_stage}"
+    if days_no_progress >= 65:
+        return "連續65交易日(13週)無進展"
+    if is_momo_cold(momo_lights, momo_trend) and consec_below_21e >= 2:
+        return "主題退潮0-1燈且2-Close破21E"
+    return None
+
+
+def compute_warning_level(
+    total: int,
+    above_21e_pct: float,
+    above_50s_pct: float,
+    deteriorating_count: int,
+    broken_count: int,
+) -> tuple[str, bool]:
+    if total == 0:
+        return "YELLOW", True
+    bad_ratio = (deteriorating_count + broken_count) / total
+    if above_50s_pct < 40.0 or bad_ratio >= 0.60:
+        return "RED", True
+    if above_21e_pct < 50.0 or bad_ratio >= 0.40:
+        return "YELLOW", True
+    if above_21e_pct >= 60.0 and above_50s_pct >= 75.0:
+        return "GREEN", False
+    return "YELLOW", False
+
+
+def _entry_sort_key(row: dict[str, Any]) -> tuple[int, int, int, float, int, float]:
+    dot = str(row.get("_dot") or "NONE")
     is_bp = 1 if dot == "RSNHBP" else 0
-    is_nh = 1 if (dot in ("RSNHBP", "RSNH") or bool(item.get("rsnh_group"))) else 0
-    lamps = int(item.get("momo_lamps") or 0)
-    rs1m = float(item.get("rs_1m") or 0.0)
-    dvol = float(item.get("avg_dvol_50d_m") or 0.0)
-    return (is_bp, is_nh, lamps, rs1m, dvol)
+    is_nh = 1 if dot in ("RSNHBP", "RSNH") else 0
+    lights = int(row.get("_theme_lights") or row.get("_broad_lights") or 0)
+    rs1m = float(row.get("rs_1m") or 0.0)
+    fps = set(str(x) for x in (row.get("volume_footprints") or []))
+    fp_bonus = 1 if (fps & {"HVE", "HV1", "Pocket Pivot", "HVIPO"}) else 0
+    dvol = float(row.get("avg_dvol_50d_m") or 0.0)
+    return (is_bp, is_nh, lights, rs1m, fp_bonus, dvol)
 
 
 def _fetch_missing_charts(symbols: list[str], existing: dict[str, Any]) -> dict[str, Any]:
@@ -319,9 +473,7 @@ def _fetch_missing_charts(symbols: list[str], existing: dict[str, Any]) -> dict[
     def _get_sym_df(sym: str):
         try:
             if isinstance(df.columns, pd.MultiIndex):
-                if sym in df.columns.get_level_values(0):
-                    return df[sym].dropna(subset=["Close"])
-                return None
+                return df[sym].dropna(subset=["Close"]) if sym in df.columns.get_level_values(0) else None
             return df.dropna(subset=["Close"]) if len(dl_list) == 1 else None
         except Exception:
             return None
@@ -339,20 +491,16 @@ def _fetch_missing_charts(symbols: list[str], existing: dict[str, Any]) -> dict[
         lows = [round(float(x), 2) for x in sdf["Low"]]
         closes = [round(float(x), 2) for x in sdf["Close"]]
         vols = [int(float(x)) if not math.isnan(float(x)) else 0 for x in sdf["Volume"]]
-
         ema9 = [round(x, 2) for x in _calc_ema(closes, 9)]
         ema21 = [round(x, 2) for x in _calc_ema(closes, 21)]
         sma50 = _calc_sma(closes, 50)
         vol_ma50 = _calc_sma([float(v) for v in vols], 50)
 
-        rs_vals: list[float] = []
         if bench_close is not None:
             aligned = bench_close.reindex(sdf.index).ffill().bfill()
-            base_c = closes[0] if closes[0] else 1.0
-            base_b = float(aligned.iloc[0]) if float(aligned.iloc[0]) else 1.0
-            for c, b in zip(closes, aligned):
-                bv = float(b) if b and not math.isnan(float(b)) else base_b
-                rs_vals.append(round((c / base_c) / (bv / base_b) * 100.0, 2))
+            base_c = closes[0] or 1.0
+            base_b = float(aligned.iloc[0]) or 1.0
+            rs_vals = [round((c / base_c) / ((float(b) if b and not math.isnan(float(b)) else base_b) / base_b) * 100.0, 2) for c, b in zip(closes, aligned)]
         else:
             rs_vals = [100.0] * len(closes)
 
@@ -361,12 +509,9 @@ def _fetch_missing_charts(symbols: list[str], existing: dict[str, Any]) -> dict[
             prev_rs_hi = max(rs_vals[max(0, i - 252):i])
             prev_px_hi = max(highs[max(0, i - 252):i])
             if rs_vals[i] > prev_rs_hi:
-                code = 2 if highs[i] <= prev_px_hi else 1
-                rs_dots.append([i, code])
+                rs_dots.append([i, 2 if highs[i] <= prev_px_hi else 1])
 
         rs_ma21 = sum(rs_vals[-21:]) / 21.0 if len(rs_vals) >= 21 else rs_vals[-1]
-        rs_dist = (rs_vals[-1] / rs_ma21 - 1.0) * 100.0 if rs_ma21 else 0.0
-
         fetched[sym] = {
             "last_date": dates[-1],
             "close": closes[-1],
@@ -377,399 +522,474 @@ def _fetch_missing_charts(symbols: list[str], existing: dict[str, Any]) -> dict[
             "vol_ma50": [round(x, 0) if x is not None else None for x in vol_ma50],
             "rs": rs_vals,
             "rs_dots": rs_dots,
-            "rs_vs_21ma": {"above": rs_vals[-1] >= rs_ma21, "dist_pct": round(rs_dist, 2)},
+            "rs_vs_21ma": {"above": rs_vals[-1] >= rs_ma21, "dist_pct": round((rs_vals[-1] / rs_ma21 - 1.0) * 100.0, 2) if rs_ma21 else 0.0},
         }
     return fetched
 
 
 def _resolve_sector_zh(sector: str) -> str:
-    s = str(sector or "").strip()
-    return SECTOR_ZH.get(s, s or "其他")
+    return SECTOR_ZH.get(str(sector or "").strip(), str(sector or "").strip() or "其他")
 
 
-def build_momo_stock_map(momo_rank: dict[str, Any], momo_holdings: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    """Map individual stock ticker -> highest-lamp MOMO thematic ETF info."""
-    rank_map = {str(it.get("ticker") or "").upper(): it for it in (momo_rank.get("items") or []) if it.get("ticker")}
-    hmap = momo_holdings.get("holdings") or {}
-    best: dict[str, dict[str, Any]] = {}
-    for etf, info in hmap.items():
-        etf_u = str(etf or "").upper()
-        rm = rank_map.get(etf_u) or {}
-        lamps = int(rm.get("rank") or 0)
-        label = str(rm.get("label") or "")
-        trend = str(rm.get("trend") or "")
-        name_zh = str(rm.get("name_zh") or "")
-        lst = info if isinstance(info, list) else (info.get("holdings") or info.get("items") or [])
-        for h in lst:
-            sym = str(h.get("symbol") or h.get("ticker") or "").strip().upper()
-            if not sym:
-                continue
-            prev = best.get(sym)
-            if not prev or lamps > prev["momo_lamps"]:
-                best[sym] = {
-                    "etf": etf_u,
-                    "group_zh": name_zh or etf_u,
-                    "momo_lamps": lamps,
-                    "momo_rank": label,
-                    "momo_trend": trend,
-                }
-    return best
-
-
-def build_tml_watchlist(
+def build_tml_v2(
     cands_data: dict[str, Any],
-    prev_tml: dict[str, Any],
+    prev_state: dict[str, Any],
     wc_data: dict[str, Any],
-    fetch_charts: bool = True,
     momo_rank: dict[str, Any] | None = None,
     momo_holdings: dict[str, Any] | None = None,
-) -> tuple[dict[str, Any], dict[str, Any]]:
+    fetch_charts: bool = True,
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     as_of = str(cands_data.get("as_of_date") or datetime.now(timezone.utc).strftime("%Y-%m-%d"))
-    prev_as_of = str(prev_tml.get("as_of_date") or "")
+    prev_as_of = str(prev_state.get("as_of_date") or "")
     is_new_day = as_of != prev_as_of
 
     sym_momo = build_momo_stock_map(momo_rank or {}, momo_holdings or {})
-
-    cand_map: dict[str, dict[str, Any]] = {}
-    for c in cands_data.get("candidates") or []:
-        sym = str(c.get("symbol") or "").strip().upper()
-        if sym:
-            row = dict(c)
-            if sym in sym_momo:
-                sm = sym_momo[sym]
-                row["momo_rank"] = sm["momo_rank"] or row.get("momo_rank") or ""
-                row["_momo_group_zh"] = sm["group_zh"]
-                row["_momo_etf"] = sm["etf"]
-            cand_map[sym] = row
-
     wc_charts = wc_data.get("charts") or {}
-    # Also map buy_point/sl hints from t1 and ibd_2w
+
     bp_hints: dict[str, tuple[float, float]] = {}
-    for lst_key in ("ibd_2w", "t1"):
-        for r in wc_data.get(lst_key) or []:
-            sym = str(r.get("ticker") or "").strip().upper()
+    for key in ("ibd_2w", "t1"):
+        for r in wc_data.get(key) or []:
+            s = str(r.get("ticker") or "").strip().upper()
             bp = float(r.get("buy_point") or 0.0)
             sl = float(r.get("initial_sl") or 0.0)
-            if sym and bp > 0 and sym not in bp_hints:
-                bp_hints[sym] = (bp, sl if sl > 0 else round(bp * 0.93, 2))
+            if s and bp > 0 and s not in bp_hints:
+                bp_hints[s] = (bp, sl if sl > 0 else round(bp * 0.93, 2))
 
-    prev_items_map: dict[str, dict[str, Any]] = {}
-    for it in prev_tml.get("items") or []:
-        sym = str(it.get("symbol") or "").strip().upper()
-        if sym:
-            prev_items_map[sym] = it
-
-    removed_log: list[dict[str, Any]] = list(prev_tml.get("removed_log") or [])
-
-    # Pre-filter candidates that pass all non-chart rules so we only fetch OHLC when needed
-    pre_eligible_syms: list[str] = []
-    for sym, c in cand_map.items():
-        fps = [str(x) for x in (c.get("volume_footprints") or [])]
-        if any(fp in ("Pocket Pivot", "HVE", "HV1", "HVIPO") for fp in fps):
+    # Build enriched candidate map
+    cand_map: dict[str, dict[str, Any]] = {}
+    theme_stage2_counts: Counter[str] = Counter()
+    for c in cands_data.get("candidates") or []:
+        sym = str(c.get("symbol") or "").strip().upper()
+        if not sym:
             continue
-        ok, reasons = eval_entry_eligible(c, wc_charts.get(sym))
-        if not ok and reasons == ["近20日無機構量能足跡"]:
-            pre_eligible_syms.append(sym)
+        row = dict(c)
+        broad_lights, broad_trend = parse_momo_label(str(row.get("momo_rank") or ""))
+        row["_broad_momo_rank"] = row.get("momo_rank") or ""
+        row["_broad_lights"] = broad_lights
+        row["_broad_trend"] = broad_trend
+        if sym in sym_momo:
+            sm = sym_momo[sym]
+            row["_theme"] = sm["theme"]
+            row["_theme_etf"] = sm["theme_etf"]
+            row["_theme_lights"] = sm["momo_lights"]
+            row["_theme_trend"] = sm["momo_trend"]
+            row["momo_rank"] = sm["momo_rank"] or row.get("momo_rank") or ""
+            if str(row.get("weinstein_stage") or "") in ("Stage 2 初期", "Stage 2 推進"):
+                theme_stage2_counts[sm["theme"]] += 1
+        cand_map[sym] = row
 
-    # Fetch charts for incumbents + promising pre-eligible (cap 40 extra tickers for CI speed)
-    need_syms = list(prev_items_map.keys()) + pre_eligible_syms[:35]
-    # Also fetch charts for confirmed entry candidates lacking wc_charts
+    # Load previous persistent state entries
+    prev_entries: dict[str, dict[str, Any]] = {}
+    for it in prev_state.get("entries") or prev_state.get("items") or []:
+        sym = str(it.get("ticker") or it.get("symbol") or "").strip().upper()
+        if sym:
+            prev_entries[sym] = it
+    history_log: list[dict[str, Any]] = list(prev_state.get("history_log") or [])
+    removed_log: list[dict[str, Any]] = list(prev_state.get("removed_log") or [])
+
+    # Fetch missing OHLC charts for incumbents + promising Stage 2 RS candidates
+    need_syms: list[str] = list(prev_entries.keys())
     for sym, c in cand_map.items():
-        ok, _ = eval_entry_eligible(c, wc_charts.get(sym))
-        if ok and sym not in wc_charts and sym not in need_syms:
+        if sym in wc_charts or sym in need_syms:
+            continue
+        if (
+            str(c.get("weinstein_stage") or "") in ("Stage 2 初期", "Stage 2 推進")
+            and float(c.get("avg_dvol_50d_m") or 0.0) >= 25.0
+            and float(c.get("avg_vol_50d_m") or 0.0) >= 0.4
+            and float(c.get("close") or 0.0) >= 15.0
+            and (float(c.get("rs_score") or 0.0) >= 85.0 or (float(c.get("rs_score") or 0.0) >= 70.0 and float(c.get("rs_1m") or 0.0) >= 95.0))
+            and (c.get("_theme_lights", 0) >= 4 or (not c.get("_theme") and float(c.get("rs_1m") or 0.0) >= 95.0 and float(c.get("rs_score") or 0.0) >= 90.0))
+        ):
             need_syms.append(sym)
-
-    extra_charts = _fetch_missing_charts(need_syms, wc_charts) if fetch_charts else {}
+    extra_charts = _fetch_missing_charts(need_syms[:50], wc_charts) if fetch_charts else {}
     all_charts: dict[str, Any] = {**wc_charts, **extra_charts}
 
-    kept_items: list[dict[str, Any]] = []
+    kept_entries: list[dict[str, Any]] = []
     removed_today: list[dict[str, Any]] = []
-    group_counts: Counter[str] = Counter()
+    theme_counts: Counter[str] = Counter()
+    cross_count = 0
 
-    # 1) Hysteresis: evaluate incumbents first
-    for sym, prev in prev_items_map.items():
+    # PHASE 1: Track & Prune existing incumbents (Hysteresis — NEVER drop solely for no RSNH today!)
+    for sym, prev in prev_entries.items():
         c = cand_map.get(sym) or {}
         ch = all_charts.get(sym)
-        close = float(c.get("close") or (ch.get("close") if ch else None) or prev.get("close") or 0.0)
+        m = compute_chart_metrics(ch)
+
+        close = float(c.get("close") or m.get("close") or prev.get("close") or 0.0)
         stage = str(c.get("weinstein_stage") or prev.get("weinstein_stage") or "")
+        theme = str(c.get("_theme") or prev.get("theme") or _resolve_sector_zh(str(c.get("sector") or prev.get("sector") or "")))
+        theme_etf = str(c.get("_theme_etf") or prev.get("theme_etf") or "")
         momo_str = str(c.get("momo_rank") or prev.get("momo_rank") or "")
-        lamps, trend = parse_momo_label(momo_str)
-        rs1m = float(c.get("rs_1m") if c.get("rs_1m") is not None else prev.get("rs_1m") or 0.0)
+        momo_lights, momo_trend = parse_momo_label(momo_str)
+        if "_theme_lights" in c:
+            momo_lights = int(c["_theme_lights"])
+            momo_trend = str(c.get("_theme_trend") or momo_trend)
+        elif prev.get("momo_lights") is not None and not c:
+            momo_lights = int(prev["momo_lights"])
+
         rs12 = float(c.get("rs_score") if c.get("rs_score") is not None else prev.get("rs_score") or 0.0)
-        d21 = c.get("dist_21e_pct") if c.get("dist_21e_pct") is not None else prev.get("dist_21e_pct")
-        d50 = c.get("dist_50s_pct") if c.get("dist_50s_pct") is not None else prev.get("dist_50s_pct")
+        rs1m = float(c.get("rs_1m") if c.get("rs_1m") is not None else prev.get("rs_1m") or 0.0)
+        d21 = m.get("dist_21e_pct") if m.get("dist_21e_pct") is not None else c.get("dist_21e_pct", prev.get("dist_21e_pct"))
+        d50 = m.get("dist_50s_pct") if m.get("dist_50s_pct") is not None else c.get("dist_50s_pct", prev.get("dist_50s_pct"))
 
-        consec_b50 = calc_consec_below_50s(ch) if ch else (
-            int(prev.get("consec_below_50s") or 0) + (1 if (d50 is not None and float(d50) < 0.0 and is_new_day) else 0)
-            if (d50 is not None and float(d50) < 0.0) else 0
-        )
-        consec_cold = (
-            int(prev.get("consec_momo_cold") or 0) + (1 if is_new_day else 0)
-            if is_momo_cold(lamps, trend) else 0
-        )
-        rs_b21 = calc_rs_below_21ma(ch)
+        below_21e = bool(m.get("below_21e")) if m.get("ema21") is not None else (d21 is not None and float(d21) < 0.0)
+        below_50s = bool(m.get("below_50s")) if m.get("sma50") is not None else (d50 is not None and float(d50) < 0.0)
+        below_200s = bool(m.get("below_200s")) if m.get("sma200") is not None else False
+        rs_above_21ma = bool(m.get("rs_above_21ma")) if m else bool(prev.get("rs_above_21ma", True))
+        dd_52w = float(m.get("drawdown_from_52w_high_pct") if m.get("drawdown_from_52w_high_pct") is not None else prev.get("drawdown_from_52w_high_pct") or 0.0)
+        def_sigs = list(m.get("defensive_signals") or [])
+        last_rsnh = str(m.get("last_rsnh_date") or prev.get("last_rsnh_date") or "")
 
-        exit_reason = eval_exit_reason(consec_b50, rs_b21, rs1m, stage, consec_cold)
+        # Update persistent consecutive counters (reclaim immediately resets to 0!)
+        inc = 1 if is_new_day else 0
+        c_b21 = (int(prev.get("consec_below_21e") or 0) + inc) if below_21e else 0
+        c_b50 = (int(prev.get("consec_below_50s") or 0) + inc) if below_50s else 0
+        c_rs = (int(prev.get("consec_rs_below_21ma") or 0) + inc) if (not rs_above_21ma) else 0
+
+        # Track days_since_50s_break after 2-Close < 50S
+        prev_ds50 = int(prev.get("days_since_50s_break") or 0)
+        if m.get("vol_reclaim_50s"):
+            ds50 = 0
+            c_b50 = 0
+        elif c_b50 >= 2:
+            ds50 = prev_ds50 + inc if prev_ds50 > 0 else 1
+        elif not below_50s:
+            ds50 = 0
+        else:
+            ds50 = prev_ds50 + (inc if prev_ds50 > 0 else 0)
+
         entry_close = float(prev.get("entry_close") or close or 1.0)
-        pct_since = round((close / entry_close - 1.0) * 100.0, 2) if entry_close > 0 else 0.0
-        days_in = int(prev.get("days_in_tml") or 1) + (1 if is_new_day else 0)
+        prev_peak = float(prev.get("peak_close_in_tml") or entry_close)
+        if close > prev_peak:
+            peak_close = close
+            days_no_prog = 0
+        else:
+            peak_close = prev_peak
+            days_no_prog = int(prev.get("days_no_progress") or 0) + inc
 
-        if exit_reason:
-            rec = {
+        days_in = int(prev.get("days_in_tml") or 1) + inc
+        pct_since = round((close / entry_close - 1.0) * 100.0, 2) if entry_close > 0 else 0.0
+
+        prune_reason = eval_prune_v2(
+            consec_below_21e=c_b21,
+            consec_below_50s=c_b50,
+            days_since_50s_break=ds50,
+            heavy_50s_break=bool(m.get("heavy_50s_break")),
+            rs_12m=rs12,
+            rs_1m=rs1m,
+            consec_rs_below_21ma=c_rs,
+            drawdown_52w=dd_52w,
+            weinstein_stage=stage,
+            days_no_progress=days_no_prog,
+            momo_lights=momo_lights,
+            momo_trend=momo_trend,
+        )
+
+        if prune_reason:
+            rem = {
+                "ticker": sym,
                 "symbol": sym,
                 "removed_date": as_of,
-                "reason": exit_reason,
+                "reason": prune_reason,
                 "entry_close": round(entry_close, 2),
                 "exit_close": round(close, 2),
                 "pct_return": pct_since,
                 "days_in_tml": days_in,
             }
-            removed_today.append(rec)
-            removed_log.insert(0, rec)
+            removed_today.append(rem)
+            removed_log.insert(0, rem)
             continue
 
-        sector = str(c.get("sector") or prev.get("sector") or "Other")
-        group_zh = str(c.get("_momo_group_zh") or prev.get("sector_zh") or _resolve_sector_zh(sector))
-        dot = str(c.get("rs_dot_label") or prev.get("rs_dot_label") or "NONE").upper()
-        if dot == "NONE" and ch:
-            dot = calc_latest_rs_dot(ch)
-        if dot == "NONE" and c.get("rsnh_group"):
-            dot = "RSNH"
+        health = classify_health_v2(c_b21, c_b50, below_200s, rs_above_21ma, dd_52w, def_sigs)
         bp = float(c.get("buy_point") or prev.get("buy_point") or 0.0)
         sl = float(prev.get("initial_sl") or 0.0)
         if sym in bp_hints:
             bp, sl = bp_hints[sym]
         elif bp > 0 and sl <= 0 and ch:
             sl = _calc_structural_sl(
-                [float(b[4]) for b in ch.get("ohlc") or []],
                 [float(b[3]) for b in ch.get("ohlc") or []],
                 [float(x) for x in ch.get("ema21") or []],
                 list(ch.get("sma50") or []),
                 bp,
             )
-        elif bp > 0 and sl <= 0:
-            sl = round(bp * 0.93, 2)
 
-        status = classify_tml_status(d21, d50, consec_b50, rs_b21)
-        prev_status = str(prev.get("tml_status") or "")
-        hist = list(prev.get("status_history") or [])
-        if prev_status != status:
-            hist.append({"date": as_of, "status": status})
-            hist = hist[-10:]
-
-        item = {
+        dot = str(m.get("dot_15d") or c.get("rs_dot_label") or prev.get("rs_dot_label") or "NONE").upper()
+        if dot == "NONE" and c.get("rsnh_group"):
+            dot = "RSNH"
+        channel = str(prev.get("entry_channel") or ("THEME" if theme_etf else "CROSS_SECTOR"))
+        entry_obj = {
+            "ticker": sym,
             "symbol": sym,
-            "sector": sector,
-            "sector_zh": group_zh,
-            "close": round(close, 2),
-            "chg_1d": round(float((ch["ohlc"][-1][4] / ch["ohlc"][-2][4] - 1.0) * 100.0), 2)
-            if ch and len(ch.get("ohlc") or []) >= 2 and float(ch["ohlc"][-2][4]) > 0
-            else float(prev.get("chg_1d") or 0.0),
-            "rs_1m": round(rs1m, 0) if rs1m == int(rs1m) else round(rs1m, 1),
-            "rs_score": round(rs12, 0) if rs12 == int(rs12) else round(rs12, 1),
-            "rsnh_group": bool(c.get("rsnh_group") or dot in ("RSNHBP", "RSNH")),
-            "rs_dot_label": dot,
-            "weinstein_stage": stage,
+            "sector": str(c.get("sector") or prev.get("sector") or ""),
+            "sector_zh": theme,
+            "theme": theme,
+            "theme_etf": theme_etf,
+            "entry_channel": channel,
+            "momo_lights": momo_lights,
+            "momo_lamps": momo_lights,
+            "momo_trend": momo_trend,
             "momo_rank": momo_str,
-            "momo_lamps": lamps,
-            "momo_trend": trend,
-            "group_chorus_count": int(c.get("group_chorus_count") or prev.get("group_chorus_count") or 0),
+            "close": round(close, 2),
+            "chg_1d": m.get("chg_1d", float(prev.get("chg_1d") or 0.0)),
+            "rs_1m": round(rs1m, 0),
+            "rs_score": round(rs12, 0),
+            "rsnh_group": dot in ("RSNHBP", "RSNH"),
+            "rs_dot_label": dot,
+            "rs_above_21ma": rs_above_21ma,
+            "weinstein_stage": stage,
             "dist_21e_pct": round(float(d21), 2) if d21 is not None else None,
             "dist_50s_pct": round(float(d50), 2) if d50 is not None else None,
-            "dist_to_bp_pct": round((close / bp - 1.0) * 100.0, 2) if bp > 0 else c.get("dist_to_bp_pct"),
             "buy_point": round(bp, 2) if bp > 0 else None,
             "initial_sl": round(sl, 2) if sl > 0 else None,
             "avg_dvol_50d_m": round(float(c.get("avg_dvol_50d_m") or prev.get("avg_dvol_50d_m") or 0.0), 2),
             "volume_footprints": list(c.get("volume_footprints") or prev.get("volume_footprints") or []),
-            "consec_below_50s": consec_b50,
-            "consec_momo_cold": consec_cold,
-            "rs_below_21ma": rs_b21,
             "added_date": str(prev.get("added_date") or as_of),
+            "last_rsnh_date": last_rsnh or str(prev.get("last_rsnh_date") or ""),
             "days_in_tml": days_in,
             "entry_close": round(entry_close, 2),
+            "peak_close_in_tml": round(peak_close, 2),
+            "days_no_progress": days_no_prog,
             "pct_since_added": pct_since,
-            "tml_status": status,
-            "status_history": hist,
+            "consec_below_21e": c_b21,
+            "consec_below_50s": c_b50,
+            "consec_rs_below_21ma": c_rs,
+            "days_since_50s_break": ds50,
+            "drawdown_from_52w_high_pct": dd_52w,
+            "defensive_signals": def_sigs,
+            "health_status": health,
+            "tml_status": HEALTH_ZH[health],
             "is_new_today": False,
         }
-        for_grp_kept = item
-        kept_items.append(for_grp_kept)
-        group_counts[group_zh] += 1
+        kept_entries.append(entry_obj)
+        theme_counts[theme] += 1
+        if channel == "CROSS_SECTOR":
+            cross_count += 1
 
-    # 2) Strict entry for new qualifiers (fill up to MAX_TML=20, max 2 per group)
-    kept_syms = {it["symbol"] for it in kept_items}
-    candidates_new: list[dict[str, Any]] = []
+    # PHASE 2: Entry Gate (rolling 15d RSNH + Theme Chorus + Cross-Sector Channel)
+    kept_syms = {e["ticker"] for e in kept_entries}
+    new_cands: list[dict[str, Any]] = []
     for sym, c in cand_map.items():
         if sym in kept_syms:
             continue
-        ch = all_charts.get(sym)
-        ok, _ = eval_entry_eligible(c, ch)
+        m = compute_chart_metrics(all_charts.get(sym))
+        ok, channel, dot = eval_entry_v2(c, m, theme_stage2_counts)
         if not ok:
             continue
-        dot = str(c.get("rs_dot_label") or "NONE").upper()
-        if dot == "NONE" and ch:
-            dot = calc_latest_rs_dot(ch)
-        if dot == "NONE" and c.get("rsnh_group"):
-            dot = "RSNH"
-        lamps, trend = parse_momo_label(str(c.get("momo_rank") or ""))
-        candidates_new.append({**c, "_dot": dot, "_lamps": lamps, "_trend": trend})
+        new_cands.append({**c, "_m": m, "_channel": channel, "_dot": dot})
 
-    candidates_new.sort(
-        key=lambda x: rank_key({
-            "rs_dot_label": x["_dot"],
-            "rsnh_group": x.get("rsnh_group"),
-            "momo_lamps": x["_lamps"],
-            "rs_1m": x.get("rs_1m"),
-            "avg_dvol_50d_m": x.get("avg_dvol_50d_m"),
-        }),
-        reverse=True,
-    )
-
+    new_cands.sort(key=_entry_sort_key, reverse=True)
     added_today: list[str] = []
-    for c in candidates_new:
-        if len(kept_items) >= MAX_TML:
-            break
-        sector = str(c.get("sector") or "Other")
-        group_zh = str(c.get("_momo_group_zh") or _resolve_sector_zh(sector))
-        if group_counts[group_zh] >= MAX_PER_GROUP:
-            continue
+
+    for c in new_cands:
         sym = str(c["symbol"]).upper()
-        ch = all_charts.get(sym)
-        close = float(c.get("close") or 0.0)
-        d21 = c.get("dist_21e_pct")
-        d50 = c.get("dist_50s_pct")
-        consec_b50 = calc_consec_below_50s(ch) if ch else 0
-        rs_b21 = calc_rs_below_21ma(ch)
-        status = classify_tml_status(d21, d50, consec_b50, rs_b21)
+        channel = c["_channel"]
+        m = c["_m"]
+        theme = str(c.get("_theme") or _resolve_sector_zh(str(c.get("sector") or "")))
+        lights = int(c.get("_theme_lights") or c.get("_broad_lights") or 0)
+
+        if channel == "THEME":
+            cap = theme_cap_for_lights(lights)
+            if cap <= 0 or theme_counts[theme] >= cap:
+                continue
+        else:
+            if cross_count >= MAX_CROSS_SECTOR:
+                continue
+
+        close = float(c.get("close") or m.get("close") or 0.0)
+        d21 = m.get("dist_21e_pct") if m.get("dist_21e_pct") is not None else c.get("dist_21e_pct")
+        d50 = m.get("dist_50s_pct") if m.get("dist_50s_pct") is not None else c.get("dist_50s_pct")
+        below_21e = bool(m.get("below_21e")) if m.get("ema21") is not None else (d21 is not None and float(d21) < 0.0)
+        c_b21 = 1 if below_21e else 0
+        c_b50 = 0
+        dd_52w = float(m.get("drawdown_from_52w_high_pct") or 0.0)
+        def_sigs = list(m.get("defensive_signals") or [])
+        health = classify_health_v2(c_b21, c_b50, bool(m.get("below_200s")), bool(m.get("rs_above_21ma", True)), dd_52w, def_sigs)
 
         bp = float(c.get("buy_point") or 0.0)
         sl = 0.0
+        ch = all_charts.get(sym)
         if sym in bp_hints:
             bp, sl = bp_hints[sym]
         elif bp > 0 and ch:
             sl = _calc_structural_sl(
-                [float(b[4]) for b in ch.get("ohlc") or []],
                 [float(b[3]) for b in ch.get("ohlc") or []],
                 [float(x) for x in ch.get("ema21") or []],
                 list(ch.get("sma50") or []),
                 bp,
             )
-        elif bp > 0:
-            sl = round(bp * 0.93, 2)
 
-        item = {
+        entry_obj = {
+            "ticker": sym,
             "symbol": sym,
-            "sector": sector,
-            "sector_zh": group_zh,
+            "sector": str(c.get("sector") or ""),
+            "sector_zh": theme,
+            "theme": theme,
+            "theme_etf": str(c.get("_theme_etf") or ""),
+            "entry_channel": channel,
+            "momo_lights": lights,
+            "momo_lamps": lights,
+            "momo_trend": str(c.get("_theme_trend") or c.get("_broad_trend") or ""),
+            "momo_rank": str(c.get("momo_rank") or ""),
             "close": round(close, 2),
-            "chg_1d": round(float((ch["ohlc"][-1][4] / ch["ohlc"][-2][4] - 1.0) * 100.0), 2)
-            if ch and len(ch.get("ohlc") or []) >= 2 and float(ch["ohlc"][-2][4]) > 0
-            else 0.0,
+            "chg_1d": m.get("chg_1d", 0.0),
             "rs_1m": round(float(c.get("rs_1m") or 0.0), 0),
             "rs_score": round(float(c.get("rs_score") or 0.0), 0),
-            "rsnh_group": bool(c.get("rsnh_group") or c["_dot"] in ("RSNHBP", "RSNH")),
+            "rsnh_group": True,
             "rs_dot_label": c["_dot"],
+            "rs_above_21ma": bool(m.get("rs_above_21ma", True)),
             "weinstein_stage": str(c.get("weinstein_stage") or ""),
-            "momo_rank": str(c.get("momo_rank") or ""),
-            "momo_lamps": c["_lamps"],
-            "momo_trend": c["_trend"],
-            "group_chorus_count": int(c.get("group_chorus_count") or 0),
             "dist_21e_pct": round(float(d21), 2) if d21 is not None else None,
             "dist_50s_pct": round(float(d50), 2) if d50 is not None else None,
-            "dist_to_bp_pct": round((close / bp - 1.0) * 100.0, 2) if bp > 0 else c.get("dist_to_bp_pct"),
             "buy_point": round(bp, 2) if bp > 0 else None,
             "initial_sl": round(sl, 2) if sl > 0 else None,
             "avg_dvol_50d_m": round(float(c.get("avg_dvol_50d_m") or 0.0), 2),
             "volume_footprints": list(c.get("volume_footprints") or []),
-            "consec_below_50s": consec_b50,
-            "consec_momo_cold": 0,
-            "rs_below_21ma": rs_b21,
             "added_date": as_of,
+            "last_rsnh_date": str(m.get("last_rsnh_date") or as_of),
             "days_in_tml": 1,
             "entry_close": round(close, 2),
+            "peak_close_in_tml": round(close, 2),
+            "days_no_progress": 0,
             "pct_since_added": 0.0,
-            "tml_status": status,
-            "status_history": [{"date": as_of, "status": status}],
+            "consec_below_21e": c_b21,
+            "consec_below_50s": c_b50,
+            "consec_rs_below_21ma": 0 if m.get("rs_above_21ma", True) else 1,
+            "days_since_50s_break": 0,
+            "drawdown_from_52w_high_pct": dd_52w,
+            "defensive_signals": def_sigs,
+            "health_status": health,
+            "tml_status": HEALTH_ZH[health],
             "is_new_today": True,
         }
-        kept_items.append(item)
-        group_counts[group_zh] += 1
+        kept_entries.append(entry_obj)
+        theme_counts[theme] += 1
+        if channel == "CROSS_SECTOR":
+            cross_count += 1
         added_today.append(sym)
 
-    # Sort final list by strength weight
-    kept_items.sort(key=rank_key, reverse=True)
-    for idx, it in enumerate(kept_items, 1):
-        it["tml_rank"] = idx
+    # Sort final entries: healthier & stronger leaders first
+    health_order = {"STRONG": 0, "EARLY_WARN": 1, "DETERIORATING": 2, "BROKEN": 3}
+    kept_entries.sort(
+        key=lambda e: (
+            health_order.get(e["health_status"], 9),
+            -(1 if e["rs_dot_label"] == "RSNHBP" else 0),
+            -int(e["momo_lights"] or 0),
+            -float(e["rs_1m"] or 0.0),
+            -float(e["avg_dvol_50d_m"] or 0.0),
+        )
+    )
+    for idx, e in enumerate(kept_entries, 1):
+        e["tml_rank"] = idx
 
-    total = len(kept_items)
-    above_21e = sum(1 for it in kept_items if it.get("dist_21e_pct") is not None and float(it["dist_21e_pct"]) >= 0.0)
-    above_50s = sum(1 for it in kept_items if it.get("dist_50s_pct") is not None and float(it["dist_50s_pct"]) >= 0.0)
+    # Update rolling 30-day history_log
+    if is_new_day or not history_log or history_log[0].get("date") != as_of:
+        history_log.insert(0, {
+            "date": as_of,
+            "added": added_today,
+            "removed": [{"ticker": r["ticker"], "reason": r["reason"]} for r in removed_today],
+        })
+    else:
+        history_log[0] = {
+            "date": as_of,
+            "added": added_today or history_log[0].get("added", []),
+            "removed": [{"ticker": r["ticker"], "reason": r["reason"]} for r in removed_today] or history_log[0].get("removed", []),
+        }
+    history_log = history_log[:MAX_HISTORY_DAYS]
+
+    total = len(kept_entries)
+    hc = Counter(e["health_status"] for e in kept_entries)
+    above_21e = sum(1 for e in kept_entries if e.get("dist_21e_pct") is not None and float(e["dist_21e_pct"]) >= 0.0)
+    above_50s = sum(1 for e in kept_entries if e.get("dist_50s_pct") is not None and float(e["dist_50s_pct"]) >= 0.0)
     above_21e_pct = round(above_21e / total * 100.0, 1) if total else 0.0
     above_50s_pct = round(above_50s / total * 100.0, 1) if total else 0.0
 
-    by_sector = dict(Counter(it.get("sector_zh") or "其他" for it in kept_items).most_common())
-    status_cnt = Counter(it.get("tml_status") or "領袖強勢" for it in kept_items)
+    warn_level, breadth_warn = compute_warning_level(
+        total=total,
+        above_21e_pct=above_21e_pct,
+        above_50s_pct=above_50s_pct,
+        deteriorating_count=hc.get("DETERIORATING", 0),
+        broken_count=hc.get("BROKEN", 0),
+    )
+    by_sector = dict(Counter(e["theme"] for e in kept_entries).most_common())
 
     health = {
+        "total": total,
         "total_count": total,
-        "target_range": "10-20",
+        "strong_count": hc.get("STRONG", 0),
+        "early_warn_count": hc.get("EARLY_WARN", 0),
+        "deteriorating_count": hc.get("DETERIORATING", 0),
+        "broken_count": hc.get("BROKEN", 0),
         "above_21e_pct": above_21e_pct,
         "above_50s_pct": above_50s_pct,
-        "strong_count": status_cnt.get("領袖強勢", 0),
-        "pullback_count": status_cnt.get("回測21E觀察", 0),
-        "warning_count": status_cnt.get("警戒", 0),
         "added_today": added_today,
-        "removed_today": [r["symbol"] for r in removed_today],
-        "leader_breadth_warning": bool((total > 0 and above_21e_pct < 50.0) or len(removed_today) >= 3),
+        "removed_today": [{"ticker": r["ticker"], "reason": r["reason"]} for r in removed_today],
+        "warning_level": warn_level,
+        "leader_breadth_warning": breadth_warn,
         "by_sector": by_sector,
+        "cross_sector_count": cross_count,
     }
 
-    tml_payload = {
+    ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    state_payload = {
+        "schema_version": "2.0",
         "as_of_date": as_of,
-        "updated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "target_count": TARGET_TML,
-        "max_count": MAX_TML,
-        "max_per_group": MAX_PER_GROUP,
-        "tml_health_summary": health,
-        "items": kept_items,
+        "updated_utc": ts,
+        "entries": kept_entries,
+        "history_log": history_log,
         "removed_log": removed_log[:MAX_REMOVED_LOG],
     }
-
-    # Chart cache strictly for TML stocks not already inside watchlist_charts.json
-    charts_out: dict[str, Any] = {}
-    for it in kept_items:
-        sym = it["symbol"]
-        if sym not in wc_charts and sym in all_charts:
-            charts_out[sym] = all_charts[sym]
+    watchlist_payload = {
+        "schema_version": "2.0",
+        "as_of_date": as_of,
+        "updated_utc": ts,
+        "tml_health_summary": health,
+        "items": kept_entries,
+        "removed_log": removed_log[:MAX_REMOVED_LOG],
+    }
+    charts_out = {
+        e["ticker"]: all_charts[e["ticker"]]
+        for e in kept_entries
+        if e["ticker"] not in wc_charts and e["ticker"] in all_charts
+    }
     charts_payload = {
         "as_of_date": as_of,
-        "updated_utc": tml_payload["updated_utc"],
+        "updated_utc": ts,
         "charts": charts_out,
     }
-
-    return tml_payload, charts_payload
+    return state_payload, watchlist_payload, charts_payload
 
 
 def main() -> None:
     cands = _read_json(DATA / "candidates_today.json", {})
-    prev = _read_json(DATA / OUT_WATCHLIST, {})
+    prev_state = _read_json(DATA / OUT_STATE, {})
+    if not prev_state:
+        # Seamless migration from v1 tml_watchlist.json on first v2 run
+        prev_wl = _read_json(DATA / OUT_WATCHLIST, {})
+        if prev_wl.get("items"):
+            prev_state = {
+                "as_of_date": prev_wl.get("as_of_date"),
+                "entries": prev_wl.get("items"),
+                "removed_log": prev_wl.get("removed_log") or [],
+                "history_log": [],
+            }
     wc = _read_json(DATA / "watchlist_charts.json", {})
     momo_rank = _read_json(DATA / "momo_rank.json", {})
     momo_holdings = _read_json(DATA / "momo_holdings.json", {})
 
-    tml_payload, charts_payload = build_tml_watchlist(
-        cands, prev, wc, fetch_charts=True, momo_rank=momo_rank, momo_holdings=momo_holdings
+    state_payload, watchlist_payload, charts_payload = build_tml_v2(
+        cands, prev_state, wc, momo_rank=momo_rank, momo_holdings=momo_holdings, fetch_charts=True
     )
-    _dual_write(OUT_WATCHLIST, tml_payload)
+    _dual_write(OUT_STATE, state_payload)
+    _dual_write(OUT_WATCHLIST, watchlist_payload)
     _dual_write(OUT_CHARTS, charts_payload)
 
-    h = tml_payload["tml_health_summary"]
-    syms = [x["symbol"] for x in tml_payload["items"][:10]]
+    h = watchlist_payload["tml_health_summary"]
     print(
-        f"TML WATCHLIST OK | total={h['total_count']} | above21E={h['above_21e_pct']}% | "
-        f"above50S={h['above_50s_pct']}% | added={len(h['added_today'])} | "
-        f"removed={len(h['removed_today'])} | warn={h['leader_breadth_warning']} | "
-        f"extra_charts={len(charts_payload['charts'])} | top={syms}"
+        f"TML V2 OK | total={h['total']} | level={h['warning_level']} | "
+        f"S={h['strong_count']} EW={h['early_warn_count']} D={h['deteriorating_count']} B={h['broken_count']} | "
+        f"above21E={h['above_21e_pct']}% above50S={h['above_50s_pct']}% | "
+        f"added={len(h['added_today'])} removed={len(h['removed_today'])} | "
+        f"cross={h['cross_sector_count']} | extra_charts={len(charts_payload['charts'])}"
     )
 
 

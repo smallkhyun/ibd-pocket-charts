@@ -84,6 +84,7 @@ jobs:
                     data/momo_holdings.json docs/data/momo_holdings.json \
                     data/momo_charts.json docs/data/momo_charts.json \
                     data/candidates_today.json docs/data/candidates_today.json \
+                    data/tml_state.json docs/data/tml_state.json \
                     data/tml_watchlist.json docs/data/tml_watchlist.json \
                     data/tml_charts.json docs/data/tml_charts.json
             git commit -m "chore(07a): update daily breadth, charts, fundamentals, alerts, and candidates"

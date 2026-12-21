@@ -287,8 +287,17 @@
   /* ==================== TML LEADER TAB & MARKET HEALTH BAR ==================== */
   .tml-st { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
   .tml-st.strong { background: rgba(56,211,159,.15); color: #38d39f; border: 1px solid rgba(56,211,159,.35); }
+  .tml-st.early { background: rgba(96,165,250,.15); color: #93c5fd; border: 1px solid rgba(96,165,250,.35); }
   .tml-st.pullback { background: rgba(242,190,104,.15); color: #f2be68; border: 1px solid rgba(242,190,104,.35); }
   .tml-st.warn { background: rgba(255,107,129,.16); color: #ff6b81; border: 1px solid rgba(255,107,129,.4); }
+  .tml-delta-strip { display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 9px; border-bottom: 1px solid var(--line); background: rgba(15,23,42,.65); font-size: 11px; }
+  .tml-chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: 999px; font-weight: 700; }
+  .tml-chip.add { background: rgba(56,211,159,.14); color: #38d39f; border: 1px solid rgba(56,211,159,.3); }
+  .tml-chip.rem { background: rgba(255,107,129,.14); color: #ff6b81; border: 1px solid rgba(255,107,129,.32); }
+  .tml-lvl-pill { font-size: 11px; font-weight: 800; padding: 1px 8px; border-radius: 999px; }
+  .tml-lvl-pill.GREEN { background: rgba(56,211,159,.16); color: #38d39f; border: 1px solid rgba(56,211,159,.4); }
+  .tml-lvl-pill.YELLOW { background: rgba(242,190,104,.16); color: #f2be68; border: 1px solid rgba(242,190,104,.4); }
+  .tml-lvl-pill.RED { background: rgba(255,107,129,.2); color: #ff6b81; border: 1px solid rgba(255,107,129,.48); }
   .tml-health-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     background: linear-gradient(135deg, rgba(16,24,40,.92), rgba(11,18,32,.96));
@@ -1263,19 +1272,20 @@ function getScrRows() {
     return items.map(r => {
       const rp = getRsPair(r.symbol, { rs1m: r.rs_1m, rs: r.rs_score });
       return {
-        sym: r.symbol,
-        ind: `${r.sector_zh || r.sector || ''} · ${r.momo_lamps || 0}燈 · D${r.days_in_tml || 1}`,
-        dt: r.tml_status || '領袖強勢',
+        sym: r.ticker || r.symbol,
+        ind: `${r.theme || r.sector_zh || r.sector || ''} · ${r.momo_lights ?? r.momo_lamps ?? 0}燈 · D${r.days_in_tml || 1}`,
+        dt: r.health_status || r.tml_status || 'STRONG',
         close: Number(r.close || 0),
         pivot: Number(r.buy_point || 0),
         sl: Number(r.initial_sl || (r.buy_point ? Number(r.buy_point) * 0.93 : 0)),
         dist: r.dist_21e_pct != null ? Number(r.dist_21e_pct) : 0,
         dist50: r.dist_50s_pct != null ? Number(r.dist_50s_pct) : 0,
-        chg: r.chg_1d != null ? Number(r.chg_1d) : getDailyChg(r.symbol),
+        chg: r.chg_1d != null ? Number(r.chg_1d) : getDailyChg(r.ticker || r.symbol),
         rs1m: rp.rs1m,
         rs: rp.rs,
         rsDot: r.rs_dot_label || 'NONE',
-        tmlStatus: r.tml_status || '領袖強勢',
+        tmlStatus: r.tml_status || '強勢',
+        healthStatus: r.health_status || 'STRONG',
         daysInTml: r.days_in_tml || 1,
         pctSince: r.pct_since_added != null ? Number(r.pct_since_added) : 0,
       };
@@ -1324,14 +1334,28 @@ function renderScr() {
     if (hit[1] === 1) return '<i class="rs-dot nh" title="RSNH"></i>';
     return '';
   };
-  const tmlBadge = st => {
-    const cls = st === '警戒' ? 'warn' : (st === '回測21E觀察' ? 'pullback' : 'strong');
-    const lbl = st === '回測21E觀察' ? '回測21E' : st;
-    return `<span class="tml-st ${cls}">${lbl}</span>`;
+  const tmlBadge = (st, hs) => {
+    const map = { STRONG:['strong','強勢'], EARLY_WARN:['early','初警'], DETERIORATING:['pullback','警戒'], BROKEN:['warn','破位'] };
+    const hit = map[hs] || (st === '破位' ? ['warn','破位'] : (st === '警戒' ? ['pullback','警戒'] : (st === '初警' ? ['early','初警'] : ['strong','強勢'])));
+    return `<span class="tml-st ${hit[0]}">${hit[1]}</span>`;
   };
+  const tmlDeltaStrip = (() => {
+    if (!isTml) return '';
+    const th = (STATE.tml && STATE.tml.tml_health_summary) || {};
+    const adds = th.added_today || [];
+    const rems = th.removed_today || [];
+    if (!adds.length && !rems.length) return '';
+    const aHtml = adds.map(s => `<span class="tml-chip add">+${s}</span>`).join('');
+    const rHtml = rems.map(r => {
+      const tk = typeof r === 'string' ? r : (r.ticker || r.symbol || '');
+      const rsn = typeof r === 'object' && r.reason ? ` (${r.reason})` : '';
+      return `<span class="tml-chip rem">-${tk}${rsn}</span>`;
+    }).join('');
+    return `<div class="tml-delta-strip">${aHtml}${rHtml}</div>`;
+  })();
   const rowHtml = x => isTml ? `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
     <div><div class="sym">${x.sym}<span class="rs-pill">${x.rs1m}</span>${rsDotHtml(x.sym, x.rsDot)}</div><div class="ind">${x.ind}</div></div>
-    <div class="num">${tmlBadge(x.tmlStatus)}</div>
+    <div class="num">${tmlBadge(x.tmlStatus, x.healthStatus)}</div>
     <div class="num ${x.dist>=0?'up':'dn'}">${fmtPct(x.dist,1)}</div>
     <div class="num ${x.dist50>=0?'up':'dn'}">${fmtPct(x.dist50,1)}</div>
   </button>` : `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
@@ -1362,7 +1386,8 @@ function renderScr() {
               const lbl = { rs1m:'RS(1M)', chg:'漲跌幅', dist:(isTml?'距21E%':'距買點'), dist50:'距50S%' }[k] || k;
               return `<div class="grp-bar sort"><span>依 ${lbl} ${d===-1?'由高到低':'由低到高'}</span><span>${sorted.length} 檔</span></div>` + sorted.map(rowHtml).join('');
             })() : `
-              <div class="grp-bar go"><span>${STATE.scrPool==='pos'?'持倉部位':(isTml?'TML 核心領袖池':'可出手區（-5%～+2%）')}</span><span>${go.length} 檔</span></div>
+              <div class="grp-bar go"><span>${STATE.scrPool==='pos'?'持倉部位':(isTml?'TML 核心領袖池（跨日持久化）':'可出手區（-5%～+2%）')}</span><span>${go.length} 檔</span></div>
+              ${tmlDeltaStrip}
               ${go.length ? go.map(rowHtml).join('') : '<div style="padding:18px;text-align:center;color:var(--dim);font-size:12.5px;">目前無符合名單</div>'}
               ${wait.length ? `<div class="grp-bar wait"><span>觀察蓄勢</span><span>${wait.length} 檔</span></div>${wait.map(rowHtml).join('')}` : ''}
             `}
@@ -2254,19 +2279,20 @@ function renderWar() {
     ${(() => {
       const th = STATE.tml && STATE.tml.tml_health_summary;
       if (!th) return '';
-      const isWarn = Boolean(th.leader_breadth_warning);
-      const addN = (th.added_today || []).length;
-      const remN = (th.removed_today || []).length;
+      const lvl = th.warning_level || (th.leader_breadth_warning ? 'YELLOW' : 'GREEN');
+      const isWarn = lvl === 'RED' || Boolean(th.leader_breadth_warning);
+      const tot = th.total ?? th.total_count ?? 0;
+      const badN = Number(th.deteriorating_count || 0) + Number(th.broken_count || 0);
       return `<div class="tml-health-bar${isWarn?' is-warn':''}" onclick="STATE.scrPool='tml';setTab('scr');renderScr();" title="點擊前往選股雷達 → TML 領袖池">
         <div class="tml-hb-left">
           <span class="tml-hb-title">TML 領袖健康度</span>
-          <span class="pill ${isWarn?'earn-crit':'pill-green'}" style="font-size:11px;">${isWarn?'領袖廣度警戒':'多頭健康'}</span>
+          <span class="tml-lvl-pill ${lvl}">${lvl}</span>
         </div>
         <div class="tml-hb-metrics">
-          <span>檔數 <b>${th.total_count||0}</b></span>
-          <span>站上21E <b class="${(th.above_21e_pct||0)>=50?'up':'dn'}">${(th.above_21e_pct||0).toFixed(1)}%</b></span>
+          <span>檔數 <b>${tot}</b></span>
+          <span>站上21E <b class="${(th.above_21e_pct||0)>=60?'up':((th.above_21e_pct||0)<50?'dn':'')}">${(th.above_21e_pct||0).toFixed(1)}%</b></span>
           <span>站上50S <b>${(th.above_50s_pct||0).toFixed(1)}%</b></span>
-          <span>異動 <b class="up">+${addN}</b> / <b class="${remN>=3?'dn':''}">-${remN}</b></span>
+          <span>警戒+破位 <b class="${badN>0?'dn':''}">${badN}</b></span>
         </div>
       </div>`;
     })()}

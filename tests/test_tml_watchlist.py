@@ -1,159 +1,181 @@
-"""Unit tests for autonomous TML watchlist engine (scripts/build_tml_watchlist.py)."""
+"""Unit tests for TML Watchlist Engine v2 (Cross-Day Persistent State Machine)."""
 from __future__ import annotations
 
 import unittest
 
 from scripts.build_tml_watchlist import (
-    build_tml_watchlist,
-    classify_tml_status,
-    eval_entry_eligible,
-    eval_exit_reason,
-    has_recent_14x_up_volume,
-    parse_momo_label,
+    build_tml_v2,
+    classify_health_v2,
+    compute_chart_metrics,
+    compute_warning_level,
+    eval_entry_v2,
+    eval_prune_v2,
 )
 
 
-def _cand(sym: str, sector: str = "Technology", **overrides):
+def _ohlc_series(n: int = 210, base: float = 100.0, slope: float = 0.25, last_dot_age: int = 12):
+    ohlc = []
+    rs = []
+    ema21 = []
+    sma50 = []
+    for i in range(n):
+        c = base + i * slope
+        ohlc.append([f"2026-{(i // 28) + 1:02d}-{(i % 28) + 1:02d}", c - 0.5, c + 1.0, c - 1.0, c, 1000000])
+        rs.append(100.0 + i * 0.2)
+        ema21.append(c - 2.0)
+        sma50.append(c - 5.0 if i >= 49 else None)
+    dot_idx = max(0, n - 1 - last_dot_age)
+    return {
+        "ohlc": ohlc,
+        "ema21": ema21,
+        "sma50": sma50,
+        "vol_ma50": [1000000] * n,
+        "rs": rs,
+        "rs_dots": [[dot_idx, 2]],
+        "rs_vs_21ma": {"above": True, "dist_pct": 2.0},
+    }
+
+
+def _cand(sym: str, sector: str = "Information Technology", **overrides):
     base = {
         "symbol": sym,
         "sector": sector,
-        "close": 120.0,
-        "avg_vol_50d_m": 2.0,
-        "avg_dvol_50d_m": 240.0,
+        "close": 152.0,
+        "avg_vol_50d_m": 1.5,
+        "avg_dvol_50d_m": 180.0,
         "weinstein_stage": "Stage 2 推進",
-        "dist_21e_pct": 5.0,
-        "dist_50s_pct": 12.0,
-        "dist_to_bp_pct": 28.0,  # Intentionally extended (+28%) — TML must NOT block!
-        "buy_point": 93.75,
-        "momo_rank": "5燈 滿貫(3+2)",
-        "group_chorus_count": 8,
-        "rsnh_group": True,
-        "rs_dot_label": "RSNHBP",
-        "rs_1m": 92,
+        "base_stage": 1,
+        "dist_21e_pct": 3.0,
+        "dist_50s_pct": 8.0,
+        "momo_rank": "3燈 亮燈(2+1)",
         "rs_score": 88,
+        "rs_1m": 92,
+        "rs_dot_label": "NONE",
+        "rsnh_group": False,
         "volume_footprints": ["Pocket Pivot"],
     }
     base.update(overrides)
     return base
 
 
-class TestTmlWatchlist(unittest.TestCase):
-    def test_parse_momo_label(self):
-        self.assertEqual(parse_momo_label("4燈 ↑轉強(2+2)"), (4, "轉強"))
-        self.assertEqual(parse_momo_label("1燈 ↓退潮(1+0)"), (1, "退潮"))
-        self.assertEqual(parse_momo_label("0燈 熄燈(0+0)"), (0, "熄燈"))
+class TestTmlWatchlistV2(unittest.TestCase):
+    def test_1_rolling_15d_rsnh_entry(self):
+        ch = _ohlc_series(last_dot_age=12)  # 12 trading days ago, NOT today!
+        m = compute_chart_metrics(ch)
+        c = _cand("LEAD1", _theme="網路資安", _theme_lights=6)
+        ok, channel, dot = eval_entry_v2(c, m, {"網路資安": 4})
+        self.assertTrue(ok)
+        self.assertEqual(channel, "THEME")
+        self.assertEqual(dot, "RSNHBP")
 
-    def test_entry_allows_extended_leader(self):
-        ok, reasons = eval_entry_eligible(_cand("AAA", dist_to_bp_pct=35.0))
-        self.assertTrue(ok, f"Should allow extended leader, got {reasons}")
-
-    def test_entry_blocks_low_momo_and_no_footprint(self):
-        ok, reasons = eval_entry_eligible(
-            _cand("BBB", momo_rank="3燈 亮燈(2+1)", volume_footprints=[])
-        )
-        self.assertFalse(ok)
-        self.assertIn("族群MOMO未達標", reasons)
-        self.assertIn("近20日無機構量能足跡", reasons)
-
-    def test_recent_14x_up_volume(self):
-        chart = {
-            "ohlc": [
-                ["2026-12-01", 100, 101, 99, 100, 1000],
-                ["2026-12-02", 100, 104, 100, 103, 1500],
-            ],
-            "vol_ma50": [1000, 1000],
-        }
-        self.assertTrue(has_recent_14x_up_volume(chart, lookback=20))
-
-    def test_max_two_per_group_and_hysteresis(self):
-        cands = {
-            "as_of_date": "2026-12-18",
-            "candidates": [
-                _cand("T1", "Technology", rs_1m=99),
-                _cand("T2", "Technology", rs_1m=95),
-                _cand("T3", "Technology", rs_1m=90),
-                _cand("H1", "Health Care", rs_1m=91, rs_dot_label="RSNH"),
-            ],
-        }
-        tml, _ = build_tml_watchlist(cands, {}, {"charts": {}}, fetch_charts=False)
-        syms = [x["symbol"] for x in tml["items"]]
-        self.assertEqual(set(syms), {"T1", "T2", "H1"})
-        self.assertNotIn("T3", syms)
-        self.assertEqual(tml["tml_health_summary"]["total_count"], 3)
-        self.assertEqual(tml["tml_health_summary"]["above_21e_pct"], 100.0)
-
-    def test_exit_rules_and_breadth_warning(self):
-        self.assertIsNotNone(eval_exit_reason(2, False, 80, "Stage 2 推進", 0))
-        self.assertIsNotNone(eval_exit_reason(0, True, 65, "Stage 2 推進", 0))
-        self.assertIsNotNone(eval_exit_reason(0, False, 85, "Stage 3 做頭", 0))
-        self.assertIsNotNone(eval_exit_reason(0, False, 85, "Stage 2 推進", 3))
-        self.assertIsNone(eval_exit_reason(1, True, 75, "Stage 2 推進", 2))
-
-        self.assertEqual(classify_tml_status(5.0, 12.0, 0, False), "領袖強勢")
-        self.assertEqual(classify_tml_status(1.2, 6.0, 0, False), "回測21E觀察")
-        self.assertEqual(classify_tml_status(-1.0, 3.0, 0, False), "回測21E觀察")
-        self.assertEqual(classify_tml_status(-4.0, -0.5, 1, False), "警戒")
-
-    def test_incumbent_persists_days_and_removed_log(self):
-        prev = {
+    def test_2_no_rsnh_today_still_retained(self):
+        prev_state = {
             "as_of_date": "2026-12-17",
-            "items": [
-                {
-                    "symbol": "OLD1",
-                    "sector": "Technology",
-                    "close": 100.0,
-                    "entry_close": 80.0,
-                    "added_date": "2026-12-10",
-                    "days_in_tml": 5,
-                    "consec_below_50s": 0,
-                    "consec_momo_cold": 0,
-                    "weinstein_stage": "Stage 2 推進",
-                    "momo_rank": "4燈 ↑轉強(2+2)",
-                    "rs_1m": 88,
-                    "rs_score": 85,
-                    "dist_21e_pct": 3.0,
-                    "dist_50s_pct": 10.0,
-                    "tml_status": "領袖強勢",
-                },
-                {
-                    "symbol": "DROP1",
-                    "sector": "Energy",
-                    "close": 50.0,
-                    "entry_close": 55.0,
-                    "added_date": "2026-12-12",
-                    "days_in_tml": 4,
-                    "consec_below_50s": 1,
-                    "consec_momo_cold": 0,
-                    "weinstein_stage": "Stage 2 推進",
-                    "momo_rank": "3燈 亮燈(2+1)",
-                    "rs_1m": 62,
-                    "rs_score": 60,
-                    "dist_21e_pct": -5.0,
-                    "dist_50s_pct": -2.0,
-                    "tml_status": "警戒",
-                },
-            ],
-            "removed_log": [],
+            "entries": [{
+                "ticker": "KEEP1",
+                "theme": "網路資安",
+                "theme_etf": "BUG",
+                "momo_lights": 6,
+                "momo_rank": "6燈 滿貫(3+3)",
+                "momo_trend": "滿貫",
+                "entry_close": 100.0,
+                "peak_close_in_tml": 120.0,
+                "days_in_tml": 5,
+                "days_no_progress": 1,
+                "added_date": "2026-12-10",
+                "consec_below_21e": 0,
+                "consec_below_50s": 0,
+                "consec_rs_below_21ma": 0,
+                "days_since_50s_break": 0,
+                "weinstein_stage": "Stage 2 推進",
+                "rs_score": 85,
+                "rs_1m": 82,
+            }],
         }
         cands = {
             "as_of_date": "2026-12-18",
+            "candidates": [_cand("KEEP1", close=118.0, rs_score=84, rs_1m=80, rs_dot_label="NONE", rsnh_group=False)],
+        }
+        state, wl, _ = build_tml_v2(cands, prev_state, {"charts": {}}, fetch_charts=False)
+        self.assertEqual(len(state["entries"]), 1)
+        self.assertEqual(state["entries"][0]["ticker"], "KEEP1")
+        self.assertEqual(state["entries"][0]["days_in_tml"], 6)
+        self.assertEqual(wl["tml_health_summary"]["removed_today"], [])
+
+    def test_3_two_closes_below_21e_and_reset(self):
+        prev_state = {
+            "as_of_date": "2026-12-16",
+            "entries": [{
+                "ticker": "WOB1",
+                "theme": "網路資安",
+                "momo_lights": 5,
+                "entry_close": 100.0,
+                "days_in_tml": 3,
+                "consec_below_21e": 1,
+                "consec_below_50s": 0,
+                "consec_rs_below_21ma": 0,
+                "days_since_50s_break": 0,
+                "weinstein_stage": "Stage 2 推進",
+            }],
+        }
+        # Day 2 below 21E -> DETERIORATING
+        cands_d2 = {"as_of_date": "2026-12-17", "candidates": [_cand("WOB1", dist_21e_pct=-1.5, dist_50s_pct=4.0)]}
+        st2, _, _ = build_tml_v2(cands_d2, prev_state, {"charts": {}}, fetch_charts=False)
+        self.assertEqual(st2["entries"][0]["consec_below_21e"], 2)
+        self.assertEqual(st2["entries"][0]["health_status"], "DETERIORATING")
+
+        # Day 3 reclaim above 21E -> resets to 0 & STRONG
+        cands_d3 = {"as_of_date": "2026-12-18", "candidates": [_cand("WOB1", dist_21e_pct=1.2, dist_50s_pct=6.0)]}
+        st3, _, _ = build_tml_v2(cands_d3, st2, {"charts": {}}, fetch_charts=False)
+        self.assertEqual(st3["entries"][0]["consec_below_21e"], 0)
+        self.assertEqual(st3["entries"][0]["health_status"], "STRONG")
+
+    def test_4_delayed_prune_after_2close_50s_break(self):
+        # Day 1 below 50S: NOT pruned
+        self.assertIsNone(eval_prune_v2(2, 2, 1, False, 85, 80, 0, 12.0, "Stage 2 推進", 5, 5, "共振"))
+        self.assertIsNone(eval_prune_v2(2, 2, 2, False, 85, 80, 0, 12.0, "Stage 2 推進", 6, 5, "共振"))
+        # Day 3 after 2-Close < 50S without volume reclaim: PRUNED
+        self.assertIsNotNone(eval_prune_v2(2, 2, 3, False, 85, 80, 0, 12.0, "Stage 2 推進", 7, 5, "共振"))
+        # Single-day heavy breakdown (>=1.4x vol and <=-2% below 50S): immediate PRUNE
+        self.assertIsNotNone(eval_prune_v2(1, 1, 0, True, 85, 80, 0, 12.0, "Stage 2 推進", 2, 5, "共振"))
+
+    def test_5_warning_levels_green_yellow_red(self):
+        self.assertEqual(compute_warning_level(10, 80.0, 90.0, 1, 0), ("GREEN", False))
+        self.assertEqual(compute_warning_level(10, 45.0, 70.0, 3, 1), ("YELLOW", True))
+        # 60% deteriorating+broken -> RED
+        self.assertEqual(compute_warning_level(10, 50.0, 60.0, 4, 2), ("RED", True))
+        # below 40% above 50S -> RED
+        self.assertEqual(compute_warning_level(10, 30.0, 35.0, 2, 1), ("RED", True))
+
+    def test_6_caps_theme_3_and_cross_sector_3(self):
+        momo_rank = {"items": [{"ticker": "BUG", "name_zh": "網路資安", "rank": 6, "label": "6燈 滿貫(3+3)", "trend": "滿貫"}]}
+        momo_holdings = {"holdings": {"BUG": [{"symbol": f"CY{i}"} for i in range(5)]}}
+        cands = {
+            "as_of_date": "2026-12-18",
             "candidates": [
-                # OLD1 cools down slightly (no longer passes strict entry), MUST stay retained!
-                _cand("OLD1", "Technology", close=104.0, rs_1m=78, rs_score=76, rsnh_group=False, rs_dot_label="NONE", momo_rank="3燈 亮燈(2+1)", dist_21e_pct=1.0, dist_50s_pct=7.0),
-                # DROP1 triggers 2nd close below 50S -> exits!
-                _cand("DROP1", "Energy", close=48.0, rs_1m=60, rs_score=58, rsnh_group=False, rs_dot_label="NONE", momo_rank="1燈 ↓退潮(1+0)", dist_21e_pct=-7.0, dist_50s_pct=-4.0),
+                _cand(f"CY{i}", rs_1m=99 - i, rs_dot_label="RSNHBP", rsnh_group=True) for i in range(5)
+            ] + [
+                _cand(f"XL{i}", sector="Health Care", rs_1m=98 - i, rs_score=95, momo_rank="3燈 亮燈(2+1)", rs_dot_label="RSNH", rsnh_group=True)
+                for i in range(5)
             ],
         }
-        tml, _ = build_tml_watchlist(cands, prev, {"charts": {}}, fetch_charts=False)
-        items = {x["symbol"]: x for x in tml["items"]}
-        self.assertIn("OLD1", items)
-        self.assertEqual(items["OLD1"]["days_in_tml"], 6)
-        self.assertEqual(items["OLD1"]["entry_close"], 80.0)
-        self.assertEqual(items["OLD1"]["pct_since_added"], 30.0)
-        self.assertEqual(items["OLD1"]["tml_status"], "回測21E觀察")
-        self.assertNotIn("DROP1", items)
-        self.assertEqual(tml["tml_health_summary"]["removed_today"], ["DROP1"])
-        self.assertEqual(tml["removed_log"][0]["symbol"], "DROP1")
+        _, wl, _ = build_tml_v2(cands, {}, {"charts": {}}, momo_rank=momo_rank, momo_holdings=momo_holdings, fetch_charts=False)
+        cy = [e for e in wl["items"] if e["ticker"].startswith("CY")]
+        xl = [e for e in wl["items"] if e["ticker"].startswith("XL")]
+        self.assertEqual(len(cy), 3)  # 5-6 lamp theme cap = 3
+        self.assertEqual(len(xl), 3)  # cross-sector channel cap = 3
+
+    def test_health_status_classification(self):
+        self.assertEqual(classify_health_v2(0, 0, False, True, 4.0, []), "STRONG")
+        self.assertEqual(classify_health_v2(1, 0, False, True, 4.0, []), "EARLY_WARN")
+        self.assertEqual(classify_health_v2(0, 0, False, True, 12.0, []), "EARLY_WARN")
+        self.assertEqual(classify_health_v2(0, 0, False, True, 4.0, ["downside_reversal"]), "EARLY_WARN")
+        self.assertEqual(classify_health_v2(2, 0, False, True, 4.0, []), "DETERIORATING")
+        self.assertEqual(classify_health_v2(0, 1, False, True, 4.0, []), "DETERIORATING")
+        self.assertEqual(classify_health_v2(0, 0, False, False, 4.0, []), "DETERIORATING")
+        self.assertEqual(classify_health_v2(3, 2, False, False, 15.0, []), "BROKEN")
+        self.assertEqual(classify_health_v2(0, 0, True, True, 8.0, []), "BROKEN")
+        self.assertEqual(classify_health_v2(0, 0, False, True, 26.0, []), "BROKEN")
 
 
 if __name__ == "__main__":
