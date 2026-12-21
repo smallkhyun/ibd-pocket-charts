@@ -1648,14 +1648,20 @@ function applyLiveQuotesToState(quotes, sess) {
       const px = +Number(q.close).toFixed(2);
       const last = ch.ohlc[ch.ohlc.length - 1];
       if (Array.isArray(last) && last.length >= 5) {
-        const qo = Number(q.open) > 0 ? +Number(q.open).toFixed(2) : px;
+        const idArr = Array.isArray(q.intraday) ? q.intraday.map(Number).filter(v => isFinite(v) && v > 0) : [];
+        const rawO = Number(q.open) > 0 ? Number(q.open) : (Number(q.regularMarketOpen) > 0 ? Number(q.regularMarketOpen) : (idArr.length ? idArr[0] : 0));
+        const hasRealO = rawO > 0;
+        const qo = hasRealO ? +rawO.toFixed(2) : px;
         const qh = Math.max(px, qo, Number(q.high) > 0 ? +Number(q.high).toFixed(2) : px);
         const ql = Math.min(px, qo, Number(q.low) > 0 ? +Number(q.low).toFixed(2) : px);
         const qv = Number(q.volume) > 0 ? Number(q.volume) : Number(last[5] || 0);
         if (q.date && q.date > last[0]) {
           ch.ohlc.push([q.date, qo, qh, ql, px, Number(q.volume || 0)]);
+          if (Array.isArray(ch.vol_ma50) && ch.vol_ma50.length) {
+            ch.vol_ma50.push(ch.vol_ma50[ch.vol_ma50.length - 1]);
+          }
         } else {
-          if (Number(q.open) > 0) last[1] = qo;
+          if (hasRealO) last[1] = qo;
           last[2] = Math.max(Number(last[2] || 0), qh);
           last[3] = Number(last[3]) > 0 ? Math.min(Number(last[3]), ql) : ql;
           last[4] = px;
@@ -1703,7 +1709,9 @@ function patchScrLiveDom(quotes, sess) {
     const q = quotes[String(ls.sym || '').toUpperCase()];
     if (q && Number(q.close) > 0) {
       const px = +Number(q.close).toFixed(2);
-      const o = Number(q.open) > 0 ? +Number(q.open).toFixed(2) : px;
+      const idArr = Array.isArray(q.intraday) ? q.intraday.map(Number).filter(v => isFinite(v) && v > 0) : [];
+      const rawO = Number(q.open) > 0 ? Number(q.open) : (Number(q.regularMarketOpen) > 0 ? Number(q.regularMarketOpen) : (idArr.length ? idArr[0] : 0));
+      const o = rawO > 0 ? +rawO.toFixed(2) : px;
       const h = Math.max(px, o, Number(q.high) > 0 ? +Number(q.high).toFixed(2) : px);
       const l = Math.min(px, o, Number(q.low) > 0 ? +Number(q.low).toFixed(2) : px);
       const t = (q.date && (!ls.lastTime || q.date >= ls.lastTime)) ? q.date : ls.lastTime;
