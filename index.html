@@ -2685,7 +2685,7 @@ function renderScr() {
                   ${bList.length ? bList.map(rowHtml).join('') : '<div style="padding:14px;text-align:center;color:var(--dim);font-size:12.5px;">目前無符合名單</div>'}
                 `;
               }
-              const goList = hasSort ? sortScrRows(go) : (isPool ? sortByDistDesc(go) : go);
+              const goList = hasSort ? sortScrRows(go) : (STATE.scrPool === 'pos' ? go : sortByDistDesc(go));
               const waitList = hasSort ? sortScrRows(wait) : wait;
               return sortBanner + `
                 <div class="grp-bar go"><span>${STATE.scrPool==='pos'?'持倉部位':'可出手區（-5%～+2%）'}</span><span>${goList.length} 檔</span></div>
