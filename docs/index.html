@@ -3138,7 +3138,7 @@ function renderMomoChart(sym) {
     layout: { background: { type: 'solid', color: '#090f1c' }, textColor: '#cbd5e1', fontSize: 11 },
     grid: { vertLines: { color: 'rgba(148,163,184,0.06)' }, horzLines: { color: 'rgba(148,163,184,0.07)' } },
     rightPriceScale: { borderColor: 'rgba(148,163,184,0.14)', scaleMargins: { top: 0.08, bottom: 0.24 } },
-    timeScale: { borderColor: 'rgba(148,163,184,0.14)', rightOffset: 8 },
+    timeScale: { borderColor: 'rgba(148,163,184,0.14)', rightOffset: 18 },
   });
   _momoTvChart = chart;
   const candles = chart.addCandlestickSeries({ upColor: '#22c55e', downColor: '#ef4444', borderVisible: false, wickUpColor: '#22c55e', wickDownColor: '#ef4444' });
@@ -3150,18 +3150,18 @@ function renderMomoChart(sym) {
       lineWidth: 1,
       lineStyle: LWC.LineStyle.Dashed,
       axisLabelVisible: true,
-      title: `${lvl.tag}買點`,
+      title: '買點',
     });
   }
   if (lvl && lvl.sl > 0) {
-    const slPct = lvl.bp > 0 ? ((lvl.sl / lvl.bp - 1) * 100).toFixed(1) + '%' : '';
+    const slPct = lvl.bp > 0 ? ((lvl.sl / lvl.bp - 1) * 100).toFixed(1) + '%' : '-%';
     candles.createPriceLine({
       price: lvl.sl,
       color: '#f472b6',
       lineWidth: 1,
       lineStyle: LWC.LineStyle.Dashed,
       axisLabelVisible: true,
-      title: `止損 ${slPct}`,
+      title: slPct,
     });
   }
   const vol = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol', priceLineVisible: false, lastValueVisible: false });
@@ -3211,7 +3211,8 @@ function renderMomoChart(sym) {
     }
   }
 
-  chart.timeScale().fitContent();
+  const momoPadRight = _momoModalTf === '3M' ? 14 : 22;
+  chart.timeScale().setVisibleLogicalRange({ from: 0, to: viewBars.length - 1 + momoPadRight });
   if (rsTip && rsSer && lastRsVal != null && rsInfo.rs12 != null) {
     const syncTip = () => {
       const yRs = rsSer.priceToCoordinate(lastRsVal);
