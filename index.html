@@ -271,13 +271,14 @@
   }
   .trow-act.in-wl { border-color: rgba(56,211,159,0.55); color: #38d39f; }
   .trow-act.del { border-color: rgba(255,107,129,0.55); color: #ff6b81; font-size: 12px; }
-  .trow.sel .trow-act {
+  .trow.act-open .trow-act {
     opacity: 1; pointer-events: auto;
   }
   .trow .sym-spark-cell { transition: padding-left .12s ease; }
-  .trow.sel .sym-spark-cell {
+  .trow.act-open .sym-spark-cell {
     padding-left: 18px;
   }
+  .sym-tap { cursor: pointer; border-radius: 4px; }
   .trow-act:hover { background: rgba(59,130,246,0.28); color: #fff; transform: translateY(-50%) scale(1.08); }
   .trow-act.in-wl:hover { background: rgba(56,211,159,0.24); color: #6ee7b7; }
   .trow-act.del:hover { background: rgba(255,107,129,0.28); color: #fff; }
@@ -797,8 +798,8 @@
   .momo-hold-row:last-child { border-bottom: none; }
   .momo-hold-row:hover { background: rgba(96,165,250,0.08); }
   .momo-hold-row.sel { background: rgba(96,165,250,0.16); border-left: 3px solid #60a5fa; padding-left: 8px; }
-  .momo-hold-row.sel .trow-act { opacity: 1; pointer-events: auto; }
-  .momo-hold-row.sel { padding-left: 26px; }
+  .momo-hold-row.act-open .trow-act { opacity: 1; pointer-events: auto; }
+  .momo-hold-row.act-open { padding-left: 26px; }
   .momo-hold-row .scr-spark { width: 38px; height: 18px; }
   .momo-hold-sym { font-weight: 800; font-size: 13px; color: var(--text); }
   .momo-hold-nm { font-size: 10.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
@@ -1145,7 +1146,7 @@ const STATE = {
   snap: null, orders: null, wc: null, trades: [], rules: null, breadth: null, fund: {},
   poolData: null, poolQuery: '', poolFilter: 'all', scrRsMode: 'rs1m', sparkMode: (function(){ try { return localStorage.getItem('pm_spark_mode') === '1M' ? '1M' : '2M'; } catch(_) { return '2M'; } })(),
   poolCharts: {}, poolShardsLoaded: {}, poolShardsPending: {},
-  customWl: null,
+  customWl: null, actOpenSym: '',
 };
 let tvChart = null, tvRo = null;
 
@@ -1579,6 +1580,14 @@ function resolveTickerRow(symRaw, secId) {
     spark: (poolHit && Array.isArray(poolHit.spark)) ? poolHit.spark : null,
   };
 }
+function toggleSymAct(ev, sym) {
+  if (ev) ev.stopPropagation();
+  const s = String(sym || '').toUpperCase();
+  STATE.actOpenSym = (STATE.actOpenSym === s) ? '' : s;
+  document.querySelectorAll('.trow[data-sym], .momo-hold-row[data-sym]').forEach(el => {
+    el.classList.toggle('act-open', String(el.dataset.sym || '').toUpperCase() === STATE.actOpenSym);
+  });
+}
 function addToCustomWl(symRaw, secId) {
   const sym = String(symRaw || '').trim().toUpperCase().replace(/[^A-Z0-9.\-]/g, '');
   if (!sym) return;
@@ -1845,9 +1854,10 @@ function onPoolSearch(val) {
   const wlSet = getCustomWlSet();
   const html = list.map(x => {
     const inWl = wlSet.has(String(x.sym || '').toUpperCase());
-    return `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
+    const actOpenCls = (STATE.actOpenSym && STATE.actOpenSym === String(x.sym || '').toUpperCase()) ? ' act-open' : '';
+    return `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}${actOpenCls}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
     <span role="button" tabindex="0" class="trow-act${inWl?' in-wl':''}" title="${inWl?'自自選移除':'加入自選'}" onclick="toggleQuickWl(event,'${x.sym}')">${inWl?'✓':'+'}</span>
-    <div class="sym-spark-cell"><div class="sym-info"><div class="sym">${x.sym}<span class="rs-pill${is12m?' m12':''}">${is12m?x.rs:x.rs1m}</span>${rsDotMini(x.rsDot)}</div><div class="ind">${x.ind}${x.dt?' · '+x.dt:''}</div></div>${buildSparkSvg(x.sym, x.spark)}</div>
+    <div class="sym-spark-cell"><div class="sym-info"><div class="sym"><span class="sym-tap" onclick="toggleSymAct(event,'${x.sym}')">${x.sym}</span><span class="rs-pill${is12m?' m12':''}">${is12m?x.rs:x.rs1m}</span>${rsDotMini(x.rsDot)}</div><div class="ind">${x.ind}${x.dt?' · '+x.dt:''}</div></div>${buildSparkSvg(x.sym, x.spark)}</div>
     <div class="num">${x.close>0?'$'+x.close.toFixed(2):'—'}</div>
     <div class="num ${x.chg==null?'mut':(x.chg>=0?'up':'dn')}">${x.chg==null?'—':fmtPct(x.chg)}</div>
     <div class="num ${x.dist==null?'mut':(x.dist>0?'up':(inZone(x.dist)?'blu':'mut'))}">${x.dist==null?'—':fmtPct(x.dist)}</div>
@@ -1909,9 +1919,10 @@ function renderScr() {
     const actBtn = isCustomWl
       ? `<span role="button" tabindex="0" class="trow-act del" title="自此分區移除" onclick="removeFromCustomWl(event,'${x.sym}','${x.secId}')">×</span>`
       : `<span role="button" tabindex="0" class="trow-act${inWl?' in-wl':''}" title="${inWl?'已在自選（點擊移除）':'加入自選'}" onclick="toggleQuickWl(event,'${x.sym}')">${inWl?'✓':'+'}</span>`;
-    return `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
+    const actOpenCls = (STATE.actOpenSym && STATE.actOpenSym === String(x.sym || '').toUpperCase()) ? ' act-open' : '';
+    return `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}${actOpenCls}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
     ${actBtn}
-    <div class="sym-spark-cell"><div class="sym-info"><div class="sym">${x.sym}<span class="rs-pill${is12m?' m12':''}">${is12m?x.rs:x.rs1m}</span>${rsDotHtml(x.sym, x.rsDot)}</div><div class="ind">${isTml||isCustomWl ? x.ind : `${x.ind}${x.dt ? ' · ' + x.dt : ''}`}</div></div>${buildSparkSvg(x.sym, x.spark)}</div>
+    <div class="sym-spark-cell"><div class="sym-info"><div class="sym"><span class="sym-tap" onclick="toggleSymAct(event,'${x.sym}')">${x.sym}</span><span class="rs-pill${is12m?' m12':''}">${is12m?x.rs:x.rs1m}</span>${rsDotHtml(x.sym, x.rsDot)}</div><div class="ind">${isTml||isCustomWl ? x.ind : `${x.ind}${x.dt ? ' · ' + x.dt : ''}`}</div></div>${buildSparkSvg(x.sym, x.spark)}</div>
     <div class="num">${x.close>0?'$'+x.close.toFixed(2):'—'}</div>
     <div class="num ${x.chg==null?'mut':(x.chg>=0?'up':'dn')}">${x.chg==null?'—':fmtPct(x.chg)}</div>
     <div class="num ${x.dist==null?'mut':(x.dist>0?'up':(inZone(x.dist)?'blu':'mut'))}">${x.dist==null?'—':fmtPct(x.dist)}</div>
@@ -4417,9 +4428,10 @@ function renderMomoHoldList(etf) {
     const lvLine = (lv && lv.bp > 0) ? `<div style="font-size:10px;color:#cbd5e1;margin-top:2px;font-variant-numeric:tabular-nums;">買$${lv.bp.toFixed(2)} · <span style="color:#f472b6;">止$${lv.sl.toFixed(2)}</span></div>` : '';
     const selCls = r.symbol === _momoModalSym ? ' sel' : '';
     const spark = buildSparkSvg(r.symbol);
-    return `<button type="button" class="momo-hold-row${selCls}" data-sym="${r.symbol}" onclick="renderMomoChart('${r.symbol}')">
+    const actOpenCls = (STATE.actOpenSym && STATE.actOpenSym === String(r.symbol || '').toUpperCase()) ? ' act-open' : '';
+    return `<button type="button" class="momo-hold-row${selCls}${actOpenCls}" data-sym="${r.symbol}" onclick="renderMomoChart('${r.symbol}')">
       <span role="button" tabindex="0" class="trow-act${inWl?' in-wl':''}" title="${inWl?'已在自選（點擊移除）':'加入自選'}" onclick="toggleQuickWl(event,'${r.symbol}')">${inWl?'✓':'+'}</span>
-      <div style="min-width:0;"><div class="momo-hold-sym" style="display:flex;align-items:center;">${r.symbol}${rsPill}${dotHtml}${listTag}</div><div class="momo-hold-nm">${r.name||''}</div>${lvLine}</div>
+      <div style="min-width:0;"><div class="momo-hold-sym" style="display:flex;align-items:center;"><span class="sym-tap" onclick="toggleSymAct(event,'${r.symbol}')">${r.symbol}</span>${rsPill}${dotHtml}${listTag}</div><div class="momo-hold-nm">${r.name||''}</div>${lvLine}</div>
       ${spark || '<span></span>'}
       <span class="momo-hold-wt">${wt}</span>
       <div class="momo-hold-px">${px}${chg}</div>
