@@ -2981,7 +2981,7 @@ function initPullToRefresh() {
   document.addEventListener('touchend', endPull, { passive: true });
   document.addEventListener('touchcancel', endPull, { passive: true });
 }
-let _momoHoldings = null, _momoCharts = null, _momoTvChart = null, _momoModalEtf = '', _momoModalSym = '', _momoModalTf = '6M', _momoModalList = [], _momoModalSort = 'wt';
+let _momoHoldings = null, _momoCharts = null, _momoTvChart = null, _momoModalEtf = '', _momoModalSym = '', _momoModalTf = '6M', _momoModalList = [], _momoModalSort = 'rs1m';
 function setMomoModalSort(mode) {
   _momoModalSort = mode;
   if (_momoModalEtf) renderMomoHoldList(_momoModalEtf);
