@@ -29,6 +29,11 @@ jobs:
         run: python3 scripts/build_fundamentals.py
       - name: Step 4 - Scan position alerts (6 offensive/defensive rules)
         run: python3 scripts/scan_position_alerts.py
+      - name: Step 4a - Build MOMO Rank 6-lamp table (bilingual + dedup)
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          GOOGLE_DRIVE_CONFIG_JSON: ${{ secrets.GOOGLE_DRIVE_CONFIG_JSON }}
+        run: python3 scripts/build_momo_rank.py
       - name: Step 4b - Run 630-stock Stage 2 screener pool
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
@@ -57,6 +62,7 @@ jobs:
                     data/watchlist_charts.json docs/data/watchlist_charts.json \
                     data/fundamentals.json docs/data/fundamentals.json \
                     data/position_alerts.json docs/data/position_alerts.json \
+                    data/momo_rank.json docs/data/momo_rank.json \
                     data/candidates_today.json docs/data/candidates_today.json
             git commit -m "chore(07a): update daily breadth, charts, fundamentals, alerts, and candidates"
             git pull --rebase origin main

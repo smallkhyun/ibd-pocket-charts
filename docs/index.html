@@ -381,6 +381,35 @@
   .seg.s3 { background: #e8bc72; color: #0b111a; }
   .seg.s4 { background: #e87c86; color: #0b111a; }
 
+  /* MOMO Rank 6-Lamp Card */
+  .momo-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .momo-fpill { padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; border: 1px solid var(--line-2); color: var(--muted); background: var(--panel); cursor: pointer; }
+  .momo-fpill.active { background: var(--blue-soft); color: var(--blue); border-color: rgba(96,165,250,0.45); }
+  .momo-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .momo-tbl th { color: var(--dim); font-size: 10.5px; font-weight: 700; text-align: center; padding: 4px 3px 7px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .momo-tbl th:first-child { text-align: left; padding-left: 2px; }
+  .momo-tbl th:last-child { text-align: right; padding-right: 2px; }
+  .momo-tbl td { padding: 7px 3px; border-bottom: 1px solid rgba(148,163,184,0.08); vertical-align: middle; text-align: center; }
+  .momo-tbl td:first-child { text-align: left; padding-left: 2px; }
+  .momo-tbl td:last-child { text-align: right; padding-right: 2px; white-space: nowrap; }
+  .momo-tbl tr:last-child td { border-bottom: none; }
+  .momo-tk { font-weight: 800; font-size: 12.5px; color: var(--text); letter-spacing: 0.01em; }
+  .momo-alt { font-size: 10px; font-weight: 600; color: var(--dim); background: rgba(148,163,184,0.12); border-radius: 4px; padding: 1px 4px; margin-left: 4px; }
+  .momo-zh { font-size: 11.5px; color: #cbd5e1; margin-top: 1px; line-height: 1.25; }
+  .momo-en { font-size: 10px; color: var(--dim); line-height: 1.2; }
+  .momo-lamps { display: inline-flex; align-items: center; gap: 4px; }
+  .momo-sep { width: 1px; height: 12px; background: rgba(148,163,184,0.22); margin: 0 2px; }
+  .momo-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .momo-dot.on { background: #38d39f; box-shadow: 0 0 6px rgba(56,211,159,0.55); }
+  .momo-dot.on.st { background: #60a5fa; box-shadow: 0 0 6px rgba(96,165,250,0.55); }
+  .momo-dot.off { background: rgba(148,163,184,0.14); border: 1px solid rgba(148,163,184,0.16); }
+  .momo-badge { display: inline-flex; align-items: center; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; font-variant-numeric: tabular-nums; }
+  .momo-badge.full { background: rgba(56,211,159,0.18); color: #38d39f; border: 1px solid rgba(56,211,159,0.4); }
+  .momo-badge.res { background: rgba(56,211,159,0.12); color: #6ee7b7; border: 1px solid rgba(56,211,159,0.28); }
+  .momo-badge.rise { background: rgba(96,165,250,0.15); color: #93c5fd; border: 1px solid rgba(96,165,250,0.35); }
+  .momo-badge.cool { background: rgba(242,190,104,0.14); color: #f2be68; border: 1px solid rgba(242,190,104,0.3); }
+  .momo-badge.fade { background: rgba(255,107,129,0.13); color: #fb7185; border: 1px solid rgba(255,107,129,0.28); }
+
   /* ==================== 3. POSITIONS (1:1 positions_sample + sector_allocation_sample) ==================== */
   .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .fpill { padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--line-2); color: var(--muted); background: var(--panel); }
@@ -1636,6 +1665,67 @@ function mountTv() {
 }
 
 /* ==================== 2. WAR ROOM ==================== */
+function setMomoFilter(f) {
+  STATE.momoFilter = f;
+  renderWar();
+}
+function buildMomoCardHtml() {
+  const mr = STATE.momoRank;
+  const items = (mr && Array.isArray(mr.items)) ? mr.items : [];
+  if (!items.length) {
+    return `<div class="card"><div class="card-head"><span class="card-title">MOMO Rank 六燈族群動能</span><span class="mut" style="font-size:11px;">待排程更新</span></div><div style="font-size:12px;color:var(--dim);padding:6px 0;">尚無 MOMO 六燈資料（每日盤後由 daily_pipeline.yml 自動同步）。</div></div>`;
+  }
+  const f = STATE.momoFilter || 'all';
+  const filtered = items.filter(x => {
+    if (f === 'strong') return x.rank >= 4;
+    if (f === 'rising') return x.trend === '↑轉強';
+    if (f === 'fading') return x.trend === '↓退潮';
+    return true;
+  });
+  const sm = mr.summary || {};
+  const badgeCls = x => {
+    if (x.trend === '滿貫') return 'full';
+    if (x.trend === '共振') return 'res';
+    if (x.trend === '↑轉強') return 'rise';
+    if (x.trend === '↘降溫') return 'cool';
+    return 'fade';
+  };
+  const rowsHtml = filtered.map(x => {
+    const lps = Array.isArray(x.lamps) ? x.lamps : [false,false,false,false,false,false];
+    const ltDots = lps.slice(0,3).map(on => `<span class="momo-dot ${on?'on':'off'}"></span>`).join('');
+    const stDots = lps.slice(3,6).map(on => `<span class="momo-dot ${on?'on st':'off'}"></span>`).join('');
+    const alt = (Array.isArray(x.alt_tickers) && x.alt_tickers.length)
+      ? `<span class="momo-alt" title="同族群同燈數併入">${x.alt_tickers.join('/')}</span>` : '';
+    return `<tr>
+      <td><span class="momo-tk">${x.ticker}</span>${alt}<div class="momo-zh">${x.name_zh||''}</div><div class="momo-en">${x.name_en||''}</div></td>
+      <td><span class="momo-lamps">${ltDots}<span class="momo-sep"></span>${stDots}</span></td>
+      <td><span class="momo-badge ${badgeCls(x)}">${x.label}</span></td>
+    </tr>`;
+  }).join('');
+  return `<div class="card">
+    <div class="card-head">
+      <span class="card-title">MOMO Rank 六燈族群動能</span>
+      <span class="mut tnum" style="font-size:11.5px;">已去重 ${mr.dedup_count||items.length} / ${mr.raw_count||items.length}${mr.as_of_date?' · '+mr.as_of_date.slice(5).replace('-','/'):''}</span>
+    </div>
+    <div class="momo-filters">
+      <button type="button" class="momo-fpill ${f==='all'?'active':''}" onclick="setMomoFilter('all')">全部 ${items.length}</button>
+      <button type="button" class="momo-fpill ${f==='strong'?'active':''}" onclick="setMomoFilter('strong')">強勢 ≥4燈 ${sm.strong_4plus||0}</button>
+      <button type="button" class="momo-fpill ${f==='rising'?'active':''}" onclick="setMomoFilter('rising')">↑轉強 ${sm.rising||0}</button>
+      <button type="button" class="momo-fpill ${f==='fading'?'active':''}" onclick="setMomoFilter('fading')">↓退潮 ${sm.fading||0}</button>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="momo-tbl">
+        <thead><tr><th>ETF / 族群（中英）</th><th>長 120·60·30 ｜ 短 20·10·5</th><th>燈數 / 趨勢</th></tr></thead>
+        <tbody>${rowsHtml || '<tr><td colspan="3" style="text-align:center;color:var(--dim);padding:12px 0;">此篩選條件目前無族群</td></tr>'}</tbody>
+      </table>
+    </div>
+    <div style="margin-top:8px;font-size:10.5px;color:var(--dim);display:flex;gap:12px;flex-wrap:wrap;">
+      <span><span class="momo-dot on" style="width:8px;height:8px;vertical-align:middle;margin-right:4px;"></span>長天期亮燈 (120/60/30d)</span>
+      <span><span class="momo-dot on st" style="width:8px;height:8px;vertical-align:middle;margin-right:4px;"></span>短天期亮燈 (20/10/5d)</span>
+      <span>同族群且同燈數已自動合併顯示</span>
+    </div>
+  </div>`;
+}
 function renderWar() {
   const pf = STATE.snap.portfolio, rg = STATE.snap.regime;
   const ti = TIER_MAP[rg.ibd_tier || rg.tier] || TIER_MAP.YELLOW_40_60;
@@ -1755,7 +1845,8 @@ function renderWar() {
     <div class="card">
       <div class="card-head"><span class="card-title">Stage 1–4 市場階段佔比</span><span class="mut" style="font-size:11px;">近 6 日${br && br.as_of ? ' · ' + br.as_of : ''}</span></div>
       ${stHtml}
-    </div>`;
+    </div>
+    ${buildMomoCardHtml()}`;
 }
 
 /* ==================== 3. POSITIONS ==================== */
@@ -2720,7 +2811,7 @@ async function fetchJsonl(path) {
   try { const r = await fetch(path + '?t=' + Date.now()); if (!r.ok) return []; const t = await r.text(); return t.split('\n').filter(l=>l.trim()).map(l=>JSON.parse(l)); } catch(_) { return []; }
 }
 async function boot() {
-  const [snap, orders, wc, trades, rules, breadth, journalDaily] = await Promise.all([
+  const [snap, orders, wc, trades, rules, breadth, journalDaily, momoRank] = await Promise.all([
     fetchJson('data/snapshot.json', null),
     fetchJson('data/orders_active.json', { orders:[], next_trade_date:'' }),
     fetchJson('data/watchlist_charts.json', { t1:[], ibd_2w:[], charts:{} }),
@@ -2728,8 +2819,9 @@ async function boot() {
     fetchJson('data/rules_chapters.json', { chapters:[] }),
     fetchJson('data/market_breadth.json', null),
     fetchJson('data/journal_daily.json', {}),
+    fetchJson('data/momo_rank.json', null),
   ]);
-  STATE.snap = snap; STATE.orders = orders; STATE.wc = wc; STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.journalDaily = journalDaily || {};
+  STATE.snap = snap; STATE.orders = orders; STATE.wc = wc; STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.journalDaily = journalDaily || {}; STATE.momoRank = momoRank;
   if (!STATE.snap) return;
   updateHeader(); renderScr(); renderWar(); renderPos(); renderOrd(); renderCal(); renderRev(); renderRules();
 }
