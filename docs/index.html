@@ -1398,18 +1398,19 @@ function getScrRows() {
       if (!sym) continue;
       const secZh = POOL_SEC_ZH[r.sector] || (r.sector || '其他');
       const dot = String(r.rs_dot_label || 'NONE').toUpperCase();
-      const distBp = r.dist_to_bp_pct != null ? Number(r.dist_to_bp_pct) : null;
+      const distBp = r.dist_to_bp_pct != null ? Number(r.dist_to_bp_pct) : (r.auto_dist_pct != null ? Number(r.auto_dist_pct) : null);
       if (pfMode === 'pass12' && !r.passed_12_rules) continue;
       if (pfMode === 'zone' && (distBp == null || distBp < -5 || distBp > 2)) continue;
       if (pfMode === 'rsnh' && dot !== 'RSNHBP' && dot !== 'RSNH' && !r.rsnh_group) continue;
       if (q && !sym.toUpperCase().includes(q) && !secZh.toUpperCase().includes(q)) continue;
       const cl = Number(r.close || 0);
-      const bp = Number(r.buy_point || 0);
+      const bp = Number(r.buy_point || r.auto_buy_point || 0);
       const rp = getRsPair(sym, { rs1m: r.rs_1m, rs: r.rs_score });
       const chObj = ((STATE.wc && STATE.wc.charts) || {})[sym] || ((STATE.tmlCharts || {})[sym]) || (_momoCharts || {})[sym];
-      const chgVal = (chObj && Array.isArray(chObj.ohlc) && chObj.ohlc.length >= 2)
-        ? ((Number(chObj.ohlc[chObj.ohlc.length-1][4]) / Number(chObj.ohlc[chObj.ohlc.length-2][4]) - 1) * 100)
-        : null;
+      const chgVal = r.chg_1d != null ? Number(r.chg_1d)
+        : ((chObj && Array.isArray(chObj.ohlc) && chObj.ohlc.length >= 2)
+          ? ((Number(chObj.ohlc[chObj.ohlc.length-1][4]) / Number(chObj.ohlc[chObj.ohlc.length-2][4]) - 1) * 100)
+          : null);
       out.push({
         sym,
         ind: `${secZh}${r.passed_12_rules ? ' · ★12' : ''}`,
@@ -1422,6 +1423,7 @@ function getScrRows() {
         rs1m: rp.rs1m,
         rs: rp.rs,
         rsDot: dot,
+        spark: Array.isArray(r.spark) ? r.spark : null,
       });
     }
     return out;
@@ -1455,12 +1457,15 @@ function scrSortArr(k) {
   if (STATE.scrSortKey !== k) return '<span class="arr">↕</span>';
   return '<span class="arr">' + (STATE.scrSortDir === -1 ? '▼' : '▲') + '</span>';
 }
-function buildSparkSvg(sym) {
+function buildSparkSvg(sym, rawSpark) {
+  let vals = null;
   const ch = ((STATE.wc && STATE.wc.charts) || {})[sym] || ((STATE.tmlCharts || {})[sym]) || (_momoCharts || {})[sym];
-  if (!ch || !Array.isArray(ch.ohlc) || ch.ohlc.length < 2) return '';
-  const slice = ch.ohlc.slice(-42);
-  const vals = slice.map(b => Number(b[4])).filter(v => isFinite(v) && v > 0);
-  if (vals.length < 2) return '';
+  if (ch && Array.isArray(ch.ohlc) && ch.ohlc.length >= 2) {
+    vals = ch.ohlc.slice(-42).map(b => Number(b[4])).filter(v => isFinite(v) && v > 0);
+  } else if (Array.isArray(rawSpark) && rawSpark.length >= 2) {
+    vals = rawSpark.slice(-42).map(Number).filter(v => isFinite(v) && v > 0);
+  }
+  if (!vals || vals.length < 2) return '';
   let min = vals[0], max = vals[0];
   for (let i = 1; i < vals.length; i++) {
     if (vals[i] < min) min = vals[i];
@@ -1497,7 +1502,7 @@ function onPoolSearch(val) {
   const rsKey = STATE.scrRsMode === 'rs' ? 'rs' : 'rs1m';
   const is12m = rsKey === 'rs';
   const html = list.map(x => `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
-    <div class="sym-spark-cell"><div class="sym-info"><div class="sym">${x.sym}<span class="rs-pill${is12m?' m12':''}">${is12m?x.rs:x.rs1m}</span>${rsDotMini(x.rsDot)}</div><div class="ind">${x.ind}${x.dt?' · '+x.dt:''}</div></div>${buildSparkSvg(x.sym)}</div>
+    <div class="sym-spark-cell"><div class="sym-info"><div class="sym">${x.sym}<span class="rs-pill${is12m?' m12':''}">${is12m?x.rs:x.rs1m}</span>${rsDotMini(x.rsDot)}</div><div class="ind">${x.ind}${x.dt?' · '+x.dt:''}</div></div>${buildSparkSvg(x.sym, x.spark)}</div>
     <div class="num">$${x.close.toFixed(2)}</div>
     <div class="num ${x.chg==null?'mut':(x.chg>=0?'up':'dn')}">${x.chg==null?'—':fmtPct(x.chg)}</div>
     <div class="num ${x.dist==null?'mut':(x.dist>0?'up':(inZone(x.dist)?'blu':'mut'))}">${x.dist==null?'—':fmtPct(x.dist)}</div>
@@ -1550,7 +1555,7 @@ function renderScr() {
   const rsKey = STATE.scrRsMode === 'rs' ? 'rs' : 'rs1m';
   const is12m = rsKey === 'rs';
   const rowHtml = x => `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
-    <div class="sym-spark-cell"><div class="sym-info"><div class="sym">${x.sym}<span class="rs-pill${is12m?' m12':''}">${is12m?x.rs:x.rs1m}</span>${rsDotHtml(x.sym, x.rsDot)}</div><div class="ind">${isTml ? x.ind : `${x.ind}${x.dt ? ' · ' + x.dt : ''}`}</div></div>${buildSparkSvg(x.sym)}</div>
+    <div class="sym-spark-cell"><div class="sym-info"><div class="sym">${x.sym}<span class="rs-pill${is12m?' m12':''}">${is12m?x.rs:x.rs1m}</span>${rsDotHtml(x.sym, x.rsDot)}</div><div class="ind">${isTml ? x.ind : `${x.ind}${x.dt ? ' · ' + x.dt : ''}`}</div></div>${buildSparkSvg(x.sym, x.spark)}</div>
     <div class="num">$${x.close.toFixed(2)}</div>
     <div class="num ${x.chg==null?'mut':(x.chg>=0?'up':'dn')}">${x.chg==null?'—':fmtPct(x.chg)}</div>
     <div class="num ${x.dist==null?'mut':(x.dist>0?'up':(inZone(x.dist)?'blu':'mut'))}">${x.dist==null?'—':fmtPct(x.dist)}</div>

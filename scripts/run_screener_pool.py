@@ -475,10 +475,17 @@ def main() -> None:
                         rsnh_group = True
                         rs_dot_label = "RSNHBP" if cl < max_px * 0.995 else "RSNH"
 
+                chg_1d = round((cl / closes[-2] - 1.0) * 100.0, 2) if len(closes) >= 2 and closes[-2] > 0 else 0.0
+                spark_42 = [round(float(x), 2) for x in closes[-42:]]
+                piv_win = highs[-65:-1] if len(highs) >= 25 else highs[:-1]
+                auto_bp = round(max(piv_win), 2) if piv_win else round(cl, 2)
                 raw_rows.append({
                     "symbol": sym,
                     "sector": sec_map.get(sym, "Other"),
                     "close": round(cl, 2),
+                    "chg_1d": chg_1d,
+                    "spark": spark_42,
+                    "auto_buy_point": auto_bp,
                     "weinstein_stage": stage,
                     "avg_vol_50d_m": avg_vol_50d_m,
                     "avg_dvol_50d_m": avg_dvol_50d_m,
@@ -603,14 +610,20 @@ def main() -> None:
                 "tranche_3": {"pct": 20, "price": p3, "stop": round(p1, 2)},
             }
 
+        auto_bp = r.get("auto_buy_point")
+        auto_dist = round((r["close"] / auto_bp - 1.0) * 100.0, 2) if (auto_bp is not None and auto_bp > 0) else None
         evaluated.append({
             "symbol": sym,
             "sector": r["sector"],
             "status": status,
             "close": r["close"],
+            "chg_1d": r.get("chg_1d"),
+            "spark": r.get("spark") or [],
             "weinstein_stage": r["weinstein_stage"],
             "buy_point": round(bp, 2) if bp is not None else None,
             "dist_to_bp_pct": dist_to_bp,
+            "auto_buy_point": auto_bp,
+            "auto_dist_pct": auto_dist,
             "atr21_pct": r["atr21_pct"],
             "avg_vol_50d_m": r["avg_vol_50d_m"],
             "avg_dvol_50d_m": r["avg_dvol_50d_m"],
