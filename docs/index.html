@@ -1337,10 +1337,10 @@ function getScrRows() {
     const items = (STATE.tml && STATE.tml.items) || [];
     return items.map(r => {
       const rp = getRsPair(r.symbol, { rs1m: r.rs_1m, rs: r.rs_score });
-      const grpTag = (r.tml_group === 'A' || r.tml_group === 'A-') ? 'A盈 · ' : (r.tml_group === 'B' ? 'B營 · ' : '');
       return {
         sym: r.ticker || r.symbol,
-        ind: `${grpTag}${r.theme || r.sector_zh || r.sector || ''} · ${r.momo_lights ?? r.momo_lamps ?? 0}燈 · D${r.days_in_tml || 1}`,
+        ind: `${r.theme || r.sector_zh || r.sector || ''} · ${r.momo_lights ?? r.momo_lamps ?? 0}燈 · D${r.days_in_tml || 1}`,
+        tmlGroup: r.tml_group || 'T',
         dt: r.health_status || r.tml_status || 'STRONG',
         close: Number(r.close || 0),
         pivot: Number(r.buy_point || 0),
@@ -1409,6 +1409,8 @@ function renderScr() {
   if (!rows.find(r => r.sym === STATE.selTk) && rows.length) STATE.selTk = rows[0].sym;
   const inZone = d => d >= -5 && d <= 2;
   const isTml = STATE.scrPool === 'tml';
+  const tmlA = isTml ? rows.filter(x => x.tmlGroup === 'A' || x.tmlGroup === 'A-') : [];
+  const tmlB = isTml ? rows.filter(x => x.tmlGroup !== 'A' && x.tmlGroup !== 'A-') : [];
   const go = (STATE.scrPool === 'pos' || isTml) ? rows : rows.filter(x => inZone(x.dist));
   const wait = (STATE.scrPool === 'pos' || isTml) ? [] : rows.filter(x => !inZone(x.dist));
   const rsDotHtml = (sym, explicitDot) => {
@@ -1477,9 +1479,14 @@ function renderScr() {
               const sorted = rows.slice().sort((a, b) => (num(a[k]) - num(b[k])) * d);
               const lbl = { rs1m:'RS(1M)', chg:'漲跌幅', dist:(isTml?'距21E%':'距買點'), dist50:'距50S%' }[k] || k;
               return `<div class="grp-bar sort"><span>依 ${lbl} ${d===-1?'由高到低':'由低到高'}</span><span>${sorted.length} 檔</span></div>` + sorted.map(rowHtml).join('');
-            })() : `
-              <div class="grp-bar go"><span>${STATE.scrPool==='pos'?'持倉部位':(isTml?'TML 核心領袖池（跨日持久化）':'可出手區（-5%～+2%）')}</span><span>${go.length} 檔</span></div>
+            })() : isTml ? `
               ${tmlDeltaStrip}
+              <div class="grp-bar go"><span>A 組（盈餘成長）</span><span>${tmlA.length} 檔</span></div>
+              ${tmlA.length ? tmlA.map(rowHtml).join('') : '<div style="padding:14px;text-align:center;color:var(--dim);font-size:12.5px;">目前無符合名單</div>'}
+              <div class="grp-bar wait" style="color:#c084fc;"><span>B 組（營收／新 IPO）</span><span>${tmlB.length} 檔</span></div>
+              ${tmlB.length ? tmlB.map(rowHtml).join('') : '<div style="padding:14px;text-align:center;color:var(--dim);font-size:12.5px;">目前無符合名單</div>'}
+            ` : `
+              <div class="grp-bar go"><span>${STATE.scrPool==='pos'?'持倉部位':'可出手區（-5%～+2%）'}</span><span>${go.length} 檔</span></div>
               ${go.length ? go.map(rowHtml).join('') : '<div style="padding:18px;text-align:center;color:var(--dim);font-size:12.5px;">目前無符合名單</div>'}
               ${wait.length ? `<div class="grp-bar wait"><span>觀察蓄勢</span><span>${wait.length} 檔</span></div>${wait.map(rowHtml).join('')}` : ''}
             `}
