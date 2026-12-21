@@ -2543,16 +2543,44 @@ function getPoolShardKey(sym) {
   const c = String(sym || '').trim().toUpperCase().charAt(0);
   return (c >= 'A' && c <= 'Z') ? c : 'OTHER';
 }
+let _momoChartsPending = null;
+async function loadMomoChartsFor(sym) {
+  if (_momoCharts !== null) return;
+  if (_momoChartsPending) {
+    await _momoChartsPending;
+    if (STATE.selTk === sym && STATE.tab === 'scr') requestAnimationFrame(mountTv);
+    return;
+  }
+  _momoChartsPending = fetchJson('data/momo_charts.json', null).then(res => {
+    _momoCharts = (res && res.charts) ? res.charts : {};
+  }).catch(() => {
+    _momoCharts = {};
+  }).finally(() => {
+    _momoChartsPending = null;
+  });
+  await _momoChartsPending;
+  if (STATE.selTk === sym && STATE.tab === 'scr') requestAnimationFrame(mountTv);
+}
 async function loadPoolShardFor(sym) {
   const key = getPoolShardKey(sym);
   if (STATE.poolShardsLoaded[key]) return;
-  if (STATE.poolShardsPending[key]) { await STATE.poolShardsPending[key]; return; }
+  if (STATE.poolShardsPending[key]) {
+    await STATE.poolShardsPending[key];
+    if (STATE.selTk === sym && STATE.tab === 'scr') requestAnimationFrame(mountTv);
+    return;
+  }
   const p = fetchJson(`data/pool_charts/${key}.json`, null).then(res => {
-    if (res && res.charts) Object.assign(STATE.poolCharts, res.charts);
-    STATE.poolShardsLoaded[key] = true;
+    if (res && res.charts) {
+      Object.assign(STATE.poolCharts, res.charts);
+      STATE.poolShardsLoaded[key] = true;
+    } else {
+      STATE.poolShardsFailed = STATE.poolShardsFailed || {};
+      STATE.poolShardsFailed[key] = Date.now();
+    }
     delete STATE.poolShardsPending[key];
   }).catch(() => {
-    STATE.poolShardsLoaded[key] = true;
+    STATE.poolShardsFailed = STATE.poolShardsFailed || {};
+    STATE.poolShardsFailed[key] = Date.now();
     delete STATE.poolShardsPending[key];
   });
   STATE.poolShardsPending[key] = p;
@@ -2574,9 +2602,15 @@ function mountTv() {
   bpTag.style.display = slTag.style.display = rsTip.style.display = volBadge.style.display = 'none';
   if (!ch || !ch.ohlc || !ch.ohlc.length) {
     const sk = getPoolShardKey(x.sym);
-    if (!STATE.poolShardsLoaded[sk]) {
+    const failedRecent = STATE.poolShardsFailed && (Date.now() - (STATE.poolShardsFailed[sk] || 0) < 15000);
+    if (!STATE.poolShardsLoaded[sk] && !failedRecent) {
       el.innerHTML = `<div style="padding:48px 16px;text-align:center;color:#94a3b8;font-size:13px;">載入 ${x.sym} K 線資料中…</div>`;
       loadPoolShardFor(x.sym);
+      return;
+    }
+    if (_momoCharts === null) {
+      el.innerHTML = `<div style="padding:48px 16px;text-align:center;color:#94a3b8;font-size:13px;">載入 ${x.sym} K 線資料中…</div>`;
+      loadMomoChartsFor(x.sym);
       return;
     }
     const tvInt = STATE.tf === '1Y' ? 'W' : 'D';
