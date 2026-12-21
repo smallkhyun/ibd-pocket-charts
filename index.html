@@ -2997,11 +2997,12 @@ function ensureMomoModalDom() {
       <div class="momo-hold-list" id="momoHoldList"></div>
       <div class="momo-chart-pane">
         <div class="momo-chart-hd">
-          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <div style="display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;">
             <span class="ch-sym" id="momoChSym">—</span>
-            <span id="momoChMeta" class="mut tnum" style="font-size:12px;"></span>
+            <span id="momoChPat" class="pill pill-dim" style="display:none;white-space:nowrap;font-size:10.5px;"></span>
+            <span id="momoChMeta" class="mut tnum" style="font-size:11.5px;"></span>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;">
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
             <button type="button" class="tf" id="momoTf3M" onclick="setMomoChartTf('3M')">3M</button>
             <button type="button" class="tf active" id="momoTf6M" onclick="setMomoChartTf('6M')">6M</button>
             <a id="momoTvExt" target="_blank" rel="noopener" class="zoom-btn" style="text-decoration:none;font-size:11.5px;">TV↗</a>
@@ -3013,7 +3014,7 @@ function ensureMomoModalDom() {
           <span style="color:#f59e0b">— 50S</span>
           <span style="color:#2563eb">— RS</span>
         </div>
-        <div class="momo-chart-el" id="momoChartEl"></div>
+        <div class="momo-chart-el" id="momoChartEl"><div class="v2-tv-rs-tip" id="momoRsTip"></div></div>
       </div>
     </div>
   </div>`;
@@ -3055,6 +3056,36 @@ function lookupMomoLevels(sym) {
   }
   return null;
 }
+function computeFallbackRsDots(ohlc, rsArr) {
+  const dots = [];
+  let maxRs = -1, maxPx = -1;
+  for (let i = 0; i < ohlc.length; i++) {
+    const rv = rsArr ? rsArr[i] : null;
+    const pv = Number(ohlc[i][2] || 0);
+    if (rv != null && rv >= maxRs && i >= 20) dots.push([i, pv < maxPx * 0.995 ? 2 : 1]);
+    if (rv != null && rv > maxRs) maxRs = rv;
+    if (pv > maxPx) maxPx = pv;
+  }
+  return dots;
+}
+function lookupMomoRsInfo(sym, holdingRow) {
+  const tk = String(sym || '').toUpperCase();
+  const wcCharts = (STATE.wc && STATE.wc.charts) || {};
+  const ch = wcCharts[tk] || (_momoCharts && _momoCharts[tk]) || {};
+  const t1 = ((STATE.wc && STATE.wc.t1) || []).find(r => String(r.ticker || r.sym || '').toUpperCase() === tk);
+  const ibd = ((STATE.wc && STATE.wc.ibd_2w) || []).find(r => String(r.ticker || r.sym || '').toUpperCase() === tk);
+  const ref = t1 || ibd;
+  const rs12 = (ref && ref.rs) || ch.rs_est || (holdingRow && holdingRow.rs_est) || null;
+  const rs1m = (ref && ref.rs1m) || ch.rs1m_est || (holdingRow && holdingRow.rs1m_est) || null;
+  const dots = Array.isArray(ch.rs_dots) ? ch.rs_dots : (Array.isArray(ch.ohlc) ? computeFallbackRsDots(ch.ohlc, ch.rs) : []);
+  const lastIdx = Array.isArray(ch.ohlc) ? ch.ohlc.length - 1 : -1;
+  let dotType = (holdingRow && holdingRow.rs_dot) ? holdingRow.rs_dot : 0;
+  if (!dotType && lastIdx >= 0) {
+    const hit = dots.find(d => Array.isArray(d) && d[0] === lastIdx);
+    if (hit) dotType = hit[1];
+  }
+  return { rs12, rs1m, dots, dotType };
+}
 function renderMomoChart(sym) {
   _momoModalSym = sym;
   document.querySelectorAll('#momoHoldList .momo-hold-row').forEach(el => {
@@ -3062,30 +3093,42 @@ function renderMomoChart(sym) {
   });
   const chSym = document.getElementById('momoChSym');
   const chMeta = document.getElementById('momoChMeta');
+  const chPat = document.getElementById('momoChPat');
   const tvExt = document.getElementById('momoTvExt');
   if (chSym) chSym.textContent = sym;
+  if (chPat) chPat.style.display = 'none';
   if (tvExt) tvExt.href = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(sym);
   const el = document.getElementById('momoChartEl');
   if (!el) return;
   if (_momoTvChart) { try { _momoTvChart.remove(); } catch(_) {} _momoTvChart = null; }
-  el.innerHTML = '';
+  el.innerHTML = '<div class="v2-tv-rs-tip" id="momoRsTip"></div>';
+  const rsTip = document.getElementById('momoRsTip');
   const lvl = lookupMomoLevels(sym);
-  const ch = (_momoCharts && _momoCharts[sym]) || (STATE.wc && STATE.wc.charts && STATE.wc.charts[sym]);
+  const wcCharts = (STATE.wc && STATE.wc.charts) || {};
+  const ch = wcCharts[sym] || (_momoCharts && _momoCharts[sym]);
   if (!ch || !Array.isArray(ch.ohlc) || !ch.ohlc.length || !window.LightweightCharts) {
     if (chMeta) chMeta.textContent = lvl ? `${lvl.tag}買 $${lvl.bp.toFixed(2)} · 止 $${lvl.sl.toFixed(2)}` : '';
     el.innerHTML = `<div style="padding:48px 16px;text-align:center;color:var(--muted);font-size:13px;">尚無 ${sym} 本機 K 棒資料<br><a href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(sym)}" target="_blank" rel="noopener" style="color:#60a5fa;display:inline-block;margin-top:8px;">前往 TradingView 查看 K 棒 ↗</a></div>`;
     return;
   }
+  const rsInfo = lookupMomoRsInfo(sym, null);
+  const dotMap = {};
+  (rsInfo.dots || []).forEach(d => { if (Array.isArray(d)) dotMap[d[0]] = d[1]; });
+  const allBars = ch.ohlc.map((b, i) => ({
+    time: b[0], open: b[1], high: b[2], low: b[3], close: b[4], volume: b[5],
+    ema9: (ch.ema9 || [])[i], ema21: (ch.ema21 || [])[i], sma50: (ch.sma50 || [])[i],
+    volMa50: (ch.vol_ma50 || [])[i], rs: (ch.rs || [])[i],
+    rsDot: dotMap[i] === 2 ? 'RSNHBP' : (dotMap[i] === 1 ? 'RSNH' : null),
+  }));
   const n = _momoModalTf === '3M' ? 65 : 140;
-  const ohlc = ch.ohlc.slice(-n);
-  const off = ch.ohlc.length - ohlc.length;
-  const last = ohlc[ohlc.length - 1];
-  const prev = ohlc.length >= 2 ? ohlc[ohlc.length - 2] : last;
-  const chg = prev[4] ? ((last[4] / prev[4] - 1) * 100) : 0;
+  const viewBars = allBars.slice(-n);
+  const last = viewBars[viewBars.length - 1];
+  const prev = viewBars.length >= 2 ? viewBars[viewBars.length - 2] : last;
+  const chg = prev.close ? ((last.close / prev.close - 1) * 100) : 0;
   const lvlMeta = lvl
-    ? ` · <span style="color:#f8fafc;">${lvl.tag}買 $${lvl.bp.toFixed(2)}</span> (${((last[4]/lvl.bp-1)*100)>=0?'+':''}${((last[4]/lvl.bp-1)*100).toFixed(1)}%) · <span style="color:#f472b6;">止 $${lvl.sl.toFixed(2)}</span>`
+    ? ` · <span style="color:#f8fafc;">${lvl.tag}買 $${lvl.bp.toFixed(2)}</span> (${((last.close/lvl.bp-1)*100)>=0?'+':''}${((last.close/lvl.bp-1)*100).toFixed(1)}%) · <span style="color:#f472b6;">止 $${lvl.sl.toFixed(2)}</span>`
     : '';
-  if (chMeta) chMeta.innerHTML = `$${Number(last[4]).toFixed(2)} <span class="${chg>=0?'up':'down'}">${chg>=0?'+':''}${chg.toFixed(2)}%</span> · ${last[0]}${lvlMeta}`;
+  if (chMeta) chMeta.innerHTML = `$${Number(last.close).toFixed(2)} <span class="${chg>=0?'up':'down'}">${chg>=0?'+':''}${chg.toFixed(2)}%</span> · ${last.time}${lvlMeta}`;
   const LWC = window.LightweightCharts;
   const chart = LWC.createChart(el, {
     width: el.clientWidth || 320,
@@ -3093,11 +3136,11 @@ function renderMomoChart(sym) {
     layout: { background: { type: 'solid', color: '#090f1c' }, textColor: '#cbd5e1', fontSize: 11 },
     grid: { vertLines: { color: 'rgba(148,163,184,0.06)' }, horzLines: { color: 'rgba(148,163,184,0.07)' } },
     rightPriceScale: { borderColor: 'rgba(148,163,184,0.14)', scaleMargins: { top: 0.08, bottom: 0.24 } },
-    timeScale: { borderColor: 'rgba(148,163,184,0.14)', rightOffset: 4 },
+    timeScale: { borderColor: 'rgba(148,163,184,0.14)', rightOffset: 8 },
   });
   _momoTvChart = chart;
   const candles = chart.addCandlestickSeries({ upColor: '#22c55e', downColor: '#ef4444', borderVisible: false, wickUpColor: '#22c55e', wickDownColor: '#ef4444' });
-  candles.setData(ohlc.map(b => ({ time: b[0], open: b[1], high: b[2], low: b[3], close: b[4] })));
+  candles.setData(viewBars.map(b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close })));
   if (lvl && lvl.bp > 0) {
     candles.createPriceLine({
       price: lvl.bp,
@@ -3119,34 +3162,68 @@ function renderMomoChart(sym) {
       title: `止損 ${slPct}`,
     });
   }
-  const vol = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol' });
-  chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.80, bottom: 0 } });
-  vol.setData(ohlc.map(b => ({ time: b[0], value: b[5], color: b[4] >= b[1] ? 'rgba(34,197,94,0.38)' : 'rgba(239,68,68,0.38)' })));
-  const addMa = (arr, color, w) => {
-    if (!Array.isArray(arr)) return;
-    const pts = [];
-    for (let i = 0; i < ohlc.length; i++) {
-      const v = arr[off + i];
-      if (v != null) pts.push({ time: ohlc[i][0], value: v });
-    }
-    if (pts.length) chart.addLineSeries({ color, lineWidth: w, priceLineVisible: false, lastValueVisible: false }).setData(pts);
+  const vol = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol', priceLineVisible: false, lastValueVisible: false });
+  chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.80, bottom: 0 }, visible: false });
+  vol.setData(viewBars.map((b, i) => {
+    const pc = i > 0 ? viewBars[i - 1].close : b.open;
+    return { time: b.time, value: b.volume, color: b.close >= pc ? 'rgba(34,197,94,0.42)' : 'rgba(239,68,68,0.42)' };
+  }));
+  const addMa = (key, color, w) => {
+    const pts = viewBars.filter(b => b[key] != null).map(b => ({ time: b.time, value: b[key] }));
+    if (pts.length) chart.addLineSeries({ color, lineWidth: w, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }).setData(pts);
   };
-  addMa(ch.ema9, '#22d3ee', 1.4);
-  addMa(ch.ema21, '#a78bfa', 1.4);
-  addMa(ch.sma50, '#f59e0b', 1.6);
-  if (Array.isArray(ch.rs)) {
-    const rsPts = [];
-    for (let i = 0; i < ohlc.length; i++) {
-      const v = ch.rs[off + i];
-      if (v != null) rsPts.push({ time: ohlc[i][0], value: v });
-    }
-    if (rsPts.length) {
-      const rsSer = chart.addLineSeries({ color: '#3b82f6', lineWidth: 1.3, priceScaleId: 'rs', priceLineVisible: false, lastValueVisible: false });
-      chart.priceScale('rs').applyOptions({ scaleMargins: { top: 0.56, bottom: 0.14 }, visible: false });
-      rsSer.setData(rsPts);
+  addMa('ema9', '#22d3ee', 1.4);
+  addMa('ema21', '#a78bfa', 1.4);
+  addMa('sma50', '#f59e0b', 1.6);
+
+  // RS line + green/pink RSNH dots + floating 12M RS score tip
+  let rsSer = null, lastRsVal = null;
+  const rsPts = viewBars.filter(b => b.rs != null).map(b => ({ time: b.time, value: b.rs }));
+  if (rsPts.length) {
+    lastRsVal = rsPts[rsPts.length - 1].value;
+    rsSer = chart.addLineSeries({ color: '#2563eb', lineWidth: 1.1, priceScaleId: 'rs', priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+    chart.priceScale('rs').applyOptions({ scaleMargins: { top: 0.56, bottom: 0.24 }, visible: false });
+    rsSer.setData(rsPts);
+    const markers = [];
+    viewBars.forEach(b => {
+      if (b.rs == null || !b.rsDot) return;
+      markers.push({
+        time: b.time, position: 'inBar',
+        color: b.rsDot === 'RSNHBP' ? 'rgba(244,114,182,0.92)' : 'rgba(52,211,153,0.92)',
+        shape: 'circle', size: 0.85,
+      });
+    });
+    if (markers.length && typeof rsSer.setMarkers === 'function') rsSer.setMarkers(markers);
+  }
+
+  // MarketSurge Pattern Recognition overlay (reuse screener engine)
+  if (typeof detectMsPattern === 'function' && typeof drawMsPattern === 'function') {
+    const msPat = detectMsPattern(allBars, false);
+    if (msPat) {
+      drawMsPattern(chart, allBars, viewBars, false, msPat);
+      if (chPat) {
+        const hTxt = msPat.pat === 'Cup with Handle' ? `·H${msPat.hdlDep.toFixed(0)}%` : '';
+        chPat.textContent = `${msPat.zh} -${msPat.depth.toFixed(0)}%·${msPat.len}d${hTxt}`;
+        chPat.style.display = 'inline-flex';
+      }
     }
   }
+
   chart.timeScale().fitContent();
+  if (rsTip && rsSer && lastRsVal != null && rsInfo.rs12 != null) {
+    const syncTip = () => {
+      const yRs = rsSer.priceToCoordinate(lastRsVal);
+      const xEnd = chart.timeScale().timeToCoordinate(last.time);
+      if (yRs != null && xEnd != null) {
+        rsTip.textContent = String(rsInfo.rs12);
+        rsTip.style.left = Math.round(xEnd + 8) + 'px';
+        rsTip.style.top = Math.round(yRs) + 'px';
+        rsTip.style.display = 'block';
+      } else rsTip.style.display = 'none';
+    };
+    setTimeout(syncTip, 40);
+    chart.timeScale().subscribeVisibleLogicalRangeChange(syncTip);
+  }
 }
 async function openMomoEtfModal(etf) {
   ensureMomoModalDom();
@@ -3178,9 +3255,14 @@ async function openMomoEtfModal(etf) {
       const px = r.close != null ? `$${Number(r.close).toFixed(2)}` : '—';
       const chg = r.chg_1d != null ? `<div class="${r.chg_1d>=0?'up':'down'}" style="font-size:10.5px;">${r.chg_1d>=0?'+':''}${Number(r.chg_1d).toFixed(2)}%</div>` : '';
       const lv = lookupMomoLevels(r.symbol);
+      const ri = lookupMomoRsInfo(r.symbol, r);
+      const rs1mPill = ri.rs1m != null ? `<span class="rs-pill" style="margin-left:5px;">${ri.rs1m}</span>` : '';
+      const dotHtml = ri.dotType === 2
+        ? `<span class="rs-dot bp" style="margin-left:4px;" title="RSNHBP"></span>`
+        : (ri.dotType === 1 ? `<span class="rs-dot nh" style="margin-left:4px;" title="RSNH"></span>` : '');
       const lvLine = lv ? `<div style="font-size:10px;color:#93c5fd;margin-top:2px;font-variant-numeric:tabular-nums;">${lv.tag} 買$${lv.bp.toFixed(2)} · <span style="color:#f472b6;">止$${lv.sl.toFixed(2)}</span></div>` : '';
       return `<button type="button" class="momo-hold-row" data-sym="${r.symbol}" onclick="renderMomoChart('${r.symbol}')">
-        <div style="min-width:0;"><div class="momo-hold-sym">${r.symbol}</div><div class="momo-hold-nm">${r.name||''}</div>${lvLine}</div>
+        <div style="min-width:0;"><div class="momo-hold-sym" style="display:flex;align-items:center;">${r.symbol}${rs1mPill}${dotHtml}</div><div class="momo-hold-nm">${r.name||''}</div>${lvLine}</div>
         <span class="momo-hold-wt">${wt}</span>
         <div class="momo-hold-px">${px}${chg}</div>
       </button>`;

@@ -175,6 +175,26 @@ def main() -> None:
                 ema21 = _ema(closes, 21)
                 sma50 = _sma(closes, 50)
                 vol_ma50 = [int(round(v)) if v is not None else None for v in _sma(vols, 50)]
+                # Full-history rs_dots: 1=RSNH (rs new high with price), 2=RSNHBP (rs new high before price)
+                rs_dots = []
+                max_rs = -1.0
+                max_px = -1.0
+                for idx in range(len(ohlc)):
+                    rv = rs_raw[idx]
+                    pv = float(ohlc[idx][2])
+                    if rv is not None and rv >= max_rs and idx >= 20:
+                        dot_type = 2 if pv < max_px * 0.995 else 1
+                        rs_dots.append([idx, dot_type])
+                    if rv is not None and rv > max_rs:
+                        max_rs = rv
+                    if pv > max_px:
+                        max_px = pv
+
+                r1m = (closes[-1] / closes[-22] - 1.0) if len(closes) >= 22 else (closes[-1] / closes[0] - 1.0)
+                r3m = (closes[-1] / closes[-64] - 1.0) if len(closes) >= 64 else r1m
+                r6m = (closes[-1] / closes[-127] - 1.0) if len(closes) >= 127 else r3m
+                rs_w = 0.5 * r3m + 0.5 * r6m
+
                 prev_cl = closes[-2] if len(closes) >= 2 else closes[-1]
                 chg_1d = round((closes[-1] / prev_cl - 1.0) * 100.0, 2) if prev_cl > 0 else 0.0
                 charts[sym] = {
@@ -187,18 +207,41 @@ def main() -> None:
                     "sma50": sma50,
                     "vol_ma50": vol_ma50,
                     "rs": rs_raw,
+                    "rs_dots": rs_dots,
+                    "_rs_w": rs_w,
+                    "_r1m": r1m,
                 }
             except Exception:
                 continue
         time.sleep(0.25)
 
-    # Enrich holdings with latest close & 1D%
+    # Cross-sectional RS percentile ranks (1-99) across all fetched MOMO symbols
+    c_keys = list(charts.keys())
+    n_c = len(c_keys)
+    if n_c > 0:
+        by_w = sorted(c_keys, key=lambda k: charts[k].get("_rs_w", 0.0))
+        by_1 = sorted(c_keys, key=lambda k: charts[k].get("_r1m", 0.0))
+        for rank, k in enumerate(by_w):
+            charts[k]["rs_est"] = max(1, min(99, round((rank + 1) / n_c * 99)))
+        for rank, k in enumerate(by_1):
+            charts[k]["rs1m_est"] = max(1, min(99, round((rank + 1) / n_c * 99)))
+        for k in c_keys:
+            charts[k].pop("_rs_w", None)
+            charts[k].pop("_r1m", None)
+
+    # Enrich holdings with latest close, 1D%, RS, RS1M, and latest RSNH dot
     for etf, rows in holdings.items():
         for h in rows:
             ch = charts.get(h["symbol"])
             if ch:
                 h["close"] = ch["close"]
                 h["chg_1d"] = ch["chg_1d"]
+                h["rs_est"] = ch.get("rs_est")
+                h["rs1m_est"] = ch.get("rs1m_est")
+                dots = ch.get("rs_dots") or []
+                last_i = len(ch.get("ohlc") or []) - 1
+                hit = next((d[1] for d in dots if isinstance(d, list) and d[0] == last_i), 0)
+                h["rs_dot"] = hit
 
     now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     hold_payload = json.dumps({
