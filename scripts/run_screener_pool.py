@@ -337,6 +337,106 @@ def _load_pool(extra_syms: set[str]) -> tuple[list[dict], set[str]]:
     return out[:MAX_POOL], open_tickers
 
 
+def _ema_series(vals: list[float], span: int) -> list[float]:
+    if not vals:
+        return []
+    k = 2.0 / (span + 1.0)
+    out = [vals[0]]
+    for v in vals[1:]:
+        out.append(v * k + out[-1] * (1.0 - k))
+    return [round(x, 2) for x in out]
+
+
+def _sma_series(vals: list[float], win: int, decimals: int = 2) -> list[float | None]:
+    out: list[float | None] = []
+    acc = 0.0
+    for i, v in enumerate(vals):
+        acc += v
+        if i >= win:
+            acc -= vals[i - win]
+        out.append(round(acc / win, decimals) if i >= win - 1 else None)
+    return out
+
+
+def _calc_struct_sl(lows: list[float], ema21: list[float], sma50: list[float | None], bp: float) -> float:
+    hard = bp * 0.93
+    ceil_sl = bp * 0.985
+    cands: list[float] = []
+    if len(lows) >= 5:
+        cands.append(min(lows[-5:]))
+    if len(lows) >= 10:
+        cands.append(min(lows[-10:]))
+    if ema21:
+        cands.append(ema21[-1])
+    if sma50 and sma50[-1] is not None:
+        cands.append(float(sma50[-1]))
+    valid = [x for x in cands if hard <= x <= ceil_sl]
+    return round(min(valid), 2) if valid else round(hard, 2)
+
+
+def _build_pool_chart_entry(
+    dates: list[str],
+    opens: list[float],
+    highs: list[float],
+    lows: list[float],
+    closes: list[float],
+    vols: list[float],
+    bench_close: dict[str, float],
+    bp: float,
+) -> dict:
+    # Keep last 260 bars (supports 3M / 6M / 1Y weekly in Lightweight Charts)
+    ema9_all = _ema_series(closes, 9)
+    ema21_all = _ema_series(closes, 21)
+    sma50_all = _sma_series(closes, 50, 2)
+    vma50_all = _sma_series(vols, 50, 0)
+
+    n_keep = min(260, len(closes))
+    sl = len(closes) - n_keep
+    d_s = dates[sl:]
+    o_s = [round(x, 2) for x in opens[sl:]]
+    h_s = [round(x, 2) for x in highs[sl:]]
+    l_s = [round(x, 2) for x in lows[sl:]]
+    c_s = [round(x, 2) for x in closes[sl:]]
+    v_s = [int(round(x)) for x in vols[sl:]]
+    e9_s = ema9_all[sl:]
+    e21_s = ema21_all[sl:]
+    s50_s = sma50_all[sl:]
+    vm50_s = vma50_all[sl:]
+
+    # Normalized RS line vs ^GSPC
+    b_vals: list[float] = []
+    last_b = 1.0
+    for dt in d_s:
+        bv = bench_close.get(dt)
+        if bv and bv > 0:
+            last_b = float(bv)
+        b_vals.append(last_b)
+    base_c = c_s[0] if c_s and c_s[0] > 0 else 1.0
+    base_b = b_vals[0] if b_vals and b_vals[0] > 0 else 1.0
+    rs_vals = [round((c / base_c) / ((b if b > 0 else base_b) / base_b) * 100.0, 2) for c, b in zip(c_s, b_vals)]
+
+    rs_dots: list[list[int]] = []
+    for i in range(20, len(rs_vals)):
+        prev_rs_hi = max(rs_vals[max(0, i - 252) : i])
+        prev_px_hi = max(h_s[max(0, i - 252) : i])
+        if rs_vals[i] > prev_rs_hi:
+            rs_dots.append([i, 2 if h_s[i] <= prev_px_hi else 1])
+
+    struct_sl = _calc_struct_sl(l_s, e21_s, s50_s, bp) if bp > 0 else 0.0
+    return {
+        "last_date": d_s[-1],
+        "close": c_s[-1],
+        "ohlc": [[d_s[i], o_s[i], h_s[i], l_s[i], c_s[i], v_s[i]] for i in range(len(d_s))],
+        "ema9": e9_s,
+        "ema21": e21_s,
+        "sma50": s50_s,
+        "vol_ma50": vm50_s,
+        "rs": rs_vals,
+        "rs_dots": rs_dots,
+        "initial_sl": struct_sl,
+    }
+
+
 def main() -> None:
     try:
         import yfinance as yf
@@ -383,6 +483,7 @@ def main() -> None:
 
     # First pass: collect raw metrics + RS raw returns so we can percentile-rank 12M RS & 1M RS across the pool
     raw_rows: list[dict] = []
+    pool_charts: dict[str, dict] = {}
     for start in range(0, len(syms), BATCH_SIZE):
         batch = syms[start : start + BATCH_SIZE]
         try:
@@ -398,6 +499,7 @@ def main() -> None:
                 sub = sub.dropna(subset=["Close", "High", "Low", "Volume"])
                 if len(sub) < 70:
                     continue
+                opens = [float(x) for x in (sub["Open"].values if "Open" in sub.columns else sub["Close"].values)]
                 closes = [float(x) for x in sub["Close"].values]
                 highs = [float(x) for x in sub["High"].values]
                 lows = [float(x) for x in sub["Low"].values]
@@ -479,6 +581,9 @@ def main() -> None:
                 spark_42 = [round(float(x), 2) for x in closes[-42:]]
                 piv_win = highs[-65:-1] if len(highs) >= 25 else highs[:-1]
                 auto_bp = round(max(piv_win), 2) if piv_win else round(cl, 2)
+                eff_bp = float(merged_bp.get(sym) or auto_bp or 0.0)
+                ch_entry = _build_pool_chart_entry(dates, opens, highs, lows, closes, vols, bench_close, eff_bp)
+                pool_charts[sym] = ch_entry
                 raw_rows.append({
                     "symbol": sym,
                     "sector": sec_map.get(sym, "Other"),
@@ -486,6 +591,7 @@ def main() -> None:
                     "chg_1d": chg_1d,
                     "spark": spark_42,
                     "auto_buy_point": auto_bp,
+                    "auto_initial_sl": ch_entry.get("initial_sl"),
                     "weinstein_stage": stage,
                     "avg_vol_50d_m": avg_vol_50d_m,
                     "avg_dvol_50d_m": avg_dvol_50d_m,
@@ -624,6 +730,7 @@ def main() -> None:
             "dist_to_bp_pct": dist_to_bp,
             "auto_buy_point": auto_bp,
             "auto_dist_pct": auto_dist,
+            "auto_initial_sl": r.get("auto_initial_sl"),
             "atr21_pct": r["atr21_pct"],
             "avg_vol_50d_m": r["avg_vol_50d_m"],
             "avg_dvol_50d_m": r["avg_dvol_50d_m"],
@@ -695,7 +802,24 @@ def main() -> None:
     for p in OUT_PATHS:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(payload, encoding="utf-8")
-    print(f"SCREENER 12-RULE OK | scanned={len(evaluated)}/{len(pool)} | passed={len(passed)} | passed_syms={[x['symbol'] for x in passed[:15]]}")
+
+    # Write sharded Lightweight Charts OHLCV by first letter (A-Z / OTHER) for zero-bloat lazy loading
+    eval_by_sym = {x["symbol"]: x for x in evaluated}
+    shards: dict[str, dict[str, dict]] = {}
+    for sym, ch in pool_charts.items():
+        ev = eval_by_sym.get(sym)
+        if ev:
+            ch["rs_rating"] = ev.get("rs_rating")
+            ch["rs_1m"] = ev.get("rs_1m")
+        key = sym[0].upper() if (sym and "A" <= sym[0].upper() <= "Z") else "OTHER"
+        shards.setdefault(key, {})[sym] = ch
+    for root_dir in (REPO / "data/pool_charts", REPO / "docs/data/pool_charts"):
+        root_dir.mkdir(parents=True, exist_ok=True)
+        for key, ch_map in shards.items():
+            shard_txt = json.dumps({"as_of_date": as_of, "shard": key, "charts": ch_map}, ensure_ascii=False, separators=(",", ":"))
+            (root_dir / f"{key}.json").write_text(shard_txt, encoding="utf-8")
+
+    print(f"SCREENER 12-RULE OK | scanned={len(evaluated)}/{len(pool)} | passed={len(passed)} | shards={len(shards)} | passed_syms={[x['symbol'] for x in passed[:15]]}")
 
 
 if __name__ == "__main__":
