@@ -3005,8 +3005,8 @@ function renderMomoHoldList(etf) {
   const etfCh = (_momoCharts && _momoCharts[etf]) || {};
   const allRows = [{ symbol: etf, name: (item.name_zh || item.name_en || 'ETF 本身') + '（ETF 本身）', weight_pct: null, close: etfCh.close, chg_1d: etfCh.chg_1d }].concat(top10);
   _momoModalList = allRows.map(r => r.symbol);
-  const sortBar = `<div style="display:flex;align-items:center;gap:5px;padding:7px 9px;border-bottom:1px solid var(--line);background:rgba(15,23,42,0.75);position:sticky;top:0;z-index:2;flex-wrap:wrap;">
-    <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;margin-right:auto;"><span style="padding:0 4px;border-radius:4px;background:rgba(96,165,250,0.16);color:#93c5fd;border:1px solid rgba(96,165,250,0.35);font-weight:700;">IBD</span><span style="padding:0 4px;border-radius:4px;background:rgba(245,158,11,0.18);color:#fbbf24;border:1px solid rgba(245,158,11,0.35);font-weight:700;">程式</span></span>
+  const sortBar = `<div style="display:flex;align-items:center;gap:5px;padding:7px 9px;border-bottom:1px solid var(--line);background:rgba(15,23,42,0.75);position:sticky;top:0;z-index:2;">
+    <span class="mut" style="font-size:10.5px;margin-right:auto;">排序</span>
     <button type="button" class="momo-fpill ${_momoModalSort==='wt'?'active':''}" style="padding:2px 8px;font-size:10.5px;" onclick="setMomoModalSort('wt')">權重</button>
     <button type="button" class="momo-fpill ${_momoModalSort==='rs1m'?'active':''}" style="padding:2px 8px;font-size:10.5px;" onclick="setMomoModalSort('rs1m')">RS(1M)</button>
     <button type="button" class="momo-fpill ${_momoModalSort==='chg'?'active':''}" style="padding:2px 8px;font-size:10.5px;" onclick="setMomoModalSort('chg')">漲跌</button>
@@ -3021,12 +3021,11 @@ function renderMomoHoldList(etf) {
     const dotHtml = ri.dotType === 2
       ? `<span class="rs-dot bp" style="margin-left:4px;" title="RSNHBP"></span>`
       : (ri.dotType === 1 ? `<span class="rs-dot nh" style="margin-left:4px;" title="RSNH"></span>` : '');
-    const isAlgo = lv && (lv.tag === '篩選池' || lv.tag === '程式');
-    const srcTag = lv ? `<span style="display:inline-block;padding:0 4px;border-radius:4px;font-size:9.5px;font-weight:700;margin-right:3px;${isAlgo?'background:rgba(245,158,11,0.18);color:#fbbf24;border:1px solid rgba(245,158,11,0.35);':'background:rgba(96,165,250,0.16);color:#93c5fd;border:1px solid rgba(96,165,250,0.35);'}">${isAlgo?'程式':lv.tag}</span>` : '';
-    const lvLine = lv ? `<div style="font-size:10px;color:#cbd5e1;margin-top:2px;font-variant-numeric:tabular-nums;">${srcTag}買$${lv.bp.toFixed(2)} · <span style="color:#f472b6;">止$${lv.sl.toFixed(2)}</span></div>` : '';
+    const listTag = (lv && lv.badge) ? `<span style="display:inline-block;padding:0 4px;border-radius:4px;font-size:9.5px;font-weight:700;margin-left:5px;${lv.badge==='自選'?'background:rgba(56,211,159,0.16);color:#38d39f;border:1px solid rgba(56,211,159,0.35);':'background:rgba(96,165,250,0.16);color:#93c5fd;border:1px solid rgba(96,165,250,0.35);'}">${lv.badge}</span>` : '';
+    const lvLine = (lv && lv.bp > 0) ? `<div style="font-size:10px;color:#cbd5e1;margin-top:2px;font-variant-numeric:tabular-nums;">買$${lv.bp.toFixed(2)} · <span style="color:#f472b6;">止$${lv.sl.toFixed(2)}</span></div>` : '';
     const selCls = r.symbol === _momoModalSym ? ' sel' : '';
     return `<button type="button" class="momo-hold-row${selCls}" data-sym="${r.symbol}" onclick="renderMomoChart('${r.symbol}')">
-      <div style="min-width:0;"><div class="momo-hold-sym" style="display:flex;align-items:center;">${r.symbol}${rs1mPill}${dotHtml}</div><div class="momo-hold-nm">${r.name||''}</div>${lvLine}</div>
+      <div style="min-width:0;"><div class="momo-hold-sym" style="display:flex;align-items:center;">${r.symbol}${rs1mPill}${dotHtml}${listTag}</div><div class="momo-hold-nm">${r.name||''}</div>${lvLine}</div>
       <span class="momo-hold-wt">${wt}</span>
       <div class="momo-hold-px">${px}${chg}</div>
     </button>`;
@@ -3085,32 +3084,27 @@ function setMomoChartTf(tf) {
 }
 function lookupMomoLevels(sym, holdingRow) {
   const tk = String(sym || '').toUpperCase();
-  const pf = (STATE.snap && STATE.snap.portfolio) || {};
-  const op = (pf.open_positions || []).find(p => String(p.ticker || '').toUpperCase() === tk);
   const t1 = ((STATE.wc && STATE.wc.t1) || []).find(r => String(r.ticker || r.sym || '').toUpperCase() === tk);
   const ibd = ((STATE.wc && STATE.wc.ibd_2w) || []).find(r => String(r.ticker || r.sym || '').toUpperCase() === tk);
-  if (t1 && Number(t1.buy_point) > 0) {
-    const bp = Number(t1.buy_point);
-    const sl = Number(t1.initial_sl || bp * 0.93);
-    return { bp, sl, tag: '自選', pattern: t1.pattern || '' };
-  }
+  const listBadge = t1 ? '自選' : (ibd ? 'IBD' : '');
+  // Buy-point / stop-loss precedence: IBD清單 -> 自選 -> 程式(momo_charts/篩選池)
   if (ibd && Number(ibd.buy_point) > 0) {
     const bp = Number(ibd.buy_point);
     const sl = Number(ibd.initial_sl || bp * 0.93);
-    return { bp, sl, tag: 'IBD', pattern: ibd.pattern || '' };
+    return { bp, sl, badge: listBadge, pattern: ibd.pattern || '' };
   }
-  if (op && Number(op.entry) > 0) {
-    const bp = Number(op.entry);
-    const sl = Number(op.active_sl || op.initial_sl || bp * 0.93);
-    return { bp, sl, tag: '持倉', pattern: '' };
+  if (t1 && Number(t1.buy_point) > 0) {
+    const bp = Number(t1.buy_point);
+    const sl = Number(t1.initial_sl || bp * 0.93);
+    return { bp, sl, badge: listBadge, pattern: t1.pattern || '' };
   }
   const mc = (_momoCharts && _momoCharts[tk]) || holdingRow;
   if (mc && Number(mc.buy_point) > 0) {
     const bp = Number(mc.buy_point);
     const sl = Number(mc.initial_sl || bp * 0.93);
-    return { bp, sl, tag: mc.level_src || 'IBD', pattern: '' };
+    return { bp, sl, badge: listBadge, pattern: '' };
   }
-  return null;
+  return listBadge ? { bp: 0, sl: 0, badge: listBadge, pattern: '' } : null;
 }
 function computeFallbackRsDots(ohlc, rsArr) {
   const dots = [];
@@ -3163,7 +3157,7 @@ function renderMomoChart(sym) {
   const wcCharts = (STATE.wc && STATE.wc.charts) || {};
   const ch = wcCharts[sym] || (_momoCharts && _momoCharts[sym]);
   if (!ch || !Array.isArray(ch.ohlc) || !ch.ohlc.length || !window.LightweightCharts) {
-    if (chMeta) chMeta.textContent = lvl ? `${lvl.tag}買 $${lvl.bp.toFixed(2)} · 止 $${lvl.sl.toFixed(2)}` : '';
+    if (chMeta) chMeta.textContent = (lvl && lvl.bp > 0) ? `買 $${lvl.bp.toFixed(2)} · 止 $${lvl.sl.toFixed(2)}` : '';
     el.innerHTML = `<div style="padding:48px 16px;text-align:center;color:var(--muted);font-size:13px;">尚無 ${sym} 本機 K 棒資料<br><a href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(sym)}" target="_blank" rel="noopener" style="color:#60a5fa;display:inline-block;margin-top:8px;">前往 TradingView 查看 K 棒 ↗</a></div>`;
     return;
   }
@@ -3181,9 +3175,8 @@ function renderMomoChart(sym) {
   const last = viewBars[viewBars.length - 1];
   const prev = viewBars.length >= 2 ? viewBars[viewBars.length - 2] : last;
   const chg = prev.close ? ((last.close / prev.close - 1) * 100) : 0;
-  const isAlgoMeta = lvl && (lvl.tag === '篩選池' || lvl.tag === '程式');
-  const lvlMeta = lvl
-    ? ` · <span style="color:${isAlgoMeta?'#fbbf24':'#93c5fd'};font-weight:700;">[${isAlgoMeta?'程式':lvl.tag}]</span> <span style="color:#f8fafc;">買 $${lvl.bp.toFixed(2)}</span> (${((last.close/lvl.bp-1)*100)>=0?'+':''}${((last.close/lvl.bp-1)*100).toFixed(1)}%) · <span style="color:#f472b6;">止 $${lvl.sl.toFixed(2)}</span>`
+  const lvlMeta = (lvl && lvl.bp > 0)
+    ? ` · <span style="color:#f8fafc;">買 $${lvl.bp.toFixed(2)}</span> (${((last.close/lvl.bp-1)*100)>=0?'+':''}${((last.close/lvl.bp-1)*100).toFixed(1)}%) · <span style="color:#f472b6;">止 $${lvl.sl.toFixed(2)}</span>`
     : '';
   if (chMeta) chMeta.innerHTML = `$${Number(last.close).toFixed(2)} <span class="${chg>=0?'up':'down'}">${chg>=0?'+':''}${chg.toFixed(2)}%</span> · ${last.time}${lvlMeta}`;
   const LWC = window.LightweightCharts;
