@@ -2505,15 +2505,32 @@ function onPoolSearch(val) {
   </button>`;
   };
   const hasSort = (Array.isArray(STATE.scrSorts) && STATE.scrSorts.length) || STATE.scrSortKey;
-  if (hasSort) {
-    scrollEl.innerHTML = `<div class="grp-bar go"><span>篩選結果</span><span>${list.length} 檔</span></div>` + (list.length ? list.map(poolRowHtml).join('') : '<div style="padding:18px;text-align:center;color:var(--dim);font-size:12.5px;">查無符合代號</div>');
-  } else {
-    const goList = list.filter(x => inZone(x.dist));
-    const waitList = list.filter(x => !inZone(x.dist));
-    scrollEl.innerHTML = `<div class="grp-bar go"><span>可出手區（-5%～+2%）</span><span>${goList.length} 檔</span></div>`
-      + (goList.length ? goList.map(poolRowHtml).join('') : '<div style="padding:18px;text-align:center;color:var(--dim);font-size:12.5px;">目前無符合名單</div>')
-      + (waitList.length ? `<div class="grp-bar wait"><span>觀察蓄勢</span><span>${waitList.length} 檔</span></div>` + waitList.map(poolRowHtml).join('') : '');
-  }
+  const sortBanner = hasSort ? (() => {
+    const sorts = (Array.isArray(STATE.scrSorts) && STATE.scrSorts.length) ? STATE.scrSorts : [{ key: STATE.scrSortKey, dir: STATE.scrSortDir || -1 }];
+    const lblMap = { rs1m:'RS(1M)', rs:'RS(12M)', ext:getExtSortLabel()+'漲跌', chg:'漲跌幅', dist:'距買點' };
+    const desc = sorts.map(s => `${lblMap[s.key]||s.key} ${s.dir===-1?'▼':'▲'}`).join(' → ');
+    return `<div class="grp-bar sort"><span>依 ${desc}<button type="button" class="sort-clr-btn" onclick="clearScrSort()">重設</button></span><span>${rows.length} 檔</span></div>`;
+  })() : '';
+  const sortByDistDesc = arr => arr.slice().sort((a, b) => {
+    const getD = x => {
+      const lq = getLiveRegQuote(x.sym);
+      if (lq && Number(lq.close) > 0 && Number(x.pivot) > 0) return ((Number(lq.close) - Number(x.pivot)) / Number(x.pivot)) * 100;
+      return (x.dist != null && isFinite(Number(x.dist))) ? Number(x.dist) : null;
+    };
+    const da = getD(a), db = getD(b);
+    if (da == null && db == null) return 0;
+    if (da == null) return 1;
+    if (db == null) return -1;
+    return db - da;
+  });
+  const goRaw = rows.filter(x => inZone(x.dist));
+  const waitRaw = rows.filter(x => !inZone(x.dist));
+  const goList = hasSort ? sortScrRows(goRaw) : sortByDistDesc(goRaw);
+  const waitList = hasSort ? sortScrRows(waitRaw) : waitRaw;
+  scrollEl.innerHTML = sortBanner
+    + `<div class="grp-bar go"><span>可出手區（-5%～+2%）</span><span>${goList.length} 檔</span></div>`
+    + (goList.length ? goList.map(poolRowHtml).join('') : '<div style="padding:18px;text-align:center;color:var(--dim);font-size:12.5px;">目前無符合名單</div>')
+    + (waitList.length ? `<div class="grp-bar wait"><span>觀察蓄勢</span><span>${waitList.length} 檔</span></div>` + waitList.map(poolRowHtml).join('') : '');
 }
 function renderScr() {
   const pf = STATE.snap.portfolio, wc = STATE.wc;
@@ -2623,33 +2640,59 @@ function renderScr() {
           </div>` : ''}
           <div class="thead"><div class="th-sym-wrap"><span class="th-sym-l"><span>代號</span><button type="button" class="th-sort rs12-btn ${getScrSortItem('rs')?'on':''}" onclick="cycleScrSort('rs')" title="依 RS(12M) 排序；可與 1M 同時複合排序">12M${scrSortArr('rs')}</button><button type="button" class="th-sort rs1m-btn ${getScrSortItem('rs1m')?'on':''}" onclick="cycleScrSort('rs1m')" title="依 RS(1M) 排序；可與 12M 同時複合排序">1M${scrSortArr('rs1m')}</button></span><button type="button" class="spark-sw${STATE.sparkMode==='1D'?' d1':''}" onclick="toggleSparkMode()" title="切換小線圖區間 2M / 1M / 1D 當日分時">${STATE.sparkMode==='1D'?'1D線':(STATE.sparkMode==='1M'?'1M線':'2M線')}</button></div><span class="r">現價</span><button type="button" class="th-sort r ${getScrSortItem('ext')||getScrSortItem('chg')?'on':''}" onclick="cycleScrSort('chg')" title="盤前/盤後優先依盤前/盤後漲跌排序，再切換收盤漲跌">${getScrSortItem('ext')?`${getExtSortLabel()} ${scrSortArr('ext')}`:`漲跌 ${scrSortArr('chg')}`}</button><button type="button" class="th-sort r ${getScrSortItem('dist')?'on':''}" onclick="cycleScrSort('dist')">距買點 ${scrSortArr('dist')}</button></div>
           <div class="tbl-scroll" id="scrTblScroll">
-            ${(Array.isArray(STATE.scrSorts) && STATE.scrSorts.length) || STATE.scrSortKey ? (() => {
-              const sorts = (Array.isArray(STATE.scrSorts) && STATE.scrSorts.length) ? STATE.scrSorts : [{ key: STATE.scrSortKey, dir: STATE.scrSortDir || -1 }];
-              const sorted = sortScrRows(rows);
-              const lblMap = { rs1m:'RS(1M)', rs:'RS(12M)', ext:getExtSortLabel()+'漲跌', chg:'漲跌幅', dist:'距買點' };
-              const desc = sorts.map(s => `${lblMap[s.key]||s.key} ${s.dir===-1?'▼':'▲'}`).join(' → ');
-              return `<div class="grp-bar sort"><span>依 ${desc}<button type="button" class="sort-clr-btn" onclick="clearScrSort()">重設</button></span><span>${sorted.length} 檔</span></div>` + sorted.map(rowHtml).join('');
-            })() : isCustomWl ? cwl.sections.map(sec => {
-              const secRows = (sec.tickers || []).map(sym => resolveTickerRow(sym, sec.id));
-              const isTarget = sec.id === cwl.activeAddSec;
-              return `<div class="grp-bar go">
-                <span style="display:inline-flex;align-items:center;gap:6px;"><span>${sec.name}</span><span class="mut tnum" style="font-size:11px;font-weight:600;">${secRows.length} 檔</span></span>
-                <span class="wl-sec-acts">
-                  <button type="button" class="wl-sec-btn${isTarget?' active':''}" title="設為其他清單 + 號預設加入分區" onclick="setWlActiveSec('${sec.id}')">${isTarget?'★目標':'設目標'}</button>
-                  <button type="button" class="wl-sec-btn" onclick="renameWlSection('${sec.id}')">改名</button>
-                  <button type="button" class="wl-sec-btn danger" onclick="deleteWlSection('${sec.id}')">刪除</button>
-                </span>
-              </div>` + (secRows.length ? secRows.map(rowHtml).join('') : '<div style="padding:12px;text-align:center;color:var(--dim);font-size:12px;">尚無標的（可輸入代號或在全池／IBD 移上按 + 加入）</div>');
-            }).join('') : isTml ? `
-              <div class="grp-bar go"><span>A 組（盈餘成長）</span><span>${tmlA.length} 檔</span></div>
-              ${tmlA.length ? tmlA.map(rowHtml).join('') : '<div style="padding:14px;text-align:center;color:var(--dim);font-size:12.5px;">目前無符合名單</div>'}
-              <div class="grp-bar wait" style="color:#c084fc;"><span>B 組（營收／新 IPO）</span><span>${tmlB.length} 檔</span></div>
-              ${tmlB.length ? tmlB.map(rowHtml).join('') : '<div style="padding:14px;text-align:center;color:var(--dim);font-size:12.5px;">目前無符合名單</div>'}
-            ` : `
-              <div class="grp-bar go"><span>${STATE.scrPool==='pos'?'持倉部位':'可出手區（-5%～+2%）'}</span><span>${go.length} 檔</span></div>
-              ${go.length ? go.map(rowHtml).join('') : '<div style="padding:18px;text-align:center;color:var(--dim);font-size:12.5px;">目前無符合名單</div>'}
-              ${wait.length ? `<div class="grp-bar wait"><span>觀察蓄勢</span><span>${wait.length} 檔</span></div>${wait.map(rowHtml).join('')}` : ''}
-            `}
+            ${(() => {
+              const hasSort = (Array.isArray(STATE.scrSorts) && STATE.scrSorts.length) || STATE.scrSortKey;
+              const sortBanner = hasSort ? (() => {
+                const sorts = (Array.isArray(STATE.scrSorts) && STATE.scrSorts.length) ? STATE.scrSorts : [{ key: STATE.scrSortKey, dir: STATE.scrSortDir || -1 }];
+                const lblMap = { rs1m:'RS(1M)', rs:'RS(12M)', ext:getExtSortLabel()+'漲跌', chg:'漲跌幅', dist:'距買點' };
+                const desc = sorts.map(s => `${lblMap[s.key]||s.key} ${s.dir===-1?'▼':'▲'}`).join(' → ');
+                return `<div class="grp-bar sort"><span>依 ${desc}<button type="button" class="sort-clr-btn" onclick="clearScrSort()">重設</button></span><span>${rows.length} 檔</span></div>`;
+              })() : '';
+              const sortByDistDesc = arr => arr.slice().sort((a, b) => {
+                const getD = x => {
+                  const lq = getLiveRegQuote(x.sym);
+                  if (lq && Number(lq.close) > 0 && Number(x.pivot) > 0) return ((Number(lq.close) - Number(x.pivot)) / Number(x.pivot)) * 100;
+                  return (x.dist != null && isFinite(Number(x.dist))) ? Number(x.dist) : null;
+                };
+                const da = getD(a), db = getD(b);
+                if (da == null && db == null) return 0;
+                if (da == null) return 1;
+                if (db == null) return -1;
+                return db - da;
+              });
+              if (isCustomWl) {
+                return sortBanner + cwl.sections.map(sec => {
+                  const rawSecRows = (sec.tickers || []).map(sym => resolveTickerRow(sym, sec.id));
+                  const secRows = hasSort ? sortScrRows(rawSecRows) : rawSecRows;
+                  const isTarget = sec.id === cwl.activeAddSec;
+                  return `<div class="grp-bar go">
+                    <span style="display:inline-flex;align-items:center;gap:6px;"><span>${sec.name}</span><span class="mut tnum" style="font-size:11px;font-weight:600;">${secRows.length} 檔</span></span>
+                    <span class="wl-sec-acts">
+                      <button type="button" class="wl-sec-btn${isTarget?' active':''}" title="設為其他清單 + 號預設加入分區" onclick="setWlActiveSec('${sec.id}')">${isTarget?'★目標':'設目標'}</button>
+                      <button type="button" class="wl-sec-btn" onclick="renameWlSection('${sec.id}')">改名</button>
+                      <button type="button" class="wl-sec-btn danger" onclick="deleteWlSection('${sec.id}')">刪除</button>
+                    </span>
+                  </div>` + (secRows.length ? secRows.map(rowHtml).join('') : '<div style="padding:12px;text-align:center;color:var(--dim);font-size:12px;">尚無標的（可輸入代號或在全池／IBD 移上按 + 加入）</div>');
+                }).join('');
+              }
+              if (isTml) {
+                const aList = hasSort ? sortScrRows(tmlA) : tmlA;
+                const bList = hasSort ? sortScrRows(tmlB) : tmlB;
+                return sortBanner + `
+                  <div class="grp-bar go"><span>A 組（盈餘成長）</span><span>${aList.length} 檔</span></div>
+                  ${aList.length ? aList.map(rowHtml).join('') : '<div style="padding:14px;text-align:center;color:var(--dim);font-size:12.5px;">目前無符合名單</div>'}
+                  <div class="grp-bar wait" style="color:#c084fc;"><span>B 組（營收／新 IPO）</span><span>${bList.length} 檔</span></div>
+                  ${bList.length ? bList.map(rowHtml).join('') : '<div style="padding:14px;text-align:center;color:var(--dim);font-size:12.5px;">目前無符合名單</div>'}
+                `;
+              }
+              const goList = hasSort ? sortScrRows(go) : (isPool ? sortByDistDesc(go) : go);
+              const waitList = hasSort ? sortScrRows(wait) : wait;
+              return sortBanner + `
+                <div class="grp-bar go"><span>${STATE.scrPool==='pos'?'持倉部位':'可出手區（-5%～+2%）'}</span><span>${goList.length} 檔</span></div>
+                ${goList.length ? goList.map(rowHtml).join('') : '<div style="padding:18px;text-align:center;color:var(--dim);font-size:12.5px;">目前無符合名單</div>'}
+                ${waitList.length ? `<div class="grp-bar wait"><span>觀察蓄勢</span><span>${waitList.length} 檔</span></div>${waitList.map(rowHtml).join('')}` : ''}
+              `;
+            })()}
           </div>
         </div>
       </div>
