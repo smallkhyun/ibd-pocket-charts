@@ -3266,9 +3266,9 @@ function mountTv() {
       : { time: d.time, value: Number(d.val.toFixed(2)), color: d.val < 0 ? '#F23645' : '#2962FF' });
     atrxSeries.setData(linePts);
 
-    // Horizontal reference lines: 10(red), 8(orange), 6(yellow), 4(white), 0(gray), -4(white)
+    // Horizontal reference lines (bottom to top above 4): 6(黃), 8(橘), 10(紅), plus 4(白), 0(灰), -4(白)
     [
-      [10, '#F23645'], [8, '#FF9800'], [6, '#FDD835'],
+      [10, '#FF2A4B'], [8, '#FF8C00'], [6, '#FFEA00'],
       [4, 'rgba(255,255,255,0.68)'], [0, '#787B86'], [-4, 'rgba(255,255,255,0.68)'],
     ].forEach(([lvl, col]) => {
       atrxSeries.createPriceLine({ price: lvl, color: col, lineWidth: 1, lineStyle: LWC.LineStyle.Solid, axisLabelVisible: false, title: '' });
