@@ -86,11 +86,16 @@ def f_attribute_percentile(
     return rating
 
 
-def compute_rs_rating(total_rs_score: float, anchors: Sequence[float]) -> float | None:
+# Live TradingView SEED_FRED6725_RS_RATING:RSRATING anchors (p99, p90, p70, p50, p30, p10, p2)
+TV_SEED_ANCHORS: list[float] = [204.23, 125.84, 102.40, 94.12, 75.66, 37.17, 11.38]
+
+
+def compute_rs_rating(total_rs_score: float, anchors: Sequence[float] | None = None) -> float | None:
     """Map totalRsScore to 1.0–99.0 RS Rating (1 decimal) using 7 full-market anchors."""
-    if not anchors or len(anchors) < 7 or total_rs_score is None:
+    use_anc = anchors if (anchors and len(anchors) >= 7) else TV_SEED_ANCHORS
+    if not use_anc or len(use_anc) < 7 or total_rs_score is None:
         return None
-    first, scnd, thrd, frth, ffth, sxth, svth = (float(x) for x in anchors[:7])
+    first, scnd, thrd, frth, ffth, sxth, svth = (float(x) for x in use_anc[:7])
     if total_rs_score >= first:
         return 99.0
     if total_rs_score <= svth:

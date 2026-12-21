@@ -563,16 +563,17 @@
     }
   ],
   "rs_rating_anchors": {
+    "source": "tradingview_seed_fred6725_rs_rating",
     "universe_count": 2427,
     "rs_ref": 1.0132,
     "anchors": [
-      209.7651,
-      133.0645,
-      111.4597,
-      99.7168,
-      89.6392,
-      71.2344,
-      46.5489
+      204.23,
+      125.84,
+      102.4,
+      94.12,
+      75.66,
+      37.17,
+      11.38
     ]
   },
   "rs_1m_anchors": {

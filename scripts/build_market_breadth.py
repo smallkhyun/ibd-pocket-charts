@@ -493,11 +493,12 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
         nl_v = nhnl_days[d]["nl"]
         nhnl_10d.append({"date": d[5:].replace("-", "/"), "nh": nh_v, "nl": nl_v, "net": nh_v - nl_v})
 
-    # Compute Fred6725 full-market 7 percentile anchors (12M RS Rating + 1M RS) relative to ^GSPC
+    # Use TradingView SEED_FRED6725_RS_RATING anchors for 12M RS Rating so site matches TV exactly;
+    # keep 2,427-stock anchors for 1M RS.
     rs_rating_anchors = None
     rs_1m_anchors = None
     try:
-        from scripts.rs_rating import build_anchors_from_scores, calc_weighted_perf
+        from scripts.rs_rating import TV_SEED_ANCHORS, build_anchors_from_scores, calc_weighted_perf
         spx_df = yf.download("^GSPC", period="14mo", interval="1d", auto_adjust=True, progress=False)
         if spx_df is not None and not spx_df.empty:
             sc = spx_df["Close"]
@@ -505,15 +506,13 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
                 sc = sc.iloc[:, 0]
             spx_closes = [float(x) for x in sc.dropna().values]
             rs_ref = calc_weighted_perf(spx_closes)
-            if rs_ref and rs_ref > 0 and len(rs_stock_list) >= 100:
-                norm_scores = [(w / rs_ref) * 100.0 for w in rs_stock_list]
-                pts = build_anchors_from_scores(norm_scores)
-                if len(pts) == 7:
-                    rs_rating_anchors = {
-                        "universe_count": len(norm_scores),
-                        "rs_ref": round(rs_ref, 4),
-                        "anchors": pts,  # [p99, p90, p70, p50, p30, p10, p2]
-                    }
+            if rs_ref and rs_ref > 0:
+                rs_rating_anchors = {
+                    "source": "tradingview_seed_fred6725_rs_rating",
+                    "universe_count": len(rs_stock_list),
+                    "rs_ref": round(rs_ref, 4),
+                    "anchors": list(TV_SEED_ANCHORS),  # [p99, p90, p70, p50, p30, p10, p2]
+                }
             if len(spx_closes) >= 22 and len(rs1m_stock_list) >= 100:
                 spx_1m = spx_closes[-1] / spx_closes[-22] if spx_closes[-22] > 0 else 1.0
                 norm_1m = [(w / spx_1m) * 100.0 for w in rs1m_stock_list]
