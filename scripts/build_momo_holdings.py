@@ -28,6 +28,38 @@ MAX_BARS = 140
 BATCH_SIZE = 40
 
 
+def _calc_structural_sl(ch: dict | None, bp: float) -> float:
+    """Calculate structural support stop-loss strictly within -7.0% of buy_point.
+    Checks recent 10-day swing low, 5-day swing low, 21 EMA, and 50 SMA with a 0.2% buffer.
+    Never looser than -7.0% hard cap, never tighter than -1.5% noise floor.
+    """
+    hard_floor = round(bp * 0.93, 2)
+    tight_cap = bp * 0.985
+    if not ch:
+        return hard_floor
+    ohlc = ch.get("ohlc") or []
+    cands: list[float] = []
+    if len(ohlc) >= 5:
+        lo5 = min(float(b[3]) for b in ohlc[-5:]) * 0.998
+        if hard_floor <= lo5 <= tight_cap:
+            cands.append(lo5)
+    if len(ohlc) >= 10:
+        lo10 = min(float(b[3]) for b in ohlc[-10:]) * 0.998
+        if hard_floor <= lo10 <= tight_cap:
+            cands.append(lo10)
+    for ma_key in ("ema21", "sma50"):
+        arr = ch.get(ma_key) or []
+        valid = [v for v in arr if v is not None]
+        if valid:
+            lv = float(valid[-1]) * 0.998
+            if hard_floor <= lv <= tight_cap:
+                cands.append(lv)
+    if not cands:
+        return hard_floor
+    # Choose the strongest/lowest structural support that stays safely within -7.0%
+    return round(max(hard_floor, min(cands)), 2)
+
+
 def _ema(vals: list[float], period: int) -> list[float | None]:
     out: list[float | None] = []
     k = 2.0 / (period + 1)
@@ -254,13 +286,17 @@ def main() -> None:
                 bp = float(row.get("buy_point") or 0)
                 sl = float(row.get("initial_sl") or 0)
                 if tk and bp > 0:
-                    levels_map[tk] = {"buy_point": round(bp, 2), "initial_sl": round(sl if sl > 0 else bp * 0.93, 2), "level_src": "IBD"}
+                    if sl <= 0 or sl < bp * 0.93:
+                        sl = _calc_structural_sl(charts.get(tk), bp)
+                    levels_map[tk] = {"buy_point": round(bp, 2), "initial_sl": round(sl, 2), "level_src": "IBD"}
             for row in (wc_obj.get("t1") or []):
                 tk = str(row.get("ticker") or row.get("sym") or "").upper().strip()
                 bp = float(row.get("buy_point") or 0)
                 sl = float(row.get("initial_sl") or 0)
                 if tk and bp > 0:
-                    levels_map[tk] = {"buy_point": round(bp, 2), "initial_sl": round(sl if sl > 0 else bp * 0.93, 2), "level_src": "自選"}
+                    if sl <= 0 or sl < bp * 0.93:
+                        sl = _calc_structural_sl(charts.get(tk), bp)
+                    levels_map[tk] = {"buy_point": round(bp, 2), "initial_sl": round(sl, 2), "level_src": "自選"}
         except Exception:
             pass
     # Also read full private IBD買點 (283+) / TV綠色清單買點 / pine_ibd_buy if encrypted secrets are present
@@ -270,16 +306,17 @@ def main() -> None:
         for tk, obj in ibd_m.items():
             if tk not in levels_map and obj.get("buy_point"):
                 bp = float(obj["buy_point"])
-                sl = float(obj["initial_sl"]) if obj.get("initial_sl") else round(bp * 0.93, 2)
-                levels_map[tk] = {"buy_point": round(bp, 2), "initial_sl": round(sl, 2), "level_src": "IBD"}
+                sl = float(obj["initial_sl"]) if obj.get("initial_sl") else _calc_structural_sl(charts.get(tk), bp)
+                levels_map[tk] = {"buy_point": round(bp, 2), "initial_sl": round(max(bp * 0.93, sl), 2), "level_src": "IBD"}
         for tk, obj in green_m.items():
             if tk not in levels_map and obj.get("buy_point"):
                 bp = float(obj["buy_point"])
-                sl = float(obj["initial_sl"]) if obj.get("initial_sl") else round(bp * 0.93, 2)
-                levels_map[tk] = {"buy_point": round(bp, 2), "initial_sl": round(sl, 2), "level_src": "綠清單"}
+                sl = float(obj["initial_sl"]) if obj.get("initial_sl") else _calc_structural_sl(charts.get(tk), bp)
+                levels_map[tk] = {"buy_point": round(bp, 2), "initial_sl": round(max(bp * 0.93, sl), 2), "level_src": "綠清單"}
         for tk, (bp, sl) in pine_m.items():
             if tk not in levels_map and bp > 0:
-                levels_map[tk] = {"buy_point": round(bp, 2), "initial_sl": round(sl if sl else bp * 0.93, 2), "level_src": "Pine"}
+                use_sl = float(sl) if (sl and sl > 0) else _calc_structural_sl(charts.get(tk), bp)
+                levels_map[tk] = {"buy_point": round(bp, 2), "initial_sl": round(max(bp * 0.93, use_sl), 2), "level_src": "Pine"}
     except Exception:
         pass
 
