@@ -1482,6 +1482,9 @@ function recomputeIntradayFills(sess) {
         pf.cash = +(Number(pf.cash || 0) + sellQty * fillPx).toFixed(2);
         const pnl = +((fillPx - entry) * sellQty).toFixed(2);
         pf.realized_pnl = +(Number(pf.realized_pnl || 0) + pnl).toFixed(2);
+        p.sold_qty = Number(p.sold_qty || 0) + sellQty;
+        p.realized = +(Number(p.realized || 0) + pnl).toFixed(2);
+        p.is_intraday_tp = true;
         fills[getOrderKey(tpOrd)] = { filled: true, kind: 'TP', fillPrice: fillPx, qty: sellQty, pnl, label: `⚡ 盤中停利 @$${fillPx.toFixed(2)}` };
         // 若仍有餘倉，上移止損至保本 BE
         if (remQty > 0 && entry > 0) {
@@ -1571,6 +1574,7 @@ function recomputeIntradayFills(sess) {
   });
 
   pf.open_positions = nextPositions;
+  pf.free_roll_count = new Set(nextPositions.filter(p => p.is_free_roll).map(p => p.ticker)).size;
   pf.market_value = +totalMv.toFixed(2);
   pf.unrealized_pnl = +totalUnreal.toFixed(2);
   pf.open_heat = +totalHeat.toFixed(2);
@@ -3939,6 +3943,7 @@ function renderPos() {
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <b style="font-size:15.5px;">${g.ticker}</b>
             ${g.lots.some(l=>l.is_intraday_fill) ? '<span class="pill pill-green" style="padding:1px 7px;font-size:10px;">⚡ 盤中成交</span>' : ''}
+            ${g.lots.some(l=>l.is_intraday_tp) ? '<span class="pill pill-green" style="padding:1px 7px;font-size:10px;">⚡ 盤中停利</span>' : ''}
             ${isMulti && g.allFr ? '<span class="pill pill-green" style="padding:1px 7px;font-size:10px;">Free Roll</span>' : ''}
             ${sizePill}
             ${over3 ? `<span class="pill pill-purple" style="padding:1px 7px;font-size:10px;">+${r.toFixed(2)}R</span>` : ''}
@@ -4001,13 +4006,13 @@ function renderPos() {
   document.getElementById('tab-pos').innerHTML = `
     <div class="hero">
       <div style="display:flex;justify-content:space-between;align-items:baseline;">
-        <div><div class="mut" style="font-size:11.5px;">未實現損益</div><div class="up tnum" style="font-size:26px;font-weight:900;">${fmtM(pf.unrealized_pnl,true)}</div></div>
+        <div><div class="mut" style="font-size:11.5px;">未實現損益</div><div class="${pf.unrealized_pnl>=0?'up':'dn'} tnum" style="font-size:26px;font-weight:900;">${fmtM(pf.unrealized_pnl,true)}</div></div>
         <div class="mut" style="font-size:12px;">${uniq.size} 檔 · ${frSet.size} Free Roll</div>
       </div>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);" class="tnum">
         <div><div class="mut" style="font-size:11.5px;">持倉市值</div><b>${fmtM(pf.market_value)}</b><div class="mut" style="font-size:11.5px;">${(pf.market_value/pf.nav*100).toFixed(1)}%</div></div>
         <div><div class="mut" style="font-size:11.5px;">風險敞口</div><b>${fmtM(pf.open_heat)}</b><div class="mut" style="font-size:11.5px;">${(pf.open_heat/pf.nav*100).toFixed(2)}%</div></div>
-        <div><div class="mut" style="font-size:11.5px;">已實現</div><b class="dn">${fmtM(pf.realized_pnl,true)}</b><div class="mut" style="font-size:11.5px;">${pf.closed_count} 筆平倉</div></div>
+        <div><div class="mut" style="font-size:11.5px;">已實現</div><b class="${pf.realized_pnl>=0?'up':'dn'}">${fmtM(pf.realized_pnl,true)}</b><div class="mut" style="font-size:11.5px;">${pf.closed_count} 筆平倉</div></div>
       </div>
     </div>
     <div class="toolbar">
