@@ -372,8 +372,9 @@
   .stage-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
   .stage-row { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 9px; margin-top: 9px; font-size: 12.5px; }
   .stage-row .stage-date { color: #94a3b8; font-variant-numeric: tabular-nums; font-weight: 500; }
-  .stage-bar { display: flex; gap: 3px; height: 28px; border-radius: 6px; overflow: hidden; font-size: 10.5px; font-weight: 700; color: #0b111a; font-variant-numeric: tabular-nums; }
-  .seg { display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; border-radius: 2px; letter-spacing: -0.02em; padding: 0 2px; }
+  .stage-bar { display: flex; gap: 3px; height: 28px; border-radius: 6px; overflow: hidden; font-size: 10px; font-weight: 700; color: #0b111a; font-variant-numeric: tabular-nums; }
+  .seg { display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; border-radius: 2px; letter-spacing: -0.035em; padding: 0 1px; }
+  .stage-latest-nums { display: flex; justify-content: space-between; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(148,163,184,0.12); font-size: 11px; font-variant-numeric: tabular-nums; flex-wrap: wrap; }
   .seg:first-child { border-radius: 6px 2px 2px 6px; }
   .seg:last-child { border-radius: 2px 6px 6px 2px; }
   .seg.s1 { background: #9bb1da; color: #0b111a; }
@@ -1785,7 +1786,7 @@ function renderWar() {
     ? `<div class="breadth-summary"><span class="fact-pill">事實</span>收盤創 52 週新低 <b>${totalNl}</b> 檔、新高 <b>${totalNh}</b> 檔。${topLow && topLow.low>0 ? `新低最多的產業是<b>${topLow.name}</b>（${topLow.low} 檔）` : ''}${topLow && topLow.low>0 && topHigh && topHigh.high>0 ? '，' : ''}${topHigh && topHigh.high>0 ? `新高最多的是<b>${topHigh.name}</b>（${topHigh.high} 檔）` : ''}。</div>`
     : '';
 
-  const segLabel = v => v >= 16 ? `${v.toFixed(2)}%` : (v >= 10.5 ? `${v.toFixed(1)}%` : '');
+  const segLabel = v => v >= 16 ? `${v.toFixed(2)}%` : (v >= 7.5 ? `${v.toFixed(1)}%` : '');
   const stages = (br && (br.stage_6d || br.stages)) || [];
   const stLegend = `<div class="stage-legend">
     <span class="stage-legend-item"><span class="stage-dot" style="background:#9bb1da"></span>S1 打底</span>
@@ -1793,12 +1794,14 @@ function renderWar() {
     <span class="stage-legend-item"><span class="stage-dot" style="background:#e8bc72"></span>S3 頭部</span>
     <span class="stage-legend-item"><span class="stage-dot" style="background:#e87c86"></span>S4 下降</span>
   </div>`;
+  const stLatest = stages.length ? stages[stages.length - 1] : null;
+  const stLatestRow = stLatest ? `<div class="stage-latest-nums"><span class="mut">${stLatest.date}</span><span style="color:#9bb1da">S1 <b>${Number(stLatest.s1||0).toFixed(2)}%</b></span><span style="color:#6ed6a6">S2 <b>${Number(stLatest.s2||0).toFixed(2)}%</b></span><span style="color:#e8bc72">S3 <b>${Number(stLatest.s3||0).toFixed(2)}%</b></span><span style="color:#e87c86">S4 <b>${Number(stLatest.s4||0).toFixed(2)}%</b></span></div>` : '';
   const stHtml = stages.length
     ? stLegend + stages.map(r => {
         const s1 = Number(r.s1||0), s2 = Number(r.s2||0), s3 = Number(r.s3||0), s4 = Number(r.s4||0);
         const tip = `${r.date}  S1:${s1.toFixed(2)}%  S2:${s2.toFixed(2)}%  S3:${s3.toFixed(2)}%  S4:${s4.toFixed(2)}%`;
         return `<div class="stage-row" title="${tip}"><span class="stage-date">${r.date}</span><div class="stage-bar"><div class="seg s1" style="flex:${s1}" title="Stage 1 打底 ${s1.toFixed(2)}%">${segLabel(s1)}</div><div class="seg s2" style="flex:${s2}" title="Stage 2 上升 ${s2.toFixed(2)}%">${segLabel(s2)}</div><div class="seg s3" style="flex:${s3}" title="Stage 3 頭部 ${s3.toFixed(2)}%">${segLabel(s3)}</div><div class="seg s4" style="flex:${s4}" title="Stage 4 下降 ${s4.toFixed(2)}%">${segLabel(s4)}</div></div></div>`;
-      }).join('')
+      }).join('') + stLatestRow
     : '<div style="font-size:12px;color:var(--dim);padding:6px 0;">待排程寫入近 6 日 Stage 1–4 佔比。</div>';
 
   document.getElementById('tab-war').innerHTML = `
