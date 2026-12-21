@@ -1103,7 +1103,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NTSK",
@@ -1192,7 +1193,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (7.29%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PAYS",
@@ -1281,7 +1283,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "50日均額 < $25M ($17.25M)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ALKS",
@@ -1385,7 +1388,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FTNT",
@@ -1494,7 +1498,8 @@
       "sales_yoy_q1": 20.49,
       "sales_yoy_q2": null,
       "roe_pct": 153.1,
-      "tie_breaker_rank": 1
+      "tie_breaker_rank": 1,
+      "in_finviz": false
     },
     {
       "symbol": "LSCC",
@@ -1598,7 +1603,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PANW",
@@ -1702,7 +1708,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RDWR",
@@ -1791,7 +1798,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RLAY",
@@ -1895,7 +1903,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "S",
@@ -1983,7 +1992,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ZS",
@@ -2071,7 +2081,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "IQMX",
@@ -2178,7 +2189,8 @@
         "非Stage 2初期/推進 (Stage 1 打底)",
         "ATR21% 超出 3%~7% (7.33%)",
         "50日均額 < $25M ($10.04M)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MOD",
@@ -2265,7 +2277,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RBLX",
@@ -2351,7 +2364,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VKTX",
@@ -2437,7 +2451,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "QNT",
@@ -2525,7 +2540,8 @@
         "非Stage 2初期/推進 (Stage 1/其他)",
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (8.56%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AXON",
@@ -2616,7 +2632,8 @@
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (48)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "IONQ",
@@ -2705,7 +2722,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (8.14%)",
         "RS分數 < 70 (41)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CBRS",
@@ -2794,7 +2812,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (8.56%)",
         "RS分數 < 70 (22)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LIFE",
@@ -2882,7 +2901,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NAVN",
@@ -2984,7 +3004,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TENB",
@@ -3073,7 +3094,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ERAS",
@@ -3161,7 +3183,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ATEN",
@@ -3266,7 +3289,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "P",
@@ -3354,7 +3378,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "KYMR",
@@ -3440,7 +3465,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RELY",
@@ -3530,7 +3556,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 3 頭部)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CSCO",
@@ -3635,7 +3662,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": true
     },
     {
       "symbol": "INSM",
@@ -3722,7 +3750,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.18%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FFIV",
@@ -3827,7 +3856,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PLTR",
@@ -3933,7 +3963,8 @@
       "fail_reasons": [
         "持有部位隔離",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CHTR",
@@ -4022,7 +4053,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AKAM",
@@ -4111,7 +4143,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "COHR",
@@ -4199,7 +4232,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (8.27%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AVAV",
@@ -4287,7 +4321,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (31)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "QBTS",
@@ -4376,7 +4411,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (9.0%)",
         "RS分數 < 70 (16)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BAH",
@@ -4465,7 +4501,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CHWY",
@@ -4552,7 +4589,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "JBL",
@@ -4641,7 +4679,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "WDC",
@@ -4745,7 +4784,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (7.24%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CPNG",
@@ -4834,7 +4874,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ORKA",
@@ -4938,7 +4979,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TXG",
@@ -5025,7 +5067,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (7.12%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EXTR",
@@ -5130,7 +5173,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NET",
@@ -5232,7 +5276,8 @@
       "verdict": "",
       "fail_reasons": [
         "ATR21% 超出 3%~7% (7.02%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BE",
@@ -5320,7 +5365,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (8.7%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "APP",
@@ -5410,7 +5456,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SITM",
@@ -5498,7 +5545,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (7.74%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LITE",
@@ -5586,7 +5634,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (7.26%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MRNA",
@@ -5689,7 +5738,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (7.83%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "KOD",
@@ -5775,7 +5825,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SAIL",
@@ -5861,7 +5912,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DNTH",
@@ -5947,7 +5999,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MTSI",
@@ -6036,7 +6089,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RMBS",
@@ -6126,7 +6180,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (53)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ANF",
@@ -6212,7 +6267,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "QLYS",
@@ -6301,7 +6357,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GH",
@@ -6387,7 +6444,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CIBR",
@@ -6475,7 +6533,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MRVL",
@@ -6564,7 +6623,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (7.12%)",
         "距50S% < 0 (-2.47%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VIAV",
@@ -6651,7 +6711,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DDOG",
@@ -6739,7 +6800,8 @@
         "非Stage 2初期/推進 (Stage 3 頭部)",
         "無有效買點或距買點超出 -8%~+2%",
         "距50S% < 0 (-2.76%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "IBM",
@@ -6848,7 +6910,8 @@
       "sales_yoy_q1": 4.73,
       "sales_yoy_q2": null,
       "roe_pct": 34.8,
-      "tie_breaker_rank": 2
+      "tie_breaker_rank": 2,
+      "in_finviz": false
     },
     {
       "symbol": "FN",
@@ -6937,7 +7000,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (7.5%)",
         "RS分數 < 70 (36)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ETON",
@@ -7039,7 +7103,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GDYN",
@@ -7127,7 +7192,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CVLT",
@@ -7216,7 +7282,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MGNI",
@@ -7318,7 +7385,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RBRK",
@@ -7423,7 +7491,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (7.58%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VSTS",
@@ -7529,7 +7598,8 @@
       "sales_yoy_q1": -7.05,
       "sales_yoy_q2": null,
       "roe_pct": 2.6,
-      "tie_breaker_rank": 5
+      "tie_breaker_rank": 5,
+      "in_finviz": false
     },
     {
       "symbol": "BIIB",
@@ -7617,7 +7687,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ARGX",
@@ -7704,7 +7775,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "50日均量 < 0.5M (0.4M)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ARQT",
@@ -7790,7 +7862,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SHOP",
@@ -7893,7 +7966,8 @@
       "fail_reasons": [
         "持有部位隔離",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": true
     },
     {
       "symbol": "SMTC",
@@ -7983,7 +8057,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (7.81%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "STX",
@@ -8071,7 +8146,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (7.6%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FLEX",
@@ -8162,7 +8238,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (61)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LASR",
@@ -8252,7 +8329,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (58)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CDNA",
@@ -8358,7 +8436,8 @@
       "sales_yoy_q1": 39.29,
       "sales_yoy_q2": null,
       "roe_pct": 33.0,
-      "tie_breaker_rank": 9
+      "tie_breaker_rank": 9,
+      "in_finviz": false
     },
     {
       "symbol": "OSPN",
@@ -8463,7 +8542,8 @@
       "verdict": "",
       "fail_reasons": [
         "50日均額 < $25M ($19.78M)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MANE",
@@ -8549,7 +8629,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TVTX",
@@ -8635,7 +8716,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ZIM",
@@ -8722,7 +8804,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.02%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ATI",
@@ -8808,7 +8891,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BBIO",
@@ -8910,7 +8994,8 @@
       "verdict": "",
       "fail_reasons": [
         "持有部位隔離"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MPWR",
@@ -8997,7 +9082,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CACI",
@@ -9087,7 +9173,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.94%)",
         "50日均量 < 0.5M (0.229M)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CPA",
@@ -9190,7 +9277,8 @@
       "fail_reasons": [
         "持有部位隔離",
         "50日均量 < 0.5M (0.353M)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "KMX",
@@ -9278,7 +9366,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MIRM",
@@ -9364,7 +9453,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CORT",
@@ -9452,7 +9542,8 @@
         "非Stage 2初期/推進 (Stage 3 頭部)",
         "無有效買點或距買點超出 -8%~+2%",
         "距50S% < 0 (-3.29%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SANM",
@@ -9539,7 +9630,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AGX",
@@ -9631,7 +9723,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "50日均量 < 0.5M (0.3M)",
         "RS分數 < 70 (38)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "INIO",
@@ -9720,7 +9813,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (7.8%)",
         "RS分數 < 70 (17)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GTLB",
@@ -9808,7 +9902,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ANET",
@@ -9914,7 +10009,8 @@
       "fail_reasons": [
         "持有部位隔離",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": true
     },
     {
       "symbol": "DHT",
@@ -10000,7 +10096,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PTGX",
@@ -10086,7 +10183,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "KEYS",
@@ -10175,7 +10273,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RKT",
@@ -10264,7 +10363,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "META",
@@ -10369,7 +10469,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 3 頭部)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AFRM",
@@ -10456,7 +10557,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 3 頭部)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AXTI",
@@ -10548,7 +10650,8 @@
         "ATR21% 超出 3%~7% (10.45%)",
         "RS分數 < 70 (69)",
         "距50S% < 0 (-7.6%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HROW",
@@ -10639,7 +10742,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "50日均額 < $25M ($24.83M)",
         "RS分數 < 70 (64)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BWXT",
@@ -10730,7 +10834,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (33)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CRS",
@@ -10818,7 +10923,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (32)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CRWV",
@@ -10910,7 +11016,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (9.64%)",
         "RS分數 < 70 (23)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ALNY",
@@ -11002,7 +11109,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (19)",
         "距50S% < 0 (-5.29%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GKOS",
@@ -11088,7 +11196,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HNGE",
@@ -11190,7 +11299,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "OKTA",
@@ -11295,7 +11405,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (7.58%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ZETA",
@@ -11383,7 +11494,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MU",
@@ -11487,7 +11599,8 @@
         "非Stage 2初期/推進 (Stage 3 頭部)",
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (8.49%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NTAP",
@@ -11595,7 +11708,8 @@
       "sales_yoy_q1": 34.9,
       "sales_yoy_q2": null,
       "roe_pct": 118.6,
-      "tie_breaker_rank": 3
+      "tie_breaker_rank": 3,
+      "in_finviz": false
     },
     {
       "symbol": "BIP",
@@ -11681,7 +11795,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CHKP",
@@ -11770,7 +11885,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "WWD",
@@ -11857,7 +11973,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NRG",
@@ -11945,7 +12062,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (39)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "STRL",
@@ -12035,7 +12153,8 @@
         "ATR21% 超出 3%~7% (7.28%)",
         "RS分數 < 70 (24)",
         "距50S% < 0 (-3.98%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RDDT",
@@ -12127,7 +12246,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (22)",
         "距50S% < 0 (-3.57%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ADPT",
@@ -12213,7 +12333,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AMPL",
@@ -12299,7 +12420,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "QNST",
@@ -12388,7 +12510,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "50日均額 < $25M ($19.01M)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CHEF",
@@ -12493,7 +12616,8 @@
       "verdict": "",
       "fail_reasons": [
         "50日均量 < 0.5M (0.455M)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DELL",
@@ -12582,7 +12706,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (8.35%)",
         "距50S% < 0 (-8.1%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GNRC",
@@ -12671,7 +12796,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LOAR",
@@ -12759,7 +12885,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TLN",
@@ -12849,7 +12976,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 3 頭部)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SEI",
@@ -12937,7 +13065,8 @@
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (7.6%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DT",
@@ -13026,7 +13155,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "距50S% < 0 (-0.75%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "OC",
@@ -13115,7 +13245,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 3 頭部)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PDD",
@@ -13203,7 +13334,8 @@
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (64)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DRS",
@@ -13294,7 +13426,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (55)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MDGL",
@@ -13383,7 +13516,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "50日均量 < 0.5M (0.456M)",
         "RS分數 < 70 (43)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RKLB",
@@ -13472,7 +13606,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (7.41%)",
         "RS分數 < 70 (37)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FPS",
@@ -13561,7 +13696,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (7.54%)",
         "RS分數 < 70 (21)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FRO",
@@ -13647,7 +13783,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TWST",
@@ -13734,7 +13871,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (7.28%)"
-      ]
+      ],
+      "in_finviz": true
     },
     {
       "symbol": "CAR",
@@ -13824,7 +13962,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "50日均量 < 0.5M (0.446M)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TKO",
@@ -13910,7 +14049,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "KRMN",
@@ -13998,7 +14138,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (32)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HUM",
@@ -14084,7 +14225,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PINS",
@@ -14174,7 +14316,8 @@
         "RS分數 < 70 (54)",
         "距21E% < 0 (-0.25%)",
         "距50S% < 0 (-2.16%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HUT",
@@ -14263,7 +14406,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (9.7%)",
         "RS分數 < 70 (49)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VST",
@@ -14353,7 +14497,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (47)"
-      ]
+      ],
+      "in_finviz": true
     },
     {
       "symbol": "RUN",
@@ -14443,7 +14588,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (26)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "KNSA",
@@ -14545,7 +14691,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ONC",
@@ -14633,7 +14780,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.45%)",
         "50日均量 < 0.5M (0.39M)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ILMN",
@@ -14721,7 +14869,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CDW",
@@ -14810,7 +14959,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ENTG",
@@ -14898,7 +15048,8 @@
         "非Stage 2初期/推進 (Stage 3 頭部)",
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (7.63%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CASY",
@@ -14990,7 +15141,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.99%)",
         "50日均量 < 0.5M (0.455M)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ALAB",
@@ -15078,7 +15230,8 @@
         "非Stage 2初期/推進 (Stage 3 頭部)",
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (9.26%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CVNA",
@@ -15182,7 +15335,8 @@
       "verdict": "",
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 1 打底)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SNPS",
@@ -15271,7 +15425,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DGII",
@@ -15363,7 +15518,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "50日均量 < 0.5M (0.448M)",
         "距50S% < 0 (-3.26%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "WPM",
@@ -15450,7 +15606,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LDOS",
@@ -15541,7 +15698,8 @@
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RBC",
@@ -15631,7 +15789,8 @@
         "ATR21% 超出 3%~7% (2.77%)",
         "50日均量 < 0.5M (0.311M)",
         "RS分數 < 70 (67)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FTAI",
@@ -15719,7 +15878,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (48)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TSEM",
@@ -15809,7 +15969,8 @@
         "ATR21% 超出 3%~7% (8.02%)",
         "RS分數 < 70 (31)",
         "距50S% < 0 (-5.6%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "KTOS",
@@ -15900,7 +16061,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (18)",
         "距50S% < 0 (-4.55%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SN",
@@ -15986,7 +16148,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RVMD",
@@ -16075,7 +16238,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "距21E% < 0 (-1.98%)",
         "距50S% < 0 (-3.74%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DUOL",
@@ -16164,7 +16328,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "KRYS",
@@ -16266,7 +16431,8 @@
       "verdict": "",
       "fail_reasons": [
         "50日均量 < 0.5M (0.281M)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AVGO",
@@ -16356,7 +16522,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NOK",
@@ -16444,7 +16611,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (42)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NVT",
@@ -16533,7 +16701,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (42)",
         "距50S% < 0 (-0.99%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CIEN",
@@ -16623,7 +16792,8 @@
         "ATR21% 超出 3%~7% (7.57%)",
         "RS分數 < 70 (41)",
         "距50S% < 0 (-1.07%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LMND",
@@ -16713,7 +16883,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (29)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PL",
@@ -16802,7 +16973,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (7.38%)",
         "RS分數 < 70 (21)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ASTS",
@@ -16894,7 +17066,8 @@
         "ATR21% 超出 3%~7% (9.17%)",
         "RS分數 < 70 (11)",
         "距50S% < 0 (-15.58%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "REGN",
@@ -16984,7 +17157,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.62%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "THC",
@@ -17073,7 +17247,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PAY",
@@ -17163,7 +17338,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "50日均額 < $25M ($23.69M)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FUJIY",
@@ -17266,7 +17442,8 @@
       "fail_reasons": [
         "50日均量 < 0.5M (0.183M)",
         "50日均額 < $25M ($2.25M)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "IOT",
@@ -17354,7 +17531,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ITT",
@@ -17441,7 +17619,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.97%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PWR",
@@ -17528,7 +17707,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SKYY",
@@ -17615,7 +17795,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "50日均量 < 0.5M (0.296M)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CELH",
@@ -17704,7 +17885,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HDB",
@@ -17791,7 +17973,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.33%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GLNG",
@@ -17880,7 +18063,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.58%)",
         "RS分數 < 70 (48)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MCHP",
@@ -17972,7 +18156,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (42)",
         "距50S% < 0 (-2.2%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SE",
@@ -18061,7 +18246,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (31)",
         "距50S% < 0 (-1.03%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CCJ",
@@ -18150,7 +18336,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (26)",
         "距50S% < 0 (-5.07%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HAE",
@@ -18237,7 +18424,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.54%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ICLR",
@@ -18323,7 +18511,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PRVA",
@@ -18426,7 +18615,8 @@
       "fail_reasons": [
         "持有部位隔離",
         "ATR21% 超出 3%~7% (2.9%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NTRA",
@@ -18513,7 +18703,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "距50S% < 0 (-8.8%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NXPI",
@@ -18602,7 +18793,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 3 頭部)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VZ",
@@ -18693,7 +18885,8 @@
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.16%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CCI",
@@ -18784,7 +18977,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.49%)",
         "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NCLH",
@@ -18874,7 +19068,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GVA",
@@ -18964,7 +19159,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SSNC",
@@ -19054,7 +19250,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.68%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SBAC",
@@ -19146,7 +19343,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.69%)",
         "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HWM",
@@ -19233,7 +19431,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FLR",
@@ -19323,7 +19522,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 3 頭部)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SIMO",
@@ -19413,7 +19613,8 @@
         "ATR21% 超出 3%~7% (7.82%)",
         "RS分數 < 70 (56)",
         "距50S% < 0 (-8.87%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MOS",
@@ -19504,7 +19705,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (47)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HONA",
@@ -19591,7 +19793,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (33)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FUTU",
@@ -19681,7 +19884,8 @@
         "RS分數 < 70 (28)",
         "距21E% < 0 (-0.73%)",
         "距50S% < 0 (-6.49%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TTMI",
@@ -19773,7 +19977,8 @@
         "ATR21% 超出 3%~7% (8.16%)",
         "RS分數 < 70 (25)",
         "距50S% < 0 (-1.71%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CRWD",
@@ -19881,7 +20086,8 @@
       "sales_yoy_q1": 28.29,
       "sales_yoy_q2": null,
       "roe_pct": 2.3,
-      "tie_breaker_rank": 6
+      "tie_breaker_rank": 6,
+      "in_finviz": false
     },
     {
       "symbol": "MXL",
@@ -19970,7 +20176,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (8.88%)",
         "距50S% < 0 (-7.86%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VCEL",
@@ -20079,7 +20286,8 @@
       "sales_yoy_q1": 26.47,
       "sales_yoy_q2": null,
       "roe_pct": 9.4,
-      "tie_breaker_rank": 8
+      "tie_breaker_rank": 8,
+      "in_finviz": false
     },
     {
       "symbol": "ROIV",
@@ -20166,7 +20374,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "距21E% < 0 (-3.0%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AMGN",
@@ -20271,7 +20480,8 @@
       "verdict": "",
       "fail_reasons": [
         "ATR21% 超出 3%~7% (2.54%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PLMR",
@@ -20361,7 +20571,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.78%)",
         "50日均量 < 0.5M (0.289M)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AHR",
@@ -20449,7 +20660,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.14%)",
         "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RYTM",
@@ -20536,7 +20748,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.82%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CCL",
@@ -20641,7 +20854,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VRSN",
@@ -20746,7 +20960,8 @@
       "verdict": "",
       "fail_reasons": [
         "ATR21% 超出 3%~7% (2.7%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MTCH",
@@ -20835,7 +21050,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AMT",
@@ -20925,7 +21141,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.09%)",
         "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AERO",
@@ -21031,7 +21248,8 @@
       "fail_reasons": [
         "50日均量 < 0.5M (0.379M)",
         "50日均額 < $25M ($6.7M)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SPHR",
@@ -21119,7 +21337,8 @@
         "非Stage 2初期/推進 (Stage 3 頭部)",
         "無有效買點或距買點超出 -8%~+2%",
         "距21E% < 0 (-1.51%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TDG",
@@ -21211,7 +21430,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.62%)",
         "50日均量 < 0.5M (0.382M)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "WMB",
@@ -21302,7 +21522,8 @@
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.78%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SPCX",
@@ -21393,7 +21614,8 @@
         "非Stage 2初期/推進 (Stage 1/其他)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (62)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "T",
@@ -21485,7 +21707,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.61%)",
         "RS分數 < 70 (54)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "POWL",
@@ -21573,7 +21796,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (52)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DOCN",
@@ -21665,7 +21889,8 @@
         "ATR21% 超出 3%~7% (7.62%)",
         "RS分數 < 70 (47)",
         "距50S% < 0 (-1.26%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "INTC",
@@ -21756,7 +21981,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (40)",
         "距50S% < 0 (-14.04%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AEIS",
@@ -21844,7 +22070,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (37)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CW",
@@ -21937,7 +22164,8 @@
         "ATR21% 超出 3%~7% (2.84%)",
         "50日均量 < 0.5M (0.366M)",
         "RS分數 < 70 (33)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DOX",
@@ -22029,7 +22257,8 @@
         "ATR21% 超出 3%~7% (2.85%)",
         "RS分數 < 70 (29)",
         "距50S% < 0 (-8.31%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FIGS",
@@ -22115,7 +22344,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CRAI",
@@ -22203,7 +22433,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.97%)",
         "50日均量 < 0.5M (0.113M)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MSI",
@@ -22293,7 +22524,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.13%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NUE",
@@ -22382,7 +22614,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HALO",
@@ -22470,7 +22703,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.61%)",
         "距50S% < 0 (-6.09%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DIS",
@@ -22560,7 +22794,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.21%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NDAQ",
@@ -22649,7 +22884,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.45%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MDLN",
@@ -22736,7 +22972,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "APG",
@@ -22840,7 +23077,8 @@
       "verdict": "",
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 1 打底)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MTRN",
@@ -22932,7 +23170,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "50日均量 < 0.5M (0.209M)",
         "距50S% < 0 (-0.64%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TEM",
@@ -23020,7 +23259,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BMRN",
@@ -23108,7 +23348,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "QSR",
@@ -23196,7 +23437,8 @@
         "非Stage 2初期/推進 (Stage 3 頭部)",
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.28%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VSEC",
@@ -23287,7 +23529,8 @@
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%",
         "50日均量 < 0.5M (0.493M)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BLLN",
@@ -23377,7 +23620,8 @@
         "RS分數 < 70 (69)",
         "距21E% < 0 (-0.2%)",
         "距50S% < 0 (-4.41%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "IBKR",
@@ -23468,7 +23712,8 @@
         "非Stage 2初期/推進 (Stage 3 頭部)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ON",
@@ -23558,7 +23803,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (66)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ARM",
@@ -23647,7 +23893,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (7.36%)",
         "RS分數 < 70 (55)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AIS",
@@ -23736,7 +23983,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (52)",
         "距50S% < 0 (-2.58%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EME",
@@ -23828,7 +24076,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "50日均量 < 0.5M (0.442M)",
         "RS分數 < 70 (48)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CAVA",
@@ -23918,7 +24167,8 @@
         "RS分數 < 70 (44)",
         "距21E% < 0 (-1.86%)",
         "距50S% < 0 (-0.58%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FIX",
@@ -24007,7 +24257,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (39)",
         "距50S% < 0 (-0.4%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SMCI",
@@ -24097,7 +24348,8 @@
         "ATR21% 超出 3%~7% (7.26%)",
         "RS分數 < 70 (36)",
         "距50S% < 0 (-8.1%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LBRT",
@@ -24189,7 +24441,8 @@
         "ATR21% 超出 3%~7% (7.64%)",
         "RS分數 < 70 (19)",
         "距50S% < 0 (-8.4%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DLTR",
@@ -24293,7 +24546,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EXPD",
@@ -24382,7 +24636,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.4%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TDY",
@@ -24474,7 +24729,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.7%)",
         "50日均量 < 0.5M (0.341M)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RGLD",
@@ -24564,7 +24820,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CDNS",
@@ -24654,7 +24911,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "QCOM",
@@ -24745,7 +25003,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (52)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MTZ",
@@ -24833,7 +25092,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (26)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EXPO",
@@ -24924,7 +25184,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.19%)",
         "50日均量 < 0.5M (0.489M)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HPE",
@@ -25014,7 +25275,8 @@
         "非Stage 2初期/推進 (Stage 3 頭部)",
         "無有效買點或距買點超出 -8%~+2%",
         "距50S% < 0 (-4.19%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "IBN",
@@ -25101,7 +25363,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.14%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HCC",
@@ -25192,7 +25455,8 @@
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (56)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GEV",
@@ -25280,7 +25544,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (48)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ORCL",
@@ -25368,7 +25633,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (29)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HOOD",
@@ -25459,7 +25725,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (26)",
         "距50S% < 0 (-9.93%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ONDS",
@@ -25552,7 +25819,8 @@
         "ATR21% 超出 3%~7% (7.47%)",
         "RS分數 < 70 (18)",
         "距50S% < 0 (-8.51%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FROG",
@@ -25638,7 +25906,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CHYM",
@@ -25744,7 +26013,8 @@
       "sales_yoy_q1": 32.1,
       "sales_yoy_q2": null,
       "roe_pct": 5.4,
-      "tie_breaker_rank": 7
+      "tie_breaker_rank": 7,
+      "in_finviz": false
     },
     {
       "symbol": "EXLS",
@@ -25834,7 +26104,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.79%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TRGP",
@@ -25922,7 +26193,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MOH",
@@ -26008,7 +26280,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SNOW",
@@ -26095,7 +26368,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "距50S% < 0 (-1.42%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DG",
@@ -26183,7 +26457,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DOC",
@@ -26274,7 +26549,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.42%)",
         "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SARO",
@@ -26361,7 +26637,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.74%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CMCSA",
@@ -26451,7 +26728,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FNV",
@@ -26538,7 +26816,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "距21E% < 0 (-0.87%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "JD",
@@ -26629,7 +26908,8 @@
         "RS分數 < 70 (53)",
         "距21E% < 0 (-0.32%)",
         "距50S% < 0 (-0.84%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AMRZ",
@@ -26717,7 +26997,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (46)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "KLAC",
@@ -26808,7 +27089,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (44)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NU",
@@ -26897,7 +27179,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (44)",
         "距50S% < 0 (-0.98%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BOX",
@@ -26986,7 +27269,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "距21E% < 0 (-1.05%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DOCU",
@@ -27091,7 +27375,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "距21E% < 0 (-0.27%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HPQ",
@@ -27179,7 +27464,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "STM",
@@ -27266,7 +27552,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GD",
@@ -27356,7 +27643,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (1.92%)"
-      ]
+      ],
+      "in_finviz": true
     },
     {
       "symbol": "ECHO",
@@ -27447,7 +27735,8 @@
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (62)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MLM",
@@ -27536,7 +27825,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.97%)",
         "RS分數 < 70 (57)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "F",
@@ -27627,7 +27917,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (48)",
         "距50S% < 0 (-0.06%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NMRK",
@@ -27718,7 +28009,8 @@
         "距21E% < 0 (-1.09%)",
         "距50S% < 0 (-4.86%)",
         "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "UFPT",
@@ -27808,7 +28100,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "50日均量 < 0.5M (0.098M)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GEN",
@@ -27912,7 +28205,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LYV",
@@ -28016,7 +28310,8 @@
       "verdict": "",
       "fail_reasons": [
         "ATR21% 超出 3%~7% (2.36%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DPZ",
@@ -28106,7 +28401,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.46%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PRM",
@@ -28193,7 +28489,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 3 頭部)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NYT",
@@ -28282,7 +28579,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.91%)",
         "RS分數 < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DGX",
@@ -28371,7 +28669,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (1.97%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EAT",
@@ -28459,7 +28758,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LMT",
@@ -28548,7 +28848,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.36%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TIGO",
@@ -28637,7 +28938,8 @@
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 3 頭部)",
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TRMB",
@@ -28726,7 +29028,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (48)",
         "距50S% < 0 (-1.6%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CHRW",
@@ -28814,7 +29117,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (41)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TER",
@@ -28904,7 +29208,8 @@
         "ATR21% 超出 3%~7% (7.57%)",
         "RS分數 < 70 (32)",
         "距50S% < 0 (-8.0%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VLO",
@@ -28994,7 +29299,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "距50S% < 0 (-4.24%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "A",
@@ -29097,7 +29403,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.74%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "IQV",
@@ -29183,7 +29490,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FOXA",
@@ -29270,7 +29578,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.95%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BR",
@@ -29360,7 +29669,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.62%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CEG",
@@ -29451,7 +29761,8 @@
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (52)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "WTW",
@@ -29555,7 +29866,8 @@
       "verdict": "",
       "fail_reasons": [
         "ATR21% 超出 3%~7% (2.6%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EL",
@@ -29646,7 +29958,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "距21E% < 0 (-1.26%)",
         "距50S% < 0 (-0.31%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ITRI",
@@ -29735,7 +30048,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GM",
@@ -29824,7 +30138,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MCD",
@@ -29915,7 +30230,8 @@
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (1.83%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PLD",
@@ -30005,7 +30321,8 @@
         "ATR21% 超出 3%~7% (1.93%)",
         "RS分數 < 70 (56)",
         "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BAND",
@@ -30094,7 +30411,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (7.47%)",
         "距50S% < 0 (-1.81%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CRL",
@@ -30180,7 +30498,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CPAY",
@@ -30270,7 +30589,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.93%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TPC",
@@ -30379,7 +30699,8 @@
       "sales_yoy_q1": 21.54,
       "sales_yoy_q2": null,
       "roe_pct": 14.9,
-      "tie_breaker_rank": 4
+      "tie_breaker_rank": 4,
+      "in_finviz": false
     },
     {
       "symbol": "WAT",
@@ -30466,7 +30787,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.85%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LNG",
@@ -30557,7 +30879,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.59%)",
         "距21E% < 0 (-0.92%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SPGI",
@@ -30647,7 +30970,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.38%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "YUM",
@@ -30737,7 +31061,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (1.93%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VMRK",
@@ -30826,7 +31151,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (1.85%)",
         "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GE",
@@ -30931,7 +31257,8 @@
       "verdict": "",
       "fail_reasons": [
         "ATR21% 超出 3%~7% (2.96%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "KMI",
@@ -31021,7 +31348,8 @@
         "非Stage 2初期/推進 (Stage 3 頭部)",
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.38%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NOC",
@@ -31125,7 +31453,8 @@
         "非Stage 2初期/推進 (Stage 1 打底)",
         "ATR21% 超出 3%~7% (2.5%)",
         "RS分數 < 70 (65)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DTM",
@@ -31217,7 +31546,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.8%)",
         "RS分數 < 70 (52)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LHX",
@@ -31308,7 +31638,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.14%)",
         "RS分數 < 70 (51)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "QLD",
@@ -31397,7 +31728,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (49)",
         "距50S% < 0 (-2.55%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AEM",
@@ -31487,7 +31819,8 @@
         "RS分數 < 70 (47)",
         "距21E% < 0 (-2.56%)",
         "距50S% < 0 (-4.9%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NLY",
@@ -31581,7 +31914,8 @@
         "距21E% < 0 (-0.17%)",
         "距50S% < 0 (-2.04%)",
         "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CBOE",
@@ -31685,7 +32019,8 @@
       "verdict": "",
       "fail_reasons": [
         "ATR21% 超出 3%~7% (2.95%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "V",
@@ -31775,7 +32110,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (1.98%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CBRE",
@@ -31866,7 +32202,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (50)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BSX",
@@ -31954,7 +32291,8 @@
         "非Stage 2初期/推進 (Stage 4 下降)",
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (36)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GLW",
@@ -32043,7 +32381,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (35)",
         "距50S% < 0 (-4.9%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AZTA",
@@ -32132,7 +32471,8 @@
       "verdict": "",
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DD",
@@ -32221,7 +32561,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.83%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HEI",
@@ -32323,7 +32664,8 @@
       "verdict": "",
       "fail_reasons": [
         "50日均量 < 0.5M (0.482M)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "XSW",
@@ -32429,7 +32771,8 @@
         "ATR21% 超出 3%~7% (2.69%)",
         "50日均量 < 0.5M (0.08M)",
         "50日均額 < $25M ($16.36M)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HCA",
@@ -32519,7 +32862,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.93%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "APH",
@@ -32624,7 +32968,8 @@
       "verdict": "",
       "fail_reasons": [
         "非Stage 2初期/推進 (Stage 3 頭部)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PRAX",
@@ -32714,7 +33059,8 @@
         "ATR21% 超出 3%~7% (8.49%)",
         "距21E% < 0 (-11.49%)",
         "距50S% < 0 (-0.1%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CTSH",
@@ -32806,7 +33152,8 @@
         "RS分數 < 70 (69)",
         "距21E% < 0 (-2.84%)",
         "距50S% < 0 (-5.61%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "INOD",
@@ -32897,7 +33244,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (18)",
         "距50S% < 0 (-17.41%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GCT",
@@ -32988,7 +33336,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (69)",
         "距21E% < 0 (-0.11%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PGNY",
@@ -33079,7 +33428,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.9%)",
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "U",
@@ -33185,7 +33535,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RXO",
@@ -33273,7 +33624,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (1.73%)",
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LH",
@@ -33361,7 +33713,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (1.88%)",
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LIVN",
@@ -33449,7 +33802,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.69%)",
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TMO",
@@ -33555,7 +33909,8 @@
       "fail_reasons": [
         "ATR21% 超出 3%~7% (2.81%)",
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TXN",
@@ -33646,7 +34001,8 @@
         "非Stage 2初期/推進 (Stage 3 頭部)",
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ADP",
@@ -33737,7 +34093,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.16%)",
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ABNB",
@@ -33843,7 +34200,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "USFD",
@@ -33934,7 +34292,8 @@
         "ATR21% 超出 3%~7% (2.38%)",
         "1M RS < 70 (69)",
         "距21E% < 0 (-0.18%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ASX",
@@ -34024,7 +34383,8 @@
         "ATR21% 超出 3%~7% (7.35%)",
         "1M RS < 70 (69)",
         "距50S% < 0 (-7.03%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DRI",
@@ -34131,7 +34491,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.71%)",
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ICE",
@@ -34237,7 +34598,8 @@
       "fail_reasons": [
         "ATR21% 超出 3%~7% (1.83%)",
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PG",
@@ -34328,7 +34690,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (1.53%)",
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "WELL",
@@ -34432,7 +34795,8 @@
         "ATR21% 超出 3%~7% (2.05%)",
         "1M RS < 70 (69)",
         "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MMM",
@@ -34522,7 +34886,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.42%)",
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AWK",
@@ -34612,7 +34977,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.01%)",
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SUNB",
@@ -34701,7 +35067,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FWONK",
@@ -34789,7 +35156,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.45%)",
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DBX",
@@ -34880,7 +35248,8 @@
         "1M RS < 70 (69)",
         "距21E% < 0 (-2.44%)",
         "距50S% < 0 (-1.26%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GPN",
@@ -34971,7 +35340,8 @@
         "1M RS < 70 (69)",
         "距21E% < 0 (-1.87%)",
         "距50S% < 0 (-1.82%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VRSK",
@@ -35075,7 +35445,8 @@
       "verdict": "",
       "fail_reasons": [
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DHR",
@@ -35163,7 +35534,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.49%)",
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BSP",
@@ -35253,7 +35625,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (7.58%)",
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SU",
@@ -35344,7 +35717,8 @@
         "1M RS < 70 (69)",
         "距21E% < 0 (-0.1%)",
         "距50S% < 0 (-5.59%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FLS",
@@ -35434,7 +35808,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "OKE",
@@ -35527,7 +35902,8 @@
         "ATR21% 超出 3%~7% (2.7%)",
         "1M RS < 70 (69)",
         "距50S% < 0 (-0.14%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RTX",
@@ -35618,7 +35994,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.06%)",
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AME",
@@ -35709,7 +36086,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.87%)",
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HON",
@@ -35801,7 +36179,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.95%)",
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "WCC",
@@ -35890,7 +36269,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (69)",
         "距50S% < 0 (-0.56%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "JCI",
@@ -35981,7 +36361,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (69)",
         "距50S% < 0 (-0.32%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CPRT",
@@ -36070,7 +36451,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (69)",
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "INVH",
@@ -36162,7 +36544,8 @@
         "1M RS < 70 (69)",
         "距21E% < 0 (-0.54%)",
         "距50S% < 0 (-0.01%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "OUST",
@@ -36255,7 +36638,8 @@
         "RS分數 < 70 (68)",
         "1M RS < 70 (69)",
         "距50S% < 0 (-2.21%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SNAP",
@@ -36345,7 +36729,8 @@
         "RS分數 < 70 (68)",
         "1M RS < 70 (69)",
         "距50S% < 0 (-0.5%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ADC",
@@ -36437,7 +36822,8 @@
         "1M RS < 70 (69)",
         "距21E% < 0 (-0.35%)",
         "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PH",
@@ -36530,7 +36916,8 @@
         "ATR21% 超出 3%~7% (2.75%)",
         "RS分數 < 70 (66)",
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TSLA",
@@ -36634,7 +37021,8 @@
         "非Stage 2初期/推進 (Stage 1 打底)",
         "RS分數 < 70 (58)",
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ASML",
@@ -36726,7 +37114,8 @@
         "RS分數 < 70 (56)",
         "1M RS < 70 (69)",
         "距50S% < 0 (-2.2%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "INFY",
@@ -36817,7 +37206,8 @@
         "1M RS < 70 (69)",
         "距21E% < 0 (-4.25%)",
         "距50S% < 0 (-3.03%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SMH",
@@ -36907,7 +37297,8 @@
         "RS分數 < 70 (54)",
         "1M RS < 70 (69)",
         "距50S% < 0 (-3.51%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HUBB",
@@ -36999,7 +37390,8 @@
         "RS分數 < 70 (47)",
         "1M RS < 70 (69)",
         "距50S% < 0 (-0.78%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DASH",
@@ -37089,7 +37481,8 @@
         "RS分數 < 70 (46)",
         "1M RS < 70 (69)",
         "距50S% < 0 (-2.51%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AROC",
@@ -37181,7 +37574,8 @@
         "RS分數 < 70 (42)",
         "1M RS < 70 (69)",
         "距50S% < 0 (-2.62%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MELI",
@@ -37272,7 +37666,8 @@
         "1M RS < 70 (69)",
         "距21E% < 0 (-0.93%)",
         "距50S% < 0 (-8.1%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CMI",
@@ -37363,7 +37758,8 @@
         "1M RS < 70 (69)",
         "距21E% < 0 (-0.84%)",
         "距50S% < 0 (-7.22%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FIGR",
@@ -37453,7 +37849,8 @@
         "ATR21% 超出 3%~7% (7.33%)",
         "RS分數 < 70 (30)",
         "1M RS < 70 (69)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NFLX",
@@ -37546,7 +37943,8 @@
         "RS分數 < 70 (30)",
         "1M RS < 70 (69)",
         "距50S% < 0 (-2.18%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CAT",
@@ -37638,7 +38036,8 @@
         "RS分數 < 70 (29)",
         "1M RS < 70 (69)",
         "距50S% < 0 (-7.44%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CRSP",
@@ -37729,7 +38128,8 @@
         "1M RS < 70 (69)",
         "距21E% < 0 (-4.81%)",
         "距50S% < 0 (-11.19%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "IDXX",
@@ -37820,7 +38220,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.49%)",
         "1M RS < 70 (68)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MA",
@@ -37911,7 +38312,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.01%)",
         "1M RS < 70 (68)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RL",
@@ -38001,7 +38403,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (68)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EQIX",
@@ -38093,7 +38496,8 @@
         "ATR21% 超出 3%~7% (2.96%)",
         "1M RS < 70 (68)",
         "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VTR",
@@ -38186,7 +38590,8 @@
         "ATR21% 超出 3%~7% (2.09%)",
         "1M RS < 70 (68)",
         "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NEM",
@@ -38280,7 +38685,8 @@
         "1M RS < 70 (68)",
         "距21E% < 0 (-1.19%)",
         "距50S% < 0 (-4.07%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MKC",
@@ -38373,7 +38779,8 @@
         "1M RS < 70 (68)",
         "距21E% < 0 (-1.6%)",
         "距50S% < 0 (-0.67%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GNTX",
@@ -38467,7 +38874,8 @@
         "RS分數 < 70 (40)",
         "1M RS < 70 (68)",
         "距50S% < 0 (-1.71%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CVCO",
@@ -38574,7 +38982,8 @@
         "50日均量 < 0.5M (0.108M)",
         "1M RS < 70 (67)",
         "距21E% < 0 (-1.91%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "COHU",
@@ -38664,7 +39073,8 @@
         "ATR21% 超出 3%~7% (7.34%)",
         "1M RS < 70 (67)",
         "距50S% < 0 (-6.71%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PCAR",
@@ -38758,7 +39168,8 @@
         "1M RS < 70 (67)",
         "距21E% < 0 (-1.27%)",
         "距50S% < 0 (-1.04%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FORM",
@@ -38849,7 +39260,8 @@
         "RS分數 < 70 (41)",
         "1M RS < 70 (67)",
         "距50S% < 0 (-6.81%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RCL",
@@ -38953,7 +39365,8 @@
       "verdict": "",
       "fail_reasons": [
         "1M RS < 70 (66)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "URI",
@@ -39040,7 +39453,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (66)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ELAN",
@@ -39130,7 +39544,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (66)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CSL",
@@ -39222,7 +39637,8 @@
         "50日均量 < 0.5M (0.399M)",
         "1M RS < 70 (66)",
         "距21E% < 0 (-0.02%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "OHI",
@@ -39312,7 +39728,8 @@
         "ATR21% 超出 3%~7% (1.87%)",
         "1M RS < 70 (66)",
         "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AWI",
@@ -39403,7 +39820,8 @@
         "ATR21% 超出 3%~7% (2.99%)",
         "1M RS < 70 (66)",
         "距21E% < 0 (-0.14%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EPD",
@@ -39495,7 +39913,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (1.8%)",
         "1M RS < 70 (66)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TEL",
@@ -39587,7 +40006,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (69)",
         "1M RS < 70 (66)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ENB",
@@ -39677,7 +40097,8 @@
         "ATR21% 超出 3%~7% (1.85%)",
         "RS分數 < 70 (55)",
         "1M RS < 70 (66)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PGY",
@@ -39769,7 +40190,8 @@
         "RS分數 < 70 (49)",
         "1M RS < 70 (66)",
         "距50S% < 0 (-5.05%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SRE",
@@ -39861,7 +40283,8 @@
         "1M RS < 70 (66)",
         "距21E% < 0 (-1.01%)",
         "距50S% < 0 (-2.67%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "APPN",
@@ -39948,7 +40371,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (65)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FLYW",
@@ -40052,7 +40476,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (65)",
         "距21E% < 0 (-1.83%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VRNS",
@@ -40140,7 +40565,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (0.55%)",
         "1M RS < 70 (65)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "APPF",
@@ -40232,7 +40658,8 @@
         "50日均量 < 0.5M (0.339M)",
         "1M RS < 70 (65)",
         "距50S% < 0 (-0.43%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ARES",
@@ -40324,7 +40751,8 @@
         "RS分數 < 70 (69)",
         "1M RS < 70 (65)",
         "距21E% < 0 (-0.11%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BAP",
@@ -40416,7 +40844,8 @@
         "1M RS < 70 (65)",
         "距21E% < 0 (-0.57%)",
         "距50S% < 0 (-2.82%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "OPPJ",
@@ -40509,7 +40938,8 @@
         "RS分數 < 70 (59)",
         "1M RS < 70 (65)",
         "距50S% < 0 (-2.11%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TMUS",
@@ -40602,7 +41032,8 @@
         "ATR21% 超出 3%~7% (2.83%)",
         "RS分數 < 70 (45)",
         "1M RS < 70 (65)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MKSI",
@@ -40691,7 +41122,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (43)",
         "1M RS < 70 (65)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GMAB",
@@ -40779,7 +41211,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (64)",
         "距21E% < 0 (-4.76%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SEZL",
@@ -40883,7 +41316,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (7.08%)",
         "1M RS < 70 (64)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CTAS",
@@ -40971,7 +41405,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.34%)",
         "1M RS < 70 (64)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CME",
@@ -41063,7 +41498,8 @@
         "ATR21% 超出 3%~7% (1.74%)",
         "1M RS < 70 (64)",
         "距21E% < 0 (-0.07%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "IR",
@@ -41153,7 +41589,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (64)",
         "距21E% < 0 (-0.67%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "IRM",
@@ -41245,7 +41682,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (64)",
         "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EIX",
@@ -41337,7 +41775,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.32%)",
         "1M RS < 70 (64)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NESR",
@@ -41428,7 +41867,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (43)",
         "1M RS < 70 (64)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MRSH",
@@ -41519,7 +41959,8 @@
         "ATR21% 超出 3%~7% (2.21%)",
         "1M RS < 70 (63)",
         "距21E% < 0 (-0.69%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "COR",
@@ -41611,7 +42052,8 @@
         "ATR21% 超出 3%~7% (2.39%)",
         "1M RS < 70 (63)",
         "距21E% < 0 (-0.03%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "OLLI",
@@ -41698,7 +42140,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (63)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NDSN",
@@ -41788,7 +42231,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "50日均量 < 0.5M (0.366M)",
         "1M RS < 70 (63)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BAM",
@@ -41879,7 +42323,8 @@
         "1M RS < 70 (63)",
         "距21E% < 0 (-1.42%)",
         "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SYY",
@@ -41974,7 +42419,8 @@
         "1M RS < 70 (63)",
         "距21E% < 0 (-0.5%)",
         "距50S% < 0 (-1.39%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RIO",
@@ -42066,7 +42512,8 @@
         "1M RS < 70 (63)",
         "距21E% < 0 (-1.85%)",
         "距50S% < 0 (-6.44%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "B",
@@ -42159,7 +42606,8 @@
         "1M RS < 70 (63)",
         "距21E% < 0 (-2.29%)",
         "距50S% < 0 (-7.08%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LII",
@@ -42250,7 +42698,8 @@
         "1M RS < 70 (63)",
         "距21E% < 0 (-1.7%)",
         "距50S% < 0 (-1.87%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CLX",
@@ -42342,7 +42791,8 @@
         "ATR21% 超出 3%~7% (2.6%)",
         "1M RS < 70 (62)",
         "距21E% < 0 (-0.01%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ECL",
@@ -42434,7 +42884,8 @@
         "ATR21% 超出 3%~7% (2.2%)",
         "1M RS < 70 (62)",
         "距21E% < 0 (-0.2%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CZR",
@@ -42524,7 +42975,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (0.61%)",
         "1M RS < 70 (62)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "UHS",
@@ -42614,7 +43066,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (62)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RIOT",
@@ -42704,7 +43157,8 @@
         "ATR21% 超出 3%~7% (8.67%)",
         "RS分數 < 70 (56)",
         "1M RS < 70 (62)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TECK",
@@ -42795,7 +43249,8 @@
         "1M RS < 70 (62)",
         "距21E% < 0 (-2.96%)",
         "距50S% < 0 (-9.81%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GFS",
@@ -42885,7 +43340,8 @@
         "RS分數 < 70 (36)",
         "1M RS < 70 (62)",
         "距50S% < 0 (-2.91%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SYM",
@@ -42977,7 +43433,8 @@
         "1M RS < 70 (62)",
         "距21E% < 0 (-2.62%)",
         "距50S% < 0 (-7.98%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PSX",
@@ -43066,7 +43523,8 @@
         "ATR21% 超出 3%~7% (2.93%)",
         "1M RS < 70 (61)",
         "距50S% < 0 (-5.03%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EW",
@@ -43154,7 +43612,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.19%)",
         "1M RS < 70 (61)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ROK",
@@ -43247,7 +43706,8 @@
         "RS分數 < 70 (55)",
         "1M RS < 70 (61)",
         "距50S% < 0 (-1.98%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PENG",
@@ -43337,7 +43797,8 @@
         "ATR21% 超出 3%~7% (8.6%)",
         "1M RS < 70 (60)",
         "距50S% < 0 (-10.57%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TGT",
@@ -43441,7 +43902,8 @@
       "verdict": "",
       "fail_reasons": [
         "1M RS < 70 (60)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "YOU",
@@ -43532,7 +43994,8 @@
         "非Stage 2初期/推進 (Stage 1 打底)",
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (60)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ZBH",
@@ -43621,7 +44084,8 @@
         "ATR21% 超出 3%~7% (2.82%)",
         "1M RS < 70 (60)",
         "距21E% < 0 (-1.48%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ABT",
@@ -43715,7 +44179,8 @@
         "1M RS < 70 (60)",
         "距21E% < 0 (-0.01%)",
         "距50S% < 0 (-0.48%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FOUR",
@@ -43807,7 +44272,8 @@
         "RS分數 < 70 (50)",
         "1M RS < 70 (60)",
         "距50S% < 0 (-0.16%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BOOT",
@@ -43898,7 +44364,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (49)",
         "1M RS < 70 (60)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PAAS",
@@ -43991,7 +44458,8 @@
         "1M RS < 70 (60)",
         "距21E% < 0 (-3.13%)",
         "距50S% < 0 (-10.75%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "OKLO",
@@ -44085,7 +44553,8 @@
         "RS分數 < 70 (12)",
         "1M RS < 70 (60)",
         "距50S% < 0 (-7.34%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EXEL",
@@ -44191,7 +44660,8 @@
       "fail_reasons": [
         "ATR21% 超出 3%~7% (2.61%)",
         "1M RS < 70 (59)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MO",
@@ -44282,7 +44752,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.31%)",
         "1M RS < 70 (59)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EXR",
@@ -44374,7 +44845,8 @@
         "ATR21% 超出 3%~7% (1.92%)",
         "1M RS < 70 (59)",
         "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EMR",
@@ -44464,7 +44936,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (59)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "O",
@@ -44556,7 +45029,8 @@
         "1M RS < 70 (59)",
         "距21E% < 0 (-0.99%)",
         "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CNP",
@@ -44648,7 +45122,8 @@
         "1M RS < 70 (59)",
         "距21E% < 0 (-1.17%)",
         "距50S% < 0 (-1.64%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SCHW",
@@ -44741,7 +45216,8 @@
         "ATR21% 超出 3%~7% (2.53%)",
         "RS分數 < 70 (49)",
         "1M RS < 70 (59)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BKNG",
@@ -44834,7 +45310,8 @@
         "RS分數 < 70 (40)",
         "1M RS < 70 (59)",
         "距50S% < 0 (-0.76%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CLS",
@@ -44925,7 +45402,8 @@
         "RS分數 < 70 (31)",
         "1M RS < 70 (59)",
         "距50S% < 0 (-1.21%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PAYC",
@@ -45032,7 +45510,8 @@
         "1M RS < 70 (58)",
         "距21E% < 0 (-1.27%)",
         "距50S% < 0 (-2.73%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PTC",
@@ -45120,7 +45599,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (0.41%)",
         "1M RS < 70 (58)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PCTY",
@@ -45211,7 +45691,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (58)",
         "距21E% < 0 (-1.51%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ASND",
@@ -45299,7 +45780,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.86%)",
         "1M RS < 70 (58)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "Q",
@@ -45388,7 +45870,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (67)",
         "1M RS < 70 (58)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GOOGL",
@@ -45480,7 +45963,8 @@
         "RS分數 < 70 (38)",
         "1M RS < 70 (58)",
         "距50S% < 0 (-4.98%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MSCI",
@@ -45572,7 +46056,8 @@
         "ATR21% 超出 3%~7% (2.28%)",
         "1M RS < 70 (57)",
         "距21E% < 0 (-0.67%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RRX",
@@ -45661,7 +46146,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (69)",
         "1M RS < 70 (57)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "UNH",
@@ -45752,7 +46238,8 @@
         "1M RS < 70 (57)",
         "距21E% < 0 (-1.86%)",
         "距50S% < 0 (-7.95%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TJX",
@@ -45844,7 +46331,8 @@
         "ATR21% 超出 3%~7% (2.72%)",
         "RS分數 < 70 (53)",
         "1M RS < 70 (57)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BKR",
@@ -45937,7 +46425,8 @@
         "RS分數 < 70 (39)",
         "1M RS < 70 (57)",
         "距50S% < 0 (-5.88%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GOOG",
@@ -46030,7 +46519,8 @@
         "RS分數 < 70 (38)",
         "1M RS < 70 (57)",
         "距50S% < 0 (-5.32%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TTD",
@@ -46121,7 +46611,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (36)",
         "1M RS < 70 (57)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "XYL",
@@ -46213,7 +46704,8 @@
         "1M RS < 70 (57)",
         "距21E% < 0 (-1.44%)",
         "距50S% < 0 (-3.3%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EPAM",
@@ -46304,7 +46796,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (56)",
         "距21E% < 0 (-1.05%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ABBV",
@@ -46411,7 +46904,8 @@
         "1M RS < 70 (56)",
         "距21E% < 0 (-0.9%)",
         "距50S% < 0 (-1.01%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AJG",
@@ -46502,7 +46996,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.57%)",
         "1M RS < 70 (56)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "KR",
@@ -46609,7 +47104,8 @@
         "非Stage 2初期/推進 (Stage 1 打底)",
         "ATR21% 超出 3%~7% (2.98%)",
         "1M RS < 70 (56)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "INCY",
@@ -46698,7 +47194,8 @@
         "1M RS < 70 (56)",
         "距21E% < 0 (-0.94%)",
         "距50S% < 0 (-0.27%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BRO",
@@ -46790,7 +47287,8 @@
         "ATR21% 超出 3%~7% (2.81%)",
         "1M RS < 70 (56)",
         "距21E% < 0 (-0.94%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "IFF",
@@ -46884,7 +47382,8 @@
         "1M RS < 70 (56)",
         "距21E% < 0 (-2.87%)",
         "距50S% < 0 (-6.82%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PEG",
@@ -46978,7 +47477,8 @@
         "RS分數 < 70 (59)",
         "1M RS < 70 (56)",
         "距21E% < 0 (-0.09%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DLO",
@@ -47068,7 +47568,8 @@
         "RS分數 < 70 (54)",
         "1M RS < 70 (56)",
         "距50S% < 0 (-4.24%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VICR",
@@ -47159,7 +47660,8 @@
         "RS分數 < 70 (34)",
         "1M RS < 70 (56)",
         "距50S% < 0 (-13.04%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "UPST",
@@ -47251,7 +47753,8 @@
         "RS分數 < 70 (20)",
         "1M RS < 70 (56)",
         "距50S% < 0 (-10.34%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "XMTR",
@@ -47338,7 +47841,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (55)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TYL",
@@ -47429,7 +47933,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (55)",
         "距21E% < 0 (-0.72%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MRK",
@@ -47519,7 +48024,8 @@
         "1M RS < 70 (55)",
         "距21E% < 0 (-2.36%)",
         "距50S% < 0 (-4.39%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HSIC",
@@ -47611,7 +48117,8 @@
         "1M RS < 70 (55)",
         "距21E% < 0 (-0.07%)",
         "距50S% < 0 (-0.38%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ENVA",
@@ -47705,7 +48212,8 @@
         "RS分數 < 70 (65)",
         "1M RS < 70 (55)",
         "距50S% < 0 (-0.66%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FER",
@@ -47797,7 +48305,8 @@
         "ATR21% 超出 3%~7% (2.55%)",
         "RS分數 < 70 (62)",
         "1M RS < 70 (55)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MAGS",
@@ -47887,7 +48396,8 @@
         "RS分數 < 70 (61)",
         "1M RS < 70 (55)",
         "距50S% < 0 (-2.29%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MGM",
@@ -47976,7 +48486,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (39)",
         "1M RS < 70 (55)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "WMG",
@@ -48064,7 +48575,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (54)",
         "距21E% < 0 (-0.9%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "IEX",
@@ -48155,7 +48667,8 @@
         "ATR21% 超出 3%~7% (2.46%)",
         "1M RS < 70 (54)",
         "距50S% < 0 (-0.54%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RMD",
@@ -48246,7 +48759,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.69%)",
         "1M RS < 70 (54)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "XPO",
@@ -48338,7 +48852,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (54)",
         "距21E% < 0 (-0.74%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GLBE",
@@ -48426,7 +48941,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (54)",
         "距50S% < 0 (-4.12%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PEP",
@@ -48519,7 +49035,8 @@
         "ATR21% 超出 3%~7% (2.14%)",
         "RS分數 < 70 (68)",
         "1M RS < 70 (54)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "UAL",
@@ -48610,7 +49127,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (56)",
         "1M RS < 70 (54)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ISRG",
@@ -48703,7 +49221,8 @@
         "RS分數 < 70 (49)",
         "1M RS < 70 (54)",
         "距50S% < 0 (-2.92%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ETN",
@@ -48796,7 +49315,8 @@
         "RS分數 < 70 (40)",
         "1M RS < 70 (54)",
         "距50S% < 0 (-5.64%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AA",
@@ -48889,7 +49409,8 @@
         "RS分數 < 70 (27)",
         "1M RS < 70 (54)",
         "距50S% < 0 (-5.17%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NBIS",
@@ -48980,7 +49501,8 @@
         "RS分數 < 70 (26)",
         "1M RS < 70 (54)",
         "距50S% < 0 (-18.44%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CCEP",
@@ -49069,7 +49591,8 @@
         "ATR21% 超出 3%~7% (2.05%)",
         "1M RS < 70 (53)",
         "距21E% < 0 (-1.19%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ATAT",
@@ -49172,7 +49695,8 @@
       "fail_reasons": [
         "1M RS < 70 (53)",
         "距21E% < 0 (-1.92%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NBIX",
@@ -49260,7 +49784,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (53)",
         "距21E% < 0 (-1.7%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "UPS",
@@ -49352,7 +49877,8 @@
         "ATR21% 超出 3%~7% (2.52%)",
         "1M RS < 70 (53)",
         "距21E% < 0 (-0.68%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PGR",
@@ -49445,7 +49971,8 @@
         "1M RS < 70 (53)",
         "距21E% < 0 (-0.57%)",
         "距50S% < 0 (-0.84%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GDDY",
@@ -49534,7 +50061,8 @@
         "1M RS < 70 (53)",
         "距21E% < 0 (-0.49%)",
         "距50S% < 0 (-4.25%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HD",
@@ -49643,7 +50171,8 @@
         "1M RS < 70 (53)",
         "距21E% < 0 (-2.61%)",
         "距50S% < 0 (-0.46%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PBR",
@@ -49734,7 +50263,8 @@
         "1M RS < 70 (53)",
         "距21E% < 0 (-1.05%)",
         "距50S% < 0 (-15.31%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FCX",
@@ -49827,7 +50357,8 @@
         "1M RS < 70 (53)",
         "距21E% < 0 (-2.31%)",
         "距50S% < 0 (-13.05%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FSLR",
@@ -49920,7 +50451,8 @@
         "1M RS < 70 (53)",
         "距21E% < 0 (-0.25%)",
         "距50S% < 0 (-8.99%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "OSW",
@@ -50012,7 +50544,8 @@
         "ATR21% 超出 3%~7% (2.94%)",
         "1M RS < 70 (52)",
         "距21E% < 0 (-0.01%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AER",
@@ -50103,7 +50636,8 @@
         "ATR21% 超出 3%~7% (2.47%)",
         "1M RS < 70 (52)",
         "距21E% < 0 (-0.4%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SPOT",
@@ -50191,7 +50725,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (52)",
         "距21E% < 0 (-2.42%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CHD",
@@ -50283,7 +50818,8 @@
         "ATR21% 超出 3%~7% (1.92%)",
         "1M RS < 70 (52)",
         "距21E% < 0 (-0.52%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AMZN",
@@ -50374,7 +50910,8 @@
         "非Stage 2初期/推進 (Stage 3 頭部)",
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (52)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "OMC",
@@ -50466,7 +51003,8 @@
         "ATR21% 超出 3%~7% (2.95%)",
         "1M RS < 70 (52)",
         "距21E% < 0 (-2.21%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PSA",
@@ -50559,7 +51097,8 @@
         "1M RS < 70 (52)",
         "距21E% < 0 (-0.7%)",
         "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MNST",
@@ -50652,7 +51191,8 @@
         "ATR21% 超出 3%~7% (2.52%)",
         "1M RS < 70 (52)",
         "距50S% < 0 (-1.3%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ES",
@@ -50743,7 +51283,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (1.73%)",
         "1M RS < 70 (52)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VMC",
@@ -50832,7 +51373,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (52)",
         "距21E% < 0 (-1.8%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CMS",
@@ -50924,7 +51466,8 @@
         "1M RS < 70 (52)",
         "距21E% < 0 (-1.13%)",
         "距50S% < 0 (-0.53%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "KKR",
@@ -51017,7 +51560,8 @@
         "RS分數 < 70 (44)",
         "1M RS < 70 (52)",
         "距50S% < 0 (-0.65%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ROL",
@@ -51109,7 +51653,8 @@
         "ATR21% 超出 3%~7% (2.84%)",
         "RS分數 < 70 (43)",
         "1M RS < 70 (52)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VRT",
@@ -51200,7 +51745,8 @@
         "RS分數 < 70 (34)",
         "1M RS < 70 (52)",
         "距50S% < 0 (-3.62%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ALRM",
@@ -51293,7 +51839,8 @@
         "50日均量 < 0.5M (0.476M)",
         "1M RS < 70 (51)",
         "距21E% < 0 (-1.24%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GWW",
@@ -51384,7 +51931,8 @@
         "ATR21% 超出 3%~7% (2.39%)",
         "50日均量 < 0.5M (0.294M)",
         "1M RS < 70 (51)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DEO",
@@ -51473,7 +52021,8 @@
         "ATR21% 超出 3%~7% (2.0%)",
         "1M RS < 70 (51)",
         "距21E% < 0 (-2.56%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GRMN",
@@ -51565,7 +52114,8 @@
         "1M RS < 70 (51)",
         "距21E% < 0 (-1.64%)",
         "距50S% < 0 (-2.37%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "WM",
@@ -51657,7 +52207,8 @@
         "ATR21% 超出 3%~7% (1.79%)",
         "1M RS < 70 (51)",
         "距21E% < 0 (-1.21%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CNQ",
@@ -51748,7 +52299,8 @@
         "1M RS < 70 (51)",
         "距21E% < 0 (-2.22%)",
         "距50S% < 0 (-8.56%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DTE",
@@ -51842,7 +52394,8 @@
         "1M RS < 70 (51)",
         "距21E% < 0 (-0.53%)",
         "距50S% < 0 (-0.01%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TCOM",
@@ -51931,7 +52484,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (42)",
         "1M RS < 70 (51)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PODD",
@@ -52022,7 +52576,8 @@
         "1M RS < 70 (51)",
         "距21E% < 0 (-0.8%)",
         "距50S% < 0 (-3.46%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TGTX",
@@ -52110,7 +52665,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (50)",
         "距21E% < 0 (-0.75%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ELF",
@@ -52202,7 +52758,8 @@
         "1M RS < 70 (50)",
         "距21E% < 0 (-2.21%)",
         "距50S% < 0 (-1.86%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SWKS",
@@ -52290,7 +52847,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (50)",
         "距50S% < 0 (-0.68%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SHW",
@@ -52398,7 +52956,8 @@
         "1M RS < 70 (50)",
         "距21E% < 0 (-1.85%)",
         "距50S% < 0 (-0.93%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DVN",
@@ -52493,7 +53052,8 @@
         "1M RS < 70 (50)",
         "距21E% < 0 (-2.61%)",
         "距50S% < 0 (-9.22%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BX",
@@ -52587,7 +53147,8 @@
         "1M RS < 70 (50)",
         "距21E% < 0 (-1.6%)",
         "距50S% < 0 (-2.19%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EXE",
@@ -52682,7 +53243,8 @@
         "1M RS < 70 (50)",
         "距21E% < 0 (-0.94%)",
         "距50S% < 0 (-4.52%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "WYNN",
@@ -52772,7 +53334,8 @@
         "RS分數 < 70 (37)",
         "1M RS < 70 (50)",
         "距21E% < 0 (-1.11%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TCEHY",
@@ -52864,7 +53427,8 @@
         "1M RS < 70 (50)",
         "距21E% < 0 (-2.73%)",
         "距50S% < 0 (-9.34%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RNG",
@@ -52955,7 +53519,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-2.19%)",
         "距50S% < 0 (-7.03%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PCOR",
@@ -53045,7 +53610,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (49)",
         "距21E% < 0 (-0.49%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VTRS",
@@ -53135,7 +53701,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (49)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VEEV",
@@ -53226,7 +53793,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-1.08%)",
         "距50S% < 0 (-7.17%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ACN",
@@ -53318,7 +53886,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-5.25%)",
         "距50S% < 0 (-7.22%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MCK",
@@ -53409,7 +53978,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.21%)",
         "1M RS < 70 (49)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VLTO",
@@ -53501,7 +54071,8 @@
         "ATR21% 超出 3%~7% (2.0%)",
         "1M RS < 70 (49)",
         "距21E% < 0 (-0.75%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AMG",
@@ -53590,7 +54161,8 @@
         "50日均量 < 0.5M (0.304M)",
         "1M RS < 70 (49)",
         "距21E% < 0 (-0.27%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "COST",
@@ -53682,7 +54254,8 @@
         "ATR21% 超出 3%~7% (1.85%)",
         "1M RS < 70 (49)",
         "距21E% < 0 (-1.02%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "IHG",
@@ -53787,7 +54360,8 @@
         "50日均量 < 0.5M (0.218M)",
         "1M RS < 70 (49)",
         "距21E% < 0 (-1.54%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MSGE",
@@ -53893,7 +54467,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-4.44%)",
         "距50S% < 0 (-2.41%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ULTA",
@@ -53998,7 +54573,8 @@
       "fail_reasons": [
         "1M RS < 70 (49)",
         "距21E% < 0 (-0.06%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VIK",
@@ -54101,7 +54677,8 @@
       "fail_reasons": [
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (49)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TRV",
@@ -54194,7 +54771,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-2.4%)",
         "距50S% < 0 (-3.31%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VSAT",
@@ -54285,7 +54863,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-3.67%)",
         "距50S% < 0 (-4.31%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CVX",
@@ -54378,7 +54957,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-2.38%)",
         "距50S% < 0 (-6.3%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RSG",
@@ -54471,7 +55051,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-1.21%)",
         "距50S% < 0 (-0.06%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TSN",
@@ -54563,7 +55144,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.32%)",
         "1M RS < 70 (49)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "WAB",
@@ -54652,7 +55234,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-1.46%)",
         "距50S% < 0 (-1.69%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VRTX",
@@ -54741,7 +55324,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-1.12%)",
         "距50S% < 0 (-1.03%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ALSN",
@@ -54833,7 +55417,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (49)",
         "距21E% < 0 (-1.03%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "WEC",
@@ -54925,7 +55510,8 @@
         "ATR21% 超出 3%~7% (1.55%)",
         "1M RS < 70 (49)",
         "距21E% < 0 (-1.17%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NSC",
@@ -55019,7 +55605,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-1.63%)",
         "距50S% < 0 (-2.88%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "D",
@@ -55113,7 +55700,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-0.7%)",
         "距50S% < 0 (-0.39%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SO",
@@ -55207,7 +55795,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-1.41%)",
         "距50S% < 0 (-0.65%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LOW",
@@ -55299,7 +55888,8 @@
         "ATR21% 超出 3%~7% (2.64%)",
         "1M RS < 70 (49)",
         "距21E% < 0 (-3.01%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "URGN",
@@ -55390,7 +55980,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-1.61%)",
         "距50S% < 0 (-5.75%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AEP",
@@ -55485,7 +56076,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-1.0%)",
         "距50S% < 0 (-2.05%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MCO",
@@ -55580,7 +56172,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-1.68%)",
         "距50S% < 0 (-2.99%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "IT",
@@ -55671,7 +56264,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-3.71%)",
         "距50S% < 0 (-10.55%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NEE",
@@ -55766,7 +56360,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-0.93%)",
         "距50S% < 0 (-0.69%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TMDX",
@@ -55855,7 +56450,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (62)",
         "1M RS < 70 (49)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ARCC",
@@ -55947,7 +56543,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-1.06%)",
         "距50S% < 0 (-2.15%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DLR",
@@ -56038,7 +56635,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (60)",
         "1M RS < 70 (49)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DOV",
@@ -56133,7 +56731,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-1.16%)",
         "距50S% < 0 (-2.11%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FTI",
@@ -56227,7 +56826,8 @@
         "RS分數 < 70 (59)",
         "1M RS < 70 (49)",
         "距50S% < 0 (-5.12%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AN",
@@ -56320,7 +56920,8 @@
         "RS分數 < 70 (52)",
         "1M RS < 70 (49)",
         "距21E% < 0 (-1.63%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AS",
@@ -56409,7 +57010,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "RS分數 < 70 (51)",
         "1M RS < 70 (49)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FANG",
@@ -56504,7 +57106,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-3.14%)",
         "距50S% < 0 (-8.4%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NVO",
@@ -56596,7 +57199,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-4.31%)",
         "距50S% < 0 (-3.72%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TSM",
@@ -56686,7 +57290,8 @@
         "RS分數 < 70 (49)",
         "1M RS < 70 (49)",
         "距50S% < 0 (-7.14%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VICI",
@@ -56779,7 +57384,8 @@
         "距21E% < 0 (-1.16%)",
         "距50S% < 0 (-1.11%)",
         "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FNF",
@@ -56872,7 +57478,8 @@
         "RS分數 < 70 (48)",
         "1M RS < 70 (49)",
         "距21E% < 0 (-0.85%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "APO",
@@ -56963,7 +57570,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-0.76%)",
         "距50S% < 0 (-1.91%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "UNM",
@@ -57058,7 +57666,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-3.26%)",
         "距50S% < 0 (-10.07%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CYTK",
@@ -57149,7 +57758,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-7.34%)",
         "距50S% < 0 (-13.21%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "KGC",
@@ -57240,7 +57850,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-4.37%)",
         "距50S% < 0 (-11.18%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FLUT",
@@ -57332,7 +57943,8 @@
         "RS分數 < 70 (24)",
         "1M RS < 70 (49)",
         "距50S% < 0 (-5.72%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MP",
@@ -57427,7 +58039,8 @@
         "1M RS < 70 (49)",
         "距21E% < 0 (-2.69%)",
         "距50S% < 0 (-7.01%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RDW",
@@ -57521,7 +58134,8 @@
         "RS分數 < 70 (23)",
         "1M RS < 70 (49)",
         "距50S% < 0 (-10.86%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RPRX",
@@ -57611,7 +58225,8 @@
         "1M RS < 70 (48)",
         "距21E% < 0 (-3.12%)",
         "距50S% < 0 (-0.15%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TOST",
@@ -57719,7 +58334,8 @@
         "1M RS < 70 (48)",
         "距21E% < 0 (-0.77%)",
         "距50S% < 0 (-0.48%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "IVZ",
@@ -57810,7 +58426,8 @@
         "1M RS < 70 (48)",
         "距21E% < 0 (-0.69%)",
         "距50S% < 0 (-1.62%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "JBHT",
@@ -57901,7 +58518,8 @@
         "1M RS < 70 (48)",
         "距21E% < 0 (-1.6%)",
         "距50S% < 0 (-2.52%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CVS",
@@ -57996,7 +58614,8 @@
         "1M RS < 70 (48)",
         "距21E% < 0 (-3.24%)",
         "距50S% < 0 (-7.84%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SCCO",
@@ -58089,7 +58708,8 @@
         "1M RS < 70 (48)",
         "距21E% < 0 (-3.1%)",
         "距50S% < 0 (-14.35%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CG",
@@ -58180,7 +58800,8 @@
         "1M RS < 70 (48)",
         "距21E% < 0 (-2.14%)",
         "距50S% < 0 (-3.49%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NXT",
@@ -58273,7 +58894,8 @@
         "RS分數 < 70 (32)",
         "1M RS < 70 (48)",
         "距50S% < 0 (-6.23%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "KMB",
@@ -58367,7 +58989,8 @@
         "1M RS < 70 (47)",
         "距21E% < 0 (-2.43%)",
         "距50S% < 0 (-2.94%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ITW",
@@ -58460,7 +59083,8 @@
         "1M RS < 70 (47)",
         "距21E% < 0 (-1.42%)",
         "距50S% < 0 (-2.0%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AZN",
@@ -58552,7 +59176,8 @@
         "1M RS < 70 (47)",
         "距21E% < 0 (-4.14%)",
         "距50S% < 0 (-2.77%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TTWO",
@@ -58645,7 +59270,8 @@
         "1M RS < 70 (47)",
         "距21E% < 0 (-4.21%)",
         "距50S% < 0 (-2.01%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TT",
@@ -58739,7 +59365,8 @@
         "1M RS < 70 (47)",
         "距21E% < 0 (-2.06%)",
         "距50S% < 0 (-6.32%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ALLE",
@@ -58831,7 +59458,8 @@
         "ATR21% 超出 3%~7% (2.27%)",
         "1M RS < 70 (46)",
         "距21E% < 0 (-1.73%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BTI",
@@ -58923,7 +59551,8 @@
         "1M RS < 70 (46)",
         "距21E% < 0 (-3.32%)",
         "距50S% < 0 (-4.58%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "WFC",
@@ -59018,7 +59647,8 @@
         "1M RS < 70 (46)",
         "距21E% < 0 (-0.32%)",
         "距50S% < 0 (-3.85%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SHLS",
@@ -59110,7 +59740,8 @@
         "1M RS < 70 (46)",
         "距21E% < 0 (-3.19%)",
         "距50S% < 0 (-9.08%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AMD",
@@ -59200,7 +59831,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (7.51%)",
         "1M RS < 70 (45)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TBBB",
@@ -59288,7 +59920,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.94%)",
         "1M RS < 70 (45)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BDX",
@@ -59379,7 +60012,8 @@
         "ATR21% 超出 3%~7% (2.38%)",
         "1M RS < 70 (45)",
         "距21E% < 0 (-0.98%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ROP",
@@ -59471,7 +60105,8 @@
         "ATR21% 超出 3%~7% (2.69%)",
         "1M RS < 70 (45)",
         "距21E% < 0 (-2.18%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SPG",
@@ -59561,7 +60196,8 @@
         "1M RS < 70 (45)",
         "距21E% < 0 (-1.48%)",
         "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FTV",
@@ -59653,7 +60289,8 @@
         "ATR21% 超出 3%~7% (2.42%)",
         "1M RS < 70 (45)",
         "距21E% < 0 (-0.68%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CMG",
@@ -59757,7 +60394,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (45)",
         "距21E% < 0 (-3.29%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LIN",
@@ -59866,7 +60504,8 @@
         "1M RS < 70 (45)",
         "距21E% < 0 (-2.64%)",
         "距50S% < 0 (-3.06%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BP",
@@ -59957,7 +60596,8 @@
         "1M RS < 70 (45)",
         "距21E% < 0 (-2.81%)",
         "距50S% < 0 (-7.77%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "POR",
@@ -60049,7 +60689,8 @@
         "1M RS < 70 (45)",
         "距21E% < 0 (-2.15%)",
         "距50S% < 0 (-2.25%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BBY",
@@ -60156,7 +60797,8 @@
         "1M RS < 70 (44)",
         "距21E% < 0 (-1.65%)",
         "距50S% < 0 (-1.44%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FAST",
@@ -60249,7 +60891,8 @@
         "1M RS < 70 (44)",
         "距21E% < 0 (-0.66%)",
         "距50S% < 0 (-0.83%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "COP",
@@ -60342,7 +60985,8 @@
         "1M RS < 70 (44)",
         "距21E% < 0 (-2.04%)",
         "距50S% < 0 (-6.13%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DE",
@@ -60434,7 +61078,8 @@
         "1M RS < 70 (44)",
         "距21E% < 0 (-2.31%)",
         "距50S% < 0 (-3.88%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PAYX",
@@ -60527,7 +61172,8 @@
         "1M RS < 70 (44)",
         "距21E% < 0 (-2.03%)",
         "距50S% < 0 (-2.76%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "XEL",
@@ -60618,7 +61264,8 @@
         "1M RS < 70 (44)",
         "距21E% < 0 (-1.11%)",
         "距50S% < 0 (-1.15%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ODFL",
@@ -60712,7 +61359,8 @@
         "1M RS < 70 (44)",
         "距21E% < 0 (-1.65%)",
         "距50S% < 0 (-4.07%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PBF",
@@ -60804,7 +61452,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (43)",
         "距50S% < 0 (-12.46%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ALL",
@@ -60897,7 +61546,8 @@
         "1M RS < 70 (43)",
         "距21E% < 0 (-0.71%)",
         "距50S% < 0 (-0.32%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ED",
@@ -60989,7 +61639,8 @@
         "1M RS < 70 (43)",
         "距21E% < 0 (-1.83%)",
         "距50S% < 0 (-1.03%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TRI",
@@ -61080,7 +61731,8 @@
         "1M RS < 70 (43)",
         "距21E% < 0 (-4.8%)",
         "距50S% < 0 (-8.03%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DUK",
@@ -61174,7 +61826,8 @@
         "1M RS < 70 (43)",
         "距21E% < 0 (-1.85%)",
         "距50S% < 0 (-0.64%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ADI",
@@ -61265,7 +61918,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (43)",
         "距50S% < 0 (-2.74%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "WPC",
@@ -61358,7 +62012,8 @@
         "距21E% < 0 (-2.28%)",
         "距50S% < 0 (-1.94%)",
         "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GGG",
@@ -61450,7 +62105,8 @@
         "1M RS < 70 (43)",
         "距21E% < 0 (-2.14%)",
         "距50S% < 0 (-4.04%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MPC",
@@ -61539,7 +62195,8 @@
         "1M RS < 70 (42)",
         "距21E% < 0 (-1.23%)",
         "距50S% < 0 (-10.54%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CAH",
@@ -61629,7 +62286,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.26%)",
         "1M RS < 70 (42)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CL",
@@ -61722,7 +62380,8 @@
         "1M RS < 70 (42)",
         "距21E% < 0 (-1.69%)",
         "距50S% < 0 (-1.06%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VIRT",
@@ -61812,7 +62471,8 @@
         "1M RS < 70 (42)",
         "距21E% < 0 (-3.23%)",
         "距50S% < 0 (-3.38%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TXRH",
@@ -61904,7 +62564,8 @@
         "ATR21% 超出 3%~7% (2.84%)",
         "1M RS < 70 (42)",
         "距21E% < 0 (-1.31%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RACE",
@@ -61995,7 +62656,8 @@
         "1M RS < 70 (42)",
         "距21E% < 0 (-1.08%)",
         "距50S% < 0 (-1.54%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AON",
@@ -62090,7 +62752,8 @@
         "1M RS < 70 (42)",
         "距21E% < 0 (-1.91%)",
         "距50S% < 0 (-0.34%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LOGI",
@@ -62180,7 +62843,8 @@
         "RS分數 < 70 (53)",
         "1M RS < 70 (42)",
         "距50S% < 0 (-2.82%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FDS",
@@ -62272,7 +62936,8 @@
         "1M RS < 70 (41)",
         "距21E% < 0 (-3.14%)",
         "距50S% < 0 (-4.35%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SBUX",
@@ -62365,7 +63030,8 @@
         "ATR21% 超出 3%~7% (2.56%)",
         "1M RS < 70 (41)",
         "距21E% < 0 (-0.5%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "XOM",
@@ -62459,7 +63125,8 @@
         "1M RS < 70 (41)",
         "距21E% < 0 (-2.11%)",
         "距50S% < 0 (-7.4%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DAL",
@@ -62552,7 +63219,8 @@
         "1M RS < 70 (41)",
         "距21E% < 0 (-0.66%)",
         "距50S% < 0 (-0.89%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "STLD",
@@ -62644,7 +63312,8 @@
         "1M RS < 70 (41)",
         "距21E% < 0 (-1.59%)",
         "距50S% < 0 (-6.8%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LNT",
@@ -62735,7 +63404,8 @@
         "1M RS < 70 (41)",
         "距21E% < 0 (-2.47%)",
         "距50S% < 0 (-2.19%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CART",
@@ -62827,7 +63497,8 @@
         "ATR21% 超出 3%~7% (1.52%)",
         "1M RS < 70 (40)",
         "距21E% < 0 (-0.57%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MTD",
@@ -62921,7 +63592,8 @@
         "1M RS < 70 (40)",
         "距21E% < 0 (-0.7%)",
         "距50S% < 0 (-0.91%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PYPL",
@@ -63013,7 +63685,8 @@
         "1M RS < 70 (40)",
         "距21E% < 0 (-1.18%)",
         "距50S% < 0 (-2.84%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DXCM",
@@ -63102,7 +63775,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (40)",
         "距50S% < 0 (-2.54%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NVS",
@@ -63193,7 +63867,8 @@
         "1M RS < 70 (40)",
         "距21E% < 0 (-2.45%)",
         "距50S% < 0 (-3.67%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HSY",
@@ -63284,7 +63959,8 @@
         "1M RS < 70 (40)",
         "距21E% < 0 (-3.46%)",
         "距50S% < 0 (-1.92%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BA",
@@ -63375,7 +64051,8 @@
         "1M RS < 70 (40)",
         "距21E% < 0 (-3.15%)",
         "距50S% < 0 (-8.88%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FTDR",
@@ -63483,7 +64160,8 @@
         "1M RS < 70 (39)",
         "距21E% < 0 (-2.09%)",
         "距50S% < 0 (-0.03%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DINO",
@@ -63576,7 +64254,8 @@
         "1M RS < 70 (39)",
         "距21E% < 0 (-1.86%)",
         "距50S% < 0 (-14.45%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "KO",
@@ -63669,7 +64348,8 @@
         "1M RS < 70 (39)",
         "距21E% < 0 (-1.33%)",
         "距50S% < 0 (-1.08%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AAPL",
@@ -63762,7 +64442,8 @@
         "1M RS < 70 (39)",
         "距21E% < 0 (-1.17%)",
         "距50S% < 0 (-2.2%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "STE",
@@ -63854,7 +64535,8 @@
         "ATR21% 超出 3%~7% (2.12%)",
         "1M RS < 70 (39)",
         "距21E% < 0 (-1.29%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CB",
@@ -63947,7 +64629,8 @@
         "1M RS < 70 (39)",
         "距21E% < 0 (-2.42%)",
         "距50S% < 0 (-2.57%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FBIN",
@@ -64036,7 +64719,8 @@
         "1M RS < 70 (39)",
         "距21E% < 0 (-3.99%)",
         "距50S% < 0 (-1.35%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "WMT",
@@ -64145,7 +64829,8 @@
         "1M RS < 70 (39)",
         "距21E% < 0 (-1.88%)",
         "距50S% < 0 (-1.4%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CF",
@@ -64239,7 +64924,8 @@
         "1M RS < 70 (39)",
         "距21E% < 0 (-3.97%)",
         "距50S% < 0 (-6.87%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MUSA",
@@ -64335,7 +65021,8 @@
         "1M RS < 70 (39)",
         "距21E% < 0 (-1.4%)",
         "距50S% < 0 (-4.46%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AXP",
@@ -64430,7 +65117,8 @@
         "1M RS < 70 (39)",
         "距21E% < 0 (-1.14%)",
         "距50S% < 0 (-3.65%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BAC",
@@ -64525,7 +65213,8 @@
         "1M RS < 70 (39)",
         "距21E% < 0 (-0.47%)",
         "距50S% < 0 (-4.93%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ESTC",
@@ -64614,7 +65303,8 @@
         "1M RS < 70 (38)",
         "距21E% < 0 (-1.93%)",
         "距50S% < 0 (-9.63%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "WRB",
@@ -64707,7 +65397,8 @@
         "1M RS < 70 (38)",
         "距21E% < 0 (-2.35%)",
         "距50S% < 0 (-2.64%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CVE",
@@ -64798,7 +65489,8 @@
         "1M RS < 70 (38)",
         "距21E% < 0 (-3.54%)",
         "距50S% < 0 (-10.65%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ETR",
@@ -64890,7 +65582,8 @@
         "1M RS < 70 (38)",
         "距21E% < 0 (-1.81%)",
         "距50S% < 0 (-3.39%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CM",
@@ -64982,7 +65675,8 @@
         "1M RS < 70 (38)",
         "距21E% < 0 (-2.4%)",
         "距50S% < 0 (-6.68%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ATO",
@@ -65077,7 +65771,8 @@
         "1M RS < 70 (38)",
         "距21E% < 0 (-2.74%)",
         "距50S% < 0 (-3.72%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "COO",
@@ -65170,7 +65865,8 @@
         "1M RS < 70 (38)",
         "距21E% < 0 (-3.01%)",
         "距50S% < 0 (-3.45%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EXPE",
@@ -65264,7 +65960,8 @@
         "1M RS < 70 (38)",
         "距21E% < 0 (-4.65%)",
         "距50S% < 0 (-10.57%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "WY",
@@ -65357,7 +66054,8 @@
         "距21E% < 0 (-4.7%)",
         "距50S% < 0 (-4.62%)",
         "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TPL",
@@ -65447,7 +66145,8 @@
         "RS分數 < 70 (28)",
         "1M RS < 70 (38)",
         "距50S% < 0 (-8.18%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "Z",
@@ -65538,7 +66237,8 @@
         "1M RS < 70 (38)",
         "距21E% < 0 (-6.21%)",
         "距50S% < 0 (-9.6%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "H",
@@ -65641,7 +66341,8 @@
       "fail_reasons": [
         "1M RS < 70 (37)",
         "距21E% < 0 (-1.49%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GFL",
@@ -65736,7 +66437,8 @@
         "1M RS < 70 (37)",
         "距21E% < 0 (-4.53%)",
         "距50S% < 0 (-8.3%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SGI",
@@ -65830,7 +66532,8 @@
         "1M RS < 70 (37)",
         "距21E% < 0 (-3.38%)",
         "距50S% < 0 (-5.18%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "JEF",
@@ -65924,7 +66627,8 @@
         "1M RS < 70 (37)",
         "距21E% < 0 (-1.72%)",
         "距50S% < 0 (-7.23%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LLY",
@@ -66029,7 +66733,8 @@
         "1M RS < 70 (36)",
         "距21E% < 0 (-3.89%)",
         "距50S% < 0 (-2.59%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "KDP",
@@ -66121,7 +66826,8 @@
         "1M RS < 70 (36)",
         "距21E% < 0 (-1.84%)",
         "距50S% < 0 (-4.19%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SNDK",
@@ -66212,7 +66918,8 @@
         "1M RS < 70 (36)",
         "距21E% < 0 (-3.05%)",
         "距50S% < 0 (-23.82%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "JLL",
@@ -66302,7 +67009,8 @@
         "1M RS < 70 (36)",
         "距21E% < 0 (-2.75%)",
         "距50S% < 0 (-0.55%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BLK",
@@ -66395,7 +67103,8 @@
         "1M RS < 70 (36)",
         "距21E% < 0 (-1.08%)",
         "距50S% < 0 (-2.82%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BNY",
@@ -66489,7 +67198,8 @@
         "1M RS < 70 (36)",
         "距21E% < 0 (-1.33%)",
         "距50S% < 0 (-3.35%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AEE",
@@ -66580,7 +67290,8 @@
         "1M RS < 70 (36)",
         "距21E% < 0 (-2.19%)",
         "距50S% < 0 (-2.46%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ZM",
@@ -66671,7 +67382,8 @@
         "1M RS < 70 (36)",
         "距21E% < 0 (-1.67%)",
         "距50S% < 0 (-4.72%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EXC",
@@ -66766,7 +67478,8 @@
         "1M RS < 70 (36)",
         "距21E% < 0 (-2.2%)",
         "距50S% < 0 (-2.48%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GWRE",
@@ -66857,7 +67570,8 @@
         "1M RS < 70 (36)",
         "距21E% < 0 (-5.24%)",
         "距50S% < 0 (-14.23%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DKNG",
@@ -66948,7 +67662,8 @@
         "1M RS < 70 (36)",
         "距21E% < 0 (-1.26%)",
         "距50S% < 0 (-9.11%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ALB",
@@ -67039,7 +67754,8 @@
         "1M RS < 70 (36)",
         "距21E% < 0 (-1.15%)",
         "距50S% < 0 (-8.36%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "STZ",
@@ -67133,7 +67849,8 @@
         "1M RS < 70 (35)",
         "距21E% < 0 (-3.05%)",
         "距50S% < 0 (-1.45%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NI",
@@ -67225,7 +67942,8 @@
         "1M RS < 70 (35)",
         "距21E% < 0 (-2.05%)",
         "距50S% < 0 (-2.57%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TXT",
@@ -67317,7 +68035,8 @@
         "1M RS < 70 (35)",
         "距21E% < 0 (-2.5%)",
         "距50S% < 0 (-2.87%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AAL",
@@ -67408,7 +68127,8 @@
         "1M RS < 70 (35)",
         "距21E% < 0 (-0.51%)",
         "距50S% < 0 (-2.09%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BCS",
@@ -67500,7 +68220,8 @@
         "1M RS < 70 (35)",
         "距21E% < 0 (-2.73%)",
         "距50S% < 0 (-6.69%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AU",
@@ -67591,7 +68312,8 @@
         "1M RS < 70 (35)",
         "距21E% < 0 (-5.07%)",
         "距50S% < 0 (-10.39%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HAS",
@@ -67680,7 +68402,8 @@
         "1M RS < 70 (34)",
         "距21E% < 0 (-2.48%)",
         "距50S% < 0 (-0.92%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HST",
@@ -67774,7 +68497,8 @@
         "距21E% < 0 (-3.19%)",
         "距50S% < 0 (-3.47%)",
         "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MAR",
@@ -67867,7 +68591,8 @@
         "1M RS < 70 (34)",
         "距21E% < 0 (-2.33%)",
         "距50S% < 0 (-1.32%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "R",
@@ -67957,7 +68682,8 @@
         "1M RS < 70 (34)",
         "距21E% < 0 (-3.6%)",
         "距50S% < 0 (-1.46%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EHC",
@@ -68050,7 +68776,8 @@
         "1M RS < 70 (34)",
         "距21E% < 0 (-2.94%)",
         "距50S% < 0 (-3.19%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MDLZ",
@@ -68143,7 +68870,8 @@
         "1M RS < 70 (34)",
         "距21E% < 0 (-2.79%)",
         "距50S% < 0 (-2.97%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CP",
@@ -68236,7 +68964,8 @@
         "1M RS < 70 (34)",
         "距21E% < 0 (-2.75%)",
         "距50S% < 0 (-2.81%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SAP",
@@ -68326,7 +69055,8 @@
         "1M RS < 70 (34)",
         "距21E% < 0 (-2.39%)",
         "距50S% < 0 (-8.77%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TPR",
@@ -68420,7 +69150,8 @@
         "1M RS < 70 (34)",
         "距21E% < 0 (-1.91%)",
         "距50S% < 0 (-1.47%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SNA",
@@ -68516,7 +69247,8 @@
         "1M RS < 70 (34)",
         "距21E% < 0 (-2.53%)",
         "距50S% < 0 (-4.64%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GS",
@@ -68608,7 +69340,8 @@
         "RS分數 < 70 (42)",
         "1M RS < 70 (34)",
         "距50S% < 0 (-4.0%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EOG",
@@ -68702,7 +69435,8 @@
         "1M RS < 70 (33)",
         "距21E% < 0 (-2.56%)",
         "距50S% < 0 (-6.57%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TEAM",
@@ -68792,7 +69526,8 @@
         "1M RS < 70 (33)",
         "距21E% < 0 (-6.73%)",
         "距50S% < 0 (-23.53%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FDX",
@@ -68886,7 +69621,8 @@
         "1M RS < 70 (33)",
         "距21E% < 0 (-1.46%)",
         "距50S% < 0 (-2.29%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SW",
@@ -68980,7 +69716,8 @@
         "1M RS < 70 (33)",
         "距21E% < 0 (-4.21%)",
         "距50S% < 0 (-7.24%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PNR",
@@ -69072,7 +69809,8 @@
         "1M RS < 70 (33)",
         "距21E% < 0 (-4.5%)",
         "距50S% < 0 (-0.5%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CARR",
@@ -69163,7 +69901,8 @@
         "1M RS < 70 (33)",
         "距21E% < 0 (-5.19%)",
         "距50S% < 0 (-8.34%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ACMR",
@@ -69255,7 +69994,8 @@
         "1M RS < 70 (33)",
         "距21E% < 0 (-0.34%)",
         "距50S% < 0 (-12.04%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TEVA",
@@ -69343,7 +70083,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (32)",
         "距50S% < 0 (-1.94%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AIZ",
@@ -69437,7 +70178,8 @@
         "1M RS < 70 (32)",
         "距21E% < 0 (-2.18%)",
         "距50S% < 0 (-0.79%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PPG",
@@ -69529,7 +70271,8 @@
         "1M RS < 70 (32)",
         "距21E% < 0 (-2.68%)",
         "距50S% < 0 (-1.52%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PNW",
@@ -69620,7 +70363,8 @@
         "1M RS < 70 (32)",
         "距21E% < 0 (-2.27%)",
         "距50S% < 0 (-4.18%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EVRG",
@@ -69711,7 +70455,8 @@
         "1M RS < 70 (32)",
         "距21E% < 0 (-3.15%)",
         "距50S% < 0 (-3.91%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AMCR",
@@ -69806,7 +70551,8 @@
         "1M RS < 70 (32)",
         "距21E% < 0 (-5.17%)",
         "距50S% < 0 (-7.45%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AOS",
@@ -69900,7 +70646,8 @@
         "1M RS < 70 (32)",
         "距21E% < 0 (-3.99%)",
         "距50S% < 0 (-3.36%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PPL",
@@ -69992,7 +70739,8 @@
         "1M RS < 70 (32)",
         "距21E% < 0 (-3.17%)",
         "距50S% < 0 (-5.21%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ROAD",
@@ -70083,7 +70831,8 @@
         "1M RS < 70 (32)",
         "距21E% < 0 (-1.9%)",
         "距50S% < 0 (-8.01%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AMKR",
@@ -70174,7 +70923,8 @@
         "RS分數 < 70 (22)",
         "1M RS < 70 (32)",
         "距50S% < 0 (-8.96%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CSX",
@@ -70284,7 +71034,8 @@
         "1M RS < 70 (31)",
         "距21E% < 0 (-2.53%)",
         "距50S% < 0 (-3.94%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HLT",
@@ -70377,7 +71128,8 @@
         "1M RS < 70 (31)",
         "距21E% < 0 (-3.1%)",
         "距50S% < 0 (-2.71%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "UNP",
@@ -70471,7 +71223,8 @@
         "1M RS < 70 (31)",
         "距21E% < 0 (-2.46%)",
         "距50S% < 0 (-3.73%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EQNR",
@@ -70562,7 +71315,8 @@
         "1M RS < 70 (31)",
         "距21E% < 0 (-2.49%)",
         "距50S% < 0 (-9.85%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "APD",
@@ -70656,7 +71410,8 @@
         "1M RS < 70 (31)",
         "距21E% < 0 (-3.88%)",
         "距50S% < 0 (-5.31%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PKG",
@@ -70748,7 +71503,8 @@
         "1M RS < 70 (31)",
         "距21E% < 0 (-4.81%)",
         "距50S% < 0 (-6.32%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GPC",
@@ -70839,7 +71595,8 @@
         "1M RS < 70 (31)",
         "距21E% < 0 (-3.95%)",
         "距50S% < 0 (-6.12%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RY",
@@ -70931,7 +71688,8 @@
         "1M RS < 70 (31)",
         "距21E% < 0 (-3.5%)",
         "距50S% < 0 (-7.68%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HAL",
@@ -71022,7 +71780,8 @@
         "1M RS < 70 (31)",
         "距21E% < 0 (-2.44%)",
         "距50S% < 0 (-8.32%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "C",
@@ -71117,7 +71876,8 @@
         "1M RS < 70 (31)",
         "距21E% < 0 (-1.78%)",
         "距50S% < 0 (-6.74%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CAMT",
@@ -71208,7 +71968,8 @@
         "1M RS < 70 (31)",
         "距21E% < 0 (-2.05%)",
         "距50S% < 0 (-14.29%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SJM",
@@ -71300,7 +72061,8 @@
         "1M RS < 70 (30)",
         "距21E% < 0 (-2.9%)",
         "距50S% < 0 (-2.78%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PM",
@@ -71391,7 +72153,8 @@
         "1M RS < 70 (30)",
         "距21E% < 0 (-2.15%)",
         "距50S% < 0 (-6.62%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "KHC",
@@ -71481,7 +72244,8 @@
         "1M RS < 70 (30)",
         "距21E% < 0 (-3.78%)",
         "距50S% < 0 (-2.95%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "OXY",
@@ -71576,7 +72340,8 @@
         "1M RS < 70 (30)",
         "距21E% < 0 (-4.46%)",
         "距50S% < 0 (-11.77%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "L",
@@ -71670,7 +72435,8 @@
         "1M RS < 70 (30)",
         "距21E% < 0 (-3.35%)",
         "距50S% < 0 (-5.68%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AMP",
@@ -71765,7 +72531,8 @@
         "1M RS < 70 (30)",
         "距21E% < 0 (-2.55%)",
         "距50S% < 0 (-5.01%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "JPM",
@@ -71860,7 +72627,8 @@
         "1M RS < 70 (30)",
         "距21E% < 0 (-2.16%)",
         "距50S% < 0 (-6.81%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ZTS",
@@ -71954,7 +72722,8 @@
         "1M RS < 70 (30)",
         "距21E% < 0 (-0.14%)",
         "距50S% < 0 (-0.19%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BROS",
@@ -72045,7 +72814,8 @@
         "1M RS < 70 (30)",
         "距21E% < 0 (-3.99%)",
         "距50S% < 0 (-11.04%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VCTR",
@@ -72150,7 +72920,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-4.93%)",
         "距50S% < 0 (-3.8%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "INTA",
@@ -72255,7 +73026,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-5.13%)",
         "距50S% < 0 (-5.99%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "WST",
@@ -72345,7 +73117,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (29)",
         "距50S% < 0 (-2.79%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CHH",
@@ -72451,7 +73224,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-3.06%)",
         "距50S% < 0 (-0.75%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GILD",
@@ -72544,7 +73318,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-4.78%)",
         "距50S% < 0 (-4.6%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GEHC",
@@ -72637,7 +73412,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-2.13%)",
         "距50S% < 0 (-0.34%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EG",
@@ -72731,7 +73507,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-3.47%)",
         "距50S% < 0 (-3.9%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "J",
@@ -72822,7 +73599,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-2.02%)",
         "距50S% < 0 (-2.5%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HZN",
@@ -72912,7 +73690,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-3.17%)",
         "距50S% < 0 (-4.87%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "COCO",
@@ -73003,7 +73782,8 @@
         "非Stage 2初期/推進 (Stage 3 頭部)",
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (29)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "JNJ",
@@ -73097,7 +73877,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-3.33%)",
         "距50S% < 0 (-4.63%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PR",
@@ -73187,7 +73968,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-4.59%)",
         "距50S% < 0 (-11.9%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EQH",
@@ -73280,7 +74062,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-2.77%)",
         "距50S% < 0 (-6.65%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "WCN",
@@ -73370,7 +74153,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-4.26%)",
         "距50S% < 0 (-5.3%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "XYZ",
@@ -73462,7 +74246,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-2.58%)",
         "距50S% < 0 (-5.16%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ELV",
@@ -73553,7 +74338,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-2.7%)",
         "距50S% < 0 (-8.64%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "STT",
@@ -73644,7 +74430,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-2.75%)",
         "距50S% < 0 (-6.51%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TTE",
@@ -73736,7 +74523,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-3.54%)",
         "距50S% < 0 (-7.36%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TD",
@@ -73828,7 +74616,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-3.88%)",
         "距50S% < 0 (-8.97%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FE",
@@ -73920,7 +74709,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-2.31%)",
         "距50S% < 0 (-3.2%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EFX",
@@ -74014,7 +74804,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-4.26%)",
         "距50S% < 0 (-5.09%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AIG",
@@ -74109,7 +74900,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-3.15%)",
         "距50S% < 0 (-5.96%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SLB",
@@ -74203,7 +74995,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-3.1%)",
         "距50S% < 0 (-8.19%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RJF",
@@ -74298,7 +75091,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-2.85%)",
         "距50S% < 0 (-4.97%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "KNX",
@@ -74391,7 +75185,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-3.06%)",
         "距50S% < 0 (-5.21%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DAR",
@@ -74484,7 +75279,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-1.99%)",
         "距50S% < 0 (-9.25%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MS",
@@ -74578,7 +75374,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-0.57%)",
         "距50S% < 0 (-5.44%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SAIA",
@@ -74673,7 +75470,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-2.85%)",
         "距50S% < 0 (-5.98%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CRH",
@@ -74767,7 +75565,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-4.94%)",
         "距50S% < 0 (-4.74%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FDXF",
@@ -74858,7 +75657,8 @@
         "RS分數 < 70 (39)",
         "1M RS < 70 (29)",
         "距21E% < 0 (-0.73%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "COF",
@@ -74950,7 +75750,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-2.96%)",
         "距50S% < 0 (-9.87%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AMAT",
@@ -75043,7 +75844,8 @@
         "RS分數 < 70 (36)",
         "1M RS < 70 (29)",
         "距50S% < 0 (-9.7%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ONTO",
@@ -75134,7 +75936,8 @@
         "RS分數 < 70 (34)",
         "1M RS < 70 (29)",
         "距50S% < 0 (-5.84%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LRCX",
@@ -75225,7 +76028,8 @@
         "RS分數 < 70 (30)",
         "1M RS < 70 (29)",
         "距50S% < 0 (-11.22%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "UCTT",
@@ -75318,7 +76122,8 @@
         "RS分數 < 70 (29)",
         "1M RS < 70 (29)",
         "距50S% < 0 (-7.72%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NVDA",
@@ -75412,7 +76217,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-0.48%)",
         "距50S% < 0 (-18.8%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SOFI",
@@ -75503,7 +76309,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-0.63%)",
         "距50S% < 0 (-9.46%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "WULF",
@@ -75594,7 +76401,8 @@
         "RS分數 < 70 (24)",
         "1M RS < 70 (29)",
         "距50S% < 0 (-3.18%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FICO",
@@ -75688,7 +76496,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-3.87%)",
         "距50S% < 0 (-9.86%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "IREN",
@@ -75780,7 +76589,8 @@
         "1M RS < 70 (29)",
         "距21E% < 0 (-3.02%)",
         "距50S% < 0 (-29.09%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MDT",
@@ -75870,7 +76680,8 @@
         "1M RS < 70 (28)",
         "距21E% < 0 (-1.46%)",
         "距50S% < 0 (-3.35%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TRU",
@@ -75961,7 +76772,8 @@
         "1M RS < 70 (28)",
         "距21E% < 0 (-5.57%)",
         "距50S% < 0 (-7.9%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EQT",
@@ -76055,7 +76867,8 @@
         "1M RS < 70 (28)",
         "距21E% < 0 (-4.88%)",
         "距50S% < 0 (-9.22%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CNC",
@@ -76148,7 +76961,8 @@
         "1M RS < 70 (27)",
         "距21E% < 0 (-1.6%)",
         "距50S% < 0 (-6.93%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "WDAY",
@@ -76242,7 +77056,8 @@
         "1M RS < 70 (27)",
         "距21E% < 0 (-4.35%)",
         "距50S% < 0 (-11.55%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AXS",
@@ -76336,7 +77151,8 @@
         "1M RS < 70 (27)",
         "距21E% < 0 (-2.84%)",
         "距50S% < 0 (-4.39%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CRBG",
@@ -76426,7 +77242,8 @@
         "1M RS < 70 (26)",
         "距21E% < 0 (-2.98%)",
         "距50S% < 0 (-7.04%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ORLY",
@@ -76518,7 +77335,8 @@
         "1M RS < 70 (26)",
         "距21E% < 0 (-4.16%)",
         "距50S% < 0 (-4.77%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BMY",
@@ -76609,7 +77427,8 @@
         "1M RS < 70 (26)",
         "距21E% < 0 (-6.77%)",
         "距50S% < 0 (-9.44%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FIS",
@@ -76703,7 +77522,8 @@
         "1M RS < 70 (26)",
         "距21E% < 0 (-4.24%)",
         "距50S% < 0 (-18.41%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RRC",
@@ -76795,7 +77615,8 @@
         "1M RS < 70 (25)",
         "距21E% < 0 (-4.42%)",
         "距50S% < 0 (-5.3%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ACGL",
@@ -76888,7 +77709,8 @@
         "1M RS < 70 (25)",
         "距21E% < 0 (-3.03%)",
         "距50S% < 0 (-4.22%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LPX",
@@ -76979,7 +77801,8 @@
         "1M RS < 70 (25)",
         "距21E% < 0 (-7.59%)",
         "距50S% < 0 (-7.06%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GTES",
@@ -77073,7 +77896,8 @@
         "1M RS < 70 (25)",
         "距21E% < 0 (-1.48%)",
         "距50S% < 0 (-5.9%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "KLIC",
@@ -77163,7 +77987,8 @@
         "RS分數 < 70 (39)",
         "1M RS < 70 (25)",
         "距50S% < 0 (-10.12%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PFE",
@@ -77255,7 +78080,8 @@
         "1M RS < 70 (24)",
         "距21E% < 0 (-6.71%)",
         "距50S% < 0 (-9.83%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BC",
@@ -77348,7 +78174,8 @@
         "1M RS < 70 (24)",
         "距21E% < 0 (-3.5%)",
         "距50S% < 0 (-3.94%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DKS",
@@ -77441,7 +78268,8 @@
         "1M RS < 70 (24)",
         "距21E% < 0 (-3.71%)",
         "距50S% < 0 (-6.33%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "WSO",
@@ -77532,7 +78360,8 @@
         "1M RS < 70 (24)",
         "距21E% < 0 (-7.83%)",
         "距50S% < 0 (-8.96%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MAS",
@@ -77624,7 +78453,8 @@
         "1M RS < 70 (23)",
         "距21E% < 0 (-5.36%)",
         "距50S% < 0 (-3.9%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HIG",
@@ -77719,7 +78549,8 @@
         "1M RS < 70 (23)",
         "距21E% < 0 (-4.5%)",
         "距50S% < 0 (-6.81%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HAYW",
@@ -77826,7 +78657,8 @@
         "1M RS < 70 (22)",
         "距21E% < 0 (-5.05%)",
         "距50S% < 0 (-0.42%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TTC",
@@ -77917,7 +78749,8 @@
         "1M RS < 70 (22)",
         "距21E% < 0 (-6.59%)",
         "距50S% < 0 (-8.2%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LTH",
@@ -78009,7 +78842,8 @@
         "1M RS < 70 (21)",
         "距21E% < 0 (-3.67%)",
         "距50S% < 0 (-2.47%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TSCO",
@@ -78099,7 +78933,8 @@
         "1M RS < 70 (21)",
         "距21E% < 0 (-1.53%)",
         "距50S% < 0 (-0.34%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PHM",
@@ -78190,7 +79025,8 @@
         "1M RS < 70 (21)",
         "距21E% < 0 (-6.86%)",
         "距50S% < 0 (-7.45%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "OSCR",
@@ -78280,7 +79116,8 @@
         "1M RS < 70 (20)",
         "距21E% < 0 (-2.43%)",
         "距50S% < 0 (-14.08%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SYK",
@@ -78371,7 +79208,8 @@
         "1M RS < 70 (20)",
         "距21E% < 0 (-4.55%)",
         "距50S% < 0 (-5.7%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LION",
@@ -78477,7 +79315,8 @@
         "1M RS < 70 (19)",
         "距21E% < 0 (-5.6%)",
         "距50S% < 0 (-3.29%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SIG",
@@ -78566,7 +79405,8 @@
         "1M RS < 70 (19)",
         "距21E% < 0 (-4.98%)",
         "距50S% < 0 (-10.15%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ADM",
@@ -78658,7 +79498,8 @@
         "1M RS < 70 (19)",
         "距21E% < 0 (-5.02%)",
         "距50S% < 0 (-13.24%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BURL",
@@ -78751,7 +79592,8 @@
         "1M RS < 70 (19)",
         "距21E% < 0 (-1.61%)",
         "距50S% < 0 (-7.01%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SWK",
@@ -78843,7 +79685,8 @@
         "1M RS < 70 (18)",
         "距21E% < 0 (-3.94%)",
         "距50S% < 0 (-4.15%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "OVV",
@@ -78936,7 +79779,8 @@
         "1M RS < 70 (18)",
         "距21E% < 0 (-5.32%)",
         "距50S% < 0 (-12.3%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BUD",
@@ -79028,7 +79872,8 @@
         "1M RS < 70 (18)",
         "距21E% < 0 (-3.88%)",
         "距50S% < 0 (-6.9%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AFL",
@@ -79123,7 +79968,8 @@
         "1M RS < 70 (18)",
         "距21E% < 0 (-4.88%)",
         "距50S% < 0 (-6.74%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DHI",
@@ -79214,7 +80060,8 @@
         "1M RS < 70 (18)",
         "距21E% < 0 (-8.09%)",
         "距50S% < 0 (-9.66%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ADBE",
@@ -79305,7 +80152,8 @@
         "1M RS < 70 (18)",
         "距21E% < 0 (-4.7%)",
         "距50S% < 0 (-12.16%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DECK",
@@ -79398,7 +80246,8 @@
         "1M RS < 70 (18)",
         "距21E% < 0 (-3.22%)",
         "距50S% < 0 (-8.06%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LPLA",
@@ -79491,7 +80340,8 @@
         "1M RS < 70 (18)",
         "距21E% < 0 (-4.88%)",
         "距50S% < 0 (-13.22%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ARE",
@@ -79583,7 +80433,8 @@
         "距21E% < 0 (-3.76%)",
         "距50S% < 0 (-8.14%)",
         "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BEN",
@@ -79673,7 +80524,8 @@
         "1M RS < 70 (17)",
         "距21E% < 0 (-4.31%)",
         "距50S% < 0 (-5.24%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FAS",
@@ -79765,7 +80617,8 @@
         "1M RS < 70 (17)",
         "距21E% < 0 (-3.52%)",
         "距50S% < 0 (-8.95%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EWBC",
@@ -79860,7 +80713,8 @@
         "1M RS < 70 (17)",
         "距21E% < 0 (-3.39%)",
         "距50S% < 0 (-8.81%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FHN",
@@ -79952,7 +80806,8 @@
         "1M RS < 70 (17)",
         "距21E% < 0 (-4.05%)",
         "距50S% < 0 (-9.25%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "WIX",
@@ -80043,7 +80898,8 @@
         "1M RS < 70 (17)",
         "距21E% < 0 (-9.44%)",
         "距50S% < 0 (-17.72%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LUV",
@@ -80134,7 +80990,8 @@
         "1M RS < 70 (16)",
         "距21E% < 0 (-3.03%)",
         "距50S% < 0 (-3.09%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CI",
@@ -80226,7 +81083,8 @@
         "1M RS < 70 (16)",
         "距21E% < 0 (-4.05%)",
         "距50S% < 0 (-9.94%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "USB",
@@ -80321,7 +81179,8 @@
         "1M RS < 70 (16)",
         "距21E% < 0 (-4.51%)",
         "距50S% < 0 (-9.24%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PNC",
@@ -80416,7 +81275,8 @@
         "1M RS < 70 (16)",
         "距21E% < 0 (-3.85%)",
         "距50S% < 0 (-8.88%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DAVE",
@@ -80508,7 +81368,8 @@
         "1M RS < 70 (16)",
         "距21E% < 0 (-1.61%)",
         "距50S% < 0 (-15.96%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HSBC",
@@ -80600,7 +81461,8 @@
         "1M RS < 70 (16)",
         "距21E% < 0 (-5.53%)",
         "距50S% < 0 (-11.41%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LVS",
@@ -80691,7 +81553,8 @@
         "1M RS < 70 (16)",
         "距21E% < 0 (-4.89%)",
         "距50S% < 0 (-6.79%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BIDU",
@@ -80782,7 +81645,8 @@
         "1M RS < 70 (16)",
         "距21E% < 0 (-4.74%)",
         "距50S% < 0 (-14.33%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MET",
@@ -80875,7 +81739,8 @@
         "1M RS < 70 (15)",
         "距21E% < 0 (-5.12%)",
         "距50S% < 0 (-9.26%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PRU",
@@ -80970,7 +81835,8 @@
         "1M RS < 70 (15)",
         "距21E% < 0 (-4.53%)",
         "距50S% < 0 (-7.22%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FITB",
@@ -81064,7 +81930,8 @@
         "1M RS < 70 (15)",
         "距21E% < 0 (-4.04%)",
         "距50S% < 0 (-9.07%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "IP",
@@ -81155,7 +82022,8 @@
         "1M RS < 70 (15)",
         "距21E% < 0 (-5.91%)",
         "距50S% < 0 (-10.33%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CROX",
@@ -81244,7 +82112,8 @@
         "1M RS < 70 (14)",
         "距21E% < 0 (-4.71%)",
         "距50S% < 0 (-0.86%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BSY",
@@ -81336,7 +82205,8 @@
         "1M RS < 70 (14)",
         "距21E% < 0 (-5.08%)",
         "距50S% < 0 (-5.25%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "W",
@@ -81427,7 +82297,8 @@
         "無有效買點或距買點超出 -8%~+2%",
         "1M RS < 70 (14)",
         "距50S% < 0 (-7.57%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "JHX",
@@ -81520,7 +82391,8 @@
         "1M RS < 70 (14)",
         "距21E% < 0 (-7.49%)",
         "距50S% < 0 (-9.73%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MSFT",
@@ -81614,7 +82486,8 @@
         "1M RS < 70 (14)",
         "距21E% < 0 (-2.12%)",
         "距50S% < 0 (-9.79%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TOL",
@@ -81705,7 +82578,8 @@
         "1M RS < 70 (14)",
         "距21E% < 0 (-6.42%)",
         "距50S% < 0 (-8.81%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AR",
@@ -81796,7 +82670,8 @@
         "1M RS < 70 (14)",
         "距21E% < 0 (-6.88%)",
         "距50S% < 0 (-12.26%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MTB",
@@ -81891,7 +82766,8 @@
         "1M RS < 70 (14)",
         "距21E% < 0 (-5.41%)",
         "距50S% < 0 (-10.61%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "SYF",
@@ -81985,7 +82861,8 @@
         "1M RS < 70 (14)",
         "距21E% < 0 (-4.0%)",
         "距50S% < 0 (-10.77%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ALKT",
@@ -82077,7 +82954,8 @@
         "1M RS < 70 (14)",
         "距21E% < 0 (-5.83%)",
         "距50S% < 0 (-13.11%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GRAL",
@@ -82168,7 +83046,8 @@
         "1M RS < 70 (13)",
         "距21E% < 0 (-12.68%)",
         "距50S% < 0 (-24.1%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "APA",
@@ -82261,7 +83140,8 @@
         "1M RS < 70 (13)",
         "距21E% < 0 (-6.02%)",
         "距50S% < 0 (-12.74%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AZO",
@@ -82353,7 +83233,8 @@
         "1M RS < 70 (13)",
         "距21E% < 0 (-5.88%)",
         "距50S% < 0 (-7.54%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "OTIS",
@@ -82448,7 +83329,8 @@
         "1M RS < 70 (13)",
         "距21E% < 0 (-6.17%)",
         "距50S% < 0 (-7.82%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "KEY",
@@ -82543,7 +83425,8 @@
         "1M RS < 70 (13)",
         "距21E% < 0 (-4.89%)",
         "距50S% < 0 (-10.3%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CNM",
@@ -82634,7 +83517,8 @@
         "1M RS < 70 (13)",
         "距21E% < 0 (-7.11%)",
         "距50S% < 0 (-11.84%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "INTU",
@@ -82727,7 +83611,8 @@
         "1M RS < 70 (13)",
         "距21E% < 0 (-2.19%)",
         "距50S% < 0 (-10.34%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NKE",
@@ -82818,7 +83703,8 @@
         "1M RS < 70 (13)",
         "距21E% < 0 (-8.36%)",
         "距50S% < 0 (-12.07%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VFC",
@@ -82910,7 +83796,8 @@
         "1M RS < 70 (12)",
         "距21E% < 0 (-2.68%)",
         "距50S% < 0 (-2.78%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "JKHY",
@@ -83004,7 +83891,8 @@
         "1M RS < 70 (12)",
         "距21E% < 0 (-5.73%)",
         "距50S% < 0 (-7.49%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CHRD",
@@ -83095,7 +83983,8 @@
         "1M RS < 70 (12)",
         "距21E% < 0 (-4.7%)",
         "距50S% < 0 (-13.02%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ADSK",
@@ -83189,7 +84078,8 @@
         "1M RS < 70 (12)",
         "距21E% < 0 (-5.04%)",
         "距50S% < 0 (-9.16%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FCNCA",
@@ -83284,7 +84174,8 @@
         "1M RS < 70 (12)",
         "距21E% < 0 (-3.96%)",
         "距50S% < 0 (-9.35%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ROST",
@@ -83377,7 +84268,8 @@
         "1M RS < 70 (12)",
         "距21E% < 0 (-2.63%)",
         "距50S% < 0 (-9.71%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TFC",
@@ -83471,7 +84363,8 @@
         "1M RS < 70 (12)",
         "距21E% < 0 (-5.09%)",
         "距50S% < 0 (-9.98%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CFG",
@@ -83564,7 +84457,8 @@
         "1M RS < 70 (12)",
         "距21E% < 0 (-5.23%)",
         "距50S% < 0 (-11.23%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LIF",
@@ -83655,7 +84549,8 @@
         "1M RS < 70 (12)",
         "距21E% < 0 (-0.83%)",
         "距50S% < 0 (-7.58%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ONON",
@@ -83746,7 +84641,8 @@
         "1M RS < 70 (12)",
         "距21E% < 0 (-6.13%)",
         "距50S% < 0 (-13.1%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MDB",
@@ -83837,7 +84733,8 @@
         "1M RS < 70 (12)",
         "距21E% < 0 (-3.8%)",
         "距50S% < 0 (-15.89%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MNDY",
@@ -83928,7 +84825,8 @@
         "1M RS < 70 (12)",
         "距21E% < 0 (-7.12%)",
         "距50S% < 0 (-20.36%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NOW",
@@ -84019,7 +84917,8 @@
         "1M RS < 70 (12)",
         "距21E% < 0 (-7.81%)",
         "距50S% < 0 (-26.38%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ETSY",
@@ -84111,7 +85010,8 @@
         "1M RS < 70 (11)",
         "距21E% < 0 (-5.14%)",
         "距50S% < 0 (-11.06%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TROW",
@@ -84204,7 +85104,8 @@
         "1M RS < 70 (11)",
         "距21E% < 0 (-4.35%)",
         "距50S% < 0 (-7.84%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PFG",
@@ -84295,7 +85196,8 @@
         "1M RS < 70 (11)",
         "距21E% < 0 (-5.88%)",
         "距50S% < 0 (-10.79%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NTNX",
@@ -84387,7 +85289,8 @@
         "RS分數 < 70 (49)",
         "1M RS < 70 (11)",
         "距50S% < 0 (-15.15%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RF",
@@ -84479,7 +85382,8 @@
         "1M RS < 70 (11)",
         "距21E% < 0 (-5.57%)",
         "距50S% < 0 (-10.79%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "UBER",
@@ -84570,7 +85474,8 @@
         "1M RS < 70 (11)",
         "距21E% < 0 (-4.35%)",
         "距50S% < 0 (-9.81%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GIS",
@@ -84661,7 +85566,8 @@
         "1M RS < 70 (10)",
         "距21E% < 0 (-7.74%)",
         "距50S% < 0 (-10.84%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "AAOI",
@@ -84753,7 +85659,8 @@
         "1M RS < 70 (10)",
         "距21E% < 0 (-10.6%)",
         "距50S% < 0 (-35.89%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BJ",
@@ -84846,7 +85753,8 @@
         "1M RS < 70 (9)",
         "距21E% < 0 (-5.84%)",
         "距50S% < 0 (-9.11%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "TWLO",
@@ -84937,7 +85845,8 @@
         "1M RS < 70 (9)",
         "距21E% < 0 (-8.16%)",
         "距50S% < 0 (-20.63%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "DOW",
@@ -85028,7 +85937,8 @@
         "1M RS < 70 (9)",
         "距21E% < 0 (-7.47%)",
         "距50S% < 0 (-14.31%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "PNFP",
@@ -85121,7 +86031,8 @@
         "1M RS < 70 (9)",
         "距21E% < 0 (-5.89%)",
         "距50S% < 0 (-11.55%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EDU",
@@ -85213,7 +86124,8 @@
         "距21E% < 0 (-6.07%)",
         "距50S% < 0 (-12.92%)",
         "MOMO 熄燈/退潮 (1燈 ↓退潮(1+0))"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "KBH",
@@ -85304,7 +86216,8 @@
         "1M RS < 70 (9)",
         "距21E% < 0 (-10.78%)",
         "距50S% < 0 (-14.19%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "NVR",
@@ -85396,7 +86309,8 @@
         "1M RS < 70 (9)",
         "距21E% < 0 (-10.19%)",
         "距50S% < 0 (-15.61%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CRCL",
@@ -85488,7 +86402,8 @@
         "1M RS < 70 (9)",
         "距21E% < 0 (-6.23%)",
         "距50S% < 0 (-27.86%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "KVYO",
@@ -85578,7 +86493,8 @@
         "1M RS < 70 (8)",
         "距21E% < 0 (-10.55%)",
         "距50S% < 0 (-10.17%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FRSH",
@@ -85669,7 +86585,8 @@
         "1M RS < 70 (8)",
         "距21E% < 0 (-9.36%)",
         "距50S% < 0 (-17.1%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LYFT",
@@ -85760,7 +86677,8 @@
         "1M RS < 70 (8)",
         "距21E% < 0 (-5.17%)",
         "距50S% < 0 (-9.85%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FIG",
@@ -85852,7 +86770,8 @@
         "1M RS < 70 (8)",
         "距21E% < 0 (-11.17%)",
         "距50S% < 0 (-23.41%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "COIN",
@@ -85944,7 +86863,8 @@
         "1M RS < 70 (8)",
         "距21E% < 0 (-9.19%)",
         "距50S% < 0 (-28.24%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CAI",
@@ -86036,7 +86956,8 @@
         "1M RS < 70 (6)",
         "距21E% < 0 (-10.85%)",
         "距50S% < 0 (-32.54%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "EBAY",
@@ -86128,7 +87049,8 @@
         "1M RS < 70 (5)",
         "距21E% < 0 (-5.75%)",
         "距50S% < 0 (-12.06%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FIVE",
@@ -86221,7 +87143,8 @@
         "1M RS < 70 (5)",
         "距21E% < 0 (-4.66%)",
         "距50S% < 0 (-12.11%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CRM",
@@ -86312,7 +87235,8 @@
         "1M RS < 70 (5)",
         "距21E% < 0 (-11.4%)",
         "距50S% < 0 (-23.9%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CRDO",
@@ -86404,7 +87328,8 @@
         "1M RS < 70 (5)",
         "距21E% < 0 (-2.3%)",
         "距50S% < 0 (-23.03%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "ASO",
@@ -86493,7 +87418,8 @@
         "1M RS < 70 (4)",
         "距21E% < 0 (-3.98%)",
         "距50S% < 0 (-5.32%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LYB",
@@ -86584,7 +87510,8 @@
         "1M RS < 70 (4)",
         "距21E% < 0 (-9.56%)",
         "距50S% < 0 (-19.5%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LULU",
@@ -86675,7 +87602,8 @@
         "1M RS < 70 (4)",
         "距21E% < 0 (-7.29%)",
         "距50S% < 0 (-11.12%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "CAKE",
@@ -86764,7 +87692,8 @@
         "1M RS < 70 (3)",
         "距21E% < 0 (-5.15%)",
         "距50S% < 0 (-10.33%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "VSXY",
@@ -86855,7 +87784,8 @@
         "1M RS < 70 (3)",
         "距21E% < 0 (-5.49%)",
         "距50S% < 0 (-12.98%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "GME",
@@ -86946,7 +87876,8 @@
         "1M RS < 70 (3)",
         "距21E% < 0 (-9.17%)",
         "距50S% < 0 (-14.66%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "FISV",
@@ -87037,7 +87968,8 @@
         "1M RS < 70 (3)",
         "距21E% < 0 (-6.5%)",
         "距50S% < 0 (-9.12%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MTN",
@@ -87128,7 +88060,8 @@
         "1M RS < 70 (3)",
         "距21E% < 0 (-6.87%)",
         "距50S% < 0 (-13.28%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "THO",
@@ -87222,7 +88155,8 @@
         "1M RS < 70 (3)",
         "距21E% < 0 (-9.09%)",
         "距50S% < 0 (-13.19%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BLDR",
@@ -87313,7 +88247,8 @@
         "1M RS < 70 (3)",
         "距21E% < 0 (-12.66%)",
         "距50S% < 0 (-17.59%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "M",
@@ -87406,7 +88341,8 @@
         "1M RS < 70 (2)",
         "距21E% < 0 (-6.18%)",
         "距50S% < 0 (-15.64%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "LEN",
@@ -87497,7 +88433,8 @@
         "1M RS < 70 (2)",
         "距21E% < 0 (-15.7%)",
         "距50S% < 0 (-20.81%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HUBS",
@@ -87588,7 +88525,8 @@
         "1M RS < 70 (2)",
         "距21E% < 0 (-12.52%)",
         "距50S% < 0 (-23.98%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "HIMS",
@@ -87679,7 +88617,8 @@
         "1M RS < 70 (2)",
         "距21E% < 0 (-10.85%)",
         "距50S% < 0 (-36.23%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "WSM",
@@ -87772,7 +88711,8 @@
         "1M RS < 70 (1)",
         "距21E% < 0 (-7.73%)",
         "距50S% < 0 (-20.4%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "WRBY",
@@ -87864,7 +88804,8 @@
         "1M RS < 70 (1)",
         "距21E% < 0 (-12.12%)",
         "距50S% < 0 (-18.93%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "BLBD",
@@ -87958,7 +88899,8 @@
         "1M RS < 70 (1)",
         "距21E% < 0 (-15.41%)",
         "距50S% < 0 (-28.27%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "IBIT",
@@ -88049,7 +88991,8 @@
         "1M RS < 70 (1)",
         "距21E% < 0 (-13.54%)",
         "距50S% < 0 (-31.95%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "RH",
@@ -88141,7 +89084,8 @@
         "1M RS < 70 (1)",
         "距21E% < 0 (-28.74%)",
         "距50S% < 0 (-46.01%)"
-      ]
+      ],
+      "in_finviz": false
     },
     {
       "symbol": "MSTR",
@@ -88233,7 +89177,10 @@
         "1M RS < 70 (1)",
         "距21E% < 0 (-19.2%)",
         "距50S% < 0 (-44.7%)"
-      ]
+      ],
+      "in_finviz": false
     }
-  ]
+  ],
+  "finviz_s_count": 6,
+  "finviz_s_total": 6
 }
