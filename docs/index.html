@@ -2983,7 +2983,55 @@ function initPullToRefresh() {
   document.addEventListener('touchend', endPull, { passive: true });
   document.addEventListener('touchcancel', endPull, { passive: true });
 }
-let _momoHoldings = null, _momoCharts = null, _momoTvChart = null, _momoModalEtf = '', _momoModalSym = '', _momoModalTf = '6M', _momoModalList = [];
+let _momoHoldings = null, _momoCharts = null, _momoTvChart = null, _momoModalEtf = '', _momoModalSym = '', _momoModalTf = '6M', _momoModalList = [], _momoModalSort = 'wt';
+function setMomoModalSort(mode) {
+  _momoModalSort = mode;
+  if (_momoModalEtf) renderMomoHoldList(_momoModalEtf);
+}
+function renderMomoHoldList(etf) {
+  const listEl = document.getElementById('momoHoldList');
+  if (!listEl) return;
+  const item = ((STATE.momoRank && STATE.momoRank.items) || []).find(x => x.ticker === etf) || {};
+  const top10 = ((_momoHoldings && _momoHoldings[etf]) || []).slice();
+  if (_momoModalSort === 'rs1m') {
+    top10.sort((a, b) => {
+      const ra = Number((lookupMomoRsInfo(a.symbol, a).rs1m) ?? -1);
+      const rb = Number((lookupMomoRsInfo(b.symbol, b).rs1m) ?? -1);
+      return rb - ra;
+    });
+  } else if (_momoModalSort === 'chg') {
+    top10.sort((a, b) => Number(b.chg_1d ?? -999) - Number(a.chg_1d ?? -999));
+  } else {
+    top10.sort((a, b) => Number(b.weight_pct ?? -1) - Number(a.weight_pct ?? -1));
+  }
+  const etfCh = (_momoCharts && _momoCharts[etf]) || {};
+  const allRows = [{ symbol: etf, name: (item.name_zh || item.name_en || 'ETF 本身') + '（ETF 本身）', weight_pct: null, close: etfCh.close, chg_1d: etfCh.chg_1d }].concat(top10);
+  _momoModalList = allRows.map(r => r.symbol);
+  const sortBar = `<div style="display:flex;align-items:center;gap:5px;padding:7px 9px;border-bottom:1px solid var(--line);background:rgba(15,23,42,0.75);position:sticky;top:0;z-index:2;">
+    <span class="mut" style="font-size:10.5px;margin-right:auto;">排序</span>
+    <button type="button" class="momo-fpill ${_momoModalSort==='wt'?'active':''}" style="padding:2px 8px;font-size:10.5px;" onclick="setMomoModalSort('wt')">權重</button>
+    <button type="button" class="momo-fpill ${_momoModalSort==='rs1m'?'active':''}" style="padding:2px 8px;font-size:10.5px;" onclick="setMomoModalSort('rs1m')">RS(1M)</button>
+    <button type="button" class="momo-fpill ${_momoModalSort==='chg'?'active':''}" style="padding:2px 8px;font-size:10.5px;" onclick="setMomoModalSort('chg')">漲跌</button>
+  </div>`;
+  listEl.innerHTML = sortBar + allRows.map(r => {
+    const wt = r.weight_pct != null ? `${Number(r.weight_pct).toFixed(1)}%` : 'ETF';
+    const px = r.close != null ? `$${Number(r.close).toFixed(2)}` : '—';
+    const chg = r.chg_1d != null ? `<div class="${r.chg_1d>=0?'up':'down'}" style="font-size:10.5px;">${r.chg_1d>=0?'+':''}${Number(r.chg_1d).toFixed(2)}%</div>` : '';
+    const lv = lookupMomoLevels(r.symbol, r);
+    const ri = lookupMomoRsInfo(r.symbol, r);
+    const rs1mPill = ri.rs1m != null ? `<span class="rs-pill" style="margin-left:5px;">${ri.rs1m}</span>` : '';
+    const dotHtml = ri.dotType === 2
+      ? `<span class="rs-dot bp" style="margin-left:4px;" title="RSNHBP"></span>`
+      : (ri.dotType === 1 ? `<span class="rs-dot nh" style="margin-left:4px;" title="RSNH"></span>` : '');
+    const lvLine = lv ? `<div style="font-size:10px;color:#93c5fd;margin-top:2px;font-variant-numeric:tabular-nums;">${lv.tag} 買$${lv.bp.toFixed(2)} · <span style="color:#f472b6;">止$${lv.sl.toFixed(2)}</span></div>` : '';
+    const selCls = r.symbol === _momoModalSym ? ' sel' : '';
+    return `<button type="button" class="momo-hold-row${selCls}" data-sym="${r.symbol}" onclick="renderMomoChart('${r.symbol}')">
+      <div style="min-width:0;"><div class="momo-hold-sym" style="display:flex;align-items:center;">${r.symbol}${rs1mPill}${dotHtml}</div><div class="momo-hold-nm">${r.name||''}</div>${lvLine}</div>
+      <span class="momo-hold-wt">${wt}</span>
+      <div class="momo-hold-px">${px}${chg}</div>
+    </button>`;
+  }).join('') + (top10.length ? '' : '<div style="padding:12px;color:var(--dim);font-size:11.5px;text-align:center;">尚無該 ETF 前 10 大持股資料（將於下次排程自動更新）。</div>');
+}
 function ensureMomoModalDom() {
   if (document.getElementById('momoModalBg')) return;
   const bg = document.createElement('div');
@@ -3255,29 +3303,8 @@ async function openMomoEtfModal(etf) {
     _momoCharts = (cData && cData.charts) || {};
   }
   const top10 = _momoHoldings[etf] || [];
-  const etfCh = (_momoCharts && _momoCharts[etf]) || {};
-  const allRows = [{ symbol: etf, name: (item.name_zh || item.name_en || 'ETF 本身') + '（ETF 本身）', weight_pct: null, close: etfCh.close, chg_1d: etfCh.chg_1d }].concat(top10);
-  _momoModalList = allRows.map(r => r.symbol);
-  if (listEl) {
-    listEl.innerHTML = allRows.map(r => {
-      const wt = r.weight_pct != null ? `${Number(r.weight_pct).toFixed(1)}%` : 'ETF';
-      const px = r.close != null ? `$${Number(r.close).toFixed(2)}` : '—';
-      const chg = r.chg_1d != null ? `<div class="${r.chg_1d>=0?'up':'down'}" style="font-size:10.5px;">${r.chg_1d>=0?'+':''}${Number(r.chg_1d).toFixed(2)}%</div>` : '';
-      const lv = lookupMomoLevels(r.symbol, r);
-      const ri = lookupMomoRsInfo(r.symbol, r);
-      const rs1mPill = ri.rs1m != null ? `<span class="rs-pill" style="margin-left:5px;">${ri.rs1m}</span>` : '';
-      const dotHtml = ri.dotType === 2
-        ? `<span class="rs-dot bp" style="margin-left:4px;" title="RSNHBP"></span>`
-        : (ri.dotType === 1 ? `<span class="rs-dot nh" style="margin-left:4px;" title="RSNH"></span>` : '');
-      const lvLine = lv ? `<div style="font-size:10px;color:#93c5fd;margin-top:2px;font-variant-numeric:tabular-nums;">${lv.tag} 買$${lv.bp.toFixed(2)} · <span style="color:#f472b6;">止$${lv.sl.toFixed(2)}</span></div>` : '';
-      return `<button type="button" class="momo-hold-row" data-sym="${r.symbol}" onclick="renderMomoChart('${r.symbol}')">
-        <div style="min-width:0;"><div class="momo-hold-sym" style="display:flex;align-items:center;">${r.symbol}${rs1mPill}${dotHtml}</div><div class="momo-hold-nm">${r.name||''}</div>${lvLine}</div>
-        <span class="momo-hold-wt">${wt}</span>
-        <div class="momo-hold-px">${px}${chg}</div>
-      </button>`;
-    }).join('') + (top10.length ? '' : '<div style="padding:12px;color:var(--dim);font-size:11.5px;text-align:center;">尚無該 ETF 前 10 大持股資料（將於下次排程自動更新）。</div>');
-  }
-  const firstSym = top10.length ? top10[0].symbol : etf;
+  renderMomoHoldList(etf);
+  const firstSym = _momoModalList.length > 1 ? _momoModalList[1] : etf;
   requestAnimationFrame(() => renderMomoChart(firstSym));
 }
 document.addEventListener('keydown', e => {
