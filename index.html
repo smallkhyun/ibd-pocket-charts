@@ -620,7 +620,7 @@
   .momo-modal-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
   .momo-modal-close { width: 32px; height: 32px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); font-size: 16px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
   .momo-modal-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; }
-  .momo-hold-list { flex: 1.18; min-height: 0; overflow-y: auto; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); }
+  .momo-hold-list { flex: 0 0 auto; max-height: 268px; overflow-y: auto; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); }
   .momo-hold-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 7px 11px; border-bottom: 1px solid rgba(148,163,184,0.08); cursor: pointer; }
   .momo-hold-row:last-child { border-bottom: none; }
   .momo-hold-row:hover { background: rgba(96,165,250,0.08); }
@@ -629,7 +629,7 @@
   .momo-hold-nm { font-size: 10.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
   .momo-hold-wt { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .momo-hold-px { font-size: 12px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
-  .momo-chart-pane { flex: 0.92; min-height: 245px; display: flex; flex-direction: column; background: #090f1c; border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
+  .momo-chart-pane { flex: 1; min-height: 300px; display: flex; flex-direction: column; background: #090f1c; border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
   .momo-chart-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
   #momoChMeta { display: none; }
   @media (min-width: 860px) { #momoChMeta { display: inline; } }
