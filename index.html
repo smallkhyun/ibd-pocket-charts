@@ -1626,13 +1626,14 @@ function applyLiveQuotesToState(quotes, sess) {
     }
   });
   updated += recomputeIntradayFills(sess);
-  if (!isReg) return updated;
+  const asof = String((STATE.snap && STATE.snap.as_of_date) || '');
+  const isFreshReg = q => Boolean(q && Number(q.close) > 0 && (isReg || (q.date && asof && String(q.date) > asof)));
   if (STATE.wc) {
     ['t1', 'ibd_2w'].forEach(k => {
       (STATE.wc[k] || []).forEach(r => {
         const tk = String(r.ticker || r.sym || '').toUpperCase();
         const q = quotes[tk];
-        if (q && Number(q.close) > 0) {
+        if (isFreshReg(q)) {
           r.close = +Number(q.close).toFixed(2);
           if (q.chgPct != null && isFinite(Number(q.chgPct))) r.chg_1d = +Number(q.chgPct).toFixed(2);
           const bp = Number(r.buy_point || r.pivot || 0);
@@ -1644,22 +1645,24 @@ function applyLiveQuotesToState(quotes, sess) {
     Object.keys(quotes).forEach(tk => {
       const q = quotes[tk];
       const ch = charts[tk] || (STATE.tmlCharts || {})[tk] || (STATE.poolCharts || {})[tk];
-      if (!q || !ch || !(Number(q.close) > 0) || !Array.isArray(ch.ohlc) || !ch.ohlc.length) return;
+      if (!isFreshReg(q) || !ch || !Array.isArray(ch.ohlc) || !ch.ohlc.length) return;
       const px = +Number(q.close).toFixed(2);
       const last = ch.ohlc[ch.ohlc.length - 1];
       if (Array.isArray(last) && last.length >= 5) {
-        const idArr = Array.isArray(q.intraday) ? q.intraday.map(Number).filter(v => isFinite(v) && v > 0) : [];
+        const canUseIdOpen = q.intradayType !== 'POST' && q.intradayType !== 'PRE';
+        const idArr = (canUseIdOpen && Array.isArray(q.intraday)) ? q.intraday.map(Number).filter(v => isFinite(v) && v > 0) : [];
         const rawO = Number(q.open) > 0 ? Number(q.open) : (Number(q.regularMarketOpen) > 0 ? Number(q.regularMarketOpen) : (idArr.length ? idArr[0] : 0));
         const hasRealO = rawO > 0;
         const qo = hasRealO ? +rawO.toFixed(2) : px;
         const qh = Math.max(px, qo, Number(q.high) > 0 ? +Number(q.high).toFixed(2) : px);
         const ql = Math.min(px, qo, Number(q.low) > 0 ? +Number(q.low).toFixed(2) : px);
         const qv = Number(q.volume) > 0 ? Number(q.volume) : Number(last[5] || 0);
-        if (q.date && q.date > last[0]) {
+        if (q.date && String(q.date) > last[0]) {
           ch.ohlc.push([q.date, qo, qh, ql, px, Number(q.volume || 0)]);
           if (Array.isArray(ch.vol_ma50) && ch.vol_ma50.length) {
             ch.vol_ma50.push(ch.vol_ma50[ch.vol_ma50.length - 1]);
           }
+          updated++;
         } else {
           if (hasRealO) last[1] = qo;
           last[2] = Math.max(Number(last[2] || 0), qh);
@@ -1675,18 +1678,21 @@ function applyLiveQuotesToState(quotes, sess) {
 }
 function patchScrLiveDom(quotes, sess) {
   const isReg = sess === 'REGULAR';
+  const asof = String((STATE.snap && STATE.snap.as_of_date) || '');
+  const isFreshReg = q => Boolean(q && Number(q.close) > 0 && (isReg || (q.date && asof && String(q.date) > asof)));
   document.querySelectorAll('#tab-scr .trow[data-sym]').forEach(btn => {
     const tk = String(btn.dataset.sym || '').toUpperCase();
     const q = quotes[tk];
     if (!q) return;
+    const fresh = isFreshReg(q);
     const pxEl = btn.querySelector('.c-px');
     const chgEl = btn.querySelector('.c-chg');
     if (pxEl) {
-      const curMain = isReg && Number(q.close) > 0 ? Number(q.close) : parseFloat((pxEl.querySelector('span')?.textContent || '').replace(/[^0-9.]/g, '')) || Number(q.close || 0);
+      const curMain = fresh ? Number(q.close) : parseFloat((pxEl.querySelector('span')?.textContent || '').replace(/[^0-9.]/g, '')) || Number(q.close || 0);
       pxEl.outerHTML = buildPxCellHtml(tk, curMain);
     }
     if (chgEl) {
-      let curChg = isReg && q.chgPct != null && isFinite(Number(q.chgPct)) ? Number(q.chgPct) : null;
+      let curChg = fresh && q.chgPct != null && isFinite(Number(q.chgPct)) ? Number(q.chgPct) : null;
       if (curChg == null) {
         const raw = (chgEl.querySelector('.chg-pill')?.textContent || '').replace(/[^0-9.+-]/g, '');
         const parsed = parseFloat(raw);
@@ -1705,16 +1711,21 @@ function patchScrLiveDom(quotes, sess) {
     }
   });
   const ls = STATE._liveSeries;
-  if (isReg && ls && !ls.isWeekly && ls.cs && tvChart) {
+  if (ls && !ls.isWeekly && ls.cs && tvChart) {
     const q = quotes[String(ls.sym || '').toUpperCase()];
-    if (q && Number(q.close) > 0) {
+    if (isFreshReg(q)) {
+      if (q.date && ls.lastTime && String(q.date) > ls.lastTime) {
+        requestAnimationFrame(mountTv);
+        return;
+      }
       const px = +Number(q.close).toFixed(2);
-      const idArr = Array.isArray(q.intraday) ? q.intraday.map(Number).filter(v => isFinite(v) && v > 0) : [];
+      const canUseIdOpen = q.intradayType !== 'POST' && q.intradayType !== 'PRE';
+      const idArr = (canUseIdOpen && Array.isArray(q.intraday)) ? q.intraday.map(Number).filter(v => isFinite(v) && v > 0) : [];
       const rawO = Number(q.open) > 0 ? Number(q.open) : (Number(q.regularMarketOpen) > 0 ? Number(q.regularMarketOpen) : (idArr.length ? idArr[0] : 0));
       const o = rawO > 0 ? +rawO.toFixed(2) : px;
       const h = Math.max(px, o, Number(q.high) > 0 ? +Number(q.high).toFixed(2) : px);
       const l = Math.min(px, o, Number(q.low) > 0 ? +Number(q.low).toFixed(2) : px);
-      const t = (q.date && (!ls.lastTime || q.date >= ls.lastTime)) ? q.date : ls.lastTime;
+      const t = (q.date && (!ls.lastTime || String(q.date) >= ls.lastTime)) ? q.date : ls.lastTime;
       if (t) {
         try {
           ls.cs.update({ time: t, open: o, high: h, low: l, close: px });
