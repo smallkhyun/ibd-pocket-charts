@@ -397,32 +397,23 @@
   .tv-canvas { width: 100%; height: 100%; }
   .atrx-wrap {
     display: none;
-    height: 148px; width: 100%; margin-top: 6px; flex-shrink: 0;
+    height: 170px; width: 100%; margin-top: 6px; flex-shrink: 0;
     border-radius: 9px; overflow: hidden; background: #090f1c;
-    border: 1px solid rgba(148,163,184,0.12); position: relative;
+    border: 1px solid rgba(148,163,184,0.14); position: relative;
   }
-  @media (min-width: 960px) { .atrx-wrap { display: block; height: 158px; } }
+  @media (min-width: 960px) { .atrx-wrap { display: flex; flex-direction: column; height: 170px; } }
   @media (max-width: 959px) { #atrxBtn { display: none !important; } }
   .atrx-wrap.hidden { display: none !important; }
-  .atrx-canvas { width: 100%; height: 100%; }
-  .atrx-hud {
-    position: absolute; top: 5px; left: 8px; z-index: 6; pointer-events: none;
-    background: rgba(9, 15, 28, 0.84); border: 1px solid rgba(148, 163, 184, 0.22);
-    border-radius: 5px; padding: 2px 7px; font-size: 11px; font-weight: 700;
-    color: #cbd5e1; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 5px;
+  .atrx-bar {
+    height: 26px; padding: 0 10px; background: rgba(15, 23, 42, 0.92);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: 12px; font-weight: 700; color: #f8fafc; font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
   }
-  .atrx-tbl {
-    position: absolute; top: 6px; right: 58px; z-index: 6; pointer-events: none;
-    background: rgba(30, 41, 59, 0.90); border: 1px solid rgba(255, 255, 255, 0.32);
-    border-radius: 7px; padding: 5px 8px; font-size: 12px; line-height: 1.45;
-    color: #f8fafc; font-weight: 700; font-variant-numeric: tabular-nums;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-  }
-  .atrx-tbl table { border-collapse: collapse; }
-  .atrx-tbl th, .atrx-tbl td { padding: 2px 8px; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.16); color: #f8fafc; }
-  .atrx-tbl th { font-weight: 800; color: #ffffff; }
-  .atrx-tbl th:first-child, .atrx-tbl td:first-child { text-align: left; }
-  .atrx-tbl tr:last-child td { border-bottom: 0; }
+  .atrx-bar-r { display: inline-flex; align-items: center; gap: 10px; font-size: 11.5px; color: #f8fafc; }
+  .atrx-bar-lbl { color: #94a3b8; font-weight: 600; margin-right: 3px; }
+  .atrx-canvas { width: 100%; flex: 1; min-height: 0; }
   .v2-tv-earn-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
   .tv-e-line {
     position: absolute; top: 0; bottom: 26px; width: 0;
@@ -2194,9 +2185,8 @@ function renderScr() {
           </div>
         </div>
         <div class="atrx-wrap${STATE.showAtrx===false?' hidden':''}" id="atrxWrap">
+          <div class="atrx-bar"><span id="atrxHud"></span><span class="atrx-bar-r" id="atrxTbl"></span></div>
           <div class="atrx-canvas" id="atrxCanvas"></div>
-          <div class="atrx-hud" id="atrxHud"></div>
-          <div class="atrx-tbl" id="atrxTbl"></div>
         </div>
       </div>
     </div>`;
@@ -3009,11 +2999,11 @@ function mountTv() {
       const e2 = allBars.length >= 380 ? calcExt(504) : null;
       const e5 = allBars.length >= 900 ? calcExt(1260) : null;
       const f2 = v => v == null ? '—' : v.toFixed(2);
-      let rowsT = `<tr><th>Period</th><th>Max</th><th>Min</th></tr>`;
-      rowsT += `<tr><td>1Y</td><td>${e1 ? f2(e1.max) : '—'}</td><td>${e1 ? f2(e1.min) : '—'}</td></tr>`;
-      if (e2) rowsT += `<tr><td>2Y</td><td>${f2(e2.max)}</td><td>${f2(e2.min)}</td></tr>`;
-      if (e5) rowsT += `<tr><td>5Y</td><td>${f2(e5.max)}</td><td>${f2(e5.min)}</td></tr>`;
-      atrxTbl.innerHTML = `<table>${rowsT}</table>`;
+      const segs = [];
+      segs.push(`<span><span class="atrx-bar-lbl">1Y Max</span>${e1 ? f2(e1.max) : '—'}</span><span><span class="atrx-bar-lbl">Min</span>${e1 ? f2(e1.min) : '—'}</span>`);
+      if (e2) segs.push(`<span><span class="atrx-bar-lbl">2Y</span>${f2(e2.max)} / ${f2(e2.min)}</span>`);
+      if (e5) segs.push(`<span><span class="atrx-bar-lbl">5Y</span>${f2(e5.max)} / ${f2(e5.min)}</span>`);
+      atrxTbl.innerHTML = segs.join('');
     }
 
     const aw = atrxEl.clientWidth || w, ah = atrxEl.clientHeight || 112;
