@@ -1648,13 +1648,18 @@ function applyLiveQuotesToState(quotes, sess) {
       const px = +Number(q.close).toFixed(2);
       const last = ch.ohlc[ch.ohlc.length - 1];
       if (Array.isArray(last) && last.length >= 5) {
+        const qo = Number(q.open) > 0 ? +Number(q.open).toFixed(2) : px;
+        const qh = Math.max(px, qo, Number(q.high) > 0 ? +Number(q.high).toFixed(2) : px);
+        const ql = Math.min(px, qo, Number(q.low) > 0 ? +Number(q.low).toFixed(2) : px);
+        const qv = Number(q.volume) > 0 ? Number(q.volume) : Number(last[5] || 0);
         if (q.date && q.date > last[0]) {
-          ch.ohlc.push([q.date, px, px, px, px, Number(q.volume || 0)]);
+          ch.ohlc.push([q.date, qo, qh, ql, px, Number(q.volume || 0)]);
         } else {
+          if (Number(q.open) > 0) last[1] = qo;
+          last[2] = Math.max(Number(last[2] || 0), qh);
+          last[3] = Number(last[3]) > 0 ? Math.min(Number(last[3]), ql) : ql;
           last[4] = px;
-          if (px > last[2]) last[2] = px;
-          if (px < last[3]) last[3] = px;
-          if (Number(q.volume) > 0) last[5] = Number(q.volume);
+          if (Number(q.volume) > 0) last[5] = qv;
         }
         ch.close = px;
       }
@@ -1693,6 +1698,27 @@ function patchScrLiveDom(quotes, sess) {
       }
     }
   });
+  const ls = STATE._liveSeries;
+  if (isReg && ls && !ls.isWeekly && ls.cs && tvChart) {
+    const q = quotes[String(ls.sym || '').toUpperCase()];
+    if (q && Number(q.close) > 0) {
+      const px = +Number(q.close).toFixed(2);
+      const o = Number(q.open) > 0 ? +Number(q.open).toFixed(2) : px;
+      const h = Math.max(px, o, Number(q.high) > 0 ? +Number(q.high).toFixed(2) : px);
+      const l = Math.min(px, o, Number(q.low) > 0 ? +Number(q.low).toFixed(2) : px);
+      const t = (q.date && (!ls.lastTime || q.date >= ls.lastTime)) ? q.date : ls.lastTime;
+      if (t) {
+        try {
+          ls.cs.update({ time: t, open: o, high: h, low: l, close: px });
+          ls.lastTime = t;
+          if (typeof ls.setHud === 'function') {
+            ls.setHud({ open: o, high: h, low: l, close: px, volume: Number(q.volume || 0) }, { close: ls.prevClose || o });
+          }
+          if (typeof STATE.syncOverlays === 'function') STATE.syncOverlays();
+        } catch(_) {}
+      }
+    }
+  }
 }
 async function fetchCfLiveQuotes(isManual) {
   if (_cfLiveInFlight) return;
@@ -3253,7 +3279,7 @@ function mountTv() {
       scaleMargins: { top: 0.16, bottom: 0.24 },
     },
     timeScale: { borderColor:'rgba(173,201,235,0.14)', timeVisible:false, rightOffset:rightPad, rightBarStaysOnScroll:false },
-    handleScroll: { mouseWheel:true, pressedMouseMove:true, horzTouchDrag:true, vertTouchDrag:false },
+    handleScroll: { mouseWheel:true, pressedMouseMove:true, horzTouchDrag:true, vertTouchDrag:true },
     handleScale: { axisPressedMouseMove:true, mouseWheel:true, pinch:true },
   });
 
@@ -3263,6 +3289,7 @@ function mountTv() {
     priceLineVisible:true, priceLineWidth:1, priceLineStyle:LWC.LineStyle.Dotted, lastValueVisible:true,
   });
   cs.setData(viewBars.map(b => ({ time:b.time, open:b.open, high:b.high, low:b.low, close:b.close })));
+  STATE._liveSeries = { sym: x.sym, isWeekly, cs, lastTime: lastBar ? lastBar.time : '', prevClose: viewBars.length >= 2 ? viewBars[viewBars.length - 2].close : (lastBar ? lastBar.open : 0), setHud, atrPct };
   if (x.pivot > 0) {
     cs.createPriceLine({ price:x.pivot, color:'#f8fafc', lineWidth:1, lineStyle:LWC.LineStyle.Dashed, axisLabelVisible:true, title:'' });
     bpTag.textContent = STATE.scrPool === 'pos' ? '均價' : '買點';
