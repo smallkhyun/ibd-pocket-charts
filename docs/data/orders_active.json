@@ -266,45 +266,27 @@
     },
     {
       "date": "2026-12-21",
-      "orderId": "PM-20261221-FTNT-B1",
       "ticker": "FTNT",
-      "symbol": "FTNT",
-      "side": "BUY",
       "order_type": "BUY_STP_LMT",
-      "type": "STP_LMT",
       "qty": 31,
       "trigger": 190.01,
       "limit_price": 190.96,
       "initial_sl": 177.59,
-      "stopPrice": 190.01,
-      "limitPrice": 190.96,
-      "initialStopLoss": 177.59,
-      "stopLossPct": -7.0,
-      "oco_group": "FTNT-ENTRY-1221",
       "status": "PENDING",
       "tag": "AI新倉",
-      "note": "黃燈常態首倉 #1(5.89%/風險 0.385%)｜TML #1 網路資安 BUG 6燈滿貫｜RSNHBP + HV1 + PP｜MIN(2R,+10%) 減半 $209.01"
+      "note": "觸價 $190.01 限價 $190.96｜硬止損 $177.59 (-6.54% vs 觸價 / -7.00% vs 限價)｜MIN(2R,+10%) 減半 $209.01｜預估曝險 5.89% / 風險 0.385%（黃燈常態首倉｜TML #1｜網路資安 BUG 6燈滿貫｜RSNHBP + HV1 + PP）"
     },
     {
       "date": "2026-12-21",
-      "orderId": "PM-20261221-NTAP-B1",
       "ticker": "NTAP",
-      "symbol": "NTAP",
-      "side": "BUY",
       "order_type": "BUY_STP_LMT",
-      "type": "STP_LMT",
       "qty": 19,
       "trigger": 209.06,
       "limit_price": 210.11,
       "initial_sl": 195.4,
-      "stopPrice": 209.06,
-      "limitPrice": 210.11,
-      "initialStopLoss": 195.4,
-      "stopLossPct": -7.0,
-      "oco_group": "NTAP-ENTRY-1221",
       "status": "PENDING",
       "tag": "AI新倉",
-      "note": "黃燈解鎖常態檔 #2(3.97%/風險 0.259%)｜數位基建 IDGT 5燈共振｜Base 1｜距買點 -5.26% 突破成交｜MIN(2R,+10%) 減半 $229.97"
+      "note": "觸價 $209.06 限價 $210.11｜硬止損 $195.40 (-6.53% vs 觸價 / -7.00% vs 限價)｜MIN(2R,+10%) 減半 $229.97｜預估曝險 3.97% / 風險 0.259%（黃燈解鎖常態檔｜數位基建 IDGT 5燈共振｜Base 1｜EPS +50% / 營收 +35%｜PP）"
     }
   ],
   "skipped_candidates": [
@@ -329,5 +311,5 @@
       "reason": "距買點 -6.30%，且已配置同族群資安領袖 FTNT，列觀察候補"
     }
   ],
-  "sha256": "da3edf12735dcdd5bb6f2f7b50f03e3677ef2b986761b86eb6f90add527b8dba"
+  "sha256": "37415f86309019b4814a5dba05644947904ad2ab547c519da8f6d0c20f0b2278"
 }
