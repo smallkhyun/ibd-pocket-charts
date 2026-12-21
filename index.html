@@ -395,6 +395,31 @@
 
   .tv-wrap { flex: 1; min-height: 0; width: 100%; border-radius: 9px; overflow: hidden; background: #090f1c; border: 1px solid rgba(148,163,184,0.12); position: relative; }
   .tv-canvas { width: 100%; height: 100%; }
+  .atrx-wrap {
+    height: 112px; width: 100%; margin-top: 5px; flex-shrink: 0;
+    border-radius: 9px; overflow: hidden; background: #090f1c;
+    border: 1px solid rgba(148,163,184,0.12); position: relative;
+  }
+  @media (min-width: 960px) { .atrx-wrap { height: 146px; margin-top: 6px; } }
+  .atrx-wrap.hidden { display: none; }
+  .atrx-canvas { width: 100%; height: 100%; }
+  .atrx-hud {
+    position: absolute; top: 4px; left: 6px; z-index: 6; pointer-events: none;
+    background: rgba(9, 15, 28, 0.84); border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 5px; padding: 2px 6px; font-size: 10px; font-weight: 700;
+    color: #cbd5e1; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .atrx-tbl {
+    position: absolute; top: 4px; right: 56px; z-index: 6; pointer-events: none;
+    background: rgba(68, 72, 82, 0.86); border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 5px; padding: 2px 5px; font-size: 9.5px; line-height: 1.3;
+    color: #FF9800; font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .atrx-tbl table { border-collapse: collapse; }
+  .atrx-tbl th, .atrx-tbl td { padding: 1px 4px; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.14); }
+  .atrx-tbl th:first-child, .atrx-tbl td:first-child { text-align: left; }
+  .atrx-tbl tr:last-child td { border-bottom: 0; }
+  @media (max-width: 959px) { .atrx-tbl { font-size: 9px; right: 48px; padding: 1px 4px; } }
   .v2-tv-earn-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
   .tv-e-line {
     position: absolute; top: 0; bottom: 26px; width: 0;
@@ -1150,6 +1175,7 @@ const STATE = {
   selTk: 'VCEL',
   tf: '3M',
   isLog: true,
+  showAtrx: (() => { try { return localStorage.getItem('pm_show_atrx') !== '0'; } catch(_) { return true; } })(),
   posFilt: 'all',
   secMode: 'all',
   ordTab: 'active',
@@ -1163,7 +1189,7 @@ const STATE = {
   poolCharts: {}, poolShardsLoaded: {}, poolShardsPending: {},
   customWl: null, customWlRemote: null, actOpenSym: '',
 };
-let tvChart = null, tvRo = null;
+let tvChart = null, tvRo = null, atrxChart = null, atrxRo = null;
 
 const TITLES = { scr:'選股雷達', war:'市場總覽', pos:'部位控管', ord:'掛單終端', cal:'交易月曆', rev:'復盤報表', rul:'交易規則' };
 const TIER_MAP = {
@@ -1989,7 +2015,7 @@ function onPoolSearch(val) {
     const actOpenCls = (STATE.actOpenSym && STATE.actOpenSym === String(x.sym || '').toUpperCase()) ? ' act-open' : '';
     return `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}${actOpenCls}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
     <span role="button" tabindex="0" class="trow-act${inWl?' in-wl':''}" title="${inWl?'自自選移除':'加入自選'}" onclick="toggleQuickWl(event,'${x.sym}')">${inWl?'✓':'+'}</span>
-    <div class="sym-spark-cell"><div class="sym-info"><div class="sym"><span class="sym-tap" onclick="toggleSymAct(event,'${x.sym}')">${x.sym}</span><span class="rs-pill m12" title="RS(12M)">${x.rs}</span><span class="rs-pill" title="RS(1M)">${x.rs1m}</span>${rsDotMini(x.rsDot)}</div><div class="ind">${x.ind}${x.dt?' · '+x.dt:''}</div></div>${buildSparkSvg(x.sym, x.spark)}</div>
+    <div class="sym-spark-cell"><div class="sym-info"><div class="sym"><span class="sym-tap" onclick="toggleSymAct(event,'${x.sym}')">${x.sym}</span><span class="rs-pill m12" title="RS(12M)">${isFinite(Number(x.rs))?Math.round(Number(x.rs)):x.rs}</span><span class="rs-pill" title="RS(1M)">${isFinite(Number(x.rs1m))?Math.round(Number(x.rs1m)):x.rs1m}</span>${rsDotMini(x.rsDot)}</div><div class="ind">${x.ind}${x.dt?' · '+x.dt:''}</div></div>${buildSparkSvg(x.sym, x.spark)}</div>
     <div class="num">${x.close>0?'$'+x.close.toFixed(2):'—'}</div>
     <div class="num ${x.chg==null?'mut':(x.chg>=0?'up':'dn')}">${x.chg==null?'—':fmtPct(x.chg)}</div>
     <div class="num ${x.dist==null?'mut':(x.dist>0?'up':(inZone(x.dist)?'blu':'mut'))}">${x.dist==null?'—':fmtPct(x.dist)}</div>
@@ -2054,7 +2080,7 @@ function renderScr() {
     const actOpenCls = (STATE.actOpenSym && STATE.actOpenSym === String(x.sym || '').toUpperCase()) ? ' act-open' : '';
     return `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}${actOpenCls}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
     ${actBtn}
-    <div class="sym-spark-cell"><div class="sym-info"><div class="sym"><span class="sym-tap" onclick="toggleSymAct(event,'${x.sym}')">${x.sym}</span><span class="rs-pill m12" title="RS(12M)">${x.rs}</span><span class="rs-pill" title="RS(1M)">${x.rs1m}</span>${rsDotHtml(x.sym, x.rsDot)}</div><div class="ind">${isTml||isCustomWl ? x.ind : `${x.ind}${x.dt ? ' · ' + x.dt : ''}`}</div></div>${buildSparkSvg(x.sym, x.spark)}</div>
+    <div class="sym-spark-cell"><div class="sym-info"><div class="sym"><span class="sym-tap" onclick="toggleSymAct(event,'${x.sym}')">${x.sym}</span><span class="rs-pill m12" title="RS(12M)">${isFinite(Number(x.rs))?Math.round(Number(x.rs)):x.rs}</span><span class="rs-pill" title="RS(1M)">${isFinite(Number(x.rs1m))?Math.round(Number(x.rs1m)):x.rs1m}</span>${rsDotHtml(x.sym, x.rsDot)}</div><div class="ind">${isTml||isCustomWl ? x.ind : `${x.ind}${x.dt ? ' · ' + x.dt : ''}`}</div></div>${buildSparkSvg(x.sym, x.spark)}</div>
     <div class="num">${x.close>0?'$'+x.close.toFixed(2):'—'}</div>
     <div class="num ${x.chg==null?'mut':(x.chg>=0?'up':'dn')}">${x.chg==null?'—':fmtPct(x.chg)}</div>
     <div class="num ${x.dist==null?'mut':(x.dist>0?'up':(inZone(x.dist)?'blu':'mut'))}">${x.dist==null?'—':fmtPct(x.dist)}</div>
@@ -2133,6 +2159,7 @@ function renderScr() {
         <div class="chart-head">
           <span style="display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;"><span class="ch-sym" id="chSym">${STATE.selTk}</span><span id="chEarn">${earnBadgeHtml(lookupEarnDate(STATE.selTk))}</span><span id="chPat" class="pill pill-dim" style="display:none;white-space:nowrap;"></span></span>
           <span style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0;">
+            <button type="button" class="zoom-btn${STATE.showAtrx!==false?' active':''}" id="atrxBtn" onclick="toggleAtrx()" style="${STATE.showAtrx!==false?'color:#60a5fa;border-color:rgba(96,165,250,.55);background:rgba(96,165,250,.14);':''}">ATRX</button>
             <button type="button" class="zoom-btn${STATE.showPattern!==false?' active':''}" id="patBtn" onclick="togglePattern()" style="${STATE.showPattern!==false?'color:#92c183;border-color:rgba(146,193,131,.55);background:rgba(146,193,131,.12);':''}">型態</button>
             <button type="button" class="zoom-btn" onclick="toggleZoom()" id="zoomBtn">放大</button>
           </span>
@@ -2162,6 +2189,11 @@ function renderScr() {
             <button type="button" class="tv-al-btn on" id="btnAuto" onclick="event.stopPropagation();tvAuto();">A</button>
             <button type="button" class="tv-al-btn ${STATE.isLog?'on':''}" id="btnLog" onclick="event.stopPropagation();tvToggleLog();">L</button>
           </div>
+        </div>
+        <div class="atrx-wrap${STATE.showAtrx===false?' hidden':''}" id="atrxWrap">
+          <div class="atrx-canvas" id="atrxCanvas"></div>
+          <div class="atrx-hud" id="atrxHud"></div>
+          <div class="atrx-tbl" id="atrxTbl"></div>
         </div>
       </div>
     </div>`;
@@ -2241,6 +2273,58 @@ function selectScrTk(sym) {
   const chEarn = document.getElementById('chEarn');
   if (chEarn) chEarn.innerHTML = earnBadgeHtml(lookupEarnDate(sym));
   requestAnimationFrame(mountTv);
+}
+function toggleAtrx() {
+  STATE.showAtrx = STATE.showAtrx === false ? true : false;
+  try { localStorage.setItem('pm_show_atrx', STATE.showAtrx ? '1' : '0'); } catch(_) {}
+  const b = document.getElementById('atrxBtn');
+  if (b) {
+    const on = STATE.showAtrx !== false;
+    b.classList.toggle('active', on);
+    b.style.color = on ? '#60a5fa' : '';
+    b.style.borderColor = on ? 'rgba(96,165,250,.55)' : '';
+    b.style.background = on ? 'rgba(96,165,250,.14)' : '';
+  }
+  const w = document.getElementById('atrxWrap');
+  if (w) w.classList.toggle('hidden', STATE.showAtrx === false);
+  requestAnimationFrame(mountTv);
+}
+function computeAtrxSeries(bars, atrLen = 14, maLen = 50) {
+  const n = bars.length;
+  const out = new Array(n).fill(null);
+  if (n < Math.max(atrLen, maLen)) return out;
+  const tr = new Array(n);
+  for (let i = 0; i < n; i++) {
+    const h = Number(bars[i].high), l = Number(bars[i].low);
+    if (i === 0) tr[i] = h - l;
+    else {
+      const pc = Number(bars[i - 1].close);
+      tr[i] = Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc));
+    }
+  }
+  // Wilder RMA (exact ta.rma in Pine v5)
+  const atr = new Array(n).fill(null);
+  let sumTr = 0;
+  for (let i = 0; i < atrLen; i++) sumTr += tr[i];
+  atr[atrLen - 1] = sumTr / atrLen;
+  for (let i = atrLen; i < n; i++) {
+    atr[i] = (atr[i - 1] * (atrLen - 1) + tr[i]) / atrLen;
+  }
+  // SMA50 of Close
+  let sumC = 0;
+  for (let i = 0; i < n; i++) {
+    const c = Number(bars[i].close);
+    sumC += c;
+    if (i >= maLen) sumC -= Number(bars[i - maLen].close);
+    if (i >= maLen - 1 && atr[i] != null && c > 0) {
+      const ma = sumC / maLen;
+      const atrPct = atr[i] / c;
+      if (ma > 0 && atrPct > 0) {
+        out[i] = ((c / ma) - 1.0) / atrPct;
+      }
+    }
+  }
+  return out;
 }
 function togglePattern() {
   STATE.showPattern = STATE.showPattern === false ? true : false;
@@ -2581,6 +2665,11 @@ function tvAuto() {
   tvChart.priceScale('right').applyOptions({ autoScale: true });
   tvChart.timeScale().applyOptions({ rightOffset: rp });
   tvChart.timeScale().setVisibleLogicalRange({ from: -1, to: n - 1 + rp });
+  if (atrxChart) {
+    atrxChart.priceScale('right').applyOptions({ autoScale: true });
+    atrxChart.timeScale().applyOptions({ rightOffset: rp });
+    atrxChart.timeScale().setVisibleLogicalRange({ from: -1, to: n - 1 + rp });
+  }
   if (typeof STATE.syncOverlays === 'function') setTimeout(STATE.syncOverlays, 30);
 }
 function tvToggleLog() {
@@ -2641,7 +2730,13 @@ async function loadPoolShardFor(sym) {
 function mountTv() {
   if (tvRo) { tvRo.disconnect(); tvRo = null; }
   if (tvChart) { tvChart.remove(); tvChart = null; }
+  if (atrxRo) { atrxRo.disconnect(); atrxRo = null; }
+  if (atrxChart) { atrxChart.remove(); atrxChart = null; }
   const el = document.getElementById('tvCanvas');
+  const atrxWrap = document.getElementById('atrxWrap');
+  const atrxEl = document.getElementById('atrxCanvas');
+  const atrxHud = document.getElementById('atrxHud');
+  const atrxTbl = document.getElementById('atrxTbl');
   if (!el) return;
   const rows = getScrRows();
   const x = rows.find(r => r.sym === STATE.selTk) || rows[0];
@@ -2650,8 +2745,10 @@ function mountTv() {
   const LWC = window.LightweightCharts;
   const bpTag = document.getElementById('bpTag'), slTag = document.getElementById('slTag'), rsTip = document.getElementById('rsTip'), volBadge = document.getElementById('volBadge'), hud = document.getElementById('tvHud'), earnLayer = document.getElementById('earnLayer');
   el.innerHTML = ''; if (hud) hud.innerHTML = ''; if (earnLayer) earnLayer.innerHTML = '';
+  if (atrxEl) atrxEl.innerHTML = ''; if (atrxHud) atrxHud.innerHTML = ''; if (atrxTbl) atrxTbl.innerHTML = '';
   bpTag.style.display = slTag.style.display = rsTip.style.display = volBadge.style.display = 'none';
   if (!ch || !ch.ohlc || !ch.ohlc.length) {
+    if (atrxWrap) atrxWrap.classList.add('hidden');
     const sk = getPoolShardKey(x.sym);
     const failedRecent = STATE.poolShardsFailed && (Date.now() - (STATE.poolShardsFailed[sk] || 0) < 15000);
     if (!STATE.poolShardsLoaded[sk] && !failedRecent) {
@@ -2851,7 +2948,7 @@ function mountTv() {
       const yRs = rsSeries.priceToCoordinate(lastRs);
       const xEnd = tvChart.timeScale().logicalToCoordinate(viewBars.length - 1);
       if (yRs != null && xEnd != null && xEnd < el.clientWidth - axisW - 22) {
-        rsTip.textContent = String(x.rs);
+        rsTip.textContent = String(isFinite(Number(x.rs)) ? Math.round(Number(x.rs)) : x.rs);
         rsTip.style.left = Math.round(xEnd + 8) + 'px';
         rsTip.style.top = Math.round(yRs) + 'px';
         rsTip.style.display = 'block';
@@ -2861,11 +2958,144 @@ function mountTv() {
   tvChart.timeScale().setVisibleLogicalRange({ from:-1, to:viewBars.length - 1 + rightPad });
   setTimeout(syncOverlays, 45);
   STATE.syncOverlays = syncOverlays;
-  tvChart.timeScale().subscribeVisibleLogicalRangeChange(syncOverlays);
+
+  // ── ATRX Sub-pane (ATR% Multiple History, exact Pine v5 port) ──
+  const showAtrxPane = STATE.showAtrx !== false && atrxWrap && atrxEl;
+  if (atrxWrap) atrxWrap.classList.toggle('hidden', !showAtrxPane);
+  let atrxByTime = null;
+  let setAtrxHud = () => {};
+  if (showAtrxPane) {
+    const atrxFull = computeAtrxSeries(allBars, 14, 50);
+    const fullMap = new Map();
+    for (let i = 0; i < allBars.length; i++) {
+      if (atrxFull[i] != null) fullMap.set(allBars[i].time, atrxFull[i]);
+    }
+    // Map to viewBars (for 1Y weekly, pick the last daily ATRX inside each week)
+    let viewAtrx = [];
+    if (!isWeekly) {
+      viewAtrx = viewBars.map(b => ({ time: b.time, val: fullMap.has(b.time) ? fullMap.get(b.time) : null }));
+    } else {
+      const wkAtrx = new Map();
+      for (let i = 0; i < allBars.length; i++) {
+        if (atrxFull[i] == null) continue;
+        const dt = new Date(allBars[i].time + 'T00:00:00Z');
+        dt.setUTCDate(dt.getUTCDate() - ((dt.getUTCDay() + 6) % 7));
+        wkAtrx.set(dt.toISOString().slice(0, 10), atrxFull[i]);
+      }
+      viewAtrx = viewBars.map(b => ({ time: b.time, val: wkAtrx.has(b.time) ? wkAtrx.get(b.time) : null }));
+    }
+    atrxByTime = new Map(viewAtrx.map(d => [d.time, d.val]));
+    const lastAtrxObj = [...viewAtrx].reverse().find(d => d.val != null);
+    setAtrxHud = val => {
+      if (!atrxHud) return;
+      if (val == null) { atrxHud.innerHTML = '<span>ATRX</span><span class="mut">—</span>'; return; }
+      const col = val >= 6 ? '#4CAF50' : (val <= -4 ? '#F23645' : (val < 0 ? '#F23645' : '#2962FF'));
+      const badge = val >= 6 ? ' ●延展' : (val <= -4 ? ' ●超跌' : '');
+      atrxHud.innerHTML = `<span>ATRX</span><strong style="color:${col}">${val.toFixed(2)}${badge}</strong>`;
+    };
+    setAtrxHud(lastAtrxObj ? lastAtrxObj.val : null);
+
+    // 1Y / 2Y / 5Y Max & Min table (only show periods with available bars)
+    const calcExt = nBars => {
+      const slice = atrxFull.slice(-nBars).filter(v => v != null);
+      if (!slice.length) return null;
+      return { max: Math.max(...slice), min: Math.min(...slice) };
+    };
+    if (atrxTbl) {
+      const e1 = calcExt(252);
+      const e2 = allBars.length >= 380 ? calcExt(504) : null;
+      const e5 = allBars.length >= 900 ? calcExt(1260) : null;
+      const f2 = v => v == null ? '—' : v.toFixed(2);
+      let rowsT = `<tr><th>Period</th><th>Max</th><th>Min</th></tr>`;
+      rowsT += `<tr><td>1Y</td><td>${e1 ? f2(e1.max) : '—'}</td><td>${e1 ? f2(e1.min) : '—'}</td></tr>`;
+      if (e2) rowsT += `<tr><td>2Y</td><td>${f2(e2.max)}</td><td>${f2(e2.min)}</td></tr>`;
+      if (e5) rowsT += `<tr><td>5Y</td><td>${f2(e5.max)}</td><td>${f2(e5.min)}</td></tr>`;
+      atrxTbl.innerHTML = `<table>${rowsT}</table>`;
+    }
+
+    const aw = atrxEl.clientWidth || w, ah = atrxEl.clientHeight || 112;
+    atrxChart = LWC.createChart(atrxEl, {
+      width: aw, height: ah,
+      layout: { background: { type:'solid', color:'#090f1c' }, textColor:'#cbd5e1', fontSize: window.innerWidth >= 860 ? 11.5 : 10 },
+      grid: { vertLines: { color:'rgba(148,163,184,0.05)' }, horzLines: { color:'rgba(148,163,184,0.05)' } },
+      crosshair: {
+        mode: LWC.CrosshairMode.Normal,
+        vertLine: { color:'rgba(173,201,235,0.35)', width:1, style:LWC.LineStyle.Dashed, labelVisible:false },
+        horzLine: { color:'rgba(173,201,235,0.35)', width:1, style:LWC.LineStyle.Dashed, labelBackgroundColor:'#1e293b' },
+      },
+      rightPriceScale: { autoScale: true, borderColor:'rgba(173,201,235,0.14)', scaleMargins: { top: 0.12, bottom: 0.12 } },
+      timeScale: { visible: false, borderColor:'rgba(173,201,235,0.14)', rightOffset: rightPad, rightBarStaysOnScroll: false },
+      handleScroll: { mouseWheel:true, pressedMouseMove:true, horzTouchDrag:true, vertTouchDrag:false },
+      handleScale: { axisPressedMouseMove:true, mouseWheel:true, pinch:true },
+    });
+    const atrxSeries = atrxChart.addLineSeries({
+      lineWidth: 2, priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: true,
+    });
+    const linePts = viewAtrx.map(d => d.val == null
+      ? { time: d.time }
+      : { time: d.time, value: Number(d.val.toFixed(2)), color: d.val < 0 ? '#F23645' : '#2962FF' });
+    atrxSeries.setData(linePts);
+
+    // Horizontal reference lines: 10(red), 8(orange), 6(yellow), 4(white), 0(gray), -4(white)
+    [
+      [10, '#F23645'], [8, '#FF9800'], [6, '#FDD835'],
+      [4, 'rgba(255,255,255,0.68)'], [0, '#787B86'], [-4, 'rgba(255,255,255,0.68)'],
+    ].forEach(([lvl, col]) => {
+      atrxSeries.createPriceLine({ price: lvl, color: col, lineWidth: 1, lineStyle: LWC.LineStyle.Solid, axisLabelVisible: false, title: '' });
+    });
+
+    // Threshold markers: green circle >= 6, red circle <= -4
+    const atrxMarks = [];
+    viewAtrx.forEach(d => {
+      if (d.val == null) return;
+      if (d.val >= 6.0) atrxMarks.push({ time: d.time, position: 'inBar', shape: 'circle', color: '#4CAF50', size: 0.6 });
+      else if (d.val <= -4.0) atrxMarks.push({ time: d.time, position: 'inBar', shape: 'circle', color: '#F23645', size: 0.6 });
+    });
+    if (atrxMarks.length) atrxSeries.setMarkers(atrxMarks);
+    atrxChart.timeScale().setVisibleLogicalRange({ from:-1, to:viewBars.length - 1 + rightPad });
+
+    // Bi-directional timeScale sync between main K-line chart and ATRX sub-pane
+    let _syncLock = false;
+    tvChart.timeScale().subscribeVisibleLogicalRangeChange(r => {
+      syncOverlays();
+      if (_syncLock || !atrxChart || !r) return;
+      _syncLock = true;
+      try { atrxChart.timeScale().setVisibleLogicalRange(r); } catch(_) {}
+      _syncLock = false;
+    });
+    atrxChart.timeScale().subscribeVisibleLogicalRangeChange(r => {
+      if (_syncLock || !tvChart || !r) return;
+      _syncLock = true;
+      try { tvChart.timeScale().setVisibleLogicalRange(r); syncOverlays(); } catch(_) {}
+      _syncLock = false;
+    });
+    atrxChart.subscribeCrosshairMove(param => {
+      if (!param || !param.time) { setAtrxHud(lastAtrxObj ? lastAtrxObj.val : null); return; }
+      if (atrxByTime && atrxByTime.has(param.time)) setAtrxHud(atrxByTime.get(param.time));
+    });
+    if (typeof ResizeObserver !== 'undefined') {
+      atrxRo = new ResizeObserver(() => {
+        if (atrxChart && atrxEl.clientWidth > 0 && atrxEl.clientHeight > 0) {
+          atrxChart.applyOptions({ width: atrxEl.clientWidth, height: atrxEl.clientHeight });
+        }
+      });
+      atrxRo.observe(atrxEl);
+    }
+  } else {
+    tvChart.timeScale().subscribeVisibleLogicalRangeChange(syncOverlays);
+  }
   tvChart.subscribeCrosshairMove(param => {
-    if (!param || !param.time) { setHud(lastBar, viewBars[viewBars.length-2]); return; }
+    if (!param || !param.time) {
+      setHud(lastBar, viewBars[viewBars.length-2]);
+      if (atrxByTime) {
+        const lv = lastBar ? atrxByTime.get(lastBar.time) : null;
+        setAtrxHud(lv != null ? lv : null);
+      }
+      return;
+    }
     const idx = byTime.get(param.time);
     if (idx !== undefined) setHud(viewBars[idx], idx > 0 ? viewBars[idx-1] : null);
+    if (atrxByTime && atrxByTime.has(param.time)) setAtrxHud(atrxByTime.get(param.time));
   });
   if (typeof ResizeObserver !== 'undefined') {
     tvRo = new ResizeObserver(() => {
@@ -4570,9 +4800,12 @@ function renderMomoHoldList(etf) {
     top10.sort((a, b) => {
       const raInfo = lookupMomoRsInfo(a.symbol, a);
       const rbInfo = lookupMomoRsInfo(b.symbol, b);
-      const ra = Number((sortIs12m ? raInfo.rs12 : raInfo.rs1m) ?? -1);
-      const rb = Number((sortIs12m ? rbInfo.rs12 : rbInfo.rs1m) ?? -1);
-      return rb - ra;
+      const p1a = Number((sortIs12m ? raInfo.rs12 : raInfo.rs1m) ?? -1);
+      const p1b = Number((sortIs12m ? rbInfo.rs12 : rbInfo.rs1m) ?? -1);
+      if (p1b !== p1a) return p1b - p1a;
+      const p2a = Number((sortIs12m ? raInfo.rs1m : raInfo.rs12) ?? -1);
+      const p2b = Number((sortIs12m ? rbInfo.rs1m : rbInfo.rs12) ?? -1);
+      return p2b - p2a;
     });
   } else if (_momoModalSort === 'chg') {
     top10.sort((a, b) => Number(b.chg_1d ?? -999) - Number(a.chg_1d ?? -999));
@@ -4584,10 +4817,10 @@ function renderMomoHoldList(etf) {
   _momoModalList = allRows.map(r => r.symbol);
   const sortBar = `<div style="display:flex;align-items:center;gap:4px;padding:7px 9px;border-bottom:1px solid var(--line);background:#0d1526;position:sticky;top:0;z-index:6;flex-wrap:nowrap;">
     <span class="mut" style="font-size:10.5px;margin-right:auto;white-space:nowrap;">排序</span>
-    <button type="button" class="rs-sw${is12m?' m12':''}" onclick="toggleMomoRsMode()" title="切換 1M / 12M RS">${is12m?'12M':'1M'}</button>
     <button type="button" class="spark-sw" onclick="toggleMomoSparkMode()" title="切換小線圖區間 1M / 2M">${STATE.sparkMode==='1M'?'1M線':'2M線'}</button>
     <button type="button" class="momo-fpill ${_momoModalSort==='wt'?'active':''}" style="padding:2px 6px;font-size:10.5px;" onclick="setMomoModalSort('wt')">權重</button>
-    <button type="button" class="momo-fpill ${(_momoModalSort==='rs1m'||_momoModalSort==='rs')?'active':''}" style="padding:2px 6px;font-size:10.5px;" onclick="setMomoModalSort('${is12m?'rs':'rs1m'}')">RS</button>
+    <button type="button" class="momo-fpill ${_momoModalSort==='rs'?'active':''}" style="padding:2px 6px;font-size:10.5px;color:#60a5fa;" onclick="setMomoModalSort('rs')">12M</button>
+    <button type="button" class="momo-fpill ${_momoModalSort==='rs1m'?'active':''}" style="padding:2px 6px;font-size:10.5px;color:var(--purple);" onclick="setMomoModalSort('rs1m')">1M</button>
     <button type="button" class="momo-fpill ${_momoModalSort==='chg'?'active':''}" style="padding:2px 6px;font-size:10.5px;" onclick="setMomoModalSort('chg')">漲跌</button>
   </div>`;
   listEl.innerHTML = sortBar + allRows.map(r => {
@@ -4596,9 +4829,11 @@ function renderMomoHoldList(etf) {
     const chg = r.chg_1d != null ? `<div class="${r.chg_1d>=0?'up':'down'}" style="font-size:10.5px;">${r.chg_1d>=0?'+':''}${Number(r.chg_1d).toFixed(2)}%</div>` : '';
     const lv = lookupMomoLevels(r.symbol, r);
     const ri = lookupMomoRsInfo(r.symbol, r);
-    const rsValRaw = is12m ? ri.rs12 : ri.rs1m;
-    const rsVal = rsValRaw != null ? Math.round(Number(rsValRaw)) : null;
-    const rsPill = rsVal != null ? `<span class="rs-pill${is12m?' m12':''}" style="margin-left:5px;">${rsVal}</span>` : '';
+    const rs12 = ri.rs12 != null ? Math.round(Number(ri.rs12)) : null;
+    const rs1m = ri.rs1m != null ? Math.round(Number(ri.rs1m)) : null;
+    const rsPill12 = rs12 != null ? `<span class="rs-pill m12" style="margin-left:4px;font-size:10.5px;padding:1px 4px;" title="RS(12M)">${rs12}</span>` : '';
+    const rsPill1m = rs1m != null ? `<span class="rs-pill" style="margin-left:3px;font-size:10.5px;padding:1px 4px;" title="RS(1M)">${rs1m}</span>` : '';
+    const rsPill = rsPill12 + rsPill1m;
     const dotHtml = ri.dotType === 2
       ? `<span class="rs-dot bp" style="margin-left:4px;" title="RSNHBP"></span>`
       : (ri.dotType === 1 ? `<span class="rs-dot nh" style="margin-left:4px;" title="RSNH"></span>` : '');
