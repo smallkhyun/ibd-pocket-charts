@@ -220,13 +220,19 @@
   .th-sort.on { color: #93c5fd; background: rgba(96,165,250,.12); padding: 1px 4px; }
   .th-sort .arr { font-size: 10px; opacity: .65; line-height: 1; }
   .th-sort.on .arr { opacity: 1; color: var(--blue); }
-  .th-sym-wrap { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .th-sym-wrap { display: flex; align-items: center; justify-content: space-between; gap: 3px; min-width: 0; }
+  .th-sym-l { display: inline-flex; align-items: center; gap: 3px; min-width: 0; }
   .rs-sw {
     font-size: 10px; font-weight: 800; color: var(--purple); background: var(--purple-soft);
-    border: 1px solid rgba(167,139,250,0.35); border-radius: 999px; padding: 1px 6px;
+    border: 1px solid rgba(167,139,250,0.35); border-radius: 999px; padding: 1px 5px;
     line-height: 1.25; cursor: pointer; white-space: nowrap; touch-action: manipulation;
   }
   .rs-sw.m12 { color: #60a5fa; background: rgba(96,165,250,0.16); border-color: rgba(96,165,250,0.42); }
+  .spark-sw {
+    font-size: 10px; font-weight: 800; color: #93c5fd; background: rgba(96,165,250,0.12);
+    border: 1px solid rgba(96,165,250,0.32); border-radius: 6px; padding: 1px 5px;
+    line-height: 1.25; cursor: pointer; white-space: nowrap; flex-shrink: 0; touch-action: manipulation;
+  }
   .rs-pill.m12 { color: #60a5fa; background: rgba(96,165,250,0.16); }
   .grp-bar.sort { color: #93c5fd; }
   .tbl-scroll { max-height: none; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
@@ -1012,7 +1018,7 @@ const STATE = {
   repSort: { col: 'date', dir: -1 },
   rulQ: '',
   snap: null, orders: null, wc: null, trades: [], rules: null, breadth: null,
-  poolData: null, poolQuery: '', poolFilter: 'all', scrRsMode: 'rs1m',
+  poolData: null, poolQuery: '', poolFilter: 'all', scrRsMode: 'rs1m', sparkMode: (function(){ try { return localStorage.getItem('pm_spark_mode') === '1M' ? '1M' : '2M'; } catch(_) { return '2M'; } })(),
   poolCharts: {}, poolShardsLoaded: {}, poolShardsPending: {},
 };
 let tvChart = null, tvRo = null;
@@ -1454,6 +1460,11 @@ function getScrRows() {
     chg: getDailyChg(r.ticker),
   }, getRsPair(r.ticker, r)));
 }
+function toggleSparkMode() {
+  STATE.sparkMode = STATE.sparkMode === '1M' ? '2M' : '1M';
+  try { localStorage.setItem('pm_spark_mode', STATE.sparkMode); } catch(_) {}
+  renderScr();
+}
 function toggleScrRsMode() {
   const next = STATE.scrRsMode === 'rs' ? 'rs1m' : 'rs';
   STATE.scrRsMode = next;
@@ -1472,12 +1483,14 @@ function scrSortArr(k) {
   return '<span class="arr">' + (STATE.scrSortDir === -1 ? '▼' : '▲') + '</span>';
 }
 function buildSparkSvg(sym, rawSpark) {
+  const nBars = STATE.sparkMode === '1M' ? 22 : 42;
+  const sw = STATE.sparkMode === '1M' ? '1.65' : '1.5';
   let vals = null;
   const ch = ((STATE.wc && STATE.wc.charts) || {})[sym] || ((STATE.tmlCharts || {})[sym]) || (_momoCharts || {})[sym];
   if (ch && Array.isArray(ch.ohlc) && ch.ohlc.length >= 2) {
-    vals = ch.ohlc.slice(-42).map(b => Number(b[4])).filter(v => isFinite(v) && v > 0);
+    vals = ch.ohlc.slice(-nBars).map(b => Number(b[4])).filter(v => isFinite(v) && v > 0);
   } else if (Array.isArray(rawSpark) && rawSpark.length >= 2) {
-    vals = rawSpark.slice(-42).map(Number).filter(v => isFinite(v) && v > 0);
+    vals = rawSpark.slice(-nBars).map(Number).filter(v => isFinite(v) && v > 0);
   }
   if (!vals || vals.length < 2) return '';
   let min = vals[0], max = vals[0];
@@ -1494,7 +1507,7 @@ function buildSparkSvg(sym, rawSpark) {
   }).join(' ');
   const up = vals[vals.length - 1] >= vals[0];
   const color = up ? '#60a5fa' : '#f87171';
-  return `<svg class="scr-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/></svg>`;
+  return `<svg class="scr-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/></svg>`;
 }
 function setPoolFilter(mode) {
   STATE.poolFilter = mode;
@@ -1598,7 +1611,7 @@ function renderScr() {
               <button type="button" class="pool-pill ${STATE.poolFilter==='rsnh'?'active':''}" onclick="setPoolFilter('rsnh')">RSNH</button>
             </div>
           </div>` : ''}
-          <div class="thead"><div class="th-sym-wrap"><span>代號</span><button type="button" class="th-sort ${STATE.scrSortKey===rsKey?'on':''}" onclick="cycleScrSort('${rsKey}')">RS ${scrSortArr(rsKey)}</button><button type="button" class="rs-sw${is12m?' m12':''}" onclick="toggleScrRsMode()" title="切換 1M / 12M RS">${is12m?'12M':'1M'}</button></div><span class="r">現價</span><button type="button" class="th-sort r ${STATE.scrSortKey==='chg'?'on':''}" onclick="cycleScrSort('chg')">漲跌 ${scrSortArr('chg')}</button><button type="button" class="th-sort r ${STATE.scrSortKey==='dist'?'on':''}" onclick="cycleScrSort('dist')">距買點 ${scrSortArr('dist')}</button></div>
+          <div class="thead"><div class="th-sym-wrap"><span class="th-sym-l"><span>代號</span><button type="button" class="th-sort ${STATE.scrSortKey===rsKey?'on':''}" onclick="cycleScrSort('${rsKey}')">RS ${scrSortArr(rsKey)}</button><button type="button" class="rs-sw${is12m?' m12':''}" onclick="toggleScrRsMode()" title="切換 1M / 12M RS">${is12m?'12M':'1M'}</button></span><button type="button" class="spark-sw" onclick="toggleSparkMode()" title="切換小線圖區間 1M / 2M">${STATE.sparkMode==='1M'?'1M線':'2M線'}</button></div><span class="r">現價</span><button type="button" class="th-sort r ${STATE.scrSortKey==='chg'?'on':''}" onclick="cycleScrSort('chg')">漲跌 ${scrSortArr('chg')}</button><button type="button" class="th-sort r ${STATE.scrSortKey==='dist'?'on':''}" onclick="cycleScrSort('dist')">距買點 ${scrSortArr('dist')}</button></div>
           <div class="tbl-scroll" id="scrTblScroll">
             ${STATE.scrSortKey ? (() => {
               const k = STATE.scrSortKey, d = STATE.scrSortDir;
