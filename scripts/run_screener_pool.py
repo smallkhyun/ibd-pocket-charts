@@ -46,12 +46,7 @@ SP500_CSV_URL = "https://raw.githubusercontent.com/datasets/s-and-p-500-companie
 BATCH_SIZE = 150
 MAX_POOL = 950
 DEFAULT_FINVIZ_S_URL = (
-    "https://finviz.com/screener/stocks?v=411&p=d"
-    "&f=fa_eps5years_pos%2Cfa_epsqoq_pos%2Cfa_epsyoy_pos%2Cfa_epsyoy1_pos"
-    "%2Cfa_estltgrowth_pos%2Cfa_sales5years_pos%2Cfa_salesqoq_pos"
-    "%2Csh_avgvol_o500%2Csh_curvol_o500%2Csh_price_o10%2Cta_change_u"
-    "%2Cta_sma20_pa%2Cta_sma200_pa%2Cta_sma50_pa%2Cta_averagetruerange_o3%2Csh_relvol_o1"
-    "&ft=4&o=-high52w&x=relativeVolume&y=lastChange&size=const&color=relativeVolume"
+    "https://finviz.com/screener/stocks?v=411&f=fa_eps5years_pos%2Cfa_epsqoq_pos%2Cfa_epsyoy_pos%2Cfa_epsyoy1_pos%2Cfa_estltgrowth_pos%2Cfa_sales5years_pos%2Cfa_salesqoq_pos%2Csh_avgvol_o500%2Csh_price_o15%2Cta_sma20_pa%2Cta_sma200_pa%2Cta_sma50_pa&ft=4&o=-high52w&x=relativeVolume&y=lastChange&size=const&color=relativeVolume"
 )
 FINTASTIC_POOL_PATH = REPO / "data/fintastic_pool.json"
 VALID_STAGES = {"Stage 2 初期", "Stage 2 推進"}
