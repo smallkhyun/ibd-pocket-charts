@@ -762,19 +762,39 @@
   .tj-seg { display: inline-flex; background: #17171b; border: 1px solid #26262c; border-radius: 8px; padding: 2px; gap: 2px; }
   .tj-seg button { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; color: #9c9ca6; transition: all .15s; }
   .tj-seg button.active { background: #26262c; color: #f4f4f4; box-shadow: 0 1px 2px rgba(0,0,0,.4); }
-  .tj-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .tj-span-3, .tj-span-5, .tj-span-10, .tj-span-15 { grid-column: span 2 / span 2; }
+  .tj-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tj-span-3 { grid-column: span 1 / span 1; }
+  .tj-span-5, .tj-span-10, .tj-span-15 { grid-column: span 2 / span 2; }
   .tj-span-kpi-full { grid-column: span 2 / span 2; }
+  @media (max-width: 719px) {
+    .tj-bar { padding: 9px 11px; gap: 6px; }
+    .tj-bar-title { font-size: 14.5px; }
+    .tj-bar-meta { font-size: 11px; }
+    .tj-seg button { padding: 4px 8px; font-size: 11px; }
+    .tj-card { padding: 11px 12px; border-radius: 11px; }
+    .tj-card-head { margin-bottom: 6px; }
+    .tj-card-lbl { font-size: 10.5px; letter-spacing: .04em; }
+    .tj-kpi-val { font-size: 20px; }
+    .tj-kpi-sub { font-size: 10.5px; margin-top: 4px; }
+    .tj-gauge-row { gap: 4px; align-items: flex-end; }
+    .tj-gauge-row svg { width: 72px; height: auto; flex-shrink: 0; }
+    .tj-gauge-meta { font-size: 10.5px; gap: 1px; white-space: nowrap; }
+    .tj-span-kpi-full { display: flex; flex-direction: column; }
+    .tj-span-kpi-full .tj-kpi-val { font-size: 22px; }
+    .tj-span-kpi-full .tj-ratio-bar { margin: 7px 0 5px; }
+  }
   @media (min-width: 720px) {
-    .tj-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .tj-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
     .tj-span-3 { grid-column: span 3 / span 3; }
+    .tj-span-kpi-full { grid-column: span 3 / span 3; }
     .tj-span-5 { grid-column: span 6 / span 6; }
     .tj-span-10 { grid-column: span 6 / span 6; }
     .tj-span-15 { grid-column: span 6 / span 6; }
   }
   @media (min-width: 1060px) {
-    .tj-grid { grid-template-columns: repeat(15, minmax(0, 1fr)); }
+    .tj-grid { grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 12px; }
     .tj-span-3 { grid-column: span 3 / span 3; }
+    .tj-span-kpi-full { grid-column: span 3 / span 3; }
     .tj-span-5 { grid-column: span 5 / span 5; }
     .tj-span-10 { grid-column: span 10 / span 10; }
     .tj-span-15 { grid-column: span 15 / span 15; }
@@ -3156,7 +3176,7 @@ function renderRev() {
           <div class="tj-gauge-meta"><span>${totalDays} 天</span><span>${winDays} 勝日</span></div>
         </div>
       </div>
-      <div class="tj-card tj-span-3">
+      <div class="tj-card tj-span-3 tj-span-kpi-full">
         <div class="tj-card-head"><span class="tj-card-lbl">平均勝敗比</span><span class="tj-card-ico">⇅</span></div>
         <div class="tj-kpi-val">${sc.rrr}</div>
         <div class="tj-ratio-bar"><div class="w" style="width:${wPct.toFixed(1)}%"></div><div class="l"></div></div>
