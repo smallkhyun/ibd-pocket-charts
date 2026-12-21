@@ -1146,7 +1146,7 @@ const STATE = {
   snap: null, orders: null, wc: null, trades: [], rules: null, breadth: null, fund: {},
   poolData: null, poolQuery: '', poolFilter: 'all', scrRsMode: 'rs1m', sparkMode: (function(){ try { return localStorage.getItem('pm_spark_mode') === '1M' ? '1M' : '2M'; } catch(_) { return '2M'; } })(),
   poolCharts: {}, poolShardsLoaded: {}, poolShardsPending: {},
-  customWl: null, actOpenSym: '',
+  customWl: null, customWlRemote: null, actOpenSym: '',
 };
 let tvChart = null, tvRo = null;
 
@@ -1499,16 +1499,21 @@ function lookupZhInd4(sym, rawSecOrTheme) {
 }
 function getCustomWl() {
   if (STATE.customWl && Array.isArray(STATE.customWl.sections)) return STATE.customWl;
+  let local = null;
   try {
     const raw = localStorage.getItem('pm_custom_wl_v1');
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.sections)) {
-        STATE.customWl = parsed;
-        return STATE.customWl;
-      }
+      if (parsed && Array.isArray(parsed.sections)) local = parsed;
     }
   } catch(_) {}
+  const remote = (STATE.customWlRemote && Array.isArray(STATE.customWlRemote.sections)) ? STATE.customWlRemote : null;
+  if (local || remote) {
+    const pick = (remote && (!local || Number(remote.updated || 0) > Number(local.updated || 0))) ? remote : local;
+    STATE.customWl = JSON.parse(JSON.stringify(pick));
+    try { localStorage.setItem('pm_custom_wl_v1', JSON.stringify(STATE.customWl)); } catch(_) {}
+    return STATE.customWl;
+  }
   const seedTickers = (((STATE.wc && STATE.wc.t1) || []).map(r => String(r.ticker || '').toUpperCase()).filter(Boolean));
   STATE.customWl = {
     sections: [{ id: 'sec_default', name: '核心追蹤', tickers: Array.from(new Set(seedTickers)) }],
@@ -1518,7 +1523,58 @@ function getCustomWl() {
   return STATE.customWl;
 }
 function saveCustomWl() {
+  if (STATE.customWl) STATE.customWl.updated = Date.now();
   try { localStorage.setItem('pm_custom_wl_v1', JSON.stringify(STATE.customWl)); } catch(_) {}
+  scheduleWlCloudPush();
+}
+const WL_GH_REPO = 'smallkhyun/ibd-pocket-charts';
+const WL_GH_PATHS = ['docs/data/custom_watchlist.json', 'data/custom_watchlist.json'];
+let _wlPushTimer = null, _wlPushBusy = false, _wlPushAgain = false;
+function getWlGhToken() { try { return (localStorage.getItem('pm_gh_token') || '').trim(); } catch(_) { return ''; } }
+function scheduleWlCloudPush() {
+  if (!getWlGhToken()) return;
+  clearTimeout(_wlPushTimer);
+  _wlPushTimer = setTimeout(pushCustomWlToGithub, 1200);
+}
+async function pushCustomWlToGithub() {
+  const token = getWlGhToken();
+  if (!token || !STATE.customWl) return;
+  if (_wlPushBusy) { _wlPushAgain = true; return; }
+  _wlPushBusy = true;
+  try {
+    const body = JSON.stringify(STATE.customWl, null, 2);
+    const b64 = btoa(unescape(encodeURIComponent(body)));
+    const hdr = { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json' };
+    for (const path of WL_GH_PATHS) {
+      const url = `https://api.github.com/repos/${WL_GH_REPO}/contents/${path}`;
+      let sha;
+      const g = await fetch(url + '?ref=main', { headers: hdr });
+      if (g.ok) sha = (await g.json()).sha;
+      else if (g.status !== 404) throw new Error('GET ' + g.status);
+      const p = await fetch(url, {
+        method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, hdr),
+        body: JSON.stringify({ message: 'chore(wl): sync personal watchlist', content: b64, branch: 'main', sha }),
+      });
+      if (!p.ok) throw new Error('PUT ' + p.status);
+    }
+    showWlToast('自選已同步上線');
+  } catch (e) {
+    showWlToast('同步失敗：' + (e && e.message ? e.message : e) + '（請檢查 Token）');
+  } finally {
+    _wlPushBusy = false;
+    if (_wlPushAgain) { _wlPushAgain = false; scheduleWlCloudPush(); }
+  }
+}
+function setWlGhToken() {
+  const cur = getWlGhToken();
+  const v = window.prompt('貼上 GitHub Token（需對此 repo 有 Contents 寫入權限，只存在這台裝置）。留空清除：', cur ? '（已設定）' : '');
+  if (v === null) return;
+  const t = v.trim();
+  try {
+    if (!t) { localStorage.removeItem('pm_gh_token'); showWlToast('已清除同步 Token'); }
+    else if (t !== '（已設定）') { localStorage.setItem('pm_gh_token', t); showWlToast('Token 已儲存，正在同步…'); }
+  } catch(_) {}
+  if (getWlGhToken()) { if (!STATE.customWl) getCustomWl(); STATE.customWl.updated = Date.now(); try { localStorage.setItem('pm_custom_wl_v1', JSON.stringify(STATE.customWl)); } catch(_) {} pushCustomWlToGithub(); }
 }
 function getCustomWlSet() {
   const wl = getCustomWl();
@@ -1951,6 +2007,7 @@ function renderScr() {
             </select>
             <button type="button" class="wl-btn" onclick="addWlFromInput()">+ 加入</button>
             <button type="button" class="wl-btn sec" onclick="createWlSection()">+ 分區</button>
+            <button type="button" class="wl-btn sec" title="設定雲端同步 Token" onclick="setWlGhToken()">${getWlGhToken()?'☁✓':'☁'}</button>
           </div>` : ''}
           ${isPool ? `<div class="pool-bar">
             <input type="search" class="pool-inp" id="poolSearchInp" placeholder="搜代號/族群…" value="${(STATE.poolQuery||'').replace(/"/g,'&quot;')}" oninput="onPoolSearch(this.value)">
@@ -4275,7 +4332,7 @@ async function fetchJsonl(path) {
   try { const r = await fetch(path + '?t=' + Date.now()); if (!r.ok) return []; const t = await r.text(); return t.split('\n').filter(l=>l.trim()).map(l=>JSON.parse(l)); } catch(_) { return []; }
 }
 async function boot() {
-  const [snap, orders, wc, trades, rules, breadth, journalDaily, momoRank, eventCal, tml, tmlChartsObj, poolData, fundObj] = await Promise.all([
+  const [snap, orders, wc, trades, rules, breadth, journalDaily, momoRank, eventCal, tml, tmlChartsObj, poolData, fundObj, wlRemote] = await Promise.all([
     fetchJson('data/snapshot.json', null),
     fetchJson('data/orders_active.json', { orders:[], next_trade_date:'' }),
     fetchJson('data/watchlist_charts.json', { t1:[], ibd_2w:[], charts:{} }),
@@ -4289,7 +4346,9 @@ async function boot() {
     fetchJson('data/tml_charts.json', { charts:{} }),
     fetchJson('data/candidates_today.json', { candidates:[] }),
     fetchJson('data/fundamentals.json', { tickers:{} }),
+    fetchJson('data/custom_watchlist.json', null),
   ]);
+  STATE.customWlRemote = wlRemote;
   STATE.snap = snap; STATE.orders = orders; STATE.wc = wc; STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.journalDaily = journalDaily || {}; STATE.momoRank = momoRank; STATE.eventCal = eventCal; STATE.tml = tml; STATE.tmlCharts = (tmlChartsObj && tmlChartsObj.charts) || {}; STATE.poolData = poolData; STATE.fund = (fundObj && fundObj.tickers) || {};
   if (!STATE.snap) return;
   updateHeader(); renderScr(); renderWar(); renderPos(); renderOrd(); renderCal(); renderRev(); renderRules();
