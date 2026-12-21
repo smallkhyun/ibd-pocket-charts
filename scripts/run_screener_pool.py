@@ -24,6 +24,8 @@ import os
 import re
 import sys
 import time
+import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -43,6 +45,14 @@ SP500_CSV_URL = "https://raw.githubusercontent.com/datasets/s-and-p-500-companie
 
 BATCH_SIZE = 150
 MAX_POOL = 950
+DEFAULT_FINVIZ_S_URL = (
+    "https://finviz.com/screener/stocks?v=411&p=d"
+    "&f=fa_eps5years_pos%2Cfa_epsqoq_pos%2Cfa_epsyoy_pos%2Cfa_epsyoy1_pos"
+    "%2Cfa_estltgrowth_pos%2Cfa_sales5years_pos%2Cfa_salesqoq_pos"
+    "%2Csh_avgvol_o500%2Csh_curvol_o500%2Csh_price_o10%2Cta_change_u"
+    "%2Cta_sma20_pa%2Cta_sma200_pa%2Cta_sma50_pa%2Cta_averagetruerange_o3%2Csh_relvol_o1"
+    "&ft=4&o=-high52w&x=relativeVolume&y=lastChange&size=const&color=relativeVolume"
+)
 FINTASTIC_POOL_PATH = REPO / "data/fintastic_pool.json"
 VALID_STAGES = {"Stage 2 初期", "Stage 2 推進"}
 
@@ -477,6 +487,107 @@ def _build_pool_chart_entry(
     }
 
 
+def _load_prev_finviz_s() -> set[str]:
+    """Load previously flagged in_finviz symbols from existing candidates_today.json."""
+    try:
+        if OUT_PATHS[0].exists():
+            data = json.loads(OUT_PATHS[0].read_text(encoding="utf-8"))
+            return {
+                str(c.get("symbol", "")).strip().upper()
+                for c in data.get("candidates", [])
+                if c.get("in_finviz") and c.get("symbol")
+            }
+    except Exception:
+        pass
+    return set()
+
+
+def _fetch_finviz_s_tickers(source_status: dict) -> set[str]:
+    """Fetch ticker list from user's Finviz screener URL with retry and fallback."""
+    url = os.environ.get("FINVIZ_URL", DEFAULT_FINVIZ_S_URL).strip() or DEFAULT_FINVIZ_S_URL
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        ),
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Referer": "https://finviz.com/",
+    }
+
+    def _get_page(target_url: str) -> str:
+        last_err: Exception | None = None
+        for attempt in range(3):
+            try:
+                req = urllib.request.Request(target_url, headers=headers)
+                with urllib.request.urlopen(req, timeout=20) as resp:
+                    return resp.read().decode("utf-8", errors="replace")
+            except urllib.error.HTTPError as e:
+                last_err = e
+                if e.code in (429, 500, 502, 503, 504) and attempt < 2:
+                    time.sleep(1.2 * (attempt + 1))
+                    continue
+                raise
+            except Exception as e:
+                last_err = e
+                if attempt < 2:
+                    time.sleep(1.0 * (attempt + 1))
+                    continue
+                raise
+        raise last_err or RuntimeError("finviz request failed")
+
+    tickers: list[str] = []
+    seen: set[str] = set()
+    page_step = 20
+    try:
+        parsed = urllib.parse.urlparse(url)
+        qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+        r = 1
+        total_expected: int | None = None
+        while r <= 2001:
+            qs["r"] = [str(r)]
+            page_url = urllib.parse.urlunparse(
+                parsed._replace(query=urllib.parse.urlencode(qs, doseq=True))
+            )
+            html = _get_page(page_url)
+            if total_expected is None:
+                m_tot = re.search(r"Total\s*:\s*(\d+)", html, re.IGNORECASE)
+                if not m_tot:
+                    m_tot = re.search(r'class="count-text"[^>]*>[^<]*?(\d+)\s*Total', html, re.IGNORECASE)
+                if m_tot:
+                    total_expected = int(m_tot.group(1))
+            found = re.findall(r"quote\.ashx\?t=([A-Z0-9.\-]+)", html)
+            if not found:
+                found = re.findall(r'"ticker"\s*:\s*"([A-Z0-9.\-]+)"', html)
+            new_cnt = 0
+            for t in found:
+                sym = t.strip().upper().replace(".", "-")
+                if sym and sym not in seen:
+                    seen.add(sym)
+                    tickers.append(sym)
+                    new_cnt += 1
+            if total_expected is not None and len(tickers) >= total_expected:
+                break
+            if new_cnt == 0 or (total_expected is None and len(found) < page_step):
+                break
+            if total_expected is not None and r + page_step > total_expected:
+                break
+            r += page_step
+            time.sleep(0.6)
+
+        if seen:
+            source_status["finviz_s"] = f"live:{len(seen)}" + (
+                f"/{total_expected}" if total_expected is not None else ""
+            )
+            return seen
+        raise RuntimeError("finviz returned 0 tickers")
+    except Exception as e:
+        fallback = _load_prev_finviz_s()
+        source_status["finviz_s"] = f"fallback:{len(fallback)} ({type(e).__name__}: {e})"
+        print(f"[finviz_s] fallback to previous {len(fallback)} tickers due to: {e}", file=sys.stderr)
+        return fallback
+
+
 def main() -> None:
     try:
         import yfinance as yf
@@ -498,7 +609,8 @@ def main() -> None:
     for sym, obj in tv_green_bps.items():
         merged_bp[sym] = obj["buy_point"]
 
-    extra_syms = set(tv_green_bps.keys()) | ibd50_set | set(doc_bps.keys())
+    finviz_s_set = _fetch_finviz_s_tickers(source_status)
+    extra_syms = set(tv_green_bps.keys()) | ibd50_set | set(doc_bps.keys()) | finviz_s_set
     pool, open_tickers = _load_pool(extra_syms)
     if not pool:
         print("Screener pool empty; aborting.", file=sys.stderr)
@@ -838,6 +950,7 @@ def main() -> None:
             "vcp_score": int(r.get("vcp_score") or 0),
             "vcp_contractions": int(r.get("vcp_contractions") or 0),
             "vcp_pivot": r.get("vcp_pivot"),
+            "in_finviz": sym in finviz_s_set,
             "verdict": "篩選通過確認" if len(fails) == 0 else "",
             "fail_reasons": fails,
         })
@@ -883,6 +996,7 @@ def main() -> None:
         "pool_size": len(pool),
         "scanned_count": len(evaluated),
         "passed_count": len(passed),
+        "finviz_s_count": sum(1 for x in evaluated if x.get("in_finviz")),
         "passed_candidates": passed,
         "candidates": evaluated,
     }, ensure_ascii=False, indent=2)
