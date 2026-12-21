@@ -1337,16 +1337,18 @@ function getScrRows() {
     const items = (STATE.tml && STATE.tml.items) || [];
     return items.map(r => {
       const rp = getRsPair(r.symbol, { rs1m: r.rs_1m, rs: r.rs_score });
+      const cl = Number(r.close || 0);
+      const bp = Number(r.buy_point || 0);
+      const distBp = (cl > 0 && bp > 0) ? ((cl / bp - 1) * 100) : null;
       return {
         sym: r.ticker || r.symbol,
         ind: `${r.theme || r.sector_zh || r.sector || ''} · ${r.momo_lights ?? r.momo_lamps ?? 0}燈 · D${r.days_in_tml || 1}`,
         tmlGroup: r.tml_group || 'T',
         dt: r.health_status || r.tml_status || 'STRONG',
-        close: Number(r.close || 0),
-        pivot: Number(r.buy_point || 0),
-        sl: Number(r.initial_sl || (r.buy_point ? Number(r.buy_point) * 0.93 : 0)),
-        dist: r.dist_21e_pct != null ? Number(r.dist_21e_pct) : 0,
-        dist50: r.dist_50s_pct != null ? Number(r.dist_50s_pct) : 0,
+        close: cl,
+        pivot: bp,
+        sl: Number(r.initial_sl || (bp > 0 ? bp * 0.93 : 0)),
+        dist: distBp,
         chg: r.chg_1d != null ? Number(r.chg_1d) : getDailyChg(r.ticker || r.symbol),
         rs1m: rp.rs1m,
         rs: rp.rs,
@@ -1444,16 +1446,11 @@ function renderScr() {
     }).join('');
     return `<div class="tml-delta-strip">${aHtml}${rHtml}</div>`;
   })();
-  const rowHtml = x => isTml ? `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
-    <div class="sym-spark-cell"><div class="sym-info"><div class="sym">${x.sym}<span class="rs-pill">${x.rs1m}</span>${rsDotHtml(x.sym, x.rsDot)}</div><div class="ind">${x.ind}</div></div>${buildSparkSvg(x.sym)}</div>
-    <div class="num">${tmlBadge(x.tmlStatus, x.healthStatus)}</div>
-    <div class="num ${x.dist>=0?'up':'dn'}">${fmtPct(x.dist,1)}</div>
-    <div class="num ${x.dist50>=0?'up':'dn'}">${fmtPct(x.dist50,1)}</div>
-  </button>` : `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
-    <div class="sym-spark-cell"><div class="sym-info"><div class="sym">${x.sym}<span class="rs-pill">${x.rs1m}</span>${rsDotHtml(x.sym)}</div><div class="ind">${x.ind} · ${x.dt}</div></div>${buildSparkSvg(x.sym)}</div>
+  const rowHtml = x => `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
+    <div class="sym-spark-cell"><div class="sym-info"><div class="sym">${x.sym}<span class="rs-pill">${x.rs1m}</span>${rsDotHtml(x.sym, x.rsDot)}</div><div class="ind">${isTml ? x.ind : `${x.ind} · ${x.dt}`}</div></div>${buildSparkSvg(x.sym)}</div>
     <div class="num">$${x.close.toFixed(2)}</div>
     <div class="num ${x.chg>=0?'up':'dn'}">${fmtPct(x.chg)}</div>
-    <div class="num ${x.dist>0?'up':(inZone(x.dist)?'blu':'mut')}">${fmtPct(x.dist)}</div>
+    <div class="num ${x.dist==null?'mut':(x.dist>0?'up':(inZone(x.dist)?'blu':'mut'))}">${x.dist==null?'—':fmtPct(x.dist)}</div>
   </button>`;
 
   const savedSplit = (() => {
@@ -1469,15 +1466,13 @@ function renderScr() {
           <button class="subtab ${STATE.scrPool==='tml'?'active':''}" onclick="STATE.scrPool='tml';renderScr();">TML<span class="cnt-chip">${((STATE.tml&&STATE.tml.items)||[]).length}</span></button>
         </div>
         <div class="table-card">
-          ${isTml
-            ? `<div class="thead"><div class="th-sym-wrap"><span>代號</span><button type="button" class="th-sort ${STATE.scrSortKey==='rs1m'?'on':''}" onclick="cycleScrSort('rs1m')">RS(1M) ${scrSortArr('rs1m')}</button></div><span class="r">狀態</span><button type="button" class="th-sort r ${STATE.scrSortKey==='dist'?'on':''}" onclick="cycleScrSort('dist')">21E% ${scrSortArr('dist')}</button><button type="button" class="th-sort r ${STATE.scrSortKey==='dist50'?'on':''}" onclick="cycleScrSort('dist50')">50S% ${scrSortArr('dist50')}</button></div>`
-            : `<div class="thead"><div class="th-sym-wrap"><span>代號</span><button type="button" class="th-sort ${STATE.scrSortKey==='rs1m'?'on':''}" onclick="cycleScrSort('rs1m')">RS(1M) ${scrSortArr('rs1m')}</button></div><span class="r">現價</span><button type="button" class="th-sort r ${STATE.scrSortKey==='chg'?'on':''}" onclick="cycleScrSort('chg')">漲跌 ${scrSortArr('chg')}</button><button type="button" class="th-sort r ${STATE.scrSortKey==='dist'?'on':''}" onclick="cycleScrSort('dist')">距買點 ${scrSortArr('dist')}</button></div>`}
+          <div class="thead"><div class="th-sym-wrap"><span>代號</span><button type="button" class="th-sort ${STATE.scrSortKey==='rs1m'?'on':''}" onclick="cycleScrSort('rs1m')">RS(1M) ${scrSortArr('rs1m')}</button></div><span class="r">現價</span><button type="button" class="th-sort r ${STATE.scrSortKey==='chg'?'on':''}" onclick="cycleScrSort('chg')">漲跌 ${scrSortArr('chg')}</button><button type="button" class="th-sort r ${STATE.scrSortKey==='dist'?'on':''}" onclick="cycleScrSort('dist')">距買點 ${scrSortArr('dist')}</button></div>
           <div class="tbl-scroll">
             ${STATE.scrSortKey ? (() => {
               const k = STATE.scrSortKey, d = STATE.scrSortDir;
-              const num = v => { const n = Number(v); return isFinite(n) ? n : -999999; };
+              const num = v => { if (v == null) return -999999; const n = Number(v); return isFinite(n) ? n : -999999; };
               const sorted = rows.slice().sort((a, b) => (num(a[k]) - num(b[k])) * d);
-              const lbl = { rs1m:'RS(1M)', chg:'漲跌幅', dist:(isTml?'距21E%':'距買點'), dist50:'距50S%' }[k] || k;
+              const lbl = { rs1m:'RS(1M)', chg:'漲跌幅', dist:'距買點' }[k] || k;
               return `<div class="grp-bar sort"><span>依 ${lbl} ${d===-1?'由高到低':'由低到高'}</span><span>${sorted.length} 檔</span></div>` + sorted.map(rowHtml).join('');
             })() : isTml ? `
               ${tmlDeltaStrip}
