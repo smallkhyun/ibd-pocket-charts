@@ -108,9 +108,10 @@
     .side {
       display: flex; flex-direction: column; width: 224px; flex: none;
       background: var(--panel); border-right: 1px solid var(--line);
-      padding: 18px 12px; position: sticky; top: 0; align-self: flex-start;
+      padding: 18px 12px; position: fixed; top: 0; left: 0; bottom: 0; z-index: 45;
       height: 100vh; overflow-y: auto;
     }
+    .main { margin-left: 224px; }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 14.5px; padding: 0 8px 14px; border-bottom: 1px solid var(--line); }
     .side-stat { padding: 14px 8px; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
     .side-stat .lbl { font-size: 12px; color: var(--dim); }
