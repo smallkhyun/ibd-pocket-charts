@@ -1385,7 +1385,7 @@ function scrSortArr(k) {
 function buildSparkSvg(sym) {
   const ch = ((STATE.wc && STATE.wc.charts) || {})[sym] || ((STATE.tmlCharts || {})[sym]);
   if (!ch || !Array.isArray(ch.ohlc) || ch.ohlc.length < 2) return '';
-  const slice = ch.ohlc.slice(-22);
+  const slice = ch.ohlc.slice(-42);
   const vals = slice.map(b => Number(b[4])).filter(v => isFinite(v) && v > 0);
   if (vals.length < 2) return '';
   let min = vals[0], max = vals[0];
@@ -1402,7 +1402,7 @@ function buildSparkSvg(sym) {
   }).join(' ');
   const up = vals[vals.length - 1] >= vals[0];
   const color = up ? '#60a5fa' : '#f87171';
-  return `<svg class="scr-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="${color}" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/></svg>`;
+  return `<svg class="scr-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/></svg>`;
 }
 function renderScr() {
   const pf = STATE.snap.portfolio, wc = STATE.wc;
