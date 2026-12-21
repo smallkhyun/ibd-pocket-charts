@@ -396,30 +396,33 @@
   .tv-wrap { flex: 1; min-height: 0; width: 100%; border-radius: 9px; overflow: hidden; background: #090f1c; border: 1px solid rgba(148,163,184,0.12); position: relative; }
   .tv-canvas { width: 100%; height: 100%; }
   .atrx-wrap {
-    height: 112px; width: 100%; margin-top: 5px; flex-shrink: 0;
+    display: none;
+    height: 148px; width: 100%; margin-top: 6px; flex-shrink: 0;
     border-radius: 9px; overflow: hidden; background: #090f1c;
     border: 1px solid rgba(148,163,184,0.12); position: relative;
   }
-  @media (min-width: 960px) { .atrx-wrap { height: 146px; margin-top: 6px; } }
-  .atrx-wrap.hidden { display: none; }
+  @media (min-width: 960px) { .atrx-wrap { display: block; height: 158px; } }
+  @media (max-width: 959px) { #atrxBtn { display: none !important; } }
+  .atrx-wrap.hidden { display: none !important; }
   .atrx-canvas { width: 100%; height: 100%; }
   .atrx-hud {
-    position: absolute; top: 4px; left: 6px; z-index: 6; pointer-events: none;
+    position: absolute; top: 5px; left: 8px; z-index: 6; pointer-events: none;
     background: rgba(9, 15, 28, 0.84); border: 1px solid rgba(148, 163, 184, 0.22);
-    border-radius: 5px; padding: 2px 6px; font-size: 10px; font-weight: 700;
+    border-radius: 5px; padding: 2px 7px; font-size: 11px; font-weight: 700;
     color: #cbd5e1; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 5px;
   }
   .atrx-tbl {
-    position: absolute; top: 4px; right: 56px; z-index: 6; pointer-events: none;
-    background: rgba(68, 72, 82, 0.86); border: 1px solid rgba(255, 255, 255, 0.28);
-    border-radius: 5px; padding: 2px 5px; font-size: 9.5px; line-height: 1.3;
-    color: #FF9800; font-weight: 700; font-variant-numeric: tabular-nums;
+    position: absolute; top: 6px; right: 58px; z-index: 6; pointer-events: none;
+    background: rgba(30, 41, 59, 0.90); border: 1px solid rgba(255, 255, 255, 0.32);
+    border-radius: 7px; padding: 5px 8px; font-size: 12px; line-height: 1.45;
+    color: #f8fafc; font-weight: 700; font-variant-numeric: tabular-nums;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
   }
   .atrx-tbl table { border-collapse: collapse; }
-  .atrx-tbl th, .atrx-tbl td { padding: 1px 4px; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.14); }
+  .atrx-tbl th, .atrx-tbl td { padding: 2px 8px; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.16); color: #f8fafc; }
+  .atrx-tbl th { font-weight: 800; color: #ffffff; }
   .atrx-tbl th:first-child, .atrx-tbl td:first-child { text-align: left; }
   .atrx-tbl tr:last-child td { border-bottom: 0; }
-  @media (max-width: 959px) { .atrx-tbl { font-size: 9px; right: 48px; padding: 1px 4px; } }
   .v2-tv-earn-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
   .tv-e-line {
     position: absolute; top: 0; bottom: 26px; width: 0;
@@ -2959,8 +2962,8 @@ function mountTv() {
   setTimeout(syncOverlays, 45);
   STATE.syncOverlays = syncOverlays;
 
-  // ── ATRX Sub-pane (ATR% Multiple History, exact Pine v5 port) ──
-  const showAtrxPane = STATE.showAtrx !== false && atrxWrap && atrxEl;
+  // ── ATRX Sub-pane (Desktop only; ATR% Multiple History, exact Pine v5 port) ──
+  const showAtrxPane = window.innerWidth >= 960 && STATE.showAtrx !== false && atrxWrap && atrxEl;
   if (atrxWrap) atrxWrap.classList.toggle('hidden', !showAtrxPane);
   let atrxByTime = null;
   let setAtrxHud = () => {};
