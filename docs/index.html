@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>IBD 交易中樞 · AI 選股 × Paper Money</title>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
 <style>
@@ -37,7 +37,30 @@
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
-    overscroll-behavior-y: auto;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+  }
+  @media (max-width: 859px) {
+    html, body {
+      position: fixed; inset: 0; width: 100%; height: 100dvh;
+      overflow: hidden; overscroll-behavior: none;
+    }
+    .app { height: 100dvh; min-height: 0; overflow: hidden; }
+    .main { height: 100dvh; overflow: hidden; }
+    .m-top { flex-shrink: 0; position: relative; touch-action: none; }
+    .wrap {
+      flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+      -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+      padding: 8px 8px calc(18px + env(safe-area-inset-bottom, 0px));
+    }
+    .wrap:has(#tab-scr.active) {
+      overflow: hidden;
+      padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+      display: flex; flex-direction: column;
+    }
+    #tab-scr.active {
+      flex: 1; height: 100% !important; min-height: 0 !important; overflow: hidden;
+    }
   }
   .ptr-bar {
     position: fixed; top: 0; left: 50%; z-index: 9999;
@@ -4913,7 +4936,20 @@ function initPullToRefresh() {
   let startY = 0, startX = 0, pulling = false, active = false, triggered = false;
   const TOP_ZONE = 110;
   const THRESHOLD = 72;
-  const atTop = () => (window.scrollY || document.documentElement.scrollTop || 0) <= 2;
+  const atTop = () => {
+    const wrapEl = document.querySelector('.wrap');
+    const wrapTop = wrapEl ? wrapEl.scrollTop : 0;
+    return wrapTop <= 2 && (window.scrollY || document.documentElement.scrollTop || 0) <= 2;
+  };
+  // 鎖定手機版外框縮放（阻擋 Safari 雙指頁面放大與雙擊縮放）
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => {
+    document.addEventListener(ev, e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  });
+  document.addEventListener('touchmove', e => {
+    if (e.touches.length > 1 && !(e.target && e.target.closest && e.target.closest('.tv-wrap'))) {
+      if (e.cancelable) e.preventDefault();
+    }
+  }, { passive: false });
   const inBlockedEl = el => {
     if (!el || !el.closest) return false;
     if (el.closest('.tv-wrap, .chart-card.zoomed, .scr-splitter, .momo-modal, .momo-backdrop, input, textarea, select')) return true;
