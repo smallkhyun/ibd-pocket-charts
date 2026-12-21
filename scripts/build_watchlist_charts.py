@@ -384,20 +384,21 @@ def main() -> None:
                 sma50 = _sma(closes, 50)
                 vol_ma50 = [int(round(v)) if v is not None else None for v in _sma(vols, 50)]
 
-                # Full-history rs_dots: 1=RSNH (rs new high with price), 2=RSNHBP (rs new high before price)
+                # Rolling 252-day DRSNH / DRSNHP: 1=RSNH (RS & High new 52W high), 2=RSNHBP (RS new 52W high before Price High)
                 rs_dots = []
-                max_rs = -1.0
-                max_px = -1.0
-                for idx in range(len(ohlc)):
+                highs_all = [float(b[2]) for b in ohlc]
+                for idx in range(20, len(ohlc)):
                     rv = rs_raw[idx]
-                    pv = float(ohlc[idx][2])
-                    if rv is not None and rv >= max_rs and idx >= 20:
-                        dot_type = 2 if pv < max_px * 0.995 else 1
+                    if rv is None:
+                        continue
+                    win_rs = [x for x in rs_raw[max(0, idx - 252) : idx] if x is not None]
+                    if not win_rs:
+                        continue
+                    prev_rs_hi = max(win_rs)
+                    prev_px_hi = max(highs_all[max(0, idx - 252) : idx])
+                    if rv > prev_rs_hi:
+                        dot_type = 2 if highs_all[idx] <= prev_px_hi else 1
                         rs_dots.append([idx, dot_type])
-                    if rv is not None and rv > max_rs:
-                        max_rs = rv
-                    if pv > max_px:
-                        max_px = pv
 
                 entry = charts.get(sym, {})
                 entry["last_date"] = ohlc[-1][0]

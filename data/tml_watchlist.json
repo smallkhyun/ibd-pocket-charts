@@ -273,7 +273,7 @@
       "rs_1m": 98.0,
       "rs_score": 99.0,
       "rsnh_group": true,
-      "rs_dot_label": "RSNH",
+      "rs_dot_label": "NONE",
       "rs_above_21ma": true,
       "weinstein_stage": "Stage 2 推進",
       "dist_21e_pct": 13.05,

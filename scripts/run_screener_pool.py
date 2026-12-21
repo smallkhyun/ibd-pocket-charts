@@ -561,22 +561,6 @@ def main() -> None:
                 if down_vols_10 and vols[-1] > max(down_vols_10) and cl > closes[-2]:
                     vol_fps.append("Pocket Pivot")
 
-                # RS New High / RS New High Before Price detection vs ^GSPC
-                rs_line = []
-                for dt_s, c_val in zip(dates, closes):
-                    bc = bench_close.get(dt_s)
-                    if bc and bc > 0:
-                        rs_line.append((c_val / bc, c_val))
-                rsnh_group = False
-                rs_dot_label = "NONE"
-                if len(rs_line) >= 30:
-                    cur_rs = rs_line[-1][0]
-                    max_rs = max(x[0] for x in rs_line)
-                    max_px = max(x[1] for x in rs_line)
-                    if cur_rs >= max_rs * 0.998:
-                        rsnh_group = True
-                        rs_dot_label = "RSNHBP" if cl < max_px * 0.995 else "RSNH"
-
                 chg_1d = round((cl / closes[-2] - 1.0) * 100.0, 2) if len(closes) >= 2 and closes[-2] > 0 else 0.0
                 spark_42 = [round(float(x), 2) for x in closes[-42:]]
                 piv_win = highs[-65:-1] if len(highs) >= 25 else highs[:-1]
@@ -584,6 +568,17 @@ def main() -> None:
                 eff_bp = float(merged_bp.get(sym) or auto_bp or 0.0)
                 ch_entry = _build_pool_chart_entry(dates, opens, highs, lows, closes, vols, bench_close, eff_bp)
                 pool_charts[sym] = ch_entry
+                # Single source of truth: derive table DRSNH/DRSNHP dot directly from chart's latest bar rs_dots
+                last_idx_ch = len(ch_entry["ohlc"]) - 1
+                last_dot_code = 0
+                for d_pair in reversed(ch_entry["rs_dots"]):
+                    if d_pair[0] == last_idx_ch:
+                        last_dot_code = int(d_pair[1])
+                        break
+                    if d_pair[0] < last_idx_ch:
+                        break
+                rs_dot_label = "RSNHBP" if last_dot_code == 2 else ("RSNH" if last_dot_code == 1 else "NONE")
+                rsnh_group = last_dot_code in (1, 2)
                 raw_rows.append({
                     "symbol": sym,
                     "sector": sec_map.get(sym, "Other"),
