@@ -546,9 +546,10 @@ def main() -> None:
     for r in raw_rows:
         sym = r["symbol"]
         meta = local_meta.get(sym) or {}
-        # Prefer authoritative watchlist/TV/Excel RS when available
-        rs_score = int(meta.get("rs") or meta.get("rs_est") or r.get("rs_score") or 50)
-        rs_1m = int(meta.get("rs1m") or meta.get("rs1m_est") or r.get("rs_1m") or 50)
+        # Single source of truth: prefer unified Fred6725 RS Rating (12M & 1M) over stale sheet meta
+        rs_score = int(r.get("rs_score") or meta.get("rs") or meta.get("rs_est") or 50)
+        rs_rating = r.get("rs_rating") if r.get("rs_rating") is not None else float(rs_score)
+        rs_1m = int(r.get("rs_1m") or meta.get("rs1m") or meta.get("rs1m_est") or 50)
         bp = merged_bp.get(sym)
         dist_to_bp = round((r["close"] / bp - 1.0) * 100.0, 2) if (bp is not None and bp > 0) else None
         status = "持有部位" if sym in open_tickers else ("自選" if sym in local_meta else "篩選池")
@@ -614,6 +615,7 @@ def main() -> None:
             "avg_vol_50d_m": r["avg_vol_50d_m"],
             "avg_dvol_50d_m": r["avg_dvol_50d_m"],
             "rs_score": rs_score,
+            "rs_rating": round(float(rs_rating), 1),
             "rs_1m": rs_1m,
             "dist_21e_pct": r["dist_21e_pct"],
             "dist_50s_pct": r["dist_50s_pct"],

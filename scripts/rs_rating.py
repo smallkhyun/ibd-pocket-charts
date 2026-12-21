@@ -86,8 +86,33 @@ def f_attribute_percentile(
     return rating
 
 
-# Live TradingView SEED_FRED6725_RS_RATING:RSRATING anchors (p99, p90, p70, p50, p30, p10, p2)
+# Fallback TradingView SEED_FRED6725_RS_RATING:RSRATING anchors (p99, p90, p70, p50, p30, p10, p2)
 TV_SEED_ANCHORS: list[float] = [204.23, 125.84, 102.40, 94.12, 75.66, 37.17, 11.38]
+FRED_RSRATING_CSV_URL = "https://raw.githubusercontent.com/Fred6725/rs-log/main/output/RSRATING.csv"
+
+
+def fetch_live_tv_seed_anchors(timeout: int = 12) -> tuple[list[float], str]:
+    """Fetch the exact 7 daily TradingView SEED_FRED6725_RS_RATING anchors from Fred6725/rs-log."""
+    import urllib.request
+    try:
+        req = urllib.request.Request(FRED_RSRATING_CSV_URL, headers={"User-Agent": "ibd-pocket-charts"})
+        text = urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8", errors="ignore")
+        vals: list[float] = []
+        for line in text.splitlines():
+            parts = line.strip().split(",")
+            if len(parts) < 5:
+                continue
+            try:
+                v = float(parts[4])
+            except Exception:
+                continue
+            if v > 0 and v not in vals:
+                vals.append(round(v, 4))
+        if len(vals) >= 7:
+            return sorted(vals, reverse=True)[:7], "fred6725_rs_log_live"
+    except Exception:
+        pass
+    return list(TV_SEED_ANCHORS), "tv_seed_fallback"
 
 
 def compute_rs_rating(total_rs_score: float, anchors: Sequence[float] | None = None) -> float | None:

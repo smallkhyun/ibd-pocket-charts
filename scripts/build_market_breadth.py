@@ -493,12 +493,13 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
         nl_v = nhnl_days[d]["nl"]
         nhnl_10d.append({"date": d[5:].replace("-", "/"), "nh": nh_v, "nl": nl_v, "net": nh_v - nl_v})
 
-    # Use TradingView SEED_FRED6725_RS_RATING anchors for 12M RS Rating so site matches TV exactly;
-    # keep 2,427-stock anchors for 1M RS.
+    # Daily auto-sync exact 7 anchors from Fred6725/rs-log (TradingView SEED_FRED6725_RS_RATING source)
+    # Keep 2,427-stock anchors for 1M RS.
     rs_rating_anchors = None
     rs_1m_anchors = None
     try:
-        from scripts.rs_rating import TV_SEED_ANCHORS, build_anchors_from_scores, calc_weighted_perf
+        from scripts.rs_rating import build_anchors_from_scores, calc_weighted_perf, fetch_live_tv_seed_anchors
+        live_anc, anc_src = fetch_live_tv_seed_anchors()
         spx_df = yf.download("^GSPC", period="14mo", interval="1d", auto_adjust=True, progress=False)
         if spx_df is not None and not spx_df.empty:
             sc = spx_df["Close"]
@@ -508,10 +509,10 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
             rs_ref = calc_weighted_perf(spx_closes)
             if rs_ref and rs_ref > 0:
                 rs_rating_anchors = {
-                    "source": "tradingview_seed_fred6725_rs_rating",
+                    "source": anc_src,
                     "universe_count": len(rs_stock_list),
                     "rs_ref": round(rs_ref, 4),
-                    "anchors": list(TV_SEED_ANCHORS),  # [p99, p90, p70, p50, p30, p10, p2]
+                    "anchors": live_anc,  # [p99, p90, p70, p50, p30, p10, p2]
                 }
             if len(spx_closes) >= 22 and len(rs1m_stock_list) >= 100:
                 spx_1m = spx_closes[-1] / spx_closes[-22] if spx_closes[-22] > 0 else 1.0

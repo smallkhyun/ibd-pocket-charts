@@ -334,7 +334,7 @@ def main() -> None:
             a12, a1 = auth_rs[k]
             if a12 is not None and not (len(mb_anchors) == 7 and mb_ref > 0):
                 charts[k]["rs_est"] = a12
-            if a1 is not None:
+            if a1 is not None and not (len(mb_1m_pts) == 7 and mb_1m_ref > 0):
                 charts[k]["rs1m_est"] = a1
 
     # Load authoritative buy points & stop losses (local watchlist/positions + optional private sheets/doc)
