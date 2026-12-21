@@ -1,7 +1,7 @@
 {
   "schema_version": "3.0",
   "as_of_date": "2026-12-18",
-  "updated_utc": "2026-12-21T12:54:06Z",
+  "updated_utc": "2026-12-21T14:00:23Z",
   "tml_health_summary": {
     "total": 10,
     "total_count": 10,
@@ -23,8 +23,8 @@
       "生技醫療": 1
     },
     "cross_sector_count": 6,
-    "group_a_count": 10,
-    "group_b_count": 0,
+    "group_a_count": 7,
+    "group_b_count": 3,
     "inst_liquid_count": 8
   },
   "items": [
@@ -91,8 +91,8 @@
       "theme": "網路資安",
       "theme_etf": "HACK",
       "entry_channel": "THEME",
-      "tml_group": "A",
-      "tml_group_zh": "A組 盈餘",
+      "tml_group": "B",
+      "tml_group_zh": "B組 營收/IPO",
       "eps_yoy_q1": 28.1,
       "sales_yoy_q1": 31.8,
       "fwd_eps_growth_pct": null,
@@ -255,8 +255,8 @@
       "theme": "科技",
       "theme_etf": "",
       "entry_channel": "CROSS_SECTOR",
-      "tml_group": "A",
-      "tml_group_zh": "A組 盈餘",
+      "tml_group": "B",
+      "tml_group_zh": "B組 營收/IPO",
       "eps_yoy_q1": 99.1,
       "sales_yoy_q1": 40.3,
       "fwd_eps_growth_pct": null,
@@ -520,8 +520,8 @@
       "theme": "生技醫療",
       "theme_etf": "XBI",
       "entry_channel": "CROSS_SECTOR",
-      "tml_group": "A",
-      "tml_group_zh": "A組 盈餘",
+      "tml_group": "B",
+      "tml_group_zh": "B組 營收/IPO",
       "eps_yoy_q1": 55.8,
       "sales_yoy_q1": 192.6,
       "fwd_eps_growth_pct": null,
