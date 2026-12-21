@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
 """
-TML (True Market Leader) Watchlist Engine v2 — Cross-Day Persistent State Machine.
+TML (True Market Leader) Watchlist Engine v3 — TraderLion / Ross Haber Dual-Track + Persistent State Machine.
 
-Solves two core failure modes of single-day snapshots:
-1. Survivorship bias: keeps tracked leaders in data/tml_state.json even when weakening,
-   so leader_breadth_warning reflects real deterioration before confirmed breakdown.
-2. Missed consolidators: rolling 15-day RSNH/RSNHBP entry window + dual-pass RS +
-   cross-sector leader channel (cap 3) + theme-strength caps (5-6 lamps: 3/theme, 4 lamps: 2/theme).
+Combines:
+1. Liquidity Gate: 50D avg dollar volume >= $30M ($100M+ institutional liquid bonus), price >= $30
+   (>= $15 for Group B high-revenue / recent IPO), 50D avg vol >= 1.0M (or >= 0.5M for $100+ / $100M+ or Group B).
+2. Technical & RS Gate: RS 12M >= 90 (ideal > 97 bonus) or Dual-Pass (RS 12M >= 75 & RS 1M >= 95),
+   rolling 15D RSNH/RSNHBP, RS >= RS 21MA, price above 50S & rising 150S (30W) & rising 200S,
+   Stage 1/2 (base_stage <= 2), base depth < 40%, weekly closing range (5D WCR) >= 40%,
+   50D Up/Down Volume Ratio > 1.2 bonus (reject < 0.90 distribution).
+3. Fundamental Dual-Track (avoid missing high-growth pre-profit IPOs):
+   - Group A (CANSLIM Earnings): Q EPS YoY >= 25% AND Q Sales YoY >= 25% (fwd EPS > 50% / accel bonus).
+   - Group B (Revenue / Recent IPO): Q Sales YoY >= 25% OR recent IPO (< 252 trading bars) with RS 1M >= 90.
+   - Graceful fallback ('T') only when fundamental data is unavailable.
+4. Sector/Theme Chorus convergence capped at ~15 focus leaders (MAX_TML_FOCUS = 15); never pads in corrections.
 
-Does NOT pad quotas: bull markets naturally hold 10-20 leaders; corrections naturally shrink to 0-3.
-Dual-writes:
-- data/tml_state.json & docs/data/tml_state.json (public technical state only)
-- data/tml_watchlist.json & docs/data/tml_watchlist.json (frontend & briefing payload)
-- data/tml_charts.json & docs/data/tml_charts.json (extra OHLCV for symbols absent from wc)
-
+Cross-day persistent state machine (data/tml_state.json) prevents survivorship bias.
 Strictly E12-compliant: zero hardcoded tickers, dates, or blacklists.
 """
 from __future__ import annotations
@@ -34,8 +36,15 @@ OUT_STATE = "tml_state.json"
 OUT_WATCHLIST = "tml_watchlist.json"
 OUT_CHARTS = "tml_charts.json"
 MAX_CROSS_SECTOR = 3
+MAX_TML_FOCUS = 15
 MAX_HISTORY_DAYS = 30
 MAX_REMOVED_LOG = 100
+
+TML_GROUP_ZH = {
+    "A": "A組 盈餘",
+    "B": "B組 營收/IPO",
+    "T": "技術面",
+}
 
 SECTOR_ZH = {
     "Technology": "科技",
@@ -176,11 +185,18 @@ def compute_chart_metrics(chart: dict[str, Any] | None) -> dict[str, Any]:
 
     ema21_list = chart.get("ema21") or _calc_ema(closes, 21)
     sma50_list = chart.get("sma50") or _calc_sma(closes, 50)
+    sma150_list = _calc_sma(closes, 150) if n >= 150 else []
     sma200_list = _calc_sma(closes, 200) if n >= 200 else []
     vma50_list = chart.get("vol_ma50") or _calc_sma(vols, 50)
 
     e21 = _last_valid(ema21_list)
     s50 = _last_valid(sma50_list)
+    s150 = _last_valid(sma150_list)
+    s150_prev = _last_valid(sma150_list[:-20]) if len(sma150_list) > 20 else None
+    if s150_prev is None and sma150_list:
+        s150_prev = next((x for x in sma150_list if x is not None), None)
+    s150_rising = (s150 is not None and s150_prev is not None and s150 >= float(s150_prev)) if s150 is not None else True
+
     s200 = _last_valid(sma200_list)
     s200_prev = _last_valid(sma200_list[:-20]) if len(sma200_list) > 20 else None
     if s200_prev is None and sma200_list:
@@ -189,6 +205,26 @@ def compute_chart_metrics(chart: dict[str, Any] | None) -> dict[str, Any]:
 
     vma50 = _last_valid(vma50_list)
     vol_ratio = (vols[-1] / vma50) if (vma50 and vma50 > 0) else 1.0
+
+    # 50-day Up/Down Volume Ratio (TraderLion > 1.2)
+    ud_win = min(50, n - 1)
+    up_vol = 0.0
+    dn_vol = 0.0
+    for i in range(n - ud_win, n):
+        if closes[i] > closes[i - 1]:
+            up_vol += vols[i]
+        elif closes[i] < closes[i - 1]:
+            dn_vol += vols[i]
+    ud_vol_ratio = round(up_vol / dn_vol, 2) if dn_vol > 0 else (2.0 if up_vol > 0 else None)
+
+    # Weekly Closing Range (5-day WCR, TraderLion > 40%)
+    w_len = min(5, n)
+    w_hi = max(highs[-w_len:])
+    w_lo = min(lows[-w_len:])
+    wcr_pct = round(((cl - w_lo) / (w_hi - w_lo)) * 100.0, 1) if (w_hi - w_lo) > 1e-6 else 50.0
+
+    # Recent IPO indicator (< 252 trading bars in 1y+ chart, only meaningful if chart has full history)
+    is_recent_ipo = bool(n < 230 and s200 is None)
 
     hi52 = max(highs[-252:]) if highs else cl
     dd_52w = round(max(0.0, (1.0 - cl / hi52) * 100.0), 2) if hi52 > 0 else 0.0
@@ -252,6 +288,9 @@ def compute_chart_metrics(chart: dict[str, Any] | None) -> dict[str, Any]:
         "chg_1d": chg_1d,
         "ema21": round(e21, 2) if e21 is not None else None,
         "sma50": round(s50, 2) if s50 is not None else None,
+        "sma150": round(s150, 2) if s150 is not None else None,
+        "s150_rising": s150_rising,
+        "below_150s": bool(s150 is not None and cl < s150),
         "sma200": round(s200, 2) if s200 is not None else None,
         "s200_rising": s200_rising,
         "dist_21e_pct": round((cl / e21 - 1.0) * 100.0, 2) if e21 else None,
@@ -260,6 +299,10 @@ def compute_chart_metrics(chart: dict[str, Any] | None) -> dict[str, Any]:
         "below_50s": bool(s50 is not None and cl < s50),
         "below_200s": bool(s200 is not None and cl < s200),
         "vol_ratio": round(vol_ratio, 2),
+        "ud_vol_ratio": ud_vol_ratio,
+        "weekly_closing_range_pct": wcr_pct,
+        "is_recent_ipo": is_recent_ipo,
+        "ohlc_bars": n,
         "drawdown_from_52w_high_pct": dd_52w,
         "rs_above_21ma": rs_above_21ma,
         "last_rsnh_date": last_rsnh_date,
@@ -299,39 +342,194 @@ def build_momo_stock_map(momo_rank: dict[str, Any], momo_holdings: dict[str, Any
     return best
 
 
+def classify_tml_fundamental_group(
+    fund_info: dict[str, Any] | None,
+    is_recent_ipo: bool = False,
+    rs_1m: float = 0.0,
+) -> tuple[str, dict[str, Any]]:
+    """
+    TraderLion Dual-Track Fundamental Classification:
+    - Group A (CANSLIM Earnings): Q EPS YoY >= 25% AND Q Sales YoY >= 25%
+      (bonus flags: eps_accelerating, fwd_eps_strong >= 50%).
+    - Group B (Revenue / Recent IPO): Q Sales YoY >= 25% OR recent IPO (< 230 bars) with RS 1M >= 90.
+    - 'FAIL': both EPS YoY and Sales YoY are known and < 25% (and not a recent IPO).
+    - 'T': fundamental data unavailable (graceful fallback, do not falsely reject).
+    """
+    f = fund_info or {}
+
+    def _fnum(k: str) -> float | None:
+        v = f.get(k)
+        if v is None:
+            return None
+        try:
+            fv = float(v)
+            return round(fv, 1) if math.isfinite(fv) else None
+        except Exception:
+            return None
+
+    eps_q1 = _fnum("eps_yoy_q1")
+    eps_q2 = _fnum("eps_yoy_q2")
+    sales_q1 = _fnum("sales_yoy_q1") if f.get("sales_yoy_q1") is not None else _fnum("rev_yoy_q1")
+    sales_q2 = _fnum("sales_yoy_q2") if f.get("sales_yoy_q2") is not None else _fnum("rev_yoy_q2")
+    fwd_eps = _fnum("fwd_eps_growth_pct")
+    inst_pct = _fnum("inst_own_pct")
+
+    eps_accel = bool(eps_q1 is not None and eps_q2 is not None and eps_q1 > eps_q2)
+    fwd_strong = bool(fwd_eps is not None and fwd_eps >= 50.0)
+
+    meta = {
+        "eps_yoy_q1": eps_q1,
+        "eps_yoy_q2": eps_q2,
+        "sales_yoy_q1": sales_q1,
+        "sales_yoy_q2": sales_q2,
+        "fwd_eps_growth_pct": fwd_eps,
+        "inst_own_pct": inst_pct,
+        "eps_accelerating": eps_accel,
+        "fwd_eps_strong": fwd_strong,
+    }
+
+    if eps_q1 is not None and sales_q1 is not None:
+        if eps_q1 >= 25.0 and sales_q1 >= 25.0:
+            return "A", meta
+        if sales_q1 >= 25.0 or (is_recent_ipo and rs_1m >= 90.0):
+            return "B", meta
+        return "FAIL", meta
+
+    if sales_q1 is not None:
+        if sales_q1 >= 25.0:
+            return "B", meta
+        if is_recent_ipo and rs_1m >= 90.0:
+            return "B", meta
+        return "FAIL", meta
+
+    if eps_q1 is not None:
+        if eps_q1 >= 25.0:
+            return "A", meta
+        if is_recent_ipo and rs_1m >= 90.0:
+            return "B", meta
+        return "FAIL", meta
+
+    if is_recent_ipo and rs_1m >= 90.0:
+        return "B", meta
+
+    return "T", meta
+
+
+def _fetch_tml_fundamentals(symbols: list[str], local_fund: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Load fundamentals from local data/fundamentals.json, filling missing finalists via yfinance."""
+    out: dict[str, dict[str, Any]] = {}
+    need: list[str] = []
+    for sym in dict.fromkeys(symbols):
+        lf = local_fund.get(sym)
+        if isinstance(lf, dict) and (lf.get("eps_yoy_q1") is not None or lf.get("rev_yoy_q1") is not None):
+            out[sym] = dict(lf)
+        else:
+            need.append(sym)
+
+    if not need:
+        return out
+
+    try:
+        import yfinance as yf
+    except Exception:
+        return out
+
+    for sym in need[:35]:
+        try:
+            info = yf.Ticker(sym).info or {}
+            eqg = info.get("earningsQuarterlyGrowth")
+            eg = info.get("earningsGrowth")
+            rg = info.get("revenueGrowth")
+            teps = info.get("trailingEps")
+            feps = info.get("forwardEps")
+            inst = info.get("heldPercentInstitutions")
+
+            eps_yoy = None
+            raw_e = eqg if eqg is not None else eg
+            if raw_e is not None and math.isfinite(float(raw_e)):
+                eps_yoy = round(float(raw_e) * 100.0, 1)
+
+            rev_yoy = None
+            if rg is not None and math.isfinite(float(rg)):
+                rev_yoy = round(float(rg) * 100.0, 1)
+
+            fwd_growth = None
+            if teps is not None and feps is not None and float(teps) > 0:
+                fwd_growth = round((float(feps) / float(teps) - 1.0) * 100.0, 1)
+
+            inst_pct = round(float(inst) * 100.0, 1) if (inst is not None and math.isfinite(float(inst))) else None
+
+            out[sym] = {
+                "eps_yoy_q1": eps_yoy,
+                "rev_yoy_q1": rev_yoy,
+                "fwd_eps_growth_pct": fwd_growth,
+                "inst_own_pct": inst_pct,
+            }
+        except Exception:
+            continue
+    return out
+
+
 def eval_entry_v2(
     cand: dict[str, Any],
     m: dict[str, Any],
     theme_stage2_counts: dict[str, int],
 ) -> tuple[bool, str, str]:
     """
+    TraderLion / Ross Haber Technical & Liquidity Entry Gate.
     Returns (eligible, channel, dot_label).
     channel is 'THEME' | 'CROSS_SECTOR' | ''.
     """
     close = float(cand.get("close") or m.get("close") or 0.0)
     avg_vol = float(cand.get("avg_vol_50d_m") or 0.0)
     avg_dvol = float(cand.get("avg_dvol_50d_m") or 0.0)
-    if close < 15.0 or avg_vol < 0.4 or avg_dvol < 25.0:
+    is_recent_ipo = bool(m.get("is_recent_ipo"))
+
+    # 1. Liquidity Gate (TraderLion: $30M+ Dollar Volume; $30+ / 1M+ vol standard,
+    #    relaxed to $15+ / 0.5M+ for recent IPOs or $100+ high-priced $100M+ institutional names)
+    if avg_dvol < 30.0:
+        return False, "", "NONE"
+    min_px = 15.0 if is_recent_ipo else 30.0
+    if close < min_px:
+        return False, "", "NONE"
+    vol_ok = (avg_vol >= 1.0) or (close >= 100.0 and avg_dvol >= 100.0 and avg_vol >= 0.5) or (is_recent_ipo and avg_vol >= 0.5)
+    if not vol_ok:
         return False, "", "NONE"
 
+    # 2. Weinstein Stage 1 / Stage 2 + Early Base (<= 2) + Base Depth < 40%
     stage = str(cand.get("weinstein_stage") or "")
-    if stage not in ("Stage 2 初期", "Stage 2 推進"):
+    if stage not in ("Stage 1", "Stage 1 打底", "Stage 2 初期", "Stage 2 推進"):
         return False, "", "NONE"
     base_stage = cand.get("base_stage")
     if base_stage is not None and int(base_stage) > 2:
         return False, "", "NONE"
+    base_depth = cand.get("base_depth_pct")
+    if base_depth is not None and float(base_depth) >= 40.0:
+        return False, "", "NONE"
 
+    # 3. Moving Average Architecture: above 50S, rising 150S (30W), rising 200S
     d50 = m.get("dist_50s_pct") if m.get("dist_50s_pct") is not None else cand.get("dist_50s_pct")
     if d50 is None or float(d50) < 0.0:
+        return False, "", "NONE"
+    if m.get("sma150") is not None and (m.get("below_150s") or not m.get("s150_rising", True)):
         return False, "", "NONE"
     if m.get("sma200") is not None and (m.get("below_200s") or not m.get("s200_rising", True)):
         return False, "", "NONE"
     if m.get("sma50") is not None and m.get("sma200") is not None and float(m["sma50"]) < float(m["sma200"]):
         return False, "", "NONE"
 
+    # 4. Price/Volume Action: Weekly Closing Range >= 40% & no heavy distribution (UD Vol < 0.90)
+    wcr = m.get("weekly_closing_range_pct")
+    if wcr is not None and float(wcr) < 40.0:
+        return False, "", "NONE"
+    ud_vol = m.get("ud_vol_ratio")
+    if ud_vol is not None and float(ud_vol) < 0.90:
+        return False, "", "NONE"
+
+    # 5. Relative Strength: TraderLion RS >= 90 (or Dual-Pass RS >= 75 & 1M RS >= 95)
     rs12 = float(cand.get("rs_score") or 0.0)
     rs1m = float(cand.get("rs_1m") or 0.0)
-    rs_ok = (rs12 >= 85.0) or (rs12 >= 70.0 and rs1m >= 95.0)
+    rs_ok = (rs12 >= 90.0) or (rs12 >= 75.0 and rs1m >= 95.0)
     if not rs_ok:
         return False, "", "NONE"
 
@@ -441,16 +639,22 @@ def compute_warning_level(
     return "YELLOW", False
 
 
-def _entry_sort_key(row: dict[str, Any]) -> tuple[int, int, int, float, int, float]:
+def _entry_sort_key(row: dict[str, Any]) -> tuple[int, int, int, int, int, int, float, float]:
     dot = str(row.get("_dot") or "NONE")
     is_bp = 1 if dot == "RSNHBP" else 0
     is_nh = 1 if dot in ("RSNHBP", "RSNH") else 0
+    rs_ideal = 1 if float(row.get("rs_score") or 0.0) > 97.0 else 0
+    grp_rank = {"A": 2, "B": 1, "T": 0}.get(str(row.get("_tml_group") or "T"), 0)
     lights = int(row.get("_theme_lights") or row.get("_broad_lights") or 0)
-    rs1m = float(row.get("rs_1m") or 0.0)
+    m = row.get("_m") or {}
+    ud_bonus = 1 if (m.get("ud_vol_ratio") is not None and float(m["ud_vol_ratio"]) > 1.2) else 0
     fps = set(str(x) for x in (row.get("volume_footprints") or []))
     fp_bonus = 1 if (fps & {"HVE", "HV1", "Pocket Pivot", "HVIPO"}) else 0
+    inst_bonus = 1 if (float(row.get("avg_dvol_50d_m") or 0.0) >= 100.0) else 0
+    quality_pts = ud_bonus + fp_bonus + inst_bonus + (1 if row.get("_fwd_eps_strong") else 0)
+    rs1m = float(row.get("rs_1m") or 0.0)
     dvol = float(row.get("avg_dvol_50d_m") or 0.0)
-    return (is_bp, is_nh, lights, rs1m, fp_bonus, dvol)
+    return (is_bp, is_nh, rs_ideal, grp_rank, lights, quality_pts, rs1m, dvol)
 
 
 def _fetch_missing_charts(symbols: list[str], existing: dict[str, Any]) -> dict[str, Any]:
@@ -538,10 +742,14 @@ def build_tml_v2(
     momo_rank: dict[str, Any] | None = None,
     momo_holdings: dict[str, Any] | None = None,
     fetch_charts: bool = True,
+    fundamentals: dict[str, Any] | None = None,
+    fetch_fundamentals: bool | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     as_of = str(cands_data.get("as_of_date") or datetime.now(timezone.utc).strftime("%Y-%m-%d"))
     prev_as_of = str(prev_state.get("as_of_date") or "")
     is_new_day = as_of != prev_as_of
+    do_fetch_fund = fetch_charts if fetch_fundamentals is None else fetch_fundamentals
+    local_fund: dict[str, Any] = dict(fundamentals or {})
 
     sym_momo = build_momo_stock_map(momo_rank or {}, momo_holdings or {})
     wc_charts = wc_data.get("charts") or {}
@@ -587,22 +795,52 @@ def build_tml_v2(
     history_log: list[dict[str, Any]] = list(prev_state.get("history_log") or [])
     removed_log: list[dict[str, Any]] = list(prev_state.get("removed_log") or [])
 
-    # Fetch missing OHLC charts for incumbents + promising Stage 2 RS candidates
+    # Fetch missing OHLC charts for incumbents + promising Stage 1/2 RS candidates
     need_syms: list[str] = list(prev_entries.keys())
     for sym, c in cand_map.items():
         if sym in wc_charts or sym in need_syms:
             continue
         if (
-            str(c.get("weinstein_stage") or "") in ("Stage 2 初期", "Stage 2 推進")
-            and float(c.get("avg_dvol_50d_m") or 0.0) >= 25.0
-            and float(c.get("avg_vol_50d_m") or 0.0) >= 0.4
+            str(c.get("weinstein_stage") or "") in ("Stage 1", "Stage 1 打底", "Stage 2 初期", "Stage 2 推進")
+            and float(c.get("avg_dvol_50d_m") or 0.0) >= 30.0
+            and float(c.get("avg_vol_50d_m") or 0.0) >= 0.5
             and float(c.get("close") or 0.0) >= 15.0
-            and (float(c.get("rs_score") or 0.0) >= 85.0 or (float(c.get("rs_score") or 0.0) >= 70.0 and float(c.get("rs_1m") or 0.0) >= 95.0))
+            and (float(c.get("rs_score") or 0.0) >= 90.0 or (float(c.get("rs_score") or 0.0) >= 75.0 and float(c.get("rs_1m") or 0.0) >= 95.0))
             and (c.get("_theme_lights", 0) >= 4 or (not c.get("_theme") and float(c.get("rs_1m") or 0.0) >= 95.0 and float(c.get("rs_score") or 0.0) >= 90.0))
         ):
             need_syms.append(sym)
     extra_charts = _fetch_missing_charts(need_syms[:50], wc_charts) if fetch_charts else {}
     all_charts: dict[str, Any] = {**wc_charts, **extra_charts}
+
+    # Pre-scan technical entry finalists so we can batch-load fundamentals once
+    tech_finalists: list[tuple[str, dict[str, Any], dict[str, Any], str, str]] = []
+    for sym, c in cand_map.items():
+        if sym in prev_entries:
+            continue
+        m = compute_chart_metrics(all_charts.get(sym))
+        ok, channel, dot = eval_entry_v2(c, m, theme_stage2_counts)
+        if ok:
+            tech_finalists.append((sym, c, m, channel, dot))
+
+    fund_syms = list(prev_entries.keys()) + [t[0] for t in tech_finalists]
+    if do_fetch_fund:
+        fund_map = _fetch_tml_fundamentals(fund_syms, local_fund)
+    else:
+        fund_map = {s: dict(local_fund[s]) for s in fund_syms if isinstance(local_fund.get(s), dict)}
+    # Merge inline candidate fundamentals if present
+    for sym in fund_syms:
+        c = cand_map.get(sym) or {}
+        if c.get("eps_yoy_q1") is not None or c.get("sales_yoy_q1") is not None:
+            fm = dict(fund_map.get(sym) or {})
+            if fm.get("eps_yoy_q1") is None and c.get("eps_yoy_q1") is not None:
+                fm["eps_yoy_q1"] = c.get("eps_yoy_q1")
+            if fm.get("eps_yoy_q2") is None and c.get("eps_yoy_q2") is not None:
+                fm["eps_yoy_q2"] = c.get("eps_yoy_q2")
+            if fm.get("rev_yoy_q1") is None and c.get("sales_yoy_q1") is not None:
+                fm["rev_yoy_q1"] = c.get("sales_yoy_q1")
+            if fm.get("rev_yoy_q2") is None and c.get("sales_yoy_q2") is not None:
+                fm["rev_yoy_q2"] = c.get("sales_yoy_q2")
+            fund_map[sym] = fm
 
     kept_entries: list[dict[str, Any]] = []
     removed_today: list[dict[str, Any]] = []
@@ -717,6 +955,13 @@ def build_tml_v2(
         if dot == "NONE" and c.get("rsnh_group"):
             dot = "RSNH"
         channel = str(prev.get("entry_channel") or ("THEME" if theme_etf else "CROSS_SECTOR"))
+        f_grp, f_meta = classify_tml_fundamental_group(fund_map.get(sym), bool(m.get("is_recent_ipo")), rs1m)
+        if f_grp == "FAIL":
+            f_grp = str(prev.get("tml_group") or "T")
+        elif f_grp == "T" and prev.get("tml_group") in ("A", "B"):
+            f_grp = str(prev["tml_group"])
+        dvol_m = round(float(c.get("avg_dvol_50d_m") or prev.get("avg_dvol_50d_m") or 0.0), 2)
+        inst_liq = bool(dvol_m >= 100.0 or (close >= 100.0 and float(c.get("avg_vol_50d_m") or 0.0) >= 5.0))
         entry_obj = {
             "ticker": sym,
             "symbol": sym,
@@ -725,6 +970,14 @@ def build_tml_v2(
             "theme": theme,
             "theme_etf": theme_etf,
             "entry_channel": channel,
+            "tml_group": f_grp,
+            "tml_group_zh": TML_GROUP_ZH.get(f_grp, "技術面"),
+            "eps_yoy_q1": f_meta["eps_yoy_q1"] if f_meta["eps_yoy_q1"] is not None else prev.get("eps_yoy_q1"),
+            "sales_yoy_q1": f_meta["sales_yoy_q1"] if f_meta["sales_yoy_q1"] is not None else prev.get("sales_yoy_q1"),
+            "fwd_eps_growth_pct": f_meta["fwd_eps_growth_pct"] if f_meta["fwd_eps_growth_pct"] is not None else prev.get("fwd_eps_growth_pct"),
+            "inst_liquid": inst_liq,
+            "ud_vol_ratio": m.get("ud_vol_ratio") if m.get("ud_vol_ratio") is not None else prev.get("ud_vol_ratio"),
+            "weekly_closing_range_pct": m.get("weekly_closing_range_pct") if m.get("weekly_closing_range_pct") is not None else prev.get("weekly_closing_range_pct"),
             "momo_lights": momo_lights,
             "momo_lamps": momo_lights,
             "momo_trend": momo_trend,
@@ -741,7 +994,7 @@ def build_tml_v2(
             "dist_50s_pct": round(float(d50), 2) if d50 is not None else None,
             "buy_point": round(bp, 2) if bp > 0 else None,
             "initial_sl": round(sl, 2) if sl > 0 else None,
-            "avg_dvol_50d_m": round(float(c.get("avg_dvol_50d_m") or prev.get("avg_dvol_50d_m") or 0.0), 2),
+            "avg_dvol_50d_m": dvol_m,
             "volume_footprints": list(c.get("volume_footprints") or prev.get("volume_footprints") or []),
             "added_date": str(prev.get("added_date") or as_of),
             "last_rsnh_date": last_rsnh or str(prev.get("last_rsnh_date") or ""),
@@ -765,25 +1018,40 @@ def build_tml_v2(
         if channel == "CROSS_SECTOR":
             cross_count += 1
 
-    # PHASE 2: Entry Gate (rolling 15d RSNH + Theme Chorus + Cross-Sector Channel)
+    # PHASE 2: Entry Gate (TraderLion Dual-Track A/B + Theme Chorus + 15-Stock Focus Cap)
     kept_syms = {e["ticker"] for e in kept_entries}
     new_cands: list[dict[str, Any]] = []
-    for sym, c in cand_map.items():
+    for sym, c, m, channel, dot in tech_finalists:
         if sym in kept_syms:
             continue
-        m = compute_chart_metrics(all_charts.get(sym))
-        ok, channel, dot = eval_entry_v2(c, m, theme_stage2_counts)
-        if not ok:
+        f_grp, f_meta = classify_tml_fundamental_group(
+            fund_map.get(sym),
+            bool(m.get("is_recent_ipo")),
+            float(c.get("rs_1m") or 0.0),
+        )
+        if f_grp == "FAIL":
             continue
-        new_cands.append({**c, "_m": m, "_channel": channel, "_dot": dot})
+        new_cands.append({
+            **c,
+            "_m": m,
+            "_channel": channel,
+            "_dot": dot,
+            "_tml_group": f_grp,
+            "_f_meta": f_meta,
+            "_fwd_eps_strong": f_meta["fwd_eps_strong"],
+        })
 
     new_cands.sort(key=_entry_sort_key, reverse=True)
     added_today: list[str] = []
 
     for c in new_cands:
+        if len(kept_entries) >= MAX_TML_FOCUS:
+            break
         sym = str(c["symbol"]).upper()
         channel = c["_channel"]
         m = c["_m"]
+        f_grp = c["_tml_group"]
+        f_meta = c["_f_meta"]
         theme = str(c.get("_theme") or _resolve_sector_zh(str(c.get("sector") or "")))
         lights = int(c.get("_theme_lights") or c.get("_broad_lights") or 0)
 
@@ -796,6 +1064,8 @@ def build_tml_v2(
                 continue
 
         close = float(c.get("close") or m.get("close") or 0.0)
+        dvol_m = round(float(c.get("avg_dvol_50d_m") or 0.0), 2)
+        inst_liq = bool(dvol_m >= 100.0 or (close >= 100.0 and float(c.get("avg_vol_50d_m") or 0.0) >= 5.0))
         d21 = m.get("dist_21e_pct") if m.get("dist_21e_pct") is not None else c.get("dist_21e_pct")
         d50 = m.get("dist_50s_pct") if m.get("dist_50s_pct") is not None else c.get("dist_50s_pct")
         below_21e = bool(m.get("below_21e")) if m.get("ema21") is not None else (d21 is not None and float(d21) < 0.0)
@@ -826,6 +1096,14 @@ def build_tml_v2(
             "theme": theme,
             "theme_etf": str(c.get("_theme_etf") or ""),
             "entry_channel": channel,
+            "tml_group": f_grp,
+            "tml_group_zh": TML_GROUP_ZH.get(f_grp, "技術面"),
+            "eps_yoy_q1": f_meta["eps_yoy_q1"],
+            "sales_yoy_q1": f_meta["sales_yoy_q1"],
+            "fwd_eps_growth_pct": f_meta["fwd_eps_growth_pct"],
+            "inst_liquid": inst_liq,
+            "ud_vol_ratio": m.get("ud_vol_ratio"),
+            "weekly_closing_range_pct": m.get("weekly_closing_range_pct"),
             "momo_lights": lights,
             "momo_lamps": lights,
             "momo_trend": str(c.get("_theme_trend") or c.get("_broad_trend") or ""),
@@ -842,7 +1120,7 @@ def build_tml_v2(
             "dist_50s_pct": round(float(d50), 2) if d50 is not None else None,
             "buy_point": round(bp, 2) if bp > 0 else None,
             "initial_sl": round(sl, 2) if sl > 0 else None,
-            "avg_dvol_50d_m": round(float(c.get("avg_dvol_50d_m") or 0.0), 2),
+            "avg_dvol_50d_m": dvol_m,
             "volume_footprints": list(c.get("volume_footprints") or []),
             "added_date": as_of,
             "last_rsnh_date": str(m.get("last_rsnh_date") or as_of),
@@ -911,6 +1189,9 @@ def build_tml_v2(
         broken_count=hc.get("BROKEN", 0),
     )
     by_sector = dict(Counter(e["theme"] for e in kept_entries).most_common())
+    group_a_cnt = sum(1 for e in kept_entries if e.get("tml_group") == "A")
+    group_b_cnt = sum(1 for e in kept_entries if e.get("tml_group") == "B")
+    inst_liq_cnt = sum(1 for e in kept_entries if e.get("inst_liquid"))
 
     health = {
         "total": total,
@@ -927,11 +1208,14 @@ def build_tml_v2(
         "leader_breadth_warning": breadth_warn,
         "by_sector": by_sector,
         "cross_sector_count": cross_count,
+        "group_a_count": group_a_cnt,
+        "group_b_count": group_b_cnt,
+        "inst_liquid_count": inst_liq_cnt,
     }
 
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     state_payload = {
-        "schema_version": "2.0",
+        "schema_version": "3.0",
         "as_of_date": as_of,
         "updated_utc": ts,
         "entries": kept_entries,
@@ -939,7 +1223,7 @@ def build_tml_v2(
         "removed_log": removed_log[:MAX_REMOVED_LOG],
     }
     watchlist_payload = {
-        "schema_version": "2.0",
+        "schema_version": "3.0",
         "as_of_date": as_of,
         "updated_utc": ts,
         "tml_health_summary": health,
@@ -975,9 +1259,18 @@ def main() -> None:
     wc = _read_json(DATA / "watchlist_charts.json", {})
     momo_rank = _read_json(DATA / "momo_rank.json", {})
     momo_holdings = _read_json(DATA / "momo_holdings.json", {})
+    fund_json = _read_json(DATA / "fundamentals.json", {})
+    local_fund = fund_json.get("tickers") if isinstance(fund_json, dict) else {}
 
     state_payload, watchlist_payload, charts_payload = build_tml_v2(
-        cands, prev_state, wc, momo_rank=momo_rank, momo_holdings=momo_holdings, fetch_charts=True
+        cands,
+        prev_state,
+        wc,
+        momo_rank=momo_rank,
+        momo_holdings=momo_holdings,
+        fetch_charts=True,
+        fundamentals=local_fund,
+        fetch_fundamentals=True,
     )
     _dual_write(OUT_STATE, state_payload)
     _dual_write(OUT_WATCHLIST, watchlist_payload)
@@ -985,8 +1278,9 @@ def main() -> None:
 
     h = watchlist_payload["tml_health_summary"]
     print(
-        f"TML V2 OK | total={h['total']} | level={h['warning_level']} | "
+        f"TML V3 OK | total={h['total']} | level={h['warning_level']} | "
         f"S={h['strong_count']} EW={h['early_warn_count']} D={h['deteriorating_count']} B={h['broken_count']} | "
+        f"A={h['group_a_count']} B_rev={h['group_b_count']} InstLiq={h['inst_liquid_count']} | "
         f"above21E={h['above_21e_pct']}% above50S={h['above_50s_pct']}% | "
         f"added={len(h['added_today'])} removed={len(h['removed_today'])} | "
         f"cross={h['cross_sector_count']} | extra_charts={len(charts_payload['charts'])}"
