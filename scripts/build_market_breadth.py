@@ -634,6 +634,42 @@ def compute_market_regime_state(yf_module=None) -> dict:
     }
 
 
+def compute_index_diffusion(yf_module=None) -> dict:
+    """Download QQQE, RSP, IWM, ^VIX daily metrics (close, 1D%, dist vs 21E & 50S)."""
+    if yf_module is None:
+        import yfinance as yf_module
+    out: dict[str, dict] = {}
+    targets = [("QQQE", "QQQE"), ("RSP", "RSP"), ("IWM", "IWM"), ("^VIX", "VIX")]
+    for yf_sym, key in targets:
+        try:
+            df = yf_module.download(yf_sym, period="4mo", interval="1d", auto_adjust=False, progress=False)
+            if df is None or df.empty:
+                continue
+            s = df["Close"]
+            if hasattr(s, "ndim") and getattr(s, "ndim", 1) > 1:
+                s = s.iloc[:, 0]
+            closes = [float(x) for x in s.dropna().values]
+            if len(closes) < 2:
+                continue
+            cl = closes[-1]
+            pc = closes[-2]
+            chg = (cl / pc - 1.0) * 100.0 if pc > 0 else 0.0
+            row: dict = {"close": round(cl, 2), "chg_1d": round(chg, 2)}
+            if key != "VIX" and len(closes) >= 22:
+                k21 = 2.0 / 22.0
+                e21 = sum(closes[:21]) / 21.0
+                for v in closes[21:]:
+                    e21 = v * k21 + e21 * (1.0 - k21)
+                row["dist_21e_pct"] = round((cl / e21 - 1.0) * 100.0, 2) if e21 > 0 else None
+                if len(closes) >= 50:
+                    s50 = sum(closes[-50:]) / 50.0
+                    row["dist_50s_pct"] = round((cl / s50 - 1.0) * 100.0, 2) if s50 > 0 else None
+            out[key] = row
+        except Exception as exc:
+            print(f"DIFFUSION {key} warn: {exc}")
+    return out
+
+
 def main() -> None:
     meta = fetch_universe()
     if not meta:
@@ -651,12 +687,18 @@ def main() -> None:
     except Exception as exc:
         print(f"REGIME STATE warn: {exc}")
 
+    # Index diffusion 4-pack: QQQE, RSP, IWM, VIX
+    try:
+        result["index_diffusion"] = compute_index_diffusion()
+    except Exception as exc:
+        print(f"DIFFUSION warn: {exc}")
+
     payload = json.dumps(result, ensure_ascii=False, indent=2)
     for out in OUT_PATHS:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(payload, encoding="utf-8")
     mrs = result.get("market_regime_state") or {}
-    print(f"BREADTH OK | source={result['universe_source']} | universe={result['universe_count']} | NH={result['total_nh']} | NL={result['total_nl']} | tier={mrs.get('exposure_tier')}")
+    print(f"BREADTH OK | source={result['universe_source']} | universe={result['universe_count']} | NH={result['total_nh']} | NL={result['total_nl']} | tier={mrs.get('exposure_tier')} | diff={list((result.get('index_diffusion') or {}).keys())}")
 
 
 if __name__ == "__main__":

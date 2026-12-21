@@ -454,6 +454,15 @@
     .nhnl-bar { max-width: 38px; border-radius: 4px; }
     .nhnl-row-lbl { gap: 8px; font-size: 11.5px; }
   }
+  .diff-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  @media (min-width: 860px) { .diff-grid { grid-template-columns: repeat(4, 1fr); gap: 10px; } }
+  .diff-card { background: var(--surface); border: 1px solid var(--line); border-radius: 11px; padding: 10px 11px; }
+  .diff-hd { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .diff-sym { font-size: 14px; font-weight: 800; }
+  .diff-nm { font-size: 10.5px; color: var(--dim); margin-top: 1px; }
+  .diff-px { font-size: 16.5px; font-weight: 800; margin-top: 5px; font-variant-numeric: tabular-nums; }
+  .diff-chg { font-size: 11.5px; font-weight: 700; margin-top: 1px; font-variant-numeric: tabular-nums; }
+  .diff-ma { margin-top: 7px; padding-top: 6px; border-top: 1px solid rgba(148,163,184,0.12); display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .momo-tbl tbody tr:hover { background: rgba(96,165,250,0.08); }
   .momo-tbl tbody tr:nth-child(even) { background: rgba(255,255,255,0.018); }
   .momo-tbl tbody tr.momo-row-click { cursor: pointer; }
@@ -1847,6 +1856,41 @@ function buildMomoCardHtml() {
     </div>
   </div>`;
 }
+function buildIndexDiffusionHtml() {
+  const diff = STATE.breadth && STATE.breadth.index_diffusion;
+  if (!diff || !Object.keys(diff).length) return '';
+  const meta = [
+    { key: 'QQQE', name: '那指 100 等權重' },
+    { key: 'RSP', name: '標普 500 等權重' },
+    { key: 'IWM', name: '羅素 2000 中小型' },
+    { key: 'VIX', name: '恐慌波動率指數' },
+  ];
+  const fmtMa = v => v == null ? '—' : `<b class="${v>=0?'up':'dn'}">${v>=0?'+':''}${Number(v).toFixed(1)}%</b>`;
+  const cards = meta.map(m => {
+    const x = diff[m.key];
+    if (!x) return '';
+    const isVix = m.key === 'VIX';
+    const px = isVix ? Number(x.close).toFixed(2) : ('$' + Number(x.close).toFixed(2));
+    const chgCls = isVix ? (x.chg_1d <= 0 ? 'up' : 'dn') : (x.chg_1d >= 0 ? 'up' : 'dn');
+    let pill = '';
+    if (isVix) {
+      pill = x.close < 20 ? '<span class="pill pill-green" style="padding:1px 6px;font-size:9.5px;">低波</span>' : (x.close <= 25 ? '<span class="pill pill-amber" style="padding:1px 6px;font-size:9.5px;">警戒</span>' : '<span class="pill pill-red" style="padding:1px 6px;font-size:9.5px;">恐慌</span>');
+    } else if (x.dist_21e_pct != null) {
+      pill = x.dist_21e_pct >= 0 ? '<span class="pill pill-green" style="padding:1px 6px;font-size:9.5px;">多頭</span>' : '<span class="pill pill-amber" style="padding:1px 6px;font-size:9.5px;">破21E</span>';
+    }
+    const bottom = isVix
+      ? `<div class="diff-ma"><span>安全 &lt;20</span><span>警戒 &gt;25</span></div>`
+      : `<div class="diff-ma"><span>21E ${fmtMa(x.dist_21e_pct)}</span><span>50S ${fmtMa(x.dist_50s_pct)}</span></div>`;
+    return `<div class="diff-card">
+      <div class="diff-hd"><span class="diff-sym">${m.key}</span>${pill}</div>
+      <div class="diff-nm">${m.name}</div>
+      <div class="diff-px">${px}</div>
+      <div class="diff-chg ${chgCls}">${x.chg_1d>=0?'+':''}${Number(x.chg_1d).toFixed(2)}%</div>
+      ${bottom}
+    </div>`;
+  }).join('');
+  return cards ? `<div class="diff-grid">${cards}</div>` : '';
+}
 function buildMaBreadthCardHtml() {
   const br = STATE.breadth;
   if (!br || (!br.ma_pct && !(br.nhnl_10d && br.nhnl_10d.length))) return '';
@@ -2020,6 +2064,7 @@ function renderWar() {
         <div class="idx-meta"><div class="idx-meta-row"><span>最早 D4</span><b class="tnum">12/21</b></div><div class="idx-meta-row"><span>滾動 25 日</span><b class="tnum">7 日</b></div></div>
       </div>
     </div>
+    ${buildIndexDiffusionHtml()}
     <div class="breadth-head">
       <span class="breadth-title">市場廣度</span>
       <span class="breadth-badge">${br && !br.is_sample ? '全市場（正式）' : '自動排程'}</span>
