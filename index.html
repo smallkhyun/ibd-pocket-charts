@@ -163,20 +163,11 @@
   /* ==================== 1. SCREENER (1:1 screener_final_sample + LWC 4.2.3) ==================== */
   .scr-layout { display: flex; flex-direction: column; gap: 7px; flex: 1; min-height: 0; }
   @media (min-width: 960px) {
-    .scr-layout { display: grid; grid-template-columns: minmax(520px, 580px) 1fr; gap: 16px; height: 100%; }
-    .thead, .trow { padding-left: 12px; padding-right: 12px; grid-template-columns: 1.72fr 0.58fr 0.58fr 0.78fr 0.72fr 0.78fr; }
+    .scr-layout { display: grid; grid-template-columns: minmax(430px, 470px) 1fr; gap: 16px; height: 100%; }
+    .thead, .trow { padding-left: 12px; padding-right: 12px; }
     .trow { padding-top: 9px; padding-bottom: 9px; }
     .chart-card { padding: 12px 14px 10px; }
     .chart-head { margin-bottom: 7px; }
-    .m-only { display: none !important; }
-    .d-only { display: inline-flex; }
-    .d-rs-cell { display: flex; justify-content: flex-end; align-items: center; }
-  }
-  @media (min-width: 1280px) {
-    .scr-layout { grid-template-columns: minmax(550px, 620px) 1fr; }
-  }
-  @media (max-width: 959px) {
-    .d-only, .d-rs-cell { display: none !important; }
   }
   .scr-left { display: flex; flex-direction: column; gap: 6px; min-height: 0; flex-shrink: 0; }
   .scr-splitter {
@@ -229,12 +220,6 @@
   .th-sort.on { color: #93c5fd; background: rgba(96,165,250,.12); padding: 1px 4px; }
   .th-sort .arr { font-size: 10px; opacity: .65; line-height: 1; }
   .th-sort.on .arr { opacity: 1; color: var(--blue); }
-  .th-sort .s-ord { font-size: 9px; font-weight: 900; color: #93c5fd; margin-left: 1px; vertical-align: super; line-height: 1; }
-  .th-sort.rs12-btn.on { color: #60a5fa; background: rgba(96,165,250,.15); }
-  .th-sort.rs1m-btn.on { color: #c4b5fd; background: rgba(167,139,250,.16); }
-  .th-sort.rs1m-btn.on .arr, .th-sort.rs1m-btn.on .s-ord { color: #c4b5fd; }
-  .sort-clr-btn { font-size: 11px; font-weight: 700; color: #94a3b8; background: rgba(255,255,255,.06); border: 1px solid var(--line); border-radius: 5px; padding: 1px 7px; margin-left: 8px; cursor: pointer; }
-  .sort-clr-btn:hover { color: #f8fafc; border-color: rgba(148,163,184,.4); }
   .th-sym-wrap { display: flex; align-items: center; justify-content: space-between; gap: 3px; min-width: 0; }
   .th-sym-l { display: inline-flex; align-items: center; gap: 3px; min-width: 0; }
   .rs-sw {
@@ -1892,60 +1877,14 @@ function toggleScrRsMode() {
   renderScr();
 }
 function cycleScrSort(k) {
-  const rsKeys = new Set(['rs', 'rs1m']);
-  if (!Array.isArray(STATE.scrSorts)) STATE.scrSorts = [];
-  if (rsKeys.has(k)) {
-    // Keep only RS keys when combining RS(12M) & RS(1M) mutual sort
-    STATE.scrSorts = STATE.scrSorts.filter(s => rsKeys.has(s.key));
-    const idx = STATE.scrSorts.findIndex(s => s.key === k);
-    if (idx === -1) {
-      STATE.scrSorts.push({ key: k, dir: -1 });
-    } else if (STATE.scrSorts[idx].dir === -1) {
-      STATE.scrSorts[idx].dir = 1;
-    } else {
-      STATE.scrSorts.splice(idx, 1);
-    }
-  } else {
-    const cur = STATE.scrSorts.length === 1 && STATE.scrSorts[0].key === k ? STATE.scrSorts[0] : null;
-    if (!cur) STATE.scrSorts = [{ key: k, dir: -1 }];
-    else if (cur.dir === -1) STATE.scrSorts = [{ key: k, dir: 1 }];
-    else STATE.scrSorts = [];
-  }
-  STATE.scrSortKey = STATE.scrSorts.length ? STATE.scrSorts[0].key : '';
-  STATE.scrSortDir = STATE.scrSorts.length ? STATE.scrSorts[0].dir : 0;
+  if (STATE.scrSortKey !== k) { STATE.scrSortKey = k; STATE.scrSortDir = -1; }
+  else if (STATE.scrSortDir === -1) { STATE.scrSortDir = 1; }
+  else { STATE.scrSortKey = ''; STATE.scrSortDir = 0; }
   renderScr();
-}
-function clearScrSort() {
-  STATE.scrSorts = [];
-  STATE.scrSortKey = '';
-  STATE.scrSortDir = 0;
-  renderScr();
-}
-function getScrSortItem(k) {
-  const arr = Array.isArray(STATE.scrSorts) ? STATE.scrSorts : [];
-  const idx = arr.findIndex(s => s.key === k);
-  return idx === -1 ? null : { dir: arr[idx].dir, order: idx + 1, total: arr.length };
 }
 function scrSortArr(k) {
-  const it = getScrSortItem(k);
-  if (!it) return '<span class="arr">↕</span>';
-  const ord = it.total > 1 ? `<span class="s-ord">${it.order}</span>` : '';
-  return `<span class="arr">${it.dir === -1 ? '▼' : '▲'}</span>${ord}`;
-}
-function sortScrRows(rows) {
-  const sorts = Array.isArray(STATE.scrSorts) && STATE.scrSorts.length
-    ? STATE.scrSorts
-    : (STATE.scrSortKey ? [{ key: STATE.scrSortKey, dir: STATE.scrSortDir || -1 }] : []);
-  if (!sorts.length) return rows;
-  const num = v => { if (v == null) return -999999; const n = Number(v); return isFinite(n) ? n : -999999; };
-  return rows.slice().sort((a, b) => {
-    for (let i = 0; i < sorts.length; i++) {
-      const { key, dir } = sorts[i];
-      const diff = (num(a[key]) - num(b[key])) * dir;
-      if (diff !== 0) return diff;
-    }
-    return 0;
-  });
+  if (STATE.scrSortKey !== k) return '<span class="arr">↕</span>';
+  return '<span class="arr">' + (STATE.scrSortDir === -1 ? '▼' : '▲') + '</span>';
 }
 function buildSparkSvg(sym, rawSpark) {
   const nBars = STATE.sparkMode === '1M' ? 22 : 42;
@@ -1985,7 +1924,12 @@ function onPoolSearch(val) {
   const rows = getScrRows();
   const inZone = d => d != null && d >= -5 && d <= 2;
   const rsDotMini = d => d === 'RSNHBP' ? '<i class="rs-dot bp" title="RSNHBP"></i>' : (d === 'RSNH' ? '<i class="rs-dot nh" title="RSNH"></i>' : '');
-  const list = sortScrRows(rows);
+  const k = STATE.scrSortKey, dir = STATE.scrSortDir;
+  const list = k ? rows.slice().sort((a, b) => {
+    const na = a[k] == null ? -999999 : Number(a[k]);
+    const nb = b[k] == null ? -999999 : Number(b[k]);
+    return (na - nb) * dir;
+  }) : rows;
   const rsKey = STATE.scrRsMode === 'rs' ? 'rs' : 'rs1m';
   const is12m = rsKey === 'rs';
   const wlSet = getCustomWlSet();
@@ -1994,9 +1938,7 @@ function onPoolSearch(val) {
     const actOpenCls = (STATE.actOpenSym && STATE.actOpenSym === String(x.sym || '').toUpperCase()) ? ' act-open' : '';
     return `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}${actOpenCls}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
     <span role="button" tabindex="0" class="trow-act${inWl?' in-wl':''}" title="${inWl?'自自選移除':'加入自選'}" onclick="toggleQuickWl(event,'${x.sym}')">${inWl?'✓':'+'}</span>
-    <div class="sym-spark-cell"><div class="sym-info"><div class="sym"><span class="sym-tap" onclick="toggleSymAct(event,'${x.sym}')">${x.sym}</span><span class="rs-pill m-only${is12m?' m12':''}">${is12m?x.rs:x.rs1m}</span>${rsDotMini(x.rsDot)}</div><div class="ind">${x.ind}${x.dt?' · '+x.dt:''}</div></div>${buildSparkSvg(x.sym, x.spark)}</div>
-    <div class="d-rs-cell"><span class="rs-pill m12">${x.rs}</span></div>
-    <div class="d-rs-cell"><span class="rs-pill">${x.rs1m}</span></div>
+    <div class="sym-spark-cell"><div class="sym-info"><div class="sym"><span class="sym-tap" onclick="toggleSymAct(event,'${x.sym}')">${x.sym}</span><span class="rs-pill${is12m?' m12':''}">${is12m?x.rs:x.rs1m}</span>${rsDotMini(x.rsDot)}</div><div class="ind">${x.ind}${x.dt?' · '+x.dt:''}</div></div>${buildSparkSvg(x.sym, x.spark)}</div>
     <div class="num">${x.close>0?'$'+x.close.toFixed(2):'—'}</div>
     <div class="num ${x.chg==null?'mut':(x.chg>=0?'up':'dn')}">${x.chg==null?'—':fmtPct(x.chg)}</div>
     <div class="num ${x.dist==null?'mut':(x.dist>0?'up':(inZone(x.dist)?'blu':'mut'))}">${x.dist==null?'—':fmtPct(x.dist)}</div>
@@ -2061,9 +2003,7 @@ function renderScr() {
     const actOpenCls = (STATE.actOpenSym && STATE.actOpenSym === String(x.sym || '').toUpperCase()) ? ' act-open' : '';
     return `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}${actOpenCls}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
     ${actBtn}
-    <div class="sym-spark-cell"><div class="sym-info"><div class="sym"><span class="sym-tap" onclick="toggleSymAct(event,'${x.sym}')">${x.sym}</span><span class="rs-pill m-only${is12m?' m12':''}">${is12m?x.rs:x.rs1m}</span>${rsDotHtml(x.sym, x.rsDot)}</div><div class="ind">${isTml||isCustomWl ? x.ind : `${x.ind}${x.dt ? ' · ' + x.dt : ''}`}</div></div>${buildSparkSvg(x.sym, x.spark)}</div>
-    <div class="d-rs-cell"><span class="rs-pill m12">${x.rs}</span></div>
-    <div class="d-rs-cell"><span class="rs-pill">${x.rs1m}</span></div>
+    <div class="sym-spark-cell"><div class="sym-info"><div class="sym"><span class="sym-tap" onclick="toggleSymAct(event,'${x.sym}')">${x.sym}</span><span class="rs-pill${is12m?' m12':''}">${is12m?x.rs:x.rs1m}</span>${rsDotHtml(x.sym, x.rsDot)}</div><div class="ind">${isTml||isCustomWl ? x.ind : `${x.ind}${x.dt ? ' · ' + x.dt : ''}`}</div></div>${buildSparkSvg(x.sym, x.spark)}</div>
     <div class="num">${x.close>0?'$'+x.close.toFixed(2):'—'}</div>
     <div class="num ${x.chg==null?'mut':(x.chg>=0?'up':'dn')}">${x.chg==null?'—':fmtPct(x.chg)}</div>
     <div class="num ${x.dist==null?'mut':(x.dist>0?'up':(inZone(x.dist)?'blu':'mut'))}">${x.dist==null?'—':fmtPct(x.dist)}</div>
@@ -2105,14 +2045,14 @@ function renderScr() {
               <button type="button" class="pool-pill ${STATE.poolFilter==='rsnh'?'active':''}" onclick="setPoolFilter('rsnh')">RSNH</button>
             </div>
           </div>` : ''}
-          <div class="thead"><div class="th-sym-wrap"><span class="th-sym-l"><span>代號</span><button type="button" class="th-sort m-only ${getScrSortItem(rsKey)?'on':''}" onclick="cycleScrSort('${rsKey}')">RS ${scrSortArr(rsKey)}</button><button type="button" class="rs-sw m-only${is12m?' m12':''}" onclick="toggleScrRsMode()" title="切換 1M / 12M RS">${is12m?'12M':'1M'}</button></span><button type="button" class="spark-sw" onclick="toggleSparkMode()" title="切換小線圖區間 1M / 2M">${STATE.sparkMode==='1M'?'1M線':'2M線'}</button></div><button type="button" class="th-sort r d-only rs12-btn ${getScrSortItem('rs')?'on':''}" onclick="cycleScrSort('rs')" title="點選依 RS(12M) 排序；可與 1M 同時複合排序">12M ${scrSortArr('rs')}</button><button type="button" class="th-sort r d-only rs1m-btn ${getScrSortItem('rs1m')?'on':''}" onclick="cycleScrSort('rs1m')" title="點選依 RS(1M) 排序；可與 12M 同時複合排序">1M ${scrSortArr('rs1m')}</button><span class="r">現價</span><button type="button" class="th-sort r ${getScrSortItem('chg')?'on':''}" onclick="cycleScrSort('chg')">漲跌 ${scrSortArr('chg')}</button><button type="button" class="th-sort r ${getScrSortItem('dist')?'on':''}" onclick="cycleScrSort('dist')">距買點 ${scrSortArr('dist')}</button></div>
+          <div class="thead"><div class="th-sym-wrap"><span class="th-sym-l"><span>代號</span><button type="button" class="th-sort ${STATE.scrSortKey===rsKey?'on':''}" onclick="cycleScrSort('${rsKey}')">RS ${scrSortArr(rsKey)}</button><button type="button" class="rs-sw${is12m?' m12':''}" onclick="toggleScrRsMode()" title="切換 1M / 12M RS">${is12m?'12M':'1M'}</button></span><button type="button" class="spark-sw" onclick="toggleSparkMode()" title="切換小線圖區間 1M / 2M">${STATE.sparkMode==='1M'?'1M線':'2M線'}</button></div><span class="r">現價</span><button type="button" class="th-sort r ${STATE.scrSortKey==='chg'?'on':''}" onclick="cycleScrSort('chg')">漲跌 ${scrSortArr('chg')}</button><button type="button" class="th-sort r ${STATE.scrSortKey==='dist'?'on':''}" onclick="cycleScrSort('dist')">距買點 ${scrSortArr('dist')}</button></div>
           <div class="tbl-scroll" id="scrTblScroll">
-            ${(Array.isArray(STATE.scrSorts) && STATE.scrSorts.length) || STATE.scrSortKey ? (() => {
-              const sorts = (Array.isArray(STATE.scrSorts) && STATE.scrSorts.length) ? STATE.scrSorts : [{ key: STATE.scrSortKey, dir: STATE.scrSortDir || -1 }];
-              const sorted = sortScrRows(rows);
-              const lblMap = { rs1m:'RS(1M)', rs:'RS(12M)', chg:'漲跌幅', dist:'距買點' };
-              const desc = sorts.map(s => `${lblMap[s.key]||s.key} ${s.dir===-1?'▼':'▲'}`).join(' → ');
-              return `<div class="grp-bar sort"><span>依 ${desc}<button type="button" class="sort-clr-btn" onclick="clearScrSort()">重設</button></span><span>${sorted.length} 檔</span></div>` + sorted.map(rowHtml).join('');
+            ${STATE.scrSortKey ? (() => {
+              const k = STATE.scrSortKey, d = STATE.scrSortDir;
+              const num = v => { if (v == null) return -999999; const n = Number(v); return isFinite(n) ? n : -999999; };
+              const sorted = rows.slice().sort((a, b) => (num(a[k]) - num(b[k])) * d);
+              const lbl = { rs1m:'RS(1M)', rs:'RS(12M)', chg:'漲跌幅', dist:'距買點' }[k] || k;
+              return `<div class="grp-bar sort"><span>依 ${lbl} ${d===-1?'由高到低':'由低到高'}</span><span>${sorted.length} 檔</span></div>` + sorted.map(rowHtml).join('');
             })() : isCustomWl ? cwl.sections.map(sec => {
               const secRows = (sec.tickers || []).map(sym => resolveTickerRow(sym, sec.id));
               const isTarget = sec.id === cwl.activeAddSec;
