@@ -36,14 +36,13 @@
     background: var(--bg); color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif;
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
-    overscroll-behavior: none;
-    touch-action: manipulation;
+    overflow-x: clip;
   }
-  @media (max-width: 859px) {
+  @media (max-width: 859px) and (pointer: coarse) {
     html, body {
       position: fixed; inset: 0; width: 100%; height: 100dvh;
       overflow: hidden; overscroll-behavior: none;
+      touch-action: manipulation;
     }
     .app { height: 100dvh; min-height: 0; overflow: hidden; }
     .main { height: 100dvh; overflow: hidden; }
@@ -5170,15 +5169,17 @@ function initPullToRefresh() {
     const wrapTop = wrapEl ? wrapEl.scrollTop : 0;
     return wrapTop <= 2 && (window.scrollY || document.documentElement.scrollTop || 0) <= 2;
   };
-  // 鎖定手機版外框縮放（阻擋 Safari 雙指頁面放大與雙擊縮放）
-  ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => {
-    document.addEventListener(ev, e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
-  });
-  document.addEventListener('touchmove', e => {
-    if (e.touches.length > 1 && !(e.target && e.target.closest && e.target.closest('.tv-wrap'))) {
-      if (e.cancelable) e.preventDefault();
-    }
-  }, { passive: false });
+  // 僅於手機觸控裝置鎖定外框縮放，不影響電腦版捲動與縮放
+  if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => {
+      document.addEventListener(ev, e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+    });
+    document.addEventListener('touchmove', e => {
+      if (e.touches.length > 1 && !(e.target && e.target.closest && e.target.closest('.tv-wrap'))) {
+        if (e.cancelable) e.preventDefault();
+      }
+    }, { passive: false });
+  }
   const inBlockedEl = el => {
     if (!el || !el.closest) return false;
     if (el.closest('.tv-wrap, .chart-card.zoomed, .scr-splitter, .momo-modal, .momo-backdrop, input, textarea, select')) return true;
