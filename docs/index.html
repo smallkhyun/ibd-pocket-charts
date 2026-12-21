@@ -221,6 +221,13 @@
   .th-sort .arr { font-size: 10px; opacity: .65; line-height: 1; }
   .th-sort.on .arr { opacity: 1; color: var(--blue); }
   .th-sym-wrap { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .rs-sw {
+    font-size: 10px; font-weight: 800; color: var(--purple); background: var(--purple-soft);
+    border: 1px solid rgba(167,139,250,0.35); border-radius: 999px; padding: 1px 6px;
+    line-height: 1.25; cursor: pointer; white-space: nowrap; touch-action: manipulation;
+  }
+  .rs-sw.m12 { color: #60a5fa; background: rgba(96,165,250,0.16); border-color: rgba(96,165,250,0.42); }
+  .rs-pill.m12 { color: #60a5fa; background: rgba(96,165,250,0.16); }
   .grp-bar.sort { color: #93c5fd; }
   .tbl-scroll { max-height: none; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
   @media (min-width: 960px) { .tbl-scroll { max-height: none; flex: 1; } }
@@ -1005,7 +1012,7 @@ const STATE = {
   repSort: { col: 'date', dir: -1 },
   rulQ: '',
   snap: null, orders: null, wc: null, trades: [], rules: null, breadth: null,
-  poolData: null, poolQuery: '', poolFilter: 'all',
+  poolData: null, poolQuery: '', poolFilter: 'all', scrRsMode: 'rs1m',
 };
 let tvChart = null, tvRo = null;
 
@@ -1431,6 +1438,13 @@ function getScrRows() {
     chg: getDailyChg(r.ticker),
   }, getRsPair(r.ticker, r)));
 }
+function toggleScrRsMode() {
+  const next = STATE.scrRsMode === 'rs' ? 'rs1m' : 'rs';
+  STATE.scrRsMode = next;
+  STATE.scrSortKey = next;
+  STATE.scrSortDir = -1;
+  renderScr();
+}
 function cycleScrSort(k) {
   if (STATE.scrSortKey !== k) { STATE.scrSortKey = k; STATE.scrSortDir = -1; }
   else if (STATE.scrSortDir === -1) { STATE.scrSortDir = 1; }
@@ -1480,8 +1494,10 @@ function onPoolSearch(val) {
     const nb = b[k] == null ? -999999 : Number(b[k]);
     return (na - nb) * dir;
   }) : rows;
+  const rsKey = STATE.scrRsMode === 'rs' ? 'rs' : 'rs1m';
+  const is12m = rsKey === 'rs';
   const html = list.map(x => `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
-    <div class="sym-spark-cell"><div class="sym-info"><div class="sym">${x.sym}<span class="rs-pill">${x.rs1m}</span>${rsDotMini(x.rsDot)}</div><div class="ind">${x.ind}${x.dt?' · '+x.dt:''}</div></div>${buildSparkSvg(x.sym)}</div>
+    <div class="sym-spark-cell"><div class="sym-info"><div class="sym">${x.sym}<span class="rs-pill${is12m?' m12':''}">${is12m?x.rs:x.rs1m}</span>${rsDotMini(x.rsDot)}</div><div class="ind">${x.ind}${x.dt?' · '+x.dt:''}</div></div>${buildSparkSvg(x.sym)}</div>
     <div class="num">$${x.close.toFixed(2)}</div>
     <div class="num ${x.chg==null?'mut':(x.chg>=0?'up':'dn')}">${x.chg==null?'—':fmtPct(x.chg)}</div>
     <div class="num ${x.dist==null?'mut':(x.dist>0?'up':(inZone(x.dist)?'blu':'mut'))}">${x.dist==null?'—':fmtPct(x.dist)}</div>
@@ -1531,8 +1547,10 @@ function renderScr() {
     }).join('');
     return `<div class="tml-delta-strip">${aHtml}${rHtml}</div>`;
   })();
+  const rsKey = STATE.scrRsMode === 'rs' ? 'rs' : 'rs1m';
+  const is12m = rsKey === 'rs';
   const rowHtml = x => `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
-    <div class="sym-spark-cell"><div class="sym-info"><div class="sym">${x.sym}<span class="rs-pill">${x.rs1m}</span>${rsDotHtml(x.sym, x.rsDot)}</div><div class="ind">${isTml ? x.ind : `${x.ind}${x.dt ? ' · ' + x.dt : ''}`}</div></div>${buildSparkSvg(x.sym)}</div>
+    <div class="sym-spark-cell"><div class="sym-info"><div class="sym">${x.sym}<span class="rs-pill${is12m?' m12':''}">${is12m?x.rs:x.rs1m}</span>${rsDotHtml(x.sym, x.rsDot)}</div><div class="ind">${isTml ? x.ind : `${x.ind}${x.dt ? ' · ' + x.dt : ''}`}</div></div>${buildSparkSvg(x.sym)}</div>
     <div class="num">$${x.close.toFixed(2)}</div>
     <div class="num ${x.chg==null?'mut':(x.chg>=0?'up':'dn')}">${x.chg==null?'—':fmtPct(x.chg)}</div>
     <div class="num ${x.dist==null?'mut':(x.dist>0?'up':(inZone(x.dist)?'blu':'mut'))}">${x.dist==null?'—':fmtPct(x.dist)}</div>
@@ -1561,13 +1579,13 @@ function renderScr() {
               <button type="button" class="pool-pill ${STATE.poolFilter==='rsnh'?'active':''}" onclick="setPoolFilter('rsnh')">RSNH</button>
             </div>
           </div>` : ''}
-          <div class="thead"><div class="th-sym-wrap"><span>代號</span><button type="button" class="th-sort ${STATE.scrSortKey==='rs1m'?'on':''}" onclick="cycleScrSort('rs1m')">RS(1M) ${scrSortArr('rs1m')}</button></div><span class="r">現價</span><button type="button" class="th-sort r ${STATE.scrSortKey==='chg'?'on':''}" onclick="cycleScrSort('chg')">漲跌 ${scrSortArr('chg')}</button><button type="button" class="th-sort r ${STATE.scrSortKey==='dist'?'on':''}" onclick="cycleScrSort('dist')">距買點 ${scrSortArr('dist')}</button></div>
+          <div class="thead"><div class="th-sym-wrap"><span>代號</span><button type="button" class="th-sort ${STATE.scrSortKey===rsKey?'on':''}" onclick="cycleScrSort('${rsKey}')">RS ${scrSortArr(rsKey)}</button><button type="button" class="rs-sw${is12m?' m12':''}" onclick="toggleScrRsMode()" title="切換 1M / 12M RS">${is12m?'12M':'1M'}</button></div><span class="r">現價</span><button type="button" class="th-sort r ${STATE.scrSortKey==='chg'?'on':''}" onclick="cycleScrSort('chg')">漲跌 ${scrSortArr('chg')}</button><button type="button" class="th-sort r ${STATE.scrSortKey==='dist'?'on':''}" onclick="cycleScrSort('dist')">距買點 ${scrSortArr('dist')}</button></div>
           <div class="tbl-scroll" id="scrTblScroll">
             ${STATE.scrSortKey ? (() => {
               const k = STATE.scrSortKey, d = STATE.scrSortDir;
               const num = v => { if (v == null) return -999999; const n = Number(v); return isFinite(n) ? n : -999999; };
               const sorted = rows.slice().sort((a, b) => (num(a[k]) - num(b[k])) * d);
-              const lbl = { rs1m:'RS(1M)', chg:'漲跌幅', dist:'距買點' }[k] || k;
+              const lbl = { rs1m:'RS(1M)', rs:'RS(12M)', chg:'漲跌幅', dist:'距買點' }[k] || k;
               return `<div class="grp-bar sort"><span>依 ${lbl} ${d===-1?'由高到低':'由低到高'}</span><span>${sorted.length} 檔</span></div>` + sorted.map(rowHtml).join('');
             })() : isTml ? `
               <div class="grp-bar go"><span>A 組（盈餘成長）</span><span>${tmlA.length} 檔</span></div>
