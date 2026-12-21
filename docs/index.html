@@ -379,18 +379,22 @@
   .pm-kpi-pill.amb { border-color: rgba(242,190,104,0.4); background: rgba(242,190,104,0.1); color: #f2be68; }
   .pm-kpi-pill.grn { border-color: rgba(56,211,159,0.4); background: rgba(56,211,159,0.1); color: #38d39f; }
   .pm-kpi-pill.blu { border-color: rgba(96,165,250,0.4); background: rgba(96,165,250,0.1); color: #93c5fd; }
-  .pm-buy-list { display: flex; flex-direction: column; gap: 7px; }
+  .pm-buy-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .pm-buy-cap {
     background: rgba(59,130,246,0.07); border: 1px solid rgba(96,165,250,0.34);
-    border-radius: 11px; padding: 9px 11px; display: flex; flex-direction: column; gap: 5px;
+    border-radius: 10px; padding: 8px 9px; display: flex; flex-direction: column; gap: 4px; min-width: 0;
   }
-  .pm-cap-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-  .pm-cap-line { font-size: 12.5px; color: #cbd5e1; line-height: 1.5; font-variant-numeric: tabular-nums; }
-  .pm-oco-grid { display: grid; grid-template-columns: 1fr; gap: 7px; }
-  @media (min-width: 720px) { .pm-oco-grid { grid-template-columns: 1fr 1fr; } }
+  .pm-cap-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
+  .pm-cap-line { font-size: 11px; color: #cbd5e1; line-height: 1.45; font-variant-numeric: tabular-nums; word-break: break-word; }
+  .pm-oco-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  @media (min-width: 720px) {
+    .pm-buy-list, .pm-oco-grid { gap: 8px; }
+    .pm-buy-cap, .pm-oco-cap { padding: 9px 11px; border-radius: 11px; }
+    .pm-cap-line { font-size: 12.5px; line-height: 1.5; }
+  }
   .pm-oco-cap {
     background: rgba(15,23,42,0.68); border: 1px solid var(--line);
-    border-radius: 11px; padding: 9px 11px; display: flex; flex-direction: column; gap: 4px;
+    border-radius: 10px; padding: 8px 9px; display: flex; flex-direction: column; gap: 4px; min-width: 0;
   }
   .pm-oco-cap.free { border-color: rgba(34,211,238,0.42); background: rgba(34,211,238,0.06); }
   .pm-tag {
@@ -2323,34 +2327,49 @@ function sortScrRows(rows) {
     return 0;
   });
 }
+function getUsSessionProgress() {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York', weekday: 'short', hour12: false, hour: '2-digit', minute: '2-digit'
+    }).formatToParts(new Date());
+    const mp = {};
+    parts.forEach(p => { mp[p.type] = p.value; });
+    if (mp.weekday === 'Sat' || mp.weekday === 'Sun') return 1.0;
+    const h = Number(mp.hour) % 24, m = Number(mp.minute) || 0;
+    const mins = h * 60 + m;
+    if (mins < 570 || mins >= 960) return 1.0;
+    return Math.max(0.03, Math.min(1.0, (mins - 570) / 390));
+  } catch(_) { return 1.0; }
+}
 function buildSparkSvg(sym, rawSpark) {
   const w = 54, h = 22, pad = 2.2;
   if (STATE.sparkMode === '1D') {
     const tk = String(sym || '').toUpperCase();
     const id = STATE.liveIntraday && STATE.liveIntraday[tk];
     if (!id || !Array.isArray(id.pts) || id.pts.length < 2) {
-      return `<svg class="scr-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><line x1="2" y1="${(h/2).toFixed(1)}" x2="${w-2}" y2="${(h/2).toFixed(1)}" stroke="rgba(148,163,184,0.32)" stroke-width="1" stroke-dasharray="2.5,2.5"/></svg>`;
+      return `<svg class="scr-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="${(h/2).toFixed(1)}" x2="${w}" y2="${(h/2).toFixed(1)}" stroke="rgba(148,163,184,0.28)" stroke-width="1" stroke-dasharray="2,2"/></svg>`;
     }
     const vals = id.pts;
-    let min = vals[0], max = vals[0];
-    for (let i = 1; i < vals.length; i++) {
-      if (vals[i] < min) min = vals[i];
-      if (vals[i] > max) max = vals[i];
-    }
+    const base = id.prevClose > 0 ? id.prevClose : vals[0];
+    let min = Math.min(base, ...vals), max = Math.max(base, ...vals);
     const span = max - min || 1;
+    const yOf = v => h - pad - ((v - min) / span) * (h - pad * 2);
+    const baseY = yOf(base).toFixed(1);
+    const prog = (id.sessionFrac != null && isFinite(Number(id.sessionFrac)))
+      ? Math.max(0.03, Math.min(1.0, Number(id.sessionFrac)))
+      : getUsSessionProgress();
+    const xMax = w * prog;
     const coords = vals.map((v, i) => {
-      const x = (i / (vals.length - 1)) * w;
-      const y = h - pad - ((v - min) / span) * (h - pad * 2);
-      return [x, y];
+      const x = (i / (vals.length - 1)) * xMax;
+      return [x, yOf(v)];
     });
     const pts = coords.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
     const lastX = coords[coords.length - 1][0].toFixed(1);
-    const areaPts = `0,${h} ${pts} ${lastX},${h}`;
-    const base = id.prevClose > 0 ? id.prevClose : vals[0];
+    const areaPts = `0,${baseY} ${pts} ${lastX},${baseY}`;
     const up = vals[vals.length - 1] >= base;
     const color = up ? '#22c55e' : '#ef4444';
     const gid = `spg_${tk.replace(/[^A-Z0-9]/g, '')}`;
-    return `<svg class="scr-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity="0.30"/><stop offset="100%" stop-color="${color}" stop-opacity="0.0"/></linearGradient></defs><polygon fill="url(#${gid})" points="${areaPts}"/><polyline fill="none" stroke="${color}" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/></svg>`;
+    return `<svg class="scr-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="${baseY}" x2="${w}" y2="${baseY}" stroke="rgba(148,163,184,0.26)" stroke-width="0.9" stroke-dasharray="2,2"/><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity="0.28"/><stop offset="100%" stop-color="${color}" stop-opacity="0.0"/></linearGradient></defs><polygon fill="url(#${gid})" points="${areaPts}"/><polyline fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/></svg>`;
   }
   const nBars = STATE.sparkMode === '1M' ? 22 : 42;
   const sw = STATE.sparkMode === '1M' ? '1.65' : '1.5';
