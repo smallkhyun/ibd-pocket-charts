@@ -1932,6 +1932,9 @@ function renderScr() {
   const savedSplit = (() => {
     try { const v = parseFloat(localStorage.getItem('pm_scr_split_pct') || '40'); return isFinite(v) ? Math.max(15, Math.min(82, v)) : 40; } catch(_) { return 40; }
   })();
+  const _prevScrEl = document.getElementById('scrTblScroll');
+  const _prevScrTop = _prevScrEl ? _prevScrEl.scrollTop : 0;
+  const _prevScrPool = STATE._lastScrPool;
   document.getElementById('tab-scr').innerHTML = `
     <div class="scr-layout" id="scrLayout" style="--scr-split:${savedSplit}%;">
       <div class="scr-left">
@@ -2030,6 +2033,11 @@ function renderScr() {
       </div>
     </div>`;
   initScrSplitter();
+  STATE._lastScrPool = STATE.scrPool;
+  if (_prevScrTop > 0 && _prevScrPool === STATE.scrPool) {
+    const _newScrEl = document.getElementById('scrTblScroll');
+    if (_newScrEl) _newScrEl.scrollTop = _prevScrTop;
+  }
   requestAnimationFrame(mountTv);
 }
 function initScrSplitter() {
