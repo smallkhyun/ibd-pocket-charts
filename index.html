@@ -3032,6 +3032,29 @@ function setMomoChartTf(tf) {
   if (b6) b6.classList.toggle('active', tf === '6M');
   if (_momoModalSym) renderMomoChart(_momoModalSym);
 }
+function lookupMomoLevels(sym) {
+  const tk = String(sym || '').toUpperCase();
+  const pf = (STATE.snap && STATE.snap.portfolio) || {};
+  const op = (pf.open_positions || []).find(p => String(p.ticker || '').toUpperCase() === tk);
+  const t1 = ((STATE.wc && STATE.wc.t1) || []).find(r => String(r.ticker || r.sym || '').toUpperCase() === tk);
+  const ibd = ((STATE.wc && STATE.wc.ibd_2w) || []).find(r => String(r.ticker || r.sym || '').toUpperCase() === tk);
+  if (t1 && Number(t1.buy_point) > 0) {
+    const bp = Number(t1.buy_point);
+    const sl = Number(t1.initial_sl || bp * 0.93);
+    return { bp, sl, tag: '自選', pattern: t1.pattern || '' };
+  }
+  if (ibd && Number(ibd.buy_point) > 0) {
+    const bp = Number(ibd.buy_point);
+    const sl = Number(ibd.initial_sl || bp * 0.93);
+    return { bp, sl, tag: 'IBD', pattern: ibd.pattern || '' };
+  }
+  if (op && Number(op.entry) > 0) {
+    const bp = Number(op.entry);
+    const sl = Number(op.active_sl || op.initial_sl || bp * 0.93);
+    return { bp, sl, tag: '持倉', pattern: '' };
+  }
+  return null;
+}
 function renderMomoChart(sym) {
   _momoModalSym = sym;
   document.querySelectorAll('#momoHoldList .momo-hold-row').forEach(el => {
@@ -3046,9 +3069,10 @@ function renderMomoChart(sym) {
   if (!el) return;
   if (_momoTvChart) { try { _momoTvChart.remove(); } catch(_) {} _momoTvChart = null; }
   el.innerHTML = '';
+  const lvl = lookupMomoLevels(sym);
   const ch = (_momoCharts && _momoCharts[sym]) || (STATE.wc && STATE.wc.charts && STATE.wc.charts[sym]);
   if (!ch || !Array.isArray(ch.ohlc) || !ch.ohlc.length || !window.LightweightCharts) {
-    if (chMeta) chMeta.textContent = '';
+    if (chMeta) chMeta.textContent = lvl ? `${lvl.tag}買 $${lvl.bp.toFixed(2)} · 止 $${lvl.sl.toFixed(2)}` : '';
     el.innerHTML = `<div style="padding:48px 16px;text-align:center;color:var(--muted);font-size:13px;">尚無 ${sym} 本機 K 棒資料<br><a href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(sym)}" target="_blank" rel="noopener" style="color:#60a5fa;display:inline-block;margin-top:8px;">前往 TradingView 查看 K 棒 ↗</a></div>`;
     return;
   }
@@ -3058,7 +3082,10 @@ function renderMomoChart(sym) {
   const last = ohlc[ohlc.length - 1];
   const prev = ohlc.length >= 2 ? ohlc[ohlc.length - 2] : last;
   const chg = prev[4] ? ((last[4] / prev[4] - 1) * 100) : 0;
-  if (chMeta) chMeta.innerHTML = `$${Number(last[4]).toFixed(2)} <span class="${chg>=0?'up':'down'}">${chg>=0?'+':''}${chg.toFixed(2)}%</span> · ${last[0]}`;
+  const lvlMeta = lvl
+    ? ` · <span style="color:#f8fafc;">${lvl.tag}買 $${lvl.bp.toFixed(2)}</span> (${((last[4]/lvl.bp-1)*100)>=0?'+':''}${((last[4]/lvl.bp-1)*100).toFixed(1)}%) · <span style="color:#f472b6;">止 $${lvl.sl.toFixed(2)}</span>`
+    : '';
+  if (chMeta) chMeta.innerHTML = `$${Number(last[4]).toFixed(2)} <span class="${chg>=0?'up':'down'}">${chg>=0?'+':''}${chg.toFixed(2)}%</span> · ${last[0]}${lvlMeta}`;
   const LWC = window.LightweightCharts;
   const chart = LWC.createChart(el, {
     width: el.clientWidth || 320,
@@ -3071,6 +3098,27 @@ function renderMomoChart(sym) {
   _momoTvChart = chart;
   const candles = chart.addCandlestickSeries({ upColor: '#22c55e', downColor: '#ef4444', borderVisible: false, wickUpColor: '#22c55e', wickDownColor: '#ef4444' });
   candles.setData(ohlc.map(b => ({ time: b[0], open: b[1], high: b[2], low: b[3], close: b[4] })));
+  if (lvl && lvl.bp > 0) {
+    candles.createPriceLine({
+      price: lvl.bp,
+      color: '#f8fafc',
+      lineWidth: 1,
+      lineStyle: LWC.LineStyle.Dashed,
+      axisLabelVisible: true,
+      title: `${lvl.tag}買點`,
+    });
+  }
+  if (lvl && lvl.sl > 0) {
+    const slPct = lvl.bp > 0 ? ((lvl.sl / lvl.bp - 1) * 100).toFixed(1) + '%' : '';
+    candles.createPriceLine({
+      price: lvl.sl,
+      color: '#f472b6',
+      lineWidth: 1,
+      lineStyle: LWC.LineStyle.Dashed,
+      axisLabelVisible: true,
+      title: `止損 ${slPct}`,
+    });
+  }
   const vol = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol' });
   chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.80, bottom: 0 } });
   vol.setData(ohlc.map(b => ({ time: b[0], value: b[5], color: b[4] >= b[1] ? 'rgba(34,197,94,0.38)' : 'rgba(239,68,68,0.38)' })));
@@ -3129,8 +3177,10 @@ async function openMomoEtfModal(etf) {
       const wt = r.weight_pct != null ? `${Number(r.weight_pct).toFixed(1)}%` : 'ETF';
       const px = r.close != null ? `$${Number(r.close).toFixed(2)}` : '—';
       const chg = r.chg_1d != null ? `<div class="${r.chg_1d>=0?'up':'down'}" style="font-size:10.5px;">${r.chg_1d>=0?'+':''}${Number(r.chg_1d).toFixed(2)}%</div>` : '';
+      const lv = lookupMomoLevels(r.symbol);
+      const lvLine = lv ? `<div style="font-size:10px;color:#93c5fd;margin-top:2px;font-variant-numeric:tabular-nums;">${lv.tag} 買$${lv.bp.toFixed(2)} · <span style="color:#f472b6;">止$${lv.sl.toFixed(2)}</span></div>` : '';
       return `<button type="button" class="momo-hold-row" data-sym="${r.symbol}" onclick="renderMomoChart('${r.symbol}')">
-        <div style="min-width:0;"><div class="momo-hold-sym">${r.symbol}</div><div class="momo-hold-nm">${r.name||''}</div></div>
+        <div style="min-width:0;"><div class="momo-hold-sym">${r.symbol}</div><div class="momo-hold-nm">${r.name||''}</div>${lvLine}</div>
         <span class="momo-hold-wt">${wt}</span>
         <div class="momo-hold-px">${px}${chg}</div>
       </button>`;
