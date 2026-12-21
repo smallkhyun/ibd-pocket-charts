@@ -650,13 +650,13 @@
       "close": 24888.18,
       "chg_1d": 1.92,
       "status": "FTD_CONFIRMED",
-      "ftd_date": "2026-11-30",
-      "ftd_gain_pct": 1.45,
-      "ftd_low": 24238.25,
+      "ftd_date": "2026-12-18",
+      "ftd_gain_pct": 1.92,
+      "ftd_low": 24312.74,
       "ftd_low_broken": false,
       "rally_day": 19,
       "rally_low": 22513.01,
-      "post_ftd_dist_count": 3,
+      "post_ftd_dist_count": 0,
       "dist_count_25d": 8,
       "dist_dates_25d": [
         "2026-11-16",
@@ -667,16 +667,18 @@
         "2026-12-07",
         "2026-12-10",
         "2026-12-15"
-      ]
+      ],
+      "manual_ftd_override": true,
+      "manual_ftd_note": "手動指定 2026-12-18 為本輪 FTD（11/30 曾跌破低點；12/18 含四巫日放量）"
     },
     "^GSPC": {
       "as_of": "2026-12-18",
       "close": 7301.33,
       "chg_1d": 1.46,
-      "status": "RALLY_ATTEMPT",
-      "ftd_date": null,
-      "ftd_gain_pct": null,
-      "ftd_low": null,
+      "status": "FTD_CONFIRMED",
+      "ftd_date": "2026-12-18",
+      "ftd_gain_pct": 1.46,
+      "ftd_low": 7181.06,
       "ftd_low_broken": false,
       "rally_day": 19,
       "rally_low": 6882.66,
@@ -692,7 +694,9 @@
         "2026-12-07",
         "2026-12-10",
         "2026-12-15"
-      ]
+      ],
+      "manual_ftd_override": true,
+      "manual_ftd_note": "手動指定 2026-12-18 為本輪 FTD（11/30 曾跌破低點；12/18 含四巫日放量）"
     }
   }
 }
