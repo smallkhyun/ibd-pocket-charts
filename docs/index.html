@@ -410,8 +410,36 @@
   .momo-badge.rise { background: rgba(96,165,250,0.15); color: #93c5fd; border: 1px solid rgba(96,165,250,0.35); }
   .momo-badge.cool { background: rgba(242,190,104,0.14); color: #f2be68; border: 1px solid rgba(242,190,104,0.3); }
   .momo-badge.fade { background: rgba(255,107,129,0.13); color: #fb7185; border: 1px solid rgba(255,107,129,0.28); }
-  .momo-tbl tbody tr:hover { background: rgba(96,165,250,0.06); }
+  .momo-tbl tbody tr:hover { background: rgba(96,165,250,0.08); }
   .momo-tbl tbody tr:nth-child(even) { background: rgba(255,255,255,0.018); }
+  .momo-tbl tbody tr.momo-row-click { cursor: pointer; }
+  .momo-arrow { color: var(--dim); font-size: 11px; margin-left: 5px; }
+  .momo-modal-bg { position: fixed; inset: 0; z-index: 120; background: rgba(2,6,14,0.82); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 10px; }
+  .momo-modal-bg.open { display: flex; }
+  .momo-modal { width: 100%; max-width: 1080px; height: min(88dvh, 760px); background: var(--surface); border: 1px solid var(--line-2); border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 28px 80px rgba(0,0,0,0.75); }
+  .momo-modal-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
+  .momo-modal-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+  .momo-modal-close { width: 32px; height: 32px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); font-size: 16px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+  .momo-modal-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; }
+  .momo-hold-list { max-height: 220px; overflow-y: auto; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); flex-shrink: 0; }
+  .momo-hold-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 8px 11px; border-bottom: 1px solid rgba(148,163,184,0.08); cursor: pointer; }
+  .momo-hold-row:last-child { border-bottom: none; }
+  .momo-hold-row:hover { background: rgba(96,165,250,0.08); }
+  .momo-hold-row.sel { background: rgba(96,165,250,0.16); border-left: 3px solid #60a5fa; padding-left: 8px; }
+  .momo-hold-sym { font-weight: 800; font-size: 13px; color: var(--text); }
+  .momo-hold-nm { font-size: 10.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
+  .momo-hold-wt { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .momo-hold-px { font-size: 12px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  .momo-chart-pane { flex: 1; min-height: 260px; display: flex; flex-direction: column; background: #090f1c; border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
+  .momo-chart-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .momo-chart-el { flex: 1; min-height: 0; width: 100%; position: relative; }
+  @media (min-width: 860px) {
+    .momo-modal-body { display: grid; grid-template-columns: 320px 1fr; gap: 14px; padding: 14px; }
+    .momo-hold-list { max-height: none; height: 100%; }
+    .momo-hold-sym { font-size: 14px; }
+    .momo-hold-nm { font-size: 11.5px; max-width: 165px; }
+    .momo-hold-px { font-size: 13px; }
+  }
   .momo-desktop-only { display: none; }
   .momo-mobile-only { display: table-cell; }
   .momo-mobile-block { display: block; }
@@ -1723,8 +1751,8 @@ function buildMomoCardHtml() {
     const dWins = lps.map((on, i) => `<td class="momo-desktop-only momo-win${i===3?' momo-st-start':''}"><span class="momo-dot ${on?(i<3?'on':'on st'):'off'}"></span></td>`).join('');
     const alt = (Array.isArray(x.alt_tickers) && x.alt_tickers.length)
       ? `<span class="momo-alt" title="同族群同燈數併入">${x.alt_tickers.join('/')}</span>` : '';
-    return `<tr>
-      <td class="momo-col-tk"><span class="momo-tk">${x.ticker}</span>${alt}<div class="momo-mobile-block"><div class="momo-zh">${x.name_zh||''}</div><div class="momo-en">${x.name_en||''}</div></div></td>
+    return `<tr class="momo-row-click" onclick="openMomoEtfModal('${x.ticker}')">
+      <td class="momo-col-tk"><span class="momo-tk">${x.ticker}</span>${alt}<span class="momo-arrow">▸</span><div class="momo-mobile-block"><div class="momo-zh">${x.name_zh||''}</div><div class="momo-en">${x.name_en||''}</div></div></td>
       <td class="momo-desktop-only momo-col-grp"><span class="momo-zh">${x.name_zh||''}</span><span class="momo-en">${x.name_en||''}</span></td>
       <td class="momo-mobile-only"><span class="momo-lamps">${ltDots}<span class="momo-sep"></span>${stDots}</span></td>
       ${dWins}
@@ -2940,6 +2968,174 @@ function initPullToRefresh() {
   document.addEventListener('touchend', endPull, { passive: true });
   document.addEventListener('touchcancel', endPull, { passive: true });
 }
+let _momoHoldings = null, _momoCharts = null, _momoTvChart = null, _momoModalEtf = '', _momoModalSym = '', _momoModalTf = '6M', _momoModalList = [];
+function ensureMomoModalDom() {
+  if (document.getElementById('momoModalBg')) return;
+  const bg = document.createElement('div');
+  bg.id = 'momoModalBg';
+  bg.className = 'momo-modal-bg';
+  bg.onclick = e => { if (e.target === bg) closeMomoEtfModal(); };
+  bg.innerHTML = `<div class="momo-modal">
+    <div class="momo-modal-hd">
+      <div class="momo-modal-title" id="momoModalTitle"></div>
+      <button type="button" class="momo-modal-close" onclick="closeMomoEtfModal()">✕</button>
+    </div>
+    <div class="momo-modal-body">
+      <div class="momo-hold-list" id="momoHoldList"></div>
+      <div class="momo-chart-pane">
+        <div class="momo-chart-hd">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <span class="ch-sym" id="momoChSym">—</span>
+            <span id="momoChMeta" class="mut tnum" style="font-size:12px;"></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button type="button" class="tf" id="momoTf3M" onclick="setMomoChartTf('3M')">3M</button>
+            <button type="button" class="tf active" id="momoTf6M" onclick="setMomoChartTf('6M')">6M</button>
+            <a id="momoTvExt" target="_blank" rel="noopener" class="zoom-btn" style="text-decoration:none;font-size:11.5px;">TV↗</a>
+          </div>
+        </div>
+        <div class="ma-legend" style="margin-bottom:5px;font-size:11.5px;">
+          <span style="color:#22d3ee">— 9E</span>
+          <span style="color:#a78bfa">— 21E</span>
+          <span style="color:#f59e0b">— 50S</span>
+          <span style="color:#2563eb">— RS</span>
+        </div>
+        <div class="momo-chart-el" id="momoChartEl"></div>
+      </div>
+    </div>
+  </div>`;
+  document.body.appendChild(bg);
+}
+function closeMomoEtfModal() {
+  const bg = document.getElementById('momoModalBg');
+  if (bg) bg.classList.remove('open');
+  if (_momoTvChart) { try { _momoTvChart.remove(); } catch(_) {} _momoTvChart = null; }
+  _momoModalEtf = '';
+}
+function setMomoChartTf(tf) {
+  _momoModalTf = tf;
+  const b3 = document.getElementById('momoTf3M'), b6 = document.getElementById('momoTf6M');
+  if (b3) b3.classList.toggle('active', tf === '3M');
+  if (b6) b6.classList.toggle('active', tf === '6M');
+  if (_momoModalSym) renderMomoChart(_momoModalSym);
+}
+function renderMomoChart(sym) {
+  _momoModalSym = sym;
+  document.querySelectorAll('#momoHoldList .momo-hold-row').forEach(el => {
+    el.classList.toggle('sel', el.dataset.sym === sym);
+  });
+  const chSym = document.getElementById('momoChSym');
+  const chMeta = document.getElementById('momoChMeta');
+  const tvExt = document.getElementById('momoTvExt');
+  if (chSym) chSym.textContent = sym;
+  if (tvExt) tvExt.href = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(sym);
+  const el = document.getElementById('momoChartEl');
+  if (!el) return;
+  if (_momoTvChart) { try { _momoTvChart.remove(); } catch(_) {} _momoTvChart = null; }
+  el.innerHTML = '';
+  const ch = (_momoCharts && _momoCharts[sym]) || (STATE.wc && STATE.wc.charts && STATE.wc.charts[sym]);
+  if (!ch || !Array.isArray(ch.ohlc) || !ch.ohlc.length || !window.LightweightCharts) {
+    if (chMeta) chMeta.textContent = '';
+    el.innerHTML = `<div style="padding:48px 16px;text-align:center;color:var(--muted);font-size:13px;">尚無 ${sym} 本機 K 棒資料<br><a href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(sym)}" target="_blank" rel="noopener" style="color:#60a5fa;display:inline-block;margin-top:8px;">前往 TradingView 查看 K 棒 ↗</a></div>`;
+    return;
+  }
+  const n = _momoModalTf === '3M' ? 65 : 140;
+  const ohlc = ch.ohlc.slice(-n);
+  const off = ch.ohlc.length - ohlc.length;
+  const last = ohlc[ohlc.length - 1];
+  const prev = ohlc.length >= 2 ? ohlc[ohlc.length - 2] : last;
+  const chg = prev[4] ? ((last[4] / prev[4] - 1) * 100) : 0;
+  if (chMeta) chMeta.innerHTML = `$${Number(last[4]).toFixed(2)} <span class="${chg>=0?'up':'down'}">${chg>=0?'+':''}${chg.toFixed(2)}%</span> · ${last[0]}`;
+  const LWC = window.LightweightCharts;
+  const chart = LWC.createChart(el, {
+    width: el.clientWidth || 320,
+    height: el.clientHeight || 260,
+    layout: { background: { type: 'solid', color: '#090f1c' }, textColor: '#cbd5e1', fontSize: 11 },
+    grid: { vertLines: { color: 'rgba(148,163,184,0.06)' }, horzLines: { color: 'rgba(148,163,184,0.07)' } },
+    rightPriceScale: { borderColor: 'rgba(148,163,184,0.14)', scaleMargins: { top: 0.08, bottom: 0.24 } },
+    timeScale: { borderColor: 'rgba(148,163,184,0.14)', rightOffset: 4 },
+  });
+  _momoTvChart = chart;
+  const candles = chart.addCandlestickSeries({ upColor: '#22c55e', downColor: '#ef4444', borderVisible: false, wickUpColor: '#22c55e', wickDownColor: '#ef4444' });
+  candles.setData(ohlc.map(b => ({ time: b[0], open: b[1], high: b[2], low: b[3], close: b[4] })));
+  const vol = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol' });
+  chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.80, bottom: 0 } });
+  vol.setData(ohlc.map(b => ({ time: b[0], value: b[5], color: b[4] >= b[1] ? 'rgba(34,197,94,0.38)' : 'rgba(239,68,68,0.38)' })));
+  const addMa = (arr, color, w) => {
+    if (!Array.isArray(arr)) return;
+    const pts = [];
+    for (let i = 0; i < ohlc.length; i++) {
+      const v = arr[off + i];
+      if (v != null) pts.push({ time: ohlc[i][0], value: v });
+    }
+    if (pts.length) chart.addLineSeries({ color, lineWidth: w, priceLineVisible: false, lastValueVisible: false }).setData(pts);
+  };
+  addMa(ch.ema9, '#22d3ee', 1.4);
+  addMa(ch.ema21, '#a78bfa', 1.4);
+  addMa(ch.sma50, '#f59e0b', 1.6);
+  if (Array.isArray(ch.rs)) {
+    const rsPts = [];
+    for (let i = 0; i < ohlc.length; i++) {
+      const v = ch.rs[off + i];
+      if (v != null) rsPts.push({ time: ohlc[i][0], value: v });
+    }
+    if (rsPts.length) {
+      const rsSer = chart.addLineSeries({ color: '#3b82f6', lineWidth: 1.3, priceScaleId: 'rs', priceLineVisible: false, lastValueVisible: false });
+      chart.priceScale('rs').applyOptions({ scaleMargins: { top: 0.56, bottom: 0.14 }, visible: false });
+      rsSer.setData(rsPts);
+    }
+  }
+  chart.timeScale().fitContent();
+}
+async function openMomoEtfModal(etf) {
+  ensureMomoModalDom();
+  const bg = document.getElementById('momoModalBg');
+  bg.classList.add('open');
+  _momoModalEtf = etf;
+  const item = ((STATE.momoRank && STATE.momoRank.items) || []).find(x => x.ticker === etf) || {};
+  const titleEl = document.getElementById('momoModalTitle');
+  if (titleEl) {
+    titleEl.innerHTML = `<span class="ch-sym">${etf}</span><span style="font-size:14px;color:#e2e8f0;font-weight:600;">${item.name_zh||''}</span><span class="mut" style="font-size:12px;">${item.name_en||''}</span>${item.label?`<span class="momo-badge rise">${item.label}</span>`:''}`;
+  }
+  const listEl = document.getElementById('momoHoldList');
+  if (listEl) listEl.innerHTML = '<div style="padding:18px;text-align:center;color:var(--muted);font-size:12.5px;">載入持股與 K 棒資料中…</div>';
+  if (!_momoHoldings || !_momoCharts) {
+    const [hData, cData] = await Promise.all([
+      fetchJson('data/momo_holdings.json', { holdings: {} }),
+      fetchJson('data/momo_charts.json', { charts: {} }),
+    ]);
+    _momoHoldings = (hData && hData.holdings) || {};
+    _momoCharts = (cData && cData.charts) || {};
+  }
+  const top10 = _momoHoldings[etf] || [];
+  const etfCh = (_momoCharts && _momoCharts[etf]) || {};
+  const allRows = [{ symbol: etf, name: (item.name_zh || item.name_en || 'ETF 本身') + '（ETF 本身）', weight_pct: null, close: etfCh.close, chg_1d: etfCh.chg_1d }].concat(top10);
+  _momoModalList = allRows.map(r => r.symbol);
+  if (listEl) {
+    listEl.innerHTML = allRows.map(r => {
+      const wt = r.weight_pct != null ? `${Number(r.weight_pct).toFixed(1)}%` : 'ETF';
+      const px = r.close != null ? `$${Number(r.close).toFixed(2)}` : '—';
+      const chg = r.chg_1d != null ? `<div class="${r.chg_1d>=0?'up':'down'}" style="font-size:10.5px;">${r.chg_1d>=0?'+':''}${Number(r.chg_1d).toFixed(2)}%</div>` : '';
+      return `<button type="button" class="momo-hold-row" data-sym="${r.symbol}" onclick="renderMomoChart('${r.symbol}')">
+        <div style="min-width:0;"><div class="momo-hold-sym">${r.symbol}</div><div class="momo-hold-nm">${r.name||''}</div></div>
+        <span class="momo-hold-wt">${wt}</span>
+        <div class="momo-hold-px">${px}${chg}</div>
+      </button>`;
+    }).join('') + (top10.length ? '' : '<div style="padding:12px;color:var(--dim);font-size:11.5px;text-align:center;">尚無該 ETF 前 10 大持股資料（將於下次排程自動更新）。</div>');
+  }
+  const firstSym = top10.length ? top10[0].symbol : etf;
+  requestAnimationFrame(() => renderMomoChart(firstSym));
+}
+document.addEventListener('keydown', e => {
+  if (!_momoModalEtf) return;
+  if (e.key === 'Escape') { closeMomoEtfModal(); return; }
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && _momoModalList.length) {
+    e.preventDefault();
+    const cur = _momoModalList.indexOf(_momoModalSym);
+    const nxt = (cur + (e.key === 'ArrowDown' ? 1 : -1) + _momoModalList.length) % _momoModalList.length;
+    renderMomoChart(_momoModalList[nxt]);
+  }
+});
 setTab(getSavedTab());
 initPullToRefresh();
 boot();

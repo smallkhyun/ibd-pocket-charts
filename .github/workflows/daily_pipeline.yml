@@ -34,6 +34,8 @@ jobs:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           GOOGLE_DRIVE_CONFIG_JSON: ${{ secrets.GOOGLE_DRIVE_CONFIG_JSON }}
         run: python3 scripts/build_momo_rank.py
+      - name: Step 4a2 - Build MOMO ETF Top-10 holdings & 6M K-line charts
+        run: python3 scripts/build_momo_holdings.py
       - name: Step 4b - Run 630-stock Stage 2 screener pool
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
@@ -63,6 +65,8 @@ jobs:
                     data/fundamentals.json docs/data/fundamentals.json \
                     data/position_alerts.json docs/data/position_alerts.json \
                     data/momo_rank.json docs/data/momo_rank.json \
+                    data/momo_holdings.json docs/data/momo_holdings.json \
+                    data/momo_charts.json docs/data/momo_charts.json \
                     data/candidates_today.json docs/data/candidates_today.json
             git commit -m "chore(07a): update daily breadth, charts, fundamentals, alerts, and candidates"
             git pull --rebase origin main
