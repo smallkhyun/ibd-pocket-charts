@@ -213,13 +213,25 @@
       "date": "2026-12-21",
       "ticker": "FTNT",
       "order_type": "BUY_STP_LMT",
-      "qty": 26,
+      "qty": 31,
       "trigger": 190.01,
       "limit_price": 190.96,
       "initial_sl": 177.59,
       "status": "PENDING",
       "tag": "AI新倉",
-      "note": "觸價 $190.01 限價 $190.96｜硬止損 $177.59 (-6.54% vs 觸價 / -7.00% vs 限價)｜2R減半 $214.85｜預估曝險 4.94% / 風險 0.323%（HALF_SIZE 標準半倉｜TML #1｜網路資安 6燈滿貫｜RSNHBP + HV1 + PP）"
+      "note": "觸價 $190.01 限價 $190.96｜硬止損 $177.59 (-6.54% vs 觸價 / -7.00% vs 限價)｜MIN(2R,+10%) 減半 $209.01｜預估曝險 5.89% / 風險 0.385%（黃燈常態首倉｜TML #1｜網路資安 BUG 6燈滿貫｜RSNHBP + HV1 + PP）"
+    },
+    {
+      "date": "2026-12-21",
+      "ticker": "NTAP",
+      "order_type": "BUY_STP_LMT",
+      "qty": 19,
+      "trigger": 209.06,
+      "limit_price": 210.11,
+      "initial_sl": 195.4,
+      "status": "PENDING",
+      "tag": "AI新倉",
+      "note": "觸價 $209.06 限價 $210.11｜硬止損 $195.40 (-6.53% vs 觸價 / -7.00% vs 限價)｜MIN(2R,+10%) 減半 $229.97｜預估曝險 3.97% / 風險 0.259%（黃燈解鎖常態檔｜數位基建 IDGT 5燈共振｜Base 1｜EPS +50% / 營收 +35%｜PP）"
     }
   ],
   "skipped_candidates": [
@@ -240,5 +252,5 @@
       "reason": "已達當日新增曝險上限 (9.84% / 10%)"
     }
   ],
-  "sha256": "e3f6a51fef64119ec1328e86c6e9f17720d82e665821992ce68fb30c205f79ef"
+  "sha256": "05f3c6d50bb474db6fc3f4a634c27d0d3cd10baf293b211b603e194a089192cb"
 }
