@@ -1915,7 +1915,7 @@ function renderWar() {
       ${nhChips}
     </div>
     <div class="card">
-      <div class="card-head"><span class="card-title">Stage 1–4 市場階段佔比</span><span class="mut" style="font-size:11px;">近 6 日${br && br.as_of ? ' · ' + br.as_of : ''}</span></div>
+      <div class="card-head"><span class="card-title">Stage 1–4 市場階段佔比${uniCount !== '—' ? ` <span class="mut tnum" style="font-size:12px;font-weight:600;">（${uniCount} 檔）</span>` : ''}</span><span class="mut" style="font-size:11px;">近 6 日${br && br.as_of ? ' · ' + br.as_of : ''}</span></div>
       ${stHtml}
     </div>
     ${buildMomoCardHtml()}`;
