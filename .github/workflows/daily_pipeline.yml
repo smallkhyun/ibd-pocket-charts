@@ -27,6 +27,8 @@ jobs:
         run: python3 scripts/build_watchlist_charts.py
       - name: Step 3 - Fundamentals & T-5 earnings guard
         run: python3 scripts/build_fundamentals.py
+      - name: Step 3b - Build macro & earnings event calendar
+        run: python3 scripts/build_event_calendar.py
       - name: Step 4 - Scan position alerts (6 offensive/defensive rules)
         run: python3 scripts/scan_position_alerts.py
       - name: Step 4a - Build MOMO Rank 6-lamp table (bilingual + dedup)
@@ -66,6 +68,7 @@ jobs:
             git add data/market_breadth.json docs/data/market_breadth.json \
                     data/watchlist_charts.json docs/data/watchlist_charts.json \
                     data/fundamentals.json docs/data/fundamentals.json \
+                    data/event_calendar.json docs/data/event_calendar.json \
                     data/position_alerts.json docs/data/position_alerts.json \
                     data/momo_rank.json docs/data/momo_rank.json \
                     data/momo_holdings.json docs/data/momo_holdings.json \

@@ -186,16 +186,40 @@ def main() -> None:
         print("MOMO RANK WARN: empty rows returned; keeping existing JSON.")
         return
     as_of = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    # Track day-over-day lamp delta (▲+1 / ▼-1) by comparing against previous day's snapshot
+    prev_ranks: dict[str, int] = {}
+    if OUT_PATHS[0].exists():
+        try:
+            old = json.loads(OUT_PATHS[0].read_text(encoding="utf-8"))
+            if old.get("as_of_date") and old.get("as_of_date") != as_of:
+                prev_ranks = {str(x["ticker"]): int(x.get("rank", 0)) for x in (old.get("items") or []) if x.get("ticker")}
+            elif isinstance(old.get("prev_ranks"), dict):
+                prev_ranks = {str(k): int(v) for k, v in old["prev_ranks"].items()}
+        except Exception:
+            prev_ranks = {}
+
+    for x in items:
+        tk = x["ticker"]
+        if tk in prev_ranks:
+            x["prev_rank"] = prev_ranks[tk]
+            x["delta"] = int(x["rank"]) - int(prev_ranks[tk])
+        else:
+            x["prev_rank"] = None
+            x["delta"] = 0
+
     payload = json.dumps({
         "as_of_date": as_of,
         "updated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "windows": list(WINDOWS),
         "raw_count": max(0, len(rows) - 1),
         "dedup_count": len(items),
+        "prev_ranks": prev_ranks,
         "summary": {
             "strong_4plus": sum(1 for x in items if x["rank"] >= 4),
             "rising": sum(1 for x in items if x["trend"] == "↑轉強"),
             "fading": sum(1 for x in items if x["trend"] == "↓退潮"),
+            "delta_up": sum(1 for x in items if (x.get("delta") or 0) > 0),
+            "delta_dn": sum(1 for x in items if (x.get("delta") or 0) < 0),
         },
         "items": items,
     }, ensure_ascii=False, indent=2)

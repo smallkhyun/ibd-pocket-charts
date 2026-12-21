@@ -1,0 +1,103 @@
+{
+  "as_of_date": "2026-12-21",
+  "updated_utc": "2026-12-21T01:38:15Z",
+  "macro_events": [
+    {
+      "date": "2026-12-23",
+      "code": "PCE",
+      "title": "美國核心 PCE 物價指數",
+      "impact": "high",
+      "days_away": 2
+    },
+    {
+      "date": "2027-01-08",
+      "code": "NFP",
+      "title": "美國非農就業報告",
+      "impact": "high",
+      "days_away": 18
+    },
+    {
+      "date": "2027-01-13",
+      "code": "CPI",
+      "title": "美國 CPI 消費者物價指數",
+      "impact": "high",
+      "days_away": 23
+    },
+    {
+      "date": "2027-01-27",
+      "code": "FOMC",
+      "title": "聯準會 FOMC 利率決議",
+      "impact": "high",
+      "days_away": 37
+    }
+  ],
+  "all_macro_events": [
+    {
+      "date": "2026-12-23",
+      "code": "PCE",
+      "title": "美國核心 PCE 物價指數",
+      "impact": "high"
+    },
+    {
+      "date": "2027-01-08",
+      "code": "NFP",
+      "title": "美國非農就業報告",
+      "impact": "high"
+    },
+    {
+      "date": "2027-01-13",
+      "code": "CPI",
+      "title": "美國 CPI 消費者物價指數",
+      "impact": "high"
+    },
+    {
+      "date": "2027-01-27",
+      "code": "FOMC",
+      "title": "聯準會 FOMC 利率決議",
+      "impact": "high"
+    },
+    {
+      "date": "2027-01-29",
+      "code": "PCE",
+      "title": "美國核心 PCE 物價指數",
+      "impact": "high"
+    },
+    {
+      "date": "2027-02-05",
+      "code": "NFP",
+      "title": "美國非農就業報告",
+      "impact": "high"
+    },
+    {
+      "date": "2027-02-10",
+      "code": "CPI",
+      "title": "美國 CPI 消費者物價指數",
+      "impact": "high"
+    },
+    {
+      "date": "2027-02-26",
+      "code": "PCE",
+      "title": "美國核心 PCE 物價指數",
+      "impact": "high"
+    },
+    {
+      "date": "2027-03-05",
+      "code": "NFP",
+      "title": "美國非農就業報告",
+      "impact": "high"
+    },
+    {
+      "date": "2027-03-10",
+      "code": "CPI",
+      "title": "美國 CPI 消費者物價指數",
+      "impact": "high"
+    },
+    {
+      "date": "2027-03-17",
+      "code": "FOMC",
+      "title": "聯準會 FOMC 利率決議",
+      "impact": "high"
+    }
+  ],
+  "earnings_events": []
+}
