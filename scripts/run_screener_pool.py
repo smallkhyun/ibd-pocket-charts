@@ -599,6 +599,24 @@ def main() -> None:
                 eff_bp = float(merged_bp.get(sym) or auto_bp or 0.0)
                 ch_entry = _build_pool_chart_entry(dates, opens, highs, lows, closes, vols, bench_close, eff_bp)
                 pool_charts[sym] = ch_entry
+                # Mark Minervini VCP detection (claude-trading-skills vcp_pattern_calculator)
+                vcp_valid = False
+                vcp_score = 0
+                vcp_cnt = 0
+                vcp_piv = None
+                try:
+                    from scripts.vcp_pattern import calculate_vcp_pattern
+                    bars_nf = [
+                        {"date": dates[i], "open": opens[i], "high": highs[i], "low": lows[i], "close": closes[i], "volume": vols[i]}
+                        for i in range(len(closes) - 1, max(-1, len(closes) - 130), -1)
+                    ]
+                    vr = calculate_vcp_pattern(bars_nf)
+                    vcp_valid = bool(vr.get("valid_vcp") and not vr.get("wide_and_loose"))
+                    vcp_score = int(vr.get("score") or 0)
+                    vcp_cnt = int(vr.get("num_contractions") or 0)
+                    vcp_piv = round(float(vr["pivot_price"]), 2) if vr.get("pivot_price") else None
+                except Exception:
+                    pass
                 # Single source of truth: derive table DRSNH/DRSNHP dot directly from chart's latest bar rs_dots
                 last_idx_ch = len(ch_entry["ohlc"]) - 1
                 last_dot_code = 0
@@ -633,6 +651,10 @@ def main() -> None:
                     "rmv_5": rmv_5,
                     "volume_footprints": vol_fps,
                     "mm_7": mm_7,
+                    "vcp_valid": vcp_valid,
+                    "vcp_score": vcp_score,
+                    "vcp_contractions": vcp_cnt,
+                    "vcp_pivot": vcp_piv,
                 })
             except Exception:
                 continue
@@ -779,6 +801,15 @@ def main() -> None:
             "t5_blackout": t5_blackout,
             "passed_12_rules": len(fails) == 0,
             "mm_pass": bool(r.get("mm_7") and rs_score >= 70),
+            "vcp_pass": bool(
+                r.get("vcp_valid")
+                and r["dist_50s_pct"] >= 0.0
+                and rs_score >= 70
+                and r["weinstein_stage"] not in ("Stage 3 頭部", "Stage 4 下降")
+            ),
+            "vcp_score": int(r.get("vcp_score") or 0),
+            "vcp_contractions": int(r.get("vcp_contractions") or 0),
+            "vcp_pivot": r.get("vcp_pivot"),
             "verdict": "篩選通過確認" if len(fails) == 0 else "",
             "fail_reasons": fails,
         })
