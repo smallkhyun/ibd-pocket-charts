@@ -1475,7 +1475,6 @@ function renderScr() {
               const lbl = { rs1m:'RS(1M)', chg:'漲跌幅', dist:'距買點' }[k] || k;
               return `<div class="grp-bar sort"><span>依 ${lbl} ${d===-1?'由高到低':'由低到高'}</span><span>${sorted.length} 檔</span></div>` + sorted.map(rowHtml).join('');
             })() : isTml ? `
-              ${tmlDeltaStrip}
               <div class="grp-bar go"><span>A 組（盈餘成長）</span><span>${tmlA.length} 檔</span></div>
               ${tmlA.length ? tmlA.map(rowHtml).join('') : '<div style="padding:14px;text-align:center;color:var(--dim);font-size:12.5px;">目前無符合名單</div>'}
               <div class="grp-bar wait" style="color:#c084fc;"><span>B 組（營收／新 IPO）</span><span>${tmlB.length} 檔</span></div>
