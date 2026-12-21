@@ -1791,8 +1791,6 @@ function toggleSparkMode() {
 function toggleScrRsMode() {
   const next = STATE.scrRsMode === 'rs' ? 'rs1m' : 'rs';
   STATE.scrRsMode = next;
-  STATE.scrSortKey = next;
-  STATE.scrSortDir = -1;
   renderScr();
 }
 function cycleScrSort(k) {
@@ -4379,7 +4377,6 @@ function setMomoModalSort(mode) {
 }
 function toggleMomoRsMode() {
   STATE.scrRsMode = STATE.scrRsMode === 'rs' ? 'rs1m' : 'rs';
-  _momoModalSort = 'rs';
   if (_momoModalEtf) renderMomoHoldList(_momoModalEtf);
 }
 function toggleMomoSparkMode() {
@@ -4395,11 +4392,12 @@ function renderMomoHoldList(etf) {
   const is12m = STATE.scrRsMode === 'rs';
   const wlSet = getCustomWlSet();
   if (_momoModalSort === 'rs1m' || _momoModalSort === 'rs') {
+    const sortIs12m = _momoModalSort === 'rs';
     top10.sort((a, b) => {
       const raInfo = lookupMomoRsInfo(a.symbol, a);
       const rbInfo = lookupMomoRsInfo(b.symbol, b);
-      const ra = Number((is12m ? raInfo.rs12 : raInfo.rs1m) ?? -1);
-      const rb = Number((is12m ? rbInfo.rs12 : rbInfo.rs1m) ?? -1);
+      const ra = Number((sortIs12m ? raInfo.rs12 : raInfo.rs1m) ?? -1);
+      const rb = Number((sortIs12m ? rbInfo.rs12 : rbInfo.rs1m) ?? -1);
       return rb - ra;
     });
   } else if (_momoModalSort === 'chg') {
@@ -4415,7 +4413,7 @@ function renderMomoHoldList(etf) {
     <button type="button" class="rs-sw${is12m?' m12':''}" onclick="toggleMomoRsMode()" title="切換 1M / 12M RS">${is12m?'12M':'1M'}</button>
     <button type="button" class="spark-sw" onclick="toggleMomoSparkMode()" title="切換小線圖區間 1M / 2M">${STATE.sparkMode==='1M'?'1M線':'2M線'}</button>
     <button type="button" class="momo-fpill ${_momoModalSort==='wt'?'active':''}" style="padding:2px 6px;font-size:10.5px;" onclick="setMomoModalSort('wt')">權重</button>
-    <button type="button" class="momo-fpill ${(_momoModalSort==='rs1m'||_momoModalSort==='rs')?'active':''}" style="padding:2px 6px;font-size:10.5px;" onclick="setMomoModalSort('rs')">RS</button>
+    <button type="button" class="momo-fpill ${(_momoModalSort==='rs1m'||_momoModalSort==='rs')?'active':''}" style="padding:2px 6px;font-size:10.5px;" onclick="setMomoModalSort('${is12m?'rs':'rs1m'}')">RS</button>
     <button type="button" class="momo-fpill ${_momoModalSort==='chg'?'active':''}" style="padding:2px 6px;font-size:10.5px;" onclick="setMomoModalSort('chg')">漲跌</button>
   </div>`;
   listEl.innerHTML = sortBar + allRows.map(r => {
