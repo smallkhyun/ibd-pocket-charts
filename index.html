@@ -1855,6 +1855,7 @@ function getScrRows() {
       if (pfMode === 'pass12' && !r.passed_12_rules) continue;
       if (pfMode === 'zone' && (distBp == null || distBp < -5 || distBp > 2)) continue;
       if (pfMode === 'rsnh' && dot !== 'RSNHBP' && dot !== 'RSNH' && !r.rsnh_group) continue;
+      if (pfMode === 'mm' && !r.mm_pass) continue;
       if (q && !sym.toUpperCase().includes(q) && !secZh.toUpperCase().includes(q)) continue;
       const cl = Number(r.close || 0);
       const bp = Number(r.buy_point || r.auto_buy_point || 0);
@@ -2114,6 +2115,7 @@ function renderScr() {
               <button type="button" class="pool-pill ${STATE.poolFilter==='pass12'?'active':''}" onclick="setPoolFilter('pass12')">★12條</button>
               <button type="button" class="pool-pill ${STATE.poolFilter==='zone'?'active':''}" onclick="setPoolFilter('zone')">可出手</button>
               <button type="button" class="pool-pill ${STATE.poolFilter==='rsnh'?'active':''}" onclick="setPoolFilter('rsnh')">RSNH</button>
+              <button type="button" class="pool-pill ${STATE.poolFilter==='mm'?'active':''}" onclick="setPoolFilter('mm')" title="Mark Minervini 8項趨勢模板通過">MM</button>
             </div>
           </div>` : ''}
           <div class="thead"><div class="th-sym-wrap"><span class="th-sym-l"><span>代號</span><button type="button" class="th-sort rs12-btn ${getScrSortItem('rs')?'on':''}" onclick="cycleScrSort('rs')" title="依 RS(12M) 排序；可與 1M 同時複合排序">12M${scrSortArr('rs')}</button><button type="button" class="th-sort rs1m-btn ${getScrSortItem('rs1m')?'on':''}" onclick="cycleScrSort('rs1m')" title="依 RS(1M) 排序；可與 12M 同時複合排序">1M${scrSortArr('rs1m')}</button></span><button type="button" class="spark-sw" onclick="toggleSparkMode()" title="切換小線圖區間 1M / 2M">${STATE.sparkMode==='1M'?'1M線':'2M線'}</button></div><span class="r">現價</span><button type="button" class="th-sort r ${getScrSortItem('chg')?'on':''}" onclick="cycleScrSort('chg')">漲跌 ${scrSortArr('chg')}</button><button type="button" class="th-sort r ${getScrSortItem('dist')?'on':''}" onclick="cycleScrSort('dist')">距買點 ${scrSortArr('dist')}</button></div>

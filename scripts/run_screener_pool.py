@@ -529,6 +529,26 @@ def main() -> None:
                 sma150 = sum(closes[-150:]) / 150.0 if len(closes) >= 150 else None
                 sma150_20 = sum(closes[-170:-20]) / 150.0 if len(closes) >= 170 else None
                 sma150_60 = sum(closes[-210:-60]) / 150.0 if len(closes) >= 210 else None
+                sma200 = sum(closes[-200:]) / 200.0 if len(closes) >= 200 else None
+                sma200_20 = sum(closes[-220:-20]) / 200.0 if len(closes) >= 220 else None
+                hi52 = max(highs[-252:]) if len(highs) >= 252 else max(highs)
+                lo52 = min(lows[-252:]) if len(lows) >= 252 else min(lows)
+                mm_7 = bool(
+                    sma150 is not None
+                    and sma200 is not None
+                    and sma200_20 is not None
+                    and cl > sma50
+                    and cl > sma150
+                    and cl > sma200
+                    and sma50 > sma150
+                    and sma50 > sma200
+                    and sma150 > sma200
+                    and sma200 > sma200_20
+                    and lo52 > 0
+                    and cl >= lo52 * 1.30
+                    and hi52 > 0
+                    and cl >= hi52 * 0.75
+                )
                 stage = _classify_weinstein(cl, sma50, sma50_20, sma150, sma150_20, sma150_60)
 
                 avg_vol_50d = sum(vols[-50:]) / 50.0
@@ -612,6 +632,7 @@ def main() -> None:
                     "base_depth_pct": base_depth_pct,
                     "rmv_5": rmv_5,
                     "volume_footprints": vol_fps,
+                    "mm_7": mm_7,
                 })
             except Exception:
                 continue
@@ -757,6 +778,7 @@ def main() -> None:
             "pyramid_plan": pyramid_plan,
             "t5_blackout": t5_blackout,
             "passed_12_rules": len(fails) == 0,
+            "mm_pass": bool(r.get("mm_7") and rs_score >= 70),
             "verdict": "篩選通過確認" if len(fails) == 0 else "",
             "fail_reasons": fails,
         })
