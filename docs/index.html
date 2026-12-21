@@ -3139,8 +3139,8 @@ function buildMomoCardHtml() {
     const alt = (Array.isArray(x.alt_tickers) && x.alt_tickers.length)
       ? `<span class="momo-alt" title="同族群同燈數併入">${x.alt_tickers.join('/')}</span>` : '';
     return `<tr class="momo-row-click" onclick="openMomoEtfModal('${x.ticker}')">
-      <td class="momo-col-tk"><span class="momo-tk">${x.ticker}</span>${alt}<span class="momo-arrow">▸</span><div class="momo-mobile-block"><div class="momo-zh">${x.name_zh||''}</div><div class="momo-en">${x.name_en||''}</div></div></td>
-      <td class="momo-desktop-only momo-col-grp"><span class="momo-zh">${x.name_zh||''}</span><span class="momo-en">${x.name_en||''}</span></td>
+      <td class="momo-col-tk"><span class="momo-tk">${x.ticker}</span>${alt}<span class="momo-arrow">▸</span><div class="momo-mobile-block"><div class="momo-zh">${x.name_zh||x.name_en||''}</div></div></td>
+      <td class="momo-desktop-only momo-col-grp"><span class="momo-zh">${x.name_zh||x.name_en||''}</span></td>
       <td class="momo-mobile-only"><span class="momo-lamps">${ltDots}<span class="momo-sep"></span>${stDots}</span></td>
       ${dWins}
       <td><span class="momo-badge ${badgeCls(x)}">${x.label}</span>${(x.delta > 0) ? `<span class="momo-delta up" title="較前日增加 ${x.delta} 燈">▲+${x.delta}</span>` : ((x.delta < 0) ? `<span class="momo-delta dn" title="較前日減少 ${Math.abs(x.delta)} 燈">▼${x.delta}</span>` : '')}</td>
@@ -3162,7 +3162,7 @@ function buildMomoCardHtml() {
         <thead>
           <tr>
             <th>ETF</th>
-            <th class="momo-desktop-only" style="text-align:left;">族群名稱（中 / 英）</th>
+            <th class="momo-desktop-only" style="text-align:left;">族群名稱</th>
             <th class="momo-mobile-only">長 120·60·30 ｜ 短 20·10·5</th>
             <th class="momo-desktop-only momo-win">120d</th>
             <th class="momo-desktop-only momo-win">60d</th>
