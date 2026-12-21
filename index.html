@@ -3105,6 +3105,18 @@ function renderCal() {
     const lbl = m.code === 'NFP' ? '非農' : m.code;
     return `<span title="${m.title||lbl}" style="display:inline-block;margin-top:2px;font-size:9px;font-weight:800;padding:0 4px;border-radius:4px;background:rgba(245,158,11,0.22);color:#fbbf24;border:1px solid rgba(245,158,11,0.42);line-height:1.35;">${lbl}</span>`;
   };
+  const oa = STATE.orders || {};
+  const preDate = oa.next_trade_date || '';
+  const allOrd = Array.isArray(oa.orders) ? oa.orders : [];
+  const isBuyOrd = o => String(o.side || '').toUpperCase() === 'BUY' || String(o.order_type || '').toUpperCase().startsWith('BUY');
+  const isSellOrd = o => String(o.side || '').toUpperCase() === 'SELL' || String(o.order_type || '').toUpperCase().startsWith('SELL');
+  const buyOrds = allOrd.filter(isBuyOrd);
+  const sellOrds = allOrd.filter(isSellOrd);
+  const preSummary = oa.summary || {};
+  const preBuyCnt = preSummary.buy_orders != null ? Number(preSummary.buy_orders) : buyOrds.length;
+  const preExpPct = preSummary.planned_new_exposure_pct != null ? Number(preSummary.planned_new_exposure_pct) : null;
+  const preHeatPct = preSummary.planned_new_heat_pct != null ? Number(preSummary.planned_new_heat_pct) : null;
+
   const gridRows = Object.keys(byWeek).sort().map((wk, wi) => {
     const arr = byWeek[wk];
     const activeDays = arr.filter(d => d && !d.isEmpty && !d.isBase);
@@ -3113,6 +3125,15 @@ function renderCal() {
     return arr.map(d => {
       if (!d) return '<div class="cal-cell empty"></div>';
       const mp = macroPill(d.full);
+      if (d.isEmpty && preDate && d.full === preDate) {
+        const subLbl = preExpPct != null ? `${preBuyCnt}買 · ${preExpPct.toFixed(2)}%` : `${preBuyCnt}買`;
+        return `<div class="cal-cell flat ${STATE.calSel===d.full?'sel':''}" style="cursor:pointer;border-color:rgba(96,165,250,0.45);background:rgba(59,130,246,0.10);" onclick="STATE.calSel='${d.full}';renderCal();">
+          <span class="mut tnum" style="font-size:11px;">${d.date}</span>
+          <span style="display:inline-block;font-size:9.5px;font-weight:800;padding:1px 5px;border-radius:5px;background:rgba(59,130,246,0.22);color:#93c5fd;border:1px solid rgba(96,165,250,0.45);line-height:1.3;">盤前計畫</span>
+          <span class="tnum" style="font-size:9.5px;font-weight:700;color:#cbd5e1;">${subLbl}</span>
+          ${mp}
+        </div>`;
+      }
       if (d.isEmpty) return `<div class="cal-cell flat" style="opacity:${mp?'.92':'.48'};cursor:default;">
         <span class="mut tnum" style="font-size:11px;">${d.date}</span>
         ${mp || '<span class="mut tnum" style="font-size:11px;">—</span>'}
@@ -3124,78 +3145,149 @@ function renderCal() {
       </div>`;
     }).join('') + `<div class="cal-wk tnum"><span class="mut" style="font-size:10.5px;">W${wi+1}</span><b class="${hasWkData?(wSum>=0?'up':'dn'):'mut'}" style="font-size:11.5px;">${hasWkData?fmtM(wSum,true):'—'}</b></div>`;
   }).join('');
-  const selTrades = STATE.trades.filter(t => t.date === STATE.calSel);
-  const selDayObj = dayByFull[STATE.calSel] || null;
-  const jEntry = (STATE.journalDaily && STATE.journalDaily[STATE.calSel]) || null;
-  const verdictMeta = {
-    OK: { cls: 'pill-green', txt: 'OK · 紀律達標' },
-    WARN: { cls: 'pill-amber', txt: 'WARN · 輕微提醒' },
-    REVIEW_REQUIRED: { cls: 'pill-amber', txt: 'REVIEW · 需人工覆核' },
-    RULE_VIOLATION: { cls: 'pill-red', txt: 'VIOLATION · 違反規則' },
-    COOL_DOWN: { cls: 'pill-red', txt: 'COOL_DOWN · 建議冷卻' },
-  };
-  const vKey = jEntry ? (jEntry.verdict || 'OK') : 'OK';
-  const vm = verdictMeta[vKey] || verdictMeta.OK;
-  const pfNow = STATE.snap.portfolio || {};
-  const brNow = STATE.breadth || null;
-  const s2Last = brNow && brNow.stage_6d && brNow.stage_6d.length ? Number(brNow.stage_6d[brNow.stage_6d.length - 1].s2 || 0).toFixed(2) + '%' : '—';
-  const marketRows = jEntry && jEntry.market_context ? [
-    ['大盤燈號', jEntry.market_context.regime || '—'],
-    ['^IXIC', jEntry.market_context.nasdaq_status || '—'],
-    ['市場廣度', jEntry.market_context.breadth || '—'],
-    ['Stage 2 佔比', jEntry.market_context.stage2_pct != null ? Number(jEntry.market_context.stage2_pct).toFixed(2) + '%' : '—'],
-  ] : [
-    ['大盤燈號', (STATE.snap.regime && (STATE.snap.regime.ibd_tier || STATE.snap.regime.tier)) || '—'],
-    ['市場廣度', brNow ? `新高 ${brNow.total_nh ?? 0} / 新低 ${brNow.total_nl ?? 0}` : '—'],
-    ['Stage 2 佔比', s2Last],
-  ];
-  const heatPctNow = pfNow.nav ? (Number(pfNow.open_heat || 0) / Number(pfNow.nav) * 100).toFixed(2) + '%' : '—';
-  const riskRows = jEntry && jEntry.risk_check ? [
-    ['單筆風險上限', (jEntry.risk_check.max_single_risk_pct ?? 0.75) + '%'],
-    ['總風險敞口', `${Number(jEntry.risk_check.actual_open_heat_pct ?? 0).toFixed(2)}% / ${jEntry.risk_check.heat_limit_pct ?? 4.5}%`],
-    ['連續虧損', `${jEntry.risk_check.consecutive_losses ?? 0} 次`],
-    ['當日違規', `${jEntry.risk_check.rule_violations ?? 0} 項`],
-  ] : [
-    ['總風險敞口', heatPctNow],
-    ['當日成交筆數', `${selTrades.length} 筆`],
-  ];
-  const chkObj = (jEntry && jEntry.checklist) || {};
-  const chkItems = [
-    [chkObj.thesis_before_entry !== false, '進場前已記錄交易論點與止損'],
-    [chkObj.followed_regime !== false, '倉位與曝險符合當日大盤燈號'],
-    [chkObj.stop_not_widened !== false, '未擅自放寬或取消止損單'],
-  ];
-  const dayDiffStr = selDayObj && !selDayObj.isEmpty && !selDayObj.isBase
-    ? `<span class="tnum ${selDayObj.diff >= 0 ? 'up' : 'dn'}" style="font-size:13.5px;font-weight:800;">當日 ${fmtM2(selDayObj.diff, true)} (${fmtPct(selDayObj.pct)})</span>`
-    : `<span class="mut tnum" style="font-size:12px;">${STATE.calSel || '未選日期'}</span>`;
-  const jTradesList = (jEntry && Array.isArray(jEntry.trades) && jEntry.trades.length) ? jEntry.trades : null;
-  const tradesBlock = jTradesList
-    ? jTradesList.map(t => `<div class="jnl-trade">
-        <div class="jnl-trade-top">
-          <span style="display:inline-flex;align-items:center;gap:6px;"><span class="pill ${t.action==='BUY'?'pill-blue':'pill-red'}">${t.action||'TRADE'}</span><b>${t.ticker}</b><span class="mut tnum">${t.qty||''} 股 @ $${Number(t.actual_price||0).toFixed(2)}</span></span>
-          <span class="mut tnum" style="font-size:11.5px;">${t.planned_entry ? `計畫 $${Number(t.planned_entry).toFixed(2)}` : ''}${t.risk_r != null ? ` · ${t.risk_r}R` : ''}</span>
-        </div>
-        ${t.note ? `<div class="mut" style="font-size:13.5px;line-height:1.6;">${t.note}</div>` : ''}
-      </div>`).join('')
-    : (selTrades.length
-        ? selTrades.map(t => `<div class="jnl-trade"><div class="jnl-trade-top"><span style="display:inline-flex;align-items:center;gap:6px;"><span class="pill ${t.side==='BUY'?'pill-blue':'pill-red'}">${t.side}</span><b>${t.ticker}</b><span class="mut tnum">${t.qty} 股 @ $${Number(t.price||0).toFixed(2)}</span></span><span class="mut" style="font-size:13px;">${t.reason||t.tag||''}</span></div></div>`).join('')
-        : '<div class="mut" style="font-size:13.5px;">當日無成交異動。</div>');
-  const lessonsHtml = jEntry && jEntry.lessons_learned && jEntry.lessons_learned.length
-    ? `<div class="jnl-note"><b>教訓：</b>${jEntry.lessons_learned.join(' ')}</div>` : '';
-  const questionHtml = jEntry && jEntry.coach_question
-    ? `<div class="jnl-q"><b>反思提問：</b>${jEntry.coach_question}</div>` : '';
-  const rulesList = (jEntry && jEntry.next_session_rules && jEntry.next_session_rules.length)
-    ? jEntry.next_session_rules
-    : ['維持目前燈號曝險紀律，僅在買點上方 0%～+5% 區間進場。'];
 
-  document.getElementById('tab-cal').innerHTML = `
-    <div class="hero" style="display:flex;justify-content:space-between;align-items:center;">
-      <div><div class="mut" style="font-size:11.5px;">${calY} 年 ${calM} 月結算（截至 ${STATE.snap.as_of_date.slice(5).replace('-','/')}）</div><div class="tnum"><b class="${totalPnl>=0?'up':'dn'}" style="font-size:24px;">${fmtM(totalPnl,true)}</b> <span class="${totalPnl>=0?'up':'dn'}" style="font-size:13px;font-weight:700;">${fmtPct(totalPct)}</span></div></div>
-      <div style="text-align:right;font-size:12px;" class="mut tnum"><div>淨值 <b style="color:var(--text);">${fmtM(STATE.snap.portfolio.nav)}</b></div><div>勝日 <b style="color:var(--text);">${winDays} / ${days.slice(1).length}</b> · <b style="color:var(--text);">${STATE.trades.length} 筆</b></div></div>
-    </div>
-    <div class="card">
-      <div class="cal-grid"><div class="cal-hdr">一</div><div class="cal-hdr">二</div><div class="cal-hdr">三</div><div class="cal-hdr">四</div><div class="cal-hdr">五</div><div class="cal-hdr" style="color:var(--text);">週結</div>${gridRows}</div>
-    </div>
+  const jKeys = Object.keys(STATE.journalDaily || {}).sort();
+  const latestJnl = jKeys.length ? STATE.journalDaily[jKeys[jKeys.length - 1]] : null;
+  const isPremarketView = Boolean(preDate && STATE.calSel === preDate && !dayByFull[preDate]);
+
+  let detailCardHtml = '';
+  if (isPremarketView) {
+    const rawReg = oa.market_regime || (latestJnl && latestJnl.regime) || (STATE.snap.regime && (STATE.snap.regime.ibd_tier || STATE.snap.regime.tier)) || 'YELLOW_40_60';
+    const brakeRaw = String(oa.brake_mode || 'NORMAL_100');
+    const brakeZh = brakeRaw.includes('HALF') ? '半倉煞車 (HALF_SIZE)' : (brakeRaw.includes('HALT') ? '熔斷停單 (HALTED)' : '常態解鎖 (NORMAL_100)');
+    const regShort = rawReg.includes('YELLOW_40_60') ? '黃燈 40%–60%' : (rawReg.includes('ORANGE') ? '橘燈 20%–40%' : (rawReg.includes('GREEN_80') ? '深綠燈 80%–100%' : (rawReg.includes('YELLOW_60') ? '綠燈 60%–80%' : rawReg)));
+    const unlockTag = brakeRaw.includes('HALF') ? '半倉' : (rawReg.includes('UNLOCKED') || brakeRaw === 'NORMAL_100' ? '解鎖' : '');
+    const capTxt = brakeRaw.includes('HALF') ? '≤ 5.0% 曝險 / ≤ 0.50% 風險' : (rawReg.includes('YELLOW_40_60') ? '≤ 10.0% 曝險 / ≤ 1.00% 風險' : '依當日燈號上限');
+    const tpOrds = sellOrds.filter(o => String(o.order_type || '').toUpperCase().includes('LMT'));
+    const slOrds = sellOrds.filter(o => !String(o.order_type || '').toUpperCase().includes('LMT'));
+    const fmtOrdPrice = v => (v != null && isFinite(Number(v)) && Number(v) > 0) ? '$' + Number(v).toFixed(2) : '—';
+    const buyHtml = buyOrds.length ? buyOrds.map(o => `<div class="jnl-trade">
+      <div class="jnl-trade-top">
+        <span style="display:inline-flex;align-items:center;gap:6px;"><span class="pill pill-blue">${o.order_type || 'BUY_STP_LMT'}</span><b>${o.ticker}</b><span class="mut tnum">${o.qty} 股</span></span>
+        <span class="tnum" style="font-size:12.5px;color:#93c5fd;">觸 ${fmtOrdPrice(o.trigger)} / 限 ${fmtOrdPrice(o.limit_price)} · <span style="color:#ff6b81;">止損 ${fmtOrdPrice(o.initial_sl)}</span></span>
+      </div>
+      ${o.note ? `<div class="mut" style="font-size:13px;line-height:1.6;">${o.note}</div>` : ''}
+    </div>`).join('') : '<div class="mut" style="font-size:13.5px;">本日無核准新建倉買單。</div>';
+    const renderSellList = (list, pillCls, fallbackLbl) => list.length ? list.map(o => `<div class="jnl-trade">
+      <div class="jnl-trade-top">
+        <span style="display:inline-flex;align-items:center;gap:6px;"><span class="pill ${pillCls}">${o.order_type || fallbackLbl}</span><b>${o.ticker}</b><span class="mut tnum">${o.qty} 股 @ ${fmtOrdPrice(o.limit_price || o.trigger || o.initial_sl)}</span></span>
+        <span class="mut" style="font-size:12px;">${o.lot_id || ''}</span>
+      </div>
+      ${o.note ? `<div class="mut" style="font-size:12.5px;line-height:1.5;">${o.note}</div>` : ''}
+    </div>`).join('') : '<div class="mut" style="font-size:13px;">無</div>';
+    const skipped = Array.isArray(oa.skipped_candidates) ? oa.skipped_candidates : [];
+    const skippedHtml = skipped.length
+      ? `<ul class="jnl-rules" style="margin-top:6px;">${skipped.map(s => `<li><b>${s.ticker}</b>：${s.reason || ''}</li>`).join('')}</ul>`
+      : '<div class="mut" style="font-size:13px;margin-top:6px;">無候補跳過名單。</div>';
+    detailCardHtml = `
+    <div class="card jnl-wrap">
+      <div class="jnl-head">
+        <div class="jnl-head-left">
+          <span class="jnl-title">${preDate} 盤前交易計畫</span>
+          <span class="pill pill-blue">PREMARKET · ${regShort}${unlockTag ? ' ' + unlockTag : ''}</span>
+        </div>
+        <span class="mut tnum" style="font-size:12.5px;">共 ${allOrd.length} 筆預掛（${buyOrds.length} 買 / ${sellOrds.length} 賣）</span>
+      </div>
+      <div class="jnl-sec">
+        <div class="jnl-sec-lbl">① 水位與單日配額</div>
+        <div class="jnl-kv"><span class="k">大盤燈號</span><span class="v">${rawReg}</span></div>
+        <div class="jnl-kv"><span class="k">風控模式</span><span class="v">${brakeZh}</span></div>
+        <div class="jnl-kv"><span class="k">單日新增上限</span><span class="v">${capTxt}</span></div>
+        <div class="jnl-kv"><span class="k">本次計畫新增</span><span class="v tnum">曝險 ${preExpPct != null ? preExpPct.toFixed(2) + '%' : '—'} / 風險 ${preHeatPct != null ? preHeatPct.toFixed(2) + '%' : '—'}</span></div>
+      </div>
+      <div class="jnl-sec">
+        <div class="jnl-sec-lbl" style="display:flex;justify-content:space-between;"><span>② 盤前新建倉買單（BUY STP LMT）</span><span class="tnum">${buyOrds.length} 筆</span></div>
+        ${buyHtml}
+      </div>
+      <div class="jnl-g2">
+        <div class="jnl-sec">
+          <div class="jnl-sec-lbl" style="display:flex;justify-content:space-between;"><span>③A 獲利了結限價單（SELL LMT）</span><span class="tnum">${tpOrds.length} 筆</span></div>
+          ${renderSellList(tpOrds, 'pill-green', 'SELL_LMT')}
+        </div>
+        <div class="jnl-sec">
+          <div class="jnl-sec-lbl" style="display:flex;justify-content:space-between;"><span>③B 既有持倉止損保護單（SELL STP）</span><span class="tnum">${slOrds.length} 筆</span></div>
+          ${renderSellList(slOrds, 'pill-red', 'SELL_STP')}
+        </div>
+      </div>
+      <div class="jnl-sec">
+        <div class="jnl-sec-lbl">④ 盤前作戰護欄與候補名單</div>
+        ${latestJnl && latestJnl.next_plan ? `<div class="jnl-note">${latestJnl.next_plan}</div>` : '<div class="mut" style="font-size:13px;">尚無前日 AI 作戰護欄文字。</div>'}
+        <div class="jnl-sec-lbl" style="margin-top:10px;">候補／未執行標的（${skipped.length} 檔）</div>
+        ${skippedHtml}
+      </div>
+    </div>`;
+  } else {
+    const selTrades = STATE.trades.filter(t => t.date === STATE.calSel);
+    const selDayObj = dayByFull[STATE.calSel] || null;
+    const jEntry = (STATE.journalDaily && STATE.journalDaily[STATE.calSel]) || null;
+    const verdictMeta = {
+      OK: { cls: 'pill-green', txt: 'OK · 紀律達標' },
+      WARN: { cls: 'pill-amber', txt: 'WARN · 輕微提醒' },
+      REVIEW_REQUIRED: { cls: 'pill-amber', txt: 'REVIEW · 需人工覆核' },
+      RULE_VIOLATION: { cls: 'pill-red', txt: 'VIOLATION · 違反規則' },
+      COOL_DOWN: { cls: 'pill-red', txt: 'COOL_DOWN · 建議冷卻' },
+    };
+    const vKey = jEntry ? (jEntry.verdict || 'OK') : 'OK';
+    const vm = verdictMeta[vKey] || verdictMeta.OK;
+    const pfNow = STATE.snap.portfolio || {};
+    const brNow = STATE.breadth || null;
+    const s2Last = brNow && brNow.stage_6d && brNow.stage_6d.length ? Number(brNow.stage_6d[brNow.stage_6d.length - 1].s2 || 0).toFixed(2) + '%' : '—';
+    const resolvedRegime = (jEntry && (jEntry.regime || (jEntry.market_context && jEntry.market_context.regime)))
+      || (STATE.snap.regime && (STATE.snap.regime.ibd_tier || STATE.snap.regime.tier))
+      || (STATE.snap.market && STATE.snap.market.tier)
+      || '—';
+    const marketRows = jEntry && jEntry.market_context ? [
+      ['大盤燈號', resolvedRegime],
+      ['^IXIC', jEntry.market_context.nasdaq_status || '—'],
+      ['市場廣度', jEntry.market_context.breadth || '—'],
+      ['Stage 2 佔比', jEntry.market_context.stage2_pct != null ? Number(jEntry.market_context.stage2_pct).toFixed(2) + '%' : '—'],
+    ] : [
+      ['大盤燈號', resolvedRegime],
+      ['市場廣度', brNow ? `新高 ${brNow.total_nh ?? 0} / 新低 ${brNow.total_nl ?? 0}` : '—'],
+      ['Stage 2 佔比', s2Last],
+    ];
+    const heatPctNow = pfNow.nav ? (Number(pfNow.open_heat || 0) / Number(pfNow.nav) * 100).toFixed(2) + '%' : '—';
+    const riskRows = jEntry && jEntry.risk_check ? [
+      ['單筆風險上限', (jEntry.risk_check.max_single_risk_pct ?? 0.75) + '%'],
+      ['總風險敞口', `${Number(jEntry.risk_check.actual_open_heat_pct ?? 0).toFixed(2)}% / ${jEntry.risk_check.heat_limit_pct ?? 4.5}%`],
+      ['連續虧損', `${jEntry.risk_check.consecutive_losses ?? 0} 次`],
+      ['當日違規', `${jEntry.risk_check.rule_violations ?? 0} 項`],
+    ] : [
+      ['總風險敞口', heatPctNow],
+      ['當日成交筆數', `${selTrades.length} 筆`],
+    ];
+    const chkObj = (jEntry && jEntry.checklist) || {};
+    const chkItems = [
+      [chkObj.thesis_before_entry !== false, '進場前已記錄交易論點與止損'],
+      [chkObj.followed_regime !== false, '倉位與曝險符合當日大盤燈號'],
+      [chkObj.stop_not_widened !== false, '未擅自放寬或取消止損單'],
+    ];
+    const dayDiffStr = selDayObj && !selDayObj.isEmpty && !selDayObj.isBase
+      ? `<span class="tnum ${selDayObj.diff >= 0 ? 'up' : 'dn'}" style="font-size:13.5px;font-weight:800;">當日 ${fmtM2(selDayObj.diff, true)} (${fmtPct(selDayObj.pct)})</span>`
+      : `<span class="mut tnum" style="font-size:12px;">${STATE.calSel || '未選日期'}</span>`;
+    const jTradesList = (jEntry && Array.isArray(jEntry.trades) && jEntry.trades.length) ? jEntry.trades : null;
+    const tradesBlock = jTradesList
+      ? jTradesList.map(t => `<div class="jnl-trade">
+          <div class="jnl-trade-top">
+            <span style="display:inline-flex;align-items:center;gap:6px;"><span class="pill ${t.action==='BUY'?'pill-blue':'pill-red'}">${t.action||'TRADE'}</span><b>${t.ticker}</b><span class="mut tnum">${t.qty||''} 股 @ $${Number(t.actual_price||0).toFixed(2)}</span></span>
+            <span class="mut tnum" style="font-size:11.5px;">${t.planned_entry ? `計畫 $${Number(t.planned_entry).toFixed(2)}` : ''}${t.risk_r != null ? ` · ${t.risk_r}R` : ''}</span>
+          </div>
+          ${t.note ? `<div class="mut" style="font-size:13.5px;line-height:1.6;">${t.note}</div>` : ''}
+        </div>`).join('')
+      : (selTrades.length
+          ? selTrades.map(t => `<div class="jnl-trade"><div class="jnl-trade-top"><span style="display:inline-flex;align-items:center;gap:6px;"><span class="pill ${t.side==='BUY'?'pill-blue':'pill-red'}">${t.side}</span><b>${t.ticker}</b><span class="mut tnum">${t.qty} 股 @ $${Number(t.price||0).toFixed(2)}</span></span><span class="mut" style="font-size:13px;">${t.reason||t.tag||''}</span></div></div>`).join('')
+          : '<div class="mut" style="font-size:13.5px;">當日無成交異動。</div>');
+    const reviewBody = jEntry && (jEntry.review_text || jEntry.summary)
+      ? `${jEntry.summary ? `<div class="jnl-note" style="font-weight:700;margin-bottom:6px;">${jEntry.summary}</div>` : ''}${jEntry.review_text ? `<div class="jnl-note">${jEntry.review_text}</div>` : ''}`
+      : '<div class="jnl-note">此日期尚未寫入 AI 覆盤筆記，每日盤後可由自動化腳本寫入 data/journal_daily.json。</div>';
+    const lessonsHtml = jEntry && jEntry.lessons_learned && jEntry.lessons_learned.length
+      ? `<div class="jnl-note"><b>教訓：</b>${jEntry.lessons_learned.join(' ')}</div>` : '';
+    const questionHtml = jEntry && jEntry.coach_question
+      ? `<div class="jnl-q"><b>反思提問：</b>${jEntry.coach_question}</div>` : '';
+    const rulesList = (jEntry && jEntry.next_session_rules && jEntry.next_session_rules.length)
+      ? jEntry.next_session_rules
+      : (jEntry && jEntry.next_plan ? [jEntry.next_plan] : ['維持目前燈號曝險紀律，僅在買點上方 0%～+5% 區間進場。']);
+    detailCardHtml = `
     <div class="card jnl-wrap">
       <div class="jnl-head">
         <div class="jnl-head-left">
@@ -3225,7 +3317,7 @@ function renderCal() {
         </div>
         <div class="jnl-sec">
           <div class="jnl-sec-lbl">⑤ AI 覆盤筆記與反思</div>
-          <div class="jnl-note">${jEntry && jEntry.summary ? jEntry.summary : '此日期尚未寫入 AI 覆盤筆記，每日盤後可由自動化腳本寫入 data/journal_daily.json。'}</div>
+          ${reviewBody}
           ${lessonsHtml}
           ${questionHtml}
         </div>
@@ -3234,7 +3326,18 @@ function renderCal() {
         <div class="jnl-sec-lbl">⑥ 明日作戰護欄（Next-Session Rules）</div>
         <ul class="jnl-rules">${rulesList.map(r => `<li>${r}</li>`).join('')}</ul>
       </div>
+    </div>`;
+  }
+
+  document.getElementById('tab-cal').innerHTML = `
+    <div class="hero" style="display:flex;justify-content:space-between;align-items:center;">
+      <div><div class="mut" style="font-size:11.5px;">${calY} 年 ${calM} 月結算（截至 ${STATE.snap.as_of_date.slice(5).replace('-','/')}）</div><div class="tnum"><b class="${totalPnl>=0?'up':'dn'}" style="font-size:24px;">${fmtM(totalPnl,true)}</b> <span class="${totalPnl>=0?'up':'dn'}" style="font-size:13px;font-weight:700;">${fmtPct(totalPct)}</span></div></div>
+      <div style="text-align:right;font-size:12px;" class="mut tnum"><div>淨值 <b style="color:var(--text);">${fmtM(STATE.snap.portfolio.nav)}</b></div><div>勝日 <b style="color:var(--text);">${winDays} / ${days.slice(1).length}</b> · <b style="color:var(--text);">${STATE.trades.length} 筆</b></div></div>
     </div>
+    <div class="card">
+      <div class="cal-grid"><div class="cal-hdr">一</div><div class="cal-hdr">二</div><div class="cal-hdr">三</div><div class="cal-hdr">四</div><div class="cal-hdr">五</div><div class="cal-hdr" style="color:var(--text);">週結</div>${gridRows}</div>
+    </div>
+    ${detailCardHtml}
 `;
 }
 
