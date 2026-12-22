@@ -8,6 +8,10 @@ TIERS = {
     "GREEN_60_80":  {"label": "綠燈 60%–80% 多頭確認", "max_exp": 0.80, "risk_per_trade": 0.0100, "max_heat": 0.050, "daily_new_exp": 0.150, "daily_new_heat": 0.0125},
     "DEEP_80_100":  {"label": "深綠 80%–100% 強勢多頭", "max_exp": 1.00, "risk_per_trade": 0.0125, "max_heat": 0.065, "daily_new_exp": 0.200, "daily_new_heat": 0.0150},
 }
+TIER_ALIASES = {
+    "DARK_GREEN_80_100": "DEEP_80_100",
+    "BLUE_80_100": "DEEP_80_100",
+}
 HARD_OPEN_HEAT_CAP = 0.065
 
 @dataclass
@@ -25,7 +29,9 @@ class RegimeDecision:
 def evaluate_regime(tier_key: str, direction: str, nav: float, starting_equity: float,
                     peak_nav: float, consecutive_stops: int, free_roll_count: int,
                     reclaimed_10d_high: bool) -> RegimeDecision:
-    base = TIERS[tier_key]
+    canonical_key = TIER_ALIASES.get(tier_key, tier_key)
+    base = TIERS[canonical_key]
+    tier_key = canonical_key
     dd_pct = (nav - peak_nav) / peak_nav if peak_nav > 0 else 0.0
     reasons = []
     brake_mode = "NORMAL_100"

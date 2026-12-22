@@ -67,7 +67,7 @@ def settle_orders_eod(orders: List[Dict[str, Any]], ohlc_today: Dict[str, Dict[s
         elif otype == "BUY_STP_LMT":
             limit_px = float(o_copy.get("limit_price", round(trig * 1.005, 2)))
             if bar["high"] >= trig and bar["low"] <= limit_px:
-                fill_px = max(bar["open"], trig) if bar["open"] <= limit_px else trig
+                fill_px = max(bar["open"], trig) if bar["open"] <= limit_px else limit_px
                 o_copy["status"] = "FILLED"
                 o_copy["fill_price"] = round(fill_px, 2)
                 new_fills.append({
@@ -84,7 +84,7 @@ def settle_orders_eod(orders: List[Dict[str, Any]], ohlc_today: Dict[str, Dict[s
     # Pass 3: If SELL_LMT filled, cancel any remaining SELL_STP in the same OCO group
     for o_copy in settled:
         oco = o_copy.get("oco_group")
-        if oco and oco in oco_triggered and o_copy.get("status") == "EXPIRED":
+        if oco and oco in oco_triggered and o_copy.get("status") not in ("FILLED", "STOPPED", "CANCELED"):
             o_copy["status"] = "CANCELED"
             o_copy["cancel_reason"] = "同組 OCO 停利已成交，自動撤單並轉保本"
 

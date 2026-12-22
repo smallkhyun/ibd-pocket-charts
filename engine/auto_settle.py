@@ -316,6 +316,16 @@ def settle_if_new_bar(
 
     orders_doc = json.loads(orders_path.read_text(encoding="utf-8"))
     mstate = json.loads(mstate_path.read_text(encoding="utf-8"))
+    earn_by_sym: Dict[str, str] = {}
+    fund_path = repo_root / "data/fundamentals.json"
+    if fund_path.exists():
+        try:
+            _ftk = (json.loads(fund_path.read_text(encoding="utf-8")).get("tickers") or {})
+            for _sym, _info in _ftk.items():
+                if isinstance(_info, dict) and _info.get("next_earnings_date"):
+                    earn_by_sym[str(_sym).strip().upper()] = str(_info["next_earnings_date"])[:10]
+        except Exception:
+            pass
     trades = load_trades(trades_path)
 
     trade_date = target_date or orders_doc.get("next_trade_date")
@@ -551,10 +561,15 @@ def settle_if_new_bar(
         next_ev += 1
 
         if f["side"] == "BUY":
-            ev["initial_sl"] = round(float(f["initial_sl"]), 2)
+            px = round(float(f["price"]), 2)
+            init_sl = round(float(f["initial_sl"]), 2)
+            ev["initial_sl"] = init_sl
             ev["active_sl"] = round(float(f["active_sl"]), 2)
-            ev["target"] = round(float(f["price"]) * 1.20, 2)
-            ev["earn"] = ""
+            if px > init_sl:
+                ev["target"] = round(min(px + 2.0 * (px - init_sl), px * 1.10), 2)
+            else:
+                ev["target"] = round(px * 1.10, 2)
+            ev["earn"] = earn_by_sym.get(str(f["ticker"]).strip().upper(), "")
             ev["tag"] = tag_by_lot_id.get(orig_lid, "盤前自動成交")
         elif f["side"] == "SELL" and lid in open_lot_map:
             lot = open_lot_map[lid]

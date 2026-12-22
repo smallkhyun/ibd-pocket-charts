@@ -50,7 +50,8 @@ def main(settle_live: bool = False, skip_charts: bool = False):
     portfolio = replay_portfolio(trades, mstate["quotes"], mstate["starting_equity"])
     eq_hist = mstate["expected_equity_history"]
     peak_nav = max(x["eq"] for x in eq_hist)
-    reclaimed_10d = portfolio["nav"] >= peak_nav
+    recent_10 = [x["eq"] for x in eq_hist[-10:]]
+    reclaimed_10d = portfolio["nav"] >= (max(recent_10) if recent_10 else peak_nav)
 
     regime_obj = evaluate_regime(
         tier_key=mstate["ibd_tier"],
