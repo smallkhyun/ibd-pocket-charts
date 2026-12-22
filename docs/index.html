@@ -584,13 +584,12 @@
   .tv-wrap { flex: 1; min-height: 0; width: 100%; border-radius: 9px; overflow: hidden; background: #090f1c; border: 1px solid rgba(148,163,184,0.12); position: relative; }
   .tv-canvas { width: 100%; height: 100%; }
   .atrx-wrap {
-    display: none;
-    height: 170px; width: 100%; margin-top: 6px; flex-shrink: 0;
+    display: flex; flex-direction: column;
+    height: 112px; width: 100%; margin-top: 6px; flex-shrink: 0;
     border-radius: 9px; overflow: hidden; background: #090f1c;
     border: 1px solid rgba(148,163,184,0.14); position: relative;
   }
-  @media (min-width: 960px) { .atrx-wrap { display: flex; flex-direction: column; height: 170px; } }
-  @media (max-width: 959px) { #atrxBtn { display: none !important; } }
+  @media (min-width: 960px) { .atrx-wrap { height: 170px; } }
   .atrx-wrap.hidden { display: none !important; }
   .atrx-bar {
     height: 26px; padding: 0 10px; background: rgba(15, 23, 42, 0.92);
@@ -1380,7 +1379,7 @@
 </div>
 
 <script>
-const BUILD_REV = '404-prva-trail-2613';
+const BUILD_REV = '405-mobile-atrx';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -4619,8 +4618,8 @@ function mountTv() {
   setTimeout(syncOverlays, 45);
   STATE.syncOverlays = syncOverlays;
 
-  // ── ATRX Sub-pane (Desktop only; ATR% Multiple History, exact Pine v5 port) ──
-  const showAtrxPane = window.innerWidth >= 960 && STATE.showAtrx !== false && atrxWrap && atrxEl;
+  // ── ATRX Sub-pane (Desktop & Mobile; ATR% Multiple History, exact Pine v5 port) ──
+  const showAtrxPane = STATE.showAtrx !== false && atrxWrap && atrxEl;
   if (atrxWrap) atrxWrap.classList.toggle('hidden', !showAtrxPane);
   let atrxByTime = null;
   let setAtrxHud = () => {};
