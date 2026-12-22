@@ -663,14 +663,15 @@
     text-shadow: 0 1px 4px rgba(0,0,0,0.88);
   }
   .v2-tv-vol-badge {
-    position: absolute; right: 52px; bottom: 26px; z-index: 5;
+    position: absolute; right: 54px; bottom: 26px; z-index: 5;
+    box-sizing: border-box; width: 44px;
     background: rgba(15, 23, 42, 0.84); border: 1px solid rgba(148, 163, 184, 0.24);
-    border-radius: 5px; padding: 2px 5px; text-align: right;
-    font-size: 9.5px; font-weight: 700; line-height: 1.15; white-space: nowrap; font-variant-numeric: tabular-nums;
+    border-radius: 4px; padding: 2px 3px; text-align: center;
+    font-size: 8.5px; font-weight: 700; line-height: 1.15; white-space: nowrap; font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em; overflow: hidden;
     pointer-events: none; display: none;
   }
-  .v2-tv-vol-badge > div { display: inline; }
-  .v2-tv-vol-badge > div + div { margin-left: 4px; }
+  .v2-tv-vol-badge > div { display: block; }
   @media (min-width: 860px) {
     .ch-sym { font-size: 19px; }
     .zoom-btn { font-size: 13px; padding: 4px 12px; }
@@ -684,8 +685,8 @@
       right: 62px; font-size: 12px; padding: 4px 7px; border-radius: 4px;
     }
     .v2-tv-vol-badge {
-      right: 64px; bottom: 34px; border-radius: 8px; padding: 6px 11px;
-      font-size: 13.5px; line-height: 1.32;
+      right: 64px; bottom: 34px; width: auto; border-radius: 8px; padding: 6px 11px;
+      text-align: right; font-size: 13.5px; line-height: 1.32; letter-spacing: normal; overflow: visible;
     }
     .v2-tv-vol-badge > div { display: block; }
     .v2-tv-vol-badge > div + div { margin-left: 0; }
@@ -1383,7 +1384,7 @@
 </div>
 
 <script>
-const BUILD_REV = '407-mobile-volbadge';
+const BUILD_REV = '408-mobile-volbadge-eq';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -4416,7 +4417,7 @@ function mountTv() {
       autoScale: true,
       borderColor:'rgba(173,201,235,0.14)',
       mode: STATE.isLog ? LWC.PriceScaleMode.Logarithmic : LWC.PriceScaleMode.Normal,
-      scaleMargins: { top: 0.16, bottom: 0.24 },
+      scaleMargins: { top: 0.16, bottom: window.innerWidth < 860 ? 0.17 : 0.24 },
     },
     timeScale: { borderColor:'rgba(173,201,235,0.14)', timeVisible:false, rightOffset:rightPad, rightBarStaysOnScroll:false },
     handleScroll: { mouseWheel:true, pressedMouseMove:true, horzTouchDrag:true, vertTouchDrag:true },
@@ -4455,7 +4456,7 @@ function mountTv() {
   if (rsPts.length) {
     lastRs = rsPts[rsPts.length - 1].value;
     rsSeries = tvChart.addLineSeries({ color:'#2563eb', lineWidth:1, priceScaleId:'rs', priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false });
-    tvChart.priceScale('rs').applyOptions({ scaleMargins:{ top:0.56, bottom:0.24 }, visible:false });
+    tvChart.priceScale('rs').applyOptions({ scaleMargins:{ top:0.56, bottom:window.innerWidth < 860 ? 0.17 : 0.24 }, visible:false });
     rsSeries.setData(rsPts);
     const markers = [];
     viewBars.forEach(b => {
@@ -4471,7 +4472,7 @@ function mountTv() {
 
   // Volume + cyan 50V MA line
   const vs = tvChart.addHistogramSeries({ priceFormat:{ type:'volume' }, priceScaleId:'vol', priceLineVisible:false, lastValueVisible:false });
-  tvChart.priceScale('vol').applyOptions({ scaleMargins:{ top:0.80, bottom:0 }, visible:false });
+  tvChart.priceScale('vol').applyOptions({ scaleMargins:{ top:window.innerWidth < 860 ? 0.86 : 0.80, bottom:0 }, visible:false });
   vs.setData(viewBars.map((b,i) => {
     const pc = i > 0 ? viewBars[i-1].close : b.open;
     return { time:b.time, value:b.volume, color:b.close>=pc?'rgba(34,197,94,0.45)':'rgba(239,68,68,0.45)' };
@@ -4583,7 +4584,7 @@ function mountTv() {
     const axisW = Math.max(48, Math.round(tvChart.priceScale('right').width() || 54));
     bpTag.style.right = (axisW + 2) + 'px';
     slTag.style.right = (axisW + 2) + 'px';
-    volBadge.style.right = (axisW + 6) + 'px';
+    volBadge.style.right = (axisW + (window.innerWidth < 860 ? 2 : 6)) + 'px';
     if (earnLayer) {
       if (earnMarkers.length && el.clientHeight >= 100) {
         let eHtml = '';
@@ -4614,6 +4615,11 @@ function mountTv() {
     if (x.sl > 0) {
       const ySl = cs.priceToCoordinate(x.sl);
       if (ySl != null && ySl > 14 && ySl < el.clientHeight - 36) { slTag.style.top = ySl+'px'; slTag.style.display = 'block'; } else slTag.style.display = 'none';
+    }
+    if (window.innerWidth < 860 && slTag.style.display !== 'none' && slTag.offsetWidth > 0) {
+      volBadge.style.width = slTag.offsetWidth + 'px';
+    } else {
+      volBadge.style.width = '';
     }
     if (rsSeries && lastRs != null) {
       const yRs = rsSeries.priceToCoordinate(lastRs);
