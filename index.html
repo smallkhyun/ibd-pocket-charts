@@ -1410,7 +1410,7 @@
 </div>
 
 <script>
-const BUILD_REV = '414-mobile-volbadge-shift-right';
+const BUILD_REV = '415-mobile-volbadge-right-edge';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -4610,7 +4610,7 @@ function mountTv() {
     const axisW = Math.max(48, Math.round(tvChart.priceScale('right').width() || 54));
     bpTag.style.right = (axisW + 2) + 'px';
     slTag.style.right = (axisW + 2) + 'px';
-    volBadge.style.right = (axisW + (window.innerWidth < 860 ? 2 : 6)) + 'px';
+    volBadge.style.right = (window.innerWidth < 860 ? 2 : (axisW + 6)) + 'px';
     if (earnLayer) {
       if (earnMarkers.length && el.clientHeight >= 100) {
         let eHtml = '';
@@ -4645,18 +4645,8 @@ function mountTv() {
     const xEndBar = tvChart.timeScale().logicalToCoordinate(viewBars.length - 1);
     if (window.innerWidth < 860) {
       volBadge.style.width = '';
-      if (xEndBar != null) {
-        const badgeW = volBadge.offsetWidth || 48;
-        const maxLeft = el.clientWidth - axisW - badgeW - 2;
-        const xPrevBar = viewBars.length > 1 ? tvChart.timeScale().logicalToCoordinate(viewBars.length - 2) : null;
-        const halfBar = (xPrevBar != null && xEndBar > xPrevBar) ? Math.max(2, (xEndBar - xPrevBar) * 0.5) : 4;
-        const targetLeft = Math.max(4, Math.min(Math.round(xEndBar + halfBar + 10), maxLeft));
-        volBadge.style.left = targetLeft + 'px';
-        volBadge.style.right = 'auto';
-      } else {
-        volBadge.style.left = '';
-        volBadge.style.right = (axisW + 2) + 'px';
-      }
+      volBadge.style.left = '';
+      volBadge.style.right = '2px';
     } else {
       volBadge.style.left = '';
       volBadge.style.width = '';
