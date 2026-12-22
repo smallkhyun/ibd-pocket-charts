@@ -239,17 +239,27 @@
     },
     {
       "date": "2026-12-22",
-      "lot_id": "NEW_CDNA_20261222",
-      "ticker": "CDNA",
+      "ticker": "TPC",
       "order_type": "BUY_STP_LMT",
-      "action": "新建倉買進 (BUY STP LMT)",
-      "qty": 113,
-      "trigger": 88.31,
-      "limit_price": 88.75,
-      "initial_sl": 82.54,
-      "oco_group": null,
+      "qty": 50,
+      "trigger": 102.5,
+      "limit_price": 103.01,
+      "initial_sl": 95.8,
       "status": "PENDING",
-      "note": "觸價 $88.31 限價 $88.75｜硬止損 $82.54 (-7.00%)｜預估曝險 9.99% / 風險 0.70%"
+      "tag": "AI新倉",
+      "note": "觸價 $102.50 限價 $103.01｜硬止損 $95.80 (-6.54% vs 觸價 / -7.00% vs 限價)｜MIN(2R,+10%) 減半 $113.31｜預估曝險 5.13% / 風險 0.359%（黃燈解鎖常態檔｜通過12條規則｜Base 1｜RS 91｜RSNH + PP｜EPS +457% / 營收 +21.5%）"
+    },
+    {
+      "date": "2026-12-22",
+      "ticker": "NTAP",
+      "order_type": "BUY_STP_LMT",
+      "qty": 22,
+      "trigger": 209.06,
+      "limit_price": 210.11,
+      "initial_sl": 195.4,
+      "status": "PENDING",
+      "tag": "AI新倉",
+      "note": "觸價 $209.06 限價 $210.11｜硬止損 $195.40 (-6.53% vs 觸價 / -7.00% vs 限價)｜MIN(2R,+10%) 減半 $231.12｜預估曝險 4.60% / 風險 0.322%（黃燈解鎖常態檔｜通過12條規則｜Base 1｜RS 95｜EPS +50.3% / 營收 +34.9%｜突破才成交）"
     }
   ],
   "skipped_candidates": [
@@ -270,5 +280,5 @@
       "reason": "已達當日新增曝險或風險上限"
     }
   ],
-  "sha256": "28faf3cb1bc4561879d3cece2333c6f2a5064e138725bf6f69d3860200612b89"
+  "sha256": "b64fb87b25aa9290e0bede073e42b3840031c6b1e75289a09f431f121fb55418"
 }
