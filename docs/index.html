@@ -1216,10 +1216,14 @@
     display: flex; align-items: stretch; width: 100%; overflow: hidden;
   }
   .pos2-fixed {
-    flex: 0 0 88px; width: 88px; z-index: 2;
+    flex: 0 0 124px; width: 124px; z-index: 2;
     background: #0f1726; border-right: 1px solid rgba(148,163,184,0.22);
     box-shadow: 4px 0 10px -5px rgba(0,0,0,0.55);
   }
+  .pos2-fix-top { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
+  .pos2-fix-px { font-size: 11px; font-weight: 700; color: #e2e8f0; font-variant-numeric: tabular-nums; }
+  .pos2-fix-bot { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 2px; }
+  .pos2-fix-chg { font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .pos2-scroll {
     flex: 1; min-width: 0;
     overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
@@ -1565,7 +1569,7 @@
 </div>
 
 <script>
-const BUILD_REV = '433-pos-locked-col-smooth';
+const BUILD_REV = '434-pos-fixed-px-chg';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -5754,10 +5758,16 @@ function renderPos() {
     const subBadge = x.isFr
       ? `<span class="pos2-fr">FR</span>`
       : (x.isMulti ? `<span class="pos2-lot-pill">${x.lotCnt}批</span>` : '');
+    const lq = getLiveRegQuote(x.ticker);
+    const dispPx = (lq && Number(lq.close) > 0) ? Number(lq.close) : x.close;
+    const dayChg = (lq && lq.chg != null && isFinite(Number(lq.chg))) ? Number(lq.chg) : getDailyChg(x.ticker);
+    const chgHtml = (dayChg != null && isFinite(Number(dayChg)))
+      ? `<span class="pos2-fix-chg ${dayChg>=0?'up':'dn'}">${dayChg>=0?'+':''}${Number(dayChg).toFixed(1)}%</span>`
+      : `<span class="pos2-fix-chg mut">—</span>`;
     return `<tr>
       <td onclick="${jumpToChart(x.ticker)}" title="點此查看 ${x.ticker} K線">
-        <div class="pos2-tk">${x.ticker}</div>
-        <div class="pos2-sub">${x.sub}${subBadge}</div>
+        <div class="pos2-fix-top"><span class="pos2-tk">${x.ticker}</span><span class="pos2-fix-px">$${dispPx.toFixed(2)}</span></div>
+        <div class="pos2-fix-bot"><span class="pos2-sub" style="margin-top:0;">${x.sub}${subBadge}</span>${chgHtml}</div>
       </td>
     </tr>`;
   }).join('');
@@ -5818,7 +5828,7 @@ function renderPos() {
       <div class="pos2-split">
         <div class="pos2-fixed">
           <table class="pos2-tbl pos2-tbl-fix">
-            <thead><tr><th>代號</th></tr></thead>
+            <thead><tr><th style="display:flex;align-items:center;justify-content:space-between;height:34px;"><span>代號</span><span style="font-weight:600;opacity:.85;">現價</span></th></tr></thead>
             <tbody>${fixedRowsHtml}</tbody>
             <tfoot><tr><td><div class="pos2-tk" style="font-size:12.5px;">合計</div><div class="pos2-sub">${isLotView ? open.length + '批' : uniq.size + '檔'}</div></td></tr></tfoot>
           </table>
