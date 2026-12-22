@@ -1206,7 +1206,15 @@
     padding: 9px 9px; border-bottom: 1px solid rgba(148,163,184,0.09);
     text-align: right; white-space: nowrap; vertical-align: middle; background: var(--surface);
   }
-  .pos2-tbl tbody tr:last-child td { border-bottom: 0; }
+  .pos2-tbl tbody tr:last-child td { border-bottom: 1px solid var(--line-2); }
+  .pos2-tbl tfoot td {
+    background: #0c1423; color: #e2e8f0; font-weight: 800;
+    padding: 9px 9px; border-top: 1px solid var(--line-2); border-bottom: 0;
+    text-align: right; white-space: nowrap; vertical-align: middle;
+  }
+  .pos2-tbl tfoot td.st-col {
+    background: #0c1423; text-align: left;
+  }
   .pos2-tbl th.st-col, .pos2-tbl td.st-col {
     position: sticky; left: 0; z-index: 3; text-align: left;
     min-width: 82px; max-width: 102px; padding-left: 11px; padding-right: 10px;
@@ -1484,7 +1492,7 @@
 </div>
 
 <script>
-const BUILD_REV = '421-positions-sample2-rbar-table';
+const BUILD_REV = '422-positions-tfoot-totals';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -5357,7 +5365,14 @@ function renderPos() {
   const maxHeatCap = 6.5;
   const heatFillW = Math.min(100, Math.max(0, heatPct / maxHeatCap * 100));
   const heatCol = heatPct >= 5.0 ? 'linear-gradient(90deg,#f59e0b,#ff6b81)' : (heatPct >= 3.0 ? 'linear-gradient(90deg,#38d39f,#f2be68)' : 'linear-gradient(90deg,#38d39f,#60a5fa)');
-  const mvPct = nav > 0 ? (Number(pf.market_value||0) / nav * 100) : 0;
+  const totalMv = rows.reduce((a, x) => a + Number(x.mktVal||0), 0);
+  const totalUnreal = rows.reduce((a, x) => a + Number(x.unreal||0), 0);
+  const totalHeat = rows.reduce((a, x) => a + Number(x.heat||0), 0);
+  const totalQty = rows.reduce((a, x) => a + Number(x.qty||0), 0);
+  const totalCost = rows.reduce((a, x) => a + Number(x.entry||0) * Number(x.qty||0), 0);
+  const totalCostPct = totalCost > 0 ? (totalUnreal / totalCost * 100) : 0;
+  const avgR = totalMv > 0 ? rows.reduce((a, x) => a + Number(x.r||0) * Number(x.mktVal||0), 0) / totalMv : 0;
+  const mvPct = nav > 0 ? (totalMv / nav * 100) : 0;
 
   const jumpToChart = tk => `STATE.selTk='${tk}';setTab('scr');`;
   const tableRowsHtml = rows.map(x => {
@@ -5470,13 +5485,25 @@ function renderPos() {
             </tr>
           </thead>
           <tbody>${tableRowsHtml}</tbody>
+          <tfoot>
+            <tr>
+              <td class="st-col"><div class="pos2-tk" style="font-size:12.5px;">合計</div><div class="pos2-sub">${isLotView ? open.length + '批' : uniq.size + '檔'}</div></td>
+              <td style="color:${avgR>=0?'#38d39f':'#ff6b81'};font-size:11.5px;">均 ${avgR>=0?'+':''}${avgR.toFixed(1)}R</td>
+              <td class="${totalUnreal>=0?'up':'dn'}">${fmtM(totalUnreal, true)}</td>
+              <td class="amb">${fmtM(totalHeat)}</td>
+              <td class="mut">—</td>
+              <td class="mut">—</td>
+              <td class="${totalCostPct>=0?'up':'dn'}">${fmtPct(totalCostPct)}</td>
+              <td class="mut">—</td>
+              <td class="mut">—</td>
+              <td class="mut">—</td>
+              <td>${totalQty}</td>
+              <td>${mvPct.toFixed(1)}%</td>
+              <td>${fmtM(totalMv)}</td>
+            </tr>
+          </tfoot>
         </table>
       </div>
-    </div>
-    <div class="pos2-total">
-      <span>合計: 市值 <b>${fmtM(pf.market_value)} (${mvPct.toFixed(1)}%)</b></span>
-      <span>· 未實現 <b class="${pf.unrealized_pnl>=0?'up':'dn'}">${fmtM(pf.unrealized_pnl, true)}</b></span>
-      <span>· 風險 <b class="amb">${fmtM(pf.open_heat)}</b></span>
     </div>
     <div class="card">
       <div class="card-head">
