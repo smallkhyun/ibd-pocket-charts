@@ -664,11 +664,12 @@
   }
   .v2-tv-vol-badge {
     position: absolute; right: 54px; bottom: 26px; z-index: 5;
-    box-sizing: border-box; width: 46px;
-    background: rgba(15, 23, 42, 0.86); border: 1px solid rgba(148, 163, 184, 0.24);
-    border-radius: 4px; padding: 2px 2px; text-align: center;
-    font-size: 10px; font-weight: 800; line-height: 1.18; white-space: nowrap; font-variant-numeric: tabular-nums;
-    letter-spacing: -0.03em; overflow: hidden;
+    box-sizing: border-box; width: auto;
+    background: transparent; border: none;
+    border-radius: 0; padding: 0; text-align: right;
+    font-size: 11px; font-weight: 800; line-height: 1.16; white-space: nowrap; font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em; overflow: visible;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.95), 0 0 6px rgba(0,0,0,0.9);
     pointer-events: none; display: none;
   }
   .v2-tv-vol-badge > div { display: block; }
@@ -686,7 +687,8 @@
     }
     .v2-tv-vol-badge {
       right: 64px; bottom: 34px; width: auto; border-radius: 8px; padding: 6px 11px;
-      text-align: right; font-size: 13.5px; line-height: 1.32; letter-spacing: normal; overflow: visible;
+      background: rgba(15, 23, 42, 0.86); border: 1px solid rgba(148, 163, 184, 0.24);
+      text-shadow: none; text-align: right; font-size: 13.5px; line-height: 1.32; letter-spacing: normal; overflow: visible;
     }
     .v2-tv-vol-badge > div { display: block; }
     .v2-tv-vol-badge > div + div { margin-left: 0; }
@@ -1384,7 +1386,7 @@
 </div>
 
 <script>
-const BUILD_REV = '409-mobile-volbadge-font';
+const BUILD_REV = '410-mobile-volbadge-clean';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
