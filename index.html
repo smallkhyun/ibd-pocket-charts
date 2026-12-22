@@ -1072,7 +1072,15 @@
   .momo-modal-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
   .momo-modal-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
   .momo-modal-close { width: 32px; height: 32px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); font-size: 16px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
-  .momo-modal-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; }
+  .momo-modal-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 8px; }
+  .momo-modal .momo-hold-list { display: flex; flex-direction: column; overflow: hidden; max-height: 40%; min-height: 155px; }
+  .momo-modal .momo-hold-list .tbl-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+  .momo-modal .momo-chart-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 7px 7px 5px; }
+  .momo-modal .momo-chart-pane .atrx-wrap { height: 92px; margin-top: 5px; }
+  @media (min-width: 860px) {
+    .momo-modal .momo-hold-list { max-height: none; height: 100%; }
+    .momo-modal .momo-chart-pane .atrx-wrap { height: 136px; }
+  }
   .momo-hold-list { flex: 0 0 auto; max-height: 268px; overflow-y: auto; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); }
   .momo-hold-row { position: relative; display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 6px; width: 100%; text-align: left; padding: 7px 11px; border-bottom: 1px solid rgba(148,163,184,0.08); cursor: pointer; transition: padding-left .12s ease; }
   .momo-hold-row:last-child { border-bottom: none; }
@@ -1529,7 +1537,7 @@
 </div>
 
 <script>
-const BUILD_REV = '425-momo-mobile-table-fit';
+const BUILD_REV = '426-momo-modal-match-screener';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -7021,73 +7029,148 @@ function toggleMomoSparkMode() {
   try { localStorage.setItem('pm_spark_mode', STATE.sparkMode); } catch(_) {}
   if (_momoModalEtf) renderMomoHoldList(_momoModalEtf);
 }
+let _momoAtrxChart = null;
+function setMomoModalSort(k) {
+  _momoModalSort = (_momoModalSort === k && k !== 'wt') ? 'wt' : k;
+  if (_momoModalEtf) renderMomoHoldList(_momoModalEtf);
+}
+function toggleMomoAtrx() {
+  STATE.showAtrx = STATE.showAtrx === false ? true : false;
+  try { localStorage.setItem('pm_show_atrx', STATE.showAtrx ? '1' : '0'); } catch(_) {}
+  const b = document.getElementById('momoAtrxBtn');
+  if (b) {
+    const on = STATE.showAtrx !== false;
+    b.classList.toggle('active', on);
+    b.style.color = on ? '#60a5fa' : '';
+    b.style.borderColor = on ? 'rgba(96,165,250,.55)' : '';
+    b.style.background = on ? 'rgba(96,165,250,.14)' : '';
+  }
+  const w = document.getElementById('momoAtrxWrap');
+  if (w) w.classList.toggle('hidden', STATE.showAtrx === false);
+  if (_momoModalSym) requestAnimationFrame(() => renderMomoChart(_momoModalSym));
+}
+function toggleMomoPattern() {
+  STATE.showPattern = STATE.showPattern === false ? true : false;
+  const b = document.getElementById('momoPatBtn');
+  if (b) {
+    const on = STATE.showPattern !== false;
+    b.classList.toggle('active', on);
+    b.style.color = on ? '#92c183' : '';
+    b.style.borderColor = on ? 'rgba(146,193,131,.55)' : '';
+    b.style.background = on ? 'rgba(146,193,131,.12)' : '';
+  }
+  if (_momoModalSym) requestAnimationFrame(() => renderMomoChart(_momoModalSym));
+}
+function momoTvAuto() {
+  if (!_momoTvChart) return;
+  const el = document.getElementById('momoChartEl');
+  const n = _momoLastBarCount || (_momoModalTf === '1Y' ? 52 : (_momoModalTf === '6M' ? 130 : 65));
+  const rp = calcRightPad(n, el ? el.clientWidth : 340);
+  _momoTvChart.priceScale('right').applyOptions({ autoScale: true });
+  _momoTvChart.timeScale().applyOptions({ rightOffset: rp });
+  _momoTvChart.timeScale().setVisibleLogicalRange({ from: -1, to: n - 1 + rp });
+  if (_momoAtrxChart) {
+    _momoAtrxChart.priceScale('right').applyOptions({ autoScale: true });
+    _momoAtrxChart.timeScale().applyOptions({ rightOffset: rp });
+    _momoAtrxChart.timeScale().setVisibleLogicalRange({ from: -1, to: n - 1 + rp });
+  }
+  if (typeof _momoSyncOverlays === 'function') setTimeout(_momoSyncOverlays, 30);
+}
+function momoTvToggleLog() {
+  STATE.isLog = !STATE.isLog;
+  const b = document.getElementById('momoBtnLog'); if (b) b.classList.toggle('on', STATE.isLog);
+  if (_momoTvChart && window.LightweightCharts) {
+    _momoTvChart.priceScale('right').applyOptions({ mode: STATE.isLog ? window.LightweightCharts.PriceScaleMode.Logarithmic : window.LightweightCharts.PriceScaleMode.Normal });
+  }
+}
+let _momoLastBarCount = 0;
+let _momoSyncOverlays = null;
+
 function renderMomoHoldList(etf) {
   const listEl = document.getElementById('momoHoldList');
   if (!listEl) return;
-  const _keepTop = listEl.dataset.etf === etf ? listEl.scrollTop : 0;
+  const prevScroll = listEl.querySelector('.tbl-scroll');
+  const _keepTop = (listEl.dataset.etf === etf && prevScroll) ? prevScroll.scrollTop : 0;
   listEl.dataset.etf = etf;
   const item = ((STATE.momoRank && STATE.momoRank.items) || []).find(x => x.ticker === etf) || {};
   const top10 = ((_momoHoldings && _momoHoldings[etf]) || []).slice();
-  const is12m = STATE.scrRsMode === 'rs';
   const wlSet = getCustomWlSet();
+  const inZone = d => d != null && d >= -5 && d <= 2;
+
+  const enrich = r => {
+    const lv = lookupMomoLevels(r.symbol, r);
+    const ri = lookupMomoRsInfo(r.symbol, r);
+    const lq = getLiveRegQuote(r.symbol);
+    const close = (lq && Number(lq.close) > 0) ? Number(lq.close) : Number(r.close || 0);
+    const chg = (lq && lq.chgPct != null && isFinite(Number(lq.chgPct))) ? Number(lq.chgPct) : (r.chg_1d != null ? Number(r.chg_1d) : null);
+    const bp = (lv && lv.bp > 0) ? lv.bp : 0;
+    const dist = (close > 0 && bp > 0) ? +(((close - bp) / bp) * 100).toFixed(2) : null;
+    return { r, lv, ri, close, chg, bp, dist };
+  };
+  let enriched = top10.map(enrich);
   if (_momoModalSort === 'rs1m' || _momoModalSort === 'rs') {
-    const sortIs12m = _momoModalSort === 'rs';
-    top10.sort((a, b) => {
-      const raInfo = lookupMomoRsInfo(a.symbol, a);
-      const rbInfo = lookupMomoRsInfo(b.symbol, b);
-      const p1a = Number((sortIs12m ? raInfo.rs12 : raInfo.rs1m) ?? -1);
-      const p1b = Number((sortIs12m ? rbInfo.rs12 : rbInfo.rs1m) ?? -1);
+    const is12m = _momoModalSort === 'rs';
+    enriched.sort((a, b) => {
+      const p1a = Number((is12m ? a.ri.rs12 : a.ri.rs1m) ?? -1);
+      const p1b = Number((is12m ? b.ri.rs12 : b.ri.rs1m) ?? -1);
       if (p1b !== p1a) return p1b - p1a;
-      const p2a = Number((sortIs12m ? raInfo.rs1m : raInfo.rs12) ?? -1);
-      const p2b = Number((sortIs12m ? rbInfo.rs1m : rbInfo.rs12) ?? -1);
+      const p2a = Number((is12m ? a.ri.rs1m : a.ri.rs12) ?? -1);
+      const p2b = Number((is12m ? b.ri.rs1m : b.ri.rs12) ?? -1);
       return p2b - p2a;
     });
   } else if (_momoModalSort === 'chg') {
-    top10.sort((a, b) => Number(b.chg_1d ?? -999) - Number(a.chg_1d ?? -999));
+    enriched.sort((a, b) => Number(b.chg ?? -999) - Number(a.chg ?? -999));
+  } else if (_momoModalSort === 'dist') {
+    enriched.sort((a, b) => {
+      if (a.dist == null && b.dist == null) return 0;
+      if (a.dist == null) return 1;
+      if (b.dist == null) return -1;
+      return b.dist - a.dist;
+    });
   } else {
-    top10.sort((a, b) => Number(b.weight_pct ?? -1) - Number(a.weight_pct ?? -1));
+    enriched.sort((a, b) => Number(b.r.weight_pct ?? -1) - Number(a.r.weight_pct ?? -1));
   }
   const etfCh = (_momoCharts && _momoCharts[etf]) || {};
-  const allRows = [{ symbol: etf, name: (item.name_zh || item.name_en || 'ETF 本身') + '（ETF 本身）', weight_pct: null, close: etfCh.close, chg_1d: etfCh.chg_1d }].concat(top10);
-  _momoModalList = allRows.map(r => r.symbol);
-  const sortBar = `<div style="display:flex;align-items:center;gap:4px;padding:7px 9px;border-bottom:1px solid var(--line);background:#0d1526;position:sticky;top:0;z-index:6;flex-wrap:nowrap;">
-    <span class="mut" style="font-size:10.5px;margin-right:auto;white-space:nowrap;">排序</span>
-    <button type="button" class="spark-sw" onclick="toggleMomoSparkMode()" title="切換小線圖區間 1M / 2M">${STATE.sparkMode==='1M'?'1M線':'2M線'}</button>
-    <button type="button" class="momo-fpill ${_momoModalSort==='wt'?'active':''}" style="padding:2px 6px;font-size:10.5px;" onclick="setMomoModalSort('wt')">權重</button>
-    <button type="button" class="momo-fpill ${_momoModalSort==='rs'?'active':''}" style="padding:2px 6px;font-size:10.5px;color:#60a5fa;" onclick="setMomoModalSort('rs')">12M</button>
-    <button type="button" class="momo-fpill ${_momoModalSort==='rs1m'?'active':''}" style="padding:2px 6px;font-size:10.5px;color:var(--purple);" onclick="setMomoModalSort('rs1m')">1M</button>
-    <button type="button" class="momo-fpill ${_momoModalSort==='chg'?'active':''}" style="padding:2px 6px;font-size:10.5px;" onclick="setMomoModalSort('chg')">漲跌</button>
-  </div>`;
-  listEl.innerHTML = sortBar + allRows.map(r => {
-    const wt = r.weight_pct != null ? `${Number(r.weight_pct).toFixed(1)}%` : 'ETF';
-    const px = r.close != null ? `$${Number(r.close).toFixed(2)}` : '—';
-    const chg = r.chg_1d != null ? `<div class="${r.chg_1d>=0?'up':'down'}" style="font-size:10.5px;">${r.chg_1d>=0?'+':''}${Number(r.chg_1d).toFixed(2)}%</div>` : '';
-    const lv = lookupMomoLevels(r.symbol, r);
-    const ri = lookupMomoRsInfo(r.symbol, r);
-    const rs12 = ri.rs12 != null ? Math.round(Number(ri.rs12)) : null;
-    const rs1m = ri.rs1m != null ? Math.round(Number(ri.rs1m)) : null;
-    const rsPill12 = rs12 != null ? `<span class="rs-pill m12" style="margin-left:4px;font-size:10.5px;padding:1px 4px;" title="RS(12M)">${rs12}</span>` : '';
-    const rsPill1m = rs1m != null ? `<span class="rs-pill" style="margin-left:3px;font-size:10.5px;padding:1px 4px;" title="RS(1M)">${rs1m}</span>` : '';
-    const rsPill = rsPill12 + rsPill1m;
-    const dotHtml = ri.dotType === 2
-      ? `<span class="rs-dot bp" style="margin-left:4px;" title="RSNHBP"></span>`
-      : (ri.dotType === 1 ? `<span class="rs-dot nh" style="margin-left:4px;" title="RSNH"></span>` : '');
-    const inWl = wlSet.has(String(r.symbol || '').toUpperCase());
-    const badgeLbl = inWl ? '自選' : ((lv && lv.badge === 'IBD') ? 'IBD' : '');
-    const listTag = badgeLbl ? `<span style="display:inline-block;padding:0 4px;border-radius:4px;font-size:9.5px;font-weight:700;margin-left:5px;${badgeLbl==='自選'?'background:rgba(56,211,159,0.16);color:#38d39f;border:1px solid rgba(56,211,159,0.35);':'background:rgba(96,165,250,0.16);color:#93c5fd;border:1px solid rgba(96,165,250,0.35);'}">${badgeLbl}</span>` : '';
-    const lvLine = (lv && lv.bp > 0) ? `<div style="font-size:10px;color:#cbd5e1;margin-top:2px;font-variant-numeric:tabular-nums;">買$${lv.bp.toFixed(2)} · <span style="color:#f472b6;">止$${lv.sl.toFixed(2)}</span></div>` : '';
-    const selCls = r.symbol === _momoModalSym ? ' sel' : '';
-    const spark = buildSparkSvg(r.symbol);
-    const actOpenCls = (STATE.actOpenSym && STATE.actOpenSym === String(r.symbol || '').toUpperCase()) ? ' act-open' : '';
-    return `<button type="button" class="momo-hold-row${selCls}${actOpenCls}" data-sym="${r.symbol}" onclick="renderMomoChart('${r.symbol}')">
-      <span role="button" tabindex="0" class="trow-act${inWl?' in-wl':''}" title="${inWl?'已在自選（點擊移除）':'加入自選'}" onclick="toggleQuickWl(event,'${r.symbol}')">${inWl?'✓':'+'}</span>
-      <div style="min-width:0;"><div class="momo-hold-sym" style="display:flex;align-items:center;"><span class="sym-tap" onclick="toggleSymAct(event,'${r.symbol}')">${r.symbol}</span>${rsPill}${dotHtml}${listTag}</div><div class="momo-hold-nm">${r.name||''}</div>${lvLine}</div>
-      ${spark || '<span></span>'}
-      <span class="momo-hold-wt">${wt}</span>
-      <div class="momo-hold-px">${px}${chg}</div>
+  const etfEntry = enrich({ symbol: etf, name: item.name_zh || item.name_en || 'ETF 本身', weight_pct: null, close: etfCh.close, chg_1d: etfCh.chg_1d });
+  const allRows = [etfEntry].concat(enriched);
+  _momoModalList = allRows.map(x => x.r.symbol);
+
+  const rowHtml = x => {
+    const sym = x.r.symbol;
+    const inWl = wlSet.has(String(sym || '').toUpperCase());
+    const actOpenCls = (STATE.actOpenSym && STATE.actOpenSym === String(sym || '').toUpperCase()) ? ' act-open' : '';
+    const rs12 = x.ri.rs12 != null ? Math.round(Number(x.ri.rs12)) : '—';
+    const rs1m = x.ri.rs1m != null ? Math.round(Number(x.ri.rs1m)) : '—';
+    const dotHtml = x.ri.dotType === 2
+      ? '<i class="rs-dot bp" title="RSNHBP"></i>'
+      : (x.ri.dotType === 1 ? '<i class="rs-dot nh" title="RSNH"></i>' : '');
+    const subTxt = x.r.weight_pct != null ? `權重 ${Number(x.r.weight_pct).toFixed(1)}%` : 'ETF本身';
+    return `<button type="button" class="trow${sym===_momoModalSym?' sel':''}${actOpenCls}" data-sym="${sym}" onclick="renderMomoChart('${sym}');">
+      <span role="button" tabindex="0" class="trow-act${inWl?' in-wl':''}" title="${inWl?'已在自選（點擊移除）':'加入自選'}" onclick="toggleQuickWl(event,'${sym}')">${inWl?'✓':'+'}</span>
+      <div class="sym-spark-cell"><div class="sym-info"><div class="sym"><span class="sym-tap" onclick="toggleSymAct(event,'${sym}')">${sym}</span><span class="rs-pill m12" title="RS(12M)">${rs12}</span><span class="rs-pill" title="RS(1M)">${rs1m}</span>${dotHtml}</div><div class="ind">${subTxt}</div></div>${buildSparkSvg(sym, null)}</div>
+      ${buildPxCellHtml(sym, x.close)}
+      ${buildChgCellHtml(sym, x.chg)}
+      <div class="num ${x.dist==null?'mut':(x.dist>0?'up':(inZone(x.dist)?'blu':'mut'))}">${x.dist==null?'—':fmtPct(x.dist)}</div>
     </button>`;
-  }).join('') + (top10.length ? '' : '<div style="padding:12px;color:var(--dim);font-size:11.5px;text-align:center;">尚無該 ETF 前 10 大持股資料（將於下次排程自動更新）。</div>');
-  if (_keepTop > 0) listEl.scrollTop = _keepTop;
+  };
+
+  const sArr = k => _momoModalSort === k ? '<span class="arr">▼</span>' : '<span class="arr">↕</span>';
+  listEl.innerHTML = `<div class="thead">
+      <div class="th-sym-wrap">
+        <span class="th-sym-l">
+          <span>代號</span>
+          <button type="button" class="th-sort rs12-btn ${_momoModalSort==='rs'?'on':''}" onclick="setMomoModalSort('rs')">12M${sArr('rs')}</button>
+          <button type="button" class="th-sort rs1m-btn ${_momoModalSort==='rs1m'?'on':''}" onclick="setMomoModalSort('rs1m')">1M${sArr('rs1m')}</button>
+        </span>
+        <button type="button" class="spark-sw${STATE.sparkMode==='1D'?' d1':''}" onclick="toggleMomoSparkMode()" title="切換小線圖區間 2M / 1M / 1D">${STATE.sparkMode==='1D'?'1D線':(STATE.sparkMode==='1M'?'1M線':'2M線')}</button>
+      </div>
+      <span class="r">現價</span>
+      <button type="button" class="th-sort r ${_momoModalSort==='chg'?'on':''}" onclick="setMomoModalSort('chg')">漲跌 ${sArr('chg')}</button>
+      <button type="button" class="th-sort r ${_momoModalSort==='dist'?'on':''}" onclick="setMomoModalSort('dist')">距買點 ${sArr('dist')}</button>
+    </div>
+    <div class="tbl-scroll">${allRows.map(rowHtml).join('')}${top10.length ? '' : '<div style="padding:12px;color:var(--dim);font-size:11.5px;text-align:center;">尚無該 ETF 前 10 大持股資料。</div>'}</div>`;
+  const newScroll = listEl.querySelector('.tbl-scroll');
+  if (_keepTop > 0 && newScroll) newScroll.scrollTop = _keepTop;
 }
 function ensureMomoModalDom() {
   if (document.getElementById('momoModalBg')) return;
@@ -7095,33 +7178,57 @@ function ensureMomoModalDom() {
   bg.id = 'momoModalBg';
   bg.className = 'momo-modal-bg';
   bg.onclick = e => { if (e.target === bg) closeMomoEtfModal(); };
+  const atrxOn = STATE.showAtrx !== false;
+  const patOn = STATE.showPattern !== false;
   bg.innerHTML = `<div class="momo-modal">
     <div class="momo-modal-hd">
       <div class="momo-modal-title" id="momoModalTitle"></div>
       <button type="button" class="momo-modal-close" onclick="closeMomoEtfModal()">✕</button>
     </div>
     <div class="momo-modal-body">
-      <div class="momo-hold-list" id="momoHoldList"></div>
+      <div class="table-card momo-hold-list" id="momoHoldList"></div>
       <div class="momo-chart-pane">
-        <div class="momo-chart-hd">
-          <div style="display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;">
+        <div class="chart-head">
+          <span style="display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;">
             <span class="ch-sym" id="momoChSym">—</span>
-            <span id="momoChPat" class="pill pill-dim" style="display:none;white-space:nowrap;font-size:10.5px;"></span>
-            <span id="momoChMeta" class="mut tnum" style="font-size:11.5px;"></span>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-            <button type="button" class="tf" id="momoTf3M" onclick="setMomoChartTf('3M')">3M</button>
-            <button type="button" class="tf active" id="momoTf6M" onclick="setMomoChartTf('6M')">6M</button>
+            <span id="momoChEarn"></span>
+            <span id="momoChPat" class="pill pill-dim" style="display:none;white-space:nowrap;"></span>
+          </span>
+          <span style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0;">
+            <button type="button" class="zoom-btn${atrxOn?' active':''}" id="momoAtrxBtn" onclick="toggleMomoAtrx()" style="${atrxOn?'color:#60a5fa;border-color:rgba(96,165,250,.55);background:rgba(96,165,250,.14);':''}">ATRX</button>
+            <button type="button" class="zoom-btn${patOn?' active':''}" id="momoPatBtn" onclick="toggleMomoPattern()" style="${patOn?'color:#92c183;border-color:rgba(146,193,131,.55);background:rgba(146,193,131,.12);':''}">型態</button>
             <a id="momoTvExt" target="_blank" rel="noopener" class="zoom-btn" style="text-decoration:none;font-size:11.5px;">TV↗</a>
+          </span>
+        </div>
+        <div class="chart-meta-row">
+          <div class="ma-legend">
+            <span style="color:#22d3ee">— 9E</span>
+            <span style="color:#a78bfa">— 21E</span>
+            <span style="color:#f59e0b">— 50S</span>
+            <span style="color:#2563eb">— RS</span>
+          </div>
+          <div class="tf-pills">
+            <button type="button" class="tf ${_momoModalTf==='3M'?'active':''}" id="momoTf3M" onclick="setMomoChartTf('3M')">3M</button>
+            <button type="button" class="tf ${_momoModalTf==='6M'?'active':''}" id="momoTf6M" onclick="setMomoChartTf('6M')">6M</button>
+            <button type="button" class="tf ${_momoModalTf==='1Y'?'active':''}" id="momoTf1Y" onclick="setMomoChartTf('1Y')">1Y週</button>
           </div>
         </div>
-        <div class="ma-legend" style="margin-bottom:5px;font-size:11.5px;">
-          <span style="color:#22d3ee">— 9E</span>
-          <span style="color:#a78bfa">— 21E</span>
-          <span style="color:#f59e0b">— 50S</span>
-          <span style="color:#2563eb">— RS</span>
+        <div class="tv-wrap">
+          <div class="tv-canvas" id="momoChartEl"></div>
+          <div class="v2-tv-hud" id="momoTvHud"></div>
+          <div class="v2-tv-line-tag bp" id="momoBpTag">買點</div>
+          <div class="v2-tv-line-tag sl" id="momoSlTag">-7.0%</div>
+          <div class="v2-tv-rs-tip" id="momoRsTip"></div>
+          <div class="v2-tv-vol-badge" id="momoVolBadge"></div>
+          <div class="tv-al-corner">
+            <button type="button" class="tv-al-btn on" id="momoBtnAuto" onclick="event.stopPropagation();momoTvAuto();">A</button>
+            <button type="button" class="tv-al-btn ${STATE.isLog?'on':''}" id="momoBtnLog" onclick="event.stopPropagation();momoTvToggleLog();">L</button>
+          </div>
         </div>
-        <div class="momo-chart-el" id="momoChartEl"></div>
+        <div class="atrx-wrap${atrxOn?'':' hidden'}" id="momoAtrxWrap">
+          <div class="atrx-bar"><span id="momoAtrxHud"></span><span class="atrx-bar-r" id="momoAtrxTbl"></span></div>
+          <div class="atrx-canvas" id="momoAtrxCanvas"></div>
+        </div>
       </div>
     </div>
   </div>`;
@@ -7130,14 +7237,16 @@ function ensureMomoModalDom() {
 function closeMomoEtfModal() {
   const bg = document.getElementById('momoModalBg');
   if (bg) bg.classList.remove('open');
+  if (_momoAtrxChart) { try { _momoAtrxChart.remove(); } catch(_) {} _momoAtrxChart = null; }
   if (_momoTvChart) { try { _momoTvChart.remove(); } catch(_) {} _momoTvChart = null; }
   _momoModalEtf = '';
 }
 function setMomoChartTf(tf) {
   _momoModalTf = tf;
-  const b3 = document.getElementById('momoTf3M'), b6 = document.getElementById('momoTf6M');
-  if (b3) b3.classList.toggle('active', tf === '3M');
-  if (b6) b6.classList.toggle('active', tf === '6M');
+  ['3M','6M','1Y'].forEach(k => {
+    const b = document.getElementById('momoTf' + k);
+    if (b) b.classList.toggle('active', tf === k);
+  });
   if (_momoModalSym) renderMomoChart(_momoModalSym);
 }
 function lookupMomoLevels(sym, holdingRow) {
@@ -7145,7 +7254,6 @@ function lookupMomoLevels(sym, holdingRow) {
   const t1 = ((STATE.wc && STATE.wc.t1) || []).find(r => String(r.ticker || r.sym || '').toUpperCase() === tk);
   const ibd = ((STATE.wc && STATE.wc.ibd_2w) || []).find(r => String(r.ticker || r.sym || '').toUpperCase() === tk);
   const listBadge = t1 ? '自選' : (ibd ? 'IBD' : '');
-  // Buy-point / stop-loss precedence: IBD清單 -> 自選 -> 程式(momo_charts/篩選池)
   if (ibd && Number(ibd.buy_point) > 0) {
     const bp = Number(ibd.buy_point);
     const sl = Number(ibd.initial_sl || bp * 0.93);
@@ -7196,30 +7304,51 @@ function lookupMomoRsInfo(sym, holdingRow) {
 }
 function renderMomoChart(sym) {
   _momoModalSym = sym;
-  document.querySelectorAll('#momoHoldList .momo-hold-row').forEach(el => {
+  document.querySelectorAll('#momoHoldList .trow').forEach(el => {
     el.classList.toggle('sel', el.dataset.sym === sym);
   });
   const chSym = document.getElementById('momoChSym');
-  const chMeta = document.getElementById('momoChMeta');
+  const chEarn = document.getElementById('momoChEarn');
   const chPat = document.getElementById('momoChPat');
   const tvExt = document.getElementById('momoTvExt');
-  if (chSym) chSym.textContent = sym;
-  if (chPat) chPat.style.display = 'none';
-  if (tvExt) tvExt.href = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(sym);
-  const el = document.getElementById('momoChartEl');
-  if (!el) return;
-  if (_momoTvChart) { try { _momoTvChart.remove(); } catch(_) {} _momoTvChart = null; }
-  el.innerHTML = '<div class="v2-tv-rs-tip" id="momoRsTip"></div><div class="v2-tv-vol-badge" id="momoVolBadge"></div>';
+  const hud = document.getElementById('momoTvHud');
+  const bpTag = document.getElementById('momoBpTag');
+  const slTag = document.getElementById('momoSlTag');
   const rsTip = document.getElementById('momoRsTip');
   const volBadge = document.getElementById('momoVolBadge');
+  const atrxWrap = document.getElementById('momoAtrxWrap');
+  const atrxEl = document.getElementById('momoAtrxCanvas');
+  const atrxHud = document.getElementById('momoAtrxHud');
+  const atrxTbl = document.getElementById('momoAtrxTbl');
+
+  if (chSym) chSym.textContent = sym;
+  if (chEarn) chEarn.innerHTML = earnBadgeHtml(lookupEarnDate(sym));
+  if (chPat) chPat.style.display = 'none';
+  if (tvExt) tvExt.href = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(sym);
+  if (hud) hud.innerHTML = '';
+  if (bpTag) bpTag.style.display = 'none';
+  if (slTag) slTag.style.display = 'none';
+  if (rsTip) rsTip.style.display = 'none';
+  if (volBadge) volBadge.style.display = 'none';
+  if (atrxEl) atrxEl.innerHTML = '';
+  if (atrxHud) atrxHud.innerHTML = '';
+  if (atrxTbl) atrxTbl.innerHTML = '';
+
+  const el = document.getElementById('momoChartEl');
+  if (!el) return;
+  if (_momoAtrxChart) { try { _momoAtrxChart.remove(); } catch(_) {} _momoAtrxChart = null; }
+  if (_momoTvChart) { try { _momoTvChart.remove(); } catch(_) {} _momoTvChart = null; }
+  el.innerHTML = '';
+
   const lvl = lookupMomoLevels(sym);
   const wcCharts = (STATE.wc && STATE.wc.charts) || {};
   const ch = wcCharts[sym] || (_momoCharts && _momoCharts[sym]);
   if (!ch || !Array.isArray(ch.ohlc) || !ch.ohlc.length || !window.LightweightCharts) {
-    if (chMeta) chMeta.textContent = (lvl && lvl.bp > 0) ? `買 $${lvl.bp.toFixed(2)} · 止 $${lvl.sl.toFixed(2)}` : '';
+    if (atrxWrap) atrxWrap.classList.add('hidden');
     el.innerHTML = `<div style="padding:48px 16px;text-align:center;color:var(--muted);font-size:13px;">尚無 ${sym} 本機 K 棒資料<br><a href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(sym)}" target="_blank" rel="noopener" style="color:#60a5fa;display:inline-block;margin-top:8px;">前往 TradingView 查看 K 棒 ↗</a></div>`;
     return;
   }
+
   const rsInfo = lookupMomoRsInfo(sym, null);
   const dotMap = {};
   (rsInfo.dots || []).forEach(d => { if (Array.isArray(d)) dotMap[d[0]] = d[1]; });
@@ -7229,47 +7358,41 @@ function renderMomoChart(sym) {
     volMa50: (ch.vol_ma50 || [])[i], rs: (ch.rs || [])[i],
     rsDot: dotMap[i] === 2 ? 'RSNHBP' : (dotMap[i] === 1 ? 'RSNH' : null),
   }));
-  const n = _momoModalTf === '3M' ? 65 : 140;
-  const viewBars = allBars.slice(-n);
+  const isWeekly = _momoModalTf === '1Y';
+  const viewBars = isWeekly ? resampleWeekly(allBars) : (_momoModalTf === '6M' ? allBars.slice(-130) : allBars.slice(-65));
+  _momoLastBarCount = viewBars.length;
+  const atrPct = computeAtrPct(allBars);
   const last = viewBars[viewBars.length - 1];
   const prev = viewBars.length >= 2 ? viewBars[viewBars.length - 2] : last;
-  const chg = prev.close ? ((last.close / prev.close - 1) * 100) : 0;
-  const lvlMeta = (lvl && lvl.bp > 0)
-    ? ` · <span style="color:#f8fafc;">買 $${lvl.bp.toFixed(2)}</span> (${((last.close/lvl.bp-1)*100)>=0?'+':''}${((last.close/lvl.bp-1)*100).toFixed(1)}%) · <span style="color:#f472b6;">止 $${lvl.sl.toFixed(2)}</span>`
-    : '';
-  if (chMeta) chMeta.innerHTML = `$${Number(last.close).toFixed(2)} <span class="${chg>=0?'up':'down'}">${chg>=0?'+':''}${chg.toFixed(2)}%</span> · ${last.time}${lvlMeta}`;
+  const setHud = (bar, pBar) => {
+    if (!hud || !bar) return;
+    const pc = pBar ? pBar.close : bar.open, chg = pc ? (bar.close / pc - 1) * 100 : 0;
+    const col = chg >= 0 ? '#38d39f' : '#ff6b81';
+    hud.innerHTML = `<span>O<strong>${bar.open.toFixed(2)}</strong></span><span>H<strong>${bar.high.toFixed(2)}</strong></span><span>L<strong>${bar.low.toFixed(2)}</strong></span><span>C<strong style="color:${col}">${bar.close.toFixed(2)}(${fmtPct(chg,1)})</strong></span><span>V<strong>${fmtVol(bar.volume)}</strong></span>${atrPct!=null?`<span>ATR<strong style="color:#38bdf8">${atrPct.toFixed(1)}%</strong></span>`:''}`;
+  };
+  setHud(last, prev);
+
   const LWC = window.LightweightCharts;
   const chart = LWC.createChart(el, {
     width: el.clientWidth || 320,
     height: el.clientHeight || 260,
     layout: { background: { type: 'solid', color: '#090f1c' }, textColor: '#cbd5e1', fontSize: 11 },
     grid: { vertLines: { color: 'rgba(148,163,184,0.06)' }, horzLines: { color: 'rgba(148,163,184,0.07)' } },
-    rightPriceScale: { borderColor: 'rgba(148,163,184,0.14)', scaleMargins: { top: 0.08, bottom: 0.24 } },
-    timeScale: { borderColor: 'rgba(148,163,184,0.14)', rightOffset: 18 },
+    rightPriceScale: {
+      borderColor: 'rgba(148,163,184,0.14)',
+      mode: STATE.isLog ? LWC.PriceScaleMode.Logarithmic : LWC.PriceScaleMode.Normal,
+      scaleMargins: { top: 0.14, bottom: 0.24 },
+    },
+    timeScale: { borderColor: 'rgba(148,163,184,0.14)', rightOffset: calcRightPad(viewBars.length, el.clientWidth || 340) },
   });
   _momoTvChart = chart;
   const candles = chart.addCandlestickSeries({ upColor: '#22c55e', downColor: '#ef4444', borderVisible: false, wickUpColor: '#22c55e', wickDownColor: '#ef4444' });
   candles.setData(viewBars.map(b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close })));
   if (lvl && lvl.bp > 0) {
-    candles.createPriceLine({
-      price: lvl.bp,
-      color: '#f8fafc',
-      lineWidth: 1,
-      lineStyle: LWC.LineStyle.Dashed,
-      axisLabelVisible: true,
-      title: '買點',
-    });
+    candles.createPriceLine({ price: lvl.bp, color: '#f8fafc', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: '' });
   }
   if (lvl && lvl.sl > 0) {
-    const slPct = lvl.bp > 0 ? ((lvl.sl / lvl.bp - 1) * 100).toFixed(1) + '%' : '-%';
-    candles.createPriceLine({
-      price: lvl.sl,
-      color: '#f472b6',
-      lineWidth: 1,
-      lineStyle: LWC.LineStyle.Dashed,
-      axisLabelVisible: true,
-      title: slPct,
-    });
+    candles.createPriceLine({ price: lvl.sl, color: '#f472b6', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: '' });
   }
   const vol = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol', priceLineVisible: false, lastValueVisible: false });
   chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.80, bottom: 0 }, visible: false });
@@ -7289,11 +7412,9 @@ function renderMomoChart(sym) {
     const pts = viewBars.filter(b => b[key] != null).map(b => ({ time: b.time, value: b[key] }));
     if (pts.length) chart.addLineSeries({ color, lineWidth: w, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }).setData(pts);
   };
-  addMa('ema9', '#22d3ee', 1.4);
-  addMa('ema21', '#a78bfa', 1.4);
-  addMa('sma50', '#f59e0b', 1.6);
+  if (isWeekly) addMa('sma10w', '#a78bfa', 1.5);
+  else { addMa('ema9', '#22d3ee', 1.4); addMa('ema21', '#a78bfa', 1.4); addMa('sma50', '#f59e0b', 1.6); }
 
-  // RS line + green/pink RSNH dots + floating 12M RS score tip
   let rsSer = null, lastRsVal = null;
   const rsPts = viewBars.filter(b => b.rs != null).map(b => ({ time: b.time, value: b.rs }));
   if (rsPts.length) {
@@ -7304,17 +7425,12 @@ function renderMomoChart(sym) {
     const markers = [];
     viewBars.forEach(b => {
       if (b.rs == null || !b.rsDot) return;
-      markers.push({
-        time: b.time, position: 'inBar',
-        color: b.rsDot === 'RSNHBP' ? 'rgba(244,114,182,0.92)' : 'rgba(52,211,153,0.92)',
-        shape: 'circle', size: 0.85,
-      });
+      markers.push({ time: b.time, position: 'inBar', color: b.rsDot === 'RSNHBP' ? 'rgba(244,114,182,0.92)' : 'rgba(52,211,153,0.92)', shape: 'circle', size: 0.85 });
     });
     if (markers.length && typeof rsSer.setMarkers === 'function') rsSer.setMarkers(markers);
   }
 
-  // MarketSurge Pattern Recognition overlay (reuse screener engine)
-  if (typeof detectMsPattern === 'function' && typeof drawMsPattern === 'function') {
+  if (STATE.showPattern !== false && typeof detectMsPattern === 'function' && typeof drawMsPattern === 'function') {
     const msPat = detectMsPattern(allBars, false);
     if (msPat) {
       drawMsPattern(chart, allBars, viewBars, false, msPat);
@@ -7326,26 +7442,97 @@ function renderMomoChart(sym) {
     }
   }
 
-  const momoPadRight = _momoModalTf === '3M' ? 14 : 22;
-  chart.timeScale().setVisibleLogicalRange({ from: 0, to: viewBars.length - 1 + momoPadRight });
-  if (rsTip && rsSer && lastRsVal != null && rsInfo.rs12 != null) {
-    const syncTip = () => {
-      if (volBadge) {
-        const axisW = Math.max(48, Math.round(chart.priceScale('right').width() || 54));
-        volBadge.style.right = (axisW + 6) + 'px';
-      }
+  // ATRX sub-pane matching screener page
+  if (atrxWrap) atrxWrap.classList.toggle('hidden', STATE.showAtrx === false);
+  if (STATE.showAtrx !== false && atrxEl && typeof computeAtrxSeries === 'function') {
+    const atrxFull = computeAtrxSeries(allBars);
+    const atrxByTime = new Map(allBars.map((b, i) => [b.time, atrxFull[i]]));
+    const atrxPts = viewBars.map(b => {
+      const v = atrxByTime.get(b.time);
+      return (v != null && isFinite(v)) ? { time: b.time, value: +v.toFixed(2) } : { time: b.time };
+    });
+    const lastAtrx = atrxPts.slice().reverse().find(p => p.value != null);
+    if (atrxHud) atrxHud.innerHTML = `<span style="color:#60a5fa;">ATRX(50)</span> <strong style="color:${lastAtrx&&lastAtrx.value>=5?'#ff6b81':(lastAtrx&&lastAtrx.value>=0?'#38d39f':'#f2be68')};">${lastAtrx ? lastAtrx.value.toFixed(2) : '—'}</strong>`;
+    const ac = LWC.createChart(atrxEl, {
+      width: atrxEl.clientWidth || 320,
+      height: atrxEl.clientHeight || 88,
+      layout: { background: { type: 'solid', color: '#090f1c' }, textColor: '#94a3b8', fontSize: 10 },
+      grid: { vertLines: { color: 'rgba(148,163,184,0.04)' }, horzLines: { color: 'rgba(148,163,184,0.06)' } },
+      rightPriceScale: { borderColor: 'rgba(148,163,184,0.14)', scaleMargins: { top: 0.14, bottom: 0.12 } },
+      timeScale: { borderColor: 'rgba(148,163,184,0.14)', visible: false },
+    });
+    _momoAtrxChart = ac;
+    const aser = ac.addLineSeries({ color: '#60a5fa', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: true });
+    aser.setData(atrxPts);
+    aser.createPriceLine({ price: 0, color: 'rgba(148,163,184,0.45)', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: false, title: '' });
+    aser.createPriceLine({ price: 5, color: 'rgba(255,107,129,0.55)', lineWidth: 1, lineStyle: LWC.LineStyle.Dotted, axisLabelVisible: false, title: '' });
+    let _syncing = false;
+    chart.timeScale().subscribeVisibleLogicalRangeChange(r => {
+      if (_syncing || !r) return; _syncing = true;
+      try { ac.timeScale().setVisibleLogicalRange(r); } catch(_) {}
+      _syncing = false;
+    });
+    ac.timeScale().subscribeVisibleLogicalRangeChange(r => {
+      if (_syncing || !r) return; _syncing = true;
+      try { chart.timeScale().setVisibleLogicalRange(r); } catch(_) {}
+      _syncing = false;
+    });
+  }
+
+  const rp = calcRightPad(viewBars.length, el.clientWidth || 340);
+  const rng = { from: -1, to: viewBars.length - 1 + rp };
+  chart.timeScale().setVisibleLogicalRange(rng);
+  if (_momoAtrxChart) { try { _momoAtrxChart.timeScale().setVisibleLogicalRange(rng); } catch(_) {} }
+
+  const byTime = new Map(viewBars.map((b, i) => [b.time, i]));
+  chart.subscribeCrosshairMove(p => {
+    if (!p || !p.time) { setHud(last, prev); return; }
+    const idx = byTime.get(p.time);
+    if (idx != null) setHud(viewBars[idx], idx > 0 ? viewBars[idx - 1] : null);
+  });
+
+  const syncOverlays = () => {
+    const axisW = Math.max(48, Math.round(chart.priceScale('right').width() || 54));
+    const isMob = window.innerWidth < 860;
+    const xEnd = last ? chart.timeScale().timeToCoordinate(last.time) : null;
+    if (bpTag && lvl && lvl.bp > 0) {
+      const y = candles.priceToCoordinate(lvl.bp);
+      if (y != null) { bpTag.style.right = (axisW + 2) + 'px'; bpTag.style.top = y + 'px'; bpTag.style.display = 'block'; }
+      else bpTag.style.display = 'none';
+    }
+    if (slTag && lvl && lvl.sl > 0) {
+      const y = candles.priceToCoordinate(lvl.sl);
+      const slPct = lvl.bp > 0 ? ((lvl.sl / lvl.bp - 1) * 100).toFixed(1) + '%' : '-7.0%';
+      slTag.textContent = slPct;
+      if (y != null) { slTag.style.right = (axisW + 2) + 'px'; slTag.style.top = y + 'px'; slTag.style.display = 'block'; }
+      else slTag.style.display = 'none';
+    }
+    if (rsTip && rsSer && lastRsVal != null && rsInfo.rs12 != null) {
       const yRs = rsSer.priceToCoordinate(lastRsVal);
-      const xEnd = chart.timeScale().timeToCoordinate(last.time);
       if (yRs != null && xEnd != null) {
         rsTip.textContent = String(rsInfo.rs12);
         rsTip.style.left = Math.round(xEnd + 8) + 'px';
         rsTip.style.top = Math.round(yRs) + 'px';
         rsTip.style.display = 'block';
       } else rsTip.style.display = 'none';
-    };
-    setTimeout(syncTip, 40);
-    chart.timeScale().subscribeVisibleLogicalRangeChange(syncTip);
-  }
+    }
+    if (volBadge && last) {
+      if (isMob && xEnd != null) {
+        const vbW = Math.max(36, Math.round(volBadge.getBoundingClientRect().width || 44));
+        const maxL = Math.max(4, (el.clientWidth || 320) - axisW - vbW - 3);
+        const minL = Math.round(xEnd + 5);
+        volBadge.style.left = Math.min(maxL, minL) + 'px';
+        volBadge.style.right = 'auto';
+      } else {
+        volBadge.style.left = '';
+        volBadge.style.right = (axisW + 6) + 'px';
+      }
+      volBadge.style.display = 'block';
+    }
+  };
+  _momoSyncOverlays = syncOverlays;
+  setTimeout(syncOverlays, 40);
+  chart.timeScale().subscribeVisibleLogicalRangeChange(syncOverlays);
 }
 async function openMomoEtfModal(etf) {
   ensureMomoModalDom();
@@ -7367,7 +7554,6 @@ async function openMomoEtfModal(etf) {
     _momoHoldings = (hData && hData.holdings) || {};
     _momoCharts = (cData && cData.charts) || {};
   }
-  const top10 = _momoHoldings[etf] || [];
   renderMomoHoldList(etf);
   const firstSym = _momoModalList.length > 1 ? _momoModalList[1] : etf;
   requestAnimationFrame(() => renderMomoChart(firstSym));
