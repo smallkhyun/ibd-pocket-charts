@@ -1833,7 +1833,9 @@ function applyLiveQuotesToState(quotes, sess) {
             ch.vol_ma50.push(ch.vol_ma50[ch.vol_ma50.length - 1]);
           }
           updated++;
+          if (tk === String(STATE.selTk || '').toUpperCase()) window._liveChartDirty = true;
         } else {
+          if (tk === String(STATE.selTk || '').toUpperCase() && Number(last[4]) !== px) window._liveChartDirty = true;
           if (hasRealO) last[1] = qo;
           last[2] = Math.max(Number(last[2] || 0), qh);
           last[3] = Number(last[3]) > 0 ? Math.min(Number(last[3]), ql) : ql;
@@ -1932,8 +1934,11 @@ async function fetchCfLiveQuotes(isManual) {
       if (sess === 'REGULAR') el.innerHTML = `<span class="ls-dot live"></span>盤中即時 ${_cfLiveLastOk}`;
       else if (sess === 'PRE') el.innerHTML = `<span class="ls-dot warn"></span>盤前即時 ${_cfLiveLastOk}`;
       else if (sess === 'POST') el.innerHTML = `<span class="ls-dot warn"></span>盤後即時 ${_cfLiveLastOk}`;
+      else if (n > 0) el.innerHTML = `<span class="ls-dot"></span>休盤補齊 ${_cfLiveLastOk}`;
     }
-    if (n > 0) {
+    if (n > 0 || window._liveChartDirty) {
+      const needChartRemount = !!window._liveChartDirty;
+      window._liveChartDirty = false;
       if (typeof updateHeader === 'function') updateHeader();
       if (STATE.tab === 'pos' && typeof renderPos === 'function') renderPos();
       else if (STATE.tab === 'ord' && typeof renderOrd === 'function') renderOrd();
@@ -1941,7 +1946,10 @@ async function fetchCfLiveQuotes(isManual) {
       else if (STATE.tab === 'scr') {
         const sortingLive = Array.isArray(STATE.scrSorts) && STATE.scrSorts.some(s => s.key === 'ext' || s.key === 'chg' || s.key === 'dist');
         if ((sortingLive || STATE.scrPool === 'pos') && typeof renderScr === 'function') renderScr();
-        else patchScrLiveDom(quotes, sess);
+        else {
+          patchScrLiveDom(quotes, sess);
+          if (needChartRemount && typeof mountTv === 'function') requestAnimationFrame(mountTv);
+        }
       }
     }
   } catch (err) {
@@ -6310,7 +6318,7 @@ async function boot() {
   if (!STATE.snap) return;
   updateHeader(); renderScr(); renderWar(); renderPos(); renderOrd(); renderCal(); renderRev(); renderRules();
   syncCfLiveTimer();
-  if (isLiveSessionActive() || STATE.sparkMode === '1D') fetchCfLiveQuotes(STATE.sparkMode === '1D');
+  fetchCfLiveQuotes(true);
 }
 function initPullToRefresh() {
   const bar = document.getElementById('ptrBar');
