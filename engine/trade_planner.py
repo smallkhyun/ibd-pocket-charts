@@ -113,10 +113,11 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
             buy_pt = float(item["buyPoint"])
             trigger = round(max(buy_pt, spot * 1.001), 2) if spot > buy_pt else round(buy_pt * 1.001, 2)
             limit_px = round(trigger * 1.005, 2)
-            # Enforce worst-case stop <= -7.0% from limit_px
+            # Enforce worst-case stop <= -5.0% in ORANGE_20_40, otherwise <= -7.0% from limit_px
             raw_sl = float(item["stopLoss"])
-            hard_7_floor = round(limit_px * 0.93, 2)
-            sl = max(raw_sl, hard_7_floor)
+            max_stop_mult = 0.95 if tier_key == "ORANGE_20_40" else 0.93
+            hard_stop_floor = round(limit_px * max_stop_mult, 2)
+            sl = max(raw_sl, hard_stop_floor)
             worst_risk_per_share = round(limit_px - sl, 4)
             if worst_risk_per_share <= 0:
                 continue

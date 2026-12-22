@@ -120,5 +120,24 @@ class TestTradingEngineV2(unittest.TestCase):
         self.assertNotIn("L06", tp_g)
         self.assertNotIn("L99", tp_g)
 
+    def test_orange_tier_tightens_new_entry_stop_to_5pct(self):
+        base_portfolio = {"nav": 100000.0, "cash": 100000.0, "market_value": 0.0, "open_heat": 0.0, "open_positions": []}
+        cand = [{"symbol": "TEST", "spot": 100.0, "buyPoint": 100.0, "stopLoss": 90.0}]
+        reg_orange = {
+            "tier_key": "ORANGE_20_40", "brake_mode": "NORMAL_100",
+            "effective_daily_new_exp": 0.075, "effective_daily_new_heat": 0.0075,
+            "max_open_heat_pct": 0.030, "max_exposure_pct": 0.40, "effective_risk_pct": 0.005,
+        }
+        plan_o = build_premarket_plan(base_portfolio, reg_orange, cand, "2026-12-21", "2026-12-22")
+        buy_o = [o for o in plan_o["orders"] if o["order_type"] == "BUY_STP_LMT"]
+        self.assertEqual(len(buy_o), 1)
+        self.assertEqual(buy_o[0]["initial_sl"], round(buy_o[0]["limit_price"] * 0.95, 2))
+
+        reg_yellow = dict(reg_orange, tier_key="YELLOW_40_60")
+        plan_y = build_premarket_plan(base_portfolio, reg_yellow, cand, "2026-12-21", "2026-12-22")
+        buy_y = [o for o in plan_y["orders"] if o["order_type"] == "BUY_STP_LMT"]
+        self.assertEqual(len(buy_y), 1)
+        self.assertEqual(buy_y[0]["initial_sl"], round(buy_y[0]["limit_price"] * 0.93, 2))
+
 if __name__ == "__main__":
     unittest.main()
