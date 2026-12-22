@@ -361,6 +361,13 @@
   .wl-sec-btn:hover { color: var(--text); border-color: rgba(148,163,184,0.45); }
   .wl-sec-btn.active { color: #38d39f; border-color: rgba(56,211,159,0.45); background: rgba(56,211,159,0.12); }
   .wl-sec-btn.danger:hover { color: #ff6b81; border-color: rgba(255,107,129,0.5); }
+  .wl-sec-btn:disabled { opacity: 0.3; cursor: not-allowed; pointer-events: none; }
+  .wl-sec-box { position: relative; transition: background 0.14s ease, box-shadow 0.14s ease; }
+  .wl-sec-box.wl-drop-over { background: rgba(59,130,246,0.14); box-shadow: inset 0 0 0 1.5px #60a5fa; border-radius: 6px; }
+  .trow[data-wl-sec] { -webkit-touch-callout: none; user-select: none; }
+  .trow.wl-dragging { opacity: 0.38; }
+  .wl-drag-ghost { position: fixed; z-index: 99998; pointer-events: none; background: #111927; border: 1.5px solid #60a5fa; color: #f8fafc; border-radius: 9px; padding: 6px 12px; font-size: 13px; font-weight: 700; box-shadow: 0 12px 28px rgba(0,0,0,0.55); display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .wl-drag-ghost .g-hint { font-size: 11px; font-weight: 500; color: #93c5fd; }
   .wl-toast {
     position: fixed; bottom: 74px; left: 50%; transform: translateX(-50%); z-index: 9998;
     background: rgba(15,23,42,0.96); color: #eef2f7; border: 1px solid rgba(96,165,250,0.45);
@@ -2268,6 +2275,216 @@ async function deleteWlSection(secId) {
   saveCustomWl();
   renderScr();
 }
+function moveWlSection(secId, delta) {
+  const wl = getCustomWl();
+  const idx = wl.sections.findIndex(s => s.id === secId);
+  const next = idx + delta;
+  if (idx < 0 || next < 0 || next >= wl.sections.length) return;
+  const [item] = wl.sections.splice(idx, 1);
+  wl.sections.splice(next, 0, item);
+  saveCustomWl();
+  renderScr();
+}
+function moveTickerToWlSection(symRaw, fromSecId, toSecId) {
+  const sym = String(symRaw || '').trim().toUpperCase();
+  if (!sym || !toSecId || fromSecId === toSecId) return false;
+  const wl = getCustomWl();
+  const fromSec = wl.sections.find(s => s.id === fromSecId);
+  const toSec = wl.sections.find(s => s.id === toSecId);
+  if (!toSec) return false;
+  if (fromSec) fromSec.tickers = (fromSec.tickers || []).filter(t => t !== sym);
+  if (!(toSec.tickers || []).includes(sym)) {
+    toSec.tickers = (toSec.tickers || []).concat(sym);
+  }
+  saveCustomWl();
+  showWlToast(`已將 ${sym} 移至「${toSec.name}」`);
+  renderScr();
+  if (typeof _momoModalEtf !== 'undefined' && _momoModalEtf) renderMomoHoldList(_momoModalEtf);
+  return true;
+}
+function openWlMoveModal(sym, fromSecId) {
+  const wl = getCustomWl();
+  const old = document.getElementById('uiDlgOverlay');
+  if (old) old.remove();
+  const ov = document.createElement('div');
+  ov.id = 'uiDlgOverlay';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(4,9,20,.72);display:flex;align-items:center;justify-content:center;padding:16px;';
+  const card = document.createElement('div');
+  card.setAttribute('role', 'dialog');
+  card.setAttribute('aria-modal', 'true');
+  card.style.cssText = 'width:100%;max-width:360px;background:#111927;border:1px solid #263449;border-radius:12px;padding:16px;color:#f8fafc;box-shadow:0 18px 40px rgba(0,0,0,.55);font-family:inherit;';
+  const title = document.createElement('div');
+  title.textContent = `移動 ${sym} 至指定分區`;
+  title.style.cssText = 'font-size:15px;font-weight:700;margin-bottom:12px;color:#f8fafc;';
+  card.appendChild(title);
+  const list = document.createElement('div');
+  list.style.cssText = 'display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow-y:auto;margin-bottom:12px;';
+  let done = false;
+  const close = () => {
+    if (done) return;
+    done = true;
+    document.removeEventListener('keydown', onKey);
+    ov.remove();
+  };
+  const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+  wl.sections.forEach(sec => {
+    const isCur = sec.id === fromSecId;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.disabled = isCur;
+    btn.style.cssText = 'width:100%;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:8px;font-size:14px;text-align:left;'
+      + (isCur
+        ? 'background:#0d1422;border:1px solid #1e293b;color:#64748b;cursor:default;'
+        : 'background:#172133;border:1px solid #2b3c57;color:#f8fafc;cursor:pointer;');
+    const left = document.createElement('span');
+    left.textContent = sec.name;
+    const right = document.createElement('span');
+    right.textContent = isCur ? '目前分區' : `${(sec.tickers || []).length} 檔`;
+    right.style.cssText = 'font-size:12px;color:' + (isCur ? '#38d39f' : '#94a3b8') + ';';
+    btn.appendChild(left);
+    btn.appendChild(right);
+    if (!isCur) {
+      btn.onclick = () => { close(); moveTickerToWlSection(sym, fromSecId, sec.id); };
+    }
+    list.appendChild(btn);
+  });
+  const btnNew = document.createElement('button');
+  btnNew.type = 'button';
+  btnNew.textContent = '+ 新建分區並移入';
+  btnNew.style.cssText = 'width:100%;padding:9px 12px;border-radius:8px;font-size:13.5px;font-weight:600;background:rgba(59,130,246,0.14);border:1px dashed rgba(96,165,250,0.5);color:#93c5fd;cursor:pointer;';
+  btnNew.onclick = async () => {
+    close();
+    const name = ((await uiPrompt(`新建分區並移入 ${sym}：`, '', '例如：AI 軟體')) || '').trim();
+    if (!name) return;
+    const curWl = getCustomWl();
+    const newId = 'sec_' + Date.now();
+    curWl.sections.push({ id: newId, name: name.slice(0, 16), tickers: [] });
+    curWl.activeAddSec = newId;
+    saveCustomWl();
+    moveTickerToWlSection(sym, fromSecId, newId);
+  };
+  list.appendChild(btnNew);
+  card.appendChild(list);
+  const foot = document.createElement('div');
+  foot.style.cssText = 'display:flex;justify-content:flex-end;';
+  const btnCancel = document.createElement('button');
+  btnCancel.type = 'button';
+  btnCancel.textContent = '取消';
+  btnCancel.style.cssText = 'background:#172133;border:1px solid #263449;color:#cbd5e1;border-radius:8px;padding:7px 16px;font-size:13.5px;cursor:pointer;';
+  btnCancel.onclick = close;
+  foot.appendChild(btnCancel);
+  card.appendChild(foot);
+  ov.appendChild(card);
+  ov.onclick = (e) => { if (e.target === ov) close(); };
+  document.addEventListener('keydown', onKey);
+  document.body.appendChild(ov);
+}
+function initWlInteractions() {
+  const scroller = document.getElementById('scrTblScroll');
+  if (!scroller) return;
+  let touchTimer = null, tStartX = 0, tStartY = 0;
+  const clearTouch = () => { if (touchTimer) { clearTimeout(touchTimer); touchTimer = null; } };
+  scroller.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) { clearTouch(); return; }
+    if (e.target.closest('.trow-act, .sym-tap')) return;
+    const row = e.target.closest('.trow[data-wl-sec]');
+    if (!row) return;
+    const sym = row.dataset.sym, fromSec = row.dataset.wlSec;
+    if (!sym || !fromSec) return;
+    tStartX = e.touches[0].clientX;
+    tStartY = e.touches[0].clientY;
+    clearTouch();
+    touchTimer = setTimeout(() => {
+      touchTimer = null;
+      window._wlSuppressClickUntil = Date.now() + 700;
+      if (navigator.vibrate) { try { navigator.vibrate(25); } catch(_) {} }
+      openWlMoveModal(sym, fromSec);
+    }, 450);
+  }, { passive: true });
+  scroller.addEventListener('touchmove', e => {
+    if (!touchTimer || !e.touches.length) return;
+    if (Math.hypot(e.touches[0].clientX - tStartX, e.touches[0].clientY - tStartY) > 10) clearTouch();
+  }, { passive: true });
+  scroller.addEventListener('touchend', clearTouch, { passive: true });
+  scroller.addEventListener('touchcancel', clearTouch, { passive: true });
+  scroller.addEventListener('contextmenu', e => {
+    if (e.target.closest('.trow[data-wl-sec]')) e.preventDefault();
+  });
+
+  scroller.addEventListener('mousedown', e => {
+    if (e.button !== 0) return;
+    if (e.target.closest('.trow-act, .sym-tap')) return;
+    const row = e.target.closest('.trow[data-wl-sec]');
+    if (!row) return;
+    const sym = row.dataset.sym, fromSec = row.dataset.wlSec;
+    if (!sym || !fromSec) return;
+    const startX = e.clientX, startY = e.clientY;
+    let grabbed = false, ghost = null, overBox = null, curX = startX, curY = startY;
+    const setOver = (box) => {
+      if (overBox === box) return;
+      if (overBox) overBox.classList.remove('wl-drop-over');
+      overBox = (box && box.dataset.secId && box.dataset.secId !== fromSec) ? box : null;
+      if (overBox) overBox.classList.add('wl-drop-over');
+    };
+    const updateDrop = (x, y) => {
+      curX = x; curY = y;
+      if (ghost) { ghost.style.left = (x + 12) + 'px'; ghost.style.top = (y + 12) + 'px'; }
+      const els = document.elementsFromPoint(x, y);
+      const box = els.find(el => el.classList && el.classList.contains('wl-sec-box')) || null;
+      setOver(box);
+      const rect = scroller.getBoundingClientRect();
+      if (y < rect.top + 36) scroller.scrollTop -= 10;
+      else if (y > rect.bottom - 36) scroller.scrollTop += 10;
+    };
+    const startGrab = () => {
+      if (grabbed) return;
+      grabbed = true;
+      window._wlSuppressClickUntil = Date.now() + 800;
+      row.classList.add('wl-dragging');
+      document.body.style.cursor = 'grabbing';
+      document.body.style.userSelect = 'none';
+      ghost = document.createElement('div');
+      ghost.className = 'wl-drag-ghost';
+      ghost.innerHTML = `<span>⠿ ${sym}</span><span class="g-hint">移至目標分區放開</span>`;
+      document.body.appendChild(ghost);
+      updateDrop(curX, curY);
+    };
+    const holdTimer = setTimeout(startGrab, 220);
+    const cleanup = (doDrop) => {
+      clearTimeout(holdTimer);
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      window.removeEventListener('keydown', onKey);
+      const targetSecId = (doDrop && grabbed && overBox) ? overBox.dataset.secId : '';
+      setOver(null);
+      if (ghost) { ghost.remove(); ghost = null; }
+      row.classList.remove('wl-dragging');
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      if (grabbed) window._wlSuppressClickUntil = Date.now() + 400;
+      if (targetSecId && targetSecId !== fromSec) {
+        moveTickerToWlSection(sym, fromSec, targetSecId);
+      }
+    };
+    const onMove = (ev) => {
+      curX = ev.clientX; curY = ev.clientY;
+      if (!grabbed) {
+        if (Math.hypot(curX - startX, curY - startY) >= 6) {
+          clearTimeout(holdTimer);
+          startGrab();
+        }
+        return;
+      }
+      ev.preventDefault();
+      updateDrop(curX, curY);
+    };
+    const onUp = () => cleanup(true);
+    const onKey = (ev) => { if (ev.key === 'Escape') cleanup(false); };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    window.addEventListener('keydown', onKey);
+  });
+}
 function getScrRows() {
   const pf = STATE.snap.portfolio, wc = STATE.wc;
   if (STATE.scrPool === 'pos') {
@@ -2655,7 +2872,7 @@ function renderScr() {
     const dispClose = (lq && Number(lq.close) > 0) ? Number(lq.close) : x.close;
     const dispChg = (lq && lq.chgPct != null && isFinite(Number(lq.chgPct))) ? Number(lq.chgPct) : x.chg;
     const dispDist = (lq && Number(lq.close) > 0 && Number(x.pivot) > 0) ? +(((Number(lq.close) - Number(x.pivot)) / Number(x.pivot)) * 100).toFixed(2) : x.dist;
-    return `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}${actOpenCls}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
+    return `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}${actOpenCls}" data-sym="${x.sym}"${isCustomWl && x.secId ? ` data-wl-sec="${x.secId}" title="滑鼠左鍵長按拖曳／手機長按可移至其他分區"` : ''} onclick="selectScrTk('${x.sym}');">
     ${actBtn}
     <div class="sym-spark-cell"><div class="sym-info"><div class="sym"><span class="sym-tap" onclick="toggleSymAct(event,'${x.sym}')">${x.sym}</span><span class="rs-pill m12" title="RS(12M)">${isFinite(Number(x.rs))?Math.round(Number(x.rs)):x.rs}</span><span class="rs-pill" title="RS(1M)">${isFinite(Number(x.rs1m))?Math.round(Number(x.rs1m)):x.rs1m}</span>${rsDotHtml(x.sym, x.rsDot)}</div><div class="ind">${isTml||isCustomWl ? x.ind : `${x.ind}${x.dt ? ' · ' + x.dt : ''}`}</div></div>${buildSparkSvg(x.sym, x.spark)}</div>
     ${buildPxCellHtml(x.sym, dispClose)}
@@ -2725,29 +2942,38 @@ function renderScr() {
                 return db - da;
               });
               if (isCustomWl) {
-                return sortBanner + cwl.sections.map(sec => {
+                const secCount = cwl.sections.length;
+                return sortBanner + cwl.sections.map((sec, secIdx) => {
                   const rawSecRows = (sec.tickers || []).map(sym => resolveTickerRow(sym, sec.id));
                   const isTarget = sec.id === cwl.activeAddSec;
-                  const hideDefaultHdr = sec.id === 'sec_default' || sec.name === '核心追蹤';
+                  const isDefaultSec = sec.id === 'sec_default' || sec.name === '核心追蹤';
+                  const hideDefaultHdr = isDefaultSec && secCount <= 1;
+                  const moveBtns = secCount > 1
+                    ? `<button type="button" class="wl-sec-btn" title="上移分區" ${secIdx===0?'disabled':''} onclick="moveWlSection('${sec.id}',-1)">↑</button><button type="button" class="wl-sec-btn" title="下移分區" ${secIdx===secCount-1?'disabled':''} onclick="moveWlSection('${sec.id}',1)">↓</button>`
+                    : '';
+                  const editBtns = isDefaultSec ? ''
+                    : `<button type="button" class="wl-sec-btn" onclick="renameWlSection('${sec.id}')">改名</button><button type="button" class="wl-sec-btn danger" onclick="deleteWlSection('${sec.id}')">刪除</button>`;
                   const secHeader = hideDefaultHdr ? '' : `<div class="grp-bar go">
                     <span style="display:inline-flex;align-items:center;gap:6px;"><span>${sec.name}</span><span class="mut tnum" style="font-size:11px;font-weight:600;">${rawSecRows.length} 檔</span></span>
                     <span class="wl-sec-acts">
+                      ${moveBtns}
                       <button type="button" class="wl-sec-btn${isTarget?' active':''}" title="設為其他清單 + 號預設加入分區" onclick="setWlActiveSec('${sec.id}')">${isTarget?'★目標':'設目標'}</button>
-                      <button type="button" class="wl-sec-btn" onclick="renameWlSection('${sec.id}')">改名</button>
-                      <button type="button" class="wl-sec-btn danger" onclick="deleteWlSection('${sec.id}')">刪除</button>
+                      ${editBtns}
                     </span>
                   </div>`;
+                  let bodyHtml = '';
                   if (!rawSecRows.length) {
-                    return secHeader + '<div style="padding:12px;text-align:center;color:var(--dim);font-size:12px;">尚無標的（可輸入代號或在全池／IBD 移上按 + 加入）</div>';
+                    bodyHtml = '<div style="padding:12px;text-align:center;color:var(--dim);font-size:12px;">尚無標的（可輸入代號、拖曳股票進來或長按股票移入）</div>';
+                  } else {
+                    const secGoRaw = rawSecRows.filter(x => inZone(x.dist));
+                    const secWaitRaw = rawSecRows.filter(x => !inZone(x.dist));
+                    const secGo = hasSort ? sortScrRows(secGoRaw) : sortByDistDesc(secGoRaw);
+                    const secWait = hasSort ? sortScrRows(secWaitRaw) : secWaitRaw;
+                    bodyHtml = `<div class="grp-bar go" style="font-size:11.5px;padding:4px 10px;opacity:0.95;"><span>可出手區（-5%～+2%）</span><span>${secGo.length} 檔</span></div>`
+                      + (secGo.length ? secGo.map(rowHtml).join('') : '<div style="padding:10px;text-align:center;color:var(--dim);font-size:12px;">目前無符合名單</div>')
+                      + (secWait.length ? `<div class="grp-bar wait" style="font-size:11.5px;padding:4px 10px;"><span>觀察蓄勢</span><span>${secWait.length} 檔</span></div>` + secWait.map(rowHtml).join('') : '');
                   }
-                  const secGoRaw = rawSecRows.filter(x => inZone(x.dist));
-                  const secWaitRaw = rawSecRows.filter(x => !inZone(x.dist));
-                  const secGo = hasSort ? sortScrRows(secGoRaw) : sortByDistDesc(secGoRaw);
-                  const secWait = hasSort ? sortScrRows(secWaitRaw) : secWaitRaw;
-                  return secHeader
-                    + `<div class="grp-bar go" style="font-size:11.5px;padding:4px 10px;opacity:0.95;"><span>可出手區（-5%～+2%）</span><span>${secGo.length} 檔</span></div>`
-                    + (secGo.length ? secGo.map(rowHtml).join('') : '<div style="padding:10px;text-align:center;color:var(--dim);font-size:12px;">目前無符合名單</div>')
-                    + (secWait.length ? `<div class="grp-bar wait" style="font-size:11.5px;padding:4px 10px;"><span>觀察蓄勢</span><span>${secWait.length} 檔</span></div>` + secWait.map(rowHtml).join('') : '');
+                  return `<div class="wl-sec-box" data-sec-id="${sec.id}">${secHeader}${bodyHtml}</div>`;
                 }).join('');
               }
               if (isTml) {
@@ -2814,6 +3040,7 @@ function renderScr() {
       </div>
     </div>`;
   initScrSplitter();
+  if (isCustomWl) initWlInteractions();
   STATE._lastScrPool = STATE.scrPool;
   if (_prevScrTop > 0 && _prevScrPool === STATE.scrPool) {
     const _newScrEl = document.getElementById('scrTblScroll');
@@ -2883,6 +3110,7 @@ function initScrSplitter() {
   });
 }
 function selectScrTk(sym) {
+  if (window._wlSuppressClickUntil && Date.now() < window._wlSuppressClickUntil) return;
   STATE.selTk = sym;
   document.querySelectorAll('#tab-scr .trow').forEach(btn => {
     btn.classList.toggle('sel', btn.dataset.sym === sym);
