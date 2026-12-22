@@ -9,7 +9,8 @@ def settle_orders_eod(orders: List[Dict[str, Any]], ohlc_today: Dict[str, Dict[s
     """
     settled = []
     new_fills = []
-    oco_triggered = set()
+    sl_triggered = set()
+    tp_filled_qty: Dict[str, int] = {}
 
     # Pass 1: Defensive SL stops execute with priority over TP if both touch in same bar
     for o in orders:
@@ -30,7 +31,7 @@ def settle_orders_eod(orders: List[Dict[str, Any]], ohlc_today: Dict[str, Dict[s
             o_copy["status"] = "STOPPED"
             o_copy["fill_price"] = round(fill_px, 2)
             if oco:
-                oco_triggered.add(oco)
+                sl_triggered.add(oco)
             new_fills.append({
                 "lot_id": o_copy.get("lot_id") or "", "date": trade_date, "ticker": sym,
                 "side": "SELL", "qty": int(o_copy["qty"]), "price": round(fill_px, 2),
@@ -43,7 +44,7 @@ def settle_orders_eod(orders: List[Dict[str, Any]], ohlc_today: Dict[str, Dict[s
         if o_copy.get("status") in ("STOPPED", "EXPIRED"):
             continue
         oco = o_copy.get("oco_group")
-        if oco and oco in oco_triggered:
+        if oco and oco in sl_triggered:
             o_copy["status"] = "CANCELED"
             o_copy["cancel_reason"] = "同組 OCO 止損已成交，自動撤單"
             continue
@@ -58,7 +59,7 @@ def settle_orders_eod(orders: List[Dict[str, Any]], ohlc_today: Dict[str, Dict[s
             o_copy["status"] = "FILLED"
             o_copy["fill_price"] = round(fill_px, 2)
             if oco:
-                oco_triggered.add(oco)
+                tp_filled_qty[oco] = tp_filled_qty.get(oco, 0) + int(o_copy["qty"])
             new_fills.append({
                 "lot_id": o_copy.get("lot_id") or "", "date": trade_date, "ticker": sym,
                 "side": "SELL", "qty": int(o_copy["qty"]), "price": round(fill_px, 2),
@@ -81,11 +82,18 @@ def settle_orders_eod(orders: List[Dict[str, Any]], ohlc_today: Dict[str, Dict[s
         else:
             o_copy["status"] = "EXPIRED"
 
-    # Pass 3: If SELL_LMT filled, cancel any remaining SELL_STP in the same OCO group
+    # Pass 3: If SELL_LMT filled, shrink remaining SELL_STP qty on partial fill; cancel only on full exit
     for o_copy in settled:
         oco = o_copy.get("oco_group")
-        if oco and oco in oco_triggered and o_copy.get("status") not in ("FILLED", "STOPPED", "CANCELED"):
-            o_copy["status"] = "CANCELED"
-            o_copy["cancel_reason"] = "同組 OCO 停利已成交，自動撤單並轉保本"
+        if oco and oco in tp_filled_qty and o_copy.get("order_type") == "SELL_STP" and o_copy.get("status") not in ("FILLED", "STOPPED", "CANCELED"):
+            filled_q = tp_filled_qty[oco]
+            rem_q = int(o_copy["qty"]) - filled_q
+            if rem_q > 0:
+                o_copy["qty"] = rem_q
+                o_copy["status"] = "REDUCED"
+                o_copy["note"] = f"部分停利成交 {filled_q} 股，保留 {rem_q} 股保護單待盤後上移保本"
+            else:
+                o_copy["status"] = "CANCELED"
+                o_copy["cancel_reason"] = "同組 OCO 停利已全數成交，自動撤單"
 
     return settled, new_fills

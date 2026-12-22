@@ -34,6 +34,28 @@ class TestTradingEngineV2(unittest.TestCase):
         self.assertEqual(st_map["SELL_LMT"], "CANCELED")
         self.assertEqual(len(fills), 1)
 
+    def test_partial_tp_preserves_remaining_stop_qty(self):
+        orders = [
+            {"lot_id": "L02", "ticker": "PRVA", "order_type": "SELL_LMT", "qty": 31, "trigger": 29.20, "oco_group": "OCO_PRVA", "status": "TP_PENDING"},
+            {"lot_id": "L02", "ticker": "PRVA", "order_type": "SELL_STP", "qty": 94, "trigger": 25.00, "oco_group": "OCO_PRVA", "status": "SL_PENDING"},
+        ]
+        settled, fills = settle_orders_eod(orders, {"PRVA": {"open": 27.50, "high": 29.50, "low": 27.20, "close": 29.30}}, "2026-12-22")
+        by_type = {o["order_type"]: o for o in settled}
+        self.assertEqual(by_type["SELL_LMT"]["status"], "FILLED")
+        self.assertEqual(by_type["SELL_STP"]["status"], "REDUCED")
+        self.assertEqual(by_type["SELL_STP"]["qty"], 63)
+        self.assertEqual(len(fills), 1)
+
+    def test_full_tp_cancels_opposite_stop(self):
+        orders = [
+            {"lot_id": "L02", "ticker": "PRVA", "order_type": "SELL_LMT", "qty": 94, "trigger": 29.20, "oco_group": "OCO_PRVA", "status": "TP_PENDING"},
+            {"lot_id": "L02", "ticker": "PRVA", "order_type": "SELL_STP", "qty": 94, "trigger": 25.00, "oco_group": "OCO_PRVA", "status": "SL_PENDING"},
+        ]
+        settled, _ = settle_orders_eod(orders, {"PRVA": {"open": 27.50, "high": 29.50, "low": 27.20, "close": 29.30}}, "2026-12-22")
+        by_type = {o["order_type"]: o for o in settled}
+        self.assertEqual(by_type["SELL_LMT"]["status"], "FILLED")
+        self.assertEqual(by_type["SELL_STP"]["status"], "CANCELED")
+
     def test_drawdown_brake_and_auto_unlock(self):
         d1 = evaluate_regime("YELLOW_40_60", "UP", 99200.0, 100000.0, 100000.0, 3, 0, False)
         self.assertEqual(d1.brake_mode, "HALF_50")
