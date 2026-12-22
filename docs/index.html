@@ -1410,7 +1410,7 @@
 </div>
 
 <script>
-const BUILD_REV = '415-mobile-volbadge-right-edge';
+const BUILD_REV = '416-orders-12pct-pyramid-ratio';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -5474,28 +5474,32 @@ function renderOrd() {
     const badgeHtml = fill
       ? `<span class="tos-badge ${fill.filled?'b-filled':'b-skip'}">${fill.label}</span>`
       : `<span class="tos-badge b-new">${o.status||'PENDING'}</span>`;
+    const FULL_POS_PCT = 12.0; // 全倉目標 12%（試倉 1/2=50%、加碼1=30%、加碼2=20%）
     const estCost = (o.exposure_dollars != null && Number(o.exposure_dollars) > 0)
       ? Number(o.exposure_dollars)
       : (px * (Number(o.qty) || 0));
     const estPct = (o.exposure_pct != null && Number(o.exposure_pct) > 0)
       ? Number(o.exposure_pct)
       : (nav > 0 ? (estCost / nav * 100) : 0);
+    const pctOfFull = (estPct / FULL_POS_PCT) * 100;
     const heldLots = ((STATE.snap && STATE.snap.portfolio && STATE.snap.portfolio.open_positions) || [])
       .filter(p => String(p.ticker || '').toUpperCase() === String(o.ticker || '').toUpperCase());
     const heldVal = heldLots.reduce((s, p) => s + (Number(p.mkt_val) || (Number(p.close || p.entry || 0) * Number(p.qty || 0))), 0);
     const heldPct = nav > 0 ? (heldVal / nav * 100) : 0;
-    const isAddon = heldLots.length > 0 || /加碼/.test(String(o.tag || '') + String(o.note || ''));
-    const modeLbl = isAddon ? '加碼' : '試倉';
+    const tagTxt = String(o.tag || '') + String(o.note || '');
+    const isAddon = heldLots.length > 0 || /加碼/.test(tagTxt);
+    const isAdd2 = isAddon && (heldLots.length >= 2 || /加碼\s*2/.test(tagTxt));
+    const stageLbl = isAdd2 ? '加碼2(20%)' : (isAddon ? '加碼1(30%)' : '試倉 1/2(50%)');
     const metaRight = isAddon
-      ? `<span class="amb" style="font-weight:700;">${modeLbl} +${estPct.toFixed(2)}%${heldVal > 0 ? `（原 ${heldPct.toFixed(2)}% → ${(heldPct + estPct).toFixed(2)}%）` : ''}</span>`
-      : `<span class="blu" style="font-weight:700;">${modeLbl} ${estPct.toFixed(2)}%（${fmtM(estCost)}）</span>`;
+      ? `<span class="amb" style="font-weight:700;">${stageLbl} · +${estPct.toFixed(2)}%${heldVal > 0 ? ` (${heldPct.toFixed(1)}%→${(heldPct + estPct).toFixed(1)}%/12%)` : ` (佔全倉 ${pctOfFull.toFixed(0)}%)`}</span>`
+      : `<span class="blu" style="font-weight:700;">${stageLbl} · 實買 ${estPct.toFixed(2)}%/12%</span>`;
     return `<div class="oco-card${cardCls}" style="padding:0;overflow:hidden;">
       <div class="tos-hdr">
         <div class="tos-hdr-left">
           ${badgeHtml}
           <span class="tos-sym">${o.ticker}</span>
           ${getOrdPxBadge(o.ticker)}
-          <span class="tos-pos">${isAddon?'ADD':'NEW'} ${o.qty}sh</span>
+          <span class="tos-pos">${isAdd2?'ADD2':(isAddon?'ADD1':'NEW')} ${o.qty}sh</span>
         </div>
         <span class="tos-type">STP-LMT</span>
       </div>
@@ -5503,7 +5507,7 @@ function renderOrd() {
       <div class="tos-leg-box">
         <div class="pm-ord-tbl">
           <div class="pm-ord-hdr"><span>指令</span><span class="col-r">股數</span><span class="col-r">全倉%</span><span class="col-r">價格</span></div>
-          <div class="pm-ord-row"><span class="pm-ord-cmd blu">BUY_STP_LMT</span><span class="col-r">${o.qty}股</span><span class="col-r ${isAddon?'amb':'blu'}">${estPct.toFixed(2)}%</span><span class="col-r">$${Number(o.trigger).toFixed(2)} / $${Number(o.limit_price).toFixed(2)}</span></div>
+          <div class="pm-ord-row"><span class="pm-ord-cmd blu">BUY_STP_LMT</span><span class="col-r">${o.qty}股</span><span class="col-r ${isAddon?'amb':'blu'}">${pctOfFull.toFixed(0)}%</span><span class="col-r">$${Number(o.trigger).toFixed(2)} / $${Number(o.limit_price).toFixed(2)}</span></div>
           <div class="pm-ord-row"><span class="pm-ord-cmd dn">SELL_STP</span><span class="col-r">${o.qty}股</span><span class="col-r">100%</span><span class="col-r">${sl!=null?'$'+sl.toFixed(2)+' <span class="mut">('+slPct+')</span>':'—'}</span></div>
         </div>
       </div>
@@ -5595,6 +5599,7 @@ function renderOrd() {
     </div>
     ${STATE.ordTab==='active' ? `
       <div class="sec-kicker">NEW ENTRY · 新買進（${buys.length} 筆）</div>
+      <div class="mut tnum" style="font-size:11px;margin:-4px 2px 2px;">全倉基準 12%：試倉 1/2（50%＝6.0%）· 加碼1（30%＝3.6%）· 加碼2（20%＝2.4%）</div>
       ${buyCards || '<div class="card mut" style="font-size:12.5px;text-align:center;">今日無新買進委託</div>'}
       <div class="sec-kicker">WORKING · 持倉保護 OCO（${ocoVals.length} 組 / ${rests.length} 筆）</div>
       ${restCards || '<div class="card mut" style="font-size:12.5px;text-align:center;">目前無持倉 OCO</div>'}
