@@ -296,6 +296,10 @@
       "reason": "連漲 5 天 (+40%) 且距 21E +20.9%，等待柄部或回測整理"
     },
     {
+      "ticker": "NTAP",
+      "reason": "距買點 -5.10% 較遠，優先配置高成交率近買點標的"
+    },
+    {
       "ticker": "VCEL",
       "reason": "TML 狀態 DETERIORATING 弱化中"
     },
