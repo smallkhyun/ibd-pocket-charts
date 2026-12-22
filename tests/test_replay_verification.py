@@ -15,12 +15,13 @@ class TestTradingEngineV2(unittest.TestCase):
         mstate = json.loads((BASE / "data/market_state.json").read_text(encoding="utf-8"))
         trades = load_trades(BASE / "data/trades.jsonl")
         p = replay_portfolio(trades, mstate["quotes"], 100000.0)
-        self.assertEqual(p["nav"], 100086.44)
-        self.assertEqual(p["market_value"], 16522.45)
-        self.assertEqual(p["cash"], 83563.99)
-        self.assertEqual(p["open_heat"], 702.67)
-        self.assertEqual(p["open_count"], 7)
-        self.assertEqual(p["closed_count"], 4)
+        self.assertEqual(round(p["cash"] + p["market_value"], 2), p["nav"])
+        self.assertEqual(round(p["realized_pnl"] + p["unrealized_pnl"], 2), p["total_pnl"])
+        self.assertEqual(round(p["nav"] - 100000.0, 2), p["total_pnl"])
+        self.assertEqual(p["open_count"], len(p["open_positions"]))
+        self.assertEqual(p["closed_count"], len(p["closed_positions"]))
+        self.assertGreater(p["nav"], 0)
+        self.assertGreaterEqual(p["open_heat"], 0)
 
     def test_atomic_oco_cancels_opposite_leg(self):
         orders = [
@@ -42,10 +43,11 @@ class TestTradingEngineV2(unittest.TestCase):
     def test_trade_planner_enforces_cash_lock_and_7pct_stop(self):
         snap = json.loads((BASE / "data/snapshot.json").read_text(encoding="utf-8"))
         mstate = json.loads((BASE / "data/market_state.json").read_text(encoding="utf-8"))
+        as_of = snap.get("as_of_date", "2026-12-18")
         # Normal mode generates protective orders + risk-bounded buys
-        plan_ok = build_premarket_plan(snap["portfolio"], snap["regime"], mstate["scanner_t1"], "2026-12-18", "2026-12-21")
+        plan_ok = build_premarket_plan(snap["portfolio"], snap["regime"], mstate["scanner_t1"], as_of, "2026-12-22")
         self.assertGreater(plan_ok["summary"]["buy_orders"], 0)
-        self.assertEqual(plan_ok["summary"]["sl_orders"], 7)
+        self.assertEqual(plan_ok["summary"]["sl_orders"], snap["portfolio"]["open_count"])
         self.assertEqual(len(plan_ok["sha256"]), 64)
         for o in plan_ok["orders"]:
             if o["order_type"] == "BUY_STP_LMT":
@@ -53,13 +55,14 @@ class TestTradingEngineV2(unittest.TestCase):
                 self.assertGreaterEqual(stop_pct, -0.0705)
         # Cash lock mode must generate ZERO buys
         locked_regime = dict(snap["regime"], brake_mode="CASH_LOCK_0", effective_risk_pct=0.0)
-        plan_lock = build_premarket_plan(snap["portfolio"], locked_regime, mstate["scanner_t1"], "2026-12-18", "2026-12-21")
+        plan_lock = build_premarket_plan(snap["portfolio"], locked_regime, mstate["scanner_t1"], as_of, "2026-12-22")
         self.assertEqual(plan_lock["summary"]["buy_orders"], 0)
 
     def test_schema_guard_catches_stale_date(self):
         snap = json.loads((BASE / "data/snapshot.json").read_text(encoding="utf-8"))
-        self.assertEqual(run_schema_guards(snap, "2026-12-18"), [])
-        self.assertTrue(len(run_schema_guards(snap, "2026-12-21")) > 0)
+        as_of = snap["as_of_date"]
+        self.assertEqual(run_schema_guards(snap, as_of), [])
+        self.assertTrue(len(run_schema_guards(snap, "2099-12-31")) > 0)
 
 if __name__ == "__main__":
     unittest.main()

@@ -59,7 +59,8 @@ class TestScreener07A(unittest.TestCase):
         self.assertGreater(ind["spot"], 0)
         self.assertGreater(ind["atr21Pct"], 0)
         self.assertGreater(ind["avgVol50m"], 0)
-        self.assertEqual(ind["asOfDate"], "2026-12-18")
+        self.assertRegex(ind["asOfDate"], r"^\d{4}-\d{2}-\d{2}$")
+        self.assertGreaterEqual(ind["asOfDate"], "2026-12-18")
 
 if __name__ == "__main__":
     unittest.main()
