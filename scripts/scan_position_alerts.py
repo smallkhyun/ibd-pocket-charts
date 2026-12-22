@@ -171,6 +171,8 @@ def audit_single_position(
     gain_pct = ((close_px / entry - 1.0) * 100.0) if entry > 0 else 0.0
     max_gain_pct = ((highest_since / entry - 1.0) * 100.0) if entry > 0 else 0.0
     free_roll_ready = bool((current_r >= 2.0 or gain_pct >= 10.0) and not is_fr)
+    target_3r_price = round(entry + 3.0 * risk_per_sh, 2) if entry > init_sl else None
+    target_3r_ready = bool(current_r >= 3.0)
 
     # Pre-computed adaptive Set-and-Forget trailing stop levels (2×ATR14 & 3w+20% super leader)
     atr14 = _calc_atr14(ohlc)
@@ -236,6 +238,13 @@ def audit_single_position(
     alerts = []
     if free_roll_ready:
         alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%) 門檻（盤前減倉並上移 BE）"})
+    if target_3r_ready and not hold_8w_active:
+        _t3_msg = (
+            f"浮盈 +{current_r:.2f}R 達 3R（${target_3r_price:.2f}）：綠／深綠燈再減 1/3（剩餘半數），尾倉走 2×ATR(14)／21E／50S"
+            if is_green_regime
+            else f"浮盈 +{current_r:.2f}R 達 3R（${target_3r_price:.2f}）：橘／黃燈維持 1/2 減碼後不重複減倉，續走 2×ATR(14) Chandelier 追蹤"
+        )
+        alerts.append({"code": "TARGET_3R_REACHED", "level": "ACTION", "msg": _t3_msg})
     if hold_8w_active:
         alerts.append({"code": "HOLD_8W_ACTIVE", "level": "INFO", "msg": f"15 日內漲幅達 +{max_gain_pct:.1f}% ≥ 20%，啟動 8 週持有只守 50S 規則"})
     if time_stop_flag:
@@ -268,6 +277,8 @@ def audit_single_position(
         "chandelier_2atr14": chandelier_2atr14,
         "super_leader_sl": super_leader_sl,
         "free_roll_ready": free_roll_ready,
+        "target_3r_price": target_3r_price,
+        "target_3r_ready": target_3r_ready,
         "hold_8w_active": hold_8w_active,
         "time_stop_flag": time_stop_flag,
         "consec_below_21e": consec_below_21e,

@@ -199,5 +199,33 @@ class TestTradingEngineV2(unittest.TestCase):
         plan_o = build_premarket_plan(pf1, reg_orange, cands, "2026-12-21", "2026-12-22")
         self.assertEqual([o for o in plan_o["orders"] if o["order_type"] == "BUY_STP_LMT" and o["ticker"] == "LEAD"], [])
 
+    def test_green_3r_second_trim_no_double_trim(self):
+        pf = {
+            "nav": 100000.0, "cash": 85000.0, "market_value": 15000.0, "open_heat": 0.0,
+            "open_positions": [
+                {"lot_id": "G23", "ticker": "RUN", "open_date": "2026-11-20", "qty": 20, "init_qty": 30, "entry": 100.0,
+                 "initial_sl": 93.0, "active_sl": 100.0, "target": 121.0, "close": 115.0, "heat": 0.0, "is_free_roll": True},
+                {"lot_id": "G13", "ticker": "TAIL", "open_date": "2026-11-20", "qty": 10, "init_qty": 30, "entry": 100.0,
+                 "initial_sl": 93.0, "active_sl": 107.0, "target": 121.0, "close": 115.0, "heat": 0.0, "is_free_roll": True},
+            ],
+        }
+        reg_green = {
+            "tier_key": "GREEN_60_80", "brake_mode": "NORMAL_100",
+            "effective_daily_new_exp": 0.15, "effective_daily_new_heat": 0.0125,
+            "max_open_heat_pct": 0.05, "max_exposure_pct": 0.80, "effective_risk_pct": 0.01,
+        }
+        plan_g = build_premarket_plan(pf, reg_green, [], "2026-12-21", "2026-12-22")
+        tp_g = {o["lot_id"]: o for o in plan_g["orders"] if o["order_type"] == "SELL_LMT"}
+        self.assertIn("G23", tp_g)
+        self.assertEqual(tp_g["G23"]["qty"], 10)
+        self.assertEqual(tp_g["G23"]["limit_price"], 121.00)  # Exact 3R
+        self.assertNotIn("G13", tp_g)  # Already at 1/3 tail -> no double trim
+
+        reg_yellow = dict(reg_green, tier_key="YELLOW_40_60")
+        plan_y = build_premarket_plan(pf, reg_yellow, [], "2026-12-21", "2026-12-22")
+        tp_y = {o["lot_id"]: o for o in plan_y["orders"] if o["order_type"] == "SELL_LMT"}
+        self.assertNotIn("G23", tp_y)  # Yellow/Orange never double trim after 1/2
+        self.assertNotIn("G13", tp_y)
+
 if __name__ == "__main__":
     unittest.main()

@@ -43,6 +43,7 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
         close_px = float(p["close"])
         r_per_share = entry_px - init_sl
         exact_2r = round(entry_px + 2.0 * r_per_share, 2) if r_per_share > 0 else None
+        exact_3r = round(entry_px + 3.0 * r_per_share, 2) if r_per_share > 0 else None
         cap_10 = round(entry_px * 1.10, 2) if entry_px > 0 else None
         if exact_2r is not None and cap_10 is not None:
             tp_px = min(exact_2r, cap_10)
@@ -56,7 +57,9 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
         held_cal_days = (today - date.fromisoformat(open_dt_str)).days if len(open_dt_str) == 10 else 999
         is_8w_hold = (held_cal_days <= 21 and entry_px > 0 and close_px >= entry_px * 1.20 and tier_key != "RED_0_20")
 
-        tp_qty = max(1, int(p["qty"]) // 3) if is_bull_13 else max(1, int(p["qty"]) // 2)
+        qty_now = int(p["qty"])
+        init_qty = int(p.get("init_qty") or qty_now)
+        tp_qty = max(1, qty_now // 3) if is_bull_13 else max(1, qty_now // 2)
         if not p.get("is_free_roll") and not is_8w_hold and tp_px is not None and tp_px > close_px:
             orders.append({
                 "date": next_trade_date,
@@ -70,7 +73,32 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
                 "initial_sl": None,
                 "oco_group": oco_id,
                 "status": "TP_PENDING",
-                "note": f"MIN(2R, +10%) 減碼 {tp_frac_label} 鎖利（持倉 {p['qty']} 股）",
+                "note": f"MIN(2R, +10%) 減碼 {tp_frac_label} 鎖利（持倉 {qty_now} 股）",
+            })
+        elif (
+            p.get("is_free_roll")
+            and is_bull_13
+            and not is_8w_hold
+            and not p.get("tranche_3r_done")
+            and not (init_qty > 0 and qty_now <= init_qty * 0.45)
+            and exact_3r is not None
+            and exact_3r > close_px
+        ):
+            # Green/Deep Green 1/3 + 1/3 + 1/3: second trim at 3R (half of remaining 2/3 ~= 1/3 original)
+            tp3_qty = max(1, qty_now // 2)
+            orders.append({
+                "date": next_trade_date,
+                "lot_id": p["lot_id"],
+                "ticker": p["ticker"],
+                "order_type": "SELL_LMT",
+                "action": "3R 停利再減 1/3 (SELL LMT)",
+                "qty": tp3_qty,
+                "trigger": exact_3r,
+                "limit_price": exact_3r,
+                "initial_sl": None,
+                "oco_group": oco_id,
+                "status": "TP_PENDING",
+                "note": f"綠／深綠 1/3+1/3+1/3：精確 3R 再減半（剩餘 {qty_now} 股，約原倉 1/3），尾倉走 2×ATR(14)／21E／50S",
             })
         orders.append({
             "date": next_trade_date,
@@ -78,7 +106,7 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
             "ticker": p["ticker"],
             "order_type": "SELL_STP",
             "action": "保本止損 (SELL STP)" if p["is_free_roll"] else "硬止損 (SELL STP)",
-            "qty": int(p["qty"]),
+            "qty": qty_now,
             "trigger": round(float(p["active_sl"]), 2),
             "limit_price": None,
             "initial_sl": round(float(p["active_sl"]), 2),
