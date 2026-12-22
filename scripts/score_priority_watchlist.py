@@ -9,7 +9,9 @@ Enforces:
 - Layer 4 (Chart Gate): emits chart_check=REQUIRED (visual K-line verification mandatory).
 - Layer 5 (BUY STP LMT Rule):
     * Only BUY_STP_LMT orders.
-    * Eligible if close <= pivot * 1.02 (+2% max above pivot for initial entry).
+    * STARTER (initial entry): eligible if close <= pivot * 1.02 (+2% max above pivot).
+    * ADD_ONLY_ZONE (pyramiding only for held lots): pivot * 1.02 < close <= pivot * 1.05.
+    * OVER_5PCT_BUY_ZONE: close > pivot * 1.05 (neither starter nor 50/30/20 add).
     * If close < pivot: trigger = pivot + 0.10.
     * If pivot <= close <= pivot * 1.02: trigger = close + 0.10.
     * limit_price = round(trigger * 1.005, 2) (+0.5% cap).
@@ -214,18 +216,33 @@ def main() -> None:
             row["reasons"].append(f"ATR21 {atr21:.2f}% > 7%")
             score -= 1
 
-        # BUY STP LMT pricing rule (+2% max above pivot, +0.10 below/at pivot, +0.5% limit)
+        # BUY STP LMT pricing rule: starter <= +2%, +2%~+5% add-only for held lots, >+5% extended
         pivot = pivots.get(sym)
         if pivot is not None:
-            max_buy = round(pivot * 1.02, 2)
-            if close > max_buy:
-                row["status"] = "SKIP_EXTENDED_2PCT" if row["status"] == "OK" else row["status"]
-                row["reasons"].append(f"close {close:.2f} > pivot+2% ({max_buy:.2f})")
-                trigger = None
-                limit_px = None
-            else:
+            max_starter = round(pivot * 1.02, 2)
+            max_add = round(pivot * 1.05, 2)
+            if close <= max_starter:
+                entry_role = "STARTER"
                 trigger = round((pivot + 0.10) if close < pivot else (close + 0.10), 2)
                 limit_px = round(trigger * 1.005, 2)
+            elif close <= max_add:
+                entry_role = "ADD_ONLY_ZONE"
+                if sym in held:
+                    row["reasons"].append(f"held in +2%~+5% pyramiding add zone ({max_starter:.2f}~{max_add:.2f})")
+                    trigger = round(close + 0.10, 2)
+                    limit_px = round(trigger * 1.005, 2)
+                else:
+                    row["status"] = "SKIP_ADD_ONLY" if row["status"] == "OK" else row["status"]
+                    row["reasons"].append(f"close {close:.2f} in +2%~+5% add zone (starter missed)")
+                    trigger = None
+                    limit_px = None
+            else:
+                entry_role = "OVER_5PCT_BUY_ZONE"
+                row["status"] = "SKIP_OVER_5PCT" if row["status"] == "OK" else row["status"]
+                row["reasons"].append(f"close {close:.2f} > pivot+5% ({max_add:.2f})")
+                trigger = None
+                limit_px = None
+            row["entry_role"] = entry_role
             row["pivot"] = pivot
             row["trigger"] = trigger
             row["limit_price"] = limit_px
