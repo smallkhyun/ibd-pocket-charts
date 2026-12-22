@@ -1286,6 +1286,14 @@
   }
   .pos2-tbl th.pos2-drag-th.drop-left { box-shadow: inset 3px 0 0 #60a5fa; background: rgba(59,130,246,0.12); }
   .pos2-tbl th.pos2-drag-th.drop-right { box-shadow: inset -3px 0 0 #60a5fa; background: rgba(59,130,246,0.12); }
+  .sort-carets {
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 1.5px; margin-left: 3px; vertical-align: middle; line-height: 0; transform: translateY(-0.5px);
+  }
+  .sort-carets svg { display: block; width: 6px; height: 4px; fill: rgba(148,163,184,0.34); transition: fill .14s ease; }
+  .sort-carets .sc-up.on, .sort-carets .sc-dn.on { fill: currentColor; opacity: 1; }
+  .th-sort.rs12-btn.on .sort-carets .sc-up.on, .th-sort.rs12-btn.on .sort-carets .sc-dn.on { fill: #60a5fa; }
+  .th-sort.rs1m-btn.on .sort-carets .sc-up.on, .th-sort.rs1m-btn.on .sort-carets .sc-dn.on { fill: #c084fc; }
   .pos2-cfg-btn {
     padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(96,165,250,0.42);
     background: rgba(59,130,246,0.14); color: #93c5fd; font-size: 11px; font-weight: 700;
@@ -1605,7 +1613,7 @@
 </div>
 
 <script>
-const BUILD_REV = '440-pos-col-settings-modal';
+const BUILD_REV = '441-sleek-sort-carets';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -3060,11 +3068,16 @@ function getScrSortItem(k) {
   const idx = arr.findIndex(s => s.key === k);
   return idx === -1 ? null : { dir: arr[idx].dir, order: idx + 1, total: arr.length };
 }
+function sortCaretSvg(dir) {
+  const u = dir === 1 ? ' on' : '';
+  const d = dir === -1 ? ' on' : '';
+  return `<span class="sort-carets" aria-hidden="true"><svg class="sc-up${u}" viewBox="0 0 8 5"><path d="M4 0L8 5H0z"/></svg><svg class="sc-dn${d}" viewBox="0 0 8 5"><path d="M4 5L0 0h8z"/></svg></span>`;
+}
 function scrSortArr(k) {
   const it = getScrSortItem(k);
-  if (!it) return '<span class="arr">↕</span>';
+  if (!it) return sortCaretSvg(0);
   const ord = it.total > 1 ? `<span class="s-ord">${it.order}</span>` : '';
-  return `<span class="arr">${it.dir === -1 ? '▼' : '▲'}</span>${ord}`;
+  return `${sortCaretSvg(it.dir)}${ord}`;
 }
 function sortScrRows(rows) {
   const sorts = Array.isArray(STATE.scrSorts) && STATE.scrSorts.length
@@ -7430,7 +7443,7 @@ function renderMomoHoldList(etf) {
     </button>`;
   };
 
-  const sArr = k => _momoModalSort === k ? '<span class="arr">▼</span>' : '<span class="arr">↕</span>';
+  const sArr = k => sortCaretSvg(_momoModalSort === k ? -1 : 0);
   listEl.innerHTML = `<div class="thead">
       <div class="th-sym-wrap">
         <span class="th-sym-l">
