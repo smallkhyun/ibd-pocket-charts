@@ -212,7 +212,12 @@
     .scr-splitter { display: flex; width: 12px; height: 100%; cursor: col-resize; }
     .scr-splitter span { width: 4px; height: 46px; }
     .scr-splitter.dragging span, .scr-splitter:hover span, .scr-splitter:active span { width: 4px; height: 72px; background: #60a5fa; }
+    .scr-desk-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 9px; border-top: 1px solid var(--line); background: rgba(9,15,28,0.68); flex-shrink: 0; }
+    .scr-ratio-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: #cbd5e1; background: var(--surface-2); border: 1px solid var(--line); border-radius: 7px; padding: 3px 9px; cursor: pointer; transition: border-color .15s, color .15s, background .15s; }
+    .scr-ratio-btn:hover { color: #f8fafc; border-color: rgba(96,165,250,0.55); background: rgba(96,165,250,0.14); }
+    .scr-ratio-info { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   }
+  .scr-desk-foot { display: none; }
   @media (max-width: 959px) {
     .scr-layout { gap: 0; }
     .scr-left { height: var(--scr-split, 40%); flex: 0 0 auto; overflow: hidden; }
@@ -2892,9 +2897,9 @@ function renderScr() {
   const savedSplit = (() => {
     try { const v = parseFloat(localStorage.getItem('pm_scr_split_pct') || '40'); return isFinite(v) ? Math.max(15, Math.min(82, v)) : 40; } catch(_) { return 40; }
   })();
-  const savedDeskSplit = (() => {
-    try { const raw = localStorage.getItem('pm_scr_desk_split_pct'); if (!raw) return null; const v = parseFloat(raw); return isFinite(v) ? Math.max(22, Math.min(88, v)) : null; } catch(_) { return null; }
-  })();
+  const _deskCfg = getDeskSplitCfg();
+  const _deskIsLg = window.innerWidth >= _deskCfg.bp;
+  const savedDeskSplit = _deskIsLg ? _deskCfg.lg : _deskCfg.sm;
   const _prevScrEl = document.getElementById('scrTblScroll');
   const _prevScrTop = _prevScrEl ? _prevScrEl.scrollTop : 0;
   const _prevScrPool = STATE._lastScrPool;
@@ -3005,6 +3010,10 @@ function renderScr() {
               `;
             })()}
           </div>
+          <div class="scr-desk-foot">
+            <button type="button" class="scr-ratio-btn" onclick="openDeskSplitModal()" title="設定電腦版小視窗與大視窗的表格／K 棒比例">⚙ 比例設定</button>
+            <span class="scr-ratio-info" id="scrRatioBadge">${_deskIsLg ? '大視窗' : '小視窗'} ${Math.round(savedDeskSplit)}% / ${Math.round(100 - savedDeskSplit)}%</span>
+          </div>
         </div>
       </div>
       <div class="scr-splitter" id="scrSplitter" title="拖曳調整表格與 K 棒比例（桌機左右／手機上下；連點兩下重設）"><span></span></div>
@@ -3061,6 +3070,140 @@ function renderScr() {
     fetchCfLiveQuotes(false);
   }
 }
+function getDeskSplitCfg() {
+  const def = { sm: 42, lg: 34, bp: 1360 };
+  try {
+    const raw = localStorage.getItem('pm_scr_desk_split_cfg');
+    if (raw) {
+      const o = JSON.parse(raw);
+      return {
+        sm: isFinite(Number(o.sm)) ? Math.max(24, Math.min(85, Number(o.sm))) : def.sm,
+        lg: isFinite(Number(o.lg)) ? Math.max(22, Math.min(85, Number(o.lg))) : def.lg,
+        bp: isFinite(Number(o.bp)) ? Math.max(1040, Math.min(1800, Number(o.bp))) : def.bp,
+      };
+    }
+    const legacy = parseFloat(localStorage.getItem('pm_scr_desk_split_pct') || '');
+    if (isFinite(legacy)) {
+      const v = Math.max(22, Math.min(85, legacy));
+      return { sm: v, lg: v, bp: def.bp };
+    }
+  } catch(_) {}
+  return def;
+}
+function saveDeskSplitCfg(cfg) {
+  const clean = {
+    sm: Math.max(24, Math.min(85, Math.round(Number(cfg.sm) * 10) / 10)),
+    lg: Math.max(22, Math.min(85, Math.round(Number(cfg.lg) * 10) / 10)),
+    bp: Math.max(1040, Math.min(1800, Math.round(Number(cfg.bp) || 1360))),
+  };
+  try { localStorage.setItem('pm_scr_desk_split_cfg', JSON.stringify(clean)); } catch(_) {}
+  return clean;
+}
+function updateDeskSplitBadge(pct, isLg) {
+  const b = document.getElementById('scrRatioBadge');
+  if (b && isFinite(pct)) {
+    b.textContent = `${isLg ? '大視窗' : '小視窗'} ${Math.round(pct)}% / ${Math.round(100 - pct)}%`;
+  }
+}
+function applyDeskSplitFromCfg(cfgOverride) {
+  const layout = document.getElementById('scrLayout');
+  if (!layout || window.innerWidth < 960) return;
+  const cfg = cfgOverride || getDeskSplitCfg();
+  const isLg = window.innerWidth >= cfg.bp;
+  const pct = isLg ? cfg.lg : cfg.sm;
+  layout.style.setProperty('--scr-desk-split', pct.toFixed(1) + '%');
+  updateDeskSplitBadge(pct, isLg);
+  if (typeof window._syncScrChartFit === 'function') window._syncScrChartFit();
+}
+function openDeskSplitModal() {
+  const orig = getDeskSplitCfg();
+  const curIsLg = window.innerWidth >= orig.bp;
+  let draft = { sm: orig.sm, lg: orig.lg, bp: orig.bp };
+  const old = document.getElementById('uiDlgOverlay');
+  if (old) old.remove();
+  const ov = document.createElement('div');
+  ov.id = 'uiDlgOverlay';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(4,9,20,.72);display:flex;align-items:center;justify-content:center;padding:16px;';
+  const card = document.createElement('div');
+  card.setAttribute('role', 'dialog');
+  card.setAttribute('aria-modal', 'true');
+  card.style.cssText = 'width:100%;max-width:420px;background:#111927;border:1px solid #263449;border-radius:12px;padding:18px 18px 14px;color:#f8fafc;box-shadow:0 18px 40px rgba(0,0,0,.55);font-family:inherit;';
+  card.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <div style="font-size:15px;font-weight:700;color:#f8fafc;">電腦版選股視窗比例設定</div>
+      <span style="font-size:11.5px;padding:2px 8px;border-radius:99px;background:#172133;border:1px solid #2b3c57;color:#93c5fd;">目前 ${window.innerWidth}px｜${curIsLg ? '大視窗' : '小視窗'}</span>
+    </div>
+    <div style="font-size:12px;color:#94a3b8;line-height:1.45;margin-bottom:14px;">分別設定小視窗（960–1359px）與大視窗（≥1360px）的表單寬度比例，縮放瀏覽器視窗時會自動套用並重算 K 棒比例。</div>
+    <div style="background:#0d1422;border:1px solid ${!curIsLg ? '#3b82f6' : '#1f2b3d'};border-radius:10px;padding:11px 12px;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px;">
+        <span style="font-weight:700;color:#e2e8f0;">小視窗比例 <span style="font-size:11px;font-weight:500;color:#94a3b8;">(960–1359px)</span></span>
+        <span id="dlgSmVal" style="font-weight:700;color:#60a5fa;font-variant-numeric:tabular-nums;">表單 ${Math.round(draft.sm)}% ｜ K棒 ${Math.round(100 - draft.sm)}%</span>
+      </div>
+      <input id="dlgSmRange" type="range" min="24" max="85" step="1" value="${Math.round(draft.sm)}" style="width:100%;accent-color:#3b82f6;cursor:pointer;">
+    </div>
+    <div style="background:#0d1422;border:1px solid ${curIsLg ? '#3b82f6' : '#1f2b3d'};border-radius:10px;padding:11px 12px;margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px;">
+        <span style="font-weight:700;color:#e2e8f0;">大視窗比例 <span style="font-size:11px;font-weight:500;color:#94a3b8;">(≥1360px)</span></span>
+        <span id="dlgLgVal" style="font-weight:700;color:#60a5fa;font-variant-numeric:tabular-nums;">表單 ${Math.round(draft.lg)}% ｜ K棒 ${Math.round(100 - draft.lg)}%</span>
+      </div>
+      <input id="dlgLgRange" type="range" min="22" max="85" step="1" value="${Math.round(draft.lg)}" style="width:100%;accent-color:#3b82f6;cursor:pointer;">
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;align-items:center;">
+      <span style="font-size:11.5px;color:#94a3b8;">快速套用至${curIsLg ? '大視窗' : '小視窗'}：</span>
+      <button type="button" class="wl-sec-btn" data-pre="34">標準 34%</button>
+      <button type="button" class="wl-sec-btn" data-pre="45">平衡 45%</button>
+      <button type="button" class="wl-sec-btn" data-pre="65">看表 65%</button>
+      <button type="button" class="wl-sec-btn" data-pre="84">K棒最小 84%</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <button type="button" id="dlgSplitReset" style="background:#172133;border:1px solid #263449;color:#94a3b8;border-radius:8px;padding:7px 12px;font-size:12.5px;cursor:pointer;">重設預設</button>
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="dlgSplitCancel" style="background:#172133;border:1px solid #263449;color:#cbd5e1;border-radius:8px;padding:7px 14px;font-size:13.5px;cursor:pointer;">取消</button>
+        <button type="button" id="dlgSplitSave" style="border:none;background:#2563eb;color:#ffffff;border-radius:8px;padding:7px 16px;font-size:13.5px;font-weight:600;cursor:pointer;">儲存套用</button>
+      </div>
+    </div>`;
+  ov.appendChild(card);
+  document.body.appendChild(ov);
+  const smInp = card.querySelector('#dlgSmRange');
+  const lgInp = card.querySelector('#dlgLgRange');
+  const smLbl = card.querySelector('#dlgSmVal');
+  const lgLbl = card.querySelector('#dlgLgVal');
+  const syncUi = () => {
+    smInp.value = Math.round(draft.sm);
+    lgInp.value = Math.round(draft.lg);
+    smLbl.textContent = `表單 ${Math.round(draft.sm)}% ｜ K棒 ${Math.round(100 - draft.sm)}%`;
+    lgLbl.textContent = `表單 ${Math.round(draft.lg)}% ｜ K棒 ${Math.round(100 - draft.lg)}%`;
+    applyDeskSplitFromCfg(draft);
+  };
+  smInp.oninput = () => { draft.sm = Number(smInp.value); syncUi(); };
+  lgInp.oninput = () => { draft.lg = Number(lgInp.value); syncUi(); };
+  card.querySelectorAll('[data-pre]').forEach(btn => {
+    btn.onclick = () => {
+      const v = Number(btn.getAttribute('data-pre'));
+      if (curIsLg) draft.lg = v; else draft.sm = v;
+      syncUi();
+    };
+  });
+  let done = false;
+  const close = (revert) => {
+    if (done) return;
+    done = true;
+    document.removeEventListener('keydown', onKey);
+    ov.remove();
+    if (revert) applyDeskSplitFromCfg(orig);
+  };
+  const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(true); } };
+  card.querySelector('#dlgSplitReset').onclick = () => { draft = { sm: 42, lg: 34, bp: 1360 }; syncUi(); };
+  card.querySelector('#dlgSplitCancel').onclick = () => close(true);
+  card.querySelector('#dlgSplitSave').onclick = () => {
+    const saved = saveDeskSplitCfg(draft);
+    applyDeskSplitFromCfg(saved);
+    close(false);
+    showWlToast(`已儲存比例｜小視窗 ${Math.round(saved.sm)}%・大視窗 ${Math.round(saved.lg)}%`);
+  };
+  ov.onclick = (e) => { if (e.target === ov) close(true); };
+  document.addEventListener('keydown', onKey);
+}
 function initScrSplitter() {
   const bar = document.getElementById('scrSplitter');
   const layout = document.getElementById('scrLayout');
@@ -3102,6 +3245,11 @@ function initScrSplitter() {
     if (_fitRaf) cancelAnimationFrame(_fitRaf);
     _fitRaf = requestAnimationFrame(doChartFit);
   };
+  window._syncScrChartFit = syncChartFit;
+  if (!window._scrDeskResizeBound) {
+    window._scrDeskResizeBound = true;
+    window.addEventListener('resize', () => applyDeskSplitFromCfg());
+  }
   const applyPct = pct => {
     const clamped = Math.max(15, Math.min(82, pct));
     layout.style.setProperty('--scr-split', clamped.toFixed(1) + '%');
@@ -3154,7 +3302,13 @@ function initScrSplitter() {
     try { bar.releasePointerCapture(e.pointerId); } catch(_) {}
     if (isDeskDrag) {
       const cur = parseFloat(layout.style.getPropertyValue('--scr-desk-split'));
-      if (isFinite(cur)) { try { localStorage.setItem('pm_scr_desk_split_pct', cur.toFixed(2)); } catch(_) {} }
+      if (isFinite(cur)) {
+        const cfg = getDeskSplitCfg();
+        const isLg = window.innerWidth >= cfg.bp;
+        if (isLg) cfg.lg = cur; else cfg.sm = cur;
+        saveDeskSplitCfg(cfg);
+        updateDeskSplitBadge(cur, isLg);
+      }
     } else {
       const cur = parseFloat(layout.style.getPropertyValue('--scr-split')) || 40;
       try { localStorage.setItem('pm_scr_split_pct', cur.toFixed(1)); } catch(_) {}
@@ -3165,9 +3319,11 @@ function initScrSplitter() {
   bar.addEventListener('pointercancel', endDrag);
   bar.addEventListener('dblclick', () => {
     if (window.innerWidth >= 960) {
-      layout.style.removeProperty('--scr-desk-split');
-      try { localStorage.removeItem('pm_scr_desk_split_pct'); } catch(_) {}
-      requestAnimationFrame(syncChartFit);
+      const cfg = getDeskSplitCfg();
+      const isLg = window.innerWidth >= cfg.bp;
+      if (isLg) cfg.lg = 34; else cfg.sm = 42;
+      saveDeskSplitCfg(cfg);
+      applyDeskSplitFromCfg(cfg);
     } else {
       applyPct(40);
       try { localStorage.setItem('pm_scr_split_pct', '40'); } catch(_) {}
