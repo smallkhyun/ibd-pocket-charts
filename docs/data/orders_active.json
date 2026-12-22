@@ -34,12 +34,12 @@
       "order_type": "SELL_STP",
       "action": "硬止損 (SELL STP)",
       "qty": 94,
-      "trigger": 25.0,
+      "trigger": 26.13,
       "limit_price": null,
-      "initial_sl": 25.0,
+      "initial_sl": 26.13,
       "oco_group": "OCO_L02_PRVA",
       "status": "SL_PENDING",
-      "note": "硬止損保護（單筆風險 $131.60）"
+      "note": "TIGHTEN_SL $25.00 → $26.13（對齊 2×ATR14 Chandelier，守 21E $26.21 下方）｜風險壓縮 $131.60 → $25.38 (0.025%)｜8–10 日時間止損節奏：12/23 第 10 天收盤若未站穩 $27.72–$27.80 (+5%/+1R)，隔日盤前輪動出場"
     },
     {
       "date": "2026-12-22",
@@ -304,5 +304,5 @@
       "reason": "距買點 -5.94% 且帳上已有資安 L12 FTNT"
     }
   ],
-  "sha256": "6ef4ada16defd72b8787e16a9cf6f903c18b4fe64577507a258930ede10874b9"
+  "sha256": "9a2078f3ece99abf711291680600ce3e8d48d873fbd5791ad2cf10deee8c0ec6"
 }
