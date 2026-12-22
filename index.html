@@ -1410,7 +1410,7 @@
 </div>
 
 <script>
-const BUILD_REV = '417-orders-dynamic-pyramid-ratio';
+const BUILD_REV = '418-mobile-volbadge-under-rs';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -4645,8 +4645,20 @@ function mountTv() {
     const xEndBar = tvChart.timeScale().logicalToCoordinate(viewBars.length - 1);
     if (window.innerWidth < 860) {
       volBadge.style.width = '';
-      volBadge.style.left = '';
-      volBadge.style.right = '2px';
+      if (xEndBar != null) {
+        const badgeW = volBadge.offsetWidth || 48;
+        const xPrevBar = viewBars.length > 1 ? tvChart.timeScale().logicalToCoordinate(viewBars.length - 2) : null;
+        const halfBar = (xPrevBar != null && xEndBar > xPrevBar) ? Math.max(2, (xEndBar - xPrevBar) * 0.5) : 4;
+        const minLeft = Math.round(xEndBar + halfBar + 6);
+        const maxLeft = el.clientWidth - badgeW - 2;
+        const desiredLeft = Math.max(minLeft, Math.round(xEndBar + 8));
+        const targetLeft = desiredLeft <= maxLeft ? desiredLeft : Math.max(minLeft, maxLeft);
+        volBadge.style.left = targetLeft + 'px';
+        volBadge.style.right = 'auto';
+      } else {
+        volBadge.style.left = '';
+        volBadge.style.right = '2px';
+      }
     } else {
       volBadge.style.left = '';
       volBadge.style.width = '';
