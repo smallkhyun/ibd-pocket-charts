@@ -1216,14 +1216,18 @@
     display: flex; align-items: stretch; width: 100%; overflow: hidden;
   }
   .pos2-fixed {
-    flex: 0 0 124px; width: 124px; z-index: 2;
+    flex: 0 0 130px; width: 130px; z-index: 2;
     background: #0f1726; border-right: 1px solid rgba(148,163,184,0.22);
     box-shadow: 4px 0 10px -5px rgba(0,0,0,0.55);
   }
-  .pos2-fix-top { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
-  .pos2-fix-px { font-size: 11px; font-weight: 700; color: #e2e8f0; font-variant-numeric: tabular-nums; }
-  .pos2-fix-bot { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 2px; }
-  .pos2-fix-chg { font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  @media (min-width: 860px) {
+    .pos2-fixed { flex: 0 0 140px; width: 140px; }
+    .pos2-fix-px { font-size: 13px; }
+  }
+  .pos2-fix-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; line-height: 1.2; }
+  .pos2-fix-px { font-size: 12.5px; font-weight: 400; color: #e2e8f0; font-variant-numeric: tabular-nums; line-height: 1.2; text-align: right; }
+  .pos2-fix-bot { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 2px; line-height: 1.15; }
+  .pos2-fix-chg { font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
   .pos2-scroll {
     flex: 1; min-width: 0;
     overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
@@ -1235,7 +1239,7 @@
     font-variant-numeric: tabular-nums; font-size: 12.5px;
   }
   .pos2-tbl-fix { width: 100%; table-layout: fixed; }
-  .pos2-tbl-sc { width: 100%; min-width: 720px; }
+  .pos2-tbl-sc { width: 100%; min-width: 650px; }
   .pos2-tbl thead tr { height: 34px; }
   .pos2-tbl tbody tr { height: 48px; }
   .pos2-tbl tfoot tr { height: 48px; }
@@ -1569,7 +1573,7 @@
 </div>
 
 <script>
-const BUILD_REV = '435-pos-no-jump-chart';
+const BUILD_REV = '436-pos-drop-dup-close-align';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -5428,10 +5432,10 @@ function renderWar() {
 }
 
 /* ==================== 3. POSITIONS ==================== */
-const POS2_DEFAULT_COLS = ['rbar','unreal','heat','sl','sldist','pct','entry','close','target','qty','wt','mv'];
+const POS2_DEFAULT_COLS = ['rbar','unreal','heat','sl','sldist','pct','entry','target','qty','wt','mv'];
 const POS2_COL_LABELS = {
   rbar:'R進度', unreal:'未實現損益', heat:'風險$', sl:'停損SL', sldist:'距停損',
-  pct:'損益%', entry:'均價', close:'現價', target:'目標3R', qty:'股數', wt:'倉位%', mv:'市值'
+  pct:'損益%', entry:'均價', target:'目標3R', qty:'股數', wt:'倉位%', mv:'市值'
 };
 function getPos2ColOrder() {
   try {
@@ -5830,7 +5834,7 @@ function renderPos() {
           <table class="pos2-tbl pos2-tbl-fix">
             <thead><tr><th style="display:flex;align-items:center;justify-content:space-between;height:34px;"><span>代號</span><span style="font-weight:600;opacity:.85;">現價</span></th></tr></thead>
             <tbody>${fixedRowsHtml}</tbody>
-            <tfoot><tr><td><div class="pos2-tk" style="font-size:12.5px;">合計</div><div class="pos2-sub">${isLotView ? open.length + '批' : uniq.size + '檔'}</div></td></tr></tfoot>
+            <tfoot><tr><td style="text-align:left;"><div class="pos2-tk" style="font-size:12.5px;text-align:left;">合計</div><div class="pos2-sub" style="justify-content:flex-start;">${isLotView ? open.length + '批' : uniq.size + '檔'}</div></td></tr></tfoot>
           </table>
         </div>
         <div class="pos2-scroll">
