@@ -1,0 +1,90 @@
+"""Shared daily OHLCV Bar Store cache (keyed by trade date, period, auto_adjust).
+
+Prevents redundant yfinance downloads (e.g., ^GSPC fetched 5x per pipeline run)
+and supports incremental fetch strictly for missing symbols.
+"""
+from __future__ import annotations
+
+import json
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Callable
+
+DEFAULT_CACHE_DIR = Path(os.environ.get("IBD_BAR_STORE_DIR", "/tmp/ibd_bar_store"))
+
+
+def _cache_date(date_key: str | None = None) -> str:
+    return date_key or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
+def _safe_key(symbol: str, period: str, auto_adjust: bool) -> str:
+    adj = "adj1" if auto_adjust else "adj0"
+    sym = symbol.upper().replace("^", "IDX_").replace("/", "_")
+    return f"{sym}__{period}__{adj}.json"
+
+
+def cache_path(symbol: str, period: str = "15mo", auto_adjust: bool = False,
+               date_key: str | None = None, cache_dir: Path | None = None) -> Path:
+    root = cache_dir or DEFAULT_CACHE_DIR
+    return root / _cache_date(date_key) / _safe_key(symbol, period, auto_adjust)
+
+
+def load_series(symbol: str, period: str = "15mo", auto_adjust: bool = False,
+                date_key: str | None = None, cache_dir: Path | None = None) -> dict[str, float] | None:
+    p = cache_path(symbol, period, auto_adjust, date_key=date_key, cache_dir=cache_dir)
+    if not p.exists():
+        return None
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else None
+    except Exception:
+        return None
+
+
+def save_series(symbol: str, series: dict[str, float], period: str = "15mo",
+                auto_adjust: bool = False, date_key: str | None = None,
+                cache_dir: Path | None = None) -> Path:
+    p = cache_path(symbol, period, auto_adjust, date_key=date_key, cache_dir=cache_dir)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(series, ensure_ascii=False), encoding="utf-8")
+    return p
+
+
+def get_or_fetch_series(
+    symbol: str,
+    fetcher: Callable[[str], dict[str, float]],
+    *,
+    period: str = "15mo",
+    auto_adjust: bool = False,
+    date_key: str | None = None,
+    cache_dir: Path | None = None,
+) -> dict[str, float]:
+    cached = load_series(symbol, period, auto_adjust, date_key=date_key, cache_dir=cache_dir)
+    if cached is not None:
+        return cached
+    fresh = fetcher(symbol)
+    if fresh:
+        save_series(symbol, fresh, period, auto_adjust, date_key=date_key, cache_dir=cache_dir)
+    return fresh
+
+
+def missing_symbols(
+    symbols: list[str],
+    *,
+    period: str = "14mo",
+    auto_adjust: bool = False,
+    date_key: str | None = None,
+    cache_dir: Path | None = None,
+) -> list[str]:
+    """Return only symbols not yet cached for this (date, period, auto_adjust) key."""
+    out: list[str] = []
+    seen: set[str] = set()
+    for s in symbols:
+        sym = s.upper().strip()
+        if not sym or sym in seen:
+            continue
+        seen.add(sym)
+        if not cache_path(sym, period, auto_adjust, date_key=date_key, cache_dir=cache_dir).exists():
+            out.append(sym)
+    return out

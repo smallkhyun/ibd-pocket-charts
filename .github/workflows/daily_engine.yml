@@ -20,11 +20,11 @@ jobs:
           python-version: "3.11"
       - name: Install Dependencies
         run: pip install -r requirements.txt
-      - name: Run Live 07A Screener, Auto-Settle EOD Fills, Replay, Planner & Hydrate Site
+      - name: Run Auto-Settle EOD Fills, Replay, Planner & Hydrate Site
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
         run: |
-          PYTHONPATH=. python3 engine/screener_07a.py --live
+          # Note: 07A screening is owned exclusively by daily_pipeline.yml (single writer).
           PYTHONPATH=. python3 engine/run_daily.py --settle-live
           PYTHONPATH=. python3 engine/hydrate_original_site.py
           PYTHONPATH=. python3 -m unittest discover -s tests -v
