@@ -2958,7 +2958,7 @@ function renderScr() {
                   const rawSecRows = (sec.tickers || []).map(sym => resolveTickerRow(sym, sec.id));
                   const isTarget = sec.id === cwl.activeAddSec;
                   const isDefaultSec = sec.id === 'sec_default' || sec.name === '核心追蹤';
-                  const hideDefaultHdr = isDefaultSec && secCount <= 1;
+                  const hideDefaultHdr = isDefaultSec;
                   const moveBtns = secCount > 1
                     ? `<button type="button" class="wl-sec-btn" title="上移分區" ${secIdx===0?'disabled':''} onclick="moveWlSection('${sec.id}',-1)">↑</button><button type="button" class="wl-sec-btn" title="下移分區" ${secIdx===secCount-1?'disabled':''} onclick="moveWlSection('${sec.id}',1)">↓</button>`
                     : '';
