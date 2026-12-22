@@ -1212,40 +1212,50 @@
   .pos2-card {
     background: var(--surface); border: 1px solid var(--line); border-radius: 13px; overflow: hidden;
   }
+  .pos2-split {
+    display: flex; align-items: stretch; width: 100%; overflow: hidden;
+  }
+  .pos2-fixed {
+    flex: 0 0 88px; width: 88px; z-index: 2;
+    background: #0f1726; border-right: 1px solid rgba(148,163,184,0.22);
+    box-shadow: 4px 0 10px -5px rgba(0,0,0,0.55);
+  }
   .pos2-scroll {
-    overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin;
-    position: relative;
+    flex: 1; min-width: 0;
+    overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain; touch-action: pan-x pan-y;
+    scrollbar-width: thin; position: relative;
   }
   .pos2-tbl {
-    width: 100%; min-width: 780px; border-collapse: separate; border-spacing: 0;
+    border-collapse: separate; border-spacing: 0;
     font-variant-numeric: tabular-nums; font-size: 12.5px;
   }
+  .pos2-tbl-fix { width: 100%; table-layout: fixed; }
+  .pos2-tbl-sc { width: 100%; min-width: 720px; }
+  .pos2-tbl thead tr { height: 34px; }
+  .pos2-tbl tbody tr { height: 48px; }
+  .pos2-tbl tfoot tr { height: 48px; }
   .pos2-tbl th {
-    position: sticky; top: 0; z-index: 2;
     background: #0c1423; color: var(--muted); font-size: 11px; font-weight: 700;
-    padding: 8px 9px; border-bottom: 1px solid var(--line-2); text-align: right; white-space: nowrap;
+    padding: 0 9px; border-bottom: 1px solid var(--line-2); text-align: right; white-space: nowrap;
+    vertical-align: middle; box-sizing: border-box;
   }
   .pos2-tbl td {
-    padding: 9px 9px; border-bottom: 1px solid rgba(148,163,184,0.09);
+    padding: 0 9px; border-bottom: 1px solid rgba(148,163,184,0.09);
     text-align: right; white-space: nowrap; vertical-align: middle; background: var(--surface);
+    box-sizing: border-box;
   }
   .pos2-tbl tbody tr:last-child td { border-bottom: 1px solid var(--line-2); }
   .pos2-tbl tfoot td {
     background: #0c1423; color: #e2e8f0; font-weight: 800;
-    padding: 9px 9px; border-top: 1px solid var(--line-2); border-bottom: 0;
-    text-align: right; white-space: nowrap; vertical-align: middle;
+    padding: 0 9px; border-top: 1px solid var(--line-2); border-bottom: 0;
+    text-align: right; white-space: nowrap; vertical-align: middle; box-sizing: border-box;
   }
-  .pos2-tbl tfoot td.st-col {
-    background: #0c1423; text-align: left;
+  .pos2-tbl-fix th, .pos2-tbl-fix td {
+    text-align: left; padding-left: 11px; padding-right: 8px; overflow: hidden;
   }
-  .pos2-tbl th.st-col, .pos2-tbl td.st-col {
-    position: sticky; left: 0; z-index: 3; text-align: left;
-    min-width: 82px; max-width: 102px; padding-left: 11px; padding-right: 10px;
-    border-right: 1px solid rgba(148,163,184,0.16);
-    box-shadow: 4px 0 10px -4px rgba(0,0,0,0.55);
-  }
-  .pos2-tbl th.st-col { z-index: 4; background: #0c1423; }
-  .pos2-tbl td.st-col { background: #0f1726; cursor: pointer; }
+  .pos2-tbl-fix td { background: #0f1726; cursor: pointer; }
+  .pos2-tbl-fix tfoot td { background: #0c1423; cursor: default; }
   .pos2-tk { font-size: 13.5px; font-weight: 800; color: #f8fafc; line-height: 1.15; }
   .pos2-sub { display: flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 10.5px; color: var(--muted); }
   .pos2-fr { font-size: 9px; font-weight: 800; color: #05222b; background: #22d3ee; padding: 0 4px; border-radius: 3px; line-height: 1.35; }
@@ -1555,7 +1565,7 @@
 </div>
 
 <script>
-const BUILD_REV = '432-positions-hold-days';
+const BUILD_REV = '433-pos-locked-col-smooth';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -5446,7 +5456,7 @@ function isPos2DefaultOrder(order) {
 }
 function initPos2ColDrag() {
   const scrollEl = document.querySelector('#tab-pos .pos2-scroll');
-  const tbl = document.querySelector('#tab-pos .pos2-tbl');
+  const tbl = document.querySelector('#tab-pos .pos2-tbl-sc');
   if (!scrollEl || !tbl || tbl.dataset.dragInit === '1') return;
   tbl.dataset.dragInit = '1';
 
@@ -5538,9 +5548,23 @@ function initPos2ColDrag() {
     active = { key, th, ghost, dropKey: '', dropSide: 'left' };
   };
 
-  // Touch (long-press 300ms)
+  // Active-only non-passive touchmove so normal horizontal scrolling runs 100% on the compositor thread
+  const onActiveTouchMove = e => {
+    if (!active || !e.touches.length) return;
+    e.preventDefault();
+    updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+  };
+  const detachActiveTouch = () => {
+    window.removeEventListener('touchmove', onActiveTouchMove, { passive: false });
+    window.removeEventListener('touchend', onActiveTouchEnd);
+    window.removeEventListener('touchcancel', onActiveTouchCancel);
+  };
+  const onActiveTouchEnd = () => { detachActiveTouch(); finishDrag(true); };
+  const onActiveTouchCancel = () => { detachActiveTouch(); finishDrag(false); };
+
+  // Touch (long-press 300ms) — passive listeners only during normal scrolling
   tbl.addEventListener('touchstart', e => {
-    if (e.touches.length !== 1) { finishDrag(false); return; }
+    if (e.touches.length !== 1) { detachActiveTouch(); finishDrag(false); return; }
     const th = e.target.closest('thead th.pos2-drag-th');
     if (!th) return;
     startX = e.touches[0].clientX;
@@ -5549,22 +5573,20 @@ function initPos2ColDrag() {
     pressTimer = setTimeout(() => {
       pressTimer = null;
       startDrag(th, startX, startY);
+      window.addEventListener('touchmove', onActiveTouchMove, { passive: false });
+      window.addEventListener('touchend', onActiveTouchEnd, { passive: true });
+      window.addEventListener('touchcancel', onActiveTouchCancel, { passive: true });
     }, 300);
   }, { passive: true });
   tbl.addEventListener('touchmove', e => {
-    if (!e.touches.length) return;
+    if (!pressTimer || !e.touches.length) return;
     const x = e.touches[0].clientX, y = e.touches[0].clientY;
-    if (active) {
-      e.preventDefault();
-      updatePointer(x, y);
-      return;
-    }
-    if (pressTimer && Math.hypot(x - startX, y - startY) > 8) {
+    if (Math.hypot(x - startX, y - startY) > 6) {
       clearTimer();
     }
-  }, { passive: false });
-  tbl.addEventListener('touchend', () => finishDrag(true), { passive: true });
-  tbl.addEventListener('touchcancel', () => finishDrag(false), { passive: true });
+  }, { passive: true });
+  tbl.addEventListener('touchend', () => { clearTimer(); }, { passive: true });
+  tbl.addEventListener('touchcancel', () => { clearTimer(); }, { passive: true });
   tbl.addEventListener('contextmenu', e => {
     if (e.target.closest('thead th.pos2-drag-th')) e.preventDefault();
   });
@@ -5610,6 +5632,8 @@ function initPos2ColDrag() {
 }
 
 function renderPos() {
+  const _prevPosScrollEl = document.querySelector('#tab-pos .pos2-scroll');
+  const _prevPosScrollLeft = _prevPosScrollEl ? _prevPosScrollEl.scrollLeft : 0;
   const pf = STATE.snap.portfolio, open = pf.open_positions || [];
   const nav = Number(pf.nav || 100000);
   const uniq = new Set(open.map(p => p.ticker));
@@ -5726,18 +5750,18 @@ function renderPos() {
   };
 
   const theadColsHtml = colOrder.map(k => `<th class="pos2-drag-th" data-col="${k}" title="長按可拖曳調整欄位順序">${POS2_COL_LABELS[k]}</th>`).join('');
-  const tableRowsHtml = rows.map(x => {
+  const fixedRowsHtml = rows.map(x => {
     const subBadge = x.isFr
       ? `<span class="pos2-fr">FR</span>`
       : (x.isMulti ? `<span class="pos2-lot-pill">${x.lotCnt}批</span>` : '');
     return `<tr>
-      <td class="st-col" onclick="${jumpToChart(x.ticker)}" title="點此查看 ${x.ticker} K線">
+      <td onclick="${jumpToChart(x.ticker)}" title="點此查看 ${x.ticker} K線">
         <div class="pos2-tk">${x.ticker}</div>
-        <div class="pos2-sub">${x.isMulti ? '' : x.sub}${subBadge}</div>
+        <div class="pos2-sub">${x.sub}${subBadge}</div>
       </td>
-      ${colOrder.map(k => renderCell(k, x)).join('')}
     </tr>`;
   }).join('');
+  const dataRowsHtml = rows.map(x => `<tr>${colOrder.map(k => renderCell(k, x)).join('')}</tr>`).join('');
   const tfootColsHtml = colOrder.map(renderFootCell).join('');
 
   // Sector concentration (held + pending toggle)
@@ -5791,22 +5815,21 @@ function renderPos() {
       <span class="pos2-hint">長按標題可橫移${resetBtn}</span>
     </div>
     <div class="pos2-card">
-      <div class="pos2-scroll">
-        <table class="pos2-tbl">
-          <thead>
-            <tr>
-              <th class="st-col">代號</th>
-              ${theadColsHtml}
-            </tr>
-          </thead>
-          <tbody>${tableRowsHtml}</tbody>
-          <tfoot>
-            <tr>
-              <td class="st-col"><div class="pos2-tk" style="font-size:12.5px;">合計</div><div class="pos2-sub">${isLotView ? open.length + '批' : uniq.size + '檔'}</div></td>
-              ${tfootColsHtml}
-            </tr>
-          </tfoot>
-        </table>
+      <div class="pos2-split">
+        <div class="pos2-fixed">
+          <table class="pos2-tbl pos2-tbl-fix">
+            <thead><tr><th>代號</th></tr></thead>
+            <tbody>${fixedRowsHtml}</tbody>
+            <tfoot><tr><td><div class="pos2-tk" style="font-size:12.5px;">合計</div><div class="pos2-sub">${isLotView ? open.length + '批' : uniq.size + '檔'}</div></td></tr></tfoot>
+          </table>
+        </div>
+        <div class="pos2-scroll">
+          <table class="pos2-tbl pos2-tbl-sc">
+            <thead><tr>${theadColsHtml}</tr></thead>
+            <tbody>${dataRowsHtml}</tbody>
+            <tfoot><tr>${tfootColsHtml}</tr></tfoot>
+          </table>
+        </div>
       </div>
     </div>
     <div class="card">
@@ -5821,6 +5844,8 @@ function renderPos() {
       <div class="stack-bar">${stackSegs}</div>
       ${secRows}
     </div>`;
+  const _newPosScrollEl = document.querySelector('#tab-pos .pos2-scroll');
+  if (_newPosScrollEl && _prevPosScrollLeft > 0) _newPosScrollEl.scrollLeft = _prevPosScrollLeft;
   initPos2ColDrag();
 }
 
@@ -7016,7 +7041,7 @@ function initPullToRefresh() {
   }
   const inBlockedEl = el => {
     if (!el || !el.closest) return false;
-    if (el.closest('.tv-wrap, .chart-card.zoomed, .scr-splitter, .momo-modal, .momo-backdrop, input, textarea, select')) return true;
+    if (el.closest('.pos2-scroll, .tv-wrap, .chart-card.zoomed, .scr-splitter, .momo-modal, .momo-backdrop, input, textarea, select')) return true;
     const sc = el.closest('.tbl-scroll');
     if (sc && sc.scrollTop > 0) return true;
     return false;
