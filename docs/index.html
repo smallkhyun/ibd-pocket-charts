@@ -505,9 +505,35 @@
   .pm-tag.amb { color: #f2be68; background: rgba(242,190,104,0.14); border-color: rgba(242,190,104,0.36); }
   .pm-tag.blu { color: #93c5fd; background: rgba(96,165,250,0.14); border-color: rgba(96,165,250,0.36); }
   .pm-tags { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-  .pm-details { margin-top: 7px; border-top: 1px solid rgba(148,163,184,0.12); padding-top: 6px; }
-  .pm-details summary { font-size: 12px; font-weight: 700; color: #93c5fd; cursor: pointer; user-select: none; }
-  .pm-details-body { margin-top: 6px; font-size: 12.5px; color: var(--muted); line-height: 1.65; }
+  .pm-details { margin-top: 10px; border-top: 1px solid rgba(148,163,184,0.14); padding-top: 9px; }
+  .pm-details summary {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13.5px; font-weight: 700; color: #93c5fd;
+    cursor: pointer; user-select: none; padding: 4px 10px;
+    background: rgba(59,130,246,0.10); border: 1px solid rgba(96,165,250,0.28);
+    border-radius: 8px; transition: background .15s, border-color .15s;
+  }
+  .pm-details summary:hover { background: rgba(59,130,246,0.18); border-color: rgba(96,165,250,0.50); }
+  .pm-details-body {
+    margin-top: 10px; font-size: 14px; color: #e2e8f0; line-height: 1.78;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .rev-block {
+    background: rgba(15,23,42,0.58); border: 1px solid rgba(148,163,184,0.18);
+    border-left: 3px solid #60a5fa; border-radius: 10px; padding: 11px 14px;
+  }
+  .rev-block.pos { border-left-color: #34d399; }
+  .rev-block-title { font-size: 13.5px; font-weight: 800; color: #93c5fd; margin-bottom: 6px; letter-spacing: .01em; }
+  .rev-block.pos .rev-block-title { color: #6ee7b7; }
+  .rev-block-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 14px; line-height: 1.75; color: #e2e8f0; }
+  .rev-block-list li::marker { color: #60a5fa; }
+  .rev-block.pos .rev-block-list li::marker { color: #34d399; }
+  .jnl-bullets { font-size: 14px; line-height: 1.72; color: #e2e8f0; margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .jnl-bullets b { color: #f8fafc; font-weight: 700; }
+  @media (min-width: 860px) {
+    .pm-details-body, .rev-block-list, .jnl-bullets { font-size: 14.5px; line-height: 1.8; }
+    .rev-block-title { font-size: 14px; }
+  }
   .pm-next-btn {
     font-size: 11.5px; font-weight: 800; color: #93c5fd; background: rgba(59,130,246,0.16);
     border: 1px solid rgba(96,165,250,0.45); border-radius: 999px; padding: 3px 10px;
@@ -1238,7 +1264,7 @@
   .jnl-g2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
   @media (min-width: 640px) { .jnl-g2 { grid-template-columns: 1fr 1fr; } }
   .jnl-sec { background: rgba(9,15,28,.65); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; }
-  .jnl-sec-lbl { font-size: 13.5px; font-weight: 700; color: #cbd5e1; letter-spacing: .01em; }
+  .jnl-sec-lbl { font-size: 14.5px; font-weight: 800; color: #f1f5f9; letter-spacing: .01em; }
   .jnl-kv { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13.5px; padding: 5px 0; border-bottom: 1px solid rgba(148,163,184,.08); }
   .jnl-kv:last-child { border-bottom: 0; }
   .jnl-kv .k { color: #94a3b8; }
@@ -1252,7 +1278,7 @@
   @media (min-width: 860px) {
     .jnl-title { font-size: 19px; }
     .jnl-sec { padding: 16px 18px; gap: 10px; }
-    .jnl-sec-lbl { font-size: 14.5px; }
+    .jnl-sec-lbl { font-size: 15.5px; }
     .jnl-kv, .jnl-trade, .jnl-chk { font-size: 14.5px; }
     .jnl-rules, .jnl-note, .jnl-q { font-size: 15px; line-height: 1.78; }
   }
@@ -5734,18 +5760,37 @@ function renderCal() {
       : (selTrades.length
           ? selTrades.map(t => `<div class="jnl-trade"><div class="jnl-trade-top"><span style="display:inline-flex;align-items:center;gap:6px;"><span class="pill ${t.side==='BUY'?'pill-blue':'pill-red'}">${t.side}</span><b>${t.ticker}</b><span class="mut tnum">${t.qty} 股 @ $${Number(t.price||0).toFixed(2)}</span></span><span class="mut" style="font-size:13px;">${t.reason||t.tag||''}</span></div></div>`).join('')
           : '<div class="mut" style="font-size:13.5px;">當日無成交異動。</div>');
-    const rawRev = String((jEntry && jEntry.review_text) || '');
-    const revSecSplit = rawRev.split(/【持倉與新制出場】|【既有持倉】/);
-    const mktLine = revSecSplit[0] ? revSecSplit[0].replace(/^【[^】]+】/, '').trim() : '';
-    const posLine = revSecSplit[1] ? revSecSplit[1].trim() : '';
-    const sumLine = String((jEntry && jEntry.summary) || '');
+    const rawRev = String((jEntry && jEntry.review_text) || '').trim();
+    const revSections = rawRev
+      ? rawRev.split(/(?=【[^】]+】)/g).map(s => s.trim()).filter(Boolean).map(chunk => {
+          const m = chunk.match(/^【([^】]+)】([\s\S]*)$/);
+          const title = m ? m[1].trim() : '覆盤內容';
+          const body = m ? m[2].trim() : chunk;
+          const items = body.split(/[；。](?=\s*(?:\S|\())/).map(x => x.trim()).filter(Boolean);
+          return { title, body, items };
+        })
+      : [];
+    const sumLine = String((jEntry && jEntry.summary) || '').trim();
+    const shortPreview = txt => {
+      if (!txt) return '';
+      const firstClause = txt.split(/[；。]/)[0].trim();
+      return firstClause.length > 140 ? firstClause.slice(0, 140).trim() + '…' : firstClause;
+    };
+    const revDetailsHtml = revSections.length
+      ? revSections.map(sec => {
+          const isPos = /持倉|結算|出場|成交/.test(sec.title);
+          const listHtml = sec.items.length > 1
+            ? `<ul class="rev-block-list">${sec.items.map(it => `<li>${it}</li>`).join('')}</ul>`
+            : `<div style="font-size:14px;line-height:1.78;color:#e2e8f0;">${sec.body}</div>`;
+          return `<div class="rev-block${isPos ? ' pos' : ''}"><div class="rev-block-title">${sec.title}</div>${listHtml}</div>`;
+        }).join('')
+      : '';
     const reviewBullets = jEntry && (rawRev || sumLine)
       ? `<ul class="jnl-bullets">
           ${sumLine ? `<li><b>總覽：</b>${sumLine}</li>` : ''}
-          ${mktLine ? `<li><b>大盤與領袖：</b>${mktLine.slice(0, 110)}${mktLine.length > 110 ? '…' : ''}</li>` : ''}
-          ${posLine ? `<li><b>持倉異動：</b>${posLine.slice(0, 110)}${posLine.length > 110 ? '…' : ''}</li>` : ''}
+          ${revSections.map(sec => `<li><b>${sec.title}：</b>${shortPreview(sec.body)}</li>`).join('')}
         </ul>
-        ${rawRev ? `<details class="pm-details"><summary>展開完整覆盤</summary><div class="pm-details-body">${rawRev}</div></details>` : ''}`
+        ${revDetailsHtml ? `<details class="pm-details"><summary>展開完整覆盤</summary><div class="pm-details-body">${revDetailsHtml}</div></details>` : ''}`
       : '<div class="jnl-note">此日期尚未寫入 AI 覆盤筆記。</div>';
     const lessonsHtml = jEntry && jEntry.lessons_learned && jEntry.lessons_learned.length
       ? `<div class="jnl-note"><b>教訓：</b>${jEntry.lessons_learned.join(' ')}</div>` : '';
