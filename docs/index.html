@@ -3066,18 +3066,41 @@ function initScrSplitter() {
   const layout = document.getElementById('scrLayout');
   if (!bar || !layout) return;
   let dragging = false, isDeskDrag = false, startPos = 0, startPx = 0, totalSize = 1;
-  const syncChartFit = () => {
+  let _fitRaf = 0;
+  const doChartFit = () => {
+    _fitRaf = 0;
     const card = document.getElementById('chartCard');
     const el = document.getElementById('tvCanvas');
+    const atrxEl = document.getElementById('atrxCanvas');
     if (card) card.classList.toggle('narrow', window.innerWidth >= 960 && card.clientWidth > 0 && card.clientWidth < 340);
     if (tvChart && el && el.clientWidth > 0 && el.clientHeight > 0) {
-      try { tvChart.resize(el.clientWidth, el.clientHeight); } catch(_) {}
+      try { tvChart.applyOptions({ width: el.clientWidth, height: el.clientHeight }); } catch(_) {}
+      const n = STATE.lastBarCount || 0;
+      if (n > 0) {
+        const pad = calcRightPad(n, el.clientWidth);
+        const rng = { from: -1, to: n - 1 + pad };
+        try { tvChart.timeScale().setVisibleLogicalRange(rng); } catch(_) {}
+        if (atrxChart && atrxEl && atrxEl.clientWidth > 0 && atrxEl.clientHeight > 0) {
+          try { atrxChart.applyOptions({ width: atrxEl.clientWidth, height: atrxEl.clientHeight }); } catch(_) {}
+          try { atrxChart.timeScale().setVisibleLogicalRange(rng); } catch(_) {}
+        }
+      }
+    } else if (atrxChart && atrxEl && atrxEl.clientWidth > 0 && atrxEl.clientHeight > 0) {
+      try { atrxChart.applyOptions({ width: atrxEl.clientWidth, height: atrxEl.clientHeight }); } catch(_) {}
     }
     const tight = el && ((el.clientHeight > 0 && el.clientHeight < 155) || (el.clientWidth > 0 && el.clientWidth < 300));
-    ['bpTag','slTag','rsTip','volBadge'].forEach(id => {
-      const node = document.getElementById(id);
-      if (node && tight) node.style.display = 'none';
-    });
+    if (tight) {
+      ['bpTag','slTag','rsTip','volBadge'].forEach(id => {
+        const node = document.getElementById(id);
+        if (node) node.style.display = 'none';
+      });
+    } else if (typeof STATE.syncOverlays === 'function') {
+      try { STATE.syncOverlays(); } catch(_) {}
+    }
+  };
+  const syncChartFit = () => {
+    if (_fitRaf) cancelAnimationFrame(_fitRaf);
+    _fitRaf = requestAnimationFrame(doChartFit);
   };
   const applyPct = pct => {
     const clamped = Math.max(15, Math.min(82, pct));
@@ -3994,8 +4017,19 @@ function mountTv() {
     if (atrxByTime && atrxByTime.has(param.time)) setAtrxHud(atrxByTime.get(param.time));
   });
   if (typeof ResizeObserver !== 'undefined') {
+    let _lastRoW = el.clientWidth || 0;
     tvRo = new ResizeObserver(() => {
-      if (tvChart && el.clientWidth > 0 && el.clientHeight > 0) { tvChart.applyOptions({ width:el.clientWidth, height:el.clientHeight }); syncOverlays(); }
+      if (!tvChart || el.clientWidth <= 0 || el.clientHeight <= 0) return;
+      const nw = el.clientWidth, nh = el.clientHeight;
+      tvChart.applyOptions({ width: nw, height: nh });
+      if (Math.abs(nw - _lastRoW) >= 4 && STATE.lastBarCount > 0) {
+        _lastRoW = nw;
+        const pad = calcRightPad(STATE.lastBarCount, nw);
+        const rng = { from: -1, to: STATE.lastBarCount - 1 + pad };
+        try { tvChart.timeScale().setVisibleLogicalRange(rng); } catch(_) {}
+        if (atrxChart) { try { atrxChart.timeScale().setVisibleLogicalRange(rng); } catch(_) {} }
+      }
+      syncOverlays();
     });
     tvRo.observe(el);
   }
