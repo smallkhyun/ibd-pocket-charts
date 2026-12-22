@@ -931,6 +931,19 @@ def main() -> None:
             "t5_blackout": t5_blackout,
             "passed_12_rules": len(fails) == 0,
             "mm_pass": bool(r.get("mm_7") and rs_score >= 70),
+            "rel_tight": (
+                round(float(r["rmv_5"]) / float(r["atr21_pct"]), 3)
+                if r.get("rmv_5") is not None and r.get("atr21_pct") and float(r["atr21_pct"]) > 0
+                else None
+            ),
+            "mm_tight_pass": bool(
+                r.get("mm_7")
+                and rs_score >= 70
+                and r.get("rmv_5") is not None
+                and r.get("atr21_pct")
+                and float(r["atr21_pct"]) > 0
+                and (float(r["rmv_5"]) / float(r["atr21_pct"])) <= 0.8
+            ),
             "vcp_pass": bool(
                 r.get("vcp_valid")
                 and r["dist_50s_pct"] >= 0.0
