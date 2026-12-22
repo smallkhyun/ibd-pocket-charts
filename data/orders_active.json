@@ -7,10 +7,10 @@
     "buy_orders": 2,
     "tp_orders": 8,
     "sl_orders": 8,
-    "planned_new_exposure": 14950.48,
-    "planned_new_exposure_pct": 14.89,
-    "planned_new_heat": 1017.54,
-    "planned_new_heat_pct": 1.01
+    "planned_new_exposure": 9772.92,
+    "planned_new_exposure_pct": 9.74,
+    "planned_new_heat": 684.12,
+    "planned_new_heat_pct": 0.68
   },
   "orders": [
     {
@@ -259,31 +259,7 @@
       "initial_sl": 195.4,
       "status": "PENDING",
       "tag": "AI新倉",
-      "note": "觸價 8.90 限價 9.10｜硬止損 6.37 (-6.98% vs 限價)｜MIN(2R,+10%) 減半 3.01｜曝險 3.74% / 風險 0.261%（黃燈 Catch-Up 4 檔｜自選優先｜距買點 0.00% 量縮測箱頂｜ATRX 2.65｜RS 98 創高｜EPS +800% / 營收 +46.1%）"
-    },
-    {
-      "date": "2026-12-22",
-      "ticker": "CMBT",
-      "order_type": "BUY_STP_LMT",
-      "qty": 182,
-      "trigger": 20.15,
-      "limit_price": 20.25,
-      "initial_sl": 18.84,
-      "status": "PENDING",
-      "tag": "AI新倉",
-      "note": "觸價 0.15 限價 0.25｜硬止損 8.84 (-6.96% vs 限價)｜MIN(2R,+10%) 減半 2.28｜曝險 3.67% / 風險 0.256%（黃燈 Catch-Up 4 檔｜距買點 -0.40%｜航運運輸｜ATR 3.26%｜RS 98｜EPS +1743% / 營收 +76.8%）"
-    },
-    {
-      "date": "2026-12-22",
-      "ticker": "U",
-      "order_type": "BUY_STP_LMT",
-      "qty": 66,
-      "trigger": 54.23,
-      "limit_price": 54.5,
-      "initial_sl": 50.69,
-      "status": "PENDING",
-      "tag": "AI新倉",
-      "note": "觸價 $54.23 限價 $54.50｜硬止損 $50.69 (-6.99% vs 限價)｜MIN(2R,+10%) 減半 $59.95｜曝險 3.58% / 風險 0.251%（黃燈 Catch-Up 4 檔｜對齊收盤 $54.13 + $0.10｜買點 $53.96｜爆量 +60% 突破｜ATRX 2.65｜RS 98｜EPS +183% / 營收 +32.2%）"
+      "note": "觸價 $209.06 限價 $210.11｜硬止損 $195.40 (-6.53% vs 觸價 / -7.00% vs 限價)｜MIN(2R,+10%) 減半 $231.12｜預估曝險 4.60% / 風險 0.322%（黃燈解鎖常態檔｜通過12條規則｜Base 1｜RS 95｜EPS +50.3% / 營收 +34.9%｜突破才成交）"
     }
   ],
   "skipped_candidates": [
@@ -304,5 +280,5 @@
       "reason": "距買點 -5.94% 且帳上已有資安 L12 FTNT"
     }
   ],
-  "sha256": "9a2078f3ece99abf711291680600ce3e8d48d873fbd5791ad2cf10deee8c0ec6"
+  "sha256": "8d10ee150c639aa3e5443c0469f82614179da1253be30b5bbd0b0bf72c7f5511"
 }
