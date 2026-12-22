@@ -157,6 +157,37 @@
     }
     .side-zoom-btn:hover { color: #f8fafc; border-color: rgba(96,165,250,0.55); background: rgba(96,165,250,0.14); }
     .side-zoom-tag { font-size: 11px; font-weight: 700; color: #60a5fa; font-variant-numeric: tabular-nums; }
+    .pz-edge, .pz-corner { display: block; position: fixed; z-index: 900; opacity: 0; transition: opacity .15s ease; touch-action: none; }
+    .pz-corner { width: 18px; height: 18px; z-index: 905; }
+    .pz-corner[data-pz="tl"] { top: 0; left: 0; cursor: nwse-resize; }
+    .pz-corner[data-pz="tr"] { top: 0; right: 0; cursor: nesw-resize; }
+    .pz-corner[data-pz="bl"] { bottom: 0; left: 0; cursor: nesw-resize; }
+    .pz-corner[data-pz="br"] { bottom: 0; right: 0; cursor: nwse-resize; }
+    .pz-corner::after { content: ""; position: absolute; width: 11px; height: 11px; border-color: rgba(96,165,250,0.9); border-style: solid; border-width: 0; filter: drop-shadow(0 0 4px rgba(59,130,246,0.65)); }
+    .pz-corner[data-pz="tl"]::after { top: 3px; left: 3px; border-top-width: 2.5px; border-left-width: 2.5px; border-top-left-radius: 3px; }
+    .pz-corner[data-pz="tr"]::after { top: 3px; right: 3px; border-top-width: 2.5px; border-right-width: 2.5px; border-top-right-radius: 3px; }
+    .pz-corner[data-pz="bl"]::after { bottom: 3px; left: 3px; border-bottom-width: 2.5px; border-left-width: 2.5px; border-bottom-left-radius: 3px; }
+    .pz-corner[data-pz="br"]::after { bottom: 3px; right: 3px; border-bottom-width: 2.5px; border-right-width: 2.5px; border-bottom-right-radius: 3px; }
+    .pz-edge[data-pz="t"] { top: 0; left: 18px; right: 18px; height: 6px; cursor: ns-resize; }
+    .pz-edge[data-pz="b"] { bottom: 0; left: 18px; right: 18px; height: 6px; cursor: ns-resize; }
+    .pz-edge[data-pz="l"] { left: 0; top: 18px; bottom: 18px; width: 6px; cursor: ew-resize; }
+    .pz-edge[data-pz="r"] { right: 0; top: 18px; bottom: 18px; width: 6px; cursor: ew-resize; }
+    .pz-edge::after { content: ""; position: absolute; background: rgba(96,165,250,0.55); box-shadow: 0 0 6px rgba(59,130,246,0.45); }
+    .pz-edge[data-pz="t"]::after { top: 0; left: 0; right: 0; height: 2.5px; }
+    .pz-edge[data-pz="b"]::after { bottom: 0; left: 0; right: 0; height: 2.5px; }
+    .pz-edge[data-pz="l"]::after { left: 0; top: 0; bottom: 0; width: 2.5px; }
+    .pz-edge[data-pz="r"]::after { right: 0; top: 0; bottom: 0; width: 2.5px; }
+    .pz-edge:hover, .pz-corner:hover, .pz-edge.active, .pz-corner.active { opacity: 1; }
+    body.pz-no-handles .pz-edge, body.pz-no-handles .pz-corner { display: none !important; }
+    body.pz-dragging { user-select: none !important; -webkit-user-select: none !important; }
+    .pz-hud {
+      display: block; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      z-index: 950; pointer-events: none; opacity: 0; transition: opacity .14s ease;
+      background: rgba(15,23,42,0.92); border: 1px solid rgba(96,165,250,0.65);
+      color: #f8fafc; padding: 9px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 700;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.55); font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .pz-hud.show { opacity: 1; }
     .d-top {
       display: flex; align-items: baseline; justify-content: space-between;
       padding: 10px 16px 9px; border-bottom: 1px solid var(--line);
@@ -1183,10 +1214,20 @@
     .jnl-kv, .jnl-trade, .jnl-chk { font-size: 14.5px; }
     .jnl-rules, .jnl-note, .jnl-q { font-size: 15px; line-height: 1.78; }
   }
+  @media (max-width: 859px) { .pz-edge, .pz-corner, .pz-hud { display: none !important; } }
 </style>
 </head>
 <body>
 <div class="ptr-bar" id="ptrBar" aria-hidden="true"><span class="ptr-ico" id="ptrIco">↓</span><span id="ptrTxt">下拉重新整理</span></div>
+<div class="pz-corner" data-pz="tl" title="拖拉對角縮放（雙擊還原預設）"></div>
+<div class="pz-corner" data-pz="tr" title="拖拉對角縮放（雙擊還原預設）"></div>
+<div class="pz-corner" data-pz="bl" title="拖拉對角縮放（雙擊還原預設）"></div>
+<div class="pz-corner" data-pz="br" title="拖拉對角縮放（雙擊還原預設）"></div>
+<div class="pz-edge" data-pz="t" title="拖拉縮放整頁（雙擊還原預設）"></div>
+<div class="pz-edge" data-pz="b" title="拖拉縮放整頁（雙擊還原預設）"></div>
+<div class="pz-edge" data-pz="l" title="拖拉縮放整頁（雙擊還原預設）"></div>
+<div class="pz-edge" data-pz="r" title="拖拉縮放整頁（雙擊還原預設）"></div>
+<div class="pz-hud" id="pzHud" aria-hidden="true"></div>
 <div class="app">
   <!-- Desktop Sidebar -->
   <aside class="side">
@@ -3079,17 +3120,18 @@ function renderScr() {
   }
 }
 function getPageZoomCfg() {
-  const def = { sm: 82, lg: 100, bpW: 1360, bpH: 820, mode: 'auto' };
+  const def = { sm: 82, lg: 100, bpW: 1360, bpH: 820, mode: 'auto', handles: true };
   try {
     const raw = localStorage.getItem('pm_desk_page_zoom_cfg');
     if (raw) {
       const o = JSON.parse(raw);
       return {
-        sm: isFinite(Number(o.sm)) ? Math.max(55, Math.min(110, Math.round(Number(o.sm)))) : def.sm,
-        lg: isFinite(Number(o.lg)) ? Math.max(60, Math.min(120, Math.round(Number(o.lg)))) : def.lg,
+        sm: isFinite(Number(o.sm)) ? Math.max(50, Math.min(125, Math.round(Number(o.sm)))) : def.sm,
+        lg: isFinite(Number(o.lg)) ? Math.max(50, Math.min(125, Math.round(Number(o.lg)))) : def.lg,
         bpW: isFinite(Number(o.bpW)) ? Math.max(960, Math.min(1920, Math.round(Number(o.bpW)))) : def.bpW,
         bpH: isFinite(Number(o.bpH)) ? Math.max(600, Math.min(1200, Math.round(Number(o.bpH)))) : def.bpH,
-        mode: (o.mode === 'sm' || o.mode === 'lg') ? o.mode : 'auto',
+        mode: (o.mode === 'sm' || o.mode === 'lg' || o.mode === 'fluid') ? o.mode : 'auto',
+        handles: o.handles === false ? false : true,
       };
     }
   } catch(_) {}
@@ -3097,11 +3139,12 @@ function getPageZoomCfg() {
 }
 function savePageZoomCfg(cfg) {
   const clean = {
-    sm: Math.max(55, Math.min(110, Math.round(Number(cfg.sm) || 82))),
-    lg: Math.max(60, Math.min(120, Math.round(Number(cfg.lg) || 100))),
+    sm: Math.max(50, Math.min(125, Math.round(Number(cfg.sm) || 82))),
+    lg: Math.max(50, Math.min(125, Math.round(Number(cfg.lg) || 100))),
     bpW: Math.max(960, Math.min(1920, Math.round(Number(cfg.bpW) || 1360))),
     bpH: Math.max(600, Math.min(1200, Math.round(Number(cfg.bpH) || 820))),
-    mode: (cfg.mode === 'sm' || cfg.mode === 'lg') ? cfg.mode : 'auto',
+    mode: (cfg.mode === 'sm' || cfg.mode === 'lg' || cfg.mode === 'fluid') ? cfg.mode : 'auto',
+    handles: cfg.handles === false ? false : true,
   };
   try { localStorage.setItem('pm_desk_page_zoom_cfg', JSON.stringify(clean)); } catch(_) {}
   return clean;
@@ -3113,32 +3156,137 @@ function getRealDeskViewport() {
     h: Math.round(window.innerHeight * z),
   };
 }
+function _setPageZoomPct(pct, badgeText) {
+  const clamped = Math.max(50, Math.min(125, Math.round(Number(pct) || 100)));
+  window._activePageZoom = clamped;
+  document.documentElement.style.zoom = (clamped === 100) ? '' : (clamped / 100).toFixed(2);
+  const badge = document.getElementById('sideZoomBadge');
+  if (badge && badgeText) badge.textContent = badgeText;
+  return clamped;
+}
 function applyPageZoom(cfgOverride) {
   const cfg = cfgOverride || getPageZoomCfg();
+  document.body.classList.toggle('pz-no-handles', cfg.handles === false);
   const vp = getRealDeskViewport();
   const isDesk = vp.w >= 860;
-  const badge = document.getElementById('sideZoomBadge');
   if (!isDesk) {
-    window._activePageZoom = 100;
-    document.documentElement.style.zoom = '';
-    if (badge) badge.textContent = '100%';
+    _setPageZoomPct(100, '100%');
     return 100;
   }
-  const isSmall = cfg.mode === 'sm' ? true : (cfg.mode === 'lg' ? false : (vp.w < cfg.bpW || vp.h < cfg.bpH));
-  const pct = isSmall ? cfg.sm : cfg.lg;
-  window._activePageZoom = pct;
-  document.documentElement.style.zoom = (pct === 100) ? '' : (pct / 100).toFixed(2);
-  if (badge) {
-    const tag = isSmall ? '小' : '大';
-    badge.textContent = `${tag} ${pct}%`;
+  let pct;
+  let tag;
+  if (cfg.mode === 'fluid') {
+    pct = Math.max(55, Math.min(115, Math.round(Math.min(vp.w / 1440, vp.h / 900) * 100)));
+    tag = '流體';
+  } else {
+    const isSmall = cfg.mode === 'sm' ? true : (cfg.mode === 'lg' ? false : (vp.w < cfg.bpW || vp.h < cfg.bpH));
+    pct = isSmall ? cfg.sm : cfg.lg;
+    tag = cfg.mode === 'sm' ? '鎖小' : (cfg.mode === 'lg' ? '鎖大' : (isSmall ? '小' : '大'));
   }
+  _setPageZoomPct(pct, `${tag} ${pct}%`);
   if (typeof window._syncScrChartFit === 'function') window._syncScrChartFit();
   return pct;
+}
+function initPageZoomHandles() {
+  if (window._pzHandlesInit) return;
+  window._pzHandlesInit = true;
+  const hud = document.getElementById('pzHud');
+  let hudTimer = null;
+  const showHud = (txt, autoHideMs) => {
+    if (!hud) return;
+    hud.textContent = txt;
+    hud.classList.add('show');
+    if (hudTimer) { clearTimeout(hudTimer); hudTimer = null; }
+    if (autoHideMs > 0) {
+      hudTimer = setTimeout(() => hud.classList.remove('show'), autoHideMs);
+    }
+  };
+  const handles = document.querySelectorAll('.pz-edge, .pz-corner');
+  handles.forEach(el => {
+    const dir = el.getAttribute('data-pz') || 'br';
+    el.addEventListener('dblclick', e => {
+      e.preventDefault();
+      const cfg = getPageZoomCfg();
+      const vp = getRealDeskViewport();
+      if (vp.w < 860) return;
+      if (cfg.mode === 'fluid') {
+        const pct = applyPageZoom(cfg);
+        showHud(`流體跟隨視窗 ${pct}%`, 1200);
+        return;
+      }
+      const isSmall = cfg.mode === 'sm' ? true : (cfg.mode === 'lg' ? false : (vp.w < cfg.bpW || vp.h < cfg.bpH));
+      if (isSmall) cfg.sm = 82; else cfg.lg = 100;
+      const saved = savePageZoomCfg(cfg);
+      const pct = applyPageZoom(saved);
+      showHud(`已還原${isSmall ? '小視窗' : '大視窗'}預設 ${pct}%`, 1200);
+    });
+    el.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      const vp = getRealDeskViewport();
+      if (vp.w < 860) return;
+      e.preventDefault();
+      const startX = e.screenX;
+      const startY = e.screenY;
+      const startPct = Number(window._activePageZoom || 100);
+      const refSpan = Math.max(420, Math.min(vp.w, vp.h) * 0.72);
+      let lastPct = startPct;
+      let moved = false;
+      el.classList.add('active');
+      document.body.classList.add('pz-dragging');
+      try { el.setPointerCapture(e.pointerId); } catch(_) {}
+      showHud(`對角縮放 ${startPct}% · 往內縮小／往外放大`, 0);
+      const onMove = ev => {
+        const dx = ev.screenX - startX;
+        const dy = ev.screenY - startY;
+        if (!moved && Math.hypot(dx, dy) >= 3) moved = true;
+        if (!moved) return;
+        let inward = 0;
+        if (dir === 'tl') inward = (dx + dy) * 0.5;
+        else if (dir === 'tr') inward = (-dx + dy) * 0.5;
+        else if (dir === 'bl') inward = (dx - dy) * 0.5;
+        else if (dir === 'br') inward = (-dx - dy) * 0.5;
+        else if (dir === 'l') inward = dx;
+        else if (dir === 'r') inward = -dx;
+        else if (dir === 't') inward = dy;
+        else if (dir === 'b') inward = -dy;
+        const deltaPct = Math.round((-inward / refSpan) * 100);
+        const nextPct = Math.max(50, Math.min(125, startPct + deltaPct));
+        if (nextPct !== lastPct) {
+          lastPct = nextPct;
+          _setPageZoomPct(nextPct, `縮放 ${nextPct}%`);
+          showHud(`對角縮放 ${nextPct}% · 雙擊邊角還原`, 0);
+        }
+      };
+      const onUp = () => {
+        el.classList.remove('active');
+        document.body.classList.remove('pz-dragging');
+        el.removeEventListener('pointermove', onMove);
+        el.removeEventListener('pointerup', onUp);
+        el.removeEventListener('pointercancel', onUp);
+        try { if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId); } catch(_) {}
+        if (moved && lastPct !== startPct) {
+          const cfg = getPageZoomCfg();
+          const curVp = getRealDeskViewport();
+          if (cfg.mode === 'fluid') cfg.mode = 'auto';
+          const isSmall = cfg.mode === 'sm' ? true : (cfg.mode === 'lg' ? false : (curVp.w < cfg.bpW || curVp.h < cfg.bpH));
+          if (isSmall) cfg.sm = lastPct; else cfg.lg = lastPct;
+          const saved = savePageZoomCfg(cfg);
+          applyPageZoom(saved);
+          showHud(`已儲存${isSmall ? '小視窗' : '大視窗'}縮放 ${lastPct}%`, 1200);
+        } else {
+          if (hud) hud.classList.remove('show');
+        }
+      };
+      el.addEventListener('pointermove', onMove);
+      el.addEventListener('pointerup', onUp);
+      el.addEventListener('pointercancel', onUp);
+    });
+  });
 }
 function openPageZoomModal() {
   const orig = getPageZoomCfg();
   const vp = getRealDeskViewport();
-  let draft = { sm: orig.sm, lg: orig.lg, bpW: orig.bpW, bpH: orig.bpH, mode: orig.mode };
+  let draft = { sm: orig.sm, lg: orig.lg, bpW: orig.bpW, bpH: orig.bpH, mode: orig.mode, handles: orig.handles };
   const old = document.getElementById('uiDlgOverlay');
   if (old) old.remove();
   const ov = document.createElement('div');
@@ -3147,25 +3295,26 @@ function openPageZoomModal() {
   const card = document.createElement('div');
   card.setAttribute('role', 'dialog');
   card.setAttribute('aria-modal', 'true');
-  card.style.cssText = 'width:100%;max-width:430px;background:#111927;border:1px solid #263449;border-radius:12px;padding:18px 18px 14px;color:#f8fafc;box-shadow:0 18px 40px rgba(0,0,0,.55);font-family:inherit;';
+  card.style.cssText = 'width:100%;max-width:440px;background:#111927;border:1px solid #263449;border-radius:12px;padding:18px 18px 14px;color:#f8fafc;box-shadow:0 18px 40px rgba(0,0,0,.55);font-family:inherit;';
   const autoIsSmall = vp.w < draft.bpW || vp.h < draft.bpH;
   card.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
       <div style="font-size:15px;font-weight:700;color:#f8fafc;">整頁畫面縮放比例設定</div>
       <span style="font-size:11.5px;padding:2px 8px;border-radius:99px;background:#172133;border:1px solid #2b3c57;color:#93c5fd;">視窗 ${vp.w}×${vp.h}</span>
     </div>
-    <div style="font-size:12px;color:#94a3b8;line-height:1.45;margin-bottom:12px;">將整個網頁畫面（左側選單、選股表單與 K 棒圖）對角等比縮放；可依視窗大小自動切換，或手動鎖定小視窗／大視窗比例。</div>
-    <div style="display:flex;gap:6px;margin-bottom:12px;">
-      <button type="button" class="wl-sec-btn" data-zmode="auto" style="flex:1;padding:6px 0;font-size:12px;">自動偵測 (${autoIsSmall?'小視窗':'大視窗'})</button>
-      <button type="button" class="wl-sec-btn" data-zmode="sm" style="flex:1;padding:6px 0;font-size:12px;">強制小視窗</button>
-      <button type="button" class="wl-sec-btn" data-zmode="lg" style="flex:1;padding:6px 0;font-size:12px;">強制大視窗</button>
+    <div style="font-size:12px;color:#94a3b8;line-height:1.45;margin-bottom:12px;">將整個網頁畫面對角等比縮放；可直接拖拉畫面四邊或四個角落自由縮放（雙擊邊角還原），或切換流體跟隨視窗大小。</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;">
+      <button type="button" class="wl-sec-btn" data-zmode="auto" style="padding:6px 0;font-size:12px;">自動偵測 (${autoIsSmall?'小視窗':'大視窗'})</button>
+      <button type="button" class="wl-sec-btn" data-zmode="fluid" style="padding:6px 0;font-size:12px;">流體跟隨視窗</button>
+      <button type="button" class="wl-sec-btn" data-zmode="sm" style="padding:6px 0;font-size:12px;">強制小視窗</button>
+      <button type="button" class="wl-sec-btn" data-zmode="lg" style="padding:6px 0;font-size:12px;">強制大視窗</button>
     </div>
     <div id="dlgZSmBox" style="background:#0d1422;border:1px solid #1f2b3d;border-radius:10px;padding:11px 12px;margin-bottom:10px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px;">
         <span style="font-weight:700;color:#e2e8f0;">小視窗縮放比例 <span style="font-size:11px;font-weight:500;color:#94a3b8;">(&lt;1360px 或高&lt;820px)</span></span>
         <span id="dlgZSmVal" style="font-weight:700;color:#60a5fa;font-variant-numeric:tabular-nums;">${draft.sm}%</span>
       </div>
-      <input id="dlgZSmRange" type="range" min="55" max="110" step="1" value="${draft.sm}" style="width:100%;accent-color:#3b82f6;cursor:pointer;">
+      <input id="dlgZSmRange" type="range" min="50" max="125" step="1" value="${draft.sm}" style="width:100%;accent-color:#3b82f6;cursor:pointer;">
       <div style="display:flex;gap:5px;margin-top:6px;">
         <button type="button" class="wl-sec-btn" data-zpre-sm="70">70%</button>
         <button type="button" class="wl-sec-btn" data-zpre-sm="75">75%</button>
@@ -3174,12 +3323,12 @@ function openPageZoomModal() {
         <button type="button" class="wl-sec-btn" data-zpre-sm="90">90%</button>
       </div>
     </div>
-    <div id="dlgZLgBox" style="background:#0d1422;border:1px solid #1f2b3d;border-radius:10px;padding:11px 12px;margin-bottom:14px;">
+    <div id="dlgZLgBox" style="background:#0d1422;border:1px solid #1f2b3d;border-radius:10px;padding:11px 12px;margin-bottom:10px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px;">
         <span style="font-weight:700;color:#e2e8f0;">大視窗縮放比例 <span style="font-size:11px;font-weight:500;color:#94a3b8;">(≥1360×820)</span></span>
         <span id="dlgZLgVal" style="font-weight:700;color:#60a5fa;font-variant-numeric:tabular-nums;">${draft.lg}%</span>
       </div>
-      <input id="dlgZLgRange" type="range" min="60" max="120" step="1" value="${draft.lg}" style="width:100%;accent-color:#3b82f6;cursor:pointer;">
+      <input id="dlgZLgRange" type="range" min="50" max="125" step="1" value="${draft.lg}" style="width:100%;accent-color:#3b82f6;cursor:pointer;">
       <div style="display:flex;gap:5px;margin-top:6px;">
         <button type="button" class="wl-sec-btn" data-zpre-lg="80">80%</button>
         <button type="button" class="wl-sec-btn" data-zpre-lg="85">85%</button>
@@ -3188,6 +3337,10 @@ function openPageZoomModal() {
         <button type="button" class="wl-sec-btn" data-zpre-lg="100">100%</button>
       </div>
     </div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#cbd5e1;margin-bottom:14px;cursor:pointer;user-select:none;">
+      <input id="dlgZHandles" type="checkbox" ${draft.handles ? 'checked' : ''} style="accent-color:#3b82f6;width:15px;height:15px;cursor:pointer;">
+      <span>啟用四周邊角自由拖拉對角縮放（滑鼠移至螢幕四邊／四角顯示）</span>
+    </label>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
       <button type="button" id="dlgZReset" style="background:#172133;border:1px solid #263449;color:#94a3b8;border-radius:8px;padding:7px 12px;font-size:12.5px;cursor:pointer;">重設預設</button>
       <div style="display:flex;gap:8px;">
@@ -3203,14 +3356,19 @@ function openPageZoomModal() {
   const lgLbl = card.querySelector('#dlgZLgVal');
   const smBox = card.querySelector('#dlgZSmBox');
   const lgBox = card.querySelector('#dlgZLgBox');
+  const hChk = card.querySelector('#dlgZHandles');
   const syncUi = () => {
     smInp.value = draft.sm;
     lgInp.value = draft.lg;
     smLbl.textContent = draft.sm + '%';
     lgLbl.textContent = draft.lg + '%';
+    hChk.checked = draft.handles !== false;
+    const isFluid = draft.mode === 'fluid';
     const actSmall = draft.mode === 'sm' ? true : (draft.mode === 'lg' ? false : autoIsSmall);
-    smBox.style.borderColor = actSmall ? '#3b82f6' : '#1f2b3d';
-    lgBox.style.borderColor = !actSmall ? '#3b82f6' : '#1f2b3d';
+    smBox.style.opacity = isFluid ? '0.52' : '1';
+    lgBox.style.opacity = isFluid ? '0.52' : '1';
+    smBox.style.borderColor = (!isFluid && actSmall) ? '#3b82f6' : '#1f2b3d';
+    lgBox.style.borderColor = (!isFluid && !actSmall) ? '#3b82f6' : '#1f2b3d';
     card.querySelectorAll('[data-zmode]').forEach(b => {
       b.classList.toggle('active', b.getAttribute('data-zmode') === draft.mode);
     });
@@ -3220,13 +3378,14 @@ function openPageZoomModal() {
     b.onclick = () => { draft.mode = b.getAttribute('data-zmode'); syncUi(); };
   });
   card.querySelectorAll('[data-zpre-sm]').forEach(b => {
-    b.onclick = () => { draft.sm = Number(b.getAttribute('data-zpre-sm')); syncUi(); };
+    b.onclick = () => { draft.sm = Number(b.getAttribute('data-zpre-sm')); if (draft.mode === 'fluid') draft.mode = 'auto'; syncUi(); };
   });
   card.querySelectorAll('[data-zpre-lg]').forEach(b => {
-    b.onclick = () => { draft.lg = Number(b.getAttribute('data-zpre-lg')); syncUi(); };
+    b.onclick = () => { draft.lg = Number(b.getAttribute('data-zpre-lg')); if (draft.mode === 'fluid') draft.mode = 'auto'; syncUi(); };
   });
-  smInp.oninput = () => { draft.sm = Number(smInp.value); syncUi(); };
-  lgInp.oninput = () => { draft.lg = Number(lgInp.value); syncUi(); };
+  smInp.oninput = () => { draft.sm = Number(smInp.value); if (draft.mode === 'fluid') draft.mode = 'auto'; syncUi(); };
+  lgInp.oninput = () => { draft.lg = Number(lgInp.value); if (draft.mode === 'fluid') draft.mode = 'auto'; syncUi(); };
+  hChk.onchange = () => { draft.handles = !!hChk.checked; syncUi(); };
   let done = false;
   const close = (revert) => {
     if (done) return;
@@ -3236,13 +3395,13 @@ function openPageZoomModal() {
     if (revert) applyPageZoom(orig);
   };
   const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(true); } };
-  card.querySelector('#dlgZReset').onclick = () => { draft = { sm: 82, lg: 100, bpW: 1360, bpH: 820, mode: 'auto' }; syncUi(); };
+  card.querySelector('#dlgZReset').onclick = () => { draft = { sm: 82, lg: 100, bpW: 1360, bpH: 820, mode: 'auto', handles: true }; syncUi(); };
   card.querySelector('#dlgZCancel').onclick = () => close(true);
   card.querySelector('#dlgZSave').onclick = () => {
     const saved = savePageZoomCfg(draft);
     applyPageZoom(saved);
     close(false);
-    showWlToast(`已套用整頁縮放｜小視窗 ${saved.sm}%・大視窗 ${saved.lg}%`);
+    showWlToast(saved.mode === 'fluid' ? '已切換為流體跟隨視窗縮放' : `已套用整頁縮放｜小視窗 ${saved.sm}%・大視窗 ${saved.lg}%`);
   };
   ov.onclick = (e) => { if (e.target === ov) close(true); };
   document.addEventListener('keydown', onKey);
@@ -6486,6 +6645,7 @@ document.addEventListener('keydown', e => {
   }
 });
 applyPageZoom();
+initPageZoomHandles();
 setTab(getSavedTab());
 initPullToRefresh();
 boot();
