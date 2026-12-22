@@ -1342,9 +1342,73 @@ function getCfLiveUrl() {
   try { return (localStorage.getItem('pm_cf_proxy_url') || CF_LIVE_DEFAULT_URL).trim().replace(/\/+$/, ''); }
   catch (e) { return CF_LIVE_DEFAULT_URL; }
 }
-function configureCfLiveUrl() {
+function _uiOpenDialog(opts) {
+  return new Promise(resolve => {
+    const old = document.getElementById('uiDlgOverlay');
+    if (old) old.remove();
+    const ov = document.createElement('div');
+    ov.id = 'uiDlgOverlay';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(4,9,20,.72);display:flex;align-items:center;justify-content:center;padding:16px;';
+    const card = document.createElement('div');
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-modal', 'true');
+    card.style.cssText = 'width:100%;max-width:400px;background:#111927;border:1px solid #263449;border-radius:12px;padding:18px 18px 14px;color:#f8fafc;box-shadow:0 18px 40px rgba(0,0,0,.55);font-family:inherit;';
+    const msg = document.createElement('div');
+    msg.textContent = opts.message || '';
+    msg.style.cssText = 'font-size:14.5px;line-height:1.5;margin-bottom:12px;color:#e2e8f0;';
+    card.appendChild(msg);
+    let inp = null;
+    if (opts.mode === 'prompt') {
+      inp = document.createElement('input');
+      inp.type = 'text';
+      inp.value = opts.defaultValue || '';
+      inp.placeholder = opts.placeholder || '';
+      inp.style.cssText = 'width:100%;box-sizing:border-box;background:#0b1120;border:1px solid #334155;border-radius:8px;padding:9px 11px;color:#f8fafc;font-size:14px;outline:none;margin-bottom:14px;';
+      card.appendChild(inp);
+    }
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;justify-content:flex-end;gap:8px;';
+    const btnCancel = document.createElement('button');
+    btnCancel.type = 'button';
+    btnCancel.textContent = '取消';
+    btnCancel.style.cssText = 'background:#172133;border:1px solid #263449;color:#cbd5e1;border-radius:8px;padding:7px 14px;font-size:13.5px;cursor:pointer;';
+    const btnOk = document.createElement('button');
+    btnOk.type = 'button';
+    btnOk.textContent = opts.okText || '確定';
+    btnOk.style.cssText = 'border:none;color:#ffffff;border-radius:8px;padding:7px 16px;font-size:13.5px;font-weight:600;cursor:pointer;background:' + (opts.danger ? '#e11d48' : '#2563eb') + ';';
+    row.appendChild(btnCancel);
+    row.appendChild(btnOk);
+    card.appendChild(row);
+    ov.appendChild(card);
+    let done = false;
+    const close = (val) => {
+      if (done) return;
+      done = true;
+      document.removeEventListener('keydown', onKey);
+      ov.remove();
+      resolve(val);
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); close(opts.mode === 'prompt' ? null : false); }
+      if (e.key === 'Enter' && opts.mode === 'prompt') { e.preventDefault(); close(inp.value); }
+    };
+    btnCancel.onclick = () => close(opts.mode === 'prompt' ? null : false);
+    btnOk.onclick = () => close(opts.mode === 'prompt' ? inp.value : true);
+    ov.onclick = (e) => { if (e.target === ov) close(opts.mode === 'prompt' ? null : false); };
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(ov);
+    if (inp) { inp.focus(); inp.select(); } else { btnOk.focus(); }
+  });
+}
+function uiPrompt(message, defaultValue, placeholder) {
+  return _uiOpenDialog({ mode: 'prompt', message, defaultValue: defaultValue || '', placeholder: placeholder || '' });
+}
+function uiConfirm(message, opts) {
+  return _uiOpenDialog({ mode: 'confirm', message, okText: (opts && opts.okText) || '確定', danger: !!(opts && opts.danger) });
+}
+async function configureCfLiveUrl() {
   const cur = getCfLiveUrl();
-  const next = window.prompt('請輸入不含帳號名的 Cloudflare Worker 報價網址（留空則關閉即時報價）：', cur);
+  const next = await uiPrompt('請輸入不含帳號名的 Cloudflare Worker 報價網址（留空則關閉即時報價）：', cur, 'https://your-worker.workers.dev');
   if (next === null) return;
   const cleaned = next.trim().replace(/\/+$/, '');
   try {
@@ -2171,8 +2235,8 @@ function setWlActiveSec(secId) {
   if (sec) showWlToast(`快速 + 目標分區：${sec.name}`);
   renderScr();
 }
-function createWlSection() {
-  const name = (window.prompt('輸入新分區名稱（例如：AI 軟體、生技觀察、突破候補）') || '').trim();
+async function createWlSection() {
+  const name = ((await uiPrompt('輸入新分區名稱（例如：AI 軟體、生技觀察、突破候補）', '', '例如：AI 軟體')) || '').trim();
   if (!name) return;
   const wl = getCustomWl();
   const id = 'sec_' + Date.now();
@@ -2181,21 +2245,21 @@ function createWlSection() {
   saveCustomWl();
   renderScr();
 }
-function renameWlSection(secId) {
+async function renameWlSection(secId) {
   const wl = getCustomWl();
   const sec = wl.sections.find(s => s.id === secId);
   if (!sec) return;
-  const name = (window.prompt('重新命名分區：', sec.name) || '').trim();
+  const name = ((await uiPrompt('重新命名分區：', sec.name)) || '').trim();
   if (!name) return;
   sec.name = name.slice(0, 16);
   saveCustomWl();
   renderScr();
 }
-function deleteWlSection(secId) {
+async function deleteWlSection(secId) {
   const wl = getCustomWl();
   const sec = wl.sections.find(s => s.id === secId);
   if (!sec) return;
-  if (sec.tickers.length && !window.confirm(`確定刪除分區「${sec.name}」（內含 ${sec.tickers.length} 檔）？`)) return;
+  if (sec.tickers.length && !(await uiConfirm(`確定刪除分區「${sec.name}」（內含 ${sec.tickers.length} 檔）？`, { okText: '刪除', danger: true }))) return;
   wl.sections = wl.sections.filter(s => s.id !== secId);
   if (!wl.sections.length) {
     wl.sections.push({ id: 'sec_' + Date.now(), name: '核心追蹤', tickers: [] });
