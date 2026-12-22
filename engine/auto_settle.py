@@ -566,9 +566,9 @@ def settle_if_new_bar(
             ev["initial_sl"] = init_sl
             ev["active_sl"] = round(float(f["active_sl"]), 2)
             if px > init_sl:
-                ev["target"] = round(min(px + 2.0 * (px - init_sl), px * 1.10), 2)
+                ev["target"] = round(px + 2.0 * (px - init_sl), 2)
             else:
-                ev["target"] = round(px * 1.10, 2)
+                ev["target"] = round(px * 1.14, 2)
             ev["earn"] = earn_by_sym.get(str(f["ticker"]).strip().upper(), "")
             ev["tag"] = tag_by_lot_id.get(orig_lid, "盤前自動成交")
         elif f["side"] == "SELL" and lid in open_lot_map:
