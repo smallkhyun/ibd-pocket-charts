@@ -1224,10 +1224,11 @@
     .pos2-fixed { flex: 0 0 140px; width: 140px; }
     .pos2-fix-px { font-size: 13px; }
   }
-  .pos2-fix-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; line-height: 1.2; }
+  .pos2-tbl-fix tbody td { position: relative; }
+  .pos2-fix-top { position: absolute; left: 11px; right: 8px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; justify-content: space-between; gap: 4px; line-height: 1.2; }
   .pos2-fix-px { font-size: 12.5px; font-weight: 400; color: #e2e8f0; font-variant-numeric: tabular-nums; line-height: 1.2; text-align: right; }
-  .pos2-fix-bot { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 2px; line-height: 1.15; }
-  .pos2-fix-chg { font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+  .pos2-fix-bot { position: absolute; left: 11px; right: 8px; bottom: 3px; display: flex; align-items: center; justify-content: space-between; gap: 4px; line-height: 1; }
+  .pos2-fix-chg { font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; line-height: 1; }
   .pos2-scroll {
     flex: 1; min-width: 0;
     overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
@@ -1573,7 +1574,7 @@
 </div>
 
 <script>
-const BUILD_REV = '436-pos-drop-dup-close-align';
+const BUILD_REV = '437-pos-px-baseline-align';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
