@@ -1613,7 +1613,7 @@
 </div>
 
 <script>
-const BUILD_REV = '445-ord-use-base-portfolio-for-stage';
+const BUILD_REV = '446-scr-rename-mmt-remove-mm-pill';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -2966,7 +2966,6 @@ function getScrRows() {
       if (pfMode === 'pass12' && !r.passed_12_rules) continue;
       if (pfMode === 'zone' && (distBp == null || distBp < -5 || distBp > 2)) continue;
       if (pfMode === 'rsnh' && dot !== 'RSNHBP' && dot !== 'RSNH' && !r.rsnh_group) continue;
-      if (pfMode === 'mm' && !r.mm_pass) continue;
       if (pfMode === 'mm_tight' && !(r.mm_pass && (r.mm_tight_pass === true || (r.rmv_5 != null && r.atr21_pct > 0 && (r.rmv_5 / r.atr21_pct) <= 0.8)))) continue;
       if (pfMode === 'vcp' && !r.vcp_pass) continue;
       if (pfMode === 's' && !r.in_finviz) continue;
@@ -3372,8 +3371,7 @@ function renderScr() {
               <button type="button" class="pool-pill ${STATE.poolFilter==='pass12'?'active':''}" onclick="setPoolFilter('pass12')">★12條</button>
               <button type="button" class="pool-pill ${STATE.poolFilter==='zone'?'active':''}" onclick="setPoolFilter('zone')">買區</button>
               <button type="button" class="pool-pill ${STATE.poolFilter==='rsnh'?'active':''}" onclick="setPoolFilter('rsnh')">RSNH</button>
-              <button type="button" class="pool-pill ${STATE.poolFilter==='mm'?'active':''}" onclick="setPoolFilter('mm')" title="Mark Minervini 8項趨勢模板通過">MM</button>
-              <button type="button" class="pool-pill ${STATE.poolFilter==='mm_tight'?'active':''}" onclick="setPoolFilter('mm_tight')" title="MM 通過且相對量縮緊湊 (rmv_5 / atr21_pct ≤ 0.8)">MM緊</button>
+              <button type="button" class="pool-pill ${STATE.poolFilter==='mm_tight'?'active':''}" onclick="setPoolFilter('mm_tight')" title="MM 通過且相對量縮緊湊 (rmv_5 / atr21_pct ≤ 0.8)">MMT</button>
               <button type="button" class="pool-pill ${STATE.poolFilter==='vcp'?'active':''}" onclick="setPoolFilter('vcp')" title="Mark Minervini VCP 波動收縮型態通過">VCP</button>
               <button type="button" class="pool-pill ${STATE.poolFilter==='s'?'active':''}" onclick="setPoolFilter('s')" title="Finviz 篩選網址名單">S</button>
             </div>
