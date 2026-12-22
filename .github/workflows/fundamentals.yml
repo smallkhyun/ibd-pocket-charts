@@ -1,12 +1,15 @@
 name: Build Watchlist Fundamentals & Earnings Guard
 
 on:
-  schedule:
-    - cron: '55 21 * * 1-5'
+  # Schedule disabled: daily_pipeline.yml already runs build_fundamentals.py at 21:45 UTC Mon-Fri.
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: repo-main-write
+  cancel-in-progress: false
 
 jobs:
   fundamentals:
@@ -27,5 +30,6 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add data/fundamentals.json docs/data/fundamentals.json
             git commit -m "chore: update daily fundamentals.json"
+            git pull --rebase origin main
             git push
           fi

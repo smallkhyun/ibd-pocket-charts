@@ -22,6 +22,7 @@ TIER_DAILY_LIMITS = {
     "YELLOW_40_60": (10.0, 1.00),
     "GREEN_60_80": (15.0, 1.25),
     "DARK_GREEN_80_100": (20.0, 1.50),
+    "BLUE_80_100": (20.0, 1.50),
 }
 
 
@@ -86,6 +87,19 @@ def gate_07a() -> list[str]:
     except Exception as exc:
         errors.append(f"position_alerts.json check failed: {exc}")
 
+    # 5. Candidates pool source_status visibility (non-fatal warning on fallback)
+    try:
+        ct = _load("data/candidates_today.json")
+        if not ct.get("as_of_date"):
+            print("GATE 07A WARNING: candidates_today.json missing as_of_date", file=sys.stderr)
+        ss = ct.get("source_status") or {}
+        if isinstance(ss, dict):
+            for k, v in ss.items():
+                if isinstance(v, str) and v.startswith("fallback:"):
+                    print(f"GATE 07A WARNING: source_status[{k}] = {v}", file=sys.stderr)
+    except Exception as exc:
+        print(f"GATE 07A WARNING: candidates_today.json check skipped ({exc})", file=sys.stderr)
+
     return errors
 
 
@@ -106,8 +120,15 @@ def gate_07c() -> list[str]:
 
     snap = _load("data/snapshot.json") if (REPO / "data/snapshot.json").exists() else {}
     nav = float(((snap.get("portfolio") or {}).get("nav")) or 100000.0)
-    tier = str(((snap.get("regime") or {}).get("ibd_tier") or (snap.get("regime") or {}).get("tier") or "YELLOW_40_60"))
-    max_day_exp_pct, max_day_heat_pct = TIER_DAILY_LIMITS.get(tier, (10.0, 1.00))
+    regime = snap.get("regime") or {}
+    tier = str(regime.get("tier_key") or regime.get("ibd_tier") or regime.get("tier") or "").strip()
+    if tier not in TIER_DAILY_LIMITS:
+        print(
+            f"GATE 07C WARNING: unrecognized/missing regime tier '{tier}', defaulting to YELLOW_40_60",
+            file=sys.stderr,
+        )
+        tier = "YELLOW_40_60"
+    max_day_exp_pct, max_day_heat_pct = TIER_DAILY_LIMITS[tier]
 
     fund = {}
     if (REPO / "data/fundamentals.json").exists():

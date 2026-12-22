@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: repo-main-write
+  cancel-in-progress: false
+
 jobs:
   sync_fintastic_pool:
     runs-on: ubuntu-latest
@@ -35,5 +39,6 @@ jobs:
             echo "No changes to fintastic_pool.json"
           else
             git commit -m "chore(pool): weekly sync FinTasticRS 500 universe"
+            git pull --rebase origin main
             git push origin main
           fi

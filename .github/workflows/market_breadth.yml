@@ -1,12 +1,15 @@
 name: Build Daily Market Breadth
 
 on:
-  schedule:
-    - cron: '45 21 * * 1-5' # 21:45 UTC (after US market close)
+  # Schedule disabled: daily_pipeline.yml already runs build_market_breadth.py at 21:45 UTC Mon-Fri.
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: repo-main-write
+  cancel-in-progress: false
 
 jobs:
   breadth:
@@ -27,5 +30,6 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add data/market_breadth.json docs/data/market_breadth.json
             git commit -m "chore: update daily market_breadth.json"
+            git pull --rebase origin main
             git push
           fi

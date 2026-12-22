@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: repo-main-write
+  cancel-in-progress: false
+
 jobs:
   pipeline-07a:
     runs-on: ubuntu-latest
