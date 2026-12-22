@@ -1537,7 +1537,7 @@
 </div>
 
 <script>
-const BUILD_REV = '428-positions-target-3r';
+const BUILD_REV = '429-chart-pan-full-history';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -3943,8 +3943,9 @@ function initScrSplitter() {
       try { tvChart.applyOptions({ width: el.clientWidth, height: el.clientHeight }); } catch(_) {}
       const n = STATE.lastBarCount || 0;
       if (n > 0) {
-        const pad = calcRightPad(n, el.clientWidth);
-        const rng = { from: -1, to: n - 1 + pad };
+        const vis = STATE.lastVisCount || n;
+        const pad = calcRightPad(vis, el.clientWidth);
+        const rng = { from: Math.max(-1, n - vis - 1), to: n - 1 + pad };
         try { tvChart.timeScale().setVisibleLogicalRange(rng); } catch(_) {}
         if (atrxChart && atrxEl && atrxEl.clientWidth > 0 && atrxEl.clientHeight > 0) {
           try { atrxChart.applyOptions({ width: atrxEl.clientWidth, height: atrxEl.clientHeight }); } catch(_) {}
@@ -4452,15 +4453,17 @@ function tvAuto() {
   if (!tvChart) return;
   const el = document.getElementById('tvCanvas');
   const ba = document.getElementById('btnAuto'); if (ba) ba.classList.add('on');
-  const n = STATE.lastBarCount || (STATE.tf === '1Y' ? 52 : (STATE.tf === '6M' ? 130 : 65));
-  const rp = calcRightPad(n, el ? el.clientWidth : 340);
+  const n = STATE.lastBarCount || (STATE.tf === '1Y' ? 52 : 260);
+  const vis = STATE.lastVisCount || Math.min(n, STATE.tf === '1Y' ? n : (STATE.tf === '6M' ? 130 : 65));
+  const from = Math.max(-1, n - vis - 1);
+  const rp = calcRightPad(vis, el ? el.clientWidth : 340);
   tvChart.priceScale('right').applyOptions({ autoScale: true });
   tvChart.timeScale().applyOptions({ rightOffset: rp });
-  tvChart.timeScale().setVisibleLogicalRange({ from: -1, to: n - 1 + rp });
+  tvChart.timeScale().setVisibleLogicalRange({ from, to: n - 1 + rp });
   if (atrxChart) {
     atrxChart.priceScale('right').applyOptions({ autoScale: true });
     atrxChart.timeScale().applyOptions({ rightOffset: rp });
-    atrxChart.timeScale().setVisibleLogicalRange({ from: -1, to: n - 1 + rp });
+    atrxChart.timeScale().setVisibleLogicalRange({ from, to: n - 1 + rp });
   }
   if (typeof STATE.syncOverlays === 'function') setTimeout(STATE.syncOverlays, 30);
 }
@@ -4569,8 +4572,10 @@ function mountTv() {
     rsDot: dotMap[i] === 2 ? 'RSNHBP' : (dotMap[i] === 1 ? 'RSNH' : null),
   }));
   const isWeekly = STATE.tf === '1Y';
-  const viewBars = isWeekly ? resampleWeekly(allBars) : (STATE.tf === '6M' ? allBars.slice(-130) : allBars.slice(-65));
+  const viewBars = isWeekly ? resampleWeekly(allBars) : allBars;
+  const visCount = isWeekly ? viewBars.length : Math.min(viewBars.length, STATE.tf === '6M' ? 130 : 65);
   STATE.lastBarCount = viewBars.length;
+  STATE.lastVisCount = visCount;
   const byTime = new Map(viewBars.map((b, i) => [b.time, i]));
   const atrPct = computeAtrPct(allBars);
   const lastBar = viewBars[viewBars.length - 1];
@@ -4583,7 +4588,7 @@ function mountTv() {
   setHud(lastBar, viewBars[viewBars.length - 2]);
 
   const w = el.clientWidth || 350, h = el.clientHeight || 300;
-  const rightPad = calcRightPad(viewBars.length, w);
+  const rightPad = calcRightPad(visCount, w);
   tvChart = LWC.createChart(el, {
     width: w, height: h,
     layout: { background: { type:'solid', color:'#090f1c' }, textColor:'#cbd5e1', fontSize: window.innerWidth >= 860 ? 12.5 : 11 },
@@ -4828,7 +4833,7 @@ function mountTv() {
       } else rsTip.style.display = 'none';
     }
   };
-  tvChart.timeScale().setVisibleLogicalRange({ from:-1, to:viewBars.length - 1 + rightPad });
+  tvChart.timeScale().setVisibleLogicalRange({ from:Math.max(-1, viewBars.length - visCount - 1), to:viewBars.length - 1 + rightPad });
   setTimeout(syncOverlays, 45);
   STATE.syncOverlays = syncOverlays;
   let _ovRaf = 0;
@@ -4936,7 +4941,7 @@ function mountTv() {
       else if (d.val <= -4.0) atrxMarks.push({ time: d.time, position: 'inBar', shape: 'circle', color: '#F23645', size: 0.6 });
     });
     if (atrxMarks.length) atrxSeries.setMarkers(atrxMarks);
-    atrxChart.timeScale().setVisibleLogicalRange({ from:-1, to:viewBars.length - 1 + rightPad });
+    atrxChart.timeScale().setVisibleLogicalRange({ from:Math.max(-1, viewBars.length - visCount - 1), to:viewBars.length - 1 + rightPad });
 
     // Bi-directional timeScale sync between main K-line chart and ATRX sub-pane
     let _syncLock = false;
@@ -4989,8 +4994,9 @@ function mountTv() {
       tvChart.applyOptions({ width: nw, height: nh });
       if (Math.abs(nw - _lastRoW) >= 4 && STATE.lastBarCount > 0) {
         _lastRoW = nw;
-        const pad = calcRightPad(STATE.lastBarCount, nw);
-        const rng = { from: -1, to: STATE.lastBarCount - 1 + pad };
+        const vis = STATE.lastVisCount || STATE.lastBarCount;
+        const pad = calcRightPad(vis, nw);
+        const rng = { from: Math.max(-1, STATE.lastBarCount - vis - 1), to: STATE.lastBarCount - 1 + pad };
         try { tvChart.timeScale().setVisibleLogicalRange(rng); } catch(_) {}
         if (atrxChart) { try { atrxChart.timeScale().setVisibleLogicalRange(rng); } catch(_) {} }
       }
@@ -7097,15 +7103,17 @@ function toggleMomoPattern() {
 function momoTvAuto() {
   if (!_momoTvChart) return;
   const el = document.getElementById('momoChartEl');
-  const n = _momoLastBarCount || (_momoModalTf === '1Y' ? 52 : (_momoModalTf === '6M' ? 130 : 65));
-  const rp = calcRightPad(n, el ? el.clientWidth : 340);
+  const n = _momoLastBarCount || (_momoModalTf === '1Y' ? 52 : 260);
+  const vis = (typeof _momoLastVisCount === 'number' && _momoLastVisCount > 0) ? _momoLastVisCount : Math.min(n, _momoModalTf === '1Y' ? n : (_momoModalTf === '6M' ? 130 : 65));
+  const from = Math.max(-1, n - vis - 1);
+  const rp = calcRightPad(vis, el ? el.clientWidth : 340);
   _momoTvChart.priceScale('right').applyOptions({ autoScale: true });
   _momoTvChart.timeScale().applyOptions({ rightOffset: rp });
-  _momoTvChart.timeScale().setVisibleLogicalRange({ from: -1, to: n - 1 + rp });
+  _momoTvChart.timeScale().setVisibleLogicalRange({ from, to: n - 1 + rp });
   if (_momoAtrxChart) {
     _momoAtrxChart.priceScale('right').applyOptions({ autoScale: true });
     _momoAtrxChart.timeScale().applyOptions({ rightOffset: rp });
-    _momoAtrxChart.timeScale().setVisibleLogicalRange({ from: -1, to: n - 1 + rp });
+    _momoAtrxChart.timeScale().setVisibleLogicalRange({ from, to: n - 1 + rp });
   }
   if (typeof _momoSyncOverlays === 'function') setTimeout(_momoSyncOverlays, 30);
 }
@@ -7392,8 +7400,10 @@ function renderMomoChart(sym) {
     rsDot: dotMap[i] === 2 ? 'RSNHBP' : (dotMap[i] === 1 ? 'RSNH' : null),
   }));
   const isWeekly = _momoModalTf === '1Y';
-  const viewBars = isWeekly ? resampleWeekly(allBars) : (_momoModalTf === '6M' ? allBars.slice(-130) : allBars.slice(-65));
+  const viewBars = isWeekly ? resampleWeekly(allBars) : allBars;
+  const visCount = isWeekly ? viewBars.length : Math.min(viewBars.length, _momoModalTf === '6M' ? 130 : 65);
   _momoLastBarCount = viewBars.length;
+  _momoLastVisCount = visCount;
   const atrPct = computeAtrPct(allBars);
   const last = viewBars[viewBars.length - 1];
   const prev = viewBars.length >= 2 ? viewBars[viewBars.length - 2] : last;
@@ -7512,8 +7522,8 @@ function renderMomoChart(sym) {
     });
   }
 
-  const rp = calcRightPad(viewBars.length, el.clientWidth || 340);
-  const rng = { from: -1, to: viewBars.length - 1 + rp };
+  const rp = calcRightPad(visCount, el.clientWidth || 340);
+  const rng = { from: Math.max(-1, viewBars.length - visCount - 1), to: viewBars.length - 1 + rp };
   chart.timeScale().setVisibleLogicalRange(rng);
   if (_momoAtrxChart) { try { _momoAtrxChart.timeScale().setVisibleLogicalRange(rng); } catch(_) {} }
 
