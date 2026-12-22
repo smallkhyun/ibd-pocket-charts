@@ -327,15 +327,9 @@ def main() -> None:
         print("No symbols to refresh.", file=sys.stderr)
         sys.exit(1)
 
-    # Download benchmark ^GSPC for RS line
-    bench_df = yf.download("^GSPC", period="15mo", interval="1d", auto_adjust=False, progress=False)
-    bench_close: dict[str, float] = {}
-    if bench_df is not None and not bench_df.empty:
-        c_col = bench_df["Close"]
-        if hasattr(c_col, "iloc") and getattr(c_col, "ndim", 1) > 1:
-            c_col = c_col.iloc[:, 0]
-        for dt, val in c_col.dropna().items():
-            bench_close[dt.strftime("%Y-%m-%d")] = float(val)
+    # Download benchmark ^GSPC for RS line (shared daily Bar Store)
+    from scripts.bar_store import fetch_yf_close_series
+    bench_close = fetch_yf_close_series(yf, "^GSPC", period="15mo", auto_adjust=False)
 
     # Download tickers in batches of 35
     updated = 0

@@ -69,6 +69,33 @@ def get_or_fetch_series(
     return fresh
 
 
+def fetch_yf_close_series(
+    yf_module,
+    symbol: str,
+    *,
+    period: str = "15mo",
+    auto_adjust: bool = False,
+    date_key: str | None = None,
+    cache_dir: Path | None = None,
+) -> dict[str, float]:
+    """Fetch (or load from daily Bar Store) a symbol's YYYY-MM-DD -> Close dict."""
+    def _dl(sym: str) -> dict[str, float]:
+        df = yf_module.download(sym, period=period, interval="1d", auto_adjust=auto_adjust, progress=False)
+        out: dict[str, float] = {}
+        if df is not None and not df.empty:
+            c_col = df["Close"]
+            if hasattr(c_col, "iloc") and getattr(c_col, "ndim", 1) > 1:
+                c_col = c_col.iloc[:, 0]
+            for dt, val in c_col.dropna().items():
+                out[dt.strftime("%Y-%m-%d")] = float(val)
+        return out
+
+    return get_or_fetch_series(
+        symbol, _dl, period=period, auto_adjust=auto_adjust,
+        date_key=date_key, cache_dir=cache_dir,
+    )
+
+
 def missing_symbols(
     symbols: list[str],
     *,

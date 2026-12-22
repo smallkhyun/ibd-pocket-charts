@@ -158,16 +158,11 @@ def main() -> None:
     for etf in etfs:
         all_syms.add(etf)
 
-    # 2. Download ^GSPC benchmark for RS line
+    # 2. Load/download ^GSPC benchmark for RS line (reuse 15mo adj=False Bar Store)
     bench_close: dict[str, float] = {}
     try:
-        bdf = yf.download("^GSPC", period="9mo", interval="1d", auto_adjust=False, progress=False)
-        if bdf is not None and not bdf.empty:
-            c_col = bdf["Close"]
-            if hasattr(c_col, "iloc") and getattr(c_col, "ndim", 1) > 1:
-                c_col = c_col.iloc[:, 0]
-            for dt, val in c_col.dropna().items():
-                bench_close[dt.strftime("%Y-%m-%d")] = float(val)
+        from scripts.bar_store import fetch_yf_close_series
+        bench_close = fetch_yf_close_series(yf, "^GSPC", period="15mo", auto_adjust=False)
     except Exception:
         pass
 

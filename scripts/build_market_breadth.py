@@ -500,12 +500,10 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
     try:
         from scripts.rs_rating import build_anchors_from_scores, calc_weighted_perf, fetch_live_tv_seed_anchors
         live_anc, anc_src = fetch_live_tv_seed_anchors()
-        spx_df = yf.download("^GSPC", period="14mo", interval="1d", auto_adjust=True, progress=False)
-        if spx_df is not None and not spx_df.empty:
-            sc = spx_df["Close"]
-            if hasattr(sc, "ndim") and getattr(sc, "ndim", 1) > 1:
-                sc = sc.iloc[:, 0]
-            spx_closes = [float(x) for x in sc.dropna().values]
+        from scripts.bar_store import fetch_yf_close_series
+        spx_map = fetch_yf_close_series(yf, "^GSPC", period="14mo", auto_adjust=True)
+        if spx_map:
+            spx_closes = [spx_map[k] for k in sorted(spx_map.keys())]
             rs_ref = calc_weighted_perf(spx_closes)
             if rs_ref and rs_ref > 0:
                 rs_rating_anchors = {

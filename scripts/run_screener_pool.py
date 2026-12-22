@@ -615,16 +615,11 @@ def main() -> None:
     syms = [x["ticker"] for x in pool]
     as_of = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
-    # Download benchmark ^GSPC for RS proxy
+    # Load/download benchmark ^GSPC for RS proxy (reuse 14mo adj=True Bar Store)
     bench_close: dict[str, float] = {}
     try:
-        bdf = yf.download("^GSPC", period="14mo", interval="1d", auto_adjust=True, progress=False)
-        if bdf is not None and not bdf.empty:
-            c_col = bdf["Close"]
-            if hasattr(c_col, "iloc") and getattr(c_col, "ndim", 1) > 1:
-                c_col = c_col.iloc[:, 0]
-            for dt, val in c_col.dropna().items():
-                bench_close[dt.strftime("%Y-%m-%d")] = float(val)
+        from scripts.bar_store import fetch_yf_close_series
+        bench_close = fetch_yf_close_series(yf, "^GSPC", period="14mo", auto_adjust=True)
     except Exception as exc:
         print(f"WARN bench ^GSPC: {exc}")
 
