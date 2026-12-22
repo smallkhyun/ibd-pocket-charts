@@ -139,5 +139,65 @@ class TestTradingEngineV2(unittest.TestCase):
         self.assertEqual(len(buy_y), 1)
         self.assertEqual(buy_y[0]["initial_sl"], round(buy_y[0]["limit_price"] * 0.93, 2))
 
+    def test_pyramid_add1_and_add2_within_5pct_zone(self):
+        reg_green = {
+            "tier_key": "GREEN_60_80", "brake_mode": "NORMAL_100",
+            "effective_daily_new_exp": 0.15, "effective_daily_new_heat": 0.0125,
+            "max_open_heat_pct": 0.05, "max_exposure_pct": 0.80, "effective_risk_pct": 0.01,
+        }
+        # ADD1: 1 lot held, spot +2.5% above entry, within +5% of buyPoint
+        pf1 = {
+            "nav": 100000.0, "cash": 95000.0, "market_value": 5000.0, "open_heat": 350.0,
+            "open_positions": [
+                {"lot_id": "L1", "ticker": "LEAD", "open_date": "2026-12-18", "qty": 50, "entry": 100.0,
+                 "initial_sl": 93.0, "active_sl": 93.0, "target": 110.0, "close": 102.5, "mkt_val": 5125.0, "heat": 350.0, "is_free_roll": False},
+            ],
+        }
+        cands = [
+            {"symbol": "LEAD", "spot": 102.5, "buyPoint": 100.0, "stopLoss": 93.0},
+            {"symbol": "EXT", "spot": 106.0, "buyPoint": 100.0, "stopLoss": 93.0},
+        ]
+        plan1 = build_premarket_plan(pf1, reg_green, cands, "2026-12-21", "2026-12-22")
+        buys1 = [o for o in plan1["orders"] if o["order_type"] == "BUY_STP_LMT" and o["ticker"] == "LEAD"]
+        self.assertEqual(len(buys1), 1)
+        self.assertEqual(buys1[0]["tag"], "加碼1")
+        self.assertTrue(buys1[0]["lot_id"].startswith("ADD1_LEAD_"))
+        self.assertEqual(buys1[0]["initial_sl"], round(buys1[0]["limit_price"] * 0.95, 2))
+
+        # Extended (> +5% above buyPoint) must NOT emit ADD1
+        pf_ext = {
+            "nav": 100000.0, "cash": 95000.0, "market_value": 5000.0, "open_heat": 350.0,
+            "open_positions": [
+                {"lot_id": "L2", "ticker": "EXT", "open_date": "2026-12-18", "qty": 50, "entry": 100.0,
+                 "initial_sl": 93.0, "active_sl": 93.0, "target": 110.0, "close": 106.0, "mkt_val": 5300.0, "heat": 350.0, "is_free_roll": False},
+            ],
+        }
+        plan_ext = build_premarket_plan(pf_ext, reg_green, cands, "2026-12-21", "2026-12-22")
+        buys_ext = [o for o in plan_ext["orders"] if o["order_type"] == "BUY_STP_LMT" and o["ticker"] == "EXT"]
+        self.assertEqual(len(buys_ext), 0)
+
+        # ADD2: 2 lots held, spot +4.0% above base entry, limit_price <= 105.0
+        pf2 = {
+            "nav": 100000.0, "cash": 92000.0, "market_value": 8000.0, "open_heat": 500.0,
+            "open_positions": [
+                {"lot_id": "L1", "ticker": "LEAD", "open_date": "2026-12-18", "qty": 50, "entry": 100.0,
+                 "initial_sl": 93.0, "active_sl": 93.0, "target": 110.0, "close": 104.0, "mkt_val": 5200.0, "heat": 350.0, "is_free_roll": False},
+                {"lot_id": "ADD1", "ticker": "LEAD", "open_date": "2026-12-19", "qty": 28, "entry": 102.5,
+                 "initial_sl": 97.4, "active_sl": 97.4, "target": 112.0, "close": 104.0, "mkt_val": 2912.0, "heat": 142.8, "is_free_roll": False},
+            ],
+        }
+        cands2 = [{"symbol": "LEAD", "spot": 104.0, "buyPoint": 100.0, "stopLoss": 93.0}]
+        plan2 = build_premarket_plan(pf2, reg_green, cands2, "2026-12-21", "2026-12-22")
+        buys2 = [o for o in plan2["orders"] if o["order_type"] == "BUY_STP_LMT" and o["ticker"] == "LEAD"]
+        self.assertEqual(len(buys2), 1)
+        self.assertEqual(buys2[0]["tag"], "加碼2")
+        self.assertTrue(buys2[0]["lot_id"].startswith("ADD2_LEAD_"))
+        self.assertEqual(buys2[0]["initial_sl"], round(buys2[0]["limit_price"] * 0.95, 2))
+
+        # Blocked in ORANGE_20_40
+        reg_orange = dict(reg_green, tier_key="ORANGE_20_40")
+        plan_o = build_premarket_plan(pf1, reg_orange, cands, "2026-12-21", "2026-12-22")
+        self.assertEqual([o for o in plan_o["orders"] if o["order_type"] == "BUY_STP_LMT" and o["ticker"] == "LEAD"], [])
+
 if __name__ == "__main__":
     unittest.main()

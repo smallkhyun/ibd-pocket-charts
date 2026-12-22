@@ -96,13 +96,15 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
     max_total_exp = nav * float(regime["max_exposure_pct"])
     risk_per_trade_dollars = nav * float(regime["effective_risk_pct"])
 
+    pyramid_allowed = tier_key in ("YELLOW_40_60", "GREEN_60_80", "DEEP_80_100", "DARK_GREEN_80_100", "BLUE_80_100")
+    lots_by_ticker: Dict[str, List[Dict[str, Any]]] = {}
+    for _p in portfolio["open_positions"]:
+        lots_by_ticker.setdefault(_p["ticker"], []).append(_p)
+
     skipped = []
     if regime["brake_mode"] != "CASH_LOCK_0" and risk_per_trade_dollars > 0:
         for item in scanner_t1:
             sym = item["symbol"]
-            if sym in held_tickers:
-                skipped.append({"ticker": sym, "reason": "已持有該標的"})
-                continue
             earn = item.get("earningsDate")
             if earn and len(earn) == 10:
                 if (date.fromisoformat(earn) - today).days <= 5:
@@ -111,10 +113,83 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
 
             spot = float(item["spot"])
             buy_pt = float(item["buyPoint"])
+            raw_sl = float(item["stopLoss"])
+            sec = str(item.get("sector") or "").strip()
+
+            if sym in held_tickers:
+                # Part B2: 5% buy-zone pyramid add-ons (ADD1=30%, ADD2=20%)
+                if not pyramid_allowed:
+                    skipped.append({"ticker": sym, "reason": "目前燈號不開放加碼（僅限黃／綠／深綠燈）"})
+                    continue
+                t_lots = sorted(lots_by_ticker.get(sym, []), key=lambda x: str(x.get("open_date") or ""))
+                lot_cnt = len(t_lots)
+                if lot_cnt >= 3:
+                    skipped.append({"ticker": sym, "reason": "已達 3 批加碼上限 (50/30/20)"})
+                    continue
+                base_entry = float(t_lots[0]["entry"])
+                held_val = sum(float(x.get("mkt_val") or (float(x.get("close") or x.get("entry") or 0.0) * float(x.get("qty") or 0.0))) for x in t_lots)
+                stage_code = "ADD1" if lot_cnt == 1 else "ADD2"
+                stage_tag = "加碼1" if lot_cnt == 1 else "加碼2"
+                min_gain = 1.02 if lot_cnt == 1 else 1.035
+                heat_scale = 0.60 if lot_cnt == 1 else 0.40  # 30%/50% and 20%/50%
+                if base_entry <= 0 or spot < base_entry * min_gain:
+                    skipped.append({"ticker": sym, "reason": f"{stage_code} 未達最低獲利緩衝 (+{(min_gain-1)*100:.1f}%)"})
+                    continue
+                trigger = round(max(spot * 1.001, base_entry * min_gain), 2)
+                limit_px = round(trigger * 1.005, 2)
+                if buy_pt > 0 and limit_px > round(buy_pt * 1.05, 2):
+                    skipped.append({"ticker": sym, "reason": f"{stage_code} 限價超過樞紐點 +5% 買區上限"})
+                    continue
+                hard_stop_floor = round(limit_px * 0.95, 2)  # Tightened <= -5% on add-ons
+                sl = max(raw_sl, hard_stop_floor)
+                worst_risk_per_share = round(limit_px - sl, 4)
+                if worst_risk_per_share <= 0:
+                    continue
+
+                rem_daily_heat = max_daily_heat - new_heat_used
+                rem_total_heat = max_total_heat - (cur_heat_dollars + new_heat_used)
+                rem_daily_exp = max_daily_exp - new_exp_used
+                rem_total_exp = max_total_exp - (cur_exp_dollars + new_exp_used)
+                rem_sec_exp = (max_sector_exp - sector_exp_used.get(sec, 0.0)) if sec else max_total_exp
+                rem_ticker_exp = max(0.0, nav * 0.15 - held_val)
+                if sec and rem_sec_exp < limit_px:
+                    skipped.append({"ticker": sym, "reason": f"板塊 {sec} 已達 30% 集中度上限"})
+                    continue
+                avail_heat = min(risk_per_trade_dollars * heat_scale, rem_daily_heat, rem_total_heat)
+                avail_exp = min(rem_ticker_exp, rem_daily_exp, rem_total_exp, rem_sec_exp)
+                if avail_heat < worst_risk_per_share or avail_exp < limit_px:
+                    skipped.append({"ticker": sym, "reason": f"{stage_code} 已達單檔 15%／當日新增曝險或風險上限"})
+                    continue
+                qty = min(int(avail_heat // worst_risk_per_share), int(avail_exp // limit_px))
+                if qty <= 0:
+                    continue
+                order_val = round(qty * limit_px, 2)
+                order_heat = round(qty * worst_risk_per_share, 2)
+                new_exp_used += order_val
+                new_heat_used += order_heat
+                if sec:
+                    sector_exp_used[sec] = sector_exp_used.get(sec, 0.0) + order_val
+                stop_pct = round((sl - limit_px) / limit_px * 100.0, 2)
+                orders.append({
+                    "date": next_trade_date,
+                    "lot_id": f"{stage_code}_{sym}_{next_trade_date.replace('-', '')}",
+                    "ticker": sym,
+                    "order_type": "BUY_STP_LMT",
+                    "action": f"{stage_tag}買進 (BUY STP LMT)",
+                    "tag": stage_tag,
+                    "qty": qty,
+                    "trigger": trigger,
+                    "limit_price": limit_px,
+                    "initial_sl": sl,
+                    "oco_group": None,
+                    "status": "PENDING",
+                    "note": f"{stage_tag} 觸價 ${trigger:.2f} 限價 ${limit_px:.2f}｜止損 ${sl:.2f} ({stop_pct:.2f}%)｜預估曝險 {order_val/nav*100:.2f}% / 風險 {order_heat/nav*100:.2f}%",
+                })
+                continue
+
             trigger = round(max(buy_pt, spot * 1.001), 2) if spot > buy_pt else round(buy_pt * 1.001, 2)
             limit_px = round(trigger * 1.005, 2)
             # Enforce worst-case stop <= -5.0% in ORANGE_20_40, otherwise <= -7.0% from limit_px
-            raw_sl = float(item["stopLoss"])
             max_stop_mult = 0.95 if tier_key == "ORANGE_20_40" else 0.93
             hard_stop_floor = round(limit_px * max_stop_mult, 2)
             sl = max(raw_sl, hard_stop_floor)
@@ -128,7 +203,6 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
             rem_total_exp = max_total_exp - (cur_exp_dollars + new_exp_used)
 
             avail_heat = min(risk_per_trade_dollars, rem_daily_heat, rem_total_heat)
-            sec = str(item.get("sector") or "").strip()
             rem_sec_exp = (max_sector_exp - sector_exp_used.get(sec, 0.0)) if sec else max_total_exp
             if sec and rem_sec_exp < limit_px:
                 skipped.append({"ticker": sym, "reason": f"板塊 {sec} 已達 30% 集中度上限"})
