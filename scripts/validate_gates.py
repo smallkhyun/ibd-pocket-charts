@@ -18,15 +18,10 @@ from pathlib import Path
 TRUNCATED_PRICE_RE = re.compile(r"(觸價|限價|硬止損|減半|原保本)\s+\d")
 
 REPO = Path(__file__).resolve().parent.parent
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
 
-TIER_DAILY_LIMITS = {
-    "RED_0_20": (0.0, 0.0),
-    "ORANGE_20_40": (7.5, 0.75),
-    "YELLOW_40_60": (10.0, 1.00),
-    "GREEN_60_80": (15.0, 1.25),
-    "DARK_GREEN_80_100": (20.0, 1.50),
-    "BLUE_80_100": (20.0, 1.50),
-}
+from engine.market_regime import TIERS, TIER_ALIASES, canonical_tier_key, compute_daily_limits
 
 
 def _load(rel: str) -> dict:
@@ -124,25 +119,23 @@ def gate_07c() -> list[str]:
     snap = _load("data/snapshot.json") if (REPO / "data/snapshot.json").exists() else {}
     nav = float(((snap.get("portfolio") or {}).get("nav")) or 100000.0)
     regime = snap.get("regime") or {}
-    tier = str(regime.get("tier_key") or regime.get("ibd_tier") or regime.get("tier") or "").strip()
-    if tier not in TIER_DAILY_LIMITS:
+    tier_raw = str(regime.get("tier_key") or regime.get("ibd_tier") or regime.get("tier") or "").strip()
+    tier = canonical_tier_key(tier_raw)
+    if tier not in TIERS:
         print(
-            f"GATE 07C WARNING: unrecognized/missing regime tier '{tier}', defaulting to YELLOW_40_60",
+            f"GATE 07C WARNING: unrecognized/missing regime tier '{tier_raw}', defaulting to YELLOW_40_60",
             file=sys.stderr,
         )
         tier = "YELLOW_40_60"
-    max_day_exp_pct, max_day_heat_pct = TIER_DAILY_LIMITS[tier]
+    brake_mode = str(regime.get("brake_mode") or "NORMAL_100").strip().upper()
     portfolio = snap.get("portfolio") or {}
     cur_exp_pct = float(portfolio.get("exposure_pct") or 0.0)
     cur_heat_pct = float(portfolio.get("open_heat_pct") or 0.0)
-    catch_up = (
-        tier in ("YELLOW_40_60", "GREEN_60_80", "DARK_GREEN_80_100", "BLUE_80_100")
-        and cur_exp_pct < 30.0
-        and cur_heat_pct < 1.5
+    max_day_exp_ratio, max_day_heat_ratio, catch_up = compute_daily_limits(
+        tier, brake_mode=brake_mode, cur_exp_pct=cur_exp_pct, cur_heat_pct=cur_heat_pct
     )
-    if catch_up:
-        max_day_exp_pct = max(max_day_exp_pct, 15.0)
-        max_day_heat_pct = max(max_day_heat_pct, 1.15)
+    max_day_exp_pct = max_day_exp_ratio * 100.0
+    max_day_heat_pct = max_day_heat_ratio * 100.0
 
     fund = {}
     if (REPO / "data/fundamentals.json").exists():

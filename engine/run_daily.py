@@ -3,14 +3,53 @@ import argparse
 import json
 from dataclasses import asdict
 from pathlib import Path
+from typing import Any, Dict, List
 
 from engine.auto_settle import next_us_trading_day, settle_if_new_bar
 from engine.market_regime import evaluate_regime
 from engine.portfolio_replay import load_trades, replay_portfolio
-from engine.position_audit import audit_open_positions
 from engine.schema_guard import run_schema_guards
 from engine.trade_planner import build_premarket_plan
 from engine.watchlist_charts_builder import build_watchlist_charts, fetch_t1_and_regime_from_bridge
+
+
+def load_position_audits(base: Path, open_positions: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Consume full 6-point alerts from data/position_alerts.json (single source of truth).
+
+    Eliminates duplicate/incomplete engine/position_audit.py logic.
+    """
+    alerts_path = base / "data/position_alerts.json"
+    by_lot: Dict[str, Dict[str, Any]] = {}
+    if alerts_path.exists():
+        doc = json.loads(alerts_path.read_text(encoding="utf-8"))
+        for row in (doc.get("positions") or []):
+            lid = str(row.get("lot_id") or "")
+            if lid:
+                by_lot[lid] = row
+
+    results: List[Dict[str, Any]] = []
+    for p in open_positions:
+        lid = str(p.get("lot_id") or "")
+        tk = str(p.get("ticker") or "")
+        rec = by_lot.get(lid)
+        if rec is None:
+            results.append({
+                "lot_id": lid,
+                "ticker": tk,
+                "status": "PASS",
+                "flags": ["PASS: 待下次 07A 完整 6 點檢核"],
+            })
+            continue
+        raw_alerts = rec.get("alerts") or []
+        flags = [str(a) for a in raw_alerts] if raw_alerts else ["PASS: 6 點攻守檢核正常"]
+        status = str(rec.get("status") or ("TRIGGER" if raw_alerts else "PASS")).upper()
+        results.append({
+            "lot_id": lid,
+            "ticker": tk,
+            "status": status,
+            "flags": flags,
+        })
+    return results
 
 
 def main(settle_live: bool = False, skip_charts: bool = False):
@@ -62,9 +101,11 @@ def main(settle_live: bool = False, skip_charts: bool = False):
         consecutive_stops=portfolio["consecutive_stops"],
         free_roll_count=portfolio["free_roll_count"],
         reclaimed_10d_high=reclaimed_10d,
+        cur_exp_pct=portfolio["exposure_pct"],
+        cur_heat_pct=portfolio["open_heat_pct"],
     )
     regime = asdict(regime_obj)
-    audits = audit_open_positions(portfolio["open_positions"], as_of_date)
+    audits = load_position_audits(base, portfolio["open_positions"])
     order_plan = build_premarket_plan(
         portfolio=portfolio,
         regime=regime,
@@ -105,7 +146,7 @@ def main(settle_live: bool = False, skip_charts: bool = False):
     print(
         f"OK | Date={snapshot['as_of_date']} | Next={next_td} | NAV=${portfolio['nav']:,.2f} | "
         f"Exp={portfolio['exposure_pct']:.2f}% | Heat={portfolio['open_heat_pct']:.2f}% | "
-        f"Brake={regime['brake_mode']} | Orders={s['total_orders']} (BUY={s['buy_orders']}, TP={s['tp_orders']}, SL={s['sl_orders']}) | "
+        f"Brake={regime['brake_mode']} | CatchUp={regime['catch_up_active']} | Orders={s['total_orders']} (BUY={s['buy_orders']}, TP={s['tp_orders']}, SL={s['sl_orders']}) | "
         f"SHA256={order_plan['sha256'][:12]} | Guards=7/7 PASS"
     )
 

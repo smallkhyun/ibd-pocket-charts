@@ -1,5 +1,9 @@
-"""IBD 5-Tier Exposure Matrix + Automatic Drawdown Brake State Machine."""
+"""IBD 5-Tier Exposure Matrix + Automatic Drawdown Brake + Catch-Up Mode State Machine.
+
+Single source of truth for both `engine/run_daily.py` and `scripts/validate_gates.py`.
+"""
 from dataclasses import dataclass
+from typing import Optional, Tuple
 
 TIERS = {
     "RED_0_20":     {"label": "紅燈 0%–20% 全面防守", "max_exp": 0.20, "risk_per_trade": 0.0000, "max_heat": 0.015, "daily_new_exp": 0.000, "daily_new_heat": 0.0000},
@@ -12,7 +16,49 @@ TIER_ALIASES = {
     "DARK_GREEN_80_100": "DEEP_80_100",
     "BLUE_80_100": "DEEP_80_100",
 }
+CATCH_UP_TIERS = {"YELLOW_40_60", "GREEN_60_80", "DEEP_80_100"}
+CATCH_UP_DAILY_EXP = 0.15
+CATCH_UP_DAILY_HEAT = 0.0115
 HARD_OPEN_HEAT_CAP = 0.065
+
+
+def canonical_tier_key(tier_key: str) -> str:
+    return TIER_ALIASES.get(tier_key, tier_key)
+
+
+def compute_daily_limits(
+    tier_key: str,
+    brake_mode: str = "NORMAL_100",
+    cur_exp_pct: Optional[float] = None,
+    cur_heat_pct: Optional[float] = None,
+) -> Tuple[float, float, bool]:
+    """Return (daily_new_exp_ratio, daily_new_heat_ratio, catch_up_active).
+
+    Catch-Up Mode only activates when:
+      - brake_mode == NORMAL_100
+      - tier is YELLOW or higher
+      - cur_exp_pct < 30.0 and cur_heat_pct < 1.5 (auto-throttles back to 1.0x above)
+    """
+    ck = canonical_tier_key(tier_key)
+    base = TIERS[ck]
+    if brake_mode == "CASH_LOCK_0":
+        return 0.0, 0.0, False
+    mult = 0.5 if brake_mode == "HALF_50" else 1.0
+    exp_cap = round(base["daily_new_exp"] * mult, 6)
+    heat_cap = round(base["daily_new_heat"] * mult, 6)
+    catch_up = (
+        brake_mode == "NORMAL_100"
+        and ck in CATCH_UP_TIERS
+        and cur_exp_pct is not None
+        and cur_heat_pct is not None
+        and float(cur_exp_pct) < 30.0
+        and float(cur_heat_pct) < 1.5
+    )
+    if catch_up:
+        exp_cap = max(exp_cap, CATCH_UP_DAILY_EXP)
+        heat_cap = max(heat_cap, CATCH_UP_DAILY_HEAT)
+    return exp_cap, heat_cap, catch_up
+
 
 @dataclass
 class RegimeDecision:
@@ -25,13 +71,23 @@ class RegimeDecision:
     max_open_heat_pct: float
     max_exposure_pct: float
     reasons: list
+    catch_up_active: bool = False
 
-def evaluate_regime(tier_key: str, direction: str, nav: float, starting_equity: float,
-                    peak_nav: float, consecutive_stops: int, free_roll_count: int,
-                    reclaimed_10d_high: bool) -> RegimeDecision:
-    canonical_key = TIER_ALIASES.get(tier_key, tier_key)
-    base = TIERS[canonical_key]
-    tier_key = canonical_key
+
+def evaluate_regime(
+    tier_key: str,
+    direction: str,
+    nav: float,
+    starting_equity: float,
+    peak_nav: float,
+    consecutive_stops: int,
+    free_roll_count: int,
+    reclaimed_10d_high: bool,
+    cur_exp_pct: Optional[float] = None,
+    cur_heat_pct: Optional[float] = None,
+) -> RegimeDecision:
+    ck = canonical_tier_key(tier_key)
+    base = TIERS[ck]
     dd_pct = (nav - peak_nav) / peak_nav if peak_nav > 0 else 0.0
     reasons = []
     brake_mode = "NORMAL_100"
@@ -41,11 +97,11 @@ def evaluate_regime(tier_key: str, direction: str, nav: float, starting_equity: 
         dd_pct > -0.10
         and (nav >= starting_equity or reclaimed_10d_high)
         and free_roll_count >= 2
-        and tier_key != "RED_0_20"
+        and ck != "RED_0_20"
         and direction != "DOWN"
     )
 
-    if tier_key == "RED_0_20" or direction == "DOWN":
+    if ck == "RED_0_20" or direction == "DOWN":
         brake_mode = "CASH_LOCK_0"
         mult = 0.0
         reasons.append("大盤處於紅燈或轉弱防守，鎖定單日新開倉為 0%")
@@ -68,14 +124,21 @@ def evaluate_regime(tier_key: str, direction: str, nav: float, starting_equity: 
     else:
         reasons.append(f"常態推進模式，依 {base['label']} 執行")
 
+    eff_daily_exp, eff_daily_heat, catch_up = compute_daily_limits(
+        ck, brake_mode=brake_mode, cur_exp_pct=cur_exp_pct, cur_heat_pct=cur_heat_pct
+    )
+    if catch_up:
+        reasons.append(f"啟用 Catch-Up 追進模式（已建倉 {cur_exp_pct:.2f}% < 30%、Open Heat {cur_heat_pct:.2f}% < 1.5%），單日上限放寬至 {eff_daily_exp*100:.2f}% / {eff_daily_heat*100:.2f}%")
+
     return RegimeDecision(
-        tier_key=tier_key,
+        tier_key=ck,
         tier_label=base["label"],
         brake_mode=brake_mode,
         effective_risk_pct=round(base["risk_per_trade"] * mult, 6),
-        effective_daily_new_exp=round(base["daily_new_exp"] * mult, 6),
-        effective_daily_new_heat=round(base["daily_new_heat"] * mult, 6),
+        effective_daily_new_exp=eff_daily_exp,
+        effective_daily_new_heat=eff_daily_heat,
         max_open_heat_pct=min(base["max_heat"], HARD_OPEN_HEAT_CAP),
         max_exposure_pct=base["max_exp"],
         reasons=reasons,
+        catch_up_active=catch_up,
     )
