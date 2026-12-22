@@ -29,24 +29,42 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
 
     orders: List[Dict[str, Any]] = []
 
-    # Part A: Protective OCO orders for every open lot
+    # Part A: Protective OCO orders for every open lot (aligned to ibd-canslim-playbook)
+    tier_key = str(regime.get("tier_key") or "YELLOW_40_60")
+    brake_mode = str(regime.get("brake_mode") or "NORMAL_100")
+    is_bull_13 = tier_key in ("GREEN_60_80", "DEEP_80_100", "DARK_GREEN_80_100", "BLUE_80_100") and brake_mode == "NORMAL_100"
+    tp_frac_label = "1/3" if is_bull_13 else "1/2"
+    tp_action = "2R 停利減 1/3 (SELL LMT)" if is_bull_13 else "2R 停利減半 (SELL LMT)"
+
     for p in portfolio["open_positions"]:
         oco_id = f"OCO_{p['lot_id']}_{p['ticker']}"
-        tp_qty = max(1, p["qty"] // 2)
-        if p.get("target") and p["target"] > p["close"]:
+        entry_px = float(p["entry"])
+        init_sl = float(p["initial_sl"])
+        close_px = float(p["close"])
+        r_per_share = entry_px - init_sl
+        exact_2r = round(entry_px + 2.0 * r_per_share, 2) if r_per_share > 0 else None
+        tp_px = exact_2r if exact_2r is not None else (round(float(p["target"]), 2) if p.get("target") else None)
+
+        # 8-Week Hold Exception: >= +20% within <= 21 calendar days (~15 trading days) in non-RED regime
+        open_dt_str = str(p.get("open_date") or "")
+        held_cal_days = (today - date.fromisoformat(open_dt_str)).days if len(open_dt_str) == 10 else 999
+        is_8w_hold = (held_cal_days <= 21 and entry_px > 0 and close_px >= entry_px * 1.20 and tier_key != "RED_0_20")
+
+        tp_qty = max(1, int(p["qty"]) // 3) if is_bull_13 else max(1, int(p["qty"]) // 2)
+        if not p.get("is_free_roll") and not is_8w_hold and tp_px is not None and tp_px > close_px:
             orders.append({
                 "date": next_trade_date,
                 "lot_id": p["lot_id"],
                 "ticker": p["ticker"],
                 "order_type": "SELL_LMT",
-                "action": "停利減半 (SELL LMT)",
+                "action": tp_action,
                 "qty": tp_qty,
-                "trigger": round(float(p["target"]), 2),
-                "limit_price": round(float(p["target"]), 2),
+                "trigger": tp_px,
+                "limit_price": tp_px,
                 "initial_sl": None,
                 "oco_group": oco_id,
                 "status": "TP_PENDING",
-                "note": f"達目標價減半鎖利（持倉 {p['qty']} 股）",
+                "note": f"精確 2R 減碼 {tp_frac_label} 鎖利（持倉 {p['qty']} 股）",
             })
         orders.append({
             "date": next_trade_date,
@@ -108,7 +126,7 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
             if sec and rem_sec_exp < limit_px:
                 skipped.append({"ticker": sym, "reason": f"板塊 {sec} 已達 30% 集中度上限"})
                 continue
-            avail_exp = min(nav * 0.12, rem_daily_exp, rem_total_exp, rem_sec_exp)
+            avail_exp = min(nav * 0.15, rem_daily_exp, rem_total_exp, rem_sec_exp)
             if avail_heat < worst_risk_per_share or avail_exp < limit_px:
                 skipped.append({"ticker": sym, "reason": "已達當日新增曝險或風險上限"})
                 continue
