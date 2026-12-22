@@ -4660,7 +4660,7 @@ function renderCal() {
         <ul class="jnl-rules" style="margin-bottom:8px;">
           <li>100% 盤前預掛執行，盤中不追價。</li>
           <li>聖誕縮短交易週控管量縮滑價風險。</li>
-          <li>達 MIN(2R, +10%) 鎖利 1/2 並上移 BE。</li>
+          <li>達 MIN(2R, +10%) 上移止損至 BE；達純 2R 鎖利 1/2。</li>
         </ul>
         <div class="pm-tags">${skipPillsHtml || '<span class="mut" style="font-size:12px;">無候補名單</span>'}</div>
         <details class="pm-details">
@@ -4752,7 +4752,7 @@ function renderCal() {
       : [
           '維持當日大盤燈號曝險上限，不超額開倉。',
           '所有止損一律採盤前預掛，絕不放寬。',
-          '達 MIN(2R, +10%) 鎖利 1/2 並上移 BE。',
+          '達 MIN(2R, +10%) 上移止損至 BE；達純 2R 鎖利 1/2。',
         ];
     const nextPlanBtn = preDate
       ? `<button type="button" class="pm-next-btn" onclick="STATE.calSel='${preDate}';renderCal();">切換至 ${preDate.slice(5).replace('-','/')} 盤前計畫 →</button>`
@@ -5521,7 +5521,7 @@ function ensureMomoModalDom() {
           <span style="color:#f59e0b">— 50S</span>
           <span style="color:#2563eb">— RS</span>
         </div>
-        <div class="momo-chart-el" id="momoChartEl"><div class="v2-tv-rs-tip" id="momoRsTip"></div></div>
+        <div class="momo-chart-el" id="momoChartEl"></div>
       </div>
     </div>
   </div>`;
