@@ -1555,7 +1555,7 @@
 </div>
 
 <script>
-const BUILD_REV = '431-nh-modal-ratio-nav';
+const BUILD_REV = '432-positions-hold-days';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -5618,6 +5618,13 @@ function renderPos() {
   const colOrder = getPos2ColOrder();
 
   // Aggregate by ticker for 按個股 mode
+  const _posAsOf = (STATE.snap && STATE.snap.as_of_date) ? String(STATE.snap.as_of_date) : new Date().toISOString().slice(0, 10);
+  const holdDaysLbl = od => {
+    if (!od) return '—';
+    const ms = new Date(_posAsOf) - new Date(String(od).slice(0, 10));
+    if (!isFinite(ms)) return '—';
+    return Math.max(1, Math.round(ms / 86400000)) + '天';
+  };
   const grpMap = new Map();
   open.forEach(p => {
     if (!grpMap.has(p.ticker)) grpMap.set(p.ticker, []);
@@ -5643,13 +5650,13 @@ function renderPos() {
     const allFr = lots.every(x => x.is_free_roll);
     const earn = (lots.find(x => x.earn) || {}).earn || '';
     return {
-      ticker, sub: lots.length > 1 ? `${lots.length}批` : (lots[0].lot_id || ''),
+      ticker, sub: holdDaysLbl(lots[0].open_date), lotCnt: lots.length,
       isMulti: lots.length > 1, isFr: allFr, earn,
       qty, entry, close, activeSl, target, mktVal, unreal, heat, pct, r,
     };
   });
   const lotRows = open.slice().sort((a, b) => Number(b.mkt_val||0) - Number(a.mkt_val||0)).map(p => ({
-    ticker: p.ticker, sub: p.lot_id || '', isMulti: false, isFr: !!p.is_free_roll, earn: p.earn || '',
+    ticker: p.ticker, sub: holdDaysLbl(p.open_date), lotCnt: 1, isMulti: false, isFr: !!p.is_free_roll, earn: p.earn || '',
     qty: Number(p.qty||0), entry: Number(p.entry||0), close: Number(p.close||0),
     activeSl: Number(p.active_sl||0), target: (() => {
       const e = Number(p.entry||0), isl = Number(p.initial_sl || p.active_sl || 0);
@@ -5722,7 +5729,7 @@ function renderPos() {
   const tableRowsHtml = rows.map(x => {
     const subBadge = x.isFr
       ? `<span class="pos2-fr">FR</span>`
-      : (x.isMulti ? `<span class="pos2-lot-pill">${x.sub}</span>` : '');
+      : (x.isMulti ? `<span class="pos2-lot-pill">${x.lotCnt}批</span>` : '');
     return `<tr>
       <td class="st-col" onclick="${jumpToChart(x.ticker)}" title="點此查看 ${x.ticker} K線">
         <div class="pos2-tk">${x.ticker}</div>
