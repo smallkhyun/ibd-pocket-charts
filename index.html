@@ -1574,7 +1574,7 @@
 </div>
 
 <script>
-const BUILD_REV = '438-pos-add-init-r';
+const BUILD_REV = '439-pos-sort-hold-days-asc';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -5652,11 +5652,15 @@ function renderPos() {
 
   // Aggregate by ticker for 按個股 mode
   const _posAsOf = (STATE.snap && STATE.snap.as_of_date) ? String(STATE.snap.as_of_date) : new Date().toISOString().slice(0, 10);
-  const holdDaysLbl = od => {
-    if (!od) return '—';
+  const holdDaysNum = od => {
+    if (!od) return 99999;
     const ms = new Date(_posAsOf) - new Date(String(od).slice(0, 10));
-    if (!isFinite(ms)) return '—';
-    return Math.max(1, Math.round(ms / 86400000)) + '天';
+    if (!isFinite(ms)) return 99999;
+    return Math.max(1, Math.round(ms / 86400000));
+  };
+  const holdDaysLbl = od => {
+    const n = holdDaysNum(od);
+    return n === 99999 ? '—' : n + '天';
   };
   const grpMap = new Map();
   open.forEach(p => {
@@ -5683,13 +5687,13 @@ function renderPos() {
     const allFr = lots.every(x => x.is_free_roll);
     const earn = (lots.find(x => x.earn) || {}).earn || '';
     return {
-      ticker, sub: holdDaysLbl(lots[0].open_date), lotCnt: lots.length,
+      ticker, sub: holdDaysLbl(lots[0].open_date), holdDays: holdDaysNum(lots[0].open_date), lotCnt: lots.length,
       isMulti: lots.length > 1, isFr: allFr, earn,
       qty, entry, close, activeSl, target, mktVal, unreal, heat, initR: Math.max(0, entry - initSl) * qty, pct, r,
     };
   });
   const lotRows = open.slice().sort((a, b) => Number(b.mkt_val||0) - Number(a.mkt_val||0)).map(p => ({
-    ticker: p.ticker, sub: holdDaysLbl(p.open_date), lotCnt: 1, isMulti: false, isFr: !!p.is_free_roll, earn: p.earn || '',
+    ticker: p.ticker, sub: holdDaysLbl(p.open_date), holdDays: holdDaysNum(p.open_date), lotCnt: 1, isMulti: false, isFr: !!p.is_free_roll, earn: p.earn || '',
     qty: Number(p.qty||0), entry: Number(p.entry||0), close: Number(p.close||0),
     activeSl: Number(p.active_sl||0), target: (() => {
       const e = Number(p.entry||0), isl = Number(p.initial_sl || p.active_sl || 0);
@@ -5699,7 +5703,8 @@ function renderPos() {
     mktVal: Number(p.mkt_val||0), unreal: Number(p.unrealized||0),
     heat: Number(p.heat||0), initR: Math.max(0, Number(p.entry||0) - Number(p.initial_sl || p.active_sl || 0)) * Number(p.qty||0), pct: Number(p.pct||0), r: Number(p.r_mult||0),
   }));
-  const rows = (isLotView ? lotRows : tickerRows.sort((a, b) => b.mktVal - a.mktVal));
+  const byHoldAsc = (a, b) => (a.holdDays - b.holdDays) || (b.mktVal - a.mktVal);
+  const rows = (isLotView ? lotRows : tickerRows).slice().sort(byHoldAsc);
 
   const heatPct = nav > 0 ? (Number(pf.open_heat||0) / nav * 100) : 0;
   const maxHeatCap = 6.5;
