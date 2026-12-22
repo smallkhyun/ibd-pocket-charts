@@ -100,11 +100,11 @@ def _extract_next_earnings(tkr) -> str | None:
 
 
 def _extract_earnings_history(tkr) -> list[dict]:
-    """Return recent quarterly earnings dates (past ~15m + next) as [{d: 'YYYY-MM-DD', s: surprise_pct|None}]."""
+    """Return recent quarterly earnings dates as [{d, s, est, rep, yoy}]."""
     out: list[dict] = []
     seen: set[str] = set()
     try:
-        edf = tkr.get_earnings_dates(limit=10)
+        edf = tkr.get_earnings_dates(limit=12)
         if edf is not None and not edf.empty:
             for idx, row in edf.iterrows():
                 d_str = str(idx)[:10]
@@ -112,16 +112,49 @@ def _extract_earnings_history(tkr) -> list[dict]:
                     continue
                 seen.add(d_str)
                 surp = None
+                est = None
+                rep = None
                 for col in ("Surprise(%)", "Surprise %", "surprisePercent"):
                     if col in row.index:
                         val = _safe_num(row[col])
                         if val is not None:
                             surp = round(val, 1)
                             break
-                out.append({"d": d_str, "s": surp})
+                for col in ("EPS Estimate", "epsEstimate"):
+                    if col in row.index:
+                        val = _safe_num(row[col])
+                        if val is not None:
+                            est = round(val, 2)
+                            break
+                for col in ("Reported EPS", "reportedEPS"):
+                    if col in row.index:
+                        val = _safe_num(row[col])
+                        if val is not None:
+                            rep = round(val, 2)
+                            break
+                out.append({"d": d_str, "s": surp, "est": est, "rep": rep, "yoy": None})
     except Exception:
         pass
     out.sort(key=lambda x: x["d"])
+    # Compute EPS YoY% against prior-year reported EPS (~320-400 days earlier)
+    for ev in out:
+        if ev.get("rep") is None:
+            continue
+        try:
+            d0 = datetime.strptime(ev["d"], "%Y-%m-%d").date()
+        except Exception:
+            continue
+        for prev in out:
+            if prev is ev or prev.get("rep") is None:
+                continue
+            try:
+                d1 = datetime.strptime(prev["d"], "%Y-%m-%d").date()
+            except Exception:
+                continue
+            delta = (d0 - d1).days
+            if 320 <= delta <= 405:
+                ev["yoy"] = _yoy_pct(ev["rep"], prev["rep"])
+                break
     return out[-8:]
 
 
@@ -235,7 +268,20 @@ def main() -> None:
             rec["rev_yoy_q1"] = rq1
             rec["rev_yoy_q2"] = rq2
             rec["next_earnings_date"] = _extract_next_earnings(t)
-            rec["earnings_dates"] = _extract_earnings_history(t)
+            hist = _extract_earnings_history(t)
+            today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+            past_reported = [ev for ev in hist if ev.get("d", "") <= today_str and (ev.get("s") is not None or ev.get("rep") is not None)]
+            if len(past_reported) >= 1:
+                if past_reported[-1].get("yoy") is None and eq1 is not None:
+                    past_reported[-1]["yoy"] = round(eq1, 1)
+                if rq1 is not None:
+                    past_reported[-1]["rev_yoy"] = round(rq1, 1)
+            if len(past_reported) >= 2:
+                if past_reported[-2].get("yoy") is None and eq2 is not None:
+                    past_reported[-2]["yoy"] = round(eq2, 1)
+                if rq2 is not None:
+                    past_reported[-2]["rev_yoy"] = round(rq2, 1)
+            rec["earnings_dates"] = hist
             rec["t5_blackout"] = _is_t5_blackout(rec["next_earnings_date"])
             price = None
             try:
@@ -252,6 +298,36 @@ def main() -> None:
         if i % 10 == 0 or i == len(tickers):
             print(f"PROGRESS {i}/{len(tickers)} (ok={ok_count})")
         time.sleep(0.15)
+
+    # Light earnings-dates fetch for extra momo_charts tickers so E markers cover MOMO charts too
+    momo_path = REPO / "data/momo_charts.json"
+    if momo_path.exists():
+        try:
+            m_charts = (json.loads(momo_path.read_text(encoding="utf-8")).get("charts") or {})
+            extra_syms = sorted(s for s in (str(k).upper().strip() for k in m_charts.keys()) if s and s not in out_data)
+            for idx_e, sym in enumerate(extra_syms, 1):
+                try:
+                    t = yf.Ticker(sym)
+                    hist = _extract_earnings_history(t)
+                    if hist:
+                        out_data[sym] = {
+                            "eps_latest": None,
+                            "eps_yoy_q1": None,
+                            "eps_yoy_q2": None,
+                            "rev_yoy_q1": None,
+                            "rev_yoy_q2": None,
+                            "next_earnings_date": _extract_next_earnings(t),
+                            "earnings_dates": hist,
+                            "t5_blackout": False,
+                            "implied_move_pct": None,
+                        }
+                except Exception:
+                    pass
+                if idx_e % 25 == 0 or idx_e == len(extra_syms):
+                    print(f"MOMO EARN PROGRESS {idx_e}/{len(extra_syms)}")
+                time.sleep(0.08)
+        except Exception as exc:
+            print(f"WARN momo extra earnings skipped: {exc}")
 
     payload = json.dumps({
         "as_of_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

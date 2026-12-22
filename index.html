@@ -604,12 +604,31 @@
   .tv-e-line.miss { border-left-color: rgba(255, 107, 129, 0.38); }
   .tv-e-badge {
     position: absolute; bottom: 27px; transform: translateX(-50%);
-    width: 17px; height: 17px; border-radius: 4px;
+    width: 18px; height: 18px; border-radius: 4px;
     display: flex; align-items: center; justify-content: center;
     font-size: 10.5px; font-weight: 900; line-height: 1;
-    background: rgba(15, 23, 42, 0.92); color: #f2be68;
-    border: 1px solid rgba(242, 190, 104, 0.72);
-    pointer-events: auto; cursor: default;
+    background: rgba(15, 23, 42, 0.94); color: #f2be68;
+    border: 1px solid rgba(242, 190, 104, 0.78);
+    pointer-events: auto; cursor: pointer; transition: transform .12s, box-shadow .12s;
+  }
+  .tv-e-badge:hover, .tv-e-badge.active { transform: translateX(-50%) scale(1.16); box-shadow: 0 0 8px rgba(96,165,250,0.6); }
+  .tv-e-pop {
+    position: absolute; bottom: 50px; z-index: 26; min-width: 210px; max-width: 260px;
+    background: rgba(11, 18, 32, 0.96); border: 1px solid rgba(96, 165, 250, 0.45);
+    border-radius: 10px; padding: 9px 11px; color: #f1f5f9; font-size: 12px; line-height: 1.55;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.62); pointer-events: auto;
+  }
+  .tv-e-pop-hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 800; color: #93c5fd; margin-bottom: 5px; font-size: 12.5px; }
+  .tv-e-pop-x { background: transparent; border: none; color: #94a3b8; font-size: 15px; line-height: 1; cursor: pointer; padding: 0 2px; }
+  .tv-e-pop-x:hover { color: #f8fafc; }
+  .tv-e-pop-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-variant-numeric: tabular-nums; }
+  .tv-e-pop-row .k { color: #94a3b8; }
+  .tv-e-pop-row .v { font-weight: 700; color: #e2e8f0; }
+  .tv-e-pop-row .v.up { color: #38d39f; }
+  .tv-e-pop-row .v.dn { color: #ff6b81; }
+  .tv-e-pop-sub { margin-top: 3px; font-size: 11px; color: #94a3b8; text-align: right; font-variant-numeric: tabular-nums; }
+  /* kept next property */
+  .tv-e-badge.__noop__ {
   }
   .tv-e-badge.beat { color: #38d39f; border-color: rgba(56, 211, 159, 0.78); }
   .tv-e-badge.miss { color: #ff6b81; border-color: rgba(255, 107, 129, 0.78); }
@@ -4473,6 +4492,12 @@ function mountTv() {
   const rawEarns = (fRec && Array.isArray(fRec.earnings_dates)) ? fRec.earnings_dates : [];
   if (rawEarns.length && viewBars.length) {
     const firstT = viewBars[0].time, lastT = viewBars[viewBars.length - 1].time;
+    const reportedDates = rawEarns
+      .filter(ev => ev && ev.d && (ev.s != null || ev.rep != null))
+      .map(ev => String(ev.d).slice(0, 10))
+      .sort();
+    const q1Date = reportedDates.length >= 1 ? reportedDates[reportedDates.length - 1] : '';
+    const q2Date = reportedDates.length >= 2 ? reportedDates[reportedDates.length - 2] : '';
     const seenIdx = new Set();
     rawEarns.forEach(ev => {
       const d = ev && ev.d ? String(ev.d).slice(0, 10) : '';
@@ -4484,11 +4509,56 @@ function mountTv() {
       if (idx < 0 || seenIdx.has(idx)) return;
       seenIdx.add(idx);
       const s = ev.s != null && isFinite(Number(ev.s)) ? Number(ev.s) : null;
+      const est = ev.est != null && isFinite(Number(ev.est)) ? Number(ev.est) : null;
+      const rep = ev.rep != null && isFinite(Number(ev.rep)) ? Number(ev.rep) : null;
+      let yoy = ev.yoy != null && isFinite(Number(ev.yoy)) ? Number(ev.yoy) : null;
+      let revYoy = ev.rev_yoy != null && isFinite(Number(ev.rev_yoy)) ? Number(ev.rev_yoy) : null;
+      if (yoy == null && fRec) {
+        if (d === q1Date && fRec.eps_yoy_q1 != null && isFinite(Number(fRec.eps_yoy_q1))) yoy = Number(fRec.eps_yoy_q1);
+        else if (d === q2Date && fRec.eps_yoy_q2 != null && isFinite(Number(fRec.eps_yoy_q2))) yoy = Number(fRec.eps_yoy_q2);
+      }
+      if (revYoy == null && fRec) {
+        if (d === q1Date && fRec.rev_yoy_q1 != null && isFinite(Number(fRec.rev_yoy_q1))) revYoy = Number(fRec.rev_yoy_q1);
+        else if (d === q2Date && fRec.rev_yoy_q2 != null && isFinite(Number(fRec.rev_yoy_q2))) revYoy = Number(fRec.rev_yoy_q2);
+      }
       const cls = s == null ? '' : (s >= 0 ? 'beat' : 'miss');
-      const tip = `財報 ${d}${s != null ? ` (EPS ${s >= 0 ? '+' : ''}${s.toFixed(1)}%)` : ''}`;
-      earnMarkers.push({ idx, cls, tip });
+      const tipParts = [`財報 ${d}`];
+      if (yoy != null) tipParts.push(`EPS YoY ${yoy >= 0 ? '+' : ''}${yoy.toFixed(1)}%`);
+      if (s != null) tipParts.push(`預期差 ${s >= 0 ? '+' : ''}${s.toFixed(1)}%`);
+      earnMarkers.push({ idx, d, s, est, rep, yoy, revYoy, cls, tip: tipParts.join(' · ') });
     });
   }
+  const openEarnPop = (em, xp, axisW) => {
+    if (!earnLayer) return;
+    const prev = earnLayer.querySelector('.tv-e-pop');
+    const wasSame = prev && prev.dataset.date === em.d;
+    earnLayer.querySelectorAll('.tv-e-pop').forEach(n => n.remove());
+    earnLayer.querySelectorAll('.tv-e-badge.active').forEach(n => n.classList.remove('active'));
+    if (wasSame) return;
+    const badgeEl = earnLayer.querySelector(`.tv-e-badge[data-date="${em.d}"]`);
+    if (badgeEl) badgeEl.classList.add('active');
+    const fmtS = v => v == null ? '—' : `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`;
+    const clsS = v => v == null ? '' : (v >= 0 ? 'up' : 'dn');
+    const pop = document.createElement('div');
+    pop.className = 'tv-e-pop';
+    pop.dataset.date = em.d;
+    const maxL = Math.max(8, el.clientWidth - axisW - 228);
+    pop.style.left = Math.max(8, Math.min(maxL, xp - 105)) + 'px';
+    pop.innerHTML = `
+      <div class="tv-e-pop-hd"><span>${x.sym} 財報 ${em.d}</span><button type="button" class="tv-e-pop-x" aria-label="關閉">×</button></div>
+      <div class="tv-e-pop-row"><span class="k">EPS 成長 (YoY)</span><span class="v ${clsS(em.yoy)}">${fmtS(em.yoy)}</span></div>
+      <div class="tv-e-pop-row"><span class="k">對比市場預期</span><span class="v ${clsS(em.s)}">${fmtS(em.s)}</span></div>
+      ${em.revYoy != null ? `<div class="tv-e-pop-row"><span class="k">營收成長 (YoY)</span><span class="v ${clsS(em.revYoy)}">${fmtS(em.revYoy)}</span></div>` : ''}
+      ${(em.rep != null || em.est != null) ? `<div class="tv-e-pop-sub">實際 ${em.rep != null ? '$' + em.rep.toFixed(2) : '—'} vs 預期 ${em.est != null ? '$' + em.est.toFixed(2) : '—'}</div>` : ''}
+    `;
+    pop.addEventListener('click', e => e.stopPropagation());
+    pop.querySelector('.tv-e-pop-x').onclick = e => {
+      e.stopPropagation();
+      pop.remove();
+      if (badgeEl) badgeEl.classList.remove('active');
+    };
+    earnLayer.appendChild(pop);
+  };
 
   const syncOverlays = () => {
     if (!tvChart) return;
@@ -4497,16 +4567,24 @@ function mountTv() {
     slTag.style.right = (axisW + 2) + 'px';
     volBadge.style.right = (axisW + 6) + 'px';
     if (earnLayer) {
-      if (earnMarkers.length && el.clientHeight >= 150) {
+      if (earnMarkers.length && el.clientHeight >= 100) {
         let eHtml = '';
         for (let i = 0; i < earnMarkers.length; i++) {
           const em = earnMarkers[i];
           const xPos = tvChart.timeScale().logicalToCoordinate(em.idx);
           if (xPos == null || xPos < 8 || xPos > el.clientWidth - axisW - 8) continue;
           const xp = Math.round(xPos);
-          eHtml += `<div class="tv-e-line ${em.cls}" style="left:${xp}px;"></div><div class="tv-e-badge ${em.cls}" style="left:${xp}px;" title="${em.tip}">E</div>`;
+          eHtml += `<div class="tv-e-line ${em.cls}" style="left:${xp}px;"></div><div class="tv-e-badge ${em.cls}" data-eidx="${i}" data-date="${em.d}" style="left:${xp}px;" title="${em.tip}">E</div>`;
         }
         earnLayer.innerHTML = eHtml;
+        earnLayer.querySelectorAll('.tv-e-badge').forEach(b => {
+          b.onclick = e => {
+            e.stopPropagation();
+            const em = earnMarkers[Number(b.dataset.eidx)];
+            const xp = parseInt(b.style.left, 10) || 0;
+            if (em) openEarnPop(em, xp, axisW);
+          };
+        });
       } else {
         earnLayer.innerHTML = '';
       }
