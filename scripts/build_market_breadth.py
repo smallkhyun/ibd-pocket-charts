@@ -789,8 +789,15 @@ def _analyze_index_ftd(bars: list[dict]) -> dict:
                 elif ftd_low is not None and b["close"] >= ftd_low:
                     ftd_low_broken = False
 
-    # Post-FTD distribution days
+    # Post-FTD distribution days (plus early window: trading days 1..5 after FTD)
     post_ftd_dd = [d for d in dist_dates_all if ftd_date and d > ftd_date] if ftd_active else []
+    early_post_ftd_dd: list[str] = []
+    if ftd_active and ftd_date:
+        date_to_idx = {b["date"]: idx for idx, b in enumerate(bars)}
+        ftd_idx = date_to_idx.get(ftd_date)
+        if ftd_idx is not None:
+            early_window = {b["date"] for b in bars[ftd_idx + 1 : ftd_idx + 6]}
+            early_post_ftd_dd = [d for d in post_ftd_dd if d in early_window]
 
     cl = bars[-1]["close"]
     pc = bars[-2]["close"]
@@ -815,6 +822,8 @@ def _analyze_index_ftd(bars: list[dict]) -> dict:
         "rally_day": rally_day if rally_active else 0,
         "rally_low": round(rally_low, 2) if rally_low is not None else None,
         "post_ftd_dist_count": len(post_ftd_dd),
+        "early_post_ftd_dist_count": len(early_post_ftd_dd),
+        "early_post_ftd_dist_dates": early_post_ftd_dd,
         "dist_count_25d": len(dist_25d),
         "dist_dates_25d": dist_25d,
     }
