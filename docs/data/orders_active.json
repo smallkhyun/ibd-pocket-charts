@@ -3,14 +3,14 @@
   "next_trade_date": "2026-12-22",
   "brake_mode": "NORMAL_100",
   "summary": {
-    "total_orders": 17,
-    "buy_orders": 1,
+    "total_orders": 18,
+    "buy_orders": 2,
     "tp_orders": 8,
     "sl_orders": 8,
-    "planned_new_exposure": 10028.75,
-    "planned_new_exposure_pct": 9.99,
-    "planned_new_heat": 701.73,
-    "planned_new_heat_pct": 0.7
+    "planned_new_exposure": 9772.92,
+    "planned_new_exposure_pct": 9.74,
+    "planned_new_heat": 684.12,
+    "planned_new_heat_pct": 0.68
   },
   "orders": [
     {
@@ -269,10 +269,6 @@
     },
     {
       "ticker": "VCEL",
-      "reason": "已達當日新增曝險或風險上限"
-    },
-    {
-      "ticker": "NTAP",
       "reason": "已達當日新增曝險或風險上限"
     },
     {

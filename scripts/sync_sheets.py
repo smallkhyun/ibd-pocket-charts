@@ -150,6 +150,36 @@ def sync_07c() -> None:
     od["orders"] = kept_orders + approved_buys
     if approved_buys and approved_buys[-1].get("date"):
         od["next_trade_date"] = approved_buys[-1]["date"]
+    # Recompute summary & remove approved buy tickers from stale skipped_candidates
+    approved_syms = {str(o.get("ticker") or "").upper() for o in approved_buys}
+    if isinstance(od.get("skipped_candidates"), list) and approved_syms:
+        od["skipped_candidates"] = [
+            sc for sc in od["skipped_candidates"]
+            if str((sc or {}).get("ticker") or "").upper() not in approved_syms
+        ]
+    snap_path = REPO / "data/snapshot.json"
+    nav = 100000.0
+    if snap_path.exists():
+        try:
+            snap_obj = json.loads(snap_path.read_text(encoding="utf-8"))
+            nav = float(((snap_obj.get("portfolio") or {}).get("nav")) or 100000.0)
+        except Exception:
+            nav = 100000.0
+    buy_list = [o for o in od["orders"] if str(o.get("order_type") or "") == "BUY_STP_LMT" and str(o.get("status") or "").upper() == "PENDING"]
+    tp_list = [o for o in od["orders"] if str(o.get("order_type") or "") == "SELL_LMT"]
+    sl_list = [o for o in od["orders"] if str(o.get("order_type") or "") == "SELL_STP"]
+    new_exp = sum(float(o.get("qty") or 0) * float(o.get("limit_price") or o.get("trigger") or 0) for o in buy_list)
+    new_heat = sum(float(o.get("qty") or 0) * max(0.0, float(o.get("limit_price") or o.get("trigger") or 0) - float(o.get("initial_sl") or 0)) for o in buy_list)
+    od["summary"] = {
+        "total_orders": len(od["orders"]),
+        "buy_orders": len(buy_list),
+        "tp_orders": len(tp_list),
+        "sl_orders": len(sl_list),
+        "planned_new_exposure": round(new_exp, 2),
+        "planned_new_exposure_pct": round((new_exp / nav * 100.0) if nav > 0 else 0.0, 2),
+        "planned_new_heat": round(new_heat, 2),
+        "planned_new_heat_pct": round((new_heat / nav * 100.0) if nav > 0 else 0.0, 2),
+    }
     canonical = json.dumps(od["orders"], ensure_ascii=False, sort_keys=True)
     od["sha256"] = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
