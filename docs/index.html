@@ -1410,7 +1410,7 @@
 </div>
 
 <script>
-const BUILD_REV = '413-ord-aligned-clean';
+const BUILD_REV = '414-mobile-volbadge-shift-right';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -4648,7 +4648,9 @@ function mountTv() {
       if (xEndBar != null) {
         const badgeW = volBadge.offsetWidth || 48;
         const maxLeft = el.clientWidth - axisW - badgeW - 2;
-        const targetLeft = Math.max(4, Math.min(Math.round(xEndBar + 6), maxLeft));
+        const xPrevBar = viewBars.length > 1 ? tvChart.timeScale().logicalToCoordinate(viewBars.length - 2) : null;
+        const halfBar = (xPrevBar != null && xEndBar > xPrevBar) ? Math.max(2, (xEndBar - xPrevBar) * 0.5) : 4;
+        const targetLeft = Math.max(4, Math.min(Math.round(xEndBar + halfBar + 10), maxLeft));
         volBadge.style.left = targetLeft + 'px';
         volBadge.style.right = 'auto';
       } else {
