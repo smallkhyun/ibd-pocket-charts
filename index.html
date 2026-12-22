@@ -1613,7 +1613,7 @@
 </div>
 
 <script>
-const BUILD_REV = '447-idx-early-post-ftd-dd-warn';
+const BUILD_REV = '448-ord-tier-pilot-ratio-and-climax-alert';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -6156,13 +6156,17 @@ function renderOrd() {
     const tagTxt = String(o.tag || '') + String(o.note || '');
     const isAddon = heldLots.length > 0 || /加碼/.test(tagTxt);
     const isAdd2 = isAddon && (heldLots.length >= 2 || /加碼\s*2/.test(tagTxt));
-    const stagePct = isAdd2 ? 20 : (isAddon ? 30 : 50); // 試倉 1/2(50%) · 加碼1(30%) · 加碼2(20%)
+    const regTier = String(((STATE.snap && STATE.snap.regime) || {}).tier_key || 'YELLOW_40_60');
+    const pilotRatio = regTier === 'ORANGE_20_40' ? 0.25 : (regTier === 'YELLOW_40_60' ? (1/3) : 0.50);
+    const pilotPct = regTier === 'ORANGE_20_40' ? 25 : (regTier === 'YELLOW_40_60' ? 33 : 50);
+    const pilotLbl = regTier === 'ORANGE_20_40' ? '試倉 1/4' : (regTier === 'YELLOW_40_60' ? '試倉 1/3' : '試倉 1/2');
+    const stagePct = isAdd2 ? 20 : (isAddon ? 30 : pilotPct);
     const estFullPct = isAdd2
       ? (heldVal > 0 ? (heldPct + estPct) : (estPct / 0.20))
       : (isAddon
           ? (heldVal > 0 ? (heldPct / 0.50) : (estPct / 0.30))
-          : (estPct / 0.50));
-    const stageLbl = isAdd2 ? '加碼2' : (isAddon ? '加碼1' : '試倉 1/2');
+          : (estPct / pilotRatio));
+    const stageLbl = isAdd2 ? '加碼2' : (isAddon ? '加碼1' : pilotLbl);
     const metaRight = isAddon
       ? `<span class="amb" style="font-weight:700;">${stageLbl} (${stagePct}% → 預估全倉 ${estFullPct.toFixed(1)}%)</span>`
       : `<span class="blu" style="font-weight:700;">${stageLbl} (${stagePct}% → 預估全倉 ${estFullPct.toFixed(1)}%)</span>`;

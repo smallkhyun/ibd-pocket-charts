@@ -98,6 +98,43 @@ def _detect_reversal_candles(ohlc: list, vol_ma50: list) -> dict:
     return out
 
 
+def _detect_offensive_climax(ohlc: list, vol_ma50: list, gain_pct: float, sma200: list | None = None) -> dict:
+    """Detect offensive sell-into-strength climax / overextension signals."""
+    out = {
+        "climax_ext_200": False,
+        "climax_8_of_10": False,
+        "climax_vol_spike": False,
+    }
+    if not ohlc:
+        return out
+    c = float(ohlc[-1][4])
+    v = float(ohlc[-1][5])
+    # 1. Extended >= +70% above 200SMA
+    s200 = None
+    if sma200:
+        for mv in reversed(sma200):
+            if mv is not None:
+                s200 = float(mv)
+                break
+    elif len(ohlc) >= 200:
+        s200 = sum(float(b[4]) for b in ohlc[-200:]) / 200.0
+    if s200 is not None and s200 > 0 and (c / s200 - 1.0) >= 0.70:
+        out["climax_ext_200"] = True
+    # 2. Parabolic run-up: >= 8 up closes in last 10 bars (or >= 7 in last 8) with gain >= +20%
+    if len(ohlc) >= 11 and gain_pct >= 20.0:
+        up10 = sum(1 for i in range(-10, 0) if float(ohlc[i][4]) > float(ohlc[i - 1][4]))
+        up8 = sum(1 for i in range(-8, 0) if float(ohlc[i][4]) > float(ohlc[i - 1][4]))
+        if up10 >= 8 or up8 >= 7:
+            out["climax_8_of_10"] = True
+    # 3. Exhaustion / climax volume spike: +5% day on >= 2x 50D volume after >= +15% gain
+    if len(ohlc) >= 2 and gain_pct >= 15.0:
+        pc = float(ohlc[-2][4])
+        v50 = float(vol_ma50[-1]) if (vol_ma50 and vol_ma50[-1]) else 0.0
+        if pc > 0 and (c / pc - 1.0) >= 0.05 and v50 > 0 and v >= 2.0 * v50:
+            out["climax_vol_spike"] = True
+    return out
+
+
 def audit_single_position(
     p: dict,
     ch: dict,
@@ -177,6 +214,9 @@ def audit_single_position(
         rs_below_21ma = bool(rs_valid[-1] < rs_ma21)
     reversals = _detect_reversal_candles(ohlc, vol_ma50)
     defensive_signal_count = int(rs_below_21ma) + sum(1 for v in reversals.values() if v) + int(consec_below_21e >= 2) + int(below_gap_day_low)
+    climax = _detect_offensive_climax(ohlc, vol_ma50, gain_pct, ch.get("sma200"))
+    offensive_signals = [k for k, v in climax.items() if v]
+    offensive_signal_count = len(offensive_signals)
 
     # 6. Earnings T-1 cushion check
     t5 = bool(f.get("t5_blackout"))
@@ -208,6 +248,8 @@ def audit_single_position(
         alerts.append({"code": "BELOW_GAP_DAY_LOW", "level": "CRITICAL", "msg": f"跌破跳空日低點 ${gap_day_low:.2f}"})
     if defensive_signal_count >= 2:
         alerts.append({"code": "DEFENSIVE_CLUSTER", "level": "WARN", "msg": f"防守訊號累計 {defensive_signal_count} 項（RS破21MA／反轉K／破線）"})
+    if offensive_signal_count >= 1:
+        alerts.append({"code": "OFFENSIVE_CLIMAX_EXT", "level": "ACTION", "msg": f"進攻型高潮延伸 {offensive_signal_count} 項（{', '.join(offensive_signals)}），可趁強勢分批鎖利"})
     if t5:
         alerts.append({"code": "EARNINGS_T5", "level": "WARN", "msg": f"進入財報 T-5 警戒區（{f.get('next_earnings_date')}）"})
     if not earnings_t1_cushion_ok:
@@ -235,6 +277,9 @@ def audit_single_position(
         "rs_below_21ma": rs_below_21ma,
         **reversals,
         "defensive_signal_count": defensive_signal_count,
+        **climax,
+        "offensive_signals": offensive_signals,
+        "offensive_signal_count": offensive_signal_count,
         "earnings_t1_cushion_ok": earnings_t1_cushion_ok,
         "status": "TRIGGER" if alerts else "PASS",
         "alerts": alerts,
