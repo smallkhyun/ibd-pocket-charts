@@ -1492,7 +1492,7 @@
 </div>
 
 <script>
-const BUILD_REV = '422-positions-tfoot-totals';
+const BUILD_REV = '423-positions-drop-qty-total';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -5368,7 +5368,6 @@ function renderPos() {
   const totalMv = rows.reduce((a, x) => a + Number(x.mktVal||0), 0);
   const totalUnreal = rows.reduce((a, x) => a + Number(x.unreal||0), 0);
   const totalHeat = rows.reduce((a, x) => a + Number(x.heat||0), 0);
-  const totalQty = rows.reduce((a, x) => a + Number(x.qty||0), 0);
   const totalCost = rows.reduce((a, x) => a + Number(x.entry||0) * Number(x.qty||0), 0);
   const totalCostPct = totalCost > 0 ? (totalUnreal / totalCost * 100) : 0;
   const avgR = totalMv > 0 ? rows.reduce((a, x) => a + Number(x.r||0) * Number(x.mktVal||0), 0) / totalMv : 0;
@@ -5497,7 +5496,7 @@ function renderPos() {
               <td class="mut">—</td>
               <td class="mut">—</td>
               <td class="mut">—</td>
-              <td>${totalQty}</td>
+              <td class="mut">—</td>
               <td>${mvPct.toFixed(1)}%</td>
               <td>${fmtM(totalMv)}</td>
             </tr>
