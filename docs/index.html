@@ -1379,7 +1379,7 @@
 </div>
 
 <script>
-const BUILD_REV = '405-mobile-atrx';
+const BUILD_REV = '406-scroll-reset-symact';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -2330,6 +2330,13 @@ function resolveTickerRow(symRaw, secId) {
     spark: (poolHit && Array.isArray(poolHit.spark)) ? poolHit.spark : null,
   };
 }
+function clearSymAct() {
+  if (!STATE.actOpenSym) return;
+  STATE.actOpenSym = '';
+  document.querySelectorAll('.trow.act-open, .momo-hold-row.act-open').forEach(el => {
+    el.classList.remove('act-open');
+  });
+}
 function toggleSymAct(ev, sym) {
   if (ev) ev.stopPropagation();
   const s = String(sym || '').toUpperCase();
@@ -2338,6 +2345,7 @@ function toggleSymAct(ev, sym) {
     el.classList.toggle('act-open', String(el.dataset.sym || '').toUpperCase() === STATE.actOpenSym);
   });
 }
+document.addEventListener('scroll', () => { clearSymAct(); }, { passive: true, capture: true });
 function addToCustomWl(symRaw, secId) {
   const sym = String(symRaw || '').trim().toUpperCase().replace(/[^A-Z0-9.\-]/g, '');
   if (!sym) return;
