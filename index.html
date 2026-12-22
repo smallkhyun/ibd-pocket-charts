@@ -185,13 +185,16 @@
   /* ==================== 1. SCREENER (1:1 screener_final_sample + LWC 4.2.3) ==================== */
   .scr-layout { display: flex; flex-direction: column; gap: 7px; flex: 1; min-height: 0; }
   @media (min-width: 960px) {
-    .scr-layout { display: grid; grid-template-columns: minmax(440px, 490px) 1fr; gap: 12px; height: 100%; }
-    .thead, .trow { padding-left: 11px; padding-right: 11px; }
+    .scr-layout { display: grid; grid-template-columns: minmax(360px, var(--scr-desk-split, 470px)) 12px minmax(180px, 1fr); gap: 0; height: 100%; }
+    .thead, .trow { grid-template-columns: minmax(190px, 1fr) minmax(82px, 118px) minmax(92px, 132px) minmax(74px, 108px); padding-left: 11px; padding-right: 11px; }
     .trow { padding-top: 8px; padding-bottom: 8px; }
-    .chart-card { padding: 10px 12px 8px; }
+    .chart-card { padding: 10px 12px 8px; min-width: 180px; overflow: hidden; }
+    .chart-card.narrow { padding: 8px 8px 6px; }
+    .chart-card.narrow .chart-head { flex-wrap: wrap; gap: 4px; }
+    .chart-card.narrow #bpTag, .chart-card.narrow #slTag, .chart-card.narrow #rsTip, .chart-card.narrow #volBadge { display: none !important; }
     .chart-head { margin-bottom: 5px; }
   }
-  .scr-left { display: flex; flex-direction: column; gap: 6px; min-height: 0; flex-shrink: 0; }
+  .scr-left { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; flex-shrink: 0; }
   .scr-splitter {
     display: flex; align-items: center; justify-content: center;
     height: 18px; cursor: row-resize; touch-action: none;
@@ -199,12 +202,17 @@
   }
   .scr-splitter span {
     width: 46px; height: 4px; border-radius: 99px;
-    background: rgba(148,163,184,0.42); transition: background .15s, width .15s;
+    background: rgba(148,163,184,0.42); transition: background .15s, width .15s, height .15s;
   }
   .scr-splitter.dragging span, .scr-splitter:active span {
     width: 66px; background: #60a5fa;
   }
-  @media (min-width: 960px) { .scr-left { height: 100%; } .scr-splitter { display: none; } }
+  @media (min-width: 960px) {
+    .scr-left { height: 100%; overflow: hidden; }
+    .scr-splitter { display: flex; width: 12px; height: 100%; cursor: col-resize; }
+    .scr-splitter span { width: 4px; height: 46px; }
+    .scr-splitter.dragging span, .scr-splitter:hover span, .scr-splitter:active span { width: 4px; height: 72px; background: #60a5fa; }
+  }
   @media (max-width: 959px) {
     .scr-layout { gap: 0; }
     .scr-left { height: var(--scr-split, 40%); flex: 0 0 auto; overflow: hidden; }
@@ -2884,11 +2892,14 @@ function renderScr() {
   const savedSplit = (() => {
     try { const v = parseFloat(localStorage.getItem('pm_scr_split_pct') || '40'); return isFinite(v) ? Math.max(15, Math.min(82, v)) : 40; } catch(_) { return 40; }
   })();
+  const savedDeskSplit = (() => {
+    try { const raw = localStorage.getItem('pm_scr_desk_split_pct'); if (!raw) return null; const v = parseFloat(raw); return isFinite(v) ? Math.max(22, Math.min(88, v)) : null; } catch(_) { return null; }
+  })();
   const _prevScrEl = document.getElementById('scrTblScroll');
   const _prevScrTop = _prevScrEl ? _prevScrEl.scrollTop : 0;
   const _prevScrPool = STATE._lastScrPool;
   document.getElementById('tab-scr').innerHTML = `
-    <div class="scr-layout" id="scrLayout" style="--scr-split:${savedSplit}%;">
+    <div class="scr-layout" id="scrLayout" style="--scr-split:${savedSplit}%;${savedDeskSplit != null ? `--scr-desk-split:${savedDeskSplit}%;` : ''}">
       <div class="scr-left">
         <div class="subtabs">
           <button class="subtab ${STATE.scrPool==='pos'?'active':''}" onclick="STATE.scrPool='pos';renderScr();">持倉<span class="cnt-chip">${uniqPos}</span></button>
@@ -2997,7 +3008,7 @@ function renderScr() {
           </div>
         </div>
       </div>
-      <div class="scr-splitter" id="scrSplitter" title="上下拖曳調整表格與 K 棒比例（連點兩下重設）"><span></span></div>
+      <div class="scr-splitter" id="scrSplitter" title="拖曳調整表格與 K 棒比例（桌機左右／手機上下；連點兩下重設）"><span></span></div>
       <div class="chart-card" id="chartCard">
         <div class="chart-head">
           <span style="display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;"><span class="ch-sym" id="chSym">${STATE.selTk}</span><span id="chEarn">${earnBadgeHtml(lookupEarnDate(STATE.selTk))}</span><span id="chPat" class="pill pill-dim" style="display:none;white-space:nowrap;"></span></span>
@@ -3055,58 +3066,90 @@ function initScrSplitter() {
   const bar = document.getElementById('scrSplitter');
   const layout = document.getElementById('scrLayout');
   if (!bar || !layout) return;
-  let dragging = false, startY = 0, startPx = 0, totalH = 1;
-  const applyPct = pct => {
-    const clamped = Math.max(15, Math.min(82, pct));
-    layout.style.setProperty('--scr-split', clamped.toFixed(1) + '%');
+  let dragging = false, isDeskDrag = false, startPos = 0, startPx = 0, totalSize = 1;
+  const syncChartFit = () => {
+    const card = document.getElementById('chartCard');
     const el = document.getElementById('tvCanvas');
+    if (card) card.classList.toggle('narrow', window.innerWidth >= 960 && card.clientWidth > 0 && card.clientWidth < 340);
     if (tvChart && el && el.clientWidth > 0 && el.clientHeight > 0) {
       try { tvChart.resize(el.clientWidth, el.clientHeight); } catch(_) {}
     }
-    const tight = el && el.clientHeight > 0 && el.clientHeight < 155;
+    const tight = el && ((el.clientHeight > 0 && el.clientHeight < 155) || (el.clientWidth > 0 && el.clientWidth < 300));
     ['bpTag','slTag','rsTip','volBadge'].forEach(id => {
       const node = document.getElementById(id);
       if (node && tight) node.style.display = 'none';
     });
+  };
+  const applyPct = pct => {
+    const clamped = Math.max(15, Math.min(82, pct));
+    layout.style.setProperty('--scr-split', clamped.toFixed(1) + '%');
+    syncChartFit();
     return clamped;
   };
+  const applyDeskPx = px => {
+    const rectW = Math.max(560, layout.getBoundingClientRect().width);
+    const minLeft = 360;
+    const minChart = 180;
+    const splitW = 12;
+    const maxLeft = Math.max(minLeft, rectW - minChart - splitW);
+    const clampedPx = Math.max(minLeft, Math.min(maxLeft, px));
+    const pct = Math.max(22, Math.min(88, (clampedPx / rectW) * 100));
+    layout.style.setProperty('--scr-desk-split', pct.toFixed(2) + '%');
+    syncChartFit();
+    return pct;
+  };
+  requestAnimationFrame(syncChartFit);
   bar.addEventListener('pointerdown', e => {
-    if (window.innerWidth >= 960) return;
     const left = layout.querySelector('.scr-left');
     if (!left) return;
+    isDeskDrag = window.innerWidth >= 960;
     dragging = true;
     bar.classList.add('dragging');
     try { bar.setPointerCapture(e.pointerId); } catch(_) {}
-    startY = e.clientY;
-    startPx = left.getBoundingClientRect().height;
-    totalH = Math.max(1, layout.getBoundingClientRect().height);
+    if (isDeskDrag) {
+      startPos = e.clientX;
+      startPx = left.getBoundingClientRect().width;
+      totalSize = Math.max(560, layout.getBoundingClientRect().width);
+    } else {
+      startPos = e.clientY;
+      startPx = left.getBoundingClientRect().height;
+      totalSize = Math.max(1, layout.getBoundingClientRect().height);
+    }
     e.preventDefault();
   });
   bar.addEventListener('pointermove', e => {
     if (!dragging) return;
-    applyPct((startPx + (e.clientY - startY)) / totalH * 100);
+    if (isDeskDrag) {
+      applyDeskPx(startPx + (e.clientX - startPos));
+    } else {
+      applyPct((startPx + (e.clientY - startPos)) / totalSize * 100);
+    }
   });
   const endDrag = e => {
     if (!dragging) return;
     dragging = false;
     bar.classList.remove('dragging');
     try { bar.releasePointerCapture(e.pointerId); } catch(_) {}
-    const cur = parseFloat(layout.style.getPropertyValue('--scr-split')) || 40;
-    try { localStorage.setItem('pm_scr_split_pct', cur.toFixed(1)); } catch(_) {}
-    requestAnimationFrame(() => {
-      if (tvChart) {
-        const el = document.getElementById('tvCanvas');
-        if (el && el.clientWidth > 0 && el.clientHeight > 0) {
-          try { tvChart.resize(el.clientWidth, el.clientHeight); } catch(_) {}
-        }
-      }
-    });
+    if (isDeskDrag) {
+      const cur = parseFloat(layout.style.getPropertyValue('--scr-desk-split'));
+      if (isFinite(cur)) { try { localStorage.setItem('pm_scr_desk_split_pct', cur.toFixed(2)); } catch(_) {} }
+    } else {
+      const cur = parseFloat(layout.style.getPropertyValue('--scr-split')) || 40;
+      try { localStorage.setItem('pm_scr_split_pct', cur.toFixed(1)); } catch(_) {}
+    }
+    requestAnimationFrame(syncChartFit);
   };
   bar.addEventListener('pointerup', endDrag);
   bar.addEventListener('pointercancel', endDrag);
   bar.addEventListener('dblclick', () => {
-    applyPct(40);
-    try { localStorage.setItem('pm_scr_split_pct', '40'); } catch(_) {}
+    if (window.innerWidth >= 960) {
+      layout.style.removeProperty('--scr-desk-split');
+      try { localStorage.removeItem('pm_scr_desk_split_pct'); } catch(_) {}
+      requestAnimationFrame(syncChartFit);
+    } else {
+      applyPct(40);
+      try { localStorage.setItem('pm_scr_split_pct', '40'); } catch(_) {}
+    }
   });
 }
 function selectScrTk(sym) {
