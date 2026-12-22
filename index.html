@@ -665,11 +665,11 @@
   .v2-tv-vol-badge {
     position: absolute; right: 54px; bottom: 26px; z-index: 5;
     box-sizing: border-box; width: auto;
-    background: transparent; border: none;
-    border-radius: 0; padding: 0; text-align: right;
-    font-size: 11px; font-weight: 800; line-height: 1.16; white-space: nowrap; font-variant-numeric: tabular-nums;
+    background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 5px; padding: 2px 5px; text-align: center;
+    font-size: 10.5px; font-weight: 800; line-height: 1.16; white-space: nowrap; font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em; overflow: visible;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.95), 0 0 6px rgba(0,0,0,0.9);
+    text-shadow: none;
     pointer-events: none; display: none;
   }
   .v2-tv-vol-badge > div { display: block; }
@@ -1386,7 +1386,7 @@
 </div>
 
 <script>
-const BUILD_REV = '410-mobile-volbadge-clean';
+const BUILD_REV = '411-mobile-volbadge-nextbar';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -4618,17 +4618,29 @@ function mountTv() {
       const ySl = cs.priceToCoordinate(x.sl);
       if (ySl != null && ySl > 14 && ySl < el.clientHeight - 36) { slTag.style.top = ySl+'px'; slTag.style.display = 'block'; } else slTag.style.display = 'none';
     }
-    if (window.innerWidth < 860 && slTag.style.display !== 'none' && slTag.offsetWidth > 0) {
-      volBadge.style.width = slTag.offsetWidth + 'px';
-    } else {
+    const xEndBar = tvChart.timeScale().logicalToCoordinate(viewBars.length - 1);
+    if (window.innerWidth < 860) {
       volBadge.style.width = '';
+      if (xEndBar != null) {
+        const badgeW = volBadge.offsetWidth || 48;
+        const maxLeft = el.clientWidth - axisW - badgeW - 2;
+        const targetLeft = Math.max(4, Math.min(Math.round(xEndBar + 6), maxLeft));
+        volBadge.style.left = targetLeft + 'px';
+        volBadge.style.right = 'auto';
+      } else {
+        volBadge.style.left = '';
+        volBadge.style.right = (axisW + 2) + 'px';
+      }
+    } else {
+      volBadge.style.left = '';
+      volBadge.style.width = '';
+      volBadge.style.right = (axisW + 6) + 'px';
     }
     if (rsSeries && lastRs != null) {
       const yRs = rsSeries.priceToCoordinate(lastRs);
-      const xEnd = tvChart.timeScale().logicalToCoordinate(viewBars.length - 1);
-      if (yRs != null && xEnd != null && xEnd < el.clientWidth - axisW - 22) {
+      if (yRs != null && xEndBar != null && xEndBar < el.clientWidth - axisW - 22) {
         rsTip.textContent = String(isFinite(Number(x.rs)) ? Math.round(Number(x.rs)) : x.rs);
-        rsTip.style.left = Math.round(xEnd + 8) + 'px';
+        rsTip.style.left = Math.round(xEndBar + 8) + 'px';
         rsTip.style.top = Math.round(yRs) + 'px';
         rsTip.style.display = 'block';
       } else rsTip.style.display = 'none';
@@ -4637,6 +4649,11 @@ function mountTv() {
   tvChart.timeScale().setVisibleLogicalRange({ from:-1, to:viewBars.length - 1 + rightPad });
   setTimeout(syncOverlays, 45);
   STATE.syncOverlays = syncOverlays;
+  let _ovRaf = 0;
+  tvChart.timeScale().subscribeVisibleLogicalRangeChange(() => {
+    if (_ovRaf) return;
+    _ovRaf = requestAnimationFrame(() => { _ovRaf = 0; syncOverlays(); });
+  });
 
   // ── ATRX Sub-pane (Desktop & Mobile; ATR% Multiple History, exact Pine v5 port) ──
   const showAtrxPane = STATE.showAtrx !== false && atrxWrap && atrxEl;
