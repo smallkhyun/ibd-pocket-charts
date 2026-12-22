@@ -1537,7 +1537,7 @@
 </div>
 
 <script>
-const BUILD_REV = '426-momo-modal-match-screener';
+const BUILD_REV = '427-pos-pending-section';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -2816,7 +2816,33 @@ function getScrRows() {
     const seen = new Set(), out = [];
     (pf.open_positions || []).forEach(p => {
       if (seen.has(p.ticker)) return; seen.add(p.ticker);
-      out.push(Object.assign({ sym:p.ticker, ind:p.is_free_roll?'Free Roll':'持倉', dt:(p.open_date||'').slice(5), close:Number(p.close||0), pivot:Number(p.entry||0), sl:Number(p.active_sl||0), dist:Number(p.pct||0), chg:getDailyChg(p.ticker) }, getRsPair(p.ticker, null)));
+      out.push(Object.assign({ sym:p.ticker, isPending:false, ind:p.is_free_roll?'Free Roll':'持倉', dt:(p.open_date||'').slice(5), close:Number(p.close||0), pivot:Number(p.entry||0), sl:Number(p.active_sl||0), dist:Number(p.pct||0), chg:getDailyChg(p.ticker) }, getRsPair(p.ticker, null)));
+    });
+    const pendSeen = new Set();
+    const ordList = (STATE.orders && Array.isArray(STATE.orders.orders)) ? STATE.orders.orders : [];
+    ordList.forEach(o => {
+      if (!o || o.order_type !== 'BUY_STP_LMT') return;
+      const st = String(o.status || 'PENDING').toUpperCase();
+      if (st !== 'PENDING') return;
+      const sym = String(o.ticker || '').trim().toUpperCase();
+      if (!sym || seen.has(sym) || pendSeen.has(sym)) return;
+      pendSeen.add(sym);
+      const base = resolveTickerRow(sym, '');
+      const buyPx = Number(o.limit_price || o.trigger || 0);
+      const slPx = Number(o.sl_price || o.initial_sl || 0);
+      const cl = Number(base.close || 0);
+      const dist = (cl > 0 && buyPx > 0) ? ((cl / buyPx - 1) * 100) : null;
+      out.push(Object.assign({}, base, {
+        sym,
+        isPending: true,
+        ind: '掛單中',
+        dt: (o.date || '').slice(5),
+        close: cl,
+        pivot: buyPx,
+        sl: slPx,
+        dist,
+        chg: base.chg != null ? base.chg : getDailyChg(sym),
+      }));
     });
     return out;
   }
@@ -3152,8 +3178,8 @@ function renderScr() {
   const wlTotal = wlSet.size;
   const tmlA = isTml ? rows.filter(x => x.tmlGroup === 'A' || x.tmlGroup === 'A-') : [];
   const tmlB = isTml ? rows.filter(x => x.tmlGroup !== 'A' && x.tmlGroup !== 'A-') : [];
-  const go = (STATE.scrPool === 'pos' || isTml || isCustomWl) ? rows : rows.filter(x => inZone(x.dist));
-  const wait = (STATE.scrPool === 'pos' || isTml || isCustomWl) ? [] : rows.filter(x => !inZone(x.dist));
+  const go = (isTml || isCustomWl) ? rows : (STATE.scrPool === 'pos' ? rows.filter(x => !x.isPending) : rows.filter(x => inZone(x.dist)));
+  const wait = (isTml || isCustomWl) ? [] : (STATE.scrPool === 'pos' ? rows.filter(x => x.isPending) : rows.filter(x => !inZone(x.dist)));
   const rsDotHtml = (sym, explicitDot) => {
     if (explicitDot === 'RSNHBP') return '<i class="rs-dot bp" title="RSNHBP"></i>';
     if (explicitDot === 'RSNH') return '<i class="rs-dot nh" title="RSNH"></i>';
@@ -3343,7 +3369,7 @@ function renderScr() {
               return sortBanner + `
                 <div class="grp-bar go"><span>${STATE.scrPool==='pos'?'持倉部位':'可出手區（-5%～+2%）'}</span><span>${goList.length} 檔</span></div>
                 ${goList.length ? goList.map(rowHtml).join('') : '<div style="padding:18px;text-align:center;color:var(--dim);font-size:12.5px;">目前無符合名單</div>'}
-                ${waitList.length ? `<div class="grp-bar wait"><span>觀察蓄勢</span><span>${waitList.length} 檔</span></div>${waitList.map(rowHtml).join('')}` : ''}
+                ${waitList.length ? `<div class="grp-bar wait"><span>${STATE.scrPool==='pos'?'掛單中':'觀察蓄勢'}</span><span>${waitList.length} 檔</span></div>${waitList.map(rowHtml).join('')}` : ''}
               `;
             })()}
           </div>
@@ -4587,7 +4613,7 @@ function mountTv() {
   STATE._liveSeries = { sym: x.sym, isWeekly, cs, lastTime: lastBar ? lastBar.time : '', prevClose: viewBars.length >= 2 ? viewBars[viewBars.length - 2].close : (lastBar ? lastBar.open : 0), setHud, atrPct };
   if (x.pivot > 0) {
     cs.createPriceLine({ price:x.pivot, color:'#f8fafc', lineWidth:1, lineStyle:LWC.LineStyle.Dashed, axisLabelVisible:true, title:'' });
-    bpTag.textContent = STATE.scrPool === 'pos' ? '均價' : '買點';
+    bpTag.textContent = (STATE.scrPool === 'pos' && !x.isPending) ? '均價' : (x.isPending ? '買入' : '買點');
   }
   if (x.sl > 0) {
     const slLbl = x.pivot > 0 ? ((x.sl/x.pivot - 1)*100).toFixed(1)+'%' : 'SL';
