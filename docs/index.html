@@ -5484,21 +5484,36 @@ function renderOrd() {
     const badgeHtml = fill
       ? `<span class="tos-badge ${fill.filled?'b-filled':'b-skip'}">${fill.label}</span>`
       : `<span class="tos-badge b-new">${o.status||'PENDING'}</span>`;
+    const estCost = (o.exposure_dollars != null && Number(o.exposure_dollars) > 0)
+      ? Number(o.exposure_dollars)
+      : (px * (Number(o.qty) || 0));
+    const estPct = (o.exposure_pct != null && Number(o.exposure_pct) > 0)
+      ? Number(o.exposure_pct)
+      : (nav > 0 ? (estCost / nav * 100) : 0);
+    const heldLots = ((STATE.snap && STATE.snap.portfolio && STATE.snap.portfolio.open_positions) || [])
+      .filter(p => String(p.ticker || '').toUpperCase() === String(o.ticker || '').toUpperCase());
+    const heldVal = heldLots.reduce((s, p) => s + (Number(p.mkt_val) || (Number(p.close || p.entry || 0) * Number(p.qty || 0))), 0);
+    const heldPct = nav > 0 ? (heldVal / nav * 100) : 0;
+    const isAddon = heldLots.length > 0 || /加碼/.test(String(o.tag || '') + String(o.note || ''));
+    const modeLbl = isAddon ? '加碼' : '試倉';
+    const metaRight = isAddon
+      ? `<span class="amb" style="font-weight:700;">${modeLbl} +${estPct.toFixed(2)}%${heldVal > 0 ? `（原 ${heldPct.toFixed(2)}% → ${(heldPct + estPct).toFixed(2)}%）` : ''}</span>`
+      : `<span class="blu" style="font-weight:700;">${modeLbl} ${estPct.toFixed(2)}%（${fmtM(estCost)}）</span>`;
     return `<div class="oco-card${cardCls}" style="padding:0;overflow:hidden;">
       <div class="tos-hdr">
         <div class="tos-hdr-left">
           ${badgeHtml}
           <span class="tos-sym">${o.ticker}</span>
           ${getOrdPxBadge(o.ticker)}
-          <span class="tos-pos">NEW ${o.qty}sh</span>
+          <span class="tos-pos">${isAddon?'ADD':'NEW'} ${o.qty}sh</span>
         </div>
         <span class="tos-type">STP-LMT</span>
       </div>
-      <div class="tos-meta"><span>TIF: DAY ${dt}${o.lot_id ? ' · '+o.lot_id : ''}</span></div>
+      <div class="tos-meta"><span>TIF: DAY ${dt}${o.lot_id ? ' · '+o.lot_id : ''}</span>${metaRight}</div>
       <div class="tos-leg-box">
         <div class="pm-ord-tbl">
-          <div class="pm-ord-hdr"><span>指令</span><span class="col-r">股數</span><span class="col-r">比例</span><span class="col-r">價格</span></div>
-          <div class="pm-ord-row"><span class="pm-ord-cmd blu">BUY_STP_LMT</span><span class="col-r">${o.qty}股</span><span class="col-r">100%</span><span class="col-r">$${Number(o.trigger).toFixed(2)} / $${Number(o.limit_price).toFixed(2)}</span></div>
+          <div class="pm-ord-hdr"><span>指令</span><span class="col-r">股數</span><span class="col-r">全倉%</span><span class="col-r">價格</span></div>
+          <div class="pm-ord-row"><span class="pm-ord-cmd blu">BUY_STP_LMT</span><span class="col-r">${o.qty}股</span><span class="col-r ${isAddon?'amb':'blu'}">${estPct.toFixed(2)}%</span><span class="col-r">$${Number(o.trigger).toFixed(2)} / $${Number(o.limit_price).toFixed(2)}</span></div>
           <div class="pm-ord-row"><span class="pm-ord-cmd dn">SELL_STP</span><span class="col-r">${o.qty}股</span><span class="col-r">100%</span><span class="col-r">${sl!=null?'$'+sl.toFixed(2)+' <span class="mut">('+slPct+')</span>':'—'}</span></div>
         </div>
       </div>
