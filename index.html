@@ -1286,6 +1286,37 @@
   }
   .pos2-tbl th.pos2-drag-th.drop-left { box-shadow: inset 3px 0 0 #60a5fa; background: rgba(59,130,246,0.12); }
   .pos2-tbl th.pos2-drag-th.drop-right { box-shadow: inset -3px 0 0 #60a5fa; background: rgba(59,130,246,0.12); }
+  .pos2-cfg-btn {
+    padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(96,165,250,0.42);
+    background: rgba(59,130,246,0.14); color: #93c5fd; font-size: 11px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  .pos2-cfg-btn:active { background: rgba(59,130,246,0.28); }
+  .pos2-modal-bg {
+    position: fixed; inset: 0; background: rgba(2,6,23,0.72); z-index: 900;
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .pos2-modal-bg.open { display: flex; }
+  .pos2-modal {
+    width: 100%; max-width: 420px; max-height: 82vh; display: flex; flex-direction: column;
+    background: #0f1726; border: 1px solid var(--line-2); border-radius: 14px;
+    padding: 14px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  }
+  .pos2-modal-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .pos2-modal-title { font-size: 14.5px; font-weight: 800; color: #f8fafc; }
+  .pos2-modal-body { overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .pos2-cfg-sec { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .pos2-cfg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .pos2-cfg-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line);
+    background: rgba(15,23,42,0.75); color: #cbd5e1; font-size: 12px; font-weight: 600;
+    cursor: pointer; font-family: inherit; text-align: left;
+  }
+  .pos2-cfg-item.on { border-color: rgba(56,211,159,0.55); background: rgba(56,211,159,0.12); color: #ecfdf5; }
+  .pos2-cfg-chk { font-size: 11px; font-weight: 800; color: var(--dim); }
+  .pos2-cfg-item.on .pos2-cfg-chk { color: #38d39f; }
+  .pos2-modal-ft { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; margin-top: 6px; border-top: 1px solid var(--line); }
   .pos2-col-ghost {
     position: fixed; z-index: 99999; pointer-events: none;
     background: #111c2f; border: 1.5px solid #60a5fa; color: #f8fafc;
@@ -1574,7 +1605,7 @@
 </div>
 
 <script>
-const BUILD_REV = '439-pos-sort-hold-days-asc';
+const BUILD_REV = '440-pos-col-settings-modal';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -5434,10 +5465,27 @@ function renderWar() {
 
 /* ==================== 3. POSITIONS ==================== */
 const POS2_DEFAULT_COLS = ['rbar','unreal','heat','initR','sl','sldist','pct','entry','target','qty','wt','mv'];
+const POS2_EXTRA_COLS = ['initSl','initSlPct','riskPct','rVal','tgtDist','cost','dayPnl','openDate'];
+const POS2_ALL_COLS = POS2_DEFAULT_COLS.concat(POS2_EXTRA_COLS);
 const POS2_COL_LABELS = {
   rbar:'R進度', unreal:'未實現損益', heat:'風險$', initR:'初始R', sl:'停損SL', sldist:'距停損',
-  pct:'損益%', entry:'均價', target:'目標3R', qty:'股數', wt:'倉位%', mv:'市值'
+  pct:'損益%', entry:'均價', target:'目標3R', qty:'股數', wt:'倉位%', mv:'市值',
+  initSl:'初始止損', initSlPct:'止損%', riskPct:'風險%淨值', rVal:'目前R',
+  tgtDist:'距目標3R', cost:'成本$', dayPnl:'今日損益', openDate:'進場日'
 };
+function getPos2HiddenCols() {
+  try {
+    const raw = localStorage.getItem('pm_pos2_hidden_cols_v1');
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) return new Set(arr.filter(k => POS2_COL_LABELS[k]));
+    }
+  } catch(_) {}
+  return new Set(POS2_EXTRA_COLS);
+}
+function savePos2HiddenCols(setObj) {
+  try { localStorage.setItem('pm_pos2_hidden_cols_v1', JSON.stringify(Array.from(setObj))); } catch(_) {}
+}
 function getPos2ColOrder() {
   try {
     const raw = localStorage.getItem('pm_pos2_col_order_v1');
@@ -5446,18 +5494,94 @@ function getPos2ColOrder() {
       if (Array.isArray(arr)) {
         const seen = new Set();
         const valid = arr.filter(k => POS2_COL_LABELS[k] && !seen.has(k) && seen.add(k));
-        POS2_DEFAULT_COLS.forEach(k => { if (!seen.has(k)) valid.push(k); });
+        POS2_ALL_COLS.forEach(k => { if (!seen.has(k)) valid.push(k); });
         return valid;
       }
     }
   } catch(_) {}
-  return POS2_DEFAULT_COLS.slice();
+  return POS2_ALL_COLS.slice();
+}
+function getPos2VisibleCols() {
+  const hidden = getPos2HiddenCols();
+  const vis = getPos2ColOrder().filter(k => !hidden.has(k));
+  return vis.length ? vis : ['rbar'];
 }
 function savePos2ColOrder(order) {
   try { localStorage.setItem('pm_pos2_col_order_v1', JSON.stringify(order)); } catch(_) {}
 }
 function resetPos2ColOrder() {
-  try { localStorage.removeItem('pm_pos2_col_order_v1'); } catch(_) {}
+  try {
+    localStorage.removeItem('pm_pos2_col_order_v1');
+    localStorage.removeItem('pm_pos2_hidden_cols_v1');
+  } catch(_) {}
+  renderPos();
+  if (document.getElementById('pos2ColModalBg')?.classList.contains('open')) renderPos2ColModalBody();
+}
+function ensurePos2ColModal() {
+  if (document.getElementById('pos2ColModalBg')) return;
+  const bg = document.createElement('div');
+  bg.id = 'pos2ColModalBg';
+  bg.className = 'pos2-modal-bg';
+  bg.onclick = e => { if (e.target === bg) closePos2ColModal(); };
+  bg.innerHTML = `<div class="pos2-modal">
+    <div class="pos2-modal-hd">
+      <div class="pos2-modal-title">持倉表格欄位設定</div>
+      <button type="button" class="momo-modal-close" onclick="closePos2ColModal()">✕</button>
+    </div>
+    <div class="pos2-modal-body" id="pos2ColModalBody"></div>
+    <div class="pos2-modal-ft">
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="pos2-reset-btn" style="margin-left:0;" onclick="pos2ShowAllCols()">全部開啟</button>
+        <button type="button" class="pos2-reset-btn" style="margin-left:0;" onclick="resetPos2ColOrder()">恢復預設</button>
+      </div>
+      <button type="button" class="pos2-cfg-btn" style="padding:5px 14px;font-size:12px;" onclick="closePos2ColModal()">完成</button>
+    </div>
+  </div>`;
+  document.body.appendChild(bg);
+}
+function renderPos2ColModalBody() {
+  const body = document.getElementById('pos2ColModalBody');
+  if (!body) return;
+  const hidden = getPos2HiddenCols();
+  const mkItem = k => {
+    const on = !hidden.has(k);
+    return `<button type="button" class="pos2-cfg-item${on?' on':''}" onclick="togglePos2Col('${k}')"><span>${POS2_COL_LABELS[k]}</span><span class="pos2-cfg-chk">${on?'✓':'+'}</span></button>`;
+  };
+  body.innerHTML = `
+    <div>
+      <div class="pos2-cfg-sec">核心欄位（預設開啟）</div>
+      <div class="pos2-cfg-grid">${POS2_DEFAULT_COLS.map(mkItem).join('')}</div>
+    </div>
+    <div>
+      <div class="pos2-cfg-sec">進階內建欄位（可自由加入）</div>
+      <div class="pos2-cfg-grid">${POS2_EXTRA_COLS.map(mkItem).join('')}</div>
+    </div>`;
+}
+function openPos2ColModal() {
+  ensurePos2ColModal();
+  renderPos2ColModalBody();
+  document.getElementById('pos2ColModalBg').classList.add('open');
+}
+function closePos2ColModal() {
+  const bg = document.getElementById('pos2ColModalBg');
+  if (bg) bg.classList.remove('open');
+}
+function togglePos2Col(k) {
+  const hidden = getPos2HiddenCols();
+  if (hidden.has(k)) {
+    hidden.delete(k);
+  } else {
+    const visCnt = POS2_ALL_COLS.filter(c => !hidden.has(c)).length;
+    if (visCnt <= 1) return;
+    hidden.add(k);
+  }
+  savePos2HiddenCols(hidden);
+  renderPos2ColModalBody();
+  renderPos();
+}
+function pos2ShowAllCols() {
+  savePos2HiddenCols(new Set());
+  renderPos2ColModalBody();
   renderPos();
 }
 function isPos2DefaultOrder(order) {
@@ -5648,7 +5772,7 @@ function renderPos() {
   const uniq = new Set(open.map(p => p.ticker));
   const frSet = new Set(open.filter(p => p.is_free_roll).map(p => p.ticker));
   const isLotView = STATE.posView !== 'ticker';
-  const colOrder = getPos2ColOrder();
+  const colOrder = getPos2VisibleCols();
 
   // Aggregate by ticker for 按個股 mode
   const _posAsOf = (STATE.snap && STATE.snap.as_of_date) ? String(STATE.snap.as_of_date) : new Date().toISOString().slice(0, 10);
@@ -5689,7 +5813,7 @@ function renderPos() {
     return {
       ticker, sub: holdDaysLbl(lots[0].open_date), holdDays: holdDaysNum(lots[0].open_date), lotCnt: lots.length,
       isMulti: lots.length > 1, isFr: allFr, earn,
-      qty, entry, close, activeSl, target, mktVal, unreal, heat, initR: Math.max(0, entry - initSl) * qty, pct, r,
+      qty, entry, close, activeSl, initSl, openDate: (lots[0].open_date||'').slice(5), target, mktVal, unreal, heat, initR: Math.max(0, entry - initSl) * qty, pct, r,
     };
   });
   const lotRows = open.slice().sort((a, b) => Number(b.mkt_val||0) - Number(a.mkt_val||0)).map(p => ({
@@ -5701,7 +5825,7 @@ function renderPos() {
       return ru > 0 ? +(e + 3 * ru).toFixed(2) : Number(p.target||0);
     })(),
     mktVal: Number(p.mkt_val||0), unreal: Number(p.unrealized||0),
-    heat: Number(p.heat||0), initR: Math.max(0, Number(p.entry||0) - Number(p.initial_sl || p.active_sl || 0)) * Number(p.qty||0), pct: Number(p.pct||0), r: Number(p.r_mult||0),
+    initSl: Number(p.initial_sl || p.active_sl || 0), openDate: (p.open_date||'').slice(5), heat: Number(p.heat||0), initR: Math.max(0, Number(p.entry||0) - Number(p.initial_sl || p.active_sl || 0)) * Number(p.qty||0), pct: Number(p.pct||0), r: Number(p.r_mult||0),
   }));
   const byHoldAsc = (a, b) => (a.holdDays - b.holdDays) || (b.mktVal - a.mktVal);
   const rows = (isLotView ? lotRows : tickerRows).slice().sort(byHoldAsc);
@@ -5714,6 +5838,15 @@ function renderPos() {
   const totalUnreal = rows.reduce((a, x) => a + Number(x.unreal||0), 0);
   const totalHeat = rows.reduce((a, x) => a + Number(x.heat||0), 0);
   const totalInitR = rows.reduce((a, x) => a + Number(x.initR||0), 0);
+  const totalRiskPct = nav > 0 ? (totalHeat / nav * 100) : 0;
+  const totalDayPnl = rows.reduce((a, x) => {
+    const lq = getLiveRegQuote(x.ticker);
+    const chg = (lq && lq.chg != null && isFinite(Number(lq.chg))) ? Number(lq.chg) : getDailyChg(x.ticker);
+    if (chg == null || !isFinite(Number(chg))) return a;
+    const c = Number(chg) / 100;
+    const prevMv = (1 + c) > 0 ? (Number(x.mktVal||0) / (1 + c)) : Number(x.mktVal||0);
+    return a + (Number(x.mktVal||0) - prevMv);
+  }, 0);
   const totalCost = rows.reduce((a, x) => a + Number(x.entry||0) * Number(x.qty||0), 0);
   const totalCostPct = totalCost > 0 ? (totalUnreal / totalCost * 100) : 0;
   const avgR = totalMv > 0 ? rows.reduce((a, x) => a + Number(x.r||0) * Number(x.mktVal||0), 0) / totalMv : 0;
@@ -5753,6 +5886,30 @@ function renderPos() {
     if (k === 'qty') return `<td class="mut">${x.qty}</td>`;
     if (k === 'wt') return `<td>${(nav > 0 ? (x.mktVal / nav * 100) : 0).toFixed(1)}%</td>`;
     if (k === 'mv') return `<td class="mut">${fmtM(x.mktVal)}</td>`;
+    if (k === 'initSl') return `<td class="mut">$${Number(x.initSl||0).toFixed(2)}</td>`;
+    if (k === 'initSlPct') {
+      const sp = (x.entry > 0 && x.initSl > 0) ? ((x.initSl / x.entry - 1) * 100) : null;
+      return `<td class="mut">${sp!=null ? sp.toFixed(1)+'%' : '—'}</td>`;
+    }
+    if (k === 'riskPct') return `<td class="${x.isFr?'':(x.heat>=200?'amb':'mut')}" ${x.isFr?'style="color:#22d3ee;"':''}>${(nav>0?(x.heat/nav*100):0).toFixed(2)}%</td>`;
+    if (k === 'rVal') {
+      const rv = Number(x.r || 0);
+      return `<td style="font-weight:700;color:${x.isFr?'#22d3ee':(rv>=0?'#38d39f':'#ff6b81')};">${rv>=0?'+':''}${rv.toFixed(2)}R</td>`;
+    }
+    if (k === 'tgtDist') {
+      const tdPct = (x.close > 0 && x.target > 0) ? ((x.target / x.close - 1) * 100) : null;
+      return `<td class="blu">${tdPct!=null ? (tdPct>=0?'+':'')+tdPct.toFixed(1)+'%' : '—'}</td>`;
+    }
+    if (k === 'cost') return `<td class="mut">${fmtM(Number(x.entry||0)*Number(x.qty||0))}</td>`;
+    if (k === 'dayPnl') {
+      const lq = getLiveRegQuote(x.ticker);
+      const chg = (lq && lq.chg != null && isFinite(Number(lq.chg))) ? Number(lq.chg) : getDailyChg(x.ticker);
+      if (chg == null || !isFinite(Number(chg))) return `<td class="mut">—</td>`;
+      const c = Number(chg) / 100;
+      const dp = Number(x.mktVal||0) - ((1+c)>0 ? Number(x.mktVal||0)/(1+c) : Number(x.mktVal||0));
+      return `<td class="${dp>=0?'up':'dn'}">${fmtM(dp, true)}</td>`;
+    }
+    if (k === 'openDate') return `<td class="mut">${x.openDate||'—'}</td>`;
     return '<td>—</td>';
   };
   const renderFootCell = k => {
@@ -5763,6 +5920,9 @@ function renderPos() {
     if (k === 'pct') return `<td class="${totalCostPct>=0?'up':'dn'}">${fmtPct(totalCostPct)}</td>`;
     if (k === 'wt') return `<td>${mvPct.toFixed(1)}%</td>`;
     if (k === 'mv') return `<td>${fmtM(totalMv)}</td>`;
+    if (k === 'riskPct') return `<td class="amb">${totalRiskPct.toFixed(2)}%</td>`;
+    if (k === 'cost') return `<td class="mut">${fmtM(totalCost)}</td>`;
+    if (k === 'dayPnl') return `<td class="${totalDayPnl>=0?'up':'dn'}">${fmtM(totalDayPnl, true)}</td>`;
     return `<td class="mut">—</td>`;
   };
 
@@ -5835,7 +5995,7 @@ function renderPos() {
         <button class="${!isLotView?'active':''}" onclick="STATE.posView='ticker';renderPos();">按個股 (${uniq.size})</button>
         <button class="${isLotView?'active':''}" onclick="STATE.posView='lot';renderPos();">按批次 (${open.length})</button>
       </div>
-      <span class="pos2-hint">長按標題可橫移${resetBtn}</span>
+      <span class="pos2-hint" style="display:inline-flex;align-items:center;gap:6px;"><span>長按標題可橫移</span>${resetBtn}<button type="button" class="pos2-cfg-btn" onclick="openPos2ColModal()">⚙ 欄位</button></span>
     </div>
     <div class="pos2-card">
       <div class="pos2-split">
@@ -5847,7 +6007,7 @@ function renderPos() {
           </table>
         </div>
         <div class="pos2-scroll">
-          <table class="pos2-tbl pos2-tbl-sc">
+          <table class="pos2-tbl pos2-tbl-sc" style="min-width:${Math.max(220, colOrder.length * 64)}px;">
             <thead><tr>${theadColsHtml}</tr></thead>
             <tbody>${dataRowsHtml}</tbody>
             <tfoot><tr>${tfootColsHtml}</tr></tfoot>
