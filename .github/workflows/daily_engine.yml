@@ -2,7 +2,7 @@ name: Daily Deterministic Trading Engine
 on:
   workflow_dispatch:
   schedule:
-    - cron: "15 0 * * 2-6" # Tue-Sat 08:15 Taipei (after US close)
+    - cron: "15 1 * * 2-6" # Tue-Sat 08:15 UTC+7 (09:15 Taipei; after 07A 08:00 UTC+7, before 07B 08:30 UTC+7)
 permissions:
   contents: write
 
