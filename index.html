@@ -1537,7 +1537,7 @@
 </div>
 
 <script>
-const BUILD_REV = '427-pos-pending-section';
+const BUILD_REV = '428-positions-target-3r';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -5391,7 +5391,7 @@ function renderWar() {
 const POS2_DEFAULT_COLS = ['rbar','unreal','heat','sl','sldist','pct','entry','close','target','qty','wt','mv'];
 const POS2_COL_LABELS = {
   rbar:'R進度', unreal:'未實現損益', heat:'風險$', sl:'停損SL', sldist:'距停損',
-  pct:'損益%', entry:'均價', close:'現價', target:'目標2R', qty:'股數', wt:'倉位%', mv:'市值'
+  pct:'損益%', entry:'均價', close:'現價', target:'目標3R', qty:'股數', wt:'倉位%', mv:'市值'
 };
 function getPos2ColOrder() {
   try {
@@ -5608,7 +5608,10 @@ function renderPos() {
     const close = Number(lots[0].close || 0);
     const slSum = lots.reduce((a, x) => a + Number(x.active_sl||0) * Number(x.qty||0), 0);
     const activeSl = qty > 0 ? slSum / qty : Number(lots[0].active_sl||0);
-    const target = Number(lots[lots.length - 1].target || lots[0].target || 0);
+    const initSlSum = lots.reduce((a, x) => a + Number(x.initial_sl || x.active_sl || 0) * Number(x.qty || 0), 0);
+    const initSl = qty > 0 ? initSlSum / qty : Number(lots[0].initial_sl || lots[0].active_sl || 0);
+    const rUnit = Math.max(0, entry - initSl);
+    const target = rUnit > 0 ? +(entry + 3 * rUnit).toFixed(2) : Number(lots[lots.length - 1].target || lots[0].target || 0);
     const pct = costSum > 0 ? (unreal / costSum * 100) : Number(lots[0].pct||0);
     const r = mktVal > 0 ? lots.reduce((a, x) => a + Number(x.r_mult||0) * Number(x.mkt_val||0), 0) / mktVal : Number(lots[0].r_mult||0);
     const allFr = lots.every(x => x.is_free_roll);
@@ -5622,7 +5625,11 @@ function renderPos() {
   const lotRows = open.slice().sort((a, b) => Number(b.mkt_val||0) - Number(a.mkt_val||0)).map(p => ({
     ticker: p.ticker, sub: p.lot_id || '', isMulti: false, isFr: !!p.is_free_roll, earn: p.earn || '',
     qty: Number(p.qty||0), entry: Number(p.entry||0), close: Number(p.close||0),
-    activeSl: Number(p.active_sl||0), target: Number(p.target||0),
+    activeSl: Number(p.active_sl||0), target: (() => {
+      const e = Number(p.entry||0), isl = Number(p.initial_sl || p.active_sl || 0);
+      const ru = Math.max(0, e - isl);
+      return ru > 0 ? +(e + 3 * ru).toFixed(2) : Number(p.target||0);
+    })(),
     mktVal: Number(p.mkt_val||0), unreal: Number(p.unrealized||0),
     heat: Number(p.heat||0), pct: Number(p.pct||0), r: Number(p.r_mult||0),
   }));
