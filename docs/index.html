@@ -1169,6 +1169,76 @@
   .tk-badge { font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--line-2); }
   .tk-badge.pend { background: rgba(242,190,104,.08); border: 1px dashed var(--amber); color: var(--amber); }
 
+  /* ==================== 3B. POSITIONS SAMPLE 2 (Swipeable Risk-Bar Table) ==================== */
+  .pos2-hero {
+    background: linear-gradient(155deg, #111c2f 0%, #0b1220 100%);
+    border: 1px solid var(--line-2); border-radius: 13px; padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .pos2-hero-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .pos2-nav-lbl { font-size: 12px; color: var(--muted); font-weight: 700; margin-right: 6px; }
+  .pos2-nav-val { font-size: 22px; font-weight: 900; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .pos2-heat-row { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: #cbd5e1; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+  .pos2-heat-track { height: 6px; background: #070d17; border-radius: 99px; overflow: hidden; border: 1px solid rgba(148,163,184,.18); }
+  .pos2-heat-fill { height: 100%; border-radius: 99px; transition: width .25s ease; }
+  .pos2-bar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .pos2-seg { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 2px; gap: 2px; }
+  .pos2-seg button { font-size: 12px; font-weight: 700; color: var(--muted); padding: 5px 11px; border-radius: 7px; transition: background .15s, color .15s; white-space: nowrap; }
+  .pos2-seg button.active { background: rgba(96,165,250,0.18); color: #f8fafc; box-shadow: inset 0 0 0 1px rgba(96,165,250,0.42); }
+  .pos2-hint { font-size: 11px; color: var(--dim); white-space: nowrap; }
+  .pos2-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 13px; overflow: hidden;
+  }
+  .pos2-scroll {
+    overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+    position: relative;
+  }
+  .pos2-tbl {
+    width: 100%; min-width: 780px; border-collapse: separate; border-spacing: 0;
+    font-variant-numeric: tabular-nums; font-size: 12.5px;
+  }
+  .pos2-tbl th {
+    position: sticky; top: 0; z-index: 2;
+    background: #0c1423; color: var(--muted); font-size: 11px; font-weight: 700;
+    padding: 8px 9px; border-bottom: 1px solid var(--line-2); text-align: right; white-space: nowrap;
+  }
+  .pos2-tbl td {
+    padding: 9px 9px; border-bottom: 1px solid rgba(148,163,184,0.09);
+    text-align: right; white-space: nowrap; vertical-align: middle; background: var(--surface);
+  }
+  .pos2-tbl tbody tr:last-child td { border-bottom: 0; }
+  .pos2-tbl th.st-col, .pos2-tbl td.st-col {
+    position: sticky; left: 0; z-index: 3; text-align: left;
+    min-width: 82px; max-width: 102px; padding-left: 11px; padding-right: 10px;
+    border-right: 1px solid rgba(148,163,184,0.16);
+    box-shadow: 4px 0 10px -4px rgba(0,0,0,0.55);
+  }
+  .pos2-tbl th.st-col { z-index: 4; background: #0c1423; }
+  .pos2-tbl td.st-col { background: #0f1726; cursor: pointer; }
+  .pos2-tk { font-size: 13.5px; font-weight: 800; color: #f8fafc; line-height: 1.15; }
+  .pos2-sub { display: flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 10.5px; color: var(--muted); }
+  .pos2-fr { font-size: 9px; font-weight: 800; color: #05222b; background: #22d3ee; padding: 0 4px; border-radius: 3px; line-height: 1.35; }
+  .pos2-lot-pill { font-size: 9px; font-weight: 800; color: #c4b5fd; background: rgba(167,139,250,0.18); border: 1px solid rgba(167,139,250,0.38); padding: 0 4px; border-radius: 3px; line-height: 1.35; }
+  .pos2-r-cell { min-width: 108px; width: 116px; }
+  .pos2-r-top { display: flex; justify-content: flex-end; font-size: 10.5px; font-weight: 800; line-height: 1; margin-bottom: 3px; }
+  .pos2-r-track { position: relative; height: 6px; border-radius: 99px; background: #070d17; border: 1px solid rgba(148,163,184,0.14); overflow: hidden; }
+  .pos2-r-zero { position: absolute; left: 33.33%; top: 0; bottom: 0; width: 1px; background: rgba(148,163,184,0.45); z-index: 2; }
+  .pos2-r-one { position: absolute; left: 66.66%; top: 0; bottom: 0; width: 1px; background: rgba(148,163,184,0.22); z-index: 2; }
+  .pos2-r-fill { position: absolute; top: 0; bottom: 0; border-radius: 99px; }
+  .pos2-r-scale { display: flex; justify-content: space-between; font-size: 9px; color: var(--dim); margin-top: 2px; line-height: 1; }
+  .pos2-total {
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 10px;
+    padding: 9px 12px; background: rgba(12,20,35,0.92); border: 1px solid var(--line-2);
+    border-radius: 10px; font-size: 12px; color: #cbd5e1; font-variant-numeric: tabular-nums;
+  }
+  .pos2-total b { color: #f8fafc; }
+  @media (min-width: 860px) {
+    .pos2-tbl { font-size: 13px; min-width: 860px; }
+    .pos2-tbl th { font-size: 11.5px; padding: 9px 11px; }
+    .pos2-tbl td { padding: 10px 11px; }
+    .pos2-r-cell { min-width: 124px; }
+  }
+
   /* ==================== 4. ORDERS (1:1 orders_final_sample) ==================== */
   .gate-card { background: var(--surface); border: 1px solid rgba(56,211,159,.30); border-radius: 13px; padding: 11px 12px; }
   .oco-card { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; overflow: hidden; }
@@ -1414,7 +1484,7 @@
 </div>
 
 <script>
-const BUILD_REV = '420-orders-case-a-3col';
+const BUILD_REV = '421-positions-sample2-rbar-table';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -1425,6 +1495,7 @@ const STATE = {
   isLog: true,
   showAtrx: (() => { try { return localStorage.getItem('pm_show_atrx') !== '0'; } catch(_) { return true; } })(),
   posFilt: 'all',
+  posView: 'lot',
   secMode: 'all',
   ordTab: 'active',
   gateOpen: true,
@@ -5240,113 +5311,96 @@ function renderWar() {
 /* ==================== 3. POSITIONS ==================== */
 function renderPos() {
   const pf = STATE.snap.portfolio, open = pf.open_positions || [];
-  const uniq = new Set(open.map(p=>p.ticker));
-  const frSet = new Set(open.filter(p=>p.is_free_roll).map(p=>p.ticker));
-  // Group open positions by ticker (Scheme 1: merged card + pyramid allocation bar)
-  const FULL_POS_PCT = 10.0; // 10% of NAV = 100% standard full position
+  const nav = Number(pf.nav || 100000);
+  const uniq = new Set(open.map(p => p.ticker));
+  const frSet = new Set(open.filter(p => p.is_free_roll).map(p => p.ticker));
+  const isLotView = STATE.posView !== 'ticker';
+
+  // Aggregate by ticker for 按個股 mode
   const grpMap = new Map();
   open.forEach(p => {
     if (!grpMap.has(p.ticker)) grpMap.set(p.ticker, []);
     grpMap.get(p.ticker).push(p);
   });
-  const groups = Array.from(grpMap.entries()).map(([ticker, lots]) => {
+  const tickerRows = Array.from(grpMap.entries()).map(([ticker, lots]) => {
     lots.sort((a, b) => String(a.open_date||'').localeCompare(String(b.open_date||'')) || String(a.lot_id||'').localeCompare(String(b.lot_id||'')));
-    const allFr = lots.every(x => x.is_free_roll);
-    const anyFr = lots.some(x => x.is_free_roll);
     const qty = lots.reduce((a, x) => a + Number(x.qty||0), 0);
-    const initQty = lots.reduce((a, x) => a + Number(x.init_qty||0), 0);
     const mktVal = lots.reduce((a, x) => a + Number(x.mkt_val||0), 0);
     const unreal = lots.reduce((a, x) => a + Number(x.unrealized||0), 0);
     const heat = lots.reduce((a, x) => a + Number(x.heat||0), 0);
     const costSum = lots.reduce((a, x) => a + Number(x.entry||0) * Number(x.qty||0), 0);
+    const entry = qty > 0 ? costSum / qty : Number(lots[0].entry||0);
+    const close = Number(lots[0].close || 0);
+    const slSum = lots.reduce((a, x) => a + Number(x.active_sl||0) * Number(x.qty||0), 0);
+    const activeSl = qty > 0 ? slSum / qty : Number(lots[0].active_sl||0);
+    const target = Number(lots[lots.length - 1].target || lots[0].target || 0);
     const pct = costSum > 0 ? (unreal / costSum * 100) : Number(lots[0].pct||0);
     const r = mktVal > 0 ? lots.reduce((a, x) => a + Number(x.r_mult||0) * Number(x.mkt_val||0), 0) / mktVal : Number(lots[0].r_mult||0);
-    const days = Math.max(1, Math.round(lots.reduce((a, x) => a + Math.max(1, (new Date(STATE.snap.as_of_date) - new Date(x.open_date))/86400000), 0) / lots.length));
+    const allFr = lots.every(x => x.is_free_roll);
     const earn = (lots.find(x => x.earn) || {}).earn || '';
-    const wtNum = pf.nav > 0 ? (mktVal / pf.nav * 100) : 0;
-    const allocPcts = lots.map(x => Math.round((pf.nav > 0 ? Number(x.mkt_val||0)/pf.nav*100 : 0) / FULL_POS_PCT * 100));
-    const totalAlloc = Math.round(wtNum / FULL_POS_PCT * 100);
-    return { ticker, lots, allFr, anyFr, qty, initQty, mktVal, unreal, heat, pct, r, days, earn, wtNum, allocPcts, totalAlloc };
+    return {
+      ticker, sub: lots.length > 1 ? `${lots.length}批` : (lots[0].lot_id || ''),
+      isMulti: lots.length > 1, isFr: allFr, earn,
+      qty, entry, close, activeSl, target, mktVal, unreal, heat, pct, r,
+    };
   });
+  const lotRows = open.slice().sort((a, b) => Number(b.mkt_val||0) - Number(a.mkt_val||0)).map(p => ({
+    ticker: p.ticker, sub: p.lot_id || '', isMulti: false, isFr: !!p.is_free_roll, earn: p.earn || '',
+    qty: Number(p.qty||0), entry: Number(p.entry||0), close: Number(p.close||0),
+    activeSl: Number(p.active_sl||0), target: Number(p.target||0),
+    mktVal: Number(p.mkt_val||0), unreal: Number(p.unrealized||0),
+    heat: Number(p.heat||0), pct: Number(p.pct||0), r: Number(p.r_mult||0),
+  }));
+  const rows = (isLotView ? lotRows : tickerRows.sort((a, b) => b.mktVal - a.mktVal));
 
-  const filtered = groups.filter(g => STATE.posFilt==='all' ? true : (STATE.posFilt==='fr' ? g.allFr : !g.allFr));
+  const heatPct = nav > 0 ? (Number(pf.open_heat||0) / nav * 100) : 0;
+  const maxHeatCap = 6.5;
+  const heatFillW = Math.min(100, Math.max(0, heatPct / maxHeatCap * 100));
+  const heatCol = heatPct >= 5.0 ? 'linear-gradient(90deg,#f59e0b,#ff6b81)' : (heatPct >= 3.0 ? 'linear-gradient(90deg,#38d39f,#f2be68)' : 'linear-gradient(90deg,#38d39f,#60a5fa)');
+  const mvPct = nav > 0 ? (Number(pf.market_value||0) / nav * 100) : 0;
 
-  const posHtml = filtered.map(g => {
-    const r = g.r, over3 = r > 3, cr = Math.max(-1, Math.min(3, r));
-    const dotPct = (cr + 1)/4*100, fl = r >= 0 ? 25 : dotPct, fw = Math.abs(dotPct - 25);
-    const col = over3 ? '#a78bfa' : (r >= 2 ? '#38d39f' : (r >= 0 ? '#60a5fa' : '#ff6b81'));
-    const isMulti = g.lots.length > 1;
-    const segs = g.lots.map((lot, idx) => {
-      const w = Math.min(100, Math.max(0, (pf.nav > 0 ? Number(lot.mkt_val||0)/pf.nav*100 : 0) / FULL_POS_PCT * 100));
-      const cls = lot.is_free_roll ? 'alloc-seg-fr' : (idx === 0 ? 'alloc-seg-base' : 'alloc-seg-add');
-      return `<div class="${cls}" style="width:${w.toFixed(1)}%;"></div>`;
-    }).join('');
-    const sizePill = isMulti
-      ? `<span class="pill pill-blue" style="padding:1px 7px;font-size:11px;">${g.allocPcts.join('% + ')}%</span><span class="pill pill-purple" style="padding:1px 7px;font-size:11px;">${g.lots.length} 批加碼</span>`
-      : `<span class="pill ${g.allFr?'pill-green':'pill-blue'}" style="padding:1px 7px;font-size:11px;">${g.allFr?'Free Roll':(g.totalAlloc+'% 倉位')}</span>`;
-    const drawerHtml = isMulti
-      ? `<div class="lots-drawer">${g.lots.map((lot, idx) => {
-          const lr = Number(lot.r_mult||0);
-          const lwt = pf.nav > 0 ? (Number(lot.mkt_val||0)/pf.nav*100).toFixed(1) : '0.0';
-          const lp = g.allocPcts[idx];
-          const lbl = idx === 0 ? `${lot.lot_id} 底` : `${lot.lot_id} 加`;
-          const bcls = lot.is_free_roll ? 'pill-green' : (idx === 0 ? 'pill-blue' : 'pill-purple');
-          return `<div class="lot-item">
-            <span class="pill ${bcls}" style="justify-content:center;padding:2px 4px;font-size:9.5px;">${lbl}</span>
-            <div><div>${lot.qty}/${lot.init_qty} 股 · ${lwt}% (${idx===0?lp+'%':'+'+lp+'%'})</div><div class="lot-item-sub">均 $${Number(lot.entry).toFixed(2)} · 止 $${Number(lot.active_sl).toFixed(2)}${lot.earn?' · 財 '+lot.earn.slice(5).replace('-','/'):''}</div></div>
-            <div style="text-align:right;"><b class="${lot.unrealized>=0?'up':'dn'}">${fmtM2(lot.unrealized,true)}</b><div class="lot-item-sub">${lr>=0?'+':''}${lr.toFixed(2)}R</div></div>
-          </div>`;
-        }).join('')}</div>`
-      : (() => {
-          const p = g.lots[0];
-          return `<div class="pos-drawer tnum">
-            <div><div class="mut" style="font-size:11.5px;">均價</div><b>$${Number(p.entry).toFixed(2)}</b></div>
-            <div><div class="mut" style="font-size:11.5px;">現價</div><b>$${Number(p.close).toFixed(2)}</b></div>
-            <div><div class="mut" style="font-size:11.5px;">止損</div><b class="${p.is_free_roll?'up':'dn'}">$${Number(p.active_sl).toFixed(2)}</b></div>
-            <div><div class="mut" style="font-size:11.5px;">2R 目標</div><b class="blu">$${Number(p.target).toFixed(2)}</b></div>
-            <div><div class="mut" style="font-size:11.5px;">風險</div><b>${fmtM(p.heat)}</b></div>
-            <div><div class="mut" style="font-size:11.5px;">財報</div><b>${p.earn||'—'}</b></div>
-          </div>`;
-        })();
-    return `<div class="pos-card" onclick="this.classList.toggle('open')">
-      <div class="pos-head">
-        <div>
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <b style="font-size:15.5px;">${g.ticker}</b>
-            ${g.lots.some(l=>l.is_intraday_fill) ? '<span class="pill pill-green" style="padding:1px 7px;font-size:10px;">⚡ 盤中成交</span>' : ''}
-            ${g.lots.some(l=>l.is_intraday_tp) ? '<span class="pill pill-green" style="padding:1px 7px;font-size:10px;">⚡ 盤中停利</span>' : ''}
-            ${isMulti && g.allFr ? '<span class="pill pill-green" style="padding:1px 7px;font-size:10px;">Free Roll</span>' : ''}
-            ${sizePill}
-            ${over3 ? `<span class="pill pill-purple" style="padding:1px 7px;font-size:10px;">+${r.toFixed(2)}R</span>` : ''}
-            ${earnBadgeHtml(g.earn)}
-          </div>
-          <div class="mut tnum" style="font-size:12px;margin-top:2px;">${g.qty}/${g.initQty} 股 · ${isMulti?'合計':''}權重 ${g.wtNum.toFixed(1)}% · ${isMulti?'均持':'持倉'} ${g.days} 天${isMulti?'':' · '+g.lots[0].lot_id}</div>
+  const jumpToChart = tk => `STATE.selTk='${tk}';setTab('scr');`;
+  const tableRowsHtml = rows.map(x => {
+    const rVal = Number(x.r || 0);
+    // Scale bar from -1R (0%) to +2R (100%); 0R is at 33.33%
+    const clamped = Math.max(-1, Math.min(2, rVal));
+    const endPct = (clamped + 1) / 3 * 100;
+    const fillL = rVal >= 0 ? 33.33 : endPct;
+    const fillW = Math.abs(endPct - 33.33);
+    const barCol = x.isFr ? '#22d3ee' : (rVal >= 0 ? '#38d39f' : '#ff6b81');
+    const rTxtCol = x.isFr ? '#22d3ee' : (rVal >= 0 ? '#38d39f' : '#ff6b81');
+    const slDistPct = (x.close > 0 && x.activeSl > 0) ? ((x.activeSl / x.close - 1) * 100) : null;
+    const wtPct = nav > 0 ? (x.mktVal / nav * 100) : 0;
+    const riskCls = x.isFr ? 'style="color:#22d3ee;"' : (x.heat >= 200 ? 'class="amb"' : '');
+    const subBadge = x.isFr
+      ? `<span class="pos2-fr">FR</span>`
+      : (x.isMulti ? `<span class="pos2-lot-pill">${x.sub}</span>` : '');
+    return `<tr>
+      <td class="st-col" onclick="${jumpToChart(x.ticker)}" title="點此查看 ${x.ticker} K線">
+        <div class="pos2-tk">${x.ticker}</div>
+        <div class="pos2-sub">${x.isMulti ? '' : x.sub}${subBadge}</div>
+      </td>
+      <td class="pos2-r-cell">
+        <div class="pos2-r-top" style="color:${rTxtCol};">${rVal>=0?'+':''}${rVal.toFixed(1)}R</div>
+        <div class="pos2-r-track">
+          <div class="pos2-r-zero"></div>
+          <div class="pos2-r-one"></div>
+          <div class="pos2-r-fill" style="left:${fillL.toFixed(1)}%;width:${Math.max(2,fillW).toFixed(1)}%;background:${barCol};"></div>
         </div>
-        <div style="text-align:right;" class="tnum">
-          <b class="${g.unreal>=0?'up':'dn'}" style="font-size:15px;">${fmtM2(g.unreal,true)}</b>
-          <div class="mut" style="font-size:12px;">${fmtPct(g.pct)} · <b style="color:${col};">${r>=0?'+':''}${r.toFixed(2)}R</b></div>
-        </div>
-      </div>
-      <div class="alloc-row">
-        <div class="alloc-bar">${segs}</div>
-        <span class="alloc-txt">${g.totalAlloc}% / 滿倉 ${FULL_POS_PCT}%</span>
-      </div>
-      ${(() => {
-        const ref = g.lots[0];
-        const initSl = Number(ref.initial_sl || 0), actSl = Number(ref.active_sl || 0);
-        const raised = actSl > initSl + 0.01;
-        const soldQty = g.lots.reduce((a,x)=>a+Number(x.sold_qty||0),0);
-        const realized = g.lots.reduce((a,x)=>a+Number(x.realized||0),0);
-        const did2r = soldQty > 0 && realized > 0;
-        const trimPct = (g.initQty > 0 && soldQty > 0) ? Math.round(soldQty / g.initQty * 100) : 50;
-        const twoLbl = did2r ? `<span class="tk t75"><span class="tp-cap">-${trimPct}%</span></span>` : '<span class="tk t75">+2R</span>';
-        return `<div class="rbar-wrap">
-          <div class="rbar-lbls-abs tnum"><span class="tk t0">-1R</span><span class="tk t25">0R</span>${twoLbl}<span class="tk t100">+3R</span></div>
-          <div class="rbar"><div class="r-fr"></div><div class="${raised?'r-be-tick':'r-zero'}"></div><div class="r-2r"></div><div class="r-fill" style="left:${fl}%;width:${fw}%;background:${col};"></div>${did2r?'<div class="r-tp-dot"></div>':''}<div class="r-dot" style="left:${dotPct}%;background:${col};"></div></div>
-        </div>`;
-      })()}
-      ${drawerHtml}
-    </div>`;
+        <div class="pos2-r-scale"><span>-1R</span><span>0</span><span>+1R</span><span>+2R</span></div>
+      </td>
+      <td class="${x.unreal>=0?'up':'dn'}" style="font-weight:700;">${fmtM(x.unreal, true)}</td>
+      <td ${riskCls} style="font-weight:700;">${fmtM(x.heat)}</td>
+      <td style="color:${x.isFr?'#22d3ee':'#e2e8f0'};">$${x.activeSl.toFixed(2)}</td>
+      <td class="${slDistPct!=null && slDistPct>-2.5?'amb':'mut'}">${slDistPct!=null ? slDistPct.toFixed(1)+'%' : '—'}</td>
+      <td class="${x.pct>=0?'up':'dn'}">${fmtPct(x.pct)}</td>
+      <td class="mut">$${x.entry.toFixed(2)}</td>
+      <td>$${x.close.toFixed(2)}</td>
+      <td class="blu">$${x.target.toFixed(2)}</td>
+      <td class="mut">${x.qty}</td>
+      <td>${wtPct.toFixed(1)}%</td>
+      <td class="mut">${fmtM(x.mktVal)}</td>
+    </tr>`;
   }).join('');
 
   // Sector concentration (held + pending toggle)
@@ -5362,9 +5416,9 @@ function renderPos() {
   if (STATE.secMode === 'all') buys.forEach(o => addSec(o.ticker, (o.limit_price||o.trigger)*o.qty, true));
   const totalSecVal = Object.values(secData).reduce((s,x)=>s+x.val,0);
   const secEntries = Object.entries(secData).sort((a,b)=>b[1].val-a[1].val);
-  const stackSegs = secEntries.map(([k,v]) => `<div style="width:${(v.val/pf.nav*100/30*100).toFixed(1)}%;background:${SEC_COLOR[k]||'#94a3b8'};"></div>`).join('');
+  const stackSegs = secEntries.map(([k,v]) => `<div style="width:${(v.val/nav*100/30*100).toFixed(1)}%;background:${SEC_COLOR[k]||'#94a3b8'};"></div>`).join('');
   const secRows = secEntries.map(([k,v]) => {
-    const pctNav = v.val / pf.nav * 100;
+    const pctNav = v.val / nav * 100;
     const badges = [...v.held].map(t=>`<span class="tk-badge">${t}</span>`).join('') + [...v.pend].map(t=>`<span class="tk-badge pend">${t}</span>`).join('');
     const overCap = pctNav > 30;
     return `<div class="sec-item">
@@ -5375,26 +5429,55 @@ function renderPos() {
   }).join('');
 
   document.getElementById('tab-pos').innerHTML = `
-    <div class="hero">
-      <div style="display:flex;justify-content:space-between;align-items:baseline;">
-        <div><div class="mut" style="font-size:11.5px;">未實現損益</div><div class="${pf.unrealized_pnl>=0?'up':'dn'} tnum" style="font-size:26px;font-weight:900;">${fmtM(pf.unrealized_pnl,true)}</div></div>
-        <div class="mut" style="font-size:12px;">${uniq.size} 檔 · ${frSet.size} Free Roll</div>
+    <div class="pos2-hero">
+      <div class="pos2-hero-top">
+        <div><span class="pos2-nav-lbl">帳戶淨值</span><span class="pos2-nav-val">${fmtM(nav)}</span></div>
+        <span class="${pf.total_return_pct>=0?'up':'dn'} tnum" style="font-size:12.5px;font-weight:700;">${fmtPct(pf.total_return_pct)} 總報酬</span>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);" class="tnum">
-        <div><div class="mut" style="font-size:11.5px;">持倉市值</div><b>${fmtM(pf.market_value)}</b><div class="mut" style="font-size:11.5px;">${(pf.market_value/pf.nav*100).toFixed(1)}%</div></div>
-        <div><div class="mut" style="font-size:11.5px;">風險敞口</div><b>${fmtM(pf.open_heat)}</b><div class="mut" style="font-size:11.5px;">${(pf.open_heat/pf.nav*100).toFixed(2)}%</div></div>
-        <div><div class="mut" style="font-size:11.5px;">已實現</div><b class="${pf.realized_pnl>=0?'up':'dn'}">${fmtM(pf.realized_pnl,true)}</b><div class="mut" style="font-size:11.5px;">${pf.closed_count} 筆平倉</div></div>
+      <div>
+        <div class="pos2-heat-row">
+          <span>Open Heat <b style="color:var(--amber);">${heatPct.toFixed(2)}%</b> / ${maxHeatCap.toFixed(1)}% (${fmtM(pf.open_heat)})</span>
+          <span class="mut">${uniq.size} 檔 · ${frSet.size} FR</span>
+        </div>
+        <div class="pos2-heat-track"><div class="pos2-heat-fill" style="width:${heatFillW.toFixed(1)}%;background:${heatCol};"></div></div>
       </div>
     </div>
-    <div class="toolbar">
-      <div style="display:flex;gap:6px;">
-        <button class="fpill ${STATE.posFilt==='all'?'active':''}" onclick="STATE.posFilt='all';renderPos();">全部 ${uniq.size}</button>
-        <button class="fpill ${STATE.posFilt==='risk'?'active':''}" onclick="STATE.posFilt='risk';renderPos();">風險 ${uniq.size-frSet.size}</button>
-        <button class="fpill ${STATE.posFilt==='fr'?'active':''}" onclick="STATE.posFilt='fr';renderPos();">FR ${frSet.size}</button>
+    <div class="pos2-bar-top">
+      <div class="pos2-seg">
+        <button class="${!isLotView?'active':''}" onclick="STATE.posView='ticker';renderPos();">按個股 (${uniq.size})</button>
+        <button class="${isLotView?'active':''}" onclick="STATE.posView='lot';renderPos();">按批次 (${open.length})</button>
       </div>
-      <span class="mut" style="font-size:12px;">點卡片展開明細</span>
+      <span class="pos2-hint">← 左右滑動看更多欄位 →</span>
     </div>
-    <div class="g2">${posHtml}</div>
+    <div class="pos2-card">
+      <div class="pos2-scroll">
+        <table class="pos2-tbl">
+          <thead>
+            <tr>
+              <th class="st-col">代號</th>
+              <th>R進度</th>
+              <th>未實現損益</th>
+              <th>風險$</th>
+              <th>停損SL</th>
+              <th>距停損</th>
+              <th>損益%</th>
+              <th>均價</th>
+              <th>現價</th>
+              <th>目標2R</th>
+              <th>股數</th>
+              <th>倉位%</th>
+              <th>市值</th>
+            </tr>
+          </thead>
+          <tbody>${tableRowsHtml}</tbody>
+        </table>
+      </div>
+    </div>
+    <div class="pos2-total">
+      <span>合計: 市值 <b>${fmtM(pf.market_value)} (${mvPct.toFixed(1)}%)</b></span>
+      <span>· 未實現 <b class="${pf.unrealized_pnl>=0?'up':'dn'}">${fmtM(pf.unrealized_pnl, true)}</b></span>
+      <span>· 風險 <b class="amb">${fmtM(pf.open_heat)}</b></span>
+    </div>
     <div class="card">
       <div class="card-head">
         <div><span class="card-title">板塊集中度</span> <span class="mut" style="font-size:11px;">上限 30%</span></div>
@@ -5403,7 +5486,7 @@ function renderPos() {
           <button class="${STATE.secMode==='held'?'active':''}" onclick="STATE.secMode='held';renderPos();">僅持倉</button>
         </div>
       </div>
-      <div style="display:flex;justify-content:space-between;font-size:11.5px;"><span class="mut">${STATE.secMode==='all'?'現有持倉＋待成交掛單':'僅現有持倉'}</span><b class="tnum">${(totalSecVal/pf.nav*100).toFixed(1)}% 淨值</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:11.5px;"><span class="mut">${STATE.secMode==='all'?'現有持倉＋待成交掛單':'僅現有持倉'}</span><b class="tnum">${(totalSecVal/nav*100).toFixed(1)}% 淨值</b></div>
       <div class="stack-bar">${stackSegs}</div>
       ${secRows}
     </div>`;
