@@ -96,6 +96,8 @@ class TestTradingEngineV2(unittest.TestCase):
                  "initial_sl": 143.19, "active_sl": 156.64, "target": 180.94, "close": 173.65, "heat": 0.0, "is_free_roll": True},
                 {"lot_id": "L99", "ticker": "FAST", "open_date": "2026-12-15", "qty": 30, "entry": 100.00,
                  "initial_sl": 93.00, "active_sl": 100.00, "target": 120.00, "close": 121.00, "heat": 0.0, "is_free_roll": False},
+                {"lot_id": "L100", "ticker": "TIGHT", "open_date": "2026-12-18", "qty": 20, "entry": 100.00,
+                 "initial_sl": 96.00, "active_sl": 96.00, "target": 115.00, "close": 101.00, "heat": 80.0, "is_free_roll": False},
             ],
         }
         reg_yellow = {"tier_key": "YELLOW_40_60", "brake_mode": "NORMAL_100", "effective_daily_new_exp": 0.10,
@@ -103,16 +105,18 @@ class TestTradingEngineV2(unittest.TestCase):
         plan_y = build_premarket_plan(base_portfolio, reg_yellow, [], "2026-12-21", "2026-12-22")
         tp_y = {o["lot_id"]: o for o in plan_y["orders"] if o["order_type"] == "SELL_LMT"}
         self.assertIn("L02", tp_y)
-        self.assertEqual(tp_y["L02"]["qty"], 47)           # Yellow: 1/2
-        self.assertEqual(tp_y["L02"]["limit_price"], 29.20) # Exact 2R, NOT 31.68
-        self.assertNotIn("L06", tp_y)                      # Free Roll skipped
-        self.assertNotIn("L99", tp_y)                      # 8-week hold skipped (+21% in 6d)
+        self.assertEqual(tp_y["L02"]["qty"], 47)            # Yellow: 1/2
+        self.assertEqual(tp_y["L02"]["limit_price"], 29.04) # MIN(2R=29.20, +10%=29.04)
+        self.assertEqual(tp_y["L100"]["limit_price"], 108.00) # MIN(2R=108.00, +10%=110.00)
+        self.assertNotIn("L06", tp_y)                       # Free Roll skipped
+        self.assertNotIn("L99", tp_y)                       # 8-week hold skipped (+21% in 6d)
 
         reg_green = dict(reg_yellow, tier_key="GREEN_60_80")
         plan_g = build_premarket_plan(base_portfolio, reg_green, [], "2026-12-21", "2026-12-22")
         tp_g = {o["lot_id"]: o for o in plan_g["orders"] if o["order_type"] == "SELL_LMT"}
-        self.assertEqual(tp_g["L02"]["qty"], 31)           # Green: 1/3
-        self.assertEqual(tp_g["L02"]["limit_price"], 29.20)
+        self.assertEqual(tp_g["L02"]["qty"], 31)            # Green: 1/3
+        self.assertEqual(tp_g["L02"]["limit_price"], 29.04)
+        self.assertEqual(tp_g["L100"]["limit_price"], 108.00)
         self.assertNotIn("L06", tp_g)
         self.assertNotIn("L99", tp_g)
 

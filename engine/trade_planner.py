@@ -34,7 +34,7 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
     brake_mode = str(regime.get("brake_mode") or "NORMAL_100")
     is_bull_13 = tier_key in ("GREEN_60_80", "DEEP_80_100", "DARK_GREEN_80_100", "BLUE_80_100") and brake_mode == "NORMAL_100"
     tp_frac_label = "1/3" if is_bull_13 else "1/2"
-    tp_action = "2R 停利減 1/3 (SELL LMT)" if is_bull_13 else "2R 停利減半 (SELL LMT)"
+    tp_action = "MIN(2R,+10%) 停利減 1/3 (SELL LMT)" if is_bull_13 else "MIN(2R,+10%) 停利減半 (SELL LMT)"
 
     for p in portfolio["open_positions"]:
         oco_id = f"OCO_{p['lot_id']}_{p['ticker']}"
@@ -43,7 +43,13 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
         close_px = float(p["close"])
         r_per_share = entry_px - init_sl
         exact_2r = round(entry_px + 2.0 * r_per_share, 2) if r_per_share > 0 else None
-        tp_px = exact_2r if exact_2r is not None else (round(float(p["target"]), 2) if p.get("target") else None)
+        cap_10 = round(entry_px * 1.10, 2) if entry_px > 0 else None
+        if exact_2r is not None and cap_10 is not None:
+            tp_px = min(exact_2r, cap_10)
+        elif exact_2r is not None:
+            tp_px = exact_2r
+        else:
+            tp_px = round(float(p["target"]), 2) if p.get("target") else None
 
         # 8-Week Hold Exception: >= +20% within <= 21 calendar days (~15 trading days) in non-RED regime
         open_dt_str = str(p.get("open_date") or "")
@@ -64,7 +70,7 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
                 "initial_sl": None,
                 "oco_group": oco_id,
                 "status": "TP_PENDING",
-                "note": f"精確 2R 減碼 {tp_frac_label} 鎖利（持倉 {p['qty']} 股）",
+                "note": f"MIN(2R, +10%) 減碼 {tp_frac_label} 鎖利（持倉 {p['qty']} 股）",
             })
         orders.append({
             "date": next_trade_date,
