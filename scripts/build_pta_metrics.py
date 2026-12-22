@@ -81,9 +81,9 @@ def compute_pta_metrics(closed_positions: list[dict], source_map: dict[str, str]
             "pnl": pnl,
             "ret_pct": ret_pct,
             "r_mult": r_mult,
-            "rs_group": rs_dot_map.get(tk, "NONE"),
-            "buy_source": source_map.get(tk, "程式"),
-            "momo_tier": momo_map.get(tk, "未知"),
+            "rs_group": str(c.get("rs_dot") or "").strip() or rs_dot_map.get(tk, "NONE"),
+            "buy_source": str(c.get("buy_source") or "").strip() or source_map.get(tk, "程式"),
+            "momo_tier": str(c.get("momo_tier") or "").strip() or momo_map.get(tk, "未知"),
             "tag": tag,
         })
 

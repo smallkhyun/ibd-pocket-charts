@@ -113,11 +113,20 @@ def compute_account_risk_state(snap: dict | None, breadth: dict | None = None, n
         closed_pos,
         key=lambda x: str(x.get("close_date") or x.get("open_date") or ""),
     )
+    # Count consecutive losses on normal-tier positions (micro-pilot risk < 0.25% NAV excluded
+    # unless cumulative realized drawdown >= 2.0%)
     consec_losses = 0
     for c in reversed(closed_sorted):
         pnl = float(c.get("realized") or 0.0)
+        qty0 = float(c.get("init_qty") or c.get("sold_qty") or 0.0)
+        entry0 = float(c.get("entry") or 0.0)
+        sl0 = float(c.get("initial_sl") or 0.0)
+        risk_pct = (max(0.0, (entry0 - sl0) * qty0) / nav * 100.0) if nav > 0 else 0.0
+        tag0 = str(c.get("tag") or "")
+        is_micro = ("1/4試單" in tag0 or "微試單" in tag0) and risk_pct < 0.25
         if pnl < 0:
-            consec_losses += 1
+            if not is_micro:
+                consec_losses += 1
         else:
             break
 
@@ -194,7 +203,13 @@ def compute_account_risk_state(snap: dict | None, breadth: dict | None = None, n
     # 5. Auto-unlock readiness check
     mrs = (breadth or {}).get("market_regime_state") or {}
     tier_ok = str(mrs.get("exposure_tier") or "40-60%") not in ("0-20%",)
-    dist_ok = max(int((mrs.get("qqq") or {}).get("dist_count_25d", 0)), int((mrs.get("spy") or {}).get("dist_count_25d", 0))) < 5
+    def _post_ftd_dist(idx_obj: dict) -> int:
+        ftd_dt = str(idx_obj.get("latest_ftd_date") or "").strip()[:10]
+        dist_dates = idx_obj.get("dist_dates") or []
+        if ftd_dt and isinstance(dist_dates, list):
+            return sum(1 for d in dist_dates if str(d).strip()[:10] > ftd_dt)
+        return int(idx_obj.get("dist_count_25d", 0))
+    dist_ok = max(_post_ftd_dist(mrs.get("qqq") or {}), _post_ftd_dist(mrs.get("spy") or {})) < 2
     auto_unlock_ready = bool(
         (at_10d_high or nav >= starting_eq)
         and (free_roll_count >= 2 or has_new_profit)

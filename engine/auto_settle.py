@@ -326,6 +326,21 @@ def settle_if_new_bar(
                     earn_by_sym[str(_sym).strip().upper()] = str(_info["next_earnings_date"])[:10]
         except Exception:
             pass
+    pta_meta_by_sym: Dict[str, Dict[str, str]] = {}
+    cand_path = repo_root / "data/candidates_today.json"
+    if cand_path.exists():
+        try:
+            _cands = (json.loads(cand_path.read_text(encoding="utf-8")).get("candidates") or [])
+            for _c in _cands:
+                _s = str(_c.get("symbol") or "").strip().upper()
+                if _s:
+                    pta_meta_by_sym[_s] = {
+                        "buy_source": str(_c.get("status") or "").strip() or "程式",
+                        "rs_dot": str(_c.get("rs_dot_label") or "").strip() or "NONE",
+                        "momo_tier": str(_c.get("momo_rank") or "").strip() or "未知",
+                    }
+        except Exception:
+            pass
     trades = load_trades(trades_path)
 
     trade_date = target_date or orders_doc.get("next_trade_date")
@@ -569,8 +584,14 @@ def settle_if_new_bar(
                 ev["target"] = round(px + 2.0 * (px - init_sl), 2)
             else:
                 ev["target"] = round(px * 1.14, 2)
-            ev["earn"] = earn_by_sym.get(str(f["ticker"]).strip().upper(), "")
+            _sym_u = str(f["ticker"]).strip().upper()
+            ev["earn"] = earn_by_sym.get(_sym_u, "")
             ev["tag"] = tag_by_lot_id.get(orig_lid, "盤前自動成交")
+            _meta = pta_meta_by_sym.get(_sym_u)
+            if _meta:
+                ev["buy_source"] = _meta["buy_source"]
+                ev["rs_dot"] = _meta["rs_dot"]
+                ev["momo_tier"] = _meta["momo_tier"]
         elif f["side"] == "SELL" and lid in open_lot_map:
             lot = open_lot_map[lid]
             if fill_qty < int(lot["qty"]) and "停利" in str(f.get("reason", "")):

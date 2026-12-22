@@ -203,8 +203,8 @@ def main() -> None:
             try:
                 if p.exists():
                     p.unlink()
-            except Exception:
-                pass
+            except Exception as e:
+                print(f'[WARN] export_screener_excel cleanup failed: {e}', file=sys.stderr)
 
 
 if __name__ == "__main__":

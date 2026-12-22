@@ -19,6 +19,12 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
     cur_heat_dollars = float(portfolio["open_heat"])
     cur_exp_dollars = float(portfolio["market_value"])
     held_tickers = {p["ticker"] for p in portfolio["open_positions"]}
+    sector_exp_used: Dict[str, float] = {}
+    for _p in portfolio["open_positions"]:
+        _sec = str(_p.get("sector") or "").strip()
+        if _sec:
+            sector_exp_used[_sec] = sector_exp_used.get(_sec, 0.0) + float(_p.get("mkt_val") or 0.0)
+    max_sector_exp = nav * 0.30
     today = date.fromisoformat(as_of_date)
 
     orders: List[Dict[str, Any]] = []
@@ -97,7 +103,12 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
             rem_total_exp = max_total_exp - (cur_exp_dollars + new_exp_used)
 
             avail_heat = min(risk_per_trade_dollars, rem_daily_heat, rem_total_heat)
-            avail_exp = min(nav * 0.12, rem_daily_exp, rem_total_exp)
+            sec = str(item.get("sector") or "").strip()
+            rem_sec_exp = (max_sector_exp - sector_exp_used.get(sec, 0.0)) if sec else max_total_exp
+            if sec and rem_sec_exp < limit_px:
+                skipped.append({"ticker": sym, "reason": f"板塊 {sec} 已達 30% 集中度上限"})
+                continue
+            avail_exp = min(nav * 0.12, rem_daily_exp, rem_total_exp, rem_sec_exp)
             if avail_heat < worst_risk_per_share or avail_exp < limit_px:
                 skipped.append({"ticker": sym, "reason": "已達當日新增曝險或風險上限"})
                 continue
@@ -110,6 +121,8 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
             order_heat = round(qty * worst_risk_per_share, 2)
             new_exp_used += order_val
             new_heat_used += order_heat
+            if sec:
+                sector_exp_used[sec] = sector_exp_used.get(sec, 0.0) + order_val
             stop_pct = round((sl - limit_px) / limit_px * 100.0, 2)
 
             orders.append({

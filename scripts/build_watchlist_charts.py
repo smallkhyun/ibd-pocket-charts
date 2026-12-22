@@ -203,8 +203,8 @@ def _load_private_buy_points() -> tuple[dict[str, dict], dict[str, dict], dict[s
                             parts = [int(x) for x in raw_dt.split("-")[:3]]
                             if len(parts) == 3:
                                 last_seen_date = datetime(parts[0], parts[1], parts[2]).date()
-                        except Exception:
-                            pass
+                        except Exception as e:
+                            print(f'[WARN] build_watchlist_charts date parse failed: {e}', file=sys.stderr)
                     if last_seen_date is not None and last_seen_date < cutoff_dt:
                         continue
                     sym = str(row[3] or "").upper().strip()
@@ -353,8 +353,8 @@ def main() -> None:
                     try:
                         sub = yf.Ticker(sym).history(period="15mo", interval="1d", auto_adjust=False)
                         sub = sub.dropna(subset=["Close", "Open", "High", "Low"])
-                    except Exception:
-                        pass
+                    except Exception as e:
+                        print(f'[WARN] build_watchlist_charts yf fallback {sym} failed: {e}', file=sys.stderr)
                 if sub is None or len(sub) < 5:
                     print(f"SKIP {sym}: insufficient OHLC bars from yfinance")
                     # Remove broken empty stub so downstream gates stay clean
@@ -436,8 +436,8 @@ def main() -> None:
                             if rr1 is not None:
                                 entry["rs1m_rating"] = rr1
                                 entry["rs1m_est"] = int(round(rr1))
-                except Exception:
-                    pass
+                except Exception as e:
+                    print(f'[WARN] build_watchlist_charts rs1m calc failed: {e}', file=sys.stderr)
 
                 charts[sym] = entry
                 updated += 1

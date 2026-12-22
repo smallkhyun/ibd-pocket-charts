@@ -429,8 +429,8 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
                     r1m_v = last_c / float(closes[max(0, last_i - 21)])
                     if r1m_v > 0:
                         rs1m_stock_list.append(r1m_v)
-                except Exception:
-                    pass
+                except Exception as e:
+                    print(f'[WARN] build_market_breadth rs1m parse failed: {e}', file=sys.stderr)
 
                 # 10-day rolling NH - NL breadth series
                 for offset in range(1, 11):

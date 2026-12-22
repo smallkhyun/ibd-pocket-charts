@@ -294,8 +294,8 @@ def _load_pool(extra_syms: set[str]) -> tuple[list[dict], set[str]]:
                 cat = str(it.get("category") or "").strip() or "ExternalList"
                 if sym:
                     priority.setdefault(sym, cat)
-        except Exception:
-            pass
+        except Exception as e:
+            print(f'[WARN] run_screener_pool priority read failed: {e}', file=sys.stderr)
     for sym in extra_syms:
         if sym:
             priority.setdefault(sym, "ExternalList")
@@ -492,8 +492,8 @@ def _load_prev_finviz_s() -> set[str]:
                 for c in data.get("candidates", [])
                 if c.get("in_finviz") and c.get("symbol")
             }
-    except Exception:
-        pass
+    except Exception as e:
+        print(f'[WARN] run_screener_pool finviz set read failed: {e}', file=sys.stderr)
     return set()
 
 
@@ -750,8 +750,8 @@ def main() -> None:
                     vcp_score = int(vr.get("score") or 0)
                     vcp_cnt = int(vr.get("num_contractions") or 0)
                     vcp_piv = round(float(vr["pivot_price"]), 2) if vr.get("pivot_price") else None
-                except Exception:
-                    pass
+                except Exception as e:
+                    print(f'[WARN] run_screener_pool VCP calc failed: {e}', file=sys.stderr)
                 # Single source of truth: derive table DRSNH/DRSNHP dot directly from chart's latest bar rs_dots
                 last_idx_ch = len(ch_entry["ohlc"]) - 1
                 last_dot_code = 0
@@ -829,8 +829,8 @@ def main() -> None:
                         if val1 is not None:
                             rr["rs_1m_rating"] = val1
                             rr["rs_1m"] = int(round(val1))
-            except Exception:
-                pass
+            except Exception as e:
+                print(f'[WARN] run_screener_pool rs_1m calc failed: {e}', file=sys.stderr)
 
     # Count Stage 2 confirmed stocks per sector (P1 group chorus)
     stage2_by_sec: dict[str, int] = {}
