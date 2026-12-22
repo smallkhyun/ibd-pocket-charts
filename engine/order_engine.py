@@ -32,7 +32,7 @@ def settle_orders_eod(orders: List[Dict[str, Any]], ohlc_today: Dict[str, Dict[s
             if oco:
                 oco_triggered.add(oco)
             new_fills.append({
-                "lot_id": o_copy["lot_id"], "date": trade_date, "ticker": sym,
+                "lot_id": o_copy.get("lot_id") or "", "date": trade_date, "ticker": sym,
                 "side": "SELL", "qty": int(o_copy["qty"]), "price": round(fill_px, 2),
                 "reason": f"盤前止損觸發 @{fill_px:.2f}"
             })
@@ -60,7 +60,7 @@ def settle_orders_eod(orders: List[Dict[str, Any]], ohlc_today: Dict[str, Dict[s
             if oco:
                 oco_triggered.add(oco)
             new_fills.append({
-                "lot_id": o_copy["lot_id"], "date": trade_date, "ticker": sym,
+                "lot_id": o_copy.get("lot_id") or "", "date": trade_date, "ticker": sym,
                 "side": "SELL", "qty": int(o_copy["qty"]), "price": round(fill_px, 2),
                 "reason": f"盤前停利成交 @{fill_px:.2f}"
             })
@@ -71,7 +71,7 @@ def settle_orders_eod(orders: List[Dict[str, Any]], ohlc_today: Dict[str, Dict[s
                 o_copy["status"] = "FILLED"
                 o_copy["fill_price"] = round(fill_px, 2)
                 new_fills.append({
-                    "lot_id": o_copy["lot_id"], "date": trade_date, "ticker": sym,
+                    "lot_id": o_copy.get("lot_id") or "", "date": trade_date, "ticker": sym,
                     "side": "BUY", "qty": int(o_copy["qty"]), "price": round(fill_px, 2),
                     "initial_sl": float(o_copy["initial_sl"]), "active_sl": float(o_copy["initial_sl"]),
                     "reason": f"盤前突破限價成交 @{fill_px:.2f}"

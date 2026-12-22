@@ -31,7 +31,8 @@
       "oco_group": "SHOP-OCO-1221",
       "status": "SL_PENDING",
       "tag": "止損",
-      "note": "12/14 已出半倉不重複減碼｜餘 8 股守 BE $150.78 / 2×ATR(14) 吊燈止損 $154.81"
+      "note": "12/14 已出半倉不重複減碼｜餘 8 股守 BE $150.78 / 2×ATR(14) 吊燈止損 $154.81",
+      "lot_id": "L06"
     },
     {
       "date": "2026-12-21",
@@ -52,7 +53,8 @@
       "oco_group": "CPA-OCO-1221",
       "status": "TP_PENDING",
       "tag": "停利",
-      "note": "橘/黃燈新制：達 MIN(2R, +10%)=2R $157.75 賣出 1/2（8 股）鎖利，餘 8 股守 BE $149.43"
+      "note": "橘/黃燈新制：達 MIN(2R, +10%)=2R $157.75 賣出 1/2（8 股）鎖利，餘 8 股守 BE $149.43",
+      "lot_id": "L07"
     },
     {
       "date": "2026-12-21",
@@ -73,7 +75,8 @@
       "oco_group": "CPA-OCO-1221",
       "status": "SL_PENDING",
       "tag": "止損",
-      "note": "保本止損 (BE)"
+      "note": "保本止損 (BE)",
+      "lot_id": "L07"
     },
     {
       "date": "2026-12-21",
@@ -94,7 +97,8 @@
       "oco_group": "PRVA-OCO-1221",
       "status": "TP_PENDING",
       "tag": "停利",
-      "note": "2.0R 減半鎖利"
+      "note": "2.0R 減半鎖利",
+      "lot_id": "L02"
     },
     {
       "date": "2026-12-21",
@@ -105,17 +109,18 @@
       "order_type": "SELL_STP",
       "type": "STP",
       "qty": 94,
-      "trigger": 25.0,
+      "trigger": 25,
       "limit_price": null,
-      "initial_sl": 25.0,
-      "stopPrice": 25.0,
+      "initial_sl": 25,
+      "stopPrice": 25,
       "limitPrice": 0,
-      "initialStopLoss": 25.0,
+      "initialStopLoss": 25,
       "stopLossPct": null,
       "oco_group": "PRVA-OCO-1221",
       "status": "SL_PENDING",
       "tag": "止損",
-      "note": "結構止損(-5.3%)，週五放量收低需緊盯"
+      "note": "結構止損(-5.3%)，週五放量收低需緊盯",
+      "lot_id": "L02"
     },
     {
       "date": "2026-12-21",
@@ -136,7 +141,8 @@
       "oco_group": "ANET-OCO-1221",
       "status": "TP_PENDING",
       "tag": "停利",
-      "note": "+20% 減半鎖利（涵蓋兩批合計16股）"
+      "note": "+20% 減半鎖利（涵蓋兩批合計16股）",
+      "lot_id": "L08"
     },
     {
       "date": "2026-12-21",
@@ -157,7 +163,8 @@
       "oco_group": "ANET-OCO-1221",
       "status": "SL_PENDING",
       "tag": "止損",
-      "note": "第1批初始止損(-6.0%)"
+      "note": "第1批初始止損(-6.0%)",
+      "lot_id": "L08"
     },
     {
       "date": "2026-12-21",
@@ -178,7 +185,8 @@
       "oco_group": "ANET-OCO-1221",
       "status": "SL_PENDING",
       "tag": "止損",
-      "note": "第2批加碼止損(-6.0%)"
+      "note": "第2批加碼止損(-6.0%)",
+      "lot_id": "L11"
     },
     {
       "date": "2026-12-21",
@@ -199,7 +207,8 @@
       "oco_group": "BBIO-OCO-1221",
       "status": "TP_PENDING",
       "tag": "停利",
-      "note": "+20% 減半鎖利"
+      "note": "+20% 減半鎖利",
+      "lot_id": "L09"
     },
     {
       "date": "2026-12-21",
@@ -220,7 +229,8 @@
       "oco_group": "BBIO-OCO-1221",
       "status": "SL_PENDING",
       "tag": "止損",
-      "note": "結構止損(-5.2%)"
+      "note": "結構止損(-5.2%)",
+      "lot_id": "L09"
     },
     {
       "date": "2026-12-21",
@@ -241,7 +251,8 @@
       "oco_group": "PLTR-OCO-1221",
       "status": "TP_PENDING",
       "tag": "停利",
-      "note": "+2.7R / +16.2% 減半鎖利"
+      "note": "+2.7R / +16.2% 減半鎖利",
+      "lot_id": "L10"
     },
     {
       "date": "2026-12-21",
@@ -262,7 +273,8 @@
       "oco_group": "PLTR-OCO-1221",
       "status": "SL_PENDING",
       "tag": "止損",
-      "note": "初始止損(-6.0%)"
+      "note": "初始止損(-6.0%)",
+      "lot_id": "L10"
     },
     {
       "date": "2026-12-21",
