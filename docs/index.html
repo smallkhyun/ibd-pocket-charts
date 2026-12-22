@@ -212,12 +212,14 @@
     .scr-splitter { display: flex; width: 12px; height: 100%; cursor: col-resize; }
     .scr-splitter span { width: 4px; height: 46px; }
     .scr-splitter.dragging span, .scr-splitter:hover span, .scr-splitter:active span { width: 4px; height: 72px; background: #60a5fa; }
+  }
+  .scr-desk-foot { display: none; }
+  @media (min-width: 960px) {
     .scr-desk-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 9px; border-top: 1px solid var(--line); background: rgba(9,15,28,0.68); flex-shrink: 0; }
     .scr-ratio-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: #cbd5e1; background: var(--surface-2); border: 1px solid var(--line); border-radius: 7px; padding: 3px 9px; cursor: pointer; transition: border-color .15s, color .15s, background .15s; }
     .scr-ratio-btn:hover { color: #f8fafc; border-color: rgba(96,165,250,0.55); background: rgba(96,165,250,0.14); }
     .scr-ratio-info { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   }
-  .scr-desk-foot { display: none; }
   @media (max-width: 959px) {
     .scr-layout { gap: 0; }
     .scr-left { height: var(--scr-split, 40%); flex: 0 0 auto; overflow: hidden; }
