@@ -483,22 +483,44 @@
   .pm-kpi-pill.amb { border-color: rgba(242,190,104,0.4); background: rgba(242,190,104,0.1); color: #f2be68; }
   .pm-kpi-pill.grn { border-color: rgba(56,211,159,0.4); background: rgba(56,211,159,0.1); color: #38d39f; }
   .pm-kpi-pill.blu { border-color: rgba(96,165,250,0.4); background: rgba(96,165,250,0.1); color: #93c5fd; }
-  .pm-buy-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .pm-buy-list { display: grid; grid-template-columns: 1fr; gap: 8px; }
   .pm-buy-cap {
     background: rgba(59,130,246,0.07); border: 1px solid rgba(96,165,250,0.34);
-    border-radius: 10px; padding: 8px 9px; display: flex; flex-direction: column; gap: 4px; min-width: 0;
+    border-radius: 10px; padding: 9px 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0;
   }
-  .pm-cap-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
-  .pm-cap-line { font-size: 11px; color: #cbd5e1; line-height: 1.45; font-variant-numeric: tabular-nums; word-break: break-word; }
-  .pm-oco-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .pm-cap-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .pm-cap-line { font-size: 11.5px; color: #cbd5e1; line-height: 1.45; font-variant-numeric: tabular-nums; word-break: break-word; }
+  .pm-oco-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .pm-ord-tbl { display: flex; flex-direction: column; gap: 3px; }
+  .pm-ord-hdr, .pm-ord-row {
+    display: grid;
+    grid-template-columns: minmax(92px, 1.32fr) 48px 42px minmax(0, 1.65fr);
+    align-items: center; gap: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .pm-ord-hdr {
+    font-size: 10.5px; color: var(--dim); font-weight: 700;
+    padding: 2px 5px 3px; border-bottom: 1px solid rgba(148,163,184,0.14);
+  }
+  .pm-ord-row {
+    font-size: 12px; color: #e2e8f0;
+    padding: 5px 5px; border-radius: 6px;
+    background: rgba(9,15,28,0.48);
+  }
+  .pm-ord-hdr .col-r, .pm-ord-row .col-r { text-align: right; white-space: nowrap; }
+  .pm-ord-cmd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 800; white-space: nowrap; }
+  .pm-ord-lot { font-size: 10px; color: var(--dim); font-weight: 700; margin-left: 4px; font-family: inherit; }
   @media (min-width: 720px) {
-    .pm-buy-list, .pm-oco-grid { gap: 8px; }
-    .pm-buy-cap, .pm-oco-cap { padding: 9px 11px; border-radius: 11px; }
+    .pm-buy-list, .pm-oco-grid { gap: 9px; }
+    .pm-buy-cap, .pm-oco-cap { padding: 11px 13px; border-radius: 11px; }
     .pm-cap-line { font-size: 12.5px; line-height: 1.5; }
+    .pm-ord-hdr, .pm-ord-row { grid-template-columns: minmax(112px, 1.25fr) 64px 54px minmax(0, 1.6fr); gap: 10px; }
+    .pm-ord-row { font-size: 13px; padding: 6px 8px; }
+    .pm-ord-cmd { font-size: 12px; }
   }
   .pm-oco-cap {
     background: rgba(15,23,42,0.68); border: 1px solid var(--line);
-    border-radius: 10px; padding: 8px 9px; display: flex; flex-direction: column; gap: 4px; min-width: 0;
+    border-radius: 10px; padding: 9px 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0;
   }
   .pm-oco-cap.free { border-color: rgba(34,211,238,0.42); background: rgba(34,211,238,0.06); }
   .pm-tag {
@@ -1386,7 +1408,7 @@
 </div>
 
 <script>
-const BUILD_REV = '411-mobile-volbadge-nextbar';
+const BUILD_REV = '412-cal-orders-table';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -5689,7 +5711,8 @@ function renderCal() {
       const slPct = (sl > 0 && lmt > 0) ? Math.round((sl / lmt - 1) * 100) : -7;
       const note = String(o.note || '');
       const tpMatch = note.match(/減半\s*\$?([0-9.]+)/);
-      const tpPx = tpMatch ? Number(tpMatch[1]) : (lmt > 0 ? +(lmt * 1.10).toFixed(2) : 0);
+      const tpParsed = tpMatch ? Number(tpMatch[1]) : 0;
+      const tpPx = (tpParsed > lmt && lmt > 0) ? tpParsed : (lmt > 0 ? +(lmt * 1.10).toFixed(2) : 0);
       const tags = [];
       const tmlM = note.match(/TML\s*#\d+/i); if (tmlM) tags.push(['blu', tmlM[0]]);
       const bugM = note.match(/([A-Z]{2,5})\s*(\d+燈)/); if (bugM) tags.push(['grn', `${bugM[1]} ${bugM[2]}`]);
@@ -5697,20 +5720,23 @@ function renderCal() {
       else if (/RSNH/i.test(note)) tags.push(['grn', 'RSNH']);
       const baseM = note.match(/Base\s*\d+/i); if (baseM) tags.push(['', baseM[0]]);
       if (/突破成交/.test(note)) tags.push(['cyan', '突破成交']);
+      const tpQty = Math.round(qty / 2);
       const slRatio = fmtRatio(qty, qty);
-      const tpRatio = fmtRatio(Math.round(qty / 2), qty);
+      const tpRatio = fmtRatio(tpQty, qty);
+      const tpPct = (tpPx > 0 && lmt > 0) ? `+${Math.round((tpPx / lmt - 1) * 100)}%` : '';
       return `<div class="pm-buy-cap">
         <div class="pm-cap-top">
           <span style="display:inline-flex;align-items:center;gap:6px;">
-            <b style="font-size:14px;">${sym}</b>
+            <b style="font-size:14.5px;">${sym}</b>
             <span class="mut tnum" style="font-size:12px;">${qty}股 (${expPct.toFixed(1)}% ${fmtPosSizeFrac(expPct)})</span>
           </span>
           <span class="pm-tags">${tags.map(([cls, txt]) => `<span class="pm-tag ${cls}">${txt}</span>`).join('')}</span>
         </div>
-        <div class="pm-cap-line">
-          <span class="blu" style="font-weight:800;">BUY STP_LMT</span> ${fmtPx2(trig)}/${fmtPx2(lmt)}
-          <span class="mut">｜</span><span class="dn" style="font-weight:800;">SL ${slRatio}@${fmtPx2(sl)} (${slPct}%)</span>
-          <span class="mut">｜</span><span class="up" style="font-weight:800;">TP ${tpRatio}@${fmtPx2(tpPx)}</span>
+        <div class="pm-ord-tbl">
+          <div class="pm-ord-hdr"><span>指令</span><span class="col-r">股數</span><span class="col-r">比例</span><span class="col-r">金額</span></div>
+          <div class="pm-ord-row"><span class="pm-ord-cmd blu">BUY_STP_LMT</span><span class="col-r">${qty}股</span><span class="col-r">100%</span><span class="col-r">$${fmtPx2(trig)} / $${fmtPx2(lmt)}</span></div>
+          <div class="pm-ord-row"><span class="pm-ord-cmd dn">SELL_STP</span><span class="col-r">${qty}股</span><span class="col-r">${slRatio}</span><span class="col-r">$${fmtPx2(sl)} <span class="mut">(${slPct}%)</span></span></div>
+          <div class="pm-ord-row"><span class="pm-ord-cmd up">SELL_LMT</span><span class="col-r">${tpQty}股</span><span class="col-r">${tpRatio}</span><span class="col-r">$${fmtPx2(tpPx)}${tpPct ? ` <span class="mut">(${tpPct})</span>` : ''}</span></div>
         </div>
       </div>`;
     }).join('') : '<div class="mut" style="font-size:13px;">本日無核准新建倉買單。</div>';
@@ -5738,33 +5764,38 @@ function renderCal() {
       const joinedNote = g.notes.join(' ');
       const isFree = Boolean(posFreeMap[g.sym] || /Free\s*Roll|保本|BE\s*\$|已出半倉/i.test(joinedNote));
       const lotsBadge = g.sls.length >= 2 ? `${g.sls.length}批` : '';
-      const tpPart = g.tps.map(t => {
+      const multiLot = g.sls.length >= 2;
+      const tpRows = g.tps.map(t => {
         const px = t.limitPrice || t.limit_price || t.trigger;
         const rStr = fmtRatio(t.qty, totalQty);
-        const tag = /2\.?0?R/i.test(t.note || '') ? ', 2R' : '';
-        return `<span class="up" style="font-weight:800;">LMT ${rStr}</span> (${t.qty}@${fmtPx2(px)}${tag})`;
-      }).join('・');
-      const slParts = g.sls.map(s => {
+        const lotTag = (multiLot && t.lot_id) ? `<span class="pm-ord-lot">${t.lot_id}</span>` : '';
+        const tag = /2\.?0?R/i.test(t.note || '') ? ' <span class="mut">(2R)</span>' : '';
+        return `<div class="pm-ord-row"><span class="pm-ord-cmd up">SELL_LMT${lotTag}</span><span class="col-r">${t.qty}股</span><span class="col-r">${rStr}</span><span class="col-r">$${fmtPx2(px)}${tag}</span></div>`;
+      }).join('');
+      const slRows = g.sls.map(s => {
         const px = s.stopPrice || s.trigger || s.initialStopLoss || s.initial_sl;
         const n = String(s.note || '');
         const pctM = n.match(/(-?\d+(?:\.\d+)?%)/);
-        const extra = /ATR/i.test(n) ? ', 2×ATR' : (/BE|保本/i.test(n) ? ', BE' : (pctM ? `, ${pctM[1]}` : ''));
-        return `${s.qty}@${fmtPx2(px)}${extra}`;
-      }).join('・');
-      const slRatio = fmtRatio(slSumQty, totalQty);
-      const slPart = `<span class="dn" style="font-weight:800;">STP ${slRatio}</span> (${slParts})`;
-      const lineHtml = tpPart
-        ? `OCO: ${tpPart} <span class="mut">/</span> ${slPart}`
-        : `${slPart}${/已出半倉/.test(joinedNote) ? ' <span class="mut">｜</span><span style="color:#22d3ee;">已出 1/2・餘 1/2 續抱</span>' : ''}`;
+        const lotTag = (multiLot && s.lot_id) ? `<span class="pm-ord-lot">${s.lot_id}</span>` : '';
+        const extra = /ATR/i.test(n) ? ' <span class="mut">(2×ATR)</span>' : (/BE|保本/i.test(n) ? ' <span class="mut">(BE)</span>' : (pctM ? ` <span class="mut">(${pctM[1]})</span>` : ''));
+        const rStr = fmtRatio(s.qty, totalQty);
+        return `<div class="pm-ord-row"><span class="pm-ord-cmd dn">SELL_STP${lotTag}</span><span class="col-r">${s.qty}股</span><span class="col-r">${rStr}</span><span class="col-r">$${fmtPx2(px)}${extra}</span></div>`;
+      }).join('');
+      const halfNote = (!g.tps.length && /已出半倉/.test(joinedNote))
+        ? '<div class="pm-cap-line" style="color:#22d3ee;margin-top:2px;">已出 1/2・餘 1/2 續抱</div>' : '';
       return `<div class="pm-oco-cap${isFree?' free':''}">
         <div class="pm-cap-top">
-          <span style="display:inline-flex;align-items:center;gap:5px;">
-            <b style="font-size:13.5px;">${g.sym}</b>
-            <span class="mut tnum" style="font-size:11.5px;">(${totalQty}股${lotsBadge ? ' · ' + lotsBadge : ''})</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;">
+            <b style="font-size:14px;">${g.sym}</b>
+            <span class="mut tnum" style="font-size:12px;">(${totalQty}股${lotsBadge ? ' · ' + lotsBadge : ''})</span>
           </span>
           ${isFree ? '<span class="pm-tag cyan">Free Roll</span>' : ''}
         </div>
-        <div class="pm-cap-line">${lineHtml}</div>
+        <div class="pm-ord-tbl">
+          <div class="pm-ord-hdr"><span>指令</span><span class="col-r">股數</span><span class="col-r">比例</span><span class="col-r">金額</span></div>
+          ${tpRows}${slRows}
+        </div>
+        ${halfNote}
       </div>`;
     }).join('');
 
