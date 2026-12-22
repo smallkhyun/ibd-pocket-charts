@@ -123,6 +123,13 @@
   }
   .nav-underline button.active { color: var(--text); font-weight: 800; border-bottom-color: var(--blue); }
 
+  /* Mobile screener window container fix (< 860px) */
+  @media (max-width: 859px) {
+    .scr-win { display: flex; flex-direction: column; width: 100%; height: 100%; flex: 1; min-height: 0; }
+    .scr-win-body { display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; overflow: hidden; }
+    .scr-win-bar, .scr-win-ghost, .sw-edge, .sw-corner { display: none !important; }
+  }
+
   /* Desktop Sidebar >= 860px */
   .d-top { display: none; }
   @media (min-width: 860px) {
