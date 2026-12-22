@@ -1613,7 +1613,7 @@
 </div>
 
 <script>
-const BUILD_REV = '444-pos-hold-days-0d-live-date';
+const BUILD_REV = '445-ord-use-base-portfolio-for-stage';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -6147,7 +6147,10 @@ function renderOrd() {
     const estPct = (o.exposure_pct != null && Number(o.exposure_pct) > 0)
       ? Number(o.exposure_pct)
       : (nav > 0 ? (estCost / nav * 100) : 0);
-    const heldLots = ((STATE.snap && STATE.snap.portfolio && STATE.snap.portfolio.open_positions) || [])
+    const baseOpen = (STATE.basePortfolio && Array.isArray(STATE.basePortfolio.open_positions))
+      ? STATE.basePortfolio.open_positions
+      : (((STATE.snap && STATE.snap.portfolio && STATE.snap.portfolio.open_positions) || []).filter(p => !p.is_intraday_fill));
+    const heldLots = baseOpen
       .filter(p => String(p.ticker || '').toUpperCase() === String(o.ticker || '').toUpperCase());
     const heldVal = heldLots.reduce((s, p) => s + (Number(p.mkt_val) || (Number(p.close || p.entry || 0) * Number(p.qty || 0))), 0);
     const heldPct = nav > 0 ? (heldVal / nav * 100) : 0;
