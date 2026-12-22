@@ -1,0 +1,10 @@
+{
+  "2026-12-21": {
+    "orders_sha256": "29f6f221d9e1cefaebfb4ae54a32fba5463529ecb9c79ff01ce0725758e8c224",
+    "ai_orders_merged": 2,
+    "ai_exits_applied": 1,
+    "sl_moves": 0,
+    "fills": 2,
+    "nav": 100378.31
+  }
+}

@@ -1,0 +1,202 @@
+{
+  "baseCloseDate": "2026-12-21",
+  "poolCount": 287,
+  "t1Count": 7,
+  "sopGateResult": {
+    "passed": 18,
+    "total": 18,
+    "formulaErrors": 0,
+    "details": [
+      {
+        "gate": "G01",
+        "name": "32欄標準結構完整",
+        "status": "PASS"
+      },
+      {
+        "gate": "G02",
+        "name": "全池 0 漏價（收盤價 > 0）",
+        "status": "PASS"
+      },
+      {
+        "gate": "G03",
+        "name": "D欄 MOMO Rank 0 個 # 符號",
+        "status": "PASS"
+      },
+      {
+        "gate": "G04",
+        "name": "全池依 1M RS 降冪排序",
+        "status": "PASS"
+      },
+      {
+        "gate": "G05",
+        "name": "T1 名單 0 檔既有持倉外洩",
+        "status": "PASS"
+      },
+      {
+        "gate": "G06",
+        "name": "T1 名單 0 檔觸犯 T+5 財報黑窗",
+        "status": "PASS"
+      },
+      {
+        "gate": "G07",
+        "name": "T1 距買點均在 -8%~+2%",
+        "status": "PASS"
+      },
+      {
+        "gate": "G08",
+        "name": "T1 ATR21% 均在 3%~7%",
+        "status": "PASS"
+      },
+      {
+        "gate": "G09",
+        "name": "T1 50日均量 >= 0.5M 且均額 >= 25M",
+        "status": "PASS"
+      },
+      {
+        "gate": "G10",
+        "name": "T1 RS >= 70 且 1M RS >= 70",
+        "status": "PASS"
+      },
+      {
+        "gate": "G11",
+        "name": "T1 站上 21E 與 50S",
+        "status": "PASS"
+      },
+      {
+        "gate": "G12",
+        "name": "T1 無 0燈/1燈退潮 MOMO",
+        "status": "PASS"
+      },
+      {
+        "gate": "G13",
+        "name": "T1 全屬 Stage 2 初期/推進",
+        "status": "PASS"
+      },
+      {
+        "gate": "G14",
+        "name": "T1 止損不逾 -7.0%",
+        "status": "PASS"
+      },
+      {
+        "gate": "G15",
+        "name": "T1 排序採 RSNH 優先 → 1M RS 降冪",
+        "status": "PASS"
+      },
+      {
+        "gate": "G16",
+        "name": "AF 篩選通過確認與 T1 100% 勾稽一致",
+        "status": "PASS"
+      },
+      {
+        "gate": "G17",
+        "name": "收盤基準日格式合法 (YYYY-MM-DD)",
+        "status": "PASS"
+      },
+      {
+        "gate": "G18",
+        "name": "0 個公式或 NaN 異常",
+        "status": "PASS"
+      }
+    ]
+  },
+  "t1Candidates": [
+    {
+      "rank": 1,
+      "symbol": "TPC",
+      "sector": "成長領袖",
+      "momoRank": "3燈 ↗轉強",
+      "spot": 102.0,
+      "buyPoint": 101.99,
+      "distPct": 0.01,
+      "stopLoss": 94.86,
+      "rs1m": 75,
+      "rsnhTag": "DRS_NH",
+      "pattern": "CWH",
+      "baseLabel": "Base 1"
+    },
+    {
+      "rank": 2,
+      "symbol": "IBM",
+      "sector": "成長領袖",
+      "momoRank": "3燈 ↗轉強",
+      "spot": 281.44,
+      "buyPoint": 290.34,
+      "distPct": -3.07,
+      "stopLoss": 270.02,
+      "rs1m": 91,
+      "rsnhTag": "",
+      "pattern": "CWH",
+      "baseLabel": "Base 1"
+    },
+    {
+      "rank": 3,
+      "symbol": "U",
+      "sector": "成長領袖",
+      "momoRank": "3燈 ↗轉強",
+      "spot": 54.13,
+      "buyPoint": 53.96,
+      "distPct": 0.32,
+      "stopLoss": 50.34,
+      "rs1m": 81,
+      "rsnhTag": "",
+      "pattern": "Early Entry",
+      "baseLabel": "Base 1"
+    },
+    {
+      "rank": 4,
+      "symbol": "HUM",
+      "sector": "成長領袖",
+      "momoRank": "3燈 ↗轉強",
+      "spot": 439.91,
+      "buyPoint": 456.5,
+      "distPct": -3.63,
+      "stopLoss": 424.55,
+      "rs1m": 80,
+      "rsnhTag": "",
+      "pattern": "FB",
+      "baseLabel": "Base 1"
+    },
+    {
+      "rank": 5,
+      "symbol": "ETON",
+      "sector": "成長領袖",
+      "momoRank": "3燈 ↗轉強",
+      "spot": 70.53,
+      "buyPoint": 70.64,
+      "distPct": -0.16,
+      "stopLoss": 65.7,
+      "rs1m": 79,
+      "rsnhTag": "",
+      "pattern": "Alternate entry",
+      "baseLabel": "Base 1"
+    },
+    {
+      "rank": 6,
+      "symbol": "IOT",
+      "sector": "成長領袖",
+      "momoRank": "3燈 ↗轉強",
+      "spot": 42.84,
+      "buyPoint": 44.21,
+      "distPct": -3.1,
+      "stopLoss": 41.12,
+      "rs1m": 74,
+      "rsnhTag": "",
+      "pattern": "CWH",
+      "baseLabel": "Base 1"
+    },
+    {
+      "rank": 7,
+      "symbol": "RGLD",
+      "sector": "成長領袖",
+      "momoRank": "3燈 ↗轉強",
+      "spot": 256.34,
+      "buyPoint": 271.43,
+      "distPct": -5.56,
+      "stopLoss": 252.43,
+      "rs1m": 71,
+      "rsnhTag": "",
+      "pattern": "CWH",
+      "baseLabel": "Base 1"
+    }
+  ]
+}

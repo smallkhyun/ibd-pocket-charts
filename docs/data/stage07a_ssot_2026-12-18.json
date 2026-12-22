@@ -1,7 +1,7 @@
 {
   "baseCloseDate": "2026-12-18",
   "poolCount": 5,
-  "t1Count": 5,
+  "t1Count": 4,
   "sopGateResult": {
     "passed": 18,
     "total": 18,
@@ -102,20 +102,6 @@
   "t1Candidates": [
     {
       "rank": 1,
-      "symbol": "FTNT",
-      "sector": "企業資安防火牆",
-      "momoRank": "3燈",
-      "spot": 189.82,
-      "buyPoint": 186.37,
-      "distPct": 1.85,
-      "stopLoss": 173.33,
-      "rs1m": 98,
-      "rsnhTag": "DRS_NHBP+WRS_NHBP",
-      "pattern": "CWH",
-      "baseLabel": "Base 1"
-    },
-    {
-      "rank": 2,
       "symbol": "CDNA",
       "sector": "器官移植檢測生技",
       "momoRank": "3燈",
@@ -129,7 +115,7 @@
       "baseLabel": "Base 1"
     },
     {
-      "rank": 3,
+      "rank": 2,
       "symbol": "NTAP",
       "sector": "企業資料儲存架構",
       "momoRank": "3燈",
@@ -143,7 +129,7 @@
       "baseLabel": "Base 1"
     },
     {
-      "rank": 4,
+      "rank": 3,
       "symbol": "CRWD",
       "sector": "雲端端點資安龍頭",
       "momoRank": "3燈",
@@ -157,7 +143,7 @@
       "baseLabel": "Base 1"
     },
     {
-      "rank": 5,
+      "rank": 4,
       "symbol": "VCEL",
       "sector": "再生醫學與細胞療法",
       "momoRank": "3燈",
