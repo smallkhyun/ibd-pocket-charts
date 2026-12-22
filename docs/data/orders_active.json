@@ -3,14 +3,14 @@
   "next_trade_date": "2026-12-22",
   "brake_mode": "NORMAL_100",
   "summary": {
-    "total_orders": 20,
-    "buy_orders": 4,
+    "total_orders": 18,
+    "buy_orders": 2,
     "tp_orders": 8,
     "sl_orders": 8,
-    "planned_new_exposure": 14941.9,
-    "planned_new_exposure_pct": 14.89,
-    "planned_new_heat": 1016.88,
-    "planned_new_heat_pct": 1.01
+    "planned_new_exposure": 9772.92,
+    "planned_new_exposure_pct": 9.74,
+    "planned_new_heat": 684.12,
+    "planned_new_heat_pct": 0.68
   },
   "orders": [
     {
@@ -241,49 +241,25 @@
       "date": "2026-12-22",
       "ticker": "TPC",
       "order_type": "BUY_STP_LMT",
-      "qty": 38,
+      "qty": 50,
       "trigger": 102.5,
       "limit_price": 103.01,
-      "initial_sl": 96.5,
+      "initial_sl": 95.8,
       "status": "PENDING",
       "tag": "AI新倉",
-      "note": "觸價 02.50 限價 03.01｜硬止損 6.50 (-6.32% vs 限價)｜MIN(2R,+10%) 減半 13.31｜曝險 3.90% / 風險 0.246%（黃燈 Catch-Up 4 檔｜近買點 +0.01%｜ATRX 3.24｜RS 91 領先創高｜EPS +457% / 營收 +21.5%）"
+      "note": "觸價 $102.50 限價 $103.01｜硬止損 $95.80 (-6.54% vs 觸價 / -7.00% vs 限價)｜MIN(2R,+10%) 減半 $113.31｜預估曝險 5.13% / 風險 0.359%（黃燈解鎖常態檔｜通過12條規則｜Base 1｜RS 91｜RSNH + PP｜EPS +457% / 營收 +21.5%）"
     },
     {
       "date": "2026-12-22",
-      "ticker": "ZETA",
+      "ticker": "NTAP",
       "order_type": "BUY_STP_LMT",
-      "qty": 96,
-      "trigger": 38.9,
-      "limit_price": 39.1,
-      "initial_sl": 36.37,
+      "qty": 22,
+      "trigger": 209.06,
+      "limit_price": 210.11,
+      "initial_sl": 195.4,
       "status": "PENDING",
       "tag": "AI新倉",
-      "note": "觸價 8.90 限價 9.10｜硬止損 6.37 (-6.98% vs 限價)｜MIN(2R,+10%) 減半 3.01｜曝險 3.74% / 風險 0.261%（黃燈 Catch-Up 4 檔｜自選優先｜距買點 0.00% 量縮測箱頂｜ATRX 2.65｜RS 98 創高｜EPS +800% / 營收 +46.1%）"
-    },
-    {
-      "date": "2026-12-22",
-      "ticker": "CMBT",
-      "order_type": "BUY_STP_LMT",
-      "qty": 182,
-      "trigger": 20.15,
-      "limit_price": 20.25,
-      "initial_sl": 18.84,
-      "status": "PENDING",
-      "tag": "AI新倉",
-      "note": "觸價 0.15 限價 0.25｜硬止損 8.84 (-6.96% vs 限價)｜MIN(2R,+10%) 減半 2.28｜曝險 3.67% / 風險 0.256%（黃燈 Catch-Up 4 檔｜距買點 -0.40%｜航運運輸｜ATR 3.26%｜RS 98｜EPS +1743% / 營收 +76.8%）"
-    },
-    {
-      "date": "2026-12-22",
-      "ticker": "U",
-      "order_type": "BUY_STP_LMT",
-      "qty": 66,
-      "trigger": 54.1,
-      "limit_price": 54.37,
-      "initial_sl": 50.57,
-      "status": "PENDING",
-      "tag": "AI新倉",
-      "note": "觸價 4.10 限價 4.37｜硬止損 0.57 (-6.99% vs 限價)｜MIN(2R,+10%) 減半 9.81｜曝險 3.57% / 風險 0.250%（黃燈 Catch-Up 4 檔｜對齊圖表買點 3.96｜爆量 +60% 突破｜ATRX 2.65｜RS 98｜EPS +183% / 營收 +32.2%）"
+      "note": "觸價 $209.06 限價 $210.11｜硬止損 $195.40 (-6.53% vs 觸價 / -7.00% vs 限價)｜MIN(2R,+10%) 減半 $231.12｜預估曝險 4.60% / 風險 0.322%（黃燈解鎖常態檔｜通過12條規則｜Base 1｜RS 95｜EPS +50.3% / 營收 +34.9%｜突破才成交）"
     }
   ],
   "skipped_candidates": [
@@ -296,10 +272,6 @@
       "reason": "連漲 5 天 (+40%) 且距 21E +20.9%，等待柄部或回測整理"
     },
     {
-      "ticker": "NTAP",
-      "reason": "距買點 -5.10% 較遠，優先配置高成交率近買點標的"
-    },
-    {
       "ticker": "VCEL",
       "reason": "TML 狀態 DETERIORATING 弱化中"
     },
@@ -308,5 +280,5 @@
       "reason": "距買點 -5.94% 且帳上已有資安 L12 FTNT"
     }
   ],
-  "sha256": "a85c6365da5bcd5e7e8c9ea6564608ac724e8ca36196d3a190c7e4cc0dc5dbd8"
+  "sha256": "bfc7c5f5aac316668f5996d5016ce53ac4370fdbdee480d59b00be672e740333"
 }
