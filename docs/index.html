@@ -1613,7 +1613,7 @@
 </div>
 
 <script>
-const BUILD_REV = '443-scr-add-mm-tight-filter';
+const BUILD_REV = '444-pos-hold-days-0d-live-date';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -5790,12 +5790,17 @@ function renderPos() {
   const colOrder = getPos2VisibleCols();
 
   // Aggregate by ticker for 按個股 mode
-  const _posAsOf = (STATE.snap && STATE.snap.as_of_date) ? String(STATE.snap.as_of_date) : new Date().toISOString().slice(0, 10);
+  const _snapAsOf = (STATE.snap && STATE.snap.as_of_date) ? String(STATE.snap.as_of_date).slice(0, 10) : new Date().toISOString().slice(0, 10);
+  const _liveQuoteDate = Object.values(STATE.liveQuotes || {}).reduce((mx, q) => {
+    const d = q && q.date ? String(q.date).slice(0, 10) : '';
+    return (d && d > mx) ? d : mx;
+  }, '');
+  const _posAsOf = (_liveQuoteDate && _liveQuoteDate > _snapAsOf) ? _liveQuoteDate : _snapAsOf;
   const holdDaysNum = od => {
     if (!od) return 99999;
     const ms = new Date(_posAsOf) - new Date(String(od).slice(0, 10));
     if (!isFinite(ms)) return 99999;
-    return Math.max(1, Math.round(ms / 86400000));
+    return Math.max(0, Math.round(ms / 86400000));
   };
   const holdDaysLbl = od => {
     const n = holdDaysNum(od);
