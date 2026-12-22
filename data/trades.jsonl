@@ -18,3 +18,6 @@
 {"event_id": "E018", "lot_id": "L11", "date": "2026-12-18", "ticker": "ANET", "side": "BUY", "qty": 5, "price": 221.92, "initial_sl": 208.6, "active_sl": 208.6, "target": 254.71, "earn": "2027-02-18", "tag": "贏家加碼 +30%", "reason": "突破加碼"}
 {"event_id": "E019", "lot_id": "L12", "date": "2026-12-21", "ticker": "FTNT", "side": "BUY", "qty": 31, "price": 190.96, "reason": "盤前突破限價成交 @190.96", "initial_sl": 177.59, "active_sl": 177.59, "target": 217.7, "earn": "2027-02-04", "tag": "AI新倉", "buy_source": "自選", "rs_dot": "RSNHBP", "momo_tier": "3燈 亮燈(2+1)"}
 {"event_id": "E020", "lot_id": "L07", "date": "2026-12-21", "ticker": "CPA", "side": "SELL", "qty": 8, "price": 157.85, "reason": "盤前停利成交 @157.85", "active_sl": 149.43}
+{"event_id": "E021", "lot_id": "L02", "date": "2026-12-21", "ticker": "PRVA", "side": "MOVE_SL", "qty": 0, "price": 26.13, "active_sl": 26.13, "reason": "TIGHTEN_SL 25.00->26.13 (2xATR14 Chandelier, 守 21E $26.21 下方)"}
+{"event_id": "E022", "lot_id": "L06", "date": "2026-12-21", "ticker": "SHOP", "side": "MOVE_SL", "qty": 0, "price": 156.64, "active_sl": 156.64, "reason": "Free Roll 2xATR14 吊燈止損上移 (150.78->156.64)"}
+{"event_id": "E023", "lot_id": "L07", "date": "2026-12-21", "ticker": "CPA", "side": "MOVE_SL", "qty": 0, "price": 151.19, "active_sl": 151.19, "reason": "Free Roll 2xATR14 吊燈止損上移 (149.43->151.19)"}

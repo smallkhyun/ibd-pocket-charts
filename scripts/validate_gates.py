@@ -11,8 +11,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
+
+TRUNCATED_PRICE_RE = re.compile(r"(觸價|限價|硬止損|減半|原保本)\s+\d")
 
 REPO = Path(__file__).resolve().parent.parent
 
@@ -176,6 +179,37 @@ def gate_07c() -> list[str]:
         errors.append(f"daily new exposure {total_new_exp:.2f}% exceeds {tier} cap {max_day_exp_pct:.2f}%")
     if total_new_heat > max_day_heat_pct + 0.05:
         errors.append(f"daily new heat {total_new_heat:.2f}% exceeds {tier} cap {max_day_heat_pct:.2f}%")
+
+    # Structural integrity: reject shell-truncated currency notes & require numeric fields
+    sl_by_lot: dict[str, float] = {}
+    for o in orders:
+        sym = str(o.get("ticker") or "").upper().strip()
+        ot = str(o.get("order_type") or "")
+        note = str(o.get("note") or "")
+        if TRUNCATED_PRICE_RE.search(note):
+            errors.append(f"{sym} ({ot}): truncated currency artifact in note: {note[:60]}")
+        if ot == "BUY_STP_LMT":
+            for k in ("tp_price", "sl_price", "exposure_dollars", "risk_dollars"):
+                if o.get(k) is None:
+                    errors.append(f"{sym}: BUY_STP_LMT missing structured field '{k}'")
+        elif ot == "SELL_STP":
+            if o.get("sl_price") is None:
+                errors.append(f"{sym}: SELL_STP missing structured field 'sl_price'")
+            if o.get("lot_id"):
+                sl_by_lot[str(o["lot_id"])] = float(o.get("trigger") or 0.0)
+        elif ot == "SELL_LMT":
+            if o.get("tp_price") is None:
+                errors.append(f"{sym}: SELL_LMT missing structured field 'tp_price'")
+
+    # Cross-file SL ratchet alignment: snapshot.json open_positions.active_sl == orders_active SELL_STP
+    for p in (portfolio.get("open_positions") or []):
+        lid = str(p.get("lot_id") or "")
+        sym = str(p.get("ticker") or "").upper().strip()
+        snap_sl = float(p.get("active_sl") or 0.0)
+        if lid in sl_by_lot and abs(sl_by_lot[lid] - snap_sl) >= 0.01:
+            errors.append(
+                f"{lid} {sym}: cross-file SL drift (orders_active={sl_by_lot[lid]:.2f} vs snapshot={snap_sl:.2f})"
+            )
 
     mode_tag = " [CATCH_UP]" if catch_up else ""
     print(f"GATE 07C SUMMARY | tier={tier}{mode_tag} | new_exp={total_new_exp:.2f}%/{max_day_exp_pct:.2f}% | new_heat={total_new_heat:.2f}%/{max_day_heat_pct:.2f}%")
