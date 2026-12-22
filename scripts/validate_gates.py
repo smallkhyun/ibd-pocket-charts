@@ -129,6 +129,17 @@ def gate_07c() -> list[str]:
         )
         tier = "YELLOW_40_60"
     max_day_exp_pct, max_day_heat_pct = TIER_DAILY_LIMITS[tier]
+    portfolio = snap.get("portfolio") or {}
+    cur_exp_pct = float(portfolio.get("exposure_pct") or 0.0)
+    cur_heat_pct = float(portfolio.get("open_heat_pct") or 0.0)
+    catch_up = (
+        tier in ("YELLOW_40_60", "GREEN_60_80", "DARK_GREEN_80_100", "BLUE_80_100")
+        and cur_exp_pct < 30.0
+        and cur_heat_pct < 1.5
+    )
+    if catch_up:
+        max_day_exp_pct = max(max_day_exp_pct, 15.0)
+        max_day_heat_pct = max(max_day_heat_pct, 1.15)
 
     fund = {}
     if (REPO / "data/fundamentals.json").exists():
@@ -166,7 +177,8 @@ def gate_07c() -> list[str]:
     if total_new_heat > max_day_heat_pct + 0.05:
         errors.append(f"daily new heat {total_new_heat:.2f}% exceeds {tier} cap {max_day_heat_pct:.2f}%")
 
-    print(f"GATE 07C SUMMARY | tier={tier} | new_exp={total_new_exp:.2f}%/{max_day_exp_pct:.2f}% | new_heat={total_new_heat:.2f}%/{max_day_heat_pct:.2f}%")
+    mode_tag = " [CATCH_UP]" if catch_up else ""
+    print(f"GATE 07C SUMMARY | tier={tier}{mode_tag} | new_exp={total_new_exp:.2f}%/{max_day_exp_pct:.2f}% | new_heat={total_new_heat:.2f}%/{max_day_heat_pct:.2f}%")
     return errors
 
 
