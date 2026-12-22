@@ -1410,7 +1410,7 @@
 </div>
 
 <script>
-const BUILD_REV = '418-mobile-volbadge-under-rs';
+const BUILD_REV = '419-orders-sell-stp-match-stage-pct';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -5524,7 +5524,7 @@ function renderOrd() {
         <div class="pm-ord-tbl">
           <div class="pm-ord-hdr"><span>指令</span><span class="col-r">股數</span><span class="col-r">比例</span><span class="col-r">價格</span></div>
           <div class="pm-ord-row"><span class="pm-ord-cmd blu">BUY_STP_LMT</span><span class="col-r">${o.qty}股</span><span class="col-r ${isAddon?'amb':'blu'}">${stagePct}%</span><span class="col-r">$${Number(o.trigger).toFixed(2)} / $${Number(o.limit_price).toFixed(2)}</span></div>
-          <div class="pm-ord-row"><span class="pm-ord-cmd dn">SELL_STP</span><span class="col-r">${o.qty}股</span><span class="col-r">100%</span><span class="col-r">${sl!=null?'$'+sl.toFixed(2)+' <span class="mut">('+slPct+')</span>':'—'}</span></div>
+          <div class="pm-ord-row"><span class="pm-ord-cmd dn">SELL_STP</span><span class="col-r">${o.qty}股</span><span class="col-r">${stagePct}%</span><span class="col-r">${sl!=null?'$'+sl.toFixed(2)+' <span class="mut">('+slPct+')</span>':'—'}</span></div>
         </div>
       </div>
     </div>`;
