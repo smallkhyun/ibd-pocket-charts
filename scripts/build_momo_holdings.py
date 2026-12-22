@@ -166,11 +166,78 @@ def main() -> None:
     except Exception:
         pass
 
-    # 3. Batch-download OHLCV for all unique holdings + ETFs
+    # 3. Reuse shared daily Bar Store (14mo/15mo adj=False) & batch-download only uncached symbols
     sym_list = sorted(all_syms)
     charts: dict[str, dict] = {}
-    for start in range(0, len(sym_list), BATCH_SIZE):
-        batch = sym_list[start : start + BATCH_SIZE]
+    cached_bars_map: dict[str, list[list]] = {}
+    try:
+        from scripts.bar_store import load_ohlcv_bars, save_ohlcv_bars
+        for sym in sym_list:
+            hit = load_ohlcv_bars(sym, period="14mo", auto_adjust=False, fallback_periods=("15mo",))
+            if hit and len(hit) >= 10:
+                cached_bars_map[sym] = hit
+        if cached_bars_map:
+            print(f"BAR_STORE HIT | momo_holdings reused {len(cached_bars_map)}/{len(sym_list)} tickers")
+    except Exception:
+        save_ohlcv_bars = None  # type: ignore
+
+    for sym, full_bars in cached_bars_map.items():
+        try:
+            full_closes = [float(b[4]) for b in full_bars]
+            full_last_i = len(full_closes) - 1
+            def _pr(lag: int) -> float:
+                base = full_closes[max(0, full_last_i - lag)]
+                return (full_closes[-1] / base) if base > 0 else 1.0
+            rs_w = 0.4 * _pr(63) + 0.2 * _pr(126) + 0.2 * _pr(189) + 0.2 * _pr(252)
+            r1m = (full_closes[-1] / full_closes[-22] - 1.0) if len(full_closes) >= 22 else (full_closes[-1] / full_closes[0] - 1.0)
+            tail_bars = full_bars[-MAX_BARS:]
+            ohlc = tail_bars
+            closes = [float(b[4]) for b in tail_bars]
+            vols = [float(b[5]) for b in tail_bars]
+            rs_raw = [
+                round((float(b[4]) / bench_close[b[0]]) * 1000.0, 2)
+                if bench_close.get(b[0]) and bench_close[b[0]] > 0 else None
+                for b in tail_bars
+            ]
+            ema9 = _ema(closes, 9)
+            ema21 = _ema(closes, 21)
+            sma50 = _sma(closes, 50)
+            vol_ma50 = [int(round(v)) if v is not None else None for v in _sma(vols, 50)]
+            rs_dots = []
+            max_rs = -1.0
+            max_px = -1.0
+            for idx in range(len(ohlc)):
+                rv = rs_raw[idx]
+                pv = float(ohlc[idx][2])
+                if rv is not None and rv >= max_rs and idx >= 20:
+                    dot_type = 2 if pv < max_px * 0.995 else 1
+                    rs_dots.append([idx, dot_type])
+                if rv is not None and rv > max_rs:
+                    max_rs = rv
+                if pv > max_px:
+                    max_px = pv
+            prev_cl = closes[-2] if len(closes) >= 2 else closes[-1]
+            chg_1d = round((closes[-1] / prev_cl - 1.0) * 100.0, 2) if prev_cl > 0 else 0.0
+            charts[sym] = {
+                "last_date": ohlc[-1][0],
+                "close": ohlc[-1][4],
+                "chg_1d": chg_1d,
+                "ohlc": ohlc,
+                "ema9": ema9,
+                "ema21": ema21,
+                "sma50": sma50,
+                "vol_ma50": vol_ma50,
+                "rs": rs_raw,
+                "rs_dots": rs_dots,
+                "_rs_w": rs_w,
+                "_r1m": r1m,
+            }
+        except Exception:
+            continue
+
+    uncached_syms = [s for s in sym_list if s not in charts]
+    for start in range(0, len(uncached_syms), BATCH_SIZE):
+        batch = uncached_syms[start : start + BATCH_SIZE]
         try:
             df = yf.download(batch, period="14mo", interval="1d", auto_adjust=False, group_by="ticker", threads=True, progress=False)
         except Exception:

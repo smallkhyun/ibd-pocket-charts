@@ -355,6 +355,25 @@ def main() -> None:
                     if sym in charts and (not charts[sym].get("ohlc") or charts[sym].get("close") is None):
                         charts.pop(sym, None)
                     continue
+                # Persist full 15mo adj=False OHLCV bars to shared daily Bar Store
+                try:
+                    import math as _m
+                    from scripts.bar_store import save_ohlcv_bars
+                    full_bars = [
+                        [
+                            dt.strftime("%Y-%m-%d"),
+                            round(float(r["Open"]), 2),
+                            round(float(r["High"]), 2),
+                            round(float(r["Low"]), 2),
+                            round(float(r["Close"]), 2),
+                            int(float(r["Volume"]) if _m.isfinite(float(r["Volume"])) else 0),
+                        ]
+                        for dt, r in sub.iterrows()
+                    ]
+                    if full_bars:
+                        save_ohlcv_bars(sym, full_bars, period="15mo", auto_adjust=False)
+                except Exception:
+                    pass
                 sub = sub.tail(MAX_BARS)
                 ohlc = []
                 closes = []

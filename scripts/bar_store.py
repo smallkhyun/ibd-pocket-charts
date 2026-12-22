@@ -115,3 +115,58 @@ def missing_symbols(
         if not cache_path(sym, period, auto_adjust, date_key=date_key, cache_dir=cache_dir).exists():
             out.append(sym)
     return out
+
+
+def _ohlcv_safe_key(symbol: str, period: str, auto_adjust: bool) -> str:
+    adj = "adj1" if auto_adjust else "adj0"
+    sym = symbol.upper().replace("^", "IDX_").replace("/", "_")
+    return f"{sym}__ohlcv_{period}__{adj}.json"
+
+
+def ohlcv_cache_path(
+    symbol: str,
+    period: str = "15mo",
+    auto_adjust: bool = False,
+    date_key: str | None = None,
+    cache_dir: Path | None = None,
+) -> Path:
+    root = cache_dir or DEFAULT_CACHE_DIR
+    return root / _cache_date(date_key) / _ohlcv_safe_key(symbol, period, auto_adjust)
+
+
+def save_ohlcv_bars(
+    symbol: str,
+    bars: list[list],
+    period: str = "15mo",
+    auto_adjust: bool = False,
+    date_key: str | None = None,
+    cache_dir: Path | None = None,
+) -> Path:
+    """Persist [[date, open, high, low, close, volume], ...] for a ticker."""
+    p = ohlcv_cache_path(symbol, period, auto_adjust, date_key=date_key, cache_dir=cache_dir)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(bars, ensure_ascii=False), encoding="utf-8")
+    return p
+
+
+def load_ohlcv_bars(
+    symbol: str,
+    period: str = "15mo",
+    auto_adjust: bool = False,
+    *,
+    fallback_periods: tuple[str, ...] = (),
+    date_key: str | None = None,
+    cache_dir: Path | None = None,
+) -> list[list] | None:
+    """Load cached OHLCV bars, optionally reusing a wider cached period (same auto_adjust)."""
+    for per in (period, *fallback_periods):
+        p = ohlcv_cache_path(symbol, per, auto_adjust, date_key=date_key, cache_dir=cache_dir)
+        if not p.exists():
+            continue
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+            if isinstance(data, list) and data:
+                return data
+        except Exception:
+            continue
+    return None
