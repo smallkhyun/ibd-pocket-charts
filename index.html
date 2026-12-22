@@ -1613,7 +1613,7 @@
 </div>
 
 <script>
-const BUILD_REV = '441-sleek-sort-carets';
+const BUILD_REV = '442-pos-add-realized-pnl';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -5477,11 +5477,11 @@ function renderWar() {
 }
 
 /* ==================== 3. POSITIONS ==================== */
-const POS2_DEFAULT_COLS = ['rbar','unreal','heat','initR','sl','sldist','pct','entry','target','qty','wt','mv'];
+const POS2_DEFAULT_COLS = ['rbar','unreal','realized','heat','initR','sl','sldist','pct','entry','target','qty','wt','mv'];
 const POS2_EXTRA_COLS = ['initSl','initSlPct','riskPct','rVal','tgtDist','cost','dayPnl','openDate'];
 const POS2_ALL_COLS = POS2_DEFAULT_COLS.concat(POS2_EXTRA_COLS);
 const POS2_COL_LABELS = {
-  rbar:'R進度', unreal:'未實現損益', heat:'風險$', initR:'初始R', sl:'停損SL', sldist:'距停損',
+  rbar:'R進度', unreal:'未實現損益', realized:'已實現損益', heat:'風險$', initR:'初始R', sl:'停損SL', sldist:'距停損',
   pct:'損益%', entry:'均價', target:'目標3R', qty:'股數', wt:'倉位%', mv:'市值',
   initSl:'初始止損', initSlPct:'止損%', riskPct:'風險%淨值', rVal:'目前R',
   tgtDist:'距目標3R', cost:'成本$', dayPnl:'今日損益', openDate:'進場日'
@@ -5809,6 +5809,7 @@ function renderPos() {
     const qty = lots.reduce((a, x) => a + Number(x.qty||0), 0);
     const mktVal = lots.reduce((a, x) => a + Number(x.mkt_val||0), 0);
     const unreal = lots.reduce((a, x) => a + Number(x.unrealized||0), 0);
+    const realized = lots.reduce((a, x) => a + Number(x.realized||0), 0);
     const heat = lots.reduce((a, x) => a + Number(x.heat||0), 0);
     const costSum = lots.reduce((a, x) => a + Number(x.entry||0) * Number(x.qty||0), 0);
     const entry = qty > 0 ? costSum / qty : Number(lots[0].entry||0);
@@ -5826,7 +5827,7 @@ function renderPos() {
     return {
       ticker, sub: holdDaysLbl(lots[0].open_date), holdDays: holdDaysNum(lots[0].open_date), lotCnt: lots.length,
       isMulti: lots.length > 1, isFr: allFr, earn,
-      qty, entry, close, activeSl, initSl, openDate: (lots[0].open_date||'').slice(5), target, mktVal, unreal, heat, initR: Math.max(0, entry - initSl) * qty, pct, r,
+      qty, entry, close, activeSl, initSl, openDate: (lots[0].open_date||'').slice(5), target, mktVal, unreal, realized, heat, initR: Math.max(0, entry - initSl) * qty, pct, r,
     };
   });
   const lotRows = open.slice().sort((a, b) => Number(b.mkt_val||0) - Number(a.mkt_val||0)).map(p => ({
@@ -5837,7 +5838,7 @@ function renderPos() {
       const ru = Math.max(0, e - isl);
       return ru > 0 ? +(e + 3 * ru).toFixed(2) : Number(p.target||0);
     })(),
-    mktVal: Number(p.mkt_val||0), unreal: Number(p.unrealized||0),
+    mktVal: Number(p.mkt_val||0), unreal: Number(p.unrealized||0), realized: Number(p.realized||0),
     initSl: Number(p.initial_sl || p.active_sl || 0), openDate: (p.open_date||'').slice(5), heat: Number(p.heat||0), initR: Math.max(0, Number(p.entry||0) - Number(p.initial_sl || p.active_sl || 0)) * Number(p.qty||0), pct: Number(p.pct||0), r: Number(p.r_mult||0),
   }));
   const byHoldAsc = (a, b) => (a.holdDays - b.holdDays) || (b.mktVal - a.mktVal);
@@ -5849,6 +5850,7 @@ function renderPos() {
   const heatCol = heatPct >= 5.0 ? 'linear-gradient(90deg,#f59e0b,#ff6b81)' : (heatPct >= 3.0 ? 'linear-gradient(90deg,#38d39f,#f2be68)' : 'linear-gradient(90deg,#38d39f,#60a5fa)');
   const totalMv = rows.reduce((a, x) => a + Number(x.mktVal||0), 0);
   const totalUnreal = rows.reduce((a, x) => a + Number(x.unreal||0), 0);
+  const totalRealized = rows.reduce((a, x) => a + Number(x.realized||0), 0);
   const totalHeat = rows.reduce((a, x) => a + Number(x.heat||0), 0);
   const totalInitR = rows.reduce((a, x) => a + Number(x.initR||0), 0);
   const totalRiskPct = nav > 0 ? (totalHeat / nav * 100) : 0;
@@ -5885,6 +5887,11 @@ function renderPos() {
       </td>`;
     }
     if (k === 'unreal') return `<td class="${x.unreal>=0?'up':'dn'}" style="font-weight:700;">${fmtM(x.unreal, true)}</td>`;
+    if (k === 'realized') {
+      const rl = Number(x.realized || 0);
+      const cls = rl > 0 ? 'up' : (rl < 0 ? 'dn' : 'mut');
+      return `<td class="${cls}"${rl !== 0 ? ' style="font-weight:700;"' : ''}>${rl === 0 ? '$0' : fmtM(rl, true)}</td>`;
+    }
     if (k === 'heat') return `<td ${x.isFr ? 'style="color:#22d3ee;"' : (x.heat >= 200 ? 'class="amb"' : '')} style="font-weight:700;">${fmtM(x.heat)}</td>`;
     if (k === 'initR') return `<td class="mut">${fmtM(x.initR)}</td>`;
     if (k === 'sl') return `<td style="color:${x.isFr?'#22d3ee':'#e2e8f0'};">$${x.activeSl.toFixed(2)}</td>`;
@@ -5928,6 +5935,7 @@ function renderPos() {
   const renderFootCell = k => {
     if (k === 'rbar') return `<td style="color:${avgR>=0?'#38d39f':'#ff6b81'};font-size:11.5px;">均 ${avgR>=0?'+':''}${avgR.toFixed(1)}R</td>`;
     if (k === 'unreal') return `<td class="${totalUnreal>=0?'up':'dn'}">${fmtM(totalUnreal, true)}</td>`;
+    if (k === 'realized') return `<td class="${totalRealized>0?'up':(totalRealized<0?'dn':'mut')}">${totalRealized===0?'$0':fmtM(totalRealized, true)}</td>`;
     if (k === 'heat') return `<td class="amb">${fmtM(totalHeat)}</td>`;
     if (k === 'initR') return `<td class="mut">${fmtM(totalInitR)}</td>`;
     if (k === 'pct') return `<td class="${totalCostPct>=0?'up':'dn'}">${fmtPct(totalCostPct)}</td>`;
