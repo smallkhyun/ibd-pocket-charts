@@ -1234,6 +1234,28 @@
   .pos2-r-one { position: absolute; left: 66.66%; top: 0; bottom: 0; width: 1px; background: rgba(148,163,184,0.22); z-index: 2; }
   .pos2-r-fill { position: absolute; top: 0; bottom: 0; border-radius: 99px; }
   .pos2-r-scale { display: flex; justify-content: space-between; font-size: 9px; color: var(--dim); margin-top: 2px; line-height: 1; }
+  .pos2-tbl th.pos2-drag-th {
+    cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    transition: background .12s ease, box-shadow .12s ease, color .12s ease;
+  }
+  .pos2-tbl th.pos2-drag-th.is-col-dragging {
+    cursor: grabbing; background: rgba(59,130,246,0.22); color: #93c5fd;
+    box-shadow: inset 0 0 0 1.5px rgba(96,165,250,0.65);
+  }
+  .pos2-tbl th.pos2-drag-th.drop-left { box-shadow: inset 3px 0 0 #60a5fa; background: rgba(59,130,246,0.12); }
+  .pos2-tbl th.pos2-drag-th.drop-right { box-shadow: inset -3px 0 0 #60a5fa; background: rgba(59,130,246,0.12); }
+  .pos2-col-ghost {
+    position: fixed; z-index: 99999; pointer-events: none;
+    background: #111c2f; border: 1.5px solid #60a5fa; color: #f8fafc;
+    border-radius: 8px; padding: 5px 11px; font-size: 12px; font-weight: 800;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.6); white-space: nowrap;
+    transform: translate(-50%, -125%);
+  }
+  .pos2-reset-btn {
+    font-size: 10.5px; font-weight: 700; color: #93c5fd;
+    background: rgba(59,130,246,0.14); border: 1px solid rgba(96,165,250,0.35);
+    border-radius: 6px; padding: 1px 6px; margin-left: 6px; cursor: pointer;
+  }
   .pos2-total {
     display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 10px;
     padding: 9px 12px; background: rgba(12,20,35,0.92); border: 1px solid var(--line-2);
@@ -1492,7 +1514,7 @@
 </div>
 
 <script>
-const BUILD_REV = '423-positions-drop-qty-total';
+const BUILD_REV = '424-positions-col-reorder';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -5317,12 +5339,208 @@ function renderWar() {
 }
 
 /* ==================== 3. POSITIONS ==================== */
+const POS2_DEFAULT_COLS = ['rbar','unreal','heat','sl','sldist','pct','entry','close','target','qty','wt','mv'];
+const POS2_COL_LABELS = {
+  rbar:'R進度', unreal:'未實現損益', heat:'風險$', sl:'停損SL', sldist:'距停損',
+  pct:'損益%', entry:'均價', close:'現價', target:'目標2R', qty:'股數', wt:'倉位%', mv:'市值'
+};
+function getPos2ColOrder() {
+  try {
+    const raw = localStorage.getItem('pm_pos2_col_order_v1');
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) {
+        const seen = new Set();
+        const valid = arr.filter(k => POS2_COL_LABELS[k] && !seen.has(k) && seen.add(k));
+        POS2_DEFAULT_COLS.forEach(k => { if (!seen.has(k)) valid.push(k); });
+        return valid;
+      }
+    }
+  } catch(_) {}
+  return POS2_DEFAULT_COLS.slice();
+}
+function savePos2ColOrder(order) {
+  try { localStorage.setItem('pm_pos2_col_order_v1', JSON.stringify(order)); } catch(_) {}
+}
+function resetPos2ColOrder() {
+  try { localStorage.removeItem('pm_pos2_col_order_v1'); } catch(_) {}
+  renderPos();
+}
+function isPos2DefaultOrder(order) {
+  return order.length === POS2_DEFAULT_COLS.length && order.every((k, i) => k === POS2_DEFAULT_COLS[i]);
+}
+function initPos2ColDrag() {
+  const scrollEl = document.querySelector('#tab-pos .pos2-scroll');
+  const tbl = document.querySelector('#tab-pos .pos2-tbl');
+  if (!scrollEl || !tbl || tbl.dataset.dragInit === '1') return;
+  tbl.dataset.dragInit = '1';
+
+  const getMovableThs = () => Array.from(tbl.querySelectorAll('thead th.pos2-drag-th'));
+  let active = null; // { key, th, ghost, dropKey, dropSide }
+  let pressTimer = null, startX = 0, startY = 0;
+
+  const clearTimer = () => { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } };
+  const clearDropMarks = () => {
+    getMovableThs().forEach(el => el.classList.remove('drop-left', 'drop-right'));
+  };
+  const finishDrag = (commit) => {
+    clearTimer();
+    if (!active) return;
+    const { key, th, ghost, dropKey, dropSide } = active;
+    active = null;
+    th.classList.remove('is-col-dragging');
+    clearDropMarks();
+    if (ghost) ghost.remove();
+    document.body.style.cursor = '';
+    document.body.style.userSelect = '';
+    if (commit && dropKey && dropKey !== key) {
+      const order = getPos2ColOrder();
+      const fromIdx = order.indexOf(key);
+      if (fromIdx !== -1) {
+        order.splice(fromIdx, 1);
+        let toIdx = order.indexOf(dropKey);
+        if (toIdx !== -1) {
+          if (dropSide === 'right') toIdx += 1;
+          order.splice(toIdx, 0, key);
+          savePos2ColOrder(order);
+          const prevLeft = scrollEl.scrollLeft;
+          renderPos();
+          const newScroll = document.querySelector('#tab-pos .pos2-scroll');
+          if (newScroll) newScroll.scrollLeft = prevLeft;
+        }
+      }
+    }
+  };
+
+  const updatePointer = (x, y) => {
+    if (!active) return;
+    active.ghost.style.left = x + 'px';
+    active.ghost.style.top = y + 'px';
+    // Auto-scroll container horizontally when dragging near edges
+    const sr = scrollEl.getBoundingClientRect();
+    if (x < sr.left + 98) scrollEl.scrollLeft -= 12;
+    else if (x > sr.right - 28) scrollEl.scrollLeft += 12;
+
+    clearDropMarks();
+    const ths = getMovableThs();
+    let best = null, bestSide = 'left';
+    for (let i = 0; i < ths.length; i++) {
+      const r = ths[i].getBoundingClientRect();
+      if (x >= r.left && x <= r.right) {
+        best = ths[i];
+        bestSide = x < (r.left + r.width / 2) ? 'left' : 'right';
+        break;
+      }
+    }
+    if (!best && ths.length) {
+      const firstR = ths[0].getBoundingClientRect();
+      const lastR = ths[ths.length - 1].getBoundingClientRect();
+      if (x < firstR.left) { best = ths[0]; bestSide = 'left'; }
+      else if (x > lastR.right) { best = ths[ths.length - 1]; bestSide = 'right'; }
+    }
+    if (best && best.dataset.col !== active.key) {
+      active.dropKey = best.dataset.col;
+      active.dropSide = bestSide;
+      best.classList.add(bestSide === 'left' ? 'drop-left' : 'drop-right');
+    } else {
+      active.dropKey = '';
+    }
+  };
+
+  const startDrag = (th, x, y) => {
+    const key = th.dataset.col;
+    if (!key) return;
+    if (navigator.vibrate) { try { navigator.vibrate(18); } catch(_) {} }
+    th.classList.add('is-col-dragging');
+    const ghost = document.createElement('div');
+    ghost.className = 'pos2-col-ghost';
+    ghost.textContent = '⇄ ' + (POS2_COL_LABELS[key] || key);
+    ghost.style.left = x + 'px';
+    ghost.style.top = y + 'px';
+    document.body.appendChild(ghost);
+    document.body.style.cursor = 'grabbing';
+    document.body.style.userSelect = 'none';
+    active = { key, th, ghost, dropKey: '', dropSide: 'left' };
+  };
+
+  // Touch (long-press 300ms)
+  tbl.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) { finishDrag(false); return; }
+    const th = e.target.closest('thead th.pos2-drag-th');
+    if (!th) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    clearTimer();
+    pressTimer = setTimeout(() => {
+      pressTimer = null;
+      startDrag(th, startX, startY);
+    }, 300);
+  }, { passive: true });
+  tbl.addEventListener('touchmove', e => {
+    if (!e.touches.length) return;
+    const x = e.touches[0].clientX, y = e.touches[0].clientY;
+    if (active) {
+      e.preventDefault();
+      updatePointer(x, y);
+      return;
+    }
+    if (pressTimer && Math.hypot(x - startX, y - startY) > 8) {
+      clearTimer();
+    }
+  }, { passive: false });
+  tbl.addEventListener('touchend', () => finishDrag(true), { passive: true });
+  tbl.addEventListener('touchcancel', () => finishDrag(false), { passive: true });
+  tbl.addEventListener('contextmenu', e => {
+    if (e.target.closest('thead th.pos2-drag-th')) e.preventDefault();
+  });
+
+  // Mouse (hold 200ms)
+  tbl.addEventListener('mousedown', e => {
+    if (e.button !== 0) return;
+    const th = e.target.closest('thead th.pos2-drag-th');
+    if (!th) return;
+    startX = e.clientX;
+    startY = e.clientY;
+    const onMove = ev => {
+      if (active) {
+        ev.preventDefault();
+        updatePointer(ev.clientX, ev.clientY);
+      } else if (pressTimer && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 6) {
+        clearTimer();
+        startDrag(th, ev.clientX, ev.clientY);
+      }
+    };
+    const onUp = () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      window.removeEventListener('keydown', onKey);
+      finishDrag(true);
+    };
+    const onKey = ev => {
+      if (ev.key === 'Escape') {
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+        window.removeEventListener('keydown', onKey);
+        finishDrag(false);
+      }
+    };
+    pressTimer = setTimeout(() => {
+      pressTimer = null;
+      startDrag(th, startX, startY);
+    }, 200);
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    window.addEventListener('keydown', onKey);
+  });
+}
+
 function renderPos() {
   const pf = STATE.snap.portfolio, open = pf.open_positions || [];
   const nav = Number(pf.nav || 100000);
   const uniq = new Set(open.map(p => p.ticker));
   const frSet = new Set(open.filter(p => p.is_free_roll).map(p => p.ticker));
   const isLotView = STATE.posView !== 'ticker';
+  const colOrder = getPos2ColOrder();
 
   // Aggregate by ticker for 按個股 mode
   const grpMap = new Map();
@@ -5374,18 +5592,52 @@ function renderPos() {
   const mvPct = nav > 0 ? (totalMv / nav * 100) : 0;
 
   const jumpToChart = tk => `STATE.selTk='${tk}';setTab('scr');`;
-  const tableRowsHtml = rows.map(x => {
+  const renderCell = (k, x) => {
     const rVal = Number(x.r || 0);
-    // Scale bar from -1R (0%) to +2R (100%); 0R is at 33.33%
-    const clamped = Math.max(-1, Math.min(2, rVal));
-    const endPct = (clamped + 1) / 3 * 100;
-    const fillL = rVal >= 0 ? 33.33 : endPct;
-    const fillW = Math.abs(endPct - 33.33);
-    const barCol = x.isFr ? '#22d3ee' : (rVal >= 0 ? '#38d39f' : '#ff6b81');
-    const rTxtCol = x.isFr ? '#22d3ee' : (rVal >= 0 ? '#38d39f' : '#ff6b81');
-    const slDistPct = (x.close > 0 && x.activeSl > 0) ? ((x.activeSl / x.close - 1) * 100) : null;
-    const wtPct = nav > 0 ? (x.mktVal / nav * 100) : 0;
-    const riskCls = x.isFr ? 'style="color:#22d3ee;"' : (x.heat >= 200 ? 'class="amb"' : '');
+    if (k === 'rbar') {
+      const clamped = Math.max(-1, Math.min(2, rVal));
+      const endPct = (clamped + 1) / 3 * 100;
+      const fillL = rVal >= 0 ? 33.33 : endPct;
+      const fillW = Math.abs(endPct - 33.33);
+      const barCol = x.isFr ? '#22d3ee' : (rVal >= 0 ? '#38d39f' : '#ff6b81');
+      return `<td class="pos2-r-cell">
+        <div class="pos2-r-top" style="color:${barCol};">${rVal>=0?'+':''}${rVal.toFixed(1)}R</div>
+        <div class="pos2-r-track">
+          <div class="pos2-r-zero"></div>
+          <div class="pos2-r-one"></div>
+          <div class="pos2-r-fill" style="left:${fillL.toFixed(1)}%;width:${Math.max(2,fillW).toFixed(1)}%;background:${barCol};"></div>
+        </div>
+        <div class="pos2-r-scale"><span>-1R</span><span>0</span><span>+1R</span><span>+2R</span></div>
+      </td>`;
+    }
+    if (k === 'unreal') return `<td class="${x.unreal>=0?'up':'dn'}" style="font-weight:700;">${fmtM(x.unreal, true)}</td>`;
+    if (k === 'heat') return `<td ${x.isFr ? 'style="color:#22d3ee;"' : (x.heat >= 200 ? 'class="amb"' : '')} style="font-weight:700;">${fmtM(x.heat)}</td>`;
+    if (k === 'sl') return `<td style="color:${x.isFr?'#22d3ee':'#e2e8f0'};">$${x.activeSl.toFixed(2)}</td>`;
+    if (k === 'sldist') {
+      const slDistPct = (x.close > 0 && x.activeSl > 0) ? ((x.activeSl / x.close - 1) * 100) : null;
+      return `<td class="${slDistPct!=null && slDistPct>-2.5?'amb':'mut'}">${slDistPct!=null ? slDistPct.toFixed(1)+'%' : '—'}</td>`;
+    }
+    if (k === 'pct') return `<td class="${x.pct>=0?'up':'dn'}">${fmtPct(x.pct)}</td>`;
+    if (k === 'entry') return `<td class="mut">$${x.entry.toFixed(2)}</td>`;
+    if (k === 'close') return `<td>$${x.close.toFixed(2)}</td>`;
+    if (k === 'target') return `<td class="blu">$${x.target.toFixed(2)}</td>`;
+    if (k === 'qty') return `<td class="mut">${x.qty}</td>`;
+    if (k === 'wt') return `<td>${(nav > 0 ? (x.mktVal / nav * 100) : 0).toFixed(1)}%</td>`;
+    if (k === 'mv') return `<td class="mut">${fmtM(x.mktVal)}</td>`;
+    return '<td>—</td>';
+  };
+  const renderFootCell = k => {
+    if (k === 'rbar') return `<td style="color:${avgR>=0?'#38d39f':'#ff6b81'};font-size:11.5px;">均 ${avgR>=0?'+':''}${avgR.toFixed(1)}R</td>`;
+    if (k === 'unreal') return `<td class="${totalUnreal>=0?'up':'dn'}">${fmtM(totalUnreal, true)}</td>`;
+    if (k === 'heat') return `<td class="amb">${fmtM(totalHeat)}</td>`;
+    if (k === 'pct') return `<td class="${totalCostPct>=0?'up':'dn'}">${fmtPct(totalCostPct)}</td>`;
+    if (k === 'wt') return `<td>${mvPct.toFixed(1)}%</td>`;
+    if (k === 'mv') return `<td>${fmtM(totalMv)}</td>`;
+    return `<td class="mut">—</td>`;
+  };
+
+  const theadColsHtml = colOrder.map(k => `<th class="pos2-drag-th" data-col="${k}" title="長按可拖曳調整欄位順序">${POS2_COL_LABELS[k]}</th>`).join('');
+  const tableRowsHtml = rows.map(x => {
     const subBadge = x.isFr
       ? `<span class="pos2-fr">FR</span>`
       : (x.isMulti ? `<span class="pos2-lot-pill">${x.sub}</span>` : '');
@@ -5394,28 +5646,10 @@ function renderPos() {
         <div class="pos2-tk">${x.ticker}</div>
         <div class="pos2-sub">${x.isMulti ? '' : x.sub}${subBadge}</div>
       </td>
-      <td class="pos2-r-cell">
-        <div class="pos2-r-top" style="color:${rTxtCol};">${rVal>=0?'+':''}${rVal.toFixed(1)}R</div>
-        <div class="pos2-r-track">
-          <div class="pos2-r-zero"></div>
-          <div class="pos2-r-one"></div>
-          <div class="pos2-r-fill" style="left:${fillL.toFixed(1)}%;width:${Math.max(2,fillW).toFixed(1)}%;background:${barCol};"></div>
-        </div>
-        <div class="pos2-r-scale"><span>-1R</span><span>0</span><span>+1R</span><span>+2R</span></div>
-      </td>
-      <td class="${x.unreal>=0?'up':'dn'}" style="font-weight:700;">${fmtM(x.unreal, true)}</td>
-      <td ${riskCls} style="font-weight:700;">${fmtM(x.heat)}</td>
-      <td style="color:${x.isFr?'#22d3ee':'#e2e8f0'};">$${x.activeSl.toFixed(2)}</td>
-      <td class="${slDistPct!=null && slDistPct>-2.5?'amb':'mut'}">${slDistPct!=null ? slDistPct.toFixed(1)+'%' : '—'}</td>
-      <td class="${x.pct>=0?'up':'dn'}">${fmtPct(x.pct)}</td>
-      <td class="mut">$${x.entry.toFixed(2)}</td>
-      <td>$${x.close.toFixed(2)}</td>
-      <td class="blu">$${x.target.toFixed(2)}</td>
-      <td class="mut">${x.qty}</td>
-      <td>${wtPct.toFixed(1)}%</td>
-      <td class="mut">${fmtM(x.mktVal)}</td>
+      ${colOrder.map(k => renderCell(k, x)).join('')}
     </tr>`;
   }).join('');
+  const tfootColsHtml = colOrder.map(renderFootCell).join('');
 
   // Sector concentration (held + pending toggle)
   const buys = ((STATE.orders && STATE.orders.orders)||[]).filter(o=>o.order_type==='BUY_STP_LMT');
@@ -5442,6 +5676,10 @@ function renderPos() {
     </div>`;
   }).join('');
 
+  const resetBtn = !isPos2DefaultOrder(colOrder)
+    ? `<button type="button" class="pos2-reset-btn" onclick="resetPos2ColOrder()">重設順序</button>`
+    : '';
+
   document.getElementById('tab-pos').innerHTML = `
     <div class="pos2-hero">
       <div class="pos2-hero-top">
@@ -5461,7 +5699,7 @@ function renderPos() {
         <button class="${!isLotView?'active':''}" onclick="STATE.posView='ticker';renderPos();">按個股 (${uniq.size})</button>
         <button class="${isLotView?'active':''}" onclick="STATE.posView='lot';renderPos();">按批次 (${open.length})</button>
       </div>
-      <span class="pos2-hint">← 左右滑動看更多欄位 →</span>
+      <span class="pos2-hint">長按標題可橫移${resetBtn}</span>
     </div>
     <div class="pos2-card">
       <div class="pos2-scroll">
@@ -5469,36 +5707,14 @@ function renderPos() {
           <thead>
             <tr>
               <th class="st-col">代號</th>
-              <th>R進度</th>
-              <th>未實現損益</th>
-              <th>風險$</th>
-              <th>停損SL</th>
-              <th>距停損</th>
-              <th>損益%</th>
-              <th>均價</th>
-              <th>現價</th>
-              <th>目標2R</th>
-              <th>股數</th>
-              <th>倉位%</th>
-              <th>市值</th>
+              ${theadColsHtml}
             </tr>
           </thead>
           <tbody>${tableRowsHtml}</tbody>
           <tfoot>
             <tr>
               <td class="st-col"><div class="pos2-tk" style="font-size:12.5px;">合計</div><div class="pos2-sub">${isLotView ? open.length + '批' : uniq.size + '檔'}</div></td>
-              <td style="color:${avgR>=0?'#38d39f':'#ff6b81'};font-size:11.5px;">均 ${avgR>=0?'+':''}${avgR.toFixed(1)}R</td>
-              <td class="${totalUnreal>=0?'up':'dn'}">${fmtM(totalUnreal, true)}</td>
-              <td class="amb">${fmtM(totalHeat)}</td>
-              <td class="mut">—</td>
-              <td class="mut">—</td>
-              <td class="${totalCostPct>=0?'up':'dn'}">${fmtPct(totalCostPct)}</td>
-              <td class="mut">—</td>
-              <td class="mut">—</td>
-              <td class="mut">—</td>
-              <td class="mut">—</td>
-              <td>${mvPct.toFixed(1)}%</td>
-              <td>${fmtM(totalMv)}</td>
+              ${tfootColsHtml}
             </tr>
           </tfoot>
         </table>
@@ -5516,6 +5732,7 @@ function renderPos() {
       <div class="stack-bar">${stackSegs}</div>
       ${secRows}
     </div>`;
+  initPos2ColDrag();
 }
 
 /* ==================== 4. ORDERS ==================== */
