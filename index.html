@@ -1240,7 +1240,7 @@
     font-variant-numeric: tabular-nums; font-size: 12.5px;
   }
   .pos2-tbl-fix { width: 100%; table-layout: fixed; }
-  .pos2-tbl-sc { width: 100%; min-width: 650px; }
+  .pos2-tbl-sc { width: 100%; min-width: 710px; }
   .pos2-tbl thead tr { height: 34px; }
   .pos2-tbl tbody tr { height: 48px; }
   .pos2-tbl tfoot tr { height: 48px; }
@@ -1574,7 +1574,7 @@
 </div>
 
 <script>
-const BUILD_REV = '437-pos-px-baseline-align';
+const BUILD_REV = '438-pos-add-init-r';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -5433,9 +5433,9 @@ function renderWar() {
 }
 
 /* ==================== 3. POSITIONS ==================== */
-const POS2_DEFAULT_COLS = ['rbar','unreal','heat','sl','sldist','pct','entry','target','qty','wt','mv'];
+const POS2_DEFAULT_COLS = ['rbar','unreal','heat','initR','sl','sldist','pct','entry','target','qty','wt','mv'];
 const POS2_COL_LABELS = {
-  rbar:'R進度', unreal:'未實現損益', heat:'風險$', sl:'停損SL', sldist:'距停損',
+  rbar:'R進度', unreal:'未實現損益', heat:'風險$', initR:'初始R', sl:'停損SL', sldist:'距停損',
   pct:'損益%', entry:'均價', target:'目標3R', qty:'股數', wt:'倉位%', mv:'市值'
 };
 function getPos2ColOrder() {
@@ -5685,7 +5685,7 @@ function renderPos() {
     return {
       ticker, sub: holdDaysLbl(lots[0].open_date), lotCnt: lots.length,
       isMulti: lots.length > 1, isFr: allFr, earn,
-      qty, entry, close, activeSl, target, mktVal, unreal, heat, pct, r,
+      qty, entry, close, activeSl, target, mktVal, unreal, heat, initR: Math.max(0, entry - initSl) * qty, pct, r,
     };
   });
   const lotRows = open.slice().sort((a, b) => Number(b.mkt_val||0) - Number(a.mkt_val||0)).map(p => ({
@@ -5697,7 +5697,7 @@ function renderPos() {
       return ru > 0 ? +(e + 3 * ru).toFixed(2) : Number(p.target||0);
     })(),
     mktVal: Number(p.mkt_val||0), unreal: Number(p.unrealized||0),
-    heat: Number(p.heat||0), pct: Number(p.pct||0), r: Number(p.r_mult||0),
+    heat: Number(p.heat||0), initR: Math.max(0, Number(p.entry||0) - Number(p.initial_sl || p.active_sl || 0)) * Number(p.qty||0), pct: Number(p.pct||0), r: Number(p.r_mult||0),
   }));
   const rows = (isLotView ? lotRows : tickerRows.sort((a, b) => b.mktVal - a.mktVal));
 
@@ -5708,6 +5708,7 @@ function renderPos() {
   const totalMv = rows.reduce((a, x) => a + Number(x.mktVal||0), 0);
   const totalUnreal = rows.reduce((a, x) => a + Number(x.unreal||0), 0);
   const totalHeat = rows.reduce((a, x) => a + Number(x.heat||0), 0);
+  const totalInitR = rows.reduce((a, x) => a + Number(x.initR||0), 0);
   const totalCost = rows.reduce((a, x) => a + Number(x.entry||0) * Number(x.qty||0), 0);
   const totalCostPct = totalCost > 0 ? (totalUnreal / totalCost * 100) : 0;
   const avgR = totalMv > 0 ? rows.reduce((a, x) => a + Number(x.r||0) * Number(x.mktVal||0), 0) / totalMv : 0;
@@ -5734,6 +5735,7 @@ function renderPos() {
     }
     if (k === 'unreal') return `<td class="${x.unreal>=0?'up':'dn'}" style="font-weight:700;">${fmtM(x.unreal, true)}</td>`;
     if (k === 'heat') return `<td ${x.isFr ? 'style="color:#22d3ee;"' : (x.heat >= 200 ? 'class="amb"' : '')} style="font-weight:700;">${fmtM(x.heat)}</td>`;
+    if (k === 'initR') return `<td class="mut">${fmtM(x.initR)}</td>`;
     if (k === 'sl') return `<td style="color:${x.isFr?'#22d3ee':'#e2e8f0'};">$${x.activeSl.toFixed(2)}</td>`;
     if (k === 'sldist') {
       const slDistPct = (x.close > 0 && x.activeSl > 0) ? ((x.activeSl / x.close - 1) * 100) : null;
@@ -5752,6 +5754,7 @@ function renderPos() {
     if (k === 'rbar') return `<td style="color:${avgR>=0?'#38d39f':'#ff6b81'};font-size:11.5px;">均 ${avgR>=0?'+':''}${avgR.toFixed(1)}R</td>`;
     if (k === 'unreal') return `<td class="${totalUnreal>=0?'up':'dn'}">${fmtM(totalUnreal, true)}</td>`;
     if (k === 'heat') return `<td class="amb">${fmtM(totalHeat)}</td>`;
+    if (k === 'initR') return `<td class="mut">${fmtM(totalInitR)}</td>`;
     if (k === 'pct') return `<td class="${totalCostPct>=0?'up':'dn'}">${fmtPct(totalCostPct)}</td>`;
     if (k === 'wt') return `<td>${mvPct.toFixed(1)}%</td>`;
     if (k === 'mv') return `<td>${fmtM(totalMv)}</td>`;
