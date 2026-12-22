@@ -1,35 +1,37 @@
 {
   "schema_version": "3.0",
   "as_of_date": "2026-12-21",
-  "updated_utc": "2026-12-22T02:40:33Z",
+  "updated_utc": "2026-12-22T02:57:36Z",
   "tml_health_summary": {
-    "total": 12,
-    "total_count": 12,
-    "strong_count": 9,
+    "total": 11,
+    "total_count": 11,
+    "strong_count": 8,
     "early_warn_count": 0,
     "deteriorating_count": 3,
     "broken_count": 0,
     "above_21e_pct": 100.0,
     "above_50s_pct": 100.0,
-    "added_today": [
-      "MSI",
-      "GH"
+    "added_today": [],
+    "removed_today": [
+      {
+        "ticker": "MSI",
+        "reason": "財報覆核未達A/B組門檻"
+      }
     ],
-    "removed_today": [],
     "warning_level": "GREEN",
     "leader_breadth_warning": false,
     "by_sector": {
       "網路資安": 3,
       "科技": 3,
-      "電信服務": 2,
       "醫療生技": 2,
       "基因醫療": 1,
+      "電信服務": 1,
       "生技醫療": 1
     },
     "cross_sector_count": 6,
     "group_a_count": 7,
-    "group_b_count": 3,
-    "inst_liquid_count": 10
+    "group_b_count": 4,
+    "inst_liquid_count": 9
   },
   "items": [
     {
@@ -203,10 +205,10 @@
       "theme": "基因醫療",
       "theme_etf": "ARKG",
       "entry_channel": "THEME",
-      "tml_group": "T",
-      "tml_group_zh": "技術面",
-      "eps_yoy_q1": null,
-      "sales_yoy_q1": null,
+      "tml_group": "B",
+      "tml_group_zh": "B組 營收/IPO",
+      "eps_yoy_q1": -25.7,
+      "sales_yoy_q1": 36.1,
       "fwd_eps_growth_pct": null,
       "inst_liquid": true,
       "ud_vol_ratio": 1.08,
@@ -219,7 +221,7 @@
       "chg_1d": 0.6,
       "rs_1m": 92.0,
       "rs_score": 96.0,
-      "rsnh_group": true,
+      "rsnh_group": false,
       "rs_dot_label": "NONE",
       "rs_above_21ma": true,
       "weinstein_stage": "Stage 2 初期",
@@ -244,60 +246,8 @@
       "defensive_signals": [],
       "health_status": "STRONG",
       "tml_status": "強勢",
-      "is_new_today": true,
+      "is_new_today": false,
       "tml_rank": 4
-    },
-    {
-      "ticker": "MSI",
-      "symbol": "MSI",
-      "sector": "Information Technology",
-      "sector_zh": "電信服務",
-      "theme": "電信服務",
-      "theme_etf": "XTL",
-      "entry_channel": "THEME",
-      "tml_group": "T",
-      "tml_group_zh": "技術面",
-      "eps_yoy_q1": null,
-      "sales_yoy_q1": null,
-      "fwd_eps_growth_pct": null,
-      "inst_liquid": true,
-      "ud_vol_ratio": 1.89,
-      "weekly_closing_range_pct": 88.3,
-      "momo_lights": 5,
-      "momo_lamps": 5,
-      "momo_trend": "共振",
-      "momo_rank": "5燈 共振(2+3)",
-      "close": 560.19,
-      "chg_1d": 0.32,
-      "rs_1m": 76.0,
-      "rs_score": 92.0,
-      "rsnh_group": true,
-      "rs_dot_label": "NONE",
-      "rs_above_21ma": true,
-      "weinstein_stage": "Stage 2 初期",
-      "dist_21e_pct": 2.72,
-      "dist_50s_pct": 8.43,
-      "buy_point": null,
-      "initial_sl": null,
-      "avg_dvol_50d_m": 637.92,
-      "volume_footprints": [],
-      "added_date": "2026-12-21",
-      "last_rsnh_date": "2026-12-14",
-      "days_in_tml": 1,
-      "entry_close": 560.19,
-      "peak_close_in_tml": 560.19,
-      "days_no_progress": 0,
-      "pct_since_added": 0.0,
-      "consec_below_21e": 0,
-      "consec_below_50s": 0,
-      "consec_rs_below_21ma": 0,
-      "days_since_50s_break": 0,
-      "drawdown_from_52w_high_pct": 2.49,
-      "defensive_signals": [],
-      "health_status": "STRONG",
-      "tml_status": "強勢",
-      "is_new_today": true,
-      "tml_rank": 5
     },
     {
       "ticker": "ANET",
@@ -351,7 +301,7 @@
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false,
-      "tml_rank": 6
+      "tml_rank": 5
     },
     {
       "ticker": "NAVN",
@@ -403,7 +353,7 @@
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false,
-      "tml_rank": 7
+      "tml_rank": 6
     },
     {
       "ticker": "HNGE",
@@ -455,7 +405,7 @@
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false,
-      "tml_rank": 8
+      "tml_rank": 7
     },
     {
       "ticker": "ZETA",
@@ -509,7 +459,7 @@
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false,
-      "tml_rank": 9
+      "tml_rank": 8
     },
     {
       "ticker": "BBIO",
@@ -561,7 +511,7 @@
       "health_status": "DETERIORATING",
       "tml_status": "警戒",
       "is_new_today": false,
-      "tml_rank": 10
+      "tml_rank": 9
     },
     {
       "ticker": "KNSA",
@@ -613,7 +563,7 @@
       "health_status": "DETERIORATING",
       "tml_status": "警戒",
       "is_new_today": false,
-      "tml_rank": 11
+      "tml_rank": 10
     },
     {
       "ticker": "VCEL",
@@ -668,10 +618,20 @@
       "health_status": "DETERIORATING",
       "tml_status": "警戒",
       "is_new_today": false,
-      "tml_rank": 12
+      "tml_rank": 11
     }
   ],
   "removed_log": [
+    {
+      "ticker": "MSI",
+      "symbol": "MSI",
+      "removed_date": "2026-12-21",
+      "reason": "財報覆核未達A/B組門檻",
+      "entry_close": 560.19,
+      "exit_close": 560.19,
+      "pct_return": 0.0,
+      "days_in_tml": 1
+    },
     {
       "ticker": "BAH",
       "symbol": "BAH",
