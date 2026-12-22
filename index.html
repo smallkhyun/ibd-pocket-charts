@@ -1467,9 +1467,19 @@
   }
   @media (max-width: 859px) { .pz-edge, .pz-corner, .pz-hud { display: none !important; } }
 
+  .momo-modal.single-stock { height: auto; max-height: 92vh; }
   .momo-modal.single-stock .momo-hold-list { display: none !important; }
-  .momo-modal.single-stock .momo-modal-body { display: flex; flex-direction: column; }
-  .momo-modal.single-stock .momo-chart-pane { flex: 1; min-height: 360px; }
+  .momo-modal.single-stock .momo-modal-body { display: flex; flex-direction: column; flex: 0 1 auto; overflow-y: auto; }
+  .momo-modal.single-stock .momo-chart-pane { flex: none; min-height: 0; }
+  .momo-modal.single-stock .tv-wrap { flex: none; height: 320px; min-height: 270px; }
+  @media (min-width: 860px) {
+    .momo-modal.single-stock .tv-wrap { height: 410px; }
+  }
+  .momo-nav-bar { display: none; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; flex-shrink: 0; }
+  .momo-modal.single-stock .momo-nav-bar.show { display: flex; }
+  .momo-nav-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 92px; padding: 7px 12px; border-radius: 10px; border: 1px solid rgba(148,163,184,.28); background: rgba(15,23,42,.82); color: #e2e8f0; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .momo-nav-btn:active { background: rgba(59,130,246,.22); border-color: rgba(96,165,250,.55); }
+  .momo-nav-pos { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .momo-sym-btn { display:inline-flex; align-items:center; gap:5px; background:none; border:0; padding:0; cursor:pointer; font-family:inherit; }
   .momo-sym-btn:active { opacity: 0.78; }
   .momo-wl-pill { font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:999px; border:1px solid rgba(96,165,250,.45); background:rgba(59,130,246,.14); color:#93c5fd; white-space:nowrap; }
@@ -1545,7 +1555,7 @@
 </div>
 
 <script>
-const BUILD_REV = '430-nh-persist-chart-wl';
+const BUILD_REV = '431-nh-modal-ratio-nav';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -5260,8 +5270,9 @@ function renderWar() {
     if (!nhBySec[sk]) nhBySec[sk] = [];
     nhBySec[sk].push(x);
   });
-  const nhGroupsHtml = Object.entries(nhBySec)
-    .sort((a, b) => b[1].length - a[1].length)
+  const nhSortedEntries = Object.entries(nhBySec).sort((a, b) => b[1].length - a[1].length);
+  STATE.nhNavList = nhSortedEntries.flatMap(([, arr]) => arr.map(x => String(x.ticker || '').toUpperCase()).filter(Boolean));
+  const nhGroupsHtml = nhSortedEntries
     .map(([sk, arr]) => `<div class="nh-grp"><div class="nh-grp-hd"><span>${sk}</span><span class="mut tnum" style="font-size:11px;">${arr.length} 檔</span></div><div class="ticker-grid">${arr.map(x => { const chg = Number(x.ret_1d ?? x.ret_1m ?? 0); return `<button type="button" class="tchip" style="cursor:pointer;font-family:inherit;" onclick="openNhStockModal('${x.ticker}')"><b>${x.ticker}</b><span class="${chg>=0?'up':'down'}">${chg>=0?'+':''}${chg.toFixed(2)}%</span></button>`; }).join('')}</div></div>`)
     .join('');
   const nhOpen = !!STATE.nhListOpen;
@@ -7281,6 +7292,11 @@ function ensureMomoModalDom() {
         </div>
       </div>
     </div>
+    <div class="momo-nav-bar" id="momoNavBar">
+      <button type="button" class="momo-nav-btn" id="momoNavPrev" onclick="stepNhModal(-1)">‹ —</button>
+      <span class="momo-nav-pos" id="momoNavPos">— / —</span>
+      <button type="button" class="momo-nav-btn" id="momoNavNext" onclick="stepNhModal(1)">— ›</button>
+    </div>
   </div>`;
   document.body.appendChild(bg);
 }
@@ -7630,13 +7646,40 @@ async function openNhStockModal(sym) {
     const ind = lookupZhInd4(tk, '') || '收盤新高';
     titleEl.innerHTML = `<span class="ch-sym">${tk}</span><span style="font-size:13px;color:#94a3b8;font-weight:500;">${ind}</span>`;
   }
+  updateMomoNavBar(tk);
   requestAnimationFrame(() => renderMomoChart(tk));
+}
+function updateMomoNavBar(sym) {
+  const bar = document.getElementById('momoNavBar');
+  const prevBtn = document.getElementById('momoNavPrev');
+  const nextBtn = document.getElementById('momoNavNext');
+  const posEl = document.getElementById('momoNavPos');
+  const list = Array.isArray(STATE.nhNavList) ? STATE.nhNavList : [];
+  if (!bar) return;
+  if (list.length < 2) { bar.classList.remove('show'); return; }
+  const idx = list.indexOf(String(sym || '').toUpperCase());
+  if (idx < 0) { bar.classList.remove('show'); return; }
+  const prevSym = list[(idx - 1 + list.length) % list.length];
+  const nextSym = list[(idx + 1) % list.length];
+  if (prevBtn) prevBtn.textContent = `‹ ${prevSym}`;
+  if (nextBtn) nextBtn.textContent = `${nextSym} ›`;
+  if (posEl) posEl.textContent = `${idx + 1} / ${list.length}`;
+  bar.classList.add('show');
+}
+function stepNhModal(delta) {
+  const list = Array.isArray(STATE.nhNavList) ? STATE.nhNavList : [];
+  if (list.length < 2) return;
+  const cur = list.indexOf(String(_momoModalSym || '').toUpperCase());
+  const nxt = ((cur >= 0 ? cur : 0) + delta + list.length) % list.length;
+  openNhStockModal(list[nxt]);
 }
 async function openMomoEtfModal(etf) {
   ensureMomoModalDom();
   const bg = document.getElementById('momoModalBg');
   const modal = bg.querySelector('.momo-modal');
   if (modal) modal.classList.remove('single-stock');
+  const navBar = document.getElementById('momoNavBar');
+  if (navBar) navBar.classList.remove('show');
   bg.classList.add('open');
   _momoModalEtf = etf;
   const item = ((STATE.momoRank && STATE.momoRank.items) || []).find(x => x.ticker === etf) || {};
@@ -7659,8 +7702,14 @@ async function openMomoEtfModal(etf) {
   requestAnimationFrame(() => renderMomoChart(firstSym));
 }
 document.addEventListener('keydown', e => {
-  if (!document.getElementById('momoModalBg')?.classList.contains('open')) return;
+  const mBg = document.getElementById('momoModalBg');
+  if (!mBg?.classList.contains('open')) return;
   if (e.key === 'Escape') { closeMomoEtfModal(); return; }
+  if (!_momoModalEtf && mBg.querySelector('.momo-modal')?.classList.contains('single-stock')) {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); stepNhModal(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); stepNhModal(1); }
+    return;
+  }
   if (!_momoModalEtf) return;
   if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && _momoModalList.length) {
     e.preventDefault();
