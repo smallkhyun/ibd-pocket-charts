@@ -1622,7 +1622,7 @@
 </div>
 
 <script>
-const BUILD_REV = '459-data-date-badge';
+const BUILD_REV = '460-scr-live-scroll-sync';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -1904,14 +1904,28 @@ function getUsMarketSession() {
     return 'CLOSED';
   } catch (e) { return 'CLOSED'; }
 }
-function collectLiveSymbols() {
+function collectLiveSymbols(preferUnfetched) {
   const s = new Set();
   const add = tk => {
     if (!tk || s.size >= CF_LIVE_MAX_SYMS) return;
     const u = String(tk).toUpperCase().trim();
     if (u) s.add(u);
   };
+  const hasLive = tk => Boolean(tk && STATE.liveQuotes && STATE.liveQuotes[String(tk).toUpperCase().trim()]);
   if (STATE.selTk) add(STATE.selTk);
+  // 休盤補齊或選股切換時，優先抓取尚未有即時報價的可見選股標的，避免重複浪費 35 檔額度
+  if (preferUnfetched && STATE.tab === 'scr') {
+    const sc = document.getElementById('scrTblScroll');
+    const btns = Array.from(document.querySelectorAll('#tab-scr .trow[data-sym]'));
+    if (sc && btns.length) {
+      const topY = sc.scrollTop - 120;
+      const botY = sc.scrollTop + sc.clientHeight + 360;
+      btns.forEach(b => {
+        if (b.offsetTop >= topY && b.offsetTop <= botY && !hasLive(b.dataset.sym)) add(b.dataset.sym);
+      });
+    }
+    btns.forEach(b => { if (!hasLive(b.dataset.sym)) add(b.dataset.sym); });
+  }
   // 0. 優先確保所有持倉與掛單標的即時更新（供盤中即時撮合連動）
   if (STATE.snap && STATE.snap.portfolio && Array.isArray(STATE.snap.portfolio.open_positions)) {
     STATE.snap.portfolio.open_positions.forEach(p => { if (p && p.ticker) add(p.ticker); });
@@ -2359,7 +2373,7 @@ async function fetchCfLiveQuotes(isManual) {
   if (!isManual && !isLiveSessionActive(sess)) return;
   if (!isManual && Date.now() - _cfLiveLastFetchTs < 2000) return;
   const baseUrl = getCfLiveUrl();
-  const syms = collectLiveSymbols();
+  const syms = collectLiveSymbols(sess === 'CLOSED');
   if (!baseUrl || !syms.length) return;
   _cfLiveInFlight = true;
   _cfLiveLastFetchTs = Date.now();
@@ -2455,7 +2469,7 @@ function refreshLiveStatus(manual) {
       if (sn) { STATE.snap = sn; if (sn.portfolio) STATE.basePortfolio = JSON.parse(JSON.stringify(sn.portfolio)); }
       if (od) STATE.orders = od;
       if (wc) STATE.wc = wc;
-      if (isLiveSessionActive(sess)) fetchCfLiveQuotes(true);
+      fetchCfLiveQuotes(true);
       btn.textContent = '已更新';
       setTimeout(() => { btn.textContent = '刷新'; }, 1000);
       renderAll();
@@ -3702,13 +3716,30 @@ function renderScr() {
   initScrWinInteractions();
   if (isCustomWl) initWlInteractions();
   STATE._lastScrPool = STATE.scrPool;
-  if (_prevScrTop > 0 && _prevScrPool === STATE.scrPool) {
-    const _newScrEl = document.getElementById('scrTblScroll');
-    if (_newScrEl) _newScrEl.scrollTop = _prevScrTop;
+  const _newScrEl = document.getElementById('scrTblScroll');
+  if (_newScrEl) {
+    if (_prevScrTop > 0 && _prevScrPool === STATE.scrPool) _newScrEl.scrollTop = _prevScrTop;
+    let _scrScrollLiveTid = 0;
+    _newScrEl.addEventListener('scroll', () => {
+      clearTimeout(_scrScrollLiveTid);
+      _scrScrollLiveTid = setTimeout(() => {
+        const btns = Array.from(document.querySelectorAll('#tab-scr .trow[data-sym]'));
+        const topY = _newScrEl.scrollTop - 80;
+        const botY = _newScrEl.scrollTop + _newScrEl.clientHeight + 240;
+        const hasMissing = btns.some(b => b.offsetTop >= topY && b.offsetTop <= botY && !(STATE.liveQuotes && STATE.liveQuotes[String(b.dataset.sym || '').toUpperCase()]));
+        if (hasMissing) fetchCfLiveQuotes(true);
+      }, 260);
+    }, { passive: true });
   }
   requestAnimationFrame(mountTv);
-  if (_prevScrPool && _prevScrPool !== STATE.scrPool && isLiveSessionActive()) {
-    fetchCfLiveQuotes(false);
+  if (_prevScrPool && _prevScrPool !== STATE.scrPool) {
+    if (isLiveSessionActive()) fetchCfLiveQuotes(false);
+    else {
+      const btns = Array.from(document.querySelectorAll('#tab-scr .trow[data-sym]')).slice(0, 35);
+      if (btns.some(b => !(STATE.liveQuotes && STATE.liveQuotes[String(b.dataset.sym || '').toUpperCase()]))) {
+        fetchCfLiveQuotes(true);
+      }
+    }
   }
 }
 function getScrWinBounds() {
@@ -4343,6 +4374,10 @@ function selectScrTk(sym) {
   const chEarn = document.getElementById('chEarn');
   if (chEarn) chEarn.innerHTML = earnBadgeHtml(lookupEarnDate(sym));
   requestAnimationFrame(mountTv);
+  const u = String(sym || '').toUpperCase();
+  if (u && !(STATE.liveQuotes && STATE.liveQuotes[u])) {
+    fetchCfLiveQuotes(true);
+  }
 }
 function toggleAtrx() {
   STATE.showAtrx = STATE.showAtrx === false ? true : false;
