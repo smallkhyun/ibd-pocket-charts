@@ -5753,7 +5753,7 @@ function renderWar() {
           <div class="idx-head"><span class="idx-name">${sym}</span><span class="pill ${pillCls}">${pillTxt}</span></div>
           <div class="idx-price">${dispClose.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
           <div class="idx-chg ${chg>=0?'up':'dn'}">${chgTxt}</div>
-          <div class="idx-meta">${row1}<div class="idx-meta-row"><span>滾動 25 日</span><b class="tnum">${d.dist_count_25d ?? 0} 日<span class="idx-dist-caret">▾</span></b></div></div>
+          <div class="idx-meta">${row1}<div class="idx-meta-row"><span>滾動 25 日<span class="idx-dist-caret">▾</span></span><b class="tnum">${d.dist_count_25d ?? 0} 日</b></div></div>
           ${drawerHtml}
         </div>`;
       };
