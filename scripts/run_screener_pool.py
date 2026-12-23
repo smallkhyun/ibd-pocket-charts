@@ -567,6 +567,7 @@ def _build_pool_chart_entry(
         if rv > prev_rs_hi:
             rs_dots.append([i, 2 if h_s[i] <= prev_px_hi else 1])
 
+    tr_pct_metrics = _compute_tr_pct_metrics(o_s, h_s, l_s, c_s, v_s)
     struct_sl = _calc_struct_sl(l_s, e21_s, s50_s, bp) if bp > 0 else 0.0
     return {
         "last_date": d_s[-1],
@@ -578,8 +579,100 @@ def _build_pool_chart_entry(
         "vol_ma50": vm50_s,
         "rs": rs_vals,
         "rs_dots": rs_dots,
+        "atr5_pct": tr_pct_metrics["atr5_pct"],
+        "atr21_pct": tr_pct_metrics["atr21_pct"],
+        "atr_compress_5_21": tr_pct_metrics["atr_compress_5_21"],
+        "atr_compress_series": tr_pct_metrics["atr_compress_series"],
+        "gap_15d_flag": tr_pct_metrics["gap_15d_flag"],
+        "vol_dry_up_ratio": tr_pct_metrics["vol_dry_up_ratio"],
         "initial_sl": struct_sl,
     }
+
+def _compute_tr_pct_metrics(
+    opens: list[float],
+    highs: list[float],
+    lows: list[float],
+    closes: list[float],
+    vols: list[float],
+) -> dict:
+    """Standard TR% and strict ATR5/ATR21 compression ratio (no 0 fallback)."""
+    import math
+
+    n = min(len(opens), len(highs), len(lows), len(closes))
+    tr_pct: list[float | None] = [None] * n
+    for i in range(1, n):
+        pc = closes[i - 1]
+        hi, lo = highs[i], lows[i]
+        if pc is None or hi is None or lo is None:
+            continue
+        try:
+            fpc, fhi, flo = float(pc), float(hi), float(lo)
+        except (TypeError, ValueError):
+            continue
+        if not (math.isfinite(fpc) and math.isfinite(fhi) and math.isfinite(flo)) or fpc <= 0.0:
+            continue
+        tr = max(fhi - flo, abs(fhi - fpc), abs(flo - fpc))
+        val = tr / fpc * 100.0
+        tr_pct[i] = val if math.isfinite(val) else None
+
+    atr5_series: list[float | None] = [None] * n
+    atr21_series: list[float | None] = [None] * n
+    compress_series: list[float | None] = [None] * n
+    for i in range(n):
+        if i >= 5:
+            seg5 = tr_pct[i - 4 : i + 1]
+            if len(seg5) == 5 and all(v is not None and math.isfinite(v) for v in seg5):
+                atr5_series[i] = sum(seg5) / 5.0  # type: ignore[arg-type]
+        if i >= 21:
+            seg21 = tr_pct[i - 20 : i + 1]
+            if len(seg21) == 21 and all(v is not None and math.isfinite(v) for v in seg21):
+                atr21_series[i] = sum(seg21) / 21.0  # type: ignore[arg-type]
+        a5, a21 = atr5_series[i], atr21_series[i]
+        if a5 is not None and a21 is not None and a5 > 0.0 and a21 > 0.0:
+            ratio = a5 / a21
+            compress_series[i] = round(ratio, 3) if math.isfinite(ratio) else None
+
+    last_a5 = round(atr5_series[-1], 2) if (n > 0 and atr5_series[-1] is not None and atr5_series[-1] > 0.0) else None
+    last_a21 = round(atr21_series[-1], 2) if (n > 0 and atr21_series[-1] is not None and atr21_series[-1] > 0.0) else None
+    last_comp = compress_series[-1] if n > 0 else None
+
+    gap_15d_flag = False
+    for i in range(max(1, n - 15), n):
+        pc, op = closes[i - 1], opens[i]
+        try:
+            fpc, fop = float(pc), float(op)
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(fpc) and math.isfinite(fop) and fpc > 0.0 and abs(fop / fpc - 1.0) >= 0.06:
+            gap_15d_flag = True
+            break
+
+    vol_dry_up_ratio: float | None = None
+    nv = len(vols)
+    if nv >= 51:
+        prev10 = [float(v) for v in vols[-11:-1] if v is not None and math.isfinite(float(v))]
+        base50 = [float(v) for v in vols[-51:-1] if v is not None and math.isfinite(float(v))]
+        if len(prev10) == 10 and len(base50) == 50:
+            m50 = sum(base50) / 50.0
+            if m50 > 0.0:
+                vol_dry_up_ratio = round((sum(prev10) / 10.0) / m50, 3)
+    elif nv >= 50:
+        prev10 = [float(v) for v in vols[-11:-1] if v is not None and math.isfinite(float(v))]
+        base50 = [float(v) for v in vols[-50:] if v is not None and math.isfinite(float(v))]
+        if len(prev10) == 10 and len(base50) == 50:
+            m50 = sum(base50) / 50.0
+            if m50 > 0.0:
+                vol_dry_up_ratio = round((sum(prev10) / 10.0) / m50, 3)
+
+    return {
+        "atr5_pct": last_a5,
+        "atr21_pct": last_a21,
+        "atr_compress_5_21": last_comp,
+        "atr_compress_series": compress_series,
+        "gap_15d_flag": gap_15d_flag,
+        "vol_dry_up_ratio": vol_dry_up_ratio,
+    }
+
 
 
 def _load_prev_finviz_s() -> set[str]:
@@ -792,11 +885,12 @@ def main() -> None:
                 avg_vol_50d_m = round(avg_vol_50d / 1_000_000.0, 3)
                 avg_dvol_50d_m = round((avg_vol_50d * cl) / 1_000_000.0, 2)
 
-                trs = [
-                    max(highs[i] - lows[i], abs(highs[i] - closes[i - 1]), abs(lows[i] - closes[i - 1]))
-                    for i in range(len(closes) - 21, len(closes))
-                ]
-                atr21_pct = round((sum(trs) / len(trs)) / cl * 100.0, 2) if cl > 0 else 99.0
+                trm = _compute_tr_pct_metrics(opens, highs, lows, closes, vols)
+                atr5_pct = trm["atr5_pct"]
+                atr21_pct = trm["atr21_pct"]
+                atr_compress_5_21 = trm["atr_compress_5_21"]
+                gap_15d_flag = trm["gap_15d_flag"]
+                vol_dry_up_ratio = trm["vol_dry_up_ratio"]
                 dist_21e_pct = round((cl / ema21 - 1.0) * 100.0, 2) if ema21 > 0 else 0.0
                 dist_50s_pct = round((cl / sma50 - 1.0) * 100.0, 2) if sma50 > 0 else 0.0
 
@@ -818,7 +912,8 @@ def main() -> None:
                 else:
                     base_stage = 1
                 rngs5 = [(highs[i] - lows[i]) / closes[i] * 100.0 for i in range(-5, 0) if closes[i] > 0]
-                rmv_5 = round(sum(rngs5) / len(rngs5), 2) if rngs5 else None
+                adr5_pct = round(sum(rngs5) / len(rngs5), 2) if len(rngs5) == 5 else None
+                rmv_5 = adr5_pct  # deprecated alias
                 vol_fps: list[str] = []
                 max_v_year = max(vols[-252:]) if len(vols) >= 252 else max(vols)
                 if vols[-1] >= max_v_year * 0.999 and cl >= closes[-2]:
@@ -876,7 +971,12 @@ def main() -> None:
                     "weinstein_stage": stage,
                     "avg_vol_50d_m": avg_vol_50d_m,
                     "avg_dvol_50d_m": avg_dvol_50d_m,
+                    "atr5_pct": atr5_pct,
                     "atr21_pct": atr21_pct,
+                    "atr_compress_5_21": atr_compress_5_21,
+                    "gap_15d_flag": gap_15d_flag,
+                    "vol_dry_up_ratio": vol_dry_up_ratio,
+                    "adr5_pct": adr5_pct,
                     "dist_21e_pct": dist_21e_pct,
                     "dist_50s_pct": dist_50s_pct,
                     "rs_weighted": rs_weighted,
@@ -886,6 +986,8 @@ def main() -> None:
                     "base_stage": base_stage,
                     "base_depth_pct": base_depth_pct,
                     "rmv_5": rmv_5,
+                    "rmv_active": atr_compress_5_21,
+                    "dry_up_ratio": vol_dry_up_ratio,
                     "volume_footprints": vol_fps,
                     "pp_pass": pp_pass,
                     "bars_since_pp": bars_since_pp,
@@ -974,8 +1076,8 @@ def main() -> None:
             fails.append(f"非Stage 2初期/推進 ({r['weinstein_stage']})")
         if dist_to_bp is None or not (-8.0 <= dist_to_bp <= 2.0):
             fails.append("無有效買點或距買點超出 -8%~+2%")
-        if not (3.0 <= r["atr21_pct"] <= 7.0):
-            fails.append(f"ATR21% 超出 3%~7% ({r['atr21_pct']}%)")
+        if r["atr21_pct"] is None or not (3.0 <= r["atr21_pct"] <= 7.0):
+            fails.append(f"ATR21% 無效或超出 3%~7% ({r['atr21_pct']}%)")
         if r["avg_vol_50d_m"] < 0.5:
             fails.append(f"50日均量 < 0.5M ({r['avg_vol_50d_m']}M)")
         if r["avg_dvol_50d_m"] < 25.0:
@@ -1020,7 +1122,20 @@ def main() -> None:
             "auto_buy_point": auto_bp,
             "auto_dist_pct": auto_dist,
             "auto_initial_sl": r.get("auto_initial_sl"),
+            "atr5_pct": r.get("atr5_pct"),
             "atr21_pct": r["atr21_pct"],
+            "atr_compress_5_21": r.get("atr_compress_5_21"),
+            "gap_15d_flag": bool(r.get("gap_15d_flag")),
+            "vol_dry_up_ratio": r.get("vol_dry_up_ratio"),
+            "adr5_pct": r.get("adr5_pct"),
+            "focus_flag": bool(
+                r.get("avg_dvol_50d_m") is not None
+                and r["avg_dvol_50d_m"] >= 25.0
+                and r.get("base_depth_pct") is not None
+                and float(r["base_depth_pct"]) <= 8.0
+                and dist_to_bp is not None
+                and -5.0 <= dist_to_bp <= 2.0
+            ),
             "avg_vol_50d_m": r["avg_vol_50d_m"],
             "avg_dvol_50d_m": r["avg_dvol_50d_m"],
             "rs_score": rs_score,
@@ -1036,6 +1151,8 @@ def main() -> None:
             "base_stage": r.get("base_stage", 1),
             "base_depth_pct": r.get("base_depth_pct"),
             "rmv_5": r.get("rmv_5"),
+            "rmv_active": r.get("rmv_active"),
+            "dry_up_ratio": r.get("dry_up_ratio"),
             "volume_footprints": r.get("volume_footprints") or [],
             "pp_pass": bool(r.get("pp_pass")),
             "bars_since_pp": r.get("bars_since_pp"),
@@ -1043,20 +1160,14 @@ def main() -> None:
             "t5_blackout": t5_blackout,
             "passed_12_rules": len(fails) == 0,
             "mm_pass": bool(r.get("mm_7") and rs_score >= 70),
-            "rel_tight": (
-                round(float(r["rmv_5"]) / float(r["atr21_pct"]), 3)
-                if r.get("rmv_5") is not None and r.get("atr21_pct") and float(r["atr21_pct"]) > 0
-                else None
-            ),
+            "rel_tight": r.get("atr_compress_5_21"),
             "mm_tight_pass": bool(
                 r.get("mm_7")
                 and rs_score >= 70
                 and r["avg_vol_50d_m"] >= 0.5
                 and r["avg_dvol_50d_m"] >= 25.0
-                and r.get("rmv_5") is not None
-                and r.get("atr21_pct")
-                and float(r["atr21_pct"]) > 0
-                and (float(r["rmv_5"]) / float(r["atr21_pct"])) <= 0.8
+                and r.get("atr_compress_5_21") is not None
+                and float(r["atr_compress_5_21"]) <= 0.8
             ),
             "vcp_pass": bool(
                 r.get("vcp_valid")

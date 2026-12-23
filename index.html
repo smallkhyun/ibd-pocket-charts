@@ -1718,7 +1718,7 @@
 </div>
 
 <script>
-const BUILD_REV = '470-rmv-dots-removed';
+const BUILD_REV = '471-atr-compress-5-21';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -3597,7 +3597,7 @@ function getScrRows() {
       if (pfMode === 'pass12' && !r.passed_12_rules) continue;
       if (pfMode === 'zone' && (distBp == null || distBp < -5 || distBp > 2)) continue;
       if (pfMode === 'rsnh' && dot !== 'RSNHBP' && dot !== 'RSNH') continue;
-      if (pfMode === 'mm_tight' && !(r.mm_pass && Number(r.avg_vol_50d_m || 0) >= 0.5 && Number(r.avg_dvol_50d_m || 0) >= 25 && (r.mm_tight_pass === true || (r.rmv_5 != null && r.atr21_pct > 0 && (r.rmv_5 / r.atr21_pct) <= 0.8)))) continue;
+      if (pfMode === 'mm_tight' && !(r.mm_pass && Number(r.avg_vol_50d_m || 0) >= 0.5 && Number(r.avg_dvol_50d_m || 0) >= 25 && (r.mm_tight_pass === true || (r.atr_compress_5_21 != null && Number(r.atr_compress_5_21) <= 0.8)))) continue;
       if (pfMode === 'vcp' && !r.vcp_pass) continue;
       if (pfMode === 'pp' && !(typeof r.pp_pass === 'boolean' ? r.pp_pass : (Array.isArray(r.volume_footprints) && r.volume_footprints.some(v => /pocket\s*pivot/i.test(String(v)))))) continue;
       if (pfMode === 's' && !r.in_finviz) continue;
@@ -4016,7 +4016,7 @@ function renderScr() {
               <button type="button" class="pool-pill ${STATE.poolFilter==='pass12'?'active':''}" onclick="setPoolFilter('pass12')">★12條</button>
               <button type="button" class="pool-pill ${STATE.poolFilter==='zone'?'active':''}" onclick="setPoolFilter('zone')">買區</button>
               <button type="button" class="pool-pill ${STATE.poolFilter==='rsnh'?'active':''}" onclick="setPoolFilter('rsnh')">RSNH</button>
-              <button type="button" class="pool-pill ${STATE.poolFilter==='mm_tight'?'active':''}" onclick="setPoolFilter('mm_tight')" title="MM 通過、波動緊湊 (rmv_5 / atr21_pct ≤ 0.8)、50日均量≥0.5M、50日均額≥$25M">MMT</button>
+              <button type="button" class="pool-pill ${STATE.poolFilter==='mm_tight'?'active':''}" onclick="setPoolFilter('mm_tight')" title="MM 通過、收斂比 (ATR5/21 ≤ 0.8)、50日均量≥0.5M、50日均額≥$25M">MMT</button>
               <button type="button" class="pool-pill ${STATE.poolFilter==='vcp'?'active':''}" onclick="setPoolFilter('vcp')" title="Mark Minervini VCP 波動收縮型態通過">VCP</button>
               <button type="button" class="pool-pill ${STATE.poolFilter==='pp'?'active':''}" onclick="setPoolFilter('pp')" title="Pocket Pivot 口袋支點（對齊 05 任務 Pine v6：陽線收漲、量勝近 50 日內最近 10 個下跌日、冷卻 9 根）">PP</button>
               <button type="button" class="pool-pill ${STATE.poolFilter==='s'?'active':''}" onclick="setPoolFilter('s')" title="Finviz 篩選網址名單">S</button>
@@ -5516,48 +5516,48 @@ function mountTv() {
     }
     return out;
   };
-  // Adaptive RMV mode/active/series (ATR21 > 5%, IPO < 15d, or 15d gap >= 6% => RMV5; else RMV15)
+  // Standard TR% / ATR21% and strict ATR5/21 compression ratio (null on insufficient/invalid data; never 0)
   const _allN = allBars.length;
-  const _lastAllB = _allN ? allBars[_allN - 1] : null;
-  let _atr21ForRmv = (ch.atr21_pct != null && isFinite(Number(ch.atr21_pct))) ? Number(ch.atr21_pct) : null;
-  if (_atr21ForRmv == null && _allN >= 2 && _lastAllB && _lastAllB.close > 0) {
-    const trs = [];
-    for (let i = 0; i < _allN; i++) {
-      const hi = Number(allBars[i].high), lo = Number(allBars[i].low);
-      if (i === 0) trs.push(hi - lo);
-      else { const pc = Number(allBars[i - 1].close); trs.push(Math.max(hi - lo, Math.abs(hi - pc), Math.abs(lo - pc))); }
+  const _trPct = new Array(_allN).fill(null);
+  for (let i = 1; i < _allN; i++) {
+    const pc = Number(allBars[i - 1].close), hi = Number(allBars[i].high), lo = Number(allBars[i].low);
+    if (!isFinite(pc) || !isFinite(hi) || !isFinite(lo) || pc <= 0) continue;
+    const tr = Math.max(hi - lo, Math.abs(hi - pc), Math.abs(lo - pc));
+    const v = tr / pc * 100;
+    if (isFinite(v)) _trPct[i] = v;
+  }
+  let _atr21Val = (ch.atr21_pct != null && isFinite(Number(ch.atr21_pct)) && Number(ch.atr21_pct) > 0) ? Number(ch.atr21_pct) : null;
+  if (_atr21Val == null && _allN > 21) {
+    const seg21 = _trPct.slice(_allN - 21, _allN);
+    if (seg21.length === 21 && seg21.every(v => v != null && isFinite(v))) {
+      const m21 = seg21.reduce((a, b) => a + b, 0) / 21;
+      if (isFinite(m21) && m21 > 0) _atr21Val = m21;
     }
-    const wTr = trs.slice(-21);
-    _atr21ForRmv = (wTr.reduce((a, b) => a + b, 0) / wTr.length) / _lastAllB.close * 100;
   }
-  let _rmvMode = (ch.rmv_mode === 'RMV5' || ch.rmv_mode === 'RMV15') ? ch.rmv_mode : null;
-  if (!_rmvMode) {
-    let hasGap15 = false;
-    for (let i = Math.max(1, _allN - 15); i < _allN; i++) {
-      const pc = Number(allBars[i - 1].close), op = Number(allBars[i].open);
-      if (pc > 0 && Math.abs(op / pc - 1) >= 0.06) { hasGap15 = true; break; }
+  let _compSeries = (Array.isArray(ch.atr_compress_series) && ch.atr_compress_series.length === _allN) ? ch.atr_compress_series : null;
+  if (!_compSeries) {
+    _compSeries = new Array(_allN).fill(null);
+    for (let i = 21; i < _allN; i++) {
+      const seg5 = _trPct.slice(i - 4, i + 1);
+      const seg21 = _trPct.slice(i - 20, i + 1);
+      if (seg5.length === 5 && seg21.length === 21 && seg5.every(v => v != null && isFinite(v)) && seg21.every(v => v != null && isFinite(v))) {
+        const a5 = seg5.reduce((a, b) => a + b, 0) / 5;
+        const a21 = seg21.reduce((a, b) => a + b, 0) / 21;
+        if (isFinite(a5) && isFinite(a21) && a5 > 0 && a21 > 0) {
+          _compSeries[i] = Number((a5 / a21).toFixed(3));
+        }
+      }
     }
-    _rmvMode = ((_atr21ForRmv != null && _atr21ForRmv > 5) || _allN < 15 || hasGap15) ? 'RMV5' : 'RMV15';
   }
-  const _rmvWin = _rmvMode === 'RMV5' ? 5 : 15;
-  let _rmvSeries = (Array.isArray(ch.rmv_series) && ch.rmv_series.length === _allN) ? ch.rmv_series : null;
-  if (!_rmvSeries) {
-    const rngs = allBars.map(b => Number(b.close) > 0 ? (Number(b.high) - Number(b.low)) / Number(b.close) * 100 : null);
-    _rmvSeries = rngs.map((_, i) => {
-      if (i + 1 < _rmvWin) return null;
-      const seg = rngs.slice(i - _rmvWin + 1, i + 1).filter(v => v != null && isFinite(v));
-      return seg.length ? Number((seg.reduce((a, b) => a + b, 0) / seg.length).toFixed(2)) : null;
-    });
+  let _compVal = (ch.atr_compress_5_21 != null && isFinite(Number(ch.atr_compress_5_21)) && Number(ch.atr_compress_5_21) > 0) ? Number(ch.atr_compress_5_21) : null;
+  if (_compVal == null && _compSeries.length) {
+    const lastC = _compSeries[_compSeries.length - 1];
+    if (lastC != null && isFinite(Number(lastC)) && Number(lastC) > 0) _compVal = Number(lastC);
   }
-  let _rmvActive = (ch.rmv_active != null && isFinite(Number(ch.rmv_active))) ? Number(ch.rmv_active) : null;
-  if (_rmvActive == null) {
-    const lastR = _rmvSeries.length ? _rmvSeries[_rmvSeries.length - 1] : null;
-    if (lastR != null && isFinite(Number(lastR))) _rmvActive = Number(lastR);
-  }
-  const _rmvByTime = new Map();
+  const _compByTime = new Map();
   for (let i = 0; i < _allN; i++) {
-    const v = _rmvSeries[i];
-    if (v != null && isFinite(Number(v))) _rmvByTime.set(allBars[i].time, Number(v));
+    const v = _compSeries[i];
+    if (v != null && isFinite(Number(v)) && Number(v) > 0) _compByTime.set(allBars[i].time, Number(v));
   }
   const microEl = document.getElementById('chMicroRow');
   if (microEl && window.innerWidth < 860) {
@@ -5574,13 +5574,16 @@ function mountTv() {
       }
     }
     const mTags = [];
-    if (_atr21ForRmv != null && isFinite(_atr21ForRmv)) {
-      mTags.push(`<span class="ch-micro-tag"><span>ATR21</span><strong style="color:#38bdf8">${_atr21ForRmv.toFixed(1)}%</strong></span>`);
+    if (_atr21Val != null && isFinite(_atr21Val)) {
+      mTags.push(`<span class="ch-micro-tag" title="21日標準真實波幅百分比 (TR%)"><span>ATR21</span><strong style="color:#38bdf8">${_atr21Val.toFixed(1)}%</strong></span>`);
+    } else {
+      mTags.push(`<span class="ch-micro-tag" title="21日標準真實波幅百分比 (TR%)"><span>ATR21</span><strong style="color:#94a3b8">—</strong></span>`);
     }
-    if (_rmvActive != null && isFinite(_rmvActive)) {
-      const rmvCol = _rmvActive < 5 ? '#38bdf8' : (_rmvActive < 10 ? '#94c5df' : '#e2e8f0');
-      const rmvDesc = _rmvMode === 'RMV5' ? '5日相對量測波動度（&lt;10 壓縮雷達、&lt;5 極致壓縮）' : '15日相對量測波動度（&lt;10 壓縮雷達、&lt;5 極致壓縮）';
-      mTags.push(`<span class="ch-micro-tag" title="${rmvDesc}"><span>${_rmvMode}</span><strong style="color:${rmvCol}">${_rmvActive.toFixed(2)}</strong></span>`);
+    if (_compVal != null && isFinite(_compVal)) {
+      const compCol = _compVal <= 0.65 ? '#38bdf8' : (_compVal <= 0.80 ? '#94c5df' : '#e2e8f0');
+      mTags.push(`<span class="ch-micro-tag" title="收斂比 (ATR5/21)：≤0.65 極致緊密、0.65~0.80 初階收斂"><span>收斂比</span><strong style="color:${compCol}">${_compVal.toFixed(2)}</strong></span>`);
+    } else {
+      mTags.push(`<span class="ch-micro-tag" title="收斂比 (ATR5/21)：資料不足"><span>收斂比</span><strong style="color:#94a3b8">—</strong></span>`);
     }
     if (rsv && typeof rsv.above === 'boolean') {
       const distStr = (rsv.dist_pct != null && isFinite(Number(rsv.dist_pct))) ? `${Number(rsv.dist_pct)>=0?'+':''}${Number(rsv.dist_pct).toFixed(1)}%` : (rsv.above ? '21MA上' : '21MA下');
@@ -5764,13 +5767,15 @@ function mountTv() {
   const byTime = new Map(viewBars.map((b, i) => [b.time, i]));
   const atrPct = computeAtrPct(allBars);
   const lastBar = viewBars[viewBars.length - 1];
-  const setHud = (bar, prev) => {
+  const setHud = (bar, prev, isHover) => {
     if (!bar) return;
     const pc = prev ? prev.close : bar.open, chg = pc ? (bar.close/pc - 1)*100 : 0;
     const col = chg >= 0 ? '#38d39f' : '#ff6b81';
     const dBadge = isDualDesk ? `<span class="tv-d-badge">日${effTf}</span>` : '';
-    const atrMob = (window.innerWidth < 860 && atrPct != null) ? `<span>ATR<strong style="color:#38bdf8">${atrPct.toFixed(1)}%</strong></span>` : '';
-    hud.innerHTML = `${dBadge}<span>O<strong>${bar.open.toFixed(2)}</strong></span><span>H<strong>${bar.high.toFixed(2)}</strong></span><span>L<strong>${bar.low.toFixed(2)}</strong></span><span>C<strong style="color:${col}">${bar.close.toFixed(2)}(${fmtPct(chg,2)})</strong></span><span>V<strong>${fmtVol(bar.volume)}</strong></span>${atrMob}`;
+    const atrMob = (window.innerWidth < 860 && _atr21Val != null) ? `<span>ATR<strong style="color:#38bdf8">${_atr21Val.toFixed(1)}%</strong></span>` : '';
+    const cVal = (!isWeekly && isHover && bar.time && _compByTime.has(bar.time)) ? _compByTime.get(bar.time) : null;
+    const compTip = (cVal != null && cVal <= 0.80) ? `<span title="收斂比(ATR5/21): ${cVal.toFixed(3)}">收斂比(ATR5/21): <strong style="color:${cVal<=0.65?'#38bdf8':'#94c5df'}">${cVal.toFixed(3)}</strong></span>` : '';
+    hud.innerHTML = `${dBadge}<span>O<strong>${bar.open.toFixed(2)}</strong></span><span>H<strong>${bar.high.toFixed(2)}</strong></span><span>L<strong>${bar.low.toFixed(2)}</strong></span><span>C<strong style="color:${col}">${bar.close.toFixed(2)}(${fmtPct(chg,2)})</strong></span><span>V<strong>${fmtVol(bar.volume)}</strong></span>${atrMob}${compTip}`;
   };
   setHud(lastBar, viewBars[viewBars.length - 2]);
 
@@ -5871,6 +5876,44 @@ function mountTv() {
   }));
   const vmPts = viewBars.filter(b => b.volMa50 > 0).map(b => ({ time:b.time, value:b.volMa50 }));
   if (vmPts.length) tvChart.addLineSeries({ color:'#38bdf8', lineWidth:1.2, priceScaleId:'vol', priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(vmPts);
+
+  // Daily-only subtle 2-tier ATR5/21 compression dots below candles (above volume; null or >0.80 hidden)
+  if (!isWeekly && viewBars.length) {
+    const compMarkers = [];
+    const compBase = [];
+    for (let i = 0; i < viewBars.length; i++) {
+      const t = viewBars[i].time;
+      const cv = _compByTime.get(t);
+      if (cv == null || !isFinite(cv) || cv > 0.80) continue;
+      compBase.push({ time: t, value: 0 });
+      compMarkers.push({
+        time: t,
+        position: 'inBar',
+        color: cv <= 0.65 ? '#38bdf8' : 'rgba(56,189,248,0.42)',
+        shape: 'circle',
+        size: cv <= 0.65 ? 0.62 : 0.45,
+      });
+    }
+    if (compMarkers.length) {
+      const compS = tvChart.addLineSeries({
+        color: 'rgba(0,0,0,0)',
+        lineWidth: 1,
+        priceScaleId: 'comp',
+        priceLineVisible: false,
+        lastValueVisible: false,
+        crosshairMarkerVisible: false,
+      });
+      tvChart.priceScale('comp').applyOptions({
+        scaleMargins: {
+          top: window.innerWidth < 860 ? 0.81 : 0.75,
+          bottom: window.innerWidth < 860 ? 0.16 : 0.22,
+        },
+        visible: false,
+      });
+      compS.setData(compBase);
+      if (typeof compS.setMarkers === 'function') compS.setMarkers(compMarkers);
+    }
+  }
 
   // MarketSurge Pattern Recognition v2.24 overlay
   const chPat = document.getElementById('chPat');
@@ -6334,7 +6377,7 @@ function mountTv() {
     }
     if (STATE._liveSeries) STATE._liveSeries.hovering = true;
     const idx = byTime.get(param.time);
-    if (idx !== undefined) setHud(viewBars[idx], idx > 0 ? viewBars[idx-1] : null);
+    if (idx !== undefined) setHud(viewBars[idx], idx > 0 ? viewBars[idx-1] : null, true);
     if (atrxByTime && atrxByTime.has(param.time)) setAtrxHud(atrxByTime.get(param.time));
   });
   if (typeof ResizeObserver !== 'undefined') {
