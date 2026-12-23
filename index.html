@@ -2735,6 +2735,16 @@ function showWlToast(msg) {
   clearTimeout(window._wlToastTimer);
   window._wlToastTimer = setTimeout(() => { el.style.opacity = '0'; }, 1800);
 }
+function getChartLatestRsDot(sym, fallbackDot) {
+  const s = String(sym || '').trim().toUpperCase();
+  const ch = ((STATE.wc && STATE.wc.charts) || {})[s] || ((STATE.tmlCharts || {})[s]);
+  if (ch && Array.isArray(ch.ohlc) && ch.ohlc.length && Array.isArray(ch.rs_dots)) {
+    const lastIdx = ch.ohlc.length - 1;
+    const hit = ch.rs_dots.find(d => Array.isArray(d) && d[0] === lastIdx);
+    return hit ? (hit[1] === 2 ? 'RSNHBP' : (hit[1] === 1 ? 'RSNH' : 'NONE')) : 'NONE';
+  }
+  return String(fallbackDot || 'NONE').toUpperCase();
+}
 function resolveTickerRow(symRaw, secId) {
   const sym = String(symRaw || '').trim().toUpperCase();
   const wc = STATE.wc || {};
@@ -2758,7 +2768,8 @@ function resolveTickerRow(symRaw, secId) {
       : (getDailyChg(sym) || null)));
   const rsSrc = poolHit ? { rs1m: poolHit.rs_1m, rs: poolHit.rs_score } : (wcHit || tmlHit || null);
   const rp = getRsPair(sym, rsSrc);
-  const dot = poolHit ? String(poolHit.rs_dot_label || 'NONE').toUpperCase() : (tmlHit ? String(tmlHit.rs_dot_label || 'NONE').toUpperCase() : '');
+  const rawDot = poolHit ? poolHit.rs_dot_label : (tmlHit ? tmlHit.rs_dot_label : '');
+  const dot = getChartLatestRsDot(sym, rawDot);
   const rawSec = (wcHit && wcHit.sector) || (tmlHit && (tmlHit.theme || tmlHit.sector_zh || tmlHit.sector)) || (poolHit && poolHit.sector) || '';
   return {
     sym,
@@ -3164,7 +3175,7 @@ function getScrRows() {
       const bp = Number(r.buy_point || 0);
       const distBp = (cl > 0 && bp > 0) ? ((cl / bp - 1) * 100) : null;
       const poolHit = ((STATE.poolData && STATE.poolData.candidates) || []).find(p => (p.symbol || p.ticker) === (r.ticker || r.symbol));
-      const exactDot = poolHit ? String(poolHit.rs_dot_label || 'NONE').toUpperCase() : String(r.rs_dot_label || 'NONE').toUpperCase();
+      const exactDot = getChartLatestRsDot(r.ticker || r.symbol, poolHit ? poolHit.rs_dot_label : r.rs_dot_label);
       return {
         sym: r.ticker || r.symbol,
         ind: lookupZhInd4(r.ticker || r.symbol, r.theme || r.sector_zh || r.sector),
@@ -3195,11 +3206,11 @@ function getScrRows() {
       const sym = r.symbol || r.ticker || '';
       if (!sym) continue;
       const secZh = lookupZhInd4(sym, r.sector);
-      const dot = String(r.rs_dot_label || 'NONE').toUpperCase();
+      const dot = getChartLatestRsDot(sym, r.rs_dot_label);
       const distBp = r.dist_to_bp_pct != null ? Number(r.dist_to_bp_pct) : (r.auto_dist_pct != null ? Number(r.auto_dist_pct) : null);
       if (pfMode === 'pass12' && !r.passed_12_rules) continue;
       if (pfMode === 'zone' && (distBp == null || distBp < -5 || distBp > 2)) continue;
-      if (pfMode === 'rsnh' && dot !== 'RSNHBP' && dot !== 'RSNH' && !r.rsnh_group) continue;
+      if (pfMode === 'rsnh' && dot !== 'RSNHBP' && dot !== 'RSNH') continue;
       if (pfMode === 'mm_tight' && !(r.mm_pass && (r.mm_tight_pass === true || (r.rmv_5 != null && r.atr21_pct > 0 && (r.rmv_5 / r.atr21_pct) <= 0.8)))) continue;
       if (pfMode === 'vcp' && !r.vcp_pass) continue;
       if (pfMode === 'pp' && !(typeof r.pp_pass === 'boolean' ? r.pp_pass : (Array.isArray(r.volume_footprints) && r.volume_footprints.some(v => /pocket\s*pivot/i.test(String(v)))))) continue;
