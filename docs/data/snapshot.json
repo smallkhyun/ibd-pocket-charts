@@ -1,21 +1,21 @@
 {
-  "as_of_date": "2026-12-21",
-  "next_trade_date": "2026-12-22",
+  "as_of_date": "2026-12-22",
+  "next_trade_date": "2026-12-23",
   "timezone": "America/New_York",
   "portfolio": {
     "starting_equity": 100000.0,
-    "nav": 100378.31,
-    "cash": 78907.03,
-    "market_value": 21471.28,
-    "exposure_pct": 21.39,
-    "cash_pct": 78.61,
-    "open_heat": 1005.28,
-    "open_heat_pct": 1.0,
+    "nav": 100343.64,
+    "cash": 71105.73,
+    "market_value": 29237.91,
+    "exposure_pct": 29.14,
+    "cash_pct": 70.86,
+    "open_heat": 1412.88,
+    "open_heat_pct": 1.41,
     "realized_pnl": -437.97,
-    "unrealized_pnl": 816.28,
-    "total_pnl": 378.31,
-    "total_return_pct": 0.38,
-    "open_count": 8,
+    "unrealized_pnl": 781.61,
+    "total_pnl": 343.64,
+    "total_return_pct": 0.34,
+    "open_count": 10,
     "closed_count": 4,
     "free_roll_count": 2,
     "consecutive_stops": 4,
@@ -37,14 +37,14 @@
         "tag": "抗跌領袖",
         "realized": 0.0,
         "status": "OPEN",
-        "close": 27.18,
-        "ma21": 26.21,
-        "ma50": 24.38,
-        "mkt_val": 2554.92,
-        "unrealized": 73.32,
+        "close": 26.76,
+        "ma21": 26.26,
+        "ma50": 24.49,
+        "mkt_val": 2515.44,
+        "unrealized": 33.84,
         "heat": 19.74,
-        "pct": 2.95,
-        "r_mult": 0.56,
+        "pct": 1.36,
+        "r_mult": 0.26,
         "is_free_roll": false
       },
       {
@@ -63,14 +63,14 @@
         "tag": "2R減半/BE",
         "realized": 121.44,
         "status": "OPEN",
-        "close": 173.65,
-        "ma21": 155.82,
-        "ma50": 154.82,
-        "mkt_val": 1389.2,
-        "unrealized": 182.96,
+        "close": 176.01,
+        "ma21": 157.65,
+        "ma50": 154.76,
+        "mkt_val": 1408.08,
+        "unrealized": 201.84,
         "heat": 0.0,
-        "pct": 15.17,
-        "r_mult": 3.01,
+        "pct": 16.73,
+        "r_mult": 3.32,
         "is_free_roll": true
       },
       {
@@ -89,14 +89,14 @@
         "tag": "Free Roll",
         "realized": 67.36,
         "status": "OPEN",
-        "close": 156.43,
-        "ma21": 150.79,
-        "ma50": 142.68,
-        "mkt_val": 1251.44,
-        "unrealized": 56.0,
+        "close": 157.0,
+        "ma21": 151.36,
+        "ma50": 143.12,
+        "mkt_val": 1256.0,
+        "unrealized": 60.56,
         "heat": 0.0,
-        "pct": 4.68,
-        "r_mult": 1.68,
+        "pct": 5.07,
+        "r_mult": 1.82,
         "is_free_roll": true
       },
       {
@@ -115,14 +115,14 @@
         "tag": "1/4試單",
         "realized": 0.0,
         "status": "OPEN",
-        "close": 230.67,
-        "ma21": 198.87,
-        "ma50": 187.71,
-        "mkt_val": 2537.37,
-        "unrealized": 202.51,
+        "close": 226.3,
+        "ma21": 201.37,
+        "ma50": 188.02,
+        "mkt_val": 2489.3,
+        "unrealized": 154.44,
         "heat": 140.14,
-        "pct": 8.67,
-        "r_mult": 1.45,
+        "pct": 6.61,
+        "r_mult": 1.1,
         "is_free_roll": false
       },
       {
@@ -141,14 +141,14 @@
         "tag": "1/4試單",
         "realized": 0.0,
         "status": "OPEN",
-        "close": 88.71,
-        "ma21": 87.74,
-        "ma50": 79.18,
-        "mkt_val": 2395.17,
-        "unrealized": -96.93,
+        "close": 88.78,
+        "ma21": 87.83,
+        "ma50": 79.64,
+        "mkt_val": 2397.06,
+        "unrealized": -95.04,
         "heat": 129.33,
-        "pct": -3.89,
-        "r_mult": -0.75,
+        "pct": -3.81,
+        "r_mult": -0.73,
         "is_free_roll": false
       },
       {
@@ -167,14 +167,14 @@
         "tag": "T1 #2 試水倉",
         "realized": 0.0,
         "status": "OPEN",
-        "close": 207.04,
-        "ma21": 183.05,
-        "ma50": 180.52,
-        "mkt_val": 4140.8,
-        "unrealized": 225.4,
+        "close": 205.75,
+        "ma21": 185.11,
+        "ma50": 180.45,
+        "mkt_val": 4115.0,
+        "unrealized": 199.6,
         "heat": 235.0,
-        "pct": 5.76,
-        "r_mult": 0.96,
+        "pct": 5.1,
+        "r_mult": 0.85,
         "is_free_roll": false
       },
       {
@@ -193,14 +193,14 @@
         "tag": "贏家加碼 +30%",
         "realized": 0.0,
         "status": "OPEN",
-        "close": 230.67,
-        "ma21": 198.87,
-        "ma50": 187.71,
-        "mkt_val": 1153.35,
-        "unrealized": 43.75,
+        "close": 226.3,
+        "ma21": 201.37,
+        "ma50": 188.02,
+        "mkt_val": 1131.5,
+        "unrealized": 21.9,
         "heat": 66.6,
-        "pct": 3.94,
-        "r_mult": 0.66,
+        "pct": 1.97,
+        "r_mult": 0.33,
         "is_free_roll": false
       },
       {
@@ -219,14 +219,66 @@
         "tag": "AI新倉",
         "realized": 0.0,
         "status": "OPEN",
-        "close": 195.13,
-        "ma21": 166.99,
-        "ma50": 155.36,
-        "mkt_val": 6049.03,
-        "unrealized": 129.27,
+        "close": 196.73,
+        "ma21": 169.69,
+        "ma50": 155.43,
+        "mkt_val": 6098.63,
+        "unrealized": 178.87,
         "heat": 414.47,
-        "pct": 2.18,
-        "r_mult": 0.31,
+        "pct": 3.02,
+        "r_mult": 0.43,
+        "is_free_roll": false
+      },
+      {
+        "lot_id": "L13",
+        "open_date": "2026-12-22",
+        "close_date": null,
+        "ticker": "THC",
+        "init_qty": 10,
+        "qty": 10,
+        "sold_qty": 0,
+        "entry": 305.69,
+        "initial_sl": 284.57,
+        "active_sl": 284.57,
+        "target": 347.93,
+        "earn": "",
+        "tag": "AI新倉",
+        "realized": 0.0,
+        "status": "OPEN",
+        "close": 309.05,
+        "ma21": 286.8,
+        "ma50": 278.77,
+        "mkt_val": 3090.5,
+        "unrealized": 33.6,
+        "heat": 211.2,
+        "pct": 1.1,
+        "r_mult": 0.16,
+        "is_free_roll": false
+      },
+      {
+        "lot_id": "L14",
+        "open_date": "2026-12-22",
+        "close_date": null,
+        "ticker": "CHEF",
+        "init_qty": 40,
+        "qty": 40,
+        "sold_qty": 0,
+        "entry": 118.61,
+        "initial_sl": 113.7,
+        "active_sl": 113.7,
+        "target": 128.43,
+        "earn": "2027-02-10",
+        "tag": "AI新倉",
+        "realized": 0.0,
+        "status": "OPEN",
+        "close": 118.41,
+        "ma21": 110.77,
+        "ma50": 107.51,
+        "mkt_val": 4736.4,
+        "unrealized": -8.0,
+        "heat": 196.4,
+        "pct": -0.17,
+        "r_mult": -0.04,
         "is_free_roll": false
       }
     ],
@@ -318,29 +370,32 @@
     "tier_label": "黃燈 40%–60% 雙向過渡",
     "brake_mode": "NORMAL_100",
     "effective_risk_pct": 0.0075,
-    "effective_daily_new_exp": 0.1,
-    "effective_daily_new_heat": 0.01,
+    "effective_daily_new_exp": 0.15,
+    "effective_daily_new_heat": 0.0115,
     "max_open_heat_pct": 0.045,
     "max_exposure_pct": 0.6,
     "reasons": [
-      "滿足自動解鎖三條件（淨值 $100,378.31 創高、2 檔 Free Roll、黃燈 40%–60% 雙向過渡），恢復 100% 檔位"
-    ]
+      "滿足自動解鎖三條件（淨值 $100,343.64 創高、2 檔 Free Roll、黃燈 40%–60% 雙向過渡），恢復 100% 檔位",
+      "啟用 Catch-Up 追進模式（已建倉 29.14% < 30%、Open Heat 1.41% < 1.5%），單日上限放寬至 15.00% / 1.15%"
+    ],
+    "catch_up_active": true
   },
   "position_audits": [
     {
       "lot_id": "L02",
       "ticker": "PRVA",
-      "status": "PASS",
+      "status": "TRIGGER",
       "flags": [
-        "PASS: 結構與止損保護正常"
+        "{'code': 'TIME_STOP', 'level': 'WARN', 'msg': '持有 9 交易日滯漲（+0.26R，門檻：試單／波段 8–10 日），檢視汰弱換強'}"
       ]
     },
     {
       "lot_id": "L06",
       "ticker": "SHOP",
-      "status": "PASS",
+      "status": "TRIGGER",
       "flags": [
-        "PASS: 結構與止損保護正常"
+        "{'code': 'TRAILING_SL_UP', 'level': 'ACTION', 'msg': '移動止損上移至 $159.43（CHANDELIER_2ATR14，只上移不下移）'}",
+        "{'code': 'TARGET_3R_REACHED', 'level': 'ACTION', 'msg': '浮盈 +3.32R 達 3R（$173.55）：橘／黃燈再賣剩餘 1/2（保留 1/4 尾倉），走 MAX(BE, 2×ATR14)'}"
       ]
     },
     {
@@ -348,7 +403,7 @@
       "ticker": "CPA",
       "status": "PASS",
       "flags": [
-        "PASS: 結構與止損保護正常"
+        "PASS: 6 點攻守檢核正常"
       ]
     },
     {
@@ -356,7 +411,7 @@
       "ticker": "ANET",
       "status": "PASS",
       "flags": [
-        "PASS: 結構與止損保護正常"
+        "PASS: 6 點攻守檢核正常"
       ]
     },
     {
@@ -364,7 +419,7 @@
       "ticker": "BBIO",
       "status": "PASS",
       "flags": [
-        "PASS: 結構與止損保護正常"
+        "PASS: 6 點攻守檢核正常"
       ]
     },
     {
@@ -372,7 +427,7 @@
       "ticker": "PLTR",
       "status": "PASS",
       "flags": [
-        "PASS: 結構與止損保護正常"
+        "PASS: 6 點攻守檢核正常"
       ]
     },
     {
@@ -380,7 +435,7 @@
       "ticker": "ANET",
       "status": "PASS",
       "flags": [
-        "PASS: 結構與止損保護正常"
+        "PASS: 6 點攻守檢核正常"
       ]
     },
     {
@@ -388,7 +443,23 @@
       "ticker": "FTNT",
       "status": "PASS",
       "flags": [
-        "PASS: 結構與止損保護正常"
+        "PASS: 6 點攻守檢核正常"
+      ]
+    },
+    {
+      "lot_id": "L13",
+      "ticker": "THC",
+      "status": "PASS",
+      "flags": [
+        "PASS: 6 點攻守檢核正常"
+      ]
+    },
+    {
+      "lot_id": "L14",
+      "ticker": "CHEF",
+      "status": "PASS",
+      "flags": [
+        "PASS: 6 點攻守檢核正常"
       ]
     }
   ],
@@ -452,6 +523,12 @@
       "fullDate": "2026-12-21",
       "eq": 100378.31,
       "dd": 0.0
+    },
+    {
+      "date": "12/22",
+      "fullDate": "2026-12-22",
+      "eq": 100343.64,
+      "dd": -0.03
     }
   ]
 }
