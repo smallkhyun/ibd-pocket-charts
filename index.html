@@ -627,7 +627,7 @@
   .ma-leg-btn:hover { background: rgba(148,163,184,0.12); }
   .ma-leg-btn.off { opacity: 0.35; text-decoration: line-through; }
   .ch-micro-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 2px 10px 5px; font-size: 10.5px; color: #94a3b8; }
-  @media (max-width: 859px) { .ch-micro-row { display: none !important; } }
+  @media (max-width: 859px) { .ch-micro-row, #ma200Btn, #legMa200, #legRsDots { display: none !important; } }
   .ch-micro-tag { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: 4px; background: rgba(148,163,184,0.10); border: 1px solid rgba(148,163,184,0.20); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .tv-dual-split { flex: 0 0 10px; height: 10px; display: flex; align-items: center; justify-content: center; cursor: row-resize; touch-action: none; user-select: none; -webkit-user-select: none; z-index: 8; }
   .tv-dual-split span { width: 54px; height: 4px; border-radius: 999px; background: rgba(148,163,184,0.40); transition: background .15s, width .15s; }
@@ -4130,7 +4130,7 @@ function renderScr() {
             <span id="legSma50" class="ma-leg-btn${STATE.showSma50===false?' off':''}" style="color:#f59e0b" onclick="toggleMaLine('showSma50','legSma50')" title="點擊顯示/隱藏 50S / 10W">— ${isDualDesk ? '50S / 10W' : '50S'}</span>
             <span id="legMa200" class="ma-leg-btn${STATE.showMa200===false?' off':''}" style="color:#94a3b8" onclick="toggleMa200()" title="點擊顯示/隱藏 200S">— 200S</span>
             <span id="legRs" class="ma-leg-btn${STATE.showRs===false?' off':''}" style="color:#2563eb" onclick="toggleMaLine('showRs','legRs')" title="點擊顯示/隱藏 RS 線">— RS</span>
-            <span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#cbd5e1;white-space:nowrap;margin-left:2px;"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:rgba(52,211,153,0.9);"></span>RSNH <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:rgba(244,114,182,0.9);margin-left:3px;"></span>RSNHBP</span>
+            <span id="legRsDots" style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#cbd5e1;white-space:nowrap;margin-left:2px;"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:rgba(52,211,153,0.9);"></span>RSNH <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:rgba(244,114,182,0.9);margin-left:3px;"></span>RSNHBP</span>
           </div>
           <div class="tf-pills">
             ${isDualDesk
