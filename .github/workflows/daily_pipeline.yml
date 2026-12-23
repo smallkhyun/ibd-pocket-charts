@@ -2,7 +2,8 @@ name: Daily 07A Pipeline (Breadth, Charts, Fundamentals, Alerts & Gates)
 
 on:
   schedule:
-    - cron: '45 21 * * 1-5'
+    # Tue-Sat 00:45 UTC = 07:45 UTC+7 (after Gemini 04 06:00 -> 05 06:30 -> 07A 07:15)
+    - cron: '45 0 * * 2-6'
   workflow_dispatch:
 
 permissions:
