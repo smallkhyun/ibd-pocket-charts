@@ -1748,6 +1748,7 @@ const STATE = {
 };
 let tvChart = null, tvRo = null, atrxChart = null, atrxRo = null, tvOverlayCleanup = null;
 let tvWkChart = null, tvWkRo = null, tvWkLastBarCount = 0;
+let tvLeaderCleanup = [];
 
 const TITLES = { scr:'選股雷達', war:'市場總覽', pos:'部位控管', ord:'掛單終端', cal:'交易月曆', rev:'復盤報表', rul:'交易規則' };
 const TIER_MAP = {
@@ -5433,6 +5434,7 @@ async function loadPoolShardFor(sym) {
 }
 function mountTv() {
   if (tvOverlayCleanup) { tvOverlayCleanup(); tvOverlayCleanup = null; }
+  while (tvLeaderCleanup.length) { try { tvLeaderCleanup.pop()(); } catch(_) {} }
   if (tvRo) { tvRo.disconnect(); tvRo = null; }
   if (tvChart) { tvChart.remove(); tvChart = null; }
   if (tvWkRo) { tvWkRo.disconnect(); tvWkRo = null; }
@@ -5498,7 +5500,9 @@ function mountTv() {
     return out;
   };
   const microEl = document.getElementById('chMicroRow');
-  if (microEl) {
+  if (microEl && window.innerWidth < 860) {
+    microEl.style.display = 'none';
+  } else if (microEl) {
     const _n = allBars.length;
     const _lastB = _n ? allBars[_n - 1] : null;
     let atr21Val = (ch.atr21_pct != null && isFinite(Number(ch.atr21_pct))) ? Number(ch.atr21_pct) : null;
@@ -6129,16 +6133,16 @@ function mountTv() {
 
     // One-leader-at-a-time timeScale sync (prevents async feedback loop / scale drift when dragging)
     window._tvActiveLeader = null;
-    if (atrxEl) {
+    const _bindLeader = (node, role) => {
+      if (!node) return;
+      const fn = () => { window._tvActiveLeader = role; };
       ['pointerdown', 'wheel', 'touchstart'].forEach(ev => {
-        atrxEl.addEventListener(ev, () => { window._tvActiveLeader = 'atrx'; }, { passive: true });
+        node.addEventListener(ev, fn, { passive: true });
+        tvLeaderCleanup.push(() => node.removeEventListener(ev, fn));
       });
-    }
-    if (el) {
-      ['pointerdown', 'wheel', 'touchstart'].forEach(ev => {
-        el.addEventListener(ev, () => { window._tvActiveLeader = 'daily'; }, { passive: true });
-      });
-    }
+    };
+    _bindLeader(atrxEl, 'atrx');
+    _bindLeader(el, 'daily');
     tvChart.timeScale().subscribeVisibleLogicalRangeChange(r => {
       if (window._tvActiveLeader !== 'daily' || !atrxChart || !r) return;
       try { atrxChart.timeScale().setVisibleLogicalRange(r); } catch(_) {}
@@ -6209,8 +6213,10 @@ function mountTv() {
       return d0 + (d1 - d0) * frac;
     };
     if (wkEl) {
+      const _wkLeaderFn = () => { window._tvActiveLeader = 'wk'; };
       ['pointerdown', 'wheel', 'touchstart'].forEach(ev => {
-        wkEl.addEventListener(ev, () => { window._tvActiveLeader = 'wk'; }, { passive: true });
+        wkEl.addEventListener(ev, _wkLeaderFn, { passive: true });
+        tvLeaderCleanup.push(() => wkEl.removeEventListener(ev, _wkLeaderFn));
       });
     }
     tvChart.timeScale().subscribeVisibleLogicalRangeChange(r => {
