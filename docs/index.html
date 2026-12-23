@@ -5515,6 +5515,14 @@ function mountTv() {
       const distStr = (rsv.dist_pct != null && isFinite(Number(rsv.dist_pct))) ? `${Number(rsv.dist_pct)>=0?'+':''}${Number(rsv.dist_pct).toFixed(1)}%` : (rsv.above ? '> 21MA' : '< 21MA');
       mTags.push(`<span class="ch-micro-tag"><span>RS(21)</span><strong style="color:${rsv.above?'#34d39f':'#ff6b81'}">${rsv.above?'>':'<'} ${distStr}</strong></span>`);
     }
+    const rsArr = Array.isArray(ch.rs) ? ch.rs : [];
+    let lastRsVal = null;
+    for (let i = rsArr.length - 1; i >= 0; i--) {
+      if (rsArr[i] != null && isFinite(Number(rsArr[i]))) { lastRsVal = Number(rsArr[i]); break; }
+    }
+    if (lastRsVal != null) {
+      mTags.push(`<span class="ch-micro-tag" title="相對大盤比值（收盤價 / ^GSPC × 1000，與 RS/SPY 近似）"><span>RS / SPY</span><strong style="color:#34d39f">${lastRsVal.toFixed(2)}</strong></span>`);
+    }
     if (mTags.length) {
       microEl.innerHTML = mTags.join('');
       microEl.style.display = 'flex';
