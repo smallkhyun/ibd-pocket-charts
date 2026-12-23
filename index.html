@@ -2081,7 +2081,9 @@ function applyLiveQuotesToState(quotes, sess) {
       }
     }
   });
-  updated += recomputeIntradayFills(sess);
+  const fillsChanged = recomputeIntradayFills(sess);
+  updated += fillsChanged;
+  if (fillsChanged > 0) window._liveFillsChanged = true;
   const asof = String((STATE.snap && STATE.snap.as_of_date) || '');
   const isFreshReg = q => Boolean(q && Number(q.close) > 0 && (isReg || (q.date && asof && String(q.date) > asof)));
   if (STATE.wc) {
@@ -2121,7 +2123,7 @@ function applyLiveQuotesToState(quotes, sess) {
           updated++;
           if (tk === String(STATE.selTk || '').toUpperCase()) window._liveChartDirty = true;
         } else {
-          if (tk === String(STATE.selTk || '').toUpperCase() && Number(last[4]) !== px) window._liveChartDirty = true;
+          if (Number(last[4]) !== px || (Number(q.volume) > 0 && Number(last[5] || 0) !== qv)) updated++;
           if (hasRealO) last[1] = qo;
           last[2] = Math.max(Number(last[2] || 0), qh);
           last[3] = Number(last[3]) > 0 ? Math.min(Number(last[3]), ql) : ql;
@@ -2158,6 +2160,16 @@ function patchScrLiveDom(quotes, sess) {
       }
       chgEl.outerHTML = buildChgCellHtml(tk, curChg);
     }
+    const distEl = btn.querySelector('.c-dist');
+    if (distEl && fresh && Number(q.close) > 0) {
+      const piv = Number(btn.dataset.pivot || 0);
+      if (piv > 0) {
+        const d = +(((Number(q.close) - piv) / piv) * 100).toFixed(2);
+        const inZone = d >= -5 && d <= 2;
+        distEl.className = 'num c-dist ' + (d > 0 ? 'up' : (inZone ? 'blu' : 'mut'));
+        distEl.textContent = fmtPct(d);
+      }
+    }
     if (STATE.sparkMode === '1D' && STATE.liveIntraday[tk]) {
       const spEl = btn.querySelector('.scr-spark');
       const nextSp = buildSparkSvg(tk, null);
@@ -2169,27 +2181,59 @@ function patchScrLiveDom(quotes, sess) {
     }
   });
   const ls = STATE._liveSeries;
-  if (ls && !ls.isWeekly && ls.cs && tvChart) {
-    const q = quotes[String(ls.sym || '').toUpperCase()];
+  if (ls && ls.cs && tvChart) {
+    const tk = String(ls.sym || '').toUpperCase();
+    const q = quotes[tk];
     if (isFreshReg(q)) {
-      if (q.date && ls.lastTime && String(q.date) > ls.lastTime) {
+      if (!ls.isWeekly && q.date && ls.lastTime && String(q.date) > ls.lastTime) {
         requestAnimationFrame(mountTv);
         return;
       }
+      const ch = ((STATE.wc && STATE.wc.charts) || {})[tk] || (STATE.tmlCharts || {})[tk] || (_momoCharts || {})[tk] || (STATE.poolCharts || {})[tk];
+      const lastOhlc = (ch && Array.isArray(ch.ohlc) && ch.ohlc.length) ? ch.ohlc[ch.ohlc.length - 1] : null;
       const px = +Number(q.close).toFixed(2);
-      const canUseIdOpen = q.intradayType !== 'POST' && q.intradayType !== 'PRE';
-      const idArr = (canUseIdOpen && Array.isArray(q.intraday)) ? q.intraday.map(Number).filter(v => isFinite(v) && v > 0) : [];
-      const rawO = Number(q.open) > 0 ? Number(q.open) : (Number(q.regularMarketOpen) > 0 ? Number(q.regularMarketOpen) : (idArr.length ? idArr[0] : 0));
-      const o = rawO > 0 ? +rawO.toFixed(2) : px;
-      const h = Math.max(px, o, Number(q.high) > 0 ? +Number(q.high).toFixed(2) : px);
-      const l = Math.min(px, o, Number(q.low) > 0 ? +Number(q.low).toFixed(2) : px);
-      const t = (q.date && (!ls.lastTime || String(q.date) >= ls.lastTime)) ? q.date : ls.lastTime;
-      if (t) {
+      let o, h, l, v;
+      if (ls.isWeekly && ls.lastBar) {
+        o = ls.lastBar.open;
+        h = Math.max(ls.lastBar.high, px, lastOhlc ? Number(lastOhlc[2] || 0) : px);
+        l = Math.min(ls.lastBar.low, px, (lastOhlc && Number(lastOhlc[3]) > 0) ? Number(lastOhlc[3]) : px);
+        v = ls.lastBar.volume;
+      } else if (lastOhlc && lastOhlc.length >= 5) {
+        o = Number(lastOhlc[1]) > 0 ? +Number(lastOhlc[1]).toFixed(2) : px;
+        h = Math.max(px, o, Number(lastOhlc[2]) > 0 ? +Number(lastOhlc[2]).toFixed(2) : px);
+        l = Math.min(px, o, Number(lastOhlc[3]) > 0 ? +Number(lastOhlc[3]).toFixed(2) : px);
+        v = Number(lastOhlc[5] || q.volume || 0);
+      } else {
+        const canUseIdOpen = q.intradayType !== 'POST' && q.intradayType !== 'PRE';
+        const idArr = (canUseIdOpen && Array.isArray(q.intraday)) ? q.intraday.map(Number).filter(val => isFinite(val) && val > 0) : [];
+        const rawO = Number(q.open) > 0 ? Number(q.open) : (Number(q.regularMarketOpen) > 0 ? Number(q.regularMarketOpen) : (idArr.length ? idArr[0] : 0));
+        o = rawO > 0 ? +rawO.toFixed(2) : px;
+        h = Math.max(px, o, Number(q.high) > 0 ? +Number(q.high).toFixed(2) : px);
+        l = Math.min(px, o, Number(q.low) > 0 ? +Number(q.low).toFixed(2) : px);
+        v = Number(q.volume || 0);
+      }
+      const t = ls.isWeekly ? ls.lastTime : ((q.date && (!ls.lastTime || String(q.date) >= ls.lastTime)) ? q.date : ls.lastTime);
+      const prevKey = ls.lastKey || '';
+      const nextKey = `${t}|${o}|${h}|${l}|${px}|${v}`;
+      if (t && nextKey !== prevKey) {
         try {
           ls.cs.update({ time: t, open: o, high: h, low: l, close: px });
           ls.lastTime = t;
-          if (typeof ls.setHud === 'function') {
-            ls.setHud({ open: o, high: h, low: l, close: px, volume: Number(q.volume || 0) }, { close: ls.prevClose || o });
+          ls.lastKey = nextKey;
+          if (ls.lastBar) {
+            ls.lastBar.open = o; ls.lastBar.high = h; ls.lastBar.low = l; ls.lastBar.close = px;
+            if (!ls.isWeekly && v > 0) ls.lastBar.volume = v;
+          }
+          if (!ls.isWeekly && ls.vs && v > 0) {
+            const pc = ls.prevClose || o;
+            ls.vs.update({ time: t, value: v, color: px >= pc ? 'rgba(34,197,94,0.45)' : 'rgba(239,68,68,0.45)' });
+            if (ls.volBadge && ls.lastVm > 0) {
+              const volDiff = Math.round((v / ls.lastVm - 1) * 100);
+              ls.volBadge.innerHTML = `<div style="color:#eef2f7;">${fmtVol(v)}</div><div style="color:${volDiff>=0?'#38d39f':'#ff6b81'};">${volDiff>=0?'+':''}${volDiff}%</div>`;
+            }
+          }
+          if (!ls.hovering && typeof ls.setHud === 'function') {
+            ls.setHud({ open: o, high: h, low: l, close: px, volume: v }, { close: ls.prevClose || o });
           }
           if (typeof STATE.syncOverlays === 'function') STATE.syncOverlays();
         } catch(_) {}
@@ -2222,16 +2266,17 @@ async function fetchCfLiveQuotes(isManual) {
       else if (sess === 'POST') el.innerHTML = `<span class="ls-dot warn"></span>盤後即時 ${_cfLiveLastOk}`;
       else if (n > 0) el.innerHTML = `<span class="ls-dot"></span>休盤補齊 ${_cfLiveLastOk}`;
     }
-    if (n > 0 || window._liveChartDirty) {
+    if (n > 0 || window._liveChartDirty || window._liveFillsChanged) {
       const needChartRemount = !!window._liveChartDirty;
+      const fillsChanged = !!window._liveFillsChanged;
       window._liveChartDirty = false;
+      window._liveFillsChanged = false;
       if (typeof updateHeader === 'function') updateHeader();
       if (STATE.tab === 'pos' && typeof renderPos === 'function') renderPos();
       else if (STATE.tab === 'ord' && typeof renderOrd === 'function') renderOrd();
       else if (STATE.tab === 'war' && typeof renderWar === 'function') renderWar();
       else if (STATE.tab === 'scr') {
-        const sortingLive = Array.isArray(STATE.scrSorts) && STATE.scrSorts.some(s => s.key === 'ext' || s.key === 'chg' || s.key === 'dist');
-        if ((sortingLive || STATE.scrPool === 'pos') && typeof renderScr === 'function') renderScr();
+        if (fillsChanged && STATE.scrPool === 'pos' && typeof renderScr === 'function') renderScr();
         else {
           patchScrLiveDom(quotes, sess);
           if (needChartRemount && typeof mountTv === 'function') requestAnimationFrame(mountTv);
@@ -3304,12 +3349,12 @@ function renderScr() {
     const dispClose = (lq && Number(lq.close) > 0) ? Number(lq.close) : x.close;
     const dispChg = (lq && lq.chgPct != null && isFinite(Number(lq.chgPct))) ? Number(lq.chgPct) : x.chg;
     const dispDist = (lq && Number(lq.close) > 0 && Number(x.pivot) > 0) ? +(((Number(lq.close) - Number(x.pivot)) / Number(x.pivot)) * 100).toFixed(2) : x.dist;
-    return `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}${actOpenCls}" data-sym="${x.sym}"${isCustomWl && x.secId ? ` data-wl-sec="${x.secId}" title="滑鼠左鍵長按拖曳／手機長按可移至其他分區"` : ''} onclick="selectScrTk('${x.sym}');">
+    return `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}${actOpenCls}" data-sym="${x.sym}" data-pivot="${x.pivot||0}"${isCustomWl && x.secId ? ` data-wl-sec="${x.secId}" title="滑鼠左鍵長按拖曳／手機長按可移至其他分區"` : ''} onclick="selectScrTk('${x.sym}');">
     ${actBtn}
     <div class="sym-spark-cell"><div class="sym-info"><div class="sym"><span class="sym-tap" onclick="toggleSymAct(event,'${x.sym}')">${x.sym}</span><span class="rs-pill m12" title="RS(12M)">${isFinite(Number(x.rs))?Math.round(Number(x.rs)):x.rs}</span><span class="rs-pill" title="RS(1M)">${isFinite(Number(x.rs1m))?Math.round(Number(x.rs1m)):x.rs1m}</span>${rsDotHtml(x.sym, x.rsDot)}</div><div class="ind">${isTml||isCustomWl ? x.ind : `${x.ind}${x.dt ? ' · ' + x.dt : ''}`}</div></div>${buildSparkSvg(x.sym, x.spark)}</div>
     ${buildPxCellHtml(x.sym, dispClose)}
     ${buildChgCellHtml(x.sym, dispChg)}
-    <div class="num ${dispDist==null?'mut':(dispDist>0?'up':(inZone(dispDist)?'blu':'mut'))}">${dispDist==null?'—':fmtPct(dispDist)}</div>
+    <div class="num c-dist ${dispDist==null?'mut':(dispDist>0?'up':(inZone(dispDist)?'blu':'mut'))}">${dispDist==null?'—':fmtPct(dispDist)}</div>
   </button>`;
   };
 
@@ -4730,7 +4775,7 @@ function mountTv() {
     priceLineVisible:true, priceLineWidth:1, priceLineStyle:LWC.LineStyle.Dotted, lastValueVisible:true,
   });
   cs.setData(viewBars.map(b => ({ time:b.time, open:b.open, high:b.high, low:b.low, close:b.close })));
-  STATE._liveSeries = { sym: x.sym, isWeekly, cs, lastTime: lastBar ? lastBar.time : '', prevClose: viewBars.length >= 2 ? viewBars[viewBars.length - 2].close : (lastBar ? lastBar.open : 0), setHud, atrPct };
+  STATE._liveSeries = { sym: x.sym, isWeekly, cs, vs: null, volBadge, lastVm: 0, lastBar, lastTime: lastBar ? lastBar.time : '', lastKey: '', hovering: false, prevClose: viewBars.length >= 2 ? viewBars[viewBars.length - 2].close : (lastBar ? lastBar.open : 0), setHud, atrPct };
   if (x.pivot > 0) {
     cs.createPriceLine({ price:x.pivot, color:'#f8fafc', lineWidth:1, lineStyle:LWC.LineStyle.Dashed, axisLabelVisible:true, title:'' });
     bpTag.textContent = (STATE.scrPool === 'pos' && !x.isPending) ? '均價' : (x.isPending ? '買入' : '買點');
@@ -4801,6 +4846,7 @@ function mountTv() {
   }
 
   const lastVm = lastBar.volMa50 || lastBar.volume || 1;
+  if (STATE._liveSeries) { STATE._liveSeries.vs = vs; STATE._liveSeries.lastVm = lastVm; }
   const volDiff = Math.round((lastBar.volume / lastVm - 1) * 100);
   volBadge.innerHTML = `<div style="color:#eef2f7;">${fmtVol(lastBar.volume)}</div><div style="color:${volDiff>=0?'#38d39f':'#ff6b81'};">${volDiff>=0?'+':''}${volDiff}%</div>`;
   volBadge.style.display = 'block';
@@ -5096,6 +5142,7 @@ function mountTv() {
   }
   tvChart.subscribeCrosshairMove(param => {
     if (!param || !param.time) {
+      if (STATE._liveSeries) STATE._liveSeries.hovering = false;
       setHud(lastBar, viewBars[viewBars.length-2]);
       if (atrxByTime) {
         const lv = lastBar ? atrxByTime.get(lastBar.time) : null;
@@ -5103,6 +5150,7 @@ function mountTv() {
       }
       return;
     }
+    if (STATE._liveSeries) STATE._liveSeries.hovering = true;
     const idx = byTime.get(param.time);
     if (idx !== undefined) setHud(viewBars[idx], idx > 0 ? viewBars[idx-1] : null);
     if (atrxByTime && atrxByTime.has(param.time)) setAtrxHud(atrxByTime.get(param.time));
