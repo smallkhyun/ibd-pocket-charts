@@ -5214,11 +5214,12 @@ function resampleWeekly(bars) {
     const dt = new Date(b.time + 'T00:00:00Z');
     dt.setUTCDate(dt.getUTCDate() - ((dt.getUTCDay()+6)%7));
     const wk = dt.toISOString().slice(0,10);
-    if (!map.has(wk)) map.set(wk, { time:wk, open:b.open, high:b.high, low:b.low, close:b.close, volume:b.volume, rs:b.rs, rsDot:b.rsDot, volMa50:b.volMa50 });
+    if (!map.has(wk)) map.set(wk, { time:wk, open:b.open, high:b.high, low:b.low, close:b.close, volume:b.volume, rs:b.rs, rsDot:b.rsDot, volMa50:b.volMa50, sma200:b.sma200 });
     else {
       const g = map.get(wk);
       g.high = Math.max(g.high, b.high); g.low = Math.min(g.low, b.low);
       g.close = b.close; g.volume += b.volume; g.rs = b.rs;
+      if (b.sma200 != null) g.sma200 = b.sma200;
       if (b.rsDot === 'RSNHBP' || (b.rsDot === 'RSNH' && !g.rsDot)) g.rsDot = b.rsDot;
     }
   });
@@ -5479,7 +5480,7 @@ function mountTv() {
   (ch.rs_dots || []).forEach(d => { if (Array.isArray(d)) dotMap[d[0]] = d[1]; });
   const allBars = ch.ohlc.map((b, i) => ({
     time: b[0], open: b[1], high: b[2], low: b[3], close: b[4], volume: b[5],
-    ema9: (ch.ema9||[])[i], ema21: (ch.ema21||[])[i], sma50: (ch.sma50||[])[i],
+    ema9: (ch.ema9||[])[i], ema21: (ch.ema21||[])[i], sma50: (ch.sma50||[])[i], sma200: (ch.sma200||[])[i],
     volMa50: (ch.vol_ma50||[])[i], rs: (ch.rs||[])[i],
     rsDot: dotMap[i] === 2 ? 'RSNHBP' : (dotMap[i] === 1 ? 'RSNH' : null),
   }));
@@ -5584,8 +5585,10 @@ function mountTv() {
           if (sma10Pts.length) tvWkChart.addLineSeries({ color:'#f59e0b', lineWidth:2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(sma10Pts);
         }
         if (STATE.showMa200 !== false) {
-          const sma40Pts = calcSmaPts(wkBars, 40);
-          if (sma40Pts.length) tvWkChart.addLineSeries({ color:'#94a3b8', lineWidth:1.2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(sma40Pts);
+          const sma200WkPts = wkBars.some(b => b.sma200 != null)
+            ? wkBars.filter(b => b.sma200 != null).map(b => ({ time:b.time, value:b.sma200 }))
+            : calcSmaPts(wkBars, 40);
+          if (sma200WkPts.length) tvWkChart.addLineSeries({ color:'#94a3b8', lineWidth:1.2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(sma200WkPts);
         }
         const wRsPts = STATE.showRs !== false ? wkBars.filter(b => b.rs != null).map(b => ({ time:b.time, value:b.rs })) : [];
         if (wRsPts.length) {
@@ -5702,7 +5705,9 @@ function mountTv() {
       if (pts.length) tvChart.addLineSeries({ color:col, lineWidth:lw, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(pts);
     });
     if (STATE.showMa200 !== false) {
-      const sma200Pts = calcSmaPts(viewBars, 200);
+      const sma200Pts = viewBars.some(b => b.sma200 != null)
+        ? viewBars.filter(b => b.sma200 != null).map(b => ({ time:b.time, value:b.sma200 }))
+        : calcSmaPts(viewBars, 200);
       if (sma200Pts.length) tvChart.addLineSeries({ color:'#94a3b8', lineWidth:1.2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(sma200Pts);
     }
   } else {
@@ -5711,8 +5716,10 @@ function mountTv() {
       if (pts.length) tvChart.addLineSeries({ color:'#f59e0b', lineWidth:2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(pts);
     }
     if (STATE.showMa200 !== false) {
-      const sma40Pts = calcSmaPts(viewBars, 40);
-      if (sma40Pts.length) tvChart.addLineSeries({ color:'#94a3b8', lineWidth:1.2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(sma40Pts);
+      const sma200WkPts = viewBars.some(b => b.sma200 != null)
+        ? viewBars.filter(b => b.sma200 != null).map(b => ({ time:b.time, value:b.sma200 }))
+        : calcSmaPts(viewBars, 40);
+      if (sma200WkPts.length) tvChart.addLineSeries({ color:'#94a3b8', lineWidth:1.2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(sma200WkPts);
     }
   }
 
@@ -6072,19 +6079,25 @@ function mountTv() {
     if (atrxMarks.length) atrxSeries.setMarkers(atrxMarks);
     atrxChart.timeScale().setVisibleLogicalRange({ from:Math.max(-1, viewBars.length - visCount - 1), to:viewBars.length - 1 + rightPad });
 
-    // Bi-directional timeScale sync between main K-line chart and ATRX sub-pane
-    let _syncLock = false;
+    // One-leader-at-a-time timeScale sync (prevents async feedback loop / scale drift when dragging)
+    window._tvActiveLeader = null;
+    if (atrxEl) {
+      ['pointerdown', 'wheel', 'touchstart'].forEach(ev => {
+        atrxEl.addEventListener(ev, () => { window._tvActiveLeader = 'atrx'; }, { passive: true });
+      });
+    }
+    if (el) {
+      ['pointerdown', 'wheel', 'touchstart'].forEach(ev => {
+        el.addEventListener(ev, () => { window._tvActiveLeader = 'daily'; }, { passive: true });
+      });
+    }
     tvChart.timeScale().subscribeVisibleLogicalRangeChange(r => {
-      if (_syncLock || !atrxChart || !r) return;
-      _syncLock = true;
+      if (window._tvActiveLeader !== 'daily' || !atrxChart || !r) return;
       try { atrxChart.timeScale().setVisibleLogicalRange(r); } catch(_) {}
-      _syncLock = false;
     });
     atrxChart.timeScale().subscribeVisibleLogicalRangeChange(r => {
-      if (_syncLock || !tvChart || !r) return;
-      _syncLock = true;
+      if (window._tvActiveLeader !== 'atrx' || !tvChart || !r) return;
       try { tvChart.timeScale().setVisibleLogicalRange(r); scheduleSyncOverlays(); } catch(_) {}
-      _syncLock = false;
     });
     atrxChart.subscribeCrosshairMove(param => {
       if (!param || !param.time) { setAtrxHud(lastAtrxObj ? lastAtrxObj.val : null); return; }
@@ -6147,21 +6160,13 @@ function mountTv() {
       const d1 = pick(i1);
       return d0 + (d1 - d0) * frac;
     };
-    let _tsSyncLock = false;
-    let _dualMountSettling = true;
-    const _clearDualSettle = () => { _dualMountSettling = false; };
-    setTimeout(_clearDualSettle, 350);
-    if (el) {
-      el.addEventListener('pointerdown', _clearDualSettle, { once: true, passive: true });
-      el.addEventListener('wheel', _clearDualSettle, { once: true, passive: true });
-    }
     if (wkEl) {
-      wkEl.addEventListener('pointerdown', _clearDualSettle, { once: true, passive: true });
-      wkEl.addEventListener('wheel', _clearDualSettle, { once: true, passive: true });
+      ['pointerdown', 'wheel', 'touchstart'].forEach(ev => {
+        wkEl.addEventListener(ev, () => { window._tvActiveLeader = 'wk'; }, { passive: true });
+      });
     }
     tvChart.timeScale().subscribeVisibleLogicalRangeChange(r => {
-      if (_dualMountSettling || _tsSyncLock || !tvWkChart || !r) return;
-      _tsSyncLock = true;
+      if (window._tvActiveLeader !== 'daily' || !tvWkChart || !r) return;
       try {
         const wFrom = _mapDailyToWk(r.from);
         const wTo = _mapDailyToWk(r.to);
@@ -6169,11 +6174,21 @@ function mountTv() {
           tvWkChart.timeScale().setVisibleLogicalRange({ from: wFrom, to: wTo });
         }
       } catch(_) {}
-      _tsSyncLock = false;
     });
+    if (atrxChart) {
+      atrxChart.timeScale().subscribeVisibleLogicalRangeChange(r => {
+        if (window._tvActiveLeader !== 'atrx' || !tvWkChart || !r) return;
+        try {
+          const wFrom = _mapDailyToWk(r.from);
+          const wTo = _mapDailyToWk(r.to);
+          if (isFinite(wFrom) && isFinite(wTo) && wTo > wFrom) {
+            tvWkChart.timeScale().setVisibleLogicalRange({ from: wFrom, to: wTo });
+          }
+        } catch(_) {}
+      });
+    }
     tvWkChart.timeScale().subscribeVisibleLogicalRangeChange(r => {
-      if (_dualMountSettling || _tsSyncLock || !tvChart || !r) return;
-      _tsSyncLock = true;
+      if (window._tvActiveLeader !== 'wk' || !tvChart || !r) return;
       try {
         const dFrom = _mapWkToDaily(r.from, false);
         const dTo = _mapWkToDaily(r.to, true);
@@ -6185,7 +6200,6 @@ function mountTv() {
           scheduleSyncOverlays();
         }
       } catch(_) {}
-      _tsSyncLock = false;
     });
   }
     tvChart.subscribeCrosshairMove(param => {

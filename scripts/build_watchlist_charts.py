@@ -435,13 +435,13 @@ def main() -> None:
 
     # Download benchmark ^GSPC for RS line (shared daily Bar Store)
     from scripts.bar_store import fetch_yf_close_series
-    bench_close = fetch_yf_close_series(yf, "^GSPC", period="15mo", auto_adjust=False)
+    bench_close = fetch_yf_close_series(yf, "^GSPC", period="2y", auto_adjust=False)
 
     # Download tickers in batches of 35
     updated = 0
     for start in range(0, len(all_syms), 35):
         batch = all_syms[start : start + 35]
-        df = yf.download(batch, period="15mo", interval="1d", auto_adjust=False, group_by="ticker", threads=True, progress=False)
+        df = yf.download(batch, period="2y", interval="1d", auto_adjust=False, group_by="ticker", threads=True, progress=False)
         if df is None or df.empty:
             continue
         try:
@@ -482,9 +482,11 @@ def main() -> None:
                         for dt, r in sub.iterrows()
                     ]
                     if full_bars:
-                        save_ohlcv_bars(sym, full_bars, period="15mo", auto_adjust=False)
+                        save_ohlcv_bars(sym, full_bars, period="2y", auto_adjust=False)
                 except Exception:
                     pass
+                closes_full = [round(float(r["Close"]), 2) for _, r in sub.iterrows()]
+                sma200_full = _sma(closes_full, 200)
                 sub = sub.tail(MAX_BARS)
                 ohlc = []
                 closes = []
@@ -506,6 +508,7 @@ def main() -> None:
                 ema9 = _ema(closes, 9)
                 ema21 = _ema(closes, 21)
                 sma50 = _sma(closes, 50)
+                sma200 = sma200_full[-len(ohlc):]
                 vol_ma50 = [int(round(v)) if v is not None else None for v in _sma(vols, 50)]
 
                 # Rolling 252-day DRSNH / DRSNHP: 1=RSNH (RS & High new 52W high), 2=RSNHBP (RS new 52W high before Price High)
@@ -531,6 +534,7 @@ def main() -> None:
                 entry["ema9"] = ema9
                 entry["ema21"] = ema21
                 entry["sma50"] = sma50
+                entry["sma200"] = sma200
                 entry["vol_ma50"] = vol_ma50
                 entry["rs"] = rs_raw
                 entry["rs_dots"] = rs_dots
