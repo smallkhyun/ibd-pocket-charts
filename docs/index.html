@@ -2461,7 +2461,7 @@ function patchScrLiveDom(quotes, sess) {
             ls.vs.update({ time: t, value: v, color: px >= pc ? 'rgba(34,197,94,0.45)' : 'rgba(239,68,68,0.45)' });
             if (ls.volBadge && ls.lastVm > 0) {
               const volDiff = Math.round((v / ls.lastVm - 1) * 100);
-              ls.volBadge.innerHTML = `<div style="color:#eef2f7;">${fmtVol(v)}</div><div style="color:${volDiff>=0?'#38d39f':'#ff6b81'};">較50日均量 ${volDiff>=0?'+':''}${volDiff}%</div>`;
+              ls.volBadge.innerHTML = `<div style="color:#eef2f7;">${fmtVol(v)}</div><div style="color:${volDiff>=0?'#38d39f':'#ff6b81'};">${volDiff>=0?'+':''}${volDiff}%</div>`;
             }
           }
           if (!ls.hovering && typeof ls.setHud === 'function') {
@@ -5836,7 +5836,7 @@ function mountTv() {
   const lastVm = lastBar.volMa50 || lastBar.volume || 1;
   if (STATE._liveSeries) { STATE._liveSeries.vs = vs; STATE._liveSeries.lastVm = lastVm; }
   const volDiff = Math.round((lastBar.volume / lastVm - 1) * 100);
-  volBadge.innerHTML = `<div style="color:#eef2f7;">${fmtVol(lastBar.volume)}</div><div style="color:${volDiff>=0?'#38d39f':'#ff6b81'};">較50日均量 ${volDiff>=0?'+':''}${volDiff}%</div>`;
+  volBadge.innerHTML = `<div style="color:#eef2f7;">${fmtVol(lastBar.volume)}</div><div style="color:${volDiff>=0?'#38d39f':'#ff6b81'};">${volDiff>=0?'+':''}${volDiff}%</div>`;
   volBadge.style.display = 'block';
 
   // Map historical earnings dates (from fundamentals.json) onto visible viewBars
@@ -9029,7 +9029,7 @@ function renderMomoChart(sym) {
   if (volBadge && last) {
     const lastVm = last.volMa50 || last.volume || 1;
     const volDiff = Math.round((last.volume / lastVm - 1) * 100);
-    volBadge.innerHTML = `<div style="color:#eef2f7;">${fmtVol(last.volume)}</div><div style="color:${volDiff>=0?'#38d39f':'#ff6b81'};">較50日均量 ${volDiff>=0?'+':''}${volDiff}%</div>`;
+    volBadge.innerHTML = `<div style="color:#eef2f7;">${fmtVol(last.volume)}</div><div style="color:${volDiff>=0?'#38d39f':'#ff6b81'};">${volDiff>=0?'+':''}${volDiff}%</div>`;
     volBadge.style.display = 'block';
   }
   const addMa = (key, color, w) => {
