@@ -1718,7 +1718,7 @@
 </div>
 
 <script>
-const BUILD_REV = '467-freeze-final-ui-rmv';
+const BUILD_REV = '468-rmv-dots-10-5';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -4115,6 +4115,7 @@ function renderScr() {
           <div class="v2-tv-rs-tip" id="rsTip"></div>
           <div class="v2-tv-atrx-tag" id="atrxTag"></div>
           <div class="v2-tv-vol-badge" id="volBadge"></div>
+          <div id="rmvTip" style="display:none;position:absolute;bottom:32px;left:10px;z-index:6;pointer-events:none;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:4px;background:rgba(9,15,28,0.88);border:1px solid rgba(56,189,248,0.35);color:#cbd5e1;font-variant-numeric:tabular-nums;"></div>
           <div class="tv-al-corner">
             <button type="button" class="tv-al-btn on" id="btnAuto" onclick="event.stopPropagation();tvAuto();">A</button>
             <button type="button" class="tv-al-btn ${STATE.isLog?'on':''}" id="btnLog" onclick="event.stopPropagation();tvToggleLog();">L</button>
@@ -5473,6 +5474,7 @@ function mountTv() {
   if (atrxEl) atrxEl.innerHTML = ''; if (atrxHud) atrxHud.innerHTML = ''; if (atrxTbl) atrxTbl.innerHTML = '';
   if (atrxTag) { atrxTag.innerHTML = ''; atrxTag.style.display = 'none'; }
   if (addBpTag) addBpTag.style.display = 'none';
+  const rmvTipEl = document.getElementById('rmvTip'); if (rmvTipEl) rmvTipEl.style.display = 'none';
   bpTag.style.display = slTag.style.display = rsTip.style.display = volBadge.style.display = 'none';
   if (!ch || !ch.ohlc || !ch.ohlc.length) {
     if (atrxWrap) atrxWrap.classList.add('hidden');
@@ -5514,28 +5516,53 @@ function mountTv() {
     }
     return out;
   };
+  // Adaptive RMV mode/active/series (ATR21 > 5%, IPO < 15d, or 15d gap >= 6% => RMV5; else RMV15)
+  const _allN = allBars.length;
+  const _lastAllB = _allN ? allBars[_allN - 1] : null;
+  let _atr21ForRmv = (ch.atr21_pct != null && isFinite(Number(ch.atr21_pct))) ? Number(ch.atr21_pct) : null;
+  if (_atr21ForRmv == null && _allN >= 2 && _lastAllB && _lastAllB.close > 0) {
+    const trs = [];
+    for (let i = 0; i < _allN; i++) {
+      const hi = Number(allBars[i].high), lo = Number(allBars[i].low);
+      if (i === 0) trs.push(hi - lo);
+      else { const pc = Number(allBars[i - 1].close); trs.push(Math.max(hi - lo, Math.abs(hi - pc), Math.abs(lo - pc))); }
+    }
+    const wTr = trs.slice(-21);
+    _atr21ForRmv = (wTr.reduce((a, b) => a + b, 0) / wTr.length) / _lastAllB.close * 100;
+  }
+  let _rmvMode = (ch.rmv_mode === 'RMV5' || ch.rmv_mode === 'RMV15') ? ch.rmv_mode : null;
+  if (!_rmvMode) {
+    let hasGap15 = false;
+    for (let i = Math.max(1, _allN - 15); i < _allN; i++) {
+      const pc = Number(allBars[i - 1].close), op = Number(allBars[i].open);
+      if (pc > 0 && Math.abs(op / pc - 1) >= 0.06) { hasGap15 = true; break; }
+    }
+    _rmvMode = ((_atr21ForRmv != null && _atr21ForRmv > 5) || _allN < 15 || hasGap15) ? 'RMV5' : 'RMV15';
+  }
+  const _rmvWin = _rmvMode === 'RMV5' ? 5 : 15;
+  let _rmvSeries = (Array.isArray(ch.rmv_series) && ch.rmv_series.length === _allN) ? ch.rmv_series : null;
+  if (!_rmvSeries) {
+    const rngs = allBars.map(b => Number(b.close) > 0 ? (Number(b.high) - Number(b.low)) / Number(b.close) * 100 : null);
+    _rmvSeries = rngs.map((_, i) => {
+      if (i + 1 < _rmvWin) return null;
+      const seg = rngs.slice(i - _rmvWin + 1, i + 1).filter(v => v != null && isFinite(v));
+      return seg.length ? Number((seg.reduce((a, b) => a + b, 0) / seg.length).toFixed(2)) : null;
+    });
+  }
+  let _rmvActive = (ch.rmv_active != null && isFinite(Number(ch.rmv_active))) ? Number(ch.rmv_active) : null;
+  if (_rmvActive == null) {
+    const lastR = _rmvSeries.length ? _rmvSeries[_rmvSeries.length - 1] : null;
+    if (lastR != null && isFinite(Number(lastR))) _rmvActive = Number(lastR);
+  }
+  const _rmvByTime = new Map();
+  for (let i = 0; i < _allN; i++) {
+    const v = _rmvSeries[i];
+    if (v != null && isFinite(Number(v))) _rmvByTime.set(allBars[i].time, Number(v));
+  }
   const microEl = document.getElementById('chMicroRow');
   if (microEl && window.innerWidth < 860) {
     microEl.style.display = 'none';
   } else if (microEl) {
-    const _n = allBars.length;
-    const _lastB = _n ? allBars[_n - 1] : null;
-    let atr21Val = (ch.atr21_pct != null && isFinite(Number(ch.atr21_pct))) ? Number(ch.atr21_pct) : null;
-    if (atr21Val == null && _n >= 2 && _lastB && _lastB.close > 0) {
-      const trs = [];
-      for (let i = 0; i < _n; i++) {
-        const hi = Number(allBars[i].high), lo = Number(allBars[i].low);
-        if (i === 0) trs.push(hi - lo);
-        else { const pc = Number(allBars[i - 1].close); trs.push(Math.max(hi - lo, Math.abs(hi - pc), Math.abs(lo - pc))); }
-      }
-      const wTr = trs.slice(-21);
-      atr21Val = (wTr.reduce((a, b) => a + b, 0) / wTr.length) / _lastB.close * 100;
-    }
-    let rmv5Val = (ch.rmv5 != null && isFinite(Number(ch.rmv5))) ? Number(ch.rmv5) : null;
-    if (rmv5Val == null && _n >= 5) {
-      const rngs5 = allBars.slice(-5).filter(b => Number(b.close) > 0).map(b => (Number(b.high) - Number(b.low)) / Number(b.close) * 100);
-      if (rngs5.length) rmv5Val = rngs5.reduce((a, b) => a + b, 0) / rngs5.length;
-    }
     let rsv = (ch.rs_vs_21ma && typeof ch.rs_vs_21ma.above === 'boolean') ? ch.rs_vs_21ma : null;
     if (!rsv) {
       const rsValid = allBars.map(b => b.rs).filter(v => v != null && isFinite(Number(v))).map(Number);
@@ -5547,12 +5574,13 @@ function mountTv() {
       }
     }
     const mTags = [];
-    if (atr21Val != null && isFinite(atr21Val)) {
-      mTags.push(`<span class="ch-micro-tag"><span>ATR21</span><strong style="color:#38bdf8">${atr21Val.toFixed(1)}%</strong></span>`);
+    if (_atr21ForRmv != null && isFinite(_atr21ForRmv)) {
+      mTags.push(`<span class="ch-micro-tag"><span>ATR21</span><strong style="color:#38bdf8">${_atr21ForRmv.toFixed(1)}%</strong></span>`);
     }
-    if (rmv5Val != null && isFinite(rmv5Val)) {
-      const rmvCol = rmv5Val < 8 ? '#34d39f' : '#e2e8f0';
-      mTags.push(`<span class="ch-micro-tag" title="5日相對量測波動度（&lt; 8 為極致壓縮）"><span>RMV5</span><strong style="color:${rmvCol}">${rmv5Val.toFixed(2)}</strong></span>`);
+    if (_rmvActive != null && isFinite(_rmvActive)) {
+      const rmvCol = _rmvActive < 5 ? '#38bdf8' : (_rmvActive < 10 ? '#94c5df' : '#e2e8f0');
+      const rmvDesc = _rmvMode === 'RMV5' ? '5日相對量測波動度（&lt;10 壓縮雷達、&lt;5 極致壓縮）' : '15日相對量測波動度（&lt;10 壓縮雷達、&lt;5 極致壓縮）';
+      mTags.push(`<span class="ch-micro-tag" title="${rmvDesc}"><span>${_rmvMode}</span><strong style="color:${rmvCol}">${_rmvActive.toFixed(2)}</strong></span>`);
     }
     if (rsv && typeof rsv.above === 'boolean') {
       const distStr = (rsv.dist_pct != null && isFinite(Number(rsv.dist_pct))) ? `${Number(rsv.dist_pct)>=0?'+':''}${Number(rsv.dist_pct).toFixed(1)}%` : (rsv.above ? '21MA上' : '21MA下');
@@ -5843,6 +5871,43 @@ function mountTv() {
   }));
   const vmPts = viewBars.filter(b => b.volMa50 > 0).map(b => ({ time:b.time, value:b.volMa50 }));
   if (vmPts.length) tvChart.addLineSeries({ color:'#38bdf8', lineWidth:1.2, priceScaleId:'vol', priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(vmPts);
+
+  // Daily-only two-tier subtle RMV compression dots (5..10 semi-transparent, <5 solid bright, >=10 none)
+  if (!isWeekly && _rmvByTime.size) {
+    const rmvMarkers = [];
+    const rmvBasePts = [];
+    viewBars.forEach(b => {
+      rmvBasePts.push({ time: b.time, value: 0 });
+      const rv = _rmvByTime.get(b.time);
+      if (rv != null && rv < 10) {
+        rmvMarkers.push({
+          time: b.time,
+          position: 'inBar',
+          color: rv < 5 ? '#38bdf8' : 'rgba(56,189,248,0.38)',
+          shape: 'circle',
+          size: rv < 5 ? 0.55 : 0.42,
+        });
+      }
+    });
+    if (rmvMarkers.length) {
+      const rmvS = tvChart.addLineSeries({
+        color: 'rgba(0,0,0,0)',
+        lineWidth: 1,
+        priceScaleId: 'rmv',
+        priceLineVisible: false,
+        lastValueVisible: false,
+        crosshairMarkerVisible: false,
+        autoscaleInfoProvider: () => ({ priceRange: { minValue: -1, maxValue: 1 } }),
+      });
+      const isMobRmv = window.innerWidth < 860;
+      tvChart.priceScale('rmv').applyOptions({
+        scaleMargins: { top: isMobRmv ? 0.82 : 0.74, bottom: isMobRmv ? 0.15 : 0.22 },
+        visible: false,
+      });
+      rmvS.setData(rmvBasePts);
+      rmvS.setMarkers(rmvMarkers);
+    }
+  }
 
   // MarketSurge Pattern Recognition v2.24 overlay
   const chPat = document.getElementById('chPat');
@@ -6192,6 +6257,14 @@ function mountTv() {
     atrxChart.subscribeCrosshairMove(param => {
       if (!param || !param.time) { setAtrxHud(lastAtrxObj ? lastAtrxObj.val : null); return; }
       if (atrxByTime && atrxByTime.has(param.time)) setAtrxHud(atrxByTime.get(param.time));
+    if (rmvTipEl && !isWeekly && _rmvByTime.has(param.time)) {
+      const rv = _rmvByTime.get(param.time);
+      const rc = rv < 5 ? '#38bdf8' : (rv < 10 ? '#94c5df' : '#94a3b8');
+      rmvTipEl.innerHTML = `${_rmvMode}: <strong style="color:${rc}">${rv.toFixed(2)}</strong>`;
+      rmvTipEl.style.display = 'block';
+    } else if (rmvTipEl) {
+      rmvTipEl.style.display = 'none';
+    }
     });
     if (typeof ResizeObserver !== 'undefined') {
       atrxRo = new ResizeObserver(() => {
@@ -6302,6 +6375,7 @@ function mountTv() {
         const lv = lastBar ? atrxByTime.get(lastBar.time) : null;
         setAtrxHud(lv != null ? lv : null);
       }
+      if (rmvTipEl) rmvTipEl.style.display = 'none';
       return;
     }
     if (STATE._liveSeries) STATE._liveSeries.hovering = true;
