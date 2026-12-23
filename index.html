@@ -1622,7 +1622,7 @@
 </div>
 
 <script>
-const BUILD_REV = '460-scr-live-scroll-sync';
+const BUILD_REV = '461-live-quote-gte-fix';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -2164,6 +2164,10 @@ function getStockStaticAsOf(tk) {
       if (Array.isArray(last) && last[0]) return String(last[0]);
     }
   }
+  if (typeof getWebsiteDataDates === 'function') {
+    const dt = getWebsiteDataDates();
+    if (dt && dt.marketDataDate) return String(dt.marketDataDate);
+  }
   return String((STATE.snap && STATE.snap.as_of_date) || '');
 }
 function isFreshLiveRegQuote(tk, q, sess) {
@@ -2171,7 +2175,7 @@ function isFreshLiveRegQuote(tk, q, sess) {
   if (sess === 'REGULAR') return true;
   if (!q.date) return false;
   const refDate = getStockStaticAsOf(tk);
-  return Boolean(!refDate || String(q.date) > refDate);
+  return Boolean(!refDate || String(q.date) >= refDate);
 }
 function applyLiveQuotesToState(quotes, sess) {
   if (!quotes) return 0;
@@ -2240,7 +2244,7 @@ function applyLiveQuotesToState(quotes, sess) {
       const last = ch.ohlc[ch.ohlc.length - 1];
       if (!Array.isArray(last) || last.length < 5) return;
       const chRefDate = ch._staticLastDate ? String(ch._staticLastDate) : String(last[0] || '');
-      const chFresh = Boolean(isReg || (q.date && (!chRefDate || String(q.date) > chRefDate)));
+      const chFresh = Boolean(isReg || (q.date && (!chRefDate || String(q.date) >= chRefDate)));
       if (!chFresh) return;
       if (!ch._staticLastDate && last[0]) ch._staticLastDate = String(last[0]);
       const qv = Number(q.volume) > 0 ? Number(q.volume) : Number(last[5] || 0);
@@ -4833,6 +4837,9 @@ async function loadMomoChartsFor(sym) {
   }
   _momoChartsPending = fetchJson('data/momo_charts.json', null).then(res => {
     _momoCharts = (res && res.charts) ? res.charts : {};
+    if (STATE.liveQuotes && Object.keys(STATE.liveQuotes).length) {
+      applyLiveQuotesToState(STATE.liveQuotes, getUsMarketSession());
+    }
   }).catch(() => {
     _momoCharts = {};
   }).finally(() => {
@@ -4853,6 +4860,9 @@ async function loadPoolShardFor(sym) {
     if (res && res.charts) {
       Object.assign(STATE.poolCharts, res.charts);
       STATE.poolShardsLoaded[key] = true;
+      if (STATE.liveQuotes && Object.keys(STATE.liveQuotes).length) {
+        applyLiveQuotesToState(STATE.liveQuotes, getUsMarketSession());
+      }
     } else {
       STATE.poolShardsFailed = STATE.poolShardsFailed || {};
       STATE.poolShardsFailed[key] = Date.now();
