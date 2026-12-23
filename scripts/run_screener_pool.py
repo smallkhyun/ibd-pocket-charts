@@ -543,23 +543,28 @@ def _build_pool_chart_entry(
     s50_s = sma50_all[sl:]
     vm50_s = vma50_all[sl:]
 
-    # Normalized RS line vs ^GSPC
-    b_vals: list[float] = []
-    last_b = 1.0
-    for dt in d_s:
-        bv = bench_close.get(dt)
-        if bv and bv > 0:
-            last_b = float(bv)
-        b_vals.append(last_b)
+    # Normalized RS line vs ^GSPC (strict date match — never forward-fill stale benchmark close)
     base_c = c_s[0] if c_s and c_s[0] > 0 else 1.0
-    base_b = b_vals[0] if b_vals and b_vals[0] > 0 else 1.0
-    rs_vals = [round((c / base_c) / ((b if b > 0 else base_b) / base_b) * 100.0, 2) for c, b in zip(c_s, b_vals)]
+    base_b = next((float(bench_close[dt]) for dt in d_s if bench_close.get(dt) and float(bench_close[dt]) > 0), 1.0)
+    rs_vals: list[float | None] = []
+    for dt, c in zip(d_s, c_s):
+        bv = bench_close.get(dt)
+        if bv and float(bv) > 0:
+            rs_vals.append(round((c / base_c) / (float(bv) / base_b) * 100.0, 2))
+        else:
+            rs_vals.append(None)
 
     rs_dots: list[list[int]] = []
     for i in range(20, len(rs_vals)):
-        prev_rs_hi = max(rs_vals[max(0, i - 252) : i])
+        rv = rs_vals[i]
+        if rv is None:
+            continue
+        win_rs = [x for x in rs_vals[max(0, i - 252) : i] if x is not None]
+        if not win_rs:
+            continue
+        prev_rs_hi = max(win_rs)
         prev_px_hi = max(h_s[max(0, i - 252) : i])
-        if rs_vals[i] > prev_rs_hi:
+        if rv > prev_rs_hi:
             rs_dots.append([i, 2 if h_s[i] <= prev_px_hi else 1])
 
     struct_sl = _calc_struct_sl(l_s, e21_s, s50_s, bp) if bp > 0 else 0.0
@@ -960,7 +965,7 @@ def main() -> None:
             momo_rank = momo_rank.split("#")[0].strip().rstrip("·").strip()
 
         t5_blackout = bool((fund.get(sym) or {}).get("t5_blackout", False))
-        rsnh_grp = bool(r["rsnh_group"] or meta.get("rsnh"))
+        rsnh_grp = bool(r["rsnh_group"])
 
         fails: list[str] = []
         if status == "持有部位":

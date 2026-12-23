@@ -83,11 +83,35 @@ def fetch_yf_close_series(
         df = yf_module.download(sym, period=period, interval="1d", auto_adjust=auto_adjust, progress=False)
         out: dict[str, float] = {}
         if df is not None and not df.empty:
+            try:
+                from scripts.yf_eod_patch import patch_yf_eod_close
+            except ImportError:
+                from yf_eod_patch import patch_yf_eod_close
+            df = patch_yf_eod_close(df, [sym])
             c_col = df["Close"]
             if hasattr(c_col, "iloc") and getattr(c_col, "ndim", 1) > 1:
                 c_col = c_col.iloc[:, 0]
             for dt, val in c_col.dropna().items():
                 out[dt.strftime("%Y-%m-%d")] = float(val)
+        # Index fallback (e.g. ^GSPC): if Yahoo 1d bar hasn't published today's row yet,
+        # pull the 16:00 ET regular-session close via Yahoo spark 1h without overwriting settled days.
+        if sym.startswith("^"):
+            try:
+                from zoneinfo import ZoneInfo
+                today_et = datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
+                if not out or max(out.keys()) < today_et:
+                    try:
+                        from scripts.yf_eod_patch import fetch_spark_eod_closes
+                    except ImportError:
+                        from yf_eod_patch import fetch_spark_eod_closes
+                    hit = fetch_spark_eod_closes([sym]).get(sym)
+                    if hit:
+                        et_date = str(hit[0])
+                        px = float(hit[4] if len(hit) >= 5 else hit[1])
+                        if et_date not in out and (not out or et_date > max(out.keys())) and px > 0:
+                            out[et_date] = px
+            except Exception:
+                pass
         return out
 
     return get_or_fetch_series(
