@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>IBD 交易中樞 · AI 選股 × Paper Money</title>
-<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" onload="if(window.STATE&&STATE.tab==='scr'&&typeof mountTv==='function')requestAnimationFrame(mountTv);"></script>
 <style>
   :root {
     --bg: #05080f;
@@ -8469,13 +8469,14 @@ function renderRules() {
 }
 
 async function fetchJson(path, fallback) {
-  try { const r = await fetch(path + '?t=' + Date.now()); if (!r.ok) return fallback; return await r.json(); } catch(_) { return fallback; }
+  try { const _b = Math.floor(Date.now() / 60000); const r = await fetch(path + '?t=' + _b); if (!r.ok) return fallback; return await r.json(); } catch(_) { return fallback; }
 }
 async function fetchJsonl(path) {
   try { const r = await fetch(path + '?t=' + Date.now()); if (!r.ok) return []; const t = await r.text(); return t.split('\n').filter(l=>l.trim()).map(l=>JSON.parse(l)); } catch(_) { return []; }
 }
 async function boot() {
-  // Stage 1: fetch only what the first screen needs so mobile paints immediately
+  // Stage 1: fetch only ~53KB core JSONs so mobile paints instantly
+  const wcPromise = fetchJson('data/watchlist_charts.json', { t1:[], ibd_2w:[], charts:{} });
   const bgPromise = Promise.all([
     fetchJsonl('data/trades.jsonl'),
     fetchJson('data/rules_chapters.json', { chapters:[] }),
@@ -8488,23 +8489,27 @@ async function boot() {
     fetchJson('data/fundamentals.json', { tickers:{} }),
     fetchWlCloud(),
   ]);
-  const [snap, orders, wc, tml, posAlerts] = await Promise.all([
+  const [snap, orders, tml, posAlerts] = await Promise.all([
     fetchJson('data/snapshot.json', null),
     fetchJson('data/orders_active.json', { orders:[], next_trade_date:'' }),
-    fetchJson('data/watchlist_charts.json', { t1:[], ibd_2w:[], charts:{} }),
     fetchJson('data/tml_watchlist.json', { items:[], tml_health_summary:null }),
     fetchJson('data/position_alerts.json', null),
   ]);
   STATE.customWlRemoteOk = false;
   STATE.customWlRemote = null;
   STATE.snap = snap; STATE.basePortfolio = (snap && snap.portfolio) ? JSON.parse(JSON.stringify(snap.portfolio)) : null;
-  STATE.orders = orders; STATE.wc = wc; STATE.tml = tml; STATE.posAlerts = posAlerts;
+  STATE.orders = orders; STATE.wc = { t1:[], ibd_2w:[], charts:{} }; STATE.tml = tml; STATE.posAlerts = posAlerts;
   STATE.trades = []; STATE.rules = { chapters:[] }; STATE.breadth = null; STATE.journalDaily = {};
   STATE.momoRank = null; STATE.eventCal = null; STATE.tmlCharts = {}; STATE.poolData = { candidates:[] }; STATE.fund = {};
   if (!STATE.snap) return;
   updateHeader(); renderScr(); renderPos(); renderOrd();
   syncCfLiveTimer();
   fetchCfLiveQuotes(true);
+  // Stage 1.5: hydrate watchlist_charts.json (1.8MB) as soon as it arrives
+  wcPromise.then(wc => {
+    STATE.wc = wc || { t1:[], ibd_2w:[], charts:{} };
+    if (STATE.tab === 'scr') renderScr();
+  });
   // Stage 2: hydrate heavy JSONs & cloud watchlist in the background
   const [trades, rules, breadth, journalDaily, momoRank, eventCal, tmlChartsObj, poolData, fundObj, wlRemote] = await bgPromise;
   STATE.customWlRemoteOk = !!(wlRemote && wlRemote.ok);
