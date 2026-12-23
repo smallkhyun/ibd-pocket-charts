@@ -52,7 +52,7 @@ def load_position_audits(base: Path, open_positions: List[Dict[str, Any]]) -> Li
     return results
 
 
-def main(settle_live: bool = False, skip_charts: bool = False):
+def main(settle_live: bool = False, skip_charts: bool = False, defensive_only: bool = False):
     base = Path(__file__).resolve().parent.parent
     if settle_live:
         res = settle_if_new_bar(base)
@@ -117,6 +117,7 @@ def main(settle_live: bool = False, skip_charts: bool = False):
         as_of_date=as_of_date,
         next_trade_date=next_td,
         market_breadth=market_breadth,
+        defensive_only=defensive_only,
     )
 
     snapshot = {
@@ -160,5 +161,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--settle-live", action="store_true", help="Settle prior pre-market orders against live EOD OHLC before replay")
     parser.add_argument("--skip-charts", action="store_true", help="Skip fetching live OHLCV chart series")
+    parser.add_argument("--defensive-only", action="store_true", help="Emit only defensive SL/TP orders for open positions; suppress auto BUY_STP_LMT orders until 07B approval")
     args = parser.parse_args()
-    main(settle_live=args.settle_live, skip_charts=args.skip_charts)
+    main(settle_live=args.settle_live, skip_charts=args.skip_charts, defensive_only=args.defensive_only)

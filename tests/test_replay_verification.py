@@ -426,5 +426,54 @@ class TestTradingEngineV2(unittest.TestCase):
         self.assertTrue(res_v["overhead_supply_warn"])
         self.assertIn("OVERHEAD_SUPPLY_WARN", res_v["warnings"])
 
+    def test_defensive_only_emits_zero_buy_orders(self):
+        from engine.trade_planner import build_premarket_plan
+
+        portfolio = {
+            "nav": 100000.0,
+            "open_heat": 500.0,
+            "market_value": 10000.0,
+            "open_positions": [{
+                "lot_id": "L99",
+                "ticker": "TEST",
+                "sector": "Tech",
+                "qty": 50,
+                "initial_qty": 50,
+                "entry_price": 100.0,
+                "spot": 105.0,
+                "mkt_val": 5250.0,
+                "initial_sl": 93.0,
+                "current_sl": 93.0,
+                "is_free_roll": False,
+                "entry_date": "2026-12-10",
+            }],
+        }
+        regime = {
+            "tier_key": "YELLOW_40_60",
+            "brake_mode": "NORMAL_100",
+            "effective_risk_pct": 0.0075,
+            "effective_daily_new_exp": 0.10,
+            "effective_daily_new_heat": 0.01,
+            "max_open_heat_pct": 0.045,
+            "max_exposure_pct": 0.60,
+        }
+        scanner_t1 = [{
+            "symbol": "NEWCO",
+            "spot": 50.0,
+            "buyPoint": 50.0,
+            "stopLoss": 46.5,
+            "sector": "Tech",
+        }]
+        plan = build_premarket_plan(
+            portfolio=portfolio,
+            regime=regime,
+            scanner_t1=scanner_t1,
+            as_of_date="2026-12-22",
+            next_trade_date="2026-12-23",
+            defensive_only=True,
+        )
+        self.assertEqual(plan["summary"]["buy_orders"], 0)
+        self.assertGreaterEqual(plan["summary"]["sl_orders"], 1)
+
 if __name__ == "__main__":
     unittest.main()

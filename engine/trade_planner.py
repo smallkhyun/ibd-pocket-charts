@@ -31,7 +31,8 @@ def _extract_breadth_flags(regime: Dict[str, Any], market_breadth: Dict[str, Any
 def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
                          scanner_t1: List[Dict[str, Any]], as_of_date: str,
                          next_trade_date: str,
-                         market_breadth: Dict[str, Any] | None = None) -> Dict[str, Any]:
+                         market_breadth: Dict[str, Any] | None = None,
+                         defensive_only: bool = False) -> Dict[str, Any]:
     nav = float(portfolio["nav"])
     cur_heat_dollars = float(portfolio["open_heat"])
     cur_exp_dollars = float(portfolio["market_value"])
@@ -214,7 +215,7 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
         lots_by_ticker.setdefault(_p["ticker"], []).append(_p)
 
     skipped = []
-    if not is_red and risk_per_trade_dollars > 0:
+    if not defensive_only and not is_red and risk_per_trade_dollars > 0:
         for item in scanner_t1:
             sym = item["symbol"]
             earn = item.get("earningsDate")
