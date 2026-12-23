@@ -1613,7 +1613,7 @@
 </div>
 
 <script>
-const BUILD_REV = '449-5tier-14rules-pilot-half-sync';
+const BUILD_REV = '450-pool-pp-filter';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -3048,6 +3048,7 @@ function getScrRows() {
       if (pfMode === 'rsnh' && dot !== 'RSNHBP' && dot !== 'RSNH' && !r.rsnh_group) continue;
       if (pfMode === 'mm_tight' && !(r.mm_pass && (r.mm_tight_pass === true || (r.rmv_5 != null && r.atr21_pct > 0 && (r.rmv_5 / r.atr21_pct) <= 0.8)))) continue;
       if (pfMode === 'vcp' && !r.vcp_pass) continue;
+      if (pfMode === 'pp' && !(r.pp_pass === true || (Array.isArray(r.volume_footprints) && r.volume_footprints.some(v => /pocket\s*pivot/i.test(String(v)))))) continue;
       if (pfMode === 's' && !r.in_finviz) continue;
       if (q && !sym.toUpperCase().includes(q) && !secZh.toUpperCase().includes(q)) continue;
       const cl = Number(r.close || 0);
@@ -3453,6 +3454,7 @@ function renderScr() {
               <button type="button" class="pool-pill ${STATE.poolFilter==='rsnh'?'active':''}" onclick="setPoolFilter('rsnh')">RSNH</button>
               <button type="button" class="pool-pill ${STATE.poolFilter==='mm_tight'?'active':''}" onclick="setPoolFilter('mm_tight')" title="MM 通過且相對量縮緊湊 (rmv_5 / atr21_pct ≤ 0.8)">MMT</button>
               <button type="button" class="pool-pill ${STATE.poolFilter==='vcp'?'active':''}" onclick="setPoolFilter('vcp')" title="Mark Minervini VCP 波動收縮型態通過">VCP</button>
+              <button type="button" class="pool-pill ${STATE.poolFilter==='pp'?'active':''}" onclick="setPoolFilter('pp')" title="Pocket Pivot 口袋支點（收紅且成交量大於近 10 日最大下跌量）">PP</button>
               <button type="button" class="pool-pill ${STATE.poolFilter==='s'?'active':''}" onclick="setPoolFilter('s')" title="Finviz 篩選網址名單">S</button>
             </div>
           </div>` : ''}
