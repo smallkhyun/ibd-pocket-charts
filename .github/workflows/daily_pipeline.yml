@@ -55,6 +55,8 @@ jobs:
         run: PYTHONPATH=. python3 scripts/run_screener_pool.py
       - name: Step 4b1b - Build Exposure Coach posture summary (from market_breadth)
         run: python3 scripts/build_exposure_coach.py
+      - name: Step 4b1c - Build Market Top Detector summary (from market_breadth + tml)
+        run: python3 scripts/build_market_top.py
       - name: Step 4b1 - Build autonomous TML leader watchlist (hysteresis 10-20)
         run: python3 scripts/build_tml_watchlist.py
       - name: Step 4b2 - Export full 8-tab B2 Excel in /tmp/ and upload to private Drive
@@ -94,6 +96,7 @@ jobs:
                     data/momo_charts.json docs/data/momo_charts.json \
                     data/candidates_today.json docs/data/candidates_today.json \
                     data/exposure_coach.json docs/data/exposure_coach.json \
+                    data/market_top.json docs/data/market_top.json \
                     data/pool_charts docs/data/pool_charts \
                     data/tml_state.json docs/data/tml_state.json \
                     data/tml_watchlist.json docs/data/tml_watchlist.json \

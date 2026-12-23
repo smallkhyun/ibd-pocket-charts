@@ -1718,7 +1718,7 @@
 </div>
 
 <script>
-const BUILD_REV = '479-exp-cap-label';
+const BUILD_REV = '480-market-top-detector';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -1742,7 +1742,7 @@ const STATE = {
   repScope: 'all', // all | closed
   repSort: { col: 'date', dir: -1 },
   rulQ: '',
-  snap: null, orders: null, wc: null, trades: [], rules: null, breadth: null, exposureCoach: null, fund: {},
+  snap: null, orders: null, wc: null, trades: [], rules: null, breadth: null, exposureCoach: null, marketTop: null, marketTopOpen: false, fund: {},
   poolData: null, poolQuery: '', poolFilter: 'all', scrRsMode: 'rs1m', sparkMode: (function(){ try { const m = localStorage.getItem('pm_spark_mode'); return (m === '1M' || m === '1D') ? m : '2M'; } catch(_) { return '2M'; } })(),
   poolCharts: {}, poolShardsLoaded: {}, poolShardsPending: {},
   customWl: null, customWlRemote: null, actOpenSym: '', liveExt: {}, liveIntraday: {},
@@ -2781,7 +2781,7 @@ function getWebsiteDataChecklist() {
   };
 }
 async function refreshDataChecklist() {
-  const [sn, od, wc, pool, tml, br, ec, momo, pa, ev] = await Promise.all([
+  const [sn, od, wc, pool, tml, br, ec, mt, momo, pa, ev] = await Promise.all([
     fetchJson('data/snapshot.json', STATE.snap),
     fetchJson('data/orders_active.json', STATE.orders),
     fetchJson('data/watchlist_charts.json', STATE.wc),
@@ -2789,6 +2789,7 @@ async function refreshDataChecklist() {
     fetchJson('data/tml_watchlist.json', STATE.tml),
     fetchJson('data/market_breadth.json', STATE.breadth),
     fetchJson('data/exposure_coach.json', STATE.exposureCoach),
+    fetchJson('data/market_top.json', STATE.marketTop),
     fetchJson('data/momo_rank.json', STATE.momoRank),
     fetchJson('data/position_alerts.json', STATE.posAlerts),
     fetchJson('data/event_calendar.json', STATE.eventCal),
@@ -2800,6 +2801,7 @@ async function refreshDataChecklist() {
   if (tml) STATE.tml = tml;
   if (br) STATE.breadth = br;
   if (ec) STATE.exposureCoach = ec;
+  if (mt) STATE.marketTop = mt;
   if (momo) STATE.momoRank = momo;
   if (pa) STATE.posAlerts = pa;
   if (ev) STATE.eventCal = ev;
@@ -6775,46 +6777,40 @@ function renderWar() {
     })()}
     ${buildIndexDiffusionHtml()}
     ${(() => {
-      const th = STATE.tml && STATE.tml.tml_health_summary;
-      if (!th) return '';
-      const lvl = th.warning_level || (th.leader_breadth_warning ? 'YELLOW' : 'GREEN');
-      const isWarn = lvl === 'RED' || Boolean(th.leader_breadth_warning);
-      const tmlItems = (STATE.tml && Array.isArray(STATE.tml.items)) ? STATE.tml.items : [];
-      const tot = tmlItems.length || th.total || th.total_count || 0;
-      let pct21 = Number(th.above_21e_pct || 0);
-      let pct50 = Number(th.above_50s_pct || 0);
-      if (tmlItems.length > 0 && getUsMarketSession() === 'REGULAR') {
-        let ok21 = 0, n21 = 0, ok50 = 0, n50 = 0, usedLive = false;
-        tmlItems.forEach(it => {
-          const tk = String(it.ticker || it.symbol || '').toUpperCase();
-          const lq = getLiveRegQuote(tk);
-          const baseClose = Number(it.close || 0);
-          const px = (lq && Number(lq.close) > 0) ? Number(lq.close) : baseClose;
-          if (lq && Number(lq.close) > 0) usedLive = true;
-          if (it.dist_21e_pct != null && baseClose > 0 && px > 0) {
-            const ma21 = baseClose / (1 + Number(it.dist_21e_pct) / 100);
-            if (ma21 > 0) { n21++; if (px >= ma21) ok21++; }
-          }
-          if (it.dist_50s_pct != null && baseClose > 0 && px > 0) {
-            const ma50 = baseClose / (1 + Number(it.dist_50s_pct) / 100);
-            if (ma50 > 0) { n50++; if (px >= ma50) ok50++; }
-          }
-        });
-        if (usedLive && n21 > 0) pct21 = (ok21 / n21) * 100;
-        if (usedLive && n50 > 0) pct50 = (ok50 / n50) * 100;
-      }
-      const badN = Number(th.deteriorating_count || 0) + Number(th.broken_count || 0);
-      return `<div class="tml-health-bar${isWarn?' is-warn':''}" onclick="STATE.scrPool='tml';setTab('scr');renderScr();" title="點擊前往選股雷達 → TML 領袖池">
-        <div class="tml-hb-left">
-          <span class="tml-hb-title">TML 領袖健康度</span>
-          <span class="tml-lvl-pill ${lvl}">${lvl}</span>
+      const mt = STATE.marketTop;
+      if (!mt) return '';
+      const z = String(mt.zone || 'GREEN').toUpperCase();
+      const pillCls = (z === 'CRITICAL' || z === 'RED') ? 'RED' : (z === 'GREEN' ? 'GREEN' : 'YELLOW');
+      const isWarn = z === 'ORANGE' || z === 'RED' || z === 'CRITICAL';
+      const tw = mt.strongest_warning;
+      const isOpen = !!STATE.marketTopOpen;
+      const barCol = v => v >= 61 ? 'var(--red)' : (v >= 41 ? '#fb923c' : (v >= 21 ? 'var(--amber)' : 'var(--green)'));
+      const comps = Array.isArray(mt.components) ? mt.components : [];
+      const drawer = isOpen ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(148,163,184,.18);display:flex;flex-direction:column;gap:7px;">
+        ${comps.map(c => `<div style="display:grid;grid-template-columns:82px 1fr 28px;align-items:center;gap:8px;font-size:11.5px;">
+          <span style="color:#cbd5e1;white-space:nowrap;">${c.label}<span class="mut" style="font-size:10px;"> ${c.weight_pct}%</span></span>
+          <div style="display:flex;flex-direction:column;gap:2px;min-width:0;">
+            <div style="height:5px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden;"><div style="height:100%;width:${Math.max(0,Math.min(100,Number(c.score)))}%;background:${barCol(Number(c.score))};border-radius:99px;"></div></div>
+            <span class="mut tnum" style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.detail || ''}</span>
+          </div>
+          <span class="tnum" style="text-align:right;font-weight:700;color:${barCol(Number(c.score))};">${c.score}</span>
+        </div>`).join('')}
+        <div class="mut" style="font-size:10px;line-height:1.4;">${mt.note || ''}（${mt.as_of || ''}）</div>
+      </div>` : '';
+      return `<div class="tml-health-bar${isWarn?' is-warn':''}" style="display:block;" onclick="STATE.marketTopOpen=!STATE.marketTopOpen;renderWar();" title="點擊展開／收合 6 項頂部風險明細">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div class="tml-hb-left">
+            <span class="tml-hb-title">頂部風險</span>
+            <span class="tml-lvl-pill ${pillCls}">${z} ${mt.zone_zh || ''}</span>
+          </div>
+          <div class="tml-hb-metrics">
+            <span>分數 <b style="color:${barCol(Number(mt.composite_score||0))};">${mt.composite_score ?? '—'}</b>/100</span>
+            <span>風險預算 <b>${mt.risk_budget || '—'}</b></span>
+            ${tw ? `<span>主警訊 <b style="color:${barCol(Number(tw.score||0))};">${tw.label} ${tw.score}</b></span>` : ''}
+            <span class="mut" style="font-size:11px;">${isOpen ? '▴' : '▾'}</span>
+          </div>
         </div>
-        <div class="tml-hb-metrics">
-          <span>檔數 <b>${tot}</b></span>
-          <span>站上21E <b class="${pct21>=60?'up':(pct21<50?'dn':'')}">${pct21.toFixed(1)}%</b></span>
-          <span>站上50S <b>${pct50.toFixed(1)}%</b></span>
-          <span>警戒+破位 <b class="${badN>0?'dn':''}">${badN}</b></span>
-        </div>
+        ${drawer}
       </div>`;
     })()}
     <div class="breadth-head">
@@ -8611,7 +8607,7 @@ async function boot() {
   STATE.customWlRemote = null;
   STATE.snap = snap; STATE.basePortfolio = (snap && snap.portfolio) ? JSON.parse(JSON.stringify(snap.portfolio)) : null;
   STATE.orders = orders; STATE.wc = { t1:[], ibd_2w:[], charts:{} }; STATE.tml = tml; STATE.posAlerts = posAlerts;
-  STATE.trades = []; STATE.rules = { chapters:[] }; STATE.breadth = null; STATE.exposureCoach = null; STATE.journalDaily = {};
+  STATE.trades = []; STATE.rules = { chapters:[] }; STATE.breadth = null; STATE.exposureCoach = null; STATE.marketTop = null; STATE.journalDaily = {};
   STATE.momoRank = null; STATE.eventCal = null; STATE.tmlCharts = {}; STATE.poolData = { candidates:[] }; STATE.fund = {};
   if (!STATE.snap) return;
   updateHeader(); renderScr(); renderPos(); renderOrd();
@@ -8623,11 +8619,12 @@ async function boot() {
     if (STATE.tab === 'scr') renderScr();
   });
   // Stage 2: start heavy JSONs & cloud watchlist strictly AFTER Stage 1 has painted
-  const [trades, rules, breadth, exposureCoach, journalDaily, momoRank, eventCal, tmlChartsObj, poolData, fundObj, wlRemote] = await Promise.all([
+  const [trades, rules, breadth, exposureCoach, marketTop, journalDaily, momoRank, eventCal, tmlChartsObj, poolData, fundObj, wlRemote] = await Promise.all([
     fetchJsonl('data/trades.jsonl'),
     fetchJson('data/rules_chapters.json', { chapters:[] }),
     fetchJson('data/market_breadth.json', null),
     fetchJson('data/exposure_coach.json', null),
+    fetchJson('data/market_top.json', null),
     fetchJson('data/journal_daily.json', {}),
     fetchJson('data/momo_rank.json', null),
     fetchJson('data/event_calendar.json', null),
@@ -8644,7 +8641,7 @@ async function boot() {
       applyWlRemote(STATE.customWlRemote);
     }
   }
-  STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.exposureCoach = exposureCoach || null; STATE.journalDaily = journalDaily || {};
+  STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.exposureCoach = exposureCoach || null; STATE.marketTop = marketTop || null; STATE.journalDaily = journalDaily || {};
   STATE.momoRank = momoRank; STATE.eventCal = eventCal; STATE.tmlCharts = (tmlChartsObj && tmlChartsObj.charts) || {};
   STATE.poolData = poolData; STATE.fund = (fundObj && fundObj.tickers) || {};
   renderWar(); renderCal(); renderRev(); renderRules();
