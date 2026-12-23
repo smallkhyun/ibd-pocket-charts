@@ -1649,7 +1649,31 @@ const TIER_MAP = {
   RED_0_20:    { lbl:'紅燈 0%–20%',   short:'紅燈', range:'0%–20%',   color:'#ff6b81', risk:'0% (停買)', dayExp:'0%', dayHeat:'0%', maxHeat:'≤ 1.5%', cap:'20%' },
 };
 const KNOWN_SEC = { PRVA:'醫療', SHOP:'科技', CPA:'工業', ANET:'科技', BBIO:'生技', PLTR:'科技', FTNT:'科技', VCEL:'生技', OSPN:'科技', CRWD:'科技', NTAP:'科技', CDNA:'生技', IBM:'科技', DOCU:'科技', INTA:'科技', U:'科技' };
-const SEC_COLOR = { '科技':'#f2be68', '生技':'#60a5fa', '醫療':'#38d39f', '工業':'#a78bfa', '其他':'#94a3b8' };
+const SEC_COLOR = { '科技':'#f2be68', '生技':'#60a5fa', '醫療':'#38d39f', '工業':'#a78bfa', '消費':'#f472b6', '金融':'#38bdf8', '通訊':'#fb923c', '能源':'#f87171', '原物料':'#c084fc', '公用':'#2dd4bf', '房地產':'#e879f9', '其他':'#94a3b8' };
+function resolveBroadSec(tkRaw) {
+  const tk = String(tkRaw || '').trim().toUpperCase();
+  if (!tk) return '其他';
+  if (KNOWN_SEC[tk]) return KNOWN_SEC[tk];
+  const wc = STATE.wc || {};
+  const poolHit = ((STATE.poolData && STATE.poolData.candidates) || []).find(p => String(p.symbol || p.ticker || '').toUpperCase() === tk);
+  const tmlHit = ((STATE.tml && STATE.tml.items) || []).find(r => String(r.ticker || r.symbol || '').toUpperCase() === tk);
+  const wcHit = (wc.ibd_2w || []).find(r => String(r.ticker || '').toUpperCase() === tk) || (wc.t1 || []).find(r => String(r.ticker || '').toUpperCase() === tk);
+  const raw = String((tmlHit && (tmlHit.theme || tmlHit.sector_zh || tmlHit.sector)) || (wcHit && wcHit.sector) || (poolHit && poolHit.sector) || '').trim();
+  if (!raw) return '其他';
+  const low = raw.toLowerCase();
+  if (low.includes('biotech') || low.includes('pharma') || raw.includes('生技')) return '生技';
+  if (low.includes('health') || raw.includes('醫療')) return '醫療';
+  if (low.includes('tech') || low.includes('software') || low.includes('semi') || raw.includes('科技') || raw.includes('資安') || raw.includes('軟體') || raw.includes('半導')) return '科技';
+  if (low.includes('consumer') || raw.includes('消費')) return '消費';
+  if (low.includes('industr') || raw.includes('工業')) return '工業';
+  if (low.includes('financ') || raw.includes('金融')) return '金融';
+  if (low.includes('comm') || raw.includes('通訊') || raw.includes('電信')) return '通訊';
+  if (low.includes('energy') || raw.includes('能源')) return '能源';
+  if (low.includes('material') || raw.includes('原物')) return '原物料';
+  if (low.includes('utilit') || raw.includes('公用')) return '公用';
+  if (low.includes('real estate') || raw.includes('房地')) return '房地產';
+  return '其他';
+}
 
 const fmtM = (n, s=false) => { const v=Number(n||0); return (s&&v>=0?'+':'') + (v<0?'-':'') + '$' + Math.abs(Math.round(v)).toLocaleString(); };
 const fmtM2 = (n, s=false) => { const v=Number(n||0); return (s&&v>=0?'+':'') + (v<0?'-':'') + '$' + Math.abs(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); };
@@ -6073,11 +6097,19 @@ function renderPos() {
   const dataRowsHtml = rows.map(x => `<tr>${colOrder.map(k => renderCell(k, x)).join('')}</tr>`).join('');
   const tfootColsHtml = colOrder.map(renderFootCell).join('');
 
-  // Sector concentration (held + pending toggle)
-  const buys = ((STATE.orders && STATE.orders.orders)||[]).filter(o=>o.order_type==='BUY_STP_LMT');
+  // Sector concentration (held + pending toggle; exclude intraday-filled / skipped orders)
+  const fills = STATE.intradayFills || {};
+  const buys = ((STATE.orders && STATE.orders.orders) || []).filter(o => {
+    if (!o || o.order_type !== 'BUY_STP_LMT') return false;
+    const st = String(o.status || 'PENDING').toUpperCase();
+    if (st !== 'PENDING') return false;
+    const fl = typeof getOrderKey === 'function' ? fills[getOrderKey(o)] : null;
+    if (fl && (fl.filled || fl.skipped)) return false;
+    return true;
+  });
   const secData = {};
   const addSec = (tk, amt, isPend) => {
-    const s = KNOWN_SEC[tk] || '其他';
+    const s = resolveBroadSec(tk);
     if (!secData[s]) secData[s] = { val:0, held:new Set(), pend:new Set() };
     secData[s].val += amt;
     if (isPend) secData[s].pend.add(tk); else secData[s].held.add(tk);
