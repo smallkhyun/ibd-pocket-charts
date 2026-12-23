@@ -1248,8 +1248,10 @@
     .pos2-fix-px { font-size: 13px; }
   }
   .pos2-tbl-fix tbody td {
-    height: 54px; padding: 0 10px 0 12px;
-    display: flex; flex-direction: column; justify-content: center; gap: 5px;
+    height: 54px; padding: 0 10px 0 12px; vertical-align: middle;
+  }
+  .pos2-fix-wrap {
+    display: flex; flex-direction: column; justify-content: center; gap: 5px; width: 100%;
   }
   .pos2-fix-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; line-height: 1.2; width: 100%; }
   .pos2-fix-px { font-size: 12.5px; font-weight: 600; color: #e2e8f0; font-variant-numeric: tabular-nums; line-height: 1.2; text-align: right; white-space: nowrap; }
@@ -6669,8 +6671,10 @@ function renderPos() {
       : `<span class="pos2-fix-chg mut">—</span>`;
     return `<tr>
       <td>
-        <div class="pos2-fix-top"><span class="pos2-tk">${x.ticker}</span><span class="pos2-fix-px">$${dispPx.toFixed(2)}</span></div>
-        <div class="pos2-fix-bot"><span class="pos2-sub" style="margin-top:0;">${x.sub}${subBadge}</span>${chgHtml}</div>
+        <div class="pos2-fix-wrap">
+          <div class="pos2-fix-top"><span class="pos2-tk">${x.ticker}</span><span class="pos2-fix-px">$${dispPx.toFixed(2)}</span></div>
+          <div class="pos2-fix-bot"><span class="pos2-sub" style="margin-top:0;">${x.sub}${subBadge}</span>${chgHtml}</div>
+        </div>
       </td>
     </tr>`;
   }).join('');
