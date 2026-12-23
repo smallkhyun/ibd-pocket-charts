@@ -2500,7 +2500,11 @@ async function fetchCfLiveQuotes(isManual) {
       } catch (_) {}
     }
     if (!data) {
-      const resp = await fetch(`${baseUrl}?symbols=${encodeURIComponent(_cacheSig)}`, { cache: 'no-store' });
+      const _lfCtl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      const _lfTid = _lfCtl ? setTimeout(() => { try { _lfCtl.abort(); } catch(_) {} }, 8000) : 0;
+      let resp;
+      try { resp = await fetch(`${baseUrl}?symbols=${encodeURIComponent(_cacheSig)}`, { cache: 'no-store', signal: _lfCtl ? _lfCtl.signal : undefined }); }
+      finally { if (_lfTid) clearTimeout(_lfTid); }
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
       data = await resp.json();
       try { localStorage.setItem(_cacheKey, JSON.stringify({ sig: _cacheSig, ts: Date.now(), data })); } catch (_) {}
@@ -2537,7 +2541,7 @@ async function fetchCfLiveQuotes(isManual) {
     const el = document.getElementById('mLiveStatus');
     const curSess = getUsMarketSession();
     if (el && isLiveSessionActive(curSess)) {
-      const lbl = curSess === 'REGULAR' ? '盤中離線' : (curSess === 'PRE' ? '盤前離線' : '盤後離線');
+      const lbl = !_cfLiveLastOk ? (curSess === 'REGULAR' ? '盤中連線中' : (curSess === 'PRE' ? '盤前連線中' : '盤後連線中')) : (curSess === 'REGULAR' ? '盤中離線' : (curSess === 'PRE' ? '盤前離線' : '盤後離線'));
       el.innerHTML = `<span class="ls-dot warn"></span>${lbl}`;
     }
   } finally {
@@ -3011,13 +3015,16 @@ const WL_SYNC_URL = 'https://watchlist-sync.allen-quotes.workers.dev/';
 let _wlPushTimer = null, _wlPushBusy = false, _wlPushAgain = false;
 async function fetchWlCloud() {
   // 回傳 { ok, data }；data 為 null 代表雲端尚未初始化
+  const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const tid = ctl ? setTimeout(() => { try { ctl.abort(); } catch(_) {} }, 4000) : 0;
   try {
-    const r = await fetch(WL_SYNC_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    const r = await fetch(WL_SYNC_URL + '?t=' + Date.now(), { cache: 'no-store', signal: ctl ? ctl.signal : undefined });
     if (!r.ok) return { ok: false, data: null };
     const d = await r.json();
     if (d && Array.isArray(d.sections)) return { ok: true, data: d };
     return { ok: true, data: null };
   } catch(_) { return { ok: false, data: null }; }
+  finally { if (tid) clearTimeout(tid); }
 }
 async function putWlCloud(wl) {
   const r = await fetch(WL_SYNC_URL, {
@@ -8468,30 +8475,45 @@ async function fetchJsonl(path) {
   try { const r = await fetch(path + '?t=' + Date.now()); if (!r.ok) return []; const t = await r.text(); return t.split('\n').filter(l=>l.trim()).map(l=>JSON.parse(l)); } catch(_) { return []; }
 }
 async function boot() {
-  const [snap, orders, wc, trades, rules, breadth, journalDaily, momoRank, eventCal, tml, tmlChartsObj, poolData, fundObj, posAlerts, wlRemote] = await Promise.all([
-    fetchJson('data/snapshot.json', null),
-    fetchJson('data/orders_active.json', { orders:[], next_trade_date:'' }),
-    fetchJson('data/watchlist_charts.json', { t1:[], ibd_2w:[], charts:{} }),
+  // Stage 1: fetch only what the first screen needs so mobile paints immediately
+  const bgPromise = Promise.all([
     fetchJsonl('data/trades.jsonl'),
     fetchJson('data/rules_chapters.json', { chapters:[] }),
     fetchJson('data/market_breadth.json', null),
     fetchJson('data/journal_daily.json', {}),
     fetchJson('data/momo_rank.json', null),
     fetchJson('data/event_calendar.json', null),
-    fetchJson('data/tml_watchlist.json', { items:[], tml_health_summary:null }),
     fetchJson('data/tml_charts.json', { charts:{} }),
     fetchJson('data/candidates_today.json', { candidates:[] }),
     fetchJson('data/fundamentals.json', { tickers:{} }),
-    fetchJson('data/position_alerts.json', null),
     fetchWlCloud(),
   ]);
-  STATE.customWlRemoteOk = !!(wlRemote && wlRemote.ok);
-  STATE.customWlRemote = (wlRemote && wlRemote.ok) ? wlRemote.data : null;
-  STATE.snap = snap; STATE.basePortfolio = (snap && snap.portfolio) ? JSON.parse(JSON.stringify(snap.portfolio)) : null; STATE.orders = orders; STATE.wc = wc; STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.journalDaily = journalDaily || {}; STATE.momoRank = momoRank; STATE.eventCal = eventCal; STATE.tml = tml; STATE.tmlCharts = (tmlChartsObj && tmlChartsObj.charts) || {}; STATE.poolData = poolData; STATE.fund = (fundObj && fundObj.tickers) || {}; STATE.posAlerts = posAlerts;
+  const [snap, orders, wc, tml, posAlerts] = await Promise.all([
+    fetchJson('data/snapshot.json', null),
+    fetchJson('data/orders_active.json', { orders:[], next_trade_date:'' }),
+    fetchJson('data/watchlist_charts.json', { t1:[], ibd_2w:[], charts:{} }),
+    fetchJson('data/tml_watchlist.json', { items:[], tml_health_summary:null }),
+    fetchJson('data/position_alerts.json', null),
+  ]);
+  STATE.customWlRemoteOk = false;
+  STATE.customWlRemote = null;
+  STATE.snap = snap; STATE.basePortfolio = (snap && snap.portfolio) ? JSON.parse(JSON.stringify(snap.portfolio)) : null;
+  STATE.orders = orders; STATE.wc = wc; STATE.tml = tml; STATE.posAlerts = posAlerts;
+  STATE.trades = []; STATE.rules = { chapters:[] }; STATE.breadth = null; STATE.journalDaily = {};
+  STATE.momoRank = null; STATE.eventCal = null; STATE.tmlCharts = {}; STATE.poolData = { candidates:[] }; STATE.fund = {};
   if (!STATE.snap) return;
-  updateHeader(); renderScr(); renderWar(); renderPos(); renderOrd(); renderCal(); renderRev(); renderRules();
+  updateHeader(); renderScr(); renderPos(); renderOrd();
   syncCfLiveTimer();
   fetchCfLiveQuotes(true);
+  // Stage 2: hydrate heavy JSONs & cloud watchlist in the background
+  const [trades, rules, breadth, journalDaily, momoRank, eventCal, tmlChartsObj, poolData, fundObj, wlRemote] = await bgPromise;
+  STATE.customWlRemoteOk = !!(wlRemote && wlRemote.ok);
+  STATE.customWlRemote = (wlRemote && wlRemote.ok) ? wlRemote.data : null;
+  STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.journalDaily = journalDaily || {};
+  STATE.momoRank = momoRank; STATE.eventCal = eventCal; STATE.tmlCharts = (tmlChartsObj && tmlChartsObj.charts) || {};
+  STATE.poolData = poolData; STATE.fund = (fundObj && fundObj.tickers) || {};
+  renderWar(); renderCal(); renderRev(); renderRules();
+  if (STATE.tab === 'scr') renderScr();
 }
 function initPullToRefresh() {
   const bar = document.getElementById('ptrBar');
