@@ -1718,7 +1718,7 @@
 </div>
 
 <script>
-const BUILD_REV = '471-atr-compress-5-21';
+const BUILD_REV = '472-fix-pan-snapback';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -5581,9 +5581,9 @@ function mountTv() {
     }
     if (_compVal != null && isFinite(_compVal)) {
       const compCol = _compVal <= 0.65 ? '#38bdf8' : (_compVal <= 0.80 ? '#94c5df' : '#e2e8f0');
-      mTags.push(`<span class="ch-micro-tag" title="收斂比 (ATR5/21)：≤0.65 極致緊密、0.65~0.80 初階收斂"><span>收斂比</span><strong style="color:${compCol}">${_compVal.toFixed(2)}</strong></span>`);
+      mTags.push(`<span id="chCompTag" class="ch-micro-tag" title="收斂比(ATR5/21): ${_compVal.toFixed(3)}"><span>收斂比</span><strong style="color:${compCol};font-variant-numeric:tabular-nums;">${_compVal.toFixed(2)}</strong></span>`);
     } else {
-      mTags.push(`<span class="ch-micro-tag" title="收斂比 (ATR5/21)：資料不足"><span>收斂比</span><strong style="color:#94a3b8">—</strong></span>`);
+      mTags.push(`<span id="chCompTag" class="ch-micro-tag" title="收斂比(ATR5/21): 資料不足"><span>收斂比</span><strong style="color:#94a3b8;font-variant-numeric:tabular-nums;">—</strong></span>`);
     }
     if (rsv && typeof rsv.above === 'boolean') {
       const distStr = (rsv.dist_pct != null && isFinite(Number(rsv.dist_pct))) ? `${Number(rsv.dist_pct)>=0?'+':''}${Number(rsv.dist_pct).toFixed(1)}%` : (rsv.above ? '21MA上' : '21MA下');
@@ -5767,15 +5767,31 @@ function mountTv() {
   const byTime = new Map(viewBars.map((b, i) => [b.time, i]));
   const atrPct = computeAtrPct(allBars);
   const lastBar = viewBars[viewBars.length - 1];
+  const _setCompHoverReadout = (bar, isHover) => {
+    const tagEl = document.getElementById('chCompTag');
+    if (!tagEl) return;
+    const rawVal = (!isWeekly && isHover && bar && bar.time && _compByTime.has(bar.time)) ? _compByTime.get(bar.time) : _compVal;
+    const stEl = tagEl.querySelector('strong');
+    if (!stEl) return;
+    if (rawVal != null && isFinite(rawVal)) {
+      const col = rawVal <= 0.65 ? '#38bdf8' : (rawVal <= 0.80 ? '#94c5df' : '#e2e8f0');
+      stEl.style.color = col;
+      stEl.textContent = isHover ? rawVal.toFixed(3) : rawVal.toFixed(2);
+      tagEl.title = `收斂比(ATR5/21): ${rawVal.toFixed(3)}`;
+    } else {
+      stEl.style.color = '#94a3b8';
+      stEl.textContent = '—';
+      tagEl.title = '收斂比(ATR5/21): 資料不足';
+    }
+  };
   const setHud = (bar, prev, isHover) => {
     if (!bar) return;
     const pc = prev ? prev.close : bar.open, chg = pc ? (bar.close/pc - 1)*100 : 0;
     const col = chg >= 0 ? '#38d39f' : '#ff6b81';
     const dBadge = isDualDesk ? `<span class="tv-d-badge">日${effTf}</span>` : '';
     const atrMob = (window.innerWidth < 860 && _atr21Val != null) ? `<span>ATR<strong style="color:#38bdf8">${_atr21Val.toFixed(1)}%</strong></span>` : '';
-    const cVal = (!isWeekly && isHover && bar.time && _compByTime.has(bar.time)) ? _compByTime.get(bar.time) : null;
-    const compTip = (cVal != null && cVal <= 0.80) ? `<span title="收斂比(ATR5/21): ${cVal.toFixed(3)}">收斂比(ATR5/21): <strong style="color:${cVal<=0.65?'#38bdf8':'#94c5df'}">${cVal.toFixed(3)}</strong></span>` : '';
-    hud.innerHTML = `${dBadge}<span>O<strong>${bar.open.toFixed(2)}</strong></span><span>H<strong>${bar.high.toFixed(2)}</strong></span><span>L<strong>${bar.low.toFixed(2)}</strong></span><span>C<strong style="color:${col}">${bar.close.toFixed(2)}(${fmtPct(chg,2)})</strong></span><span>V<strong>${fmtVol(bar.volume)}</strong></span>${atrMob}${compTip}`;
+    hud.innerHTML = `${dBadge}<span>O<strong>${bar.open.toFixed(2)}</strong></span><span>H<strong>${bar.high.toFixed(2)}</strong></span><span>L<strong>${bar.low.toFixed(2)}</strong></span><span>C<strong style="color:${col}">${bar.close.toFixed(2)}(${fmtPct(chg,2)})</strong></span><span>V<strong>${fmtVol(bar.volume)}</strong></span>${atrMob}`;
+    _setCompHoverReadout(bar, !!isHover);
   };
   setHud(lastBar, viewBars[viewBars.length - 2]);
 
@@ -5884,7 +5900,10 @@ function mountTv() {
     for (let i = 0; i < viewBars.length; i++) {
       const t = viewBars[i].time;
       const cv = _compByTime.get(t);
-      if (cv == null || !isFinite(cv) || cv > 0.80) continue;
+      if (cv == null || !isFinite(cv) || cv > 0.80) {
+        compBase.push({ time: t });
+        continue;
+      }
       compBase.push({ time: t, value: 0 });
       compMarkers.push({
         time: t,
@@ -6386,13 +6405,14 @@ function mountTv() {
       if (!tvChart || el.clientWidth <= 0 || el.clientHeight <= 0) return;
       const nw = el.clientWidth, nh = el.clientHeight;
       tvChart.applyOptions({ width: nw, height: nh });
-      if (Math.abs(nw - _lastRoW) >= 4 && STATE.lastBarCount > 0) {
+      if (Math.abs(nw - _lastRoW) >= 40 && STATE.lastBarCount > 0) {
         _lastRoW = nw;
-        const vis = STATE.lastVisCount || STATE.lastBarCount;
-        const pad = calcRightPad(vis, nw);
-        const rng = { from: Math.max(-1, STATE.lastBarCount - vis - 1), to: STATE.lastBarCount - 1 + pad };
-        try { tvChart.timeScale().setVisibleLogicalRange(rng); } catch(_) {}
-        if (atrxChart) { try { atrxChart.timeScale().setVisibleLogicalRange(rng); } catch(_) {} }
+        let curRng = null;
+        try { curRng = tvChart.timeScale().getVisibleLogicalRange(); } catch(_) {}
+        if (curRng && isFinite(curRng.from) && isFinite(curRng.to)) {
+          try { tvChart.timeScale().setVisibleLogicalRange(curRng); } catch(_) {}
+          if (atrxChart) { try { atrxChart.timeScale().setVisibleLogicalRange(curRng); } catch(_) {} }
+        }
       }
       scheduleSyncOverlays();
     });
