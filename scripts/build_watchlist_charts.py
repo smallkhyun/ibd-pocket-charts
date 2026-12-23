@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """
 Update data/watchlist_charts.json and docs/data/watchlist_charts.json using yfinance.
-Preserves top-level watchlist lists (t1, ibd_2w, etc.) while refreshing OHLCV,
-EMA9, EMA21, SMA50, VolMA50, RS (vs ^GSPC), rs_dots, and 5 structural metrics:
+Dynamically rebuilds `ibd_2w` from the rolling past-14-day rows of `IBD買點` (via
+`tv_green_sheet_id` in GOOGLE_DRIVE_CONFIG_JSON) BEFORE downloading OHLCV, so newly
+added 14-day IBD tickers get full K-line charts, EMA9/EMA21/SMA50, VolMA50, RS (vs ^GSPC),
+rs_dots, Fred6725 rs/rs1m, and 5 structural metrics:
   - cr_pct
   - atr21_pct
   - base20_depth_pct
@@ -17,7 +19,7 @@ import os
 import re
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -114,13 +116,113 @@ def _parse_float(val: object) -> float | None:
         return None
 
 
-def _load_private_buy_points() -> tuple[dict[str, dict], dict[str, dict], dict[str, tuple[float, float | None]], dict]:
+def _parse_ibd_buy_tab_rows(
+    vals_i: list[list[str]],
+    ref_date: date | None = None,
+    days_2w: int = 14,
+    days_bp: int = 90,
+) -> tuple[dict[str, dict], list[dict]]:
+    """Parse the `IBD買點` worksheet rows into:
+      1) ibd_map: 90-day authoritative buy_point/initial_sl map keyed by ticker (newest wins).
+      2) ibd_2w_rows: rolling past-14-day watchlist rows matching `watchlist_charts.json` `ibd_2w` schema,
+         sorted newest-first and deduplicated by ticker.
+    Handles merged `source` (col B) and `Date` (col C) cells via forward-fill.
+    """
+    parsed: list[tuple[date | None, int, dict]] = []
+    last_source = ""
+    last_seen_date: date | None = None
+
+    for idx, row in enumerate(vals_i[1:], start=1):
+        if len(row) < 7:
+            continue
+        raw_src = str(row[1] or "").strip()
+        if raw_src:
+            last_source = raw_src
+        raw_dt = str(row[2] or "").strip().replace("/", "-")
+        if raw_dt:
+            try:
+                parts = [int(x) for x in raw_dt.split("-")[:3]]
+                if len(parts) == 3:
+                    last_seen_date = date(parts[0], parts[1], parts[2])
+            except Exception as e:
+                print(f"[WARN] build_watchlist_charts date parse failed: {e}", file=sys.stderr)
+
+        sym = str(row[3] or "").upper().strip()
+        if not sym or not sym.replace("-", "").replace(".", "").isalpha():
+            continue
+
+        bp = _parse_float(row[6]) if len(row) > 6 else None
+        spot = _parse_float(row[7]) if len(row) > 7 else None
+        sl = _parse_float(row[8]) if len(row) > 8 else None
+        sl_pct = str(row[9] or "").strip() if len(row) > 9 else ""
+        if not sl_pct and bp and bp > 0 and sl and sl > 0:
+            sl_pct = f"{(sl / bp - 1.0) * 100.0:.1f}%"
+
+        dist_pct = None
+        if spot is not None and spot > 0 and bp is not None and bp > 0:
+            dist_pct = round((spot / bp - 1.0) * 100.0, 2)
+        elif len(row) > 10:
+            dist_pct = _parse_float(row[10])
+
+        rec = {
+            "date": last_seen_date.isoformat() if last_seen_date else "",
+            "source": last_source,
+            "ticker": sym,
+            "company": str(row[4] or "").strip() if len(row) > 4 else "",
+            "pattern": str(row[5] or "").strip() if len(row) > 5 else "",
+            "buy_point": round(bp, 2) if (bp is not None and bp > 0) else None,
+            "close": round(spot, 2) if (spot is not None and spot > 0) else None,
+            "initial_sl": round(sl, 2) if (sl is not None and sl > 0) else None,
+            "sl_pct": sl_pct,
+            "dist_pct": dist_pct,
+            "analysis": str(row[11] or "").strip() if len(row) > 11 else "",
+            "bought": str(row[12] or "").strip() if len(row) > 12 else "",
+        }
+        parsed.append((last_seen_date, idx, rec))
+
+    valid_dates = [dt for dt, _, _ in parsed if dt is not None]
+    if ref_date is not None:
+        effective_ref = ref_date
+    else:
+        today_utc = datetime.now(timezone.utc).date()
+        effective_ref = max(valid_dates + [today_utc]) if valid_dates else today_utc
+
+    # Sort newest date first, preserving top-to-bottom sheet order within the same date
+    parsed.sort(key=lambda item: (item[0] is not None, item[0] or date.min, -item[1]), reverse=True)
+
+    ibd_map: dict[str, dict] = {}
+    ibd_2w_rows: list[dict] = []
+    seen_2w: set[str] = set()
+
+    for dt, _, rec in parsed:
+        sym = rec["ticker"]
+        bp = rec["buy_point"]
+        if dt is None or (effective_ref - dt).days <= days_bp:
+            if bp is not None and bp > 0 and sym not in ibd_map:
+                ibd_map[sym] = {
+                    "buy_point": bp,
+                    "initial_sl": rec["initial_sl"],
+                    "pattern": rec["pattern"],
+                    "sl_pct": rec["sl_pct"],
+                    "analysis": rec["analysis"],
+                    "company": rec["company"],
+                    "date": rec["date"],
+                }
+        if dt is not None and -2 <= (effective_ref - dt).days <= days_2w and sym not in seen_2w:
+            seen_2w.add(sym)
+            ibd_2w_rows.append(rec)
+
+    return ibd_map, ibd_2w_rows
+
+
+def _load_private_buy_points() -> tuple[dict[str, dict], dict[str, dict], dict[str, tuple[float, float | None]], list[dict], dict]:
     """Read IBD買點 + TV綠色清單買點 (from tv_green_sheet_id) and pine_ibd_buy_doc_id via encrypted secrets.
     Zero hardcoded Drive IDs, zero IDs or URLs printed to logs.
     """
     ibd_map: dict[str, dict] = {}
     green_map: dict[str, dict] = {}
     pine_map: dict[str, tuple[float, float | None]] = {}
+    ibd_2w_rows: list[dict] = []
     status: dict = {}
 
     raw_sa = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON", "").strip()
@@ -128,13 +230,13 @@ def _load_private_buy_points() -> tuple[dict[str, dict], dict[str, dict], dict[s
     if not raw_sa or not raw_cfg:
         status["skipped"] = True
         status["reason"] = "missing_secrets"
-        return ibd_map, green_map, pine_map, status
+        return ibd_map, green_map, pine_map, ibd_2w_rows, status
     try:
         cfg = json.loads(raw_cfg)
         if not isinstance(cfg, dict):
-            return ibd_map, green_map, pine_map, {"skipped": True, "reason": "invalid_config"}
+            return ibd_map, green_map, pine_map, ibd_2w_rows, {"skipped": True, "reason": "invalid_config"}
     except Exception:
-        return ibd_map, green_map, pine_map, {"skipped": True, "reason": "invalid_config"}
+        return ibd_map, green_map, pine_map, ibd_2w_rows, {"skipped": True, "reason": "invalid_config"}
 
     try:
         import gspread
@@ -150,7 +252,7 @@ def _load_private_buy_points() -> tuple[dict[str, dict], dict[str, dict], dict[s
         gc = gspread.authorize(creds)
         sess = AuthorizedSession(creds)
     except Exception:
-        return ibd_map, green_map, pine_map, {"skipped": True, "reason": "auth_init_failed"}
+        return ibd_map, green_map, pine_map, ibd_2w_rows, {"skipped": True, "reason": "auth_init_failed"}
 
     green_id = str(cfg.get("tv_green_sheet_id") or "").strip()
     if green_id:
@@ -186,45 +288,12 @@ def _load_private_buy_points() -> tuple[dict[str, dict], dict[str, dict], dict[s
             except Exception:
                 status["tv_green_tab"] = {"ok": False, "reason": "read_failed"}
 
-            # 2) IBD買點 tab (header row 1: B=source, C=Date, D=Symbol, E=Company, F=pattern, G=Entry point, H=Spot, I=Stop Price, J=stop loss, L=analysis)
-            # Only accept entries within the last 90 days (prevent stale 2025 entries like ZS 318.46 from leaking in)
+            # 2) IBD買點 tab (rolling 14-day ibd_2w + 90-day buy_point map)
             try:
-                from datetime import timedelta
-                cutoff_dt = datetime.now(timezone.utc).date() - timedelta(days=90)
                 ws_i = sh.worksheet("IBD買點")
                 vals_i = ws_i.get_all_values()
-                last_seen_date = None
-                for row in vals_i[1:]:
-                    if len(row) < 9:
-                        continue
-                    raw_dt = str(row[2] or "").strip().replace("/", "-")
-                    if raw_dt:
-                        try:
-                            parts = [int(x) for x in raw_dt.split("-")[:3]]
-                            if len(parts) == 3:
-                                last_seen_date = datetime(parts[0], parts[1], parts[2]).date()
-                        except Exception as e:
-                            print(f'[WARN] build_watchlist_charts date parse failed: {e}', file=sys.stderr)
-                    if last_seen_date is not None and last_seen_date < cutoff_dt:
-                        continue
-                    sym = str(row[3] or "").upper().strip()
-                    if not sym or not sym.replace("-", "").isalpha():
-                        continue
-                    bp = _parse_float(row[6])
-                    if bp is None or bp <= 0:
-                        continue
-                    sl = _parse_float(row[8])
-                    if sym not in ibd_map:
-                        ibd_map[sym] = {
-                            "buy_point": round(bp, 2),
-                            "initial_sl": round(sl, 2) if (sl is not None and sl > 0) else None,
-                            "pattern": str(row[5] or "").strip(),
-                            "sl_pct": str(row[9] or "").strip(),
-                            "analysis": str(row[11] or "").strip() if len(row) > 11 else "",
-                            "company": str(row[4] or "").strip(),
-                            "date": last_seen_date.isoformat() if last_seen_date else "",
-                        }
-                status["ibd_buy_tab"] = {"ok": True, "count": len(ibd_map)}
+                ibd_map, ibd_2w_rows = _parse_ibd_buy_tab_rows(vals_i)
+                status["ibd_buy_tab"] = {"ok": True, "count": len(ibd_map), "ibd_2w_count": len(ibd_2w_rows)}
             except Exception:
                 status["ibd_buy_tab"] = {"ok": False, "reason": "read_failed"}
         except Exception:
@@ -246,22 +315,27 @@ def _load_private_buy_points() -> tuple[dict[str, dict], dict[str, dict], dict[s
         except Exception:
             status["pine_ibd_buy_doc"] = {"ok": False, "reason": "read_failed"}
 
-    return ibd_map, green_map, pine_map, status
+    return ibd_map, green_map, pine_map, ibd_2w_rows, status
 
 
-def _sync_watchlist_buy_points(wc: dict, ibd_map: dict[str, dict], green_map: dict[str, dict], pine_map: dict[str, tuple[float, float | None]]) -> int:
-    """Apply authoritative buy_point & initial_sl precedence strictly to ibd_2w.
+def _sync_watchlist_buy_points(
+    wc: dict,
+    ibd_map: dict[str, dict],
+    green_map: dict[str, dict],
+    pine_map: dict[str, tuple[float, float | None]],
+) -> int:
+    """Apply authoritative buy_point & initial_sl precedence strictly to ibd_2w,
+    and sync live close, dist_pct, rs, and rs1m from refreshed charts onto ibd_2w and t1.
     Precedence for ibd_2w: IBD買點 tab -> TV綠色清單買點 tab -> pine_ibd_buy doc.
     Note: t1 (自選) is maintained by daily report calculation and NOT overwritten by TV綠色清單買點.
     """
-    if not (ibd_map or green_map or pine_map):
-        return 0
     changed = 0
     charts = wc.get("charts") or {}
     for row in (wc.get("ibd_2w") or []):
         sym = str(row.get("ticker") or row.get("sym") or "").upper().strip()
         if not sym:
             continue
+        ch = charts.get(sym) or {}
         src = ibd_map.get(sym) or green_map.get(sym)
         new_bp = src["buy_point"] if (src and src.get("buy_point")) else None
         new_sl = src["initial_sl"] if (src and src.get("initial_sl")) else None
@@ -280,21 +354,34 @@ def _sync_watchlist_buy_points(wc: dict, ibd_map: dict[str, dict], green_map: di
             row["initial_sl"] = new_sl
             sl_pct = (new_sl / new_bp - 1.0) * 100.0
             row["sl_pct"] = f"{sl_pct:.1f}%"
-            cl = _parse_float((charts.get(sym) or {}).get("close") or row.get("close"))
-            if cl is not None and cl > 0:
-                row["close"] = round(cl, 2)
-                row["dist_pct"] = round((cl / new_bp - 1.0) * 100.0, 2)
         if src and src.get("pattern") and not row.get("pattern"):
             row["pattern"] = src["pattern"]
-    # Refresh only close & dist_pct on t1 (keep daily report buy_point & initial_sl intact)
+
+        cl = _parse_float(ch.get("close") or row.get("close"))
+        bp_eff = _parse_float(row.get("buy_point"))
+        if cl is not None and cl > 0:
+            row["close"] = round(cl, 2)
+            if bp_eff is not None and bp_eff > 0:
+                row["dist_pct"] = round((cl / bp_eff - 1.0) * 100.0, 2)
+        if ch.get("rs_est") is not None:
+            row["rs"] = int(ch["rs_est"])
+        if ch.get("rs1m_est") is not None:
+            row["rs1m"] = int(ch["rs1m_est"])
+
+    # Refresh close, dist_pct, rs, rs1m on t1 (keep daily report buy_point & initial_sl intact)
     for row in (wc.get("t1") or []):
         sym = str(row.get("ticker") or row.get("sym") or "").upper().strip()
-        cl = _parse_float((charts.get(sym) or {}).get("close") or row.get("close"))
+        ch = charts.get(sym) or {}
+        cl = _parse_float(ch.get("close") or row.get("close"))
         bp = _parse_float(row.get("buy_point"))
         if cl is not None and cl > 0:
             row["close"] = round(cl, 2)
             if bp is not None and bp > 0:
                 row["dist_pct"] = round((cl / bp - 1.0) * 100.0, 2)
+        if ch.get("rs_est") is not None:
+            row["rs"] = int(ch["rs_est"])
+        if ch.get("rs1m_est") is not None:
+            row["rs1m"] = int(ch["rs1m_est"])
     return changed
 
 
@@ -311,7 +398,19 @@ def main() -> None:
 
     wc = json.loads(WC_PATHS[0].read_text(encoding="utf-8"))
     charts = wc.setdefault("charts", {})
+
+    # Load authoritative IBD買點 (rolling 14-day ibd_2w + 90-day buy points) BEFORE downloading charts
+    # so newly added 14-day IBD tickers get fresh K-line charts, EMA/SMA, RS, and rs_dots.
+    ibd_map, green_map, pine_map, ibd_2w_rows, bp_status = _load_private_buy_points()
+    if ibd_2w_rows:
+        wc["ibd_2w"] = ibd_2w_rows
+        bp_status["ibd_2w_rebuilt"] = len(ibd_2w_rows)
+
     syms: set[str] = set(str(k).upper().strip() for k in charts.keys())
+    for row in (wc.get("ibd_2w") or []) + (wc.get("t1") or []):
+        t = str(row.get("ticker") or row.get("sym") or "").upper().strip()
+        if t:
+            syms.add(t)
     if ORD_PATH.exists():
         for o in (json.loads(ORD_PATH.read_text(encoding="utf-8")).get("orders") or []):
             if o.get("ticker"):
@@ -467,8 +566,11 @@ def main() -> None:
         print("No watchlist charts updated; aborting.", file=sys.stderr)
         sys.exit(1)
 
-    # Sync authoritative buy points & stop losses from private sheets/doc (if secrets are configured)
-    ibd_map, green_map, pine_map, bp_status = _load_private_buy_points()
+    last_dates = [str(c.get("last_date")) for c in charts.values() if c.get("last_date")]
+    if last_dates:
+        wc["as_of_date"] = max(last_dates)
+
+    # Sync authoritative buy points, stop losses, close, dist_pct, rs, and rs1m onto ibd_2w & t1
     bp_updated = _sync_watchlist_buy_points(wc, ibd_map, green_map, pine_map)
     wc["buy_points_sync"] = bp_status
     wc["updated_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -476,7 +578,10 @@ def main() -> None:
     for p in WC_PATHS:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(payload, encoding="utf-8")
-    print(f"WATCHLIST CHARTS OK | updated={updated}/{len(all_syms)} | bp_synced={bp_updated} | last_date={next(iter(charts.values())).get('last_date')}")
+    print(
+        f"WATCHLIST CHARTS OK | updated={updated}/{len(all_syms)} | "
+        f"ibd_2w={len(wc.get('ibd_2w') or [])} | bp_synced={bp_updated} | as_of={wc.get('as_of_date')}"
+    )
 
 
 if __name__ == "__main__":
