@@ -521,7 +521,7 @@
   "rs_rating_anchors": {
     "source": "fred6725_rs_log_live",
     "universe_count": 2429,
-    "rs_ref": 1.0185,
+    "rs_ref": 1.0162,
     "anchors": [
       204.23,
       125.84,
@@ -534,28 +534,28 @@
   },
   "rs_1m_anchors": {
     "universe_count": 2429,
-    "rs_ref": 1.0242,
+    "rs_ref": 1.059,
     "anchors": [
-      146.1532,
-      119.0981,
-      105.9585,
-      100.188,
-      95.6746,
-      87.9121,
-      77.943
+      141.3449,
+      115.1799,
+      102.4725,
+      96.8919,
+      92.5269,
+      85.0199,
+      75.3788
     ]
   },
   "major_indices_ftd": {
     "^IXIC": {
-      "as_of": "2026-12-22",
-      "close": 24745.98,
-      "chg_1d": -1.08,
+      "as_of": "2026-12-21",
+      "close": 25017.28,
+      "chg_1d": 0.52,
       "status": "FTD_CONFIRMED",
       "ftd_date": "2026-12-18",
       "ftd_gain_pct": 1.92,
       "ftd_low": 24312.74,
       "ftd_low_broken": false,
-      "rally_day": 21,
+      "rally_day": 20,
       "rally_low": 22513.01,
       "post_ftd_dist_count": 0,
       "early_post_ftd_dist_count": 0,

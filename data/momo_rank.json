@@ -1,6 +1,6 @@
 {
-  "as_of_date": "2026-12-22",
-  "updated_utc": "2026-12-23T04:46:39Z",
+  "as_of_date": "2026-12-23",
+  "updated_utc": "2026-12-23T05:16:09Z",
   "windows": [
     "120d",
     "60d",
@@ -12,43 +12,53 @@
   "raw_count": 40,
   "dedup_count": 35,
   "prev_ranks": {
-    "HACK": 6,
-    "XTL": 5,
-    "ARKG": 5,
+    "BUG": 6,
+    "XLC": 5,
+    "HACK": 5,
+    "CIBR": 5,
+    "XTL": 4,
     "IYZ": 4,
-    "VCX": 3,
+    "FDN": 4,
+    "SHLD": 4,
     "SVIX": 3,
-    "MEME": 3,
-    "XSD": 3,
-    "NASA": 3,
-    "FOTO": 3,
-    "BAI": 3,
-    "IDGT": 3,
-    "SHLD": 3,
+    "BOAT": 3,
+    "ARKW": 3,
+    "ARGT": 3,
+    "VCX": 2,
+    "USO": 2,
+    "ETHA": 2,
+    "IDGT": 2,
     "ARKK": 2,
-    "UFO": 2,
-    "ARKW": 2,
-    "XLC": 2,
-    "IBB": 2,
-    "FDN": 2,
-    "XES": 1,
-    "SOXX": 1,
-    "BUZZ": 1,
-    "ARKX": 1,
+    "ARKG": 2,
+    "ESPO": 2,
+    "XOP": 1,
+    "XME": 1,
+    "XLE": 1,
+    "SOLZ": 1,
+    "MAGS": 1,
+    "IBIT": 1,
+    "GBTC": 1,
+    "FCG": 1,
+    "BITW": 1,
     "XPH": 1,
-    "XHS": 1,
-    "XAR": 1,
     "WCLD": 1,
+    "UFO": 1,
     "PHO": 1,
+    "PEJ": 1,
+    "KURE": 1,
+    "ITA": 1,
+    "XAR": 1,
     "IHI": 1,
-    "ESPO": 1
+    "XHE": 1,
+    "IBB": 1,
+    "BAI": 1
   },
   "summary": {
     "strong_4plus": 6,
     "rising": 15,
     "fading": 11,
-    "delta_up": 5,
-    "delta_dn": 8
+    "delta_up": 0,
+    "delta_dn": 0
   },
   "items": [
     {
@@ -71,7 +81,7 @@
       "rank": 6,
       "trend": "滿貫",
       "label": "6燈 滿貫(3+3)",
-      "prev_rank": null,
+      "prev_rank": 6,
       "delta": 0
     },
     {
@@ -94,8 +104,8 @@
       "rank": 5,
       "trend": "共振",
       "label": "5燈 共振(3+2)",
-      "prev_rank": 2,
-      "delta": 3
+      "prev_rank": 5,
+      "delta": 0
     },
     {
       "ticker": "HACK",
@@ -119,8 +129,8 @@
       "rank": 5,
       "trend": "共振",
       "label": "5燈 共振(3+2)",
-      "prev_rank": 6,
-      "delta": -1
+      "prev_rank": 5,
+      "delta": 0
     },
     {
       "ticker": "XTL",
@@ -144,8 +154,8 @@
       "rank": 4,
       "trend": "持平",
       "label": "4燈 持平(2+2)",
-      "prev_rank": 5,
-      "delta": -1
+      "prev_rank": 4,
+      "delta": 0
     },
     {
       "ticker": "FDN",
@@ -167,8 +177,8 @@
       "rank": 4,
       "trend": "持平",
       "label": "4燈 持平(2+2)",
-      "prev_rank": 2,
-      "delta": 2
+      "prev_rank": 4,
+      "delta": 0
     },
     {
       "ticker": "SHLD",
@@ -190,8 +200,8 @@
       "rank": 4,
       "trend": "↘降溫",
       "label": "4燈 ↘降溫(3+1)",
-      "prev_rank": 3,
-      "delta": 1
+      "prev_rank": 4,
+      "delta": 0
     },
     {
       "ticker": "SVIX",
@@ -236,7 +246,7 @@
       "rank": 3,
       "trend": "↑轉強",
       "label": "3燈 ↑轉強(1+2)",
-      "prev_rank": null,
+      "prev_rank": 3,
       "delta": 0
     },
     {
@@ -259,8 +269,8 @@
       "rank": 3,
       "trend": "↑轉強",
       "label": "3燈 ↑轉強(1+2)",
-      "prev_rank": 2,
-      "delta": 1
+      "prev_rank": 3,
+      "delta": 0
     },
     {
       "ticker": "ARGT",
@@ -282,7 +292,7 @@
       "rank": 3,
       "trend": "↑轉強",
       "label": "3燈 ↑轉強(1+2)",
-      "prev_rank": null,
+      "prev_rank": 3,
       "delta": 0
     },
     {
@@ -305,8 +315,8 @@
       "rank": 2,
       "trend": "↑轉強",
       "label": "2燈 ↑轉強(0+2)",
-      "prev_rank": 3,
-      "delta": -1
+      "prev_rank": 2,
+      "delta": 0
     },
     {
       "ticker": "USO",
@@ -328,7 +338,7 @@
       "rank": 2,
       "trend": "↑轉強",
       "label": "2燈 ↑轉強(0+2)",
-      "prev_rank": null,
+      "prev_rank": 2,
       "delta": 0
     },
     {
@@ -351,7 +361,7 @@
       "rank": 2,
       "trend": "↑轉強",
       "label": "2燈 ↑轉強(0+2)",
-      "prev_rank": null,
+      "prev_rank": 2,
       "delta": 0
     },
     {
@@ -374,8 +384,8 @@
       "rank": 2,
       "trend": "持平",
       "label": "2燈 持平(1+1)",
-      "prev_rank": 3,
-      "delta": -1
+      "prev_rank": 2,
+      "delta": 0
     },
     {
       "ticker": "ARKK",
@@ -420,8 +430,8 @@
       "rank": 2,
       "trend": "持平",
       "label": "2燈 持平(1+1)",
-      "prev_rank": 5,
-      "delta": -3
+      "prev_rank": 2,
+      "delta": 0
     },
     {
       "ticker": "ESPO",
@@ -443,8 +453,8 @@
       "rank": 2,
       "trend": "↓退潮",
       "label": "2燈 ↓退潮(2+0)",
-      "prev_rank": 1,
-      "delta": 1
+      "prev_rank": 2,
+      "delta": 0
     },
     {
       "ticker": "XOP",
@@ -466,7 +476,7 @@
       "rank": 1,
       "trend": "↑轉強",
       "label": "1燈 ↑轉強(0+1)",
-      "prev_rank": null,
+      "prev_rank": 1,
       "delta": 0
     },
     {
@@ -489,7 +499,7 @@
       "rank": 1,
       "trend": "↑轉強",
       "label": "1燈 ↑轉強(0+1)",
-      "prev_rank": null,
+      "prev_rank": 1,
       "delta": 0
     },
     {
@@ -512,7 +522,7 @@
       "rank": 1,
       "trend": "↑轉強",
       "label": "1燈 ↑轉強(0+1)",
-      "prev_rank": null,
+      "prev_rank": 1,
       "delta": 0
     },
     {
@@ -535,7 +545,7 @@
       "rank": 1,
       "trend": "↑轉強",
       "label": "1燈 ↑轉強(0+1)",
-      "prev_rank": null,
+      "prev_rank": 1,
       "delta": 0
     },
     {
@@ -558,7 +568,7 @@
       "rank": 1,
       "trend": "↑轉強",
       "label": "1燈 ↑轉強(0+1)",
-      "prev_rank": null,
+      "prev_rank": 1,
       "delta": 0
     },
     {
@@ -583,7 +593,7 @@
       "rank": 1,
       "trend": "↑轉強",
       "label": "1燈 ↑轉強(0+1)",
-      "prev_rank": null,
+      "prev_rank": 1,
       "delta": 0
     },
     {
@@ -606,7 +616,7 @@
       "rank": 1,
       "trend": "↑轉強",
       "label": "1燈 ↑轉強(0+1)",
-      "prev_rank": null,
+      "prev_rank": 1,
       "delta": 0
     },
     {
@@ -629,7 +639,7 @@
       "rank": 1,
       "trend": "↑轉強",
       "label": "1燈 ↑轉強(0+1)",
-      "prev_rank": null,
+      "prev_rank": 1,
       "delta": 0
     },
     {
@@ -698,8 +708,8 @@
       "rank": 1,
       "trend": "↓退潮",
       "label": "1燈 ↓退潮(1+0)",
-      "prev_rank": 2,
-      "delta": -1
+      "prev_rank": 1,
+      "delta": 0
     },
     {
       "ticker": "PHO",
@@ -744,7 +754,7 @@
       "rank": 1,
       "trend": "↓退潮",
       "label": "1燈 ↓退潮(1+0)",
-      "prev_rank": null,
+      "prev_rank": 1,
       "delta": 0
     },
     {
@@ -767,7 +777,7 @@
       "rank": 1,
       "trend": "↓退潮",
       "label": "1燈 ↓退潮(1+0)",
-      "prev_rank": null,
+      "prev_rank": 1,
       "delta": 0
     },
     {
@@ -792,7 +802,7 @@
       "rank": 1,
       "trend": "↓退潮",
       "label": "1燈 ↓退潮(1+0)",
-      "prev_rank": null,
+      "prev_rank": 1,
       "delta": 0
     },
     {
@@ -840,8 +850,8 @@
       "rank": 1,
       "trend": "↓退潮",
       "label": "1燈 ↓退潮(1+0)",
-      "prev_rank": 2,
-      "delta": -1
+      "prev_rank": 1,
+      "delta": 0
     },
     {
       "ticker": "BAI",
@@ -863,8 +873,8 @@
       "rank": 1,
       "trend": "↓退潮",
       "label": "1燈 ↓退潮(1+0)",
-      "prev_rank": 3,
-      "delta": -2
+      "prev_rank": 1,
+      "delta": 0
     }
   ]
 }
