@@ -689,7 +689,7 @@
     text-shadow: 0 1px 4px rgba(0,0,0,0.88);
   }
   .v2-tv-vol-badge {
-    position: absolute; right: 54px; bottom: 26px; z-index: 5;
+    position: absolute; right: 54px; bottom: 30px; z-index: 5;
     box-sizing: border-box; width: auto;
     background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(148, 163, 184, 0.28);
     border-radius: 5px; padding: 2px 5px; text-align: center;
@@ -700,7 +700,7 @@
   }
   .v2-tv-vol-badge > div { display: block; }
   .v2-tv-atrx-tag {
-    position: absolute; right: 54px; bottom: 58px; z-index: 5;
+    position: absolute; right: 54px; bottom: 62px; z-index: 5;
     font-size: 10.5px; font-weight: 800; line-height: 1.15; white-space: nowrap;
     font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
     text-align: center; pointer-events: none; display: none;
@@ -1621,7 +1621,7 @@
 </div>
 
 <script>
-const BUILD_REV = '454-atrx-above-volbadge';
+const BUILD_REV = '455-volbadge-bottom-align';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -5029,6 +5029,11 @@ function mountTv() {
       if (ySl != null && ySl > 14 && ySl < el.clientHeight - 36) { slTag.style.top = ySl+'px'; slTag.style.display = 'block'; } else slTag.style.display = 'none';
     }
     const xEndBar = tvChart.timeScale().logicalToCoordinate(viewBars.length - 1);
+    const tsH = (typeof tvChart.timeScale().height === 'function' && tvChart.timeScale().height() > 0)
+      ? tvChart.timeScale().height()
+      : (window.innerWidth < 860 ? 29 : 34);
+    const vbBottom = Math.ceil(tsH) + 2;
+    volBadge.style.bottom = vbBottom + 'px';
     if (window.innerWidth < 860) {
       volBadge.style.width = '';
       if (xEndBar != null) {
@@ -5036,14 +5041,14 @@ function mountTv() {
         const xPrevBar = viewBars.length > 1 ? tvChart.timeScale().logicalToCoordinate(viewBars.length - 2) : null;
         const halfBar = (xPrevBar != null && xEndBar > xPrevBar) ? Math.max(2, (xEndBar - xPrevBar) * 0.5) : 4;
         const minLeft = Math.round(xEndBar + halfBar + 6);
-        const maxLeft = el.clientWidth - badgeW - 2;
+        const maxLeft = Math.max(4, el.clientWidth - axisW - badgeW - 3);
         const desiredLeft = Math.max(minLeft, Math.round(xEndBar + 8));
-        const targetLeft = desiredLeft <= maxLeft ? desiredLeft : Math.max(minLeft, maxLeft);
+        const targetLeft = Math.min(maxLeft, desiredLeft);
         volBadge.style.left = targetLeft + 'px';
         volBadge.style.right = 'auto';
       } else {
         volBadge.style.left = '';
-        volBadge.style.right = '2px';
+        volBadge.style.right = (axisW + 3) + 'px';
       }
     } else {
       volBadge.style.left = '';
@@ -5051,7 +5056,6 @@ function mountTv() {
       volBadge.style.right = (axisW + 6) + 'px';
     }
     if (atrxTag && atrxTag.innerHTML) {
-      const vbBottom = parseFloat(getComputedStyle(volBadge).bottom) || (window.innerWidth < 860 ? 26 : 34);
       const vbH = volBadge.offsetHeight || (window.innerWidth < 860 ? 28 : 44);
       atrxTag.style.bottom = Math.round(vbBottom + vbH + 3) + 'px';
       atrxTag.style.display = 'block';
@@ -5061,12 +5065,12 @@ function mountTv() {
           const vbW = volBadge.offsetWidth || 48;
           const tagW = atrxTag.offsetWidth || 54;
           const centered = Math.round(vbL + (vbW - tagW) / 2);
-          const clamped = Math.max(4, Math.min(el.clientWidth - tagW - 2, centered));
+          const clamped = Math.max(4, Math.min(el.clientWidth - axisW - tagW - 2, centered));
           atrxTag.style.left = clamped + 'px';
           atrxTag.style.right = 'auto';
         } else {
           atrxTag.style.left = '';
-          atrxTag.style.right = volBadge.style.right || '2px';
+          atrxTag.style.right = (axisW + 3) + 'px';
         }
       } else {
         atrxTag.style.left = '';
@@ -8089,6 +8093,11 @@ function renderMomoChart(sym) {
       } else rsTip.style.display = 'none';
     }
     if (volBadge && last) {
+      const tsH = (typeof chart.timeScale().height === 'function' && chart.timeScale().height() > 0)
+        ? chart.timeScale().height()
+        : (isMob ? 29 : 34);
+      const vbBottom = Math.ceil(tsH) + 2;
+      volBadge.style.bottom = vbBottom + 'px';
       if (isMob && xEnd != null) {
         const vbW = Math.max(36, Math.round(volBadge.getBoundingClientRect().width || 44));
         const maxL = Math.max(4, (el.clientWidth || 320) - axisW - vbW - 3);
@@ -8101,7 +8110,6 @@ function renderMomoChart(sym) {
       }
       volBadge.style.display = 'block';
       if (momoAtrxTag && momoAtrxTag.innerHTML) {
-        const vbBottom = parseFloat(getComputedStyle(volBadge).bottom) || (isMob ? 26 : 34);
         const vbH = volBadge.offsetHeight || (isMob ? 28 : 44);
         momoAtrxTag.style.bottom = Math.round(vbBottom + vbH + 3) + 'px';
         momoAtrxTag.style.display = 'block';
