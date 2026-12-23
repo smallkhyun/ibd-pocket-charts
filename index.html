@@ -1718,7 +1718,7 @@
 </div>
 
 <script>
-const BUILD_REV = '476-exposure-coach';
+const BUILD_REV = '477-exposure-coach-inline-cap';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -6585,84 +6585,6 @@ function buildMaBreadthCardHtml() {
     <div class="ma-wrap">${gHtml}${nhnlHtml}</div>
   </div>`;
 }
-function buildExposureCoachCardHtml() {
-  const ec = STATE.exposureCoach;
-  if (!ec) {
-    return `<div class="card">
-      <div class="card-head"><span class="card-title">曝險教練（Exposure Coach）</span><span class="pill pill-dim">待更新</span></div>
-      <div style="font-size:12px;color:var(--dim);padding:6px 0;">尚無曝險教練資料（執行 <code>scripts/build_exposure_coach.py</code> 或等待每日排程寫入 <code>data/exposure_coach.json</code>）。</div>
-    </div>`;
-  }
-  const rec = String(ec.recommendation || 'REDUCE_ONLY');
-  const recMap = {
-    NEW_ENTRY_ALLOWED: ['pill-green', '允許新倉', 'var(--green)'],
-    REDUCE_ONLY: ['pill-amber', '僅減碼', 'var(--amber)'],
-    CASH_PRIORITY: ['pill-red', '現金優先', 'var(--red)'],
-  };
-  const [recCls, recZh, recCol] = recMap[rec] || ['pill-amber', rec, 'var(--amber)'];
-  const biasMap = { GROWTH: '成長股', VALUE: '價值股', NEUTRAL: '中性平衡' };
-  const partMap = { BROAD: '廣泛健康', NARROW: '窄幅集中' };
-  const confCls = ec.confidence === 'HIGH' ? 'pill-green' : (ec.confidence === 'MEDIUM' ? 'pill-amber' : 'pill-dim');
-  const cs = ec.component_scores || {};
-  const cd = ec.component_details || {};
-  const ov = ec.market_status_overlay || null;
-  const barCol = v => v >= 70 ? 'var(--green)' : (v >= 50 ? 'var(--blue, #60a5fa)' : (v >= 30 ? 'var(--amber)' : 'var(--red)'));
-  const rows = [
-    ['Top Risk 出貨風險', cs.top_risk_score, cd.top_risk ? `QQQ ${cd.top_risk.qqq_dist_25d} / SPY ${cd.top_risk.spy_dist_25d} 天出貨` : ''],
-    ['Breadth 新高新低', cs.breadth_score, cd.breadth ? `10日 NH/NL ${cd.breadth.nh_nl_ratio_10d}（今日 ${cd.breadth.today_nh}/${cd.breadth.today_nl}）` : ''],
-    ['Uptrend 趨勢參與', cs.uptrend_score, cd.uptrend ? `>50S ${cd.uptrend.sma50_pct}% · Stage 2 ${cd.uptrend.stage2_pct ?? '—'}%` : ''],
-    ['FTD 跟進日', cs.ftd_score, ov && ov.days_since_ftd != null ? `${ov.legacy_state} · 約 ${ov.days_since_ftd} 交易日` : ''],
-    ['Sector 產業廣度', cs.sector_score, cd.sector ? `${cd.sector.sector_count} 產業新高佔比 ${Math.round((cd.sector.mean_nh_share || 0) * 100)}%` : ''],
-  ].filter(r => r[1] != null);
-  const barsHtml = rows.map(([lbl, val, detail]) => `
-    <div style="display:grid;grid-template-columns:118px 1fr 34px;align-items:center;gap:8px;font-size:11.5px;">
-      <span style="color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${detail}">${lbl}</span>
-      <div style="display:flex;flex-direction:column;gap:2px;min-width:0;">
-        <div style="height:6px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden;">
-          <div style="height:100%;width:${Math.max(0, Math.min(100, Number(val)))}%;background:${barCol(Number(val))};border-radius:99px;"></div>
-        </div>
-        ${detail ? `<span class="mut tnum" style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${detail}</span>` : ''}
-      </div>
-      <span class="tnum" style="text-align:right;font-weight:700;color:${barCol(Number(val))};">${val}</span>
-    </div>`).join('');
-  const ovHtml = ov ? `<div style="margin-top:8px;padding:7px 9px;background:rgba(96,165,250,.07);border:1px solid rgba(96,165,250,.2);border-radius:8px;font-size:11px;line-height:1.45;color:var(--muted);">
-      <b style="color:#93c5fd;">狀態上限疊加（${ov.status}）：</b>${ov.reason}${ov.applied ? `（基礎上限 ${ec.base_ceiling_pct}% → 限縮至 ${ec.exposure_ceiling_pct}%）` : ''}
-    </div>` : '';
-  const miss = (ec.inputs_missing || []).join('、');
-  return `<div class="card">
-    <div class="card-head" style="flex-wrap:wrap;gap:6px;">
-      <span class="card-title">曝險教練 <span class="mut tnum" style="font-size:11.5px;font-weight:600;">（Exposure Coach · ${ec.inputs_provided ? ec.inputs_provided.length : 0}/8 訊號）</span></span>
-      <span style="display:flex;align-items:center;gap:6px;"><span class="pill ${confCls}">信心 ${ec.confidence || 'LOW'}</span><span class="mut tnum" style="font-size:11px;">${ec.as_of || ''}</span></span>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px;">
-      <div style="background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px;">
-        <div style="font-size:10.5px;color:var(--muted);">曝險上限</div>
-        <div class="tnum" style="font-size:20px;font-weight:800;color:${recCol};margin-top:2px;">${ec.exposure_ceiling_pct != null ? ec.exposure_ceiling_pct + '%' : '—'}</div>
-        <div class="mut tnum" style="font-size:10px;margin-top:2px;">綜合分 ${ec.composite_score ?? '—'}（基礎 ${ec.base_ceiling_pct ?? '—'}%）</div>
-      </div>
-      <div style="background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px;">
-        <div style="font-size:10.5px;color:var(--muted);">操作建議</div>
-        <div style="margin-top:4px;"><span class="pill ${recCls}" style="font-size:11px;">${recZh}</span></div>
-        <div class="mut tnum" style="font-size:9.5px;margin-top:4px;">${rec}</div>
-      </div>
-      <div style="background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px;">
-        <div style="font-size:10.5px;color:var(--muted);">市場偏向</div>
-        <div style="font-size:16px;font-weight:800;color:var(--text);margin-top:3px;">${biasMap[ec.bias] || ec.bias || '—'}</div>
-        <div class="mut" style="font-size:10px;margin-top:2px;">${ec.bias || ''}</div>
-      </div>
-      <div style="background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px;">
-        <div style="font-size:10.5px;color:var(--muted);">參與度</div>
-        <div style="font-size:16px;font-weight:800;color:${ec.participation === 'BROAD' ? 'var(--green)' : 'var(--amber)'};margin-top:3px;">${partMap[ec.participation] || ec.participation || '—'}</div>
-        <div class="mut" style="font-size:10px;margin-top:2px;">${ec.participation || ''}</div>
-      </div>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:7px;margin-top:10px;">${barsHtml}</div>
-    ${ovHtml}
-    <div style="margin-top:8px;font-size:10.5px;line-height:1.45;color:var(--dim);">
-      <b style="color:var(--muted);">口徑與缺口：</b>採本地 <code>market_breadth.json</code> 計算（<code>sector</code> 為 11 產業 52W 新高佔比代理值）；缺席外部訊號：<code>${miss || '無'}</code>${ec.missing_critical_haircut_pct ? `（關鍵缺席扣減 ${ec.missing_critical_haircut_pct}%）` : ''}。僅供新倉曝險環境參考，不影響既有持倉或 -7% 硬止損。
-    </div>
-  </div>`;
-}
 function buildBreakoutBreadthCardHtml() {
   const bb = STATE.breakoutBreadth;
   if (!bb) {
@@ -6801,7 +6723,11 @@ function renderWar() {
   const cashPct = pf.cash / pf.nav * 100;
   const heatPct = pf.open_heat / pf.nav * 100;
   const uniq = new Set((pf.open_positions||[]).map(p=>p.ticker)).size;
-  const capPct = (rg.max_exposure_pct || 0.6) * 100;
+  const ec = STATE.exposureCoach;
+  const ecCap = (ec && ec.exposure_ceiling_pct != null && isFinite(Number(ec.exposure_ceiling_pct))) ? Number(ec.exposure_ceiling_pct) : null;
+  const capPct = ecCap != null ? ecCap : ((rg.max_exposure_pct || 0.6) * 100);
+  const capLabel = ecCap != null ? '持股曝險（依曝險教練上限）' : '持股曝險（依 IBD 官方上限）';
+  const capTitle = ec ? `曝險教練綜合分 ${ec.composite_score ?? '—'}（基礎上限 ${ec.base_ceiling_pct ?? '—'}%）｜${ec.recommendation || ''}｜信心 ${ec.confidence || ''}` : '';
 
   const SECTOR_ZH = {
     'Information Technology': '科技',
@@ -6892,9 +6818,9 @@ function renderWar() {
     : '';
   document.getElementById('tab-war').innerHTML = `
     <div class="hero">
-      <div class="hero-top" style="flex-wrap:wrap;gap:6px;"><span class="pill" style="background:rgba(15,23,42,.75);border:1px solid ${dual.ibd.color}88;color:${dual.ibd.color};"><span class="st-dot" style="background:${dual.ibd.color};"></span>IBD官方：${dual.ibd.lbl}</span>${sysPillHtml}<span class="pill ${brakeCls}" title="Anti-Tilt 紀律煞車檔位（非總曝險上限）：代表目前允許使用 IBD 燈號額度的比例">${brakeLbl}</span></div>
-      <div class="exp-row"><span class="mut" style="font-size:12.5px;">持股曝險（依 IBD 官方上限）</span><span class="tnum"><span class="exp-val">${expPct.toFixed(1)}%</span> <span class="mut">/ ${capPct.toFixed(0)}%</span></span></div>
-      <div class="progress-track"><div class="progress-fill" style="width:${Math.min(100,expPct/capPct*100).toFixed(1)}%"></div></div>
+      <div class="hero-top" style="flex-wrap:wrap;gap:6px;"><span class="pill" style="background:rgba(15,23,42,.75);border:1px solid ${dual.ibd.color}88;color:${dual.ibd.color};"><span class="st-dot" style="background:${dual.ibd.color};"></span>IBD官方：${dual.ibd.lbl}</span><span class="pill ${brakeCls}" title="Anti-Tilt 紀律煞車檔位（非總曝險上限）：代表目前允許使用 IBD 燈號額度的比例">${brakeLbl}</span></div>
+      <div class="exp-row" title="${capTitle}"><span class="mut" style="font-size:12.5px;">${capLabel}</span><span class="tnum"><span class="exp-val">${expPct.toFixed(1)}%</span> <span class="mut">/ ${capPct.toFixed(0)}%</span></span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:${(capPct > 0 ? Math.min(100, expPct / capPct * 100) : 100).toFixed(1)}%"></div></div>
       <div class="hero-params"><span>單筆 <b class="tnum">${ti.risk}</b></span><span>單日上限 <b class="tnum">${ti.dayExp}</b></span><span>QQQ <b class="tnum ${qqqDist!=null&&qqqDist<0?'dn':'up'}">${qqqDist!=null?fmtPct(qqqDist):'—'}</b> vs 21E</span></div>
     </div>
     <div class="kpi-grid">
@@ -7012,7 +6938,6 @@ function renderWar() {
       <div class="card-head"><span class="card-title">Stage 1–4 市場階段佔比${uniCount !== '—' ? ` <span class="mut tnum" style="font-size:12px;font-weight:600;">（${uniCount} 檔）</span>` : ''}</span><span class="mut" style="font-size:11px;">近 6 日${br && br.as_of ? ' · ' + br.as_of : ''}</span></div>
       ${stHtml}
     </div>
-    ${buildExposureCoachCardHtml()}
     ${buildBreakoutBreadthCardHtml()}
     ${buildMomoCardHtml()}`;
 }
