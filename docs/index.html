@@ -623,6 +623,9 @@
   .tv-wk-hud strong { color: #eef2f7; font-weight: 700; }
   .tv-wk-badge { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 800; color: #f59e0b; background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.38); margin-right: 4px; }
   .tv-d-badge { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 800; color: #38bdf8; background: rgba(56,189,248,0.15); border: 1px solid rgba(56,189,248,0.38); margin-right: 4px; }
+  .ma-leg-btn { cursor: pointer; user-select: none; -webkit-user-select: none; transition: opacity .15s; padding: 0 2px; border-radius: 3px; }
+  .ma-leg-btn:hover { background: rgba(148,163,184,0.12); }
+  .ma-leg-btn.off { opacity: 0.35; text-decoration: line-through; }
   .ch-micro-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 2px 10px 5px; font-size: 10.5px; color: #94a3b8; }
   .ch-micro-tag { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: 4px; background: rgba(148,163,184,0.10); border: 1px solid rgba(148,163,184,0.20); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .tv-dual-split { flex: 0 0 10px; height: 10px; display: flex; align-items: center; justify-content: center; cursor: row-resize; touch-action: none; user-select: none; -webkit-user-select: none; z-index: 8; }
@@ -4113,19 +4116,18 @@ function renderScr() {
           <span style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0;">
             <button type="button" class="zoom-btn desk-dual-only${STATE.dualChart!==false?' active':''}" id="dualBtn" onclick="toggleDualChart()" title="切換上下雙圖（上：1Y週線／下：日K 6M）" style="${STATE.dualChart!==false?'color:#38d39f;border-color:rgba(56,211,159,.55);background:rgba(56,211,159,.12);':''}">雙圖</button>
             <button type="button" class="zoom-btn${STATE.showAtrx!==false?' active':''}" id="atrxBtn" onclick="toggleAtrx()" style="${STATE.showAtrx!==false?'color:#60a5fa;border-color:rgba(96,165,250,.55);background:rgba(96,165,250,.14);':''}">ATRX</button>
-            <button type="button" class="zoom-btn${STATE.showMa200!==false?' active':''}" id="ma200Btn" onclick="toggleMa200()" title="顯示/隱藏 200SMA（日線）與 40W（週線）灰細虛線" style="${STATE.showMa200!==false?'color:#cbd5e1;border-color:rgba(148,163,184,.55);background:rgba(148,163,184,.14);':''}">200S</button>
+            <button type="button" class="zoom-btn${STATE.showMa200!==false?' active':''}" id="ma200Btn" onclick="toggleMa200()" title="顯示/隱藏 200S" style="${STATE.showMa200!==false?'color:#cbd5e1;border-color:rgba(148,163,184,.55);background:rgba(148,163,184,.14);':''}">200S</button>
             <button type="button" class="zoom-btn${STATE.showPattern!==false?' active':''}" id="patBtn" onclick="togglePattern()" style="${STATE.showPattern!==false?'color:#92c183;border-color:rgba(146,193,131,.55);background:rgba(146,193,131,.12);':''}">型態</button>
             <button type="button" class="zoom-btn" onclick="toggleZoom()" id="zoomBtn">放大</button>
           </span>
         </div>
         <div class="chart-meta-row">
           <div class="ma-legend">
-            <span style="color:#22d3ee">— 9E</span>
-            <span style="color:#a78bfa">— 21E</span>
-            <span style="color:#f59e0b">— ${isDualDesk ? '50S / 10W' : '50S'}</span>
-            <span id="legMa200" style="color:#94a3b8;display:${STATE.showMa200!==false?'inline':'none'};">-- ${isDualDesk ? '200S/40W' : '200S'}</span>
-            <span style="color:#2563eb" title="RS 綠點＝RSNH、粉點＝RSNHBP；ATRX 紅段＜0、綠點≥6、紅點≤-4">— RS <span style="opacity:.65;cursor:help;">?</span></span>
-            <span id="legRsState" style="font-size:10.5px;font-weight:700;"></span>
+            <span id="legEma9" class="ma-leg-btn${STATE.showEma9===false?' off':''}" style="color:#22d3ee" onclick="toggleMaLine('showEma9','legEma9')" title="點擊顯示/隱藏 9E">— 9E</span>
+            <span id="legEma21" class="ma-leg-btn${STATE.showEma21===false?' off':''}" style="color:#a78bfa" onclick="toggleMaLine('showEma21','legEma21')" title="點擊顯示/隱藏 21E">— 21E</span>
+            <span id="legSma50" class="ma-leg-btn${STATE.showSma50===false?' off':''}" style="color:#f59e0b" onclick="toggleMaLine('showSma50','legSma50')" title="點擊顯示/隱藏 50S / 10W">— ${isDualDesk ? '50S / 10W' : '50S'}</span>
+            <span id="legMa200" class="ma-leg-btn${STATE.showMa200===false?' off':''}" style="color:#94a3b8" onclick="toggleMa200()" title="點擊顯示/隱藏 200S">— 200S</span>
+            <span id="legRs" class="ma-leg-btn${STATE.showRs===false?' off':''}" style="color:#2563eb" onclick="toggleMaLine('showRs','legRs')" title="點擊顯示/隱藏 RS 線">— RS</span>
           </div>
           <div class="tf-pills">
             ${isDualDesk
@@ -4881,6 +4883,13 @@ function computeAtrxSeries(bars, atrLen = 14, maLen = 50) {
   }
   return out;
 }
+function toggleMaLine(stateKey, elId) {
+  STATE[stateKey] = STATE[stateKey] === false ? true : false;
+  const on = STATE[stateKey] !== false;
+  const leg = document.getElementById(elId);
+  if (leg) leg.classList.toggle('off', !on);
+  requestAnimationFrame(mountTv);
+}
 function toggleMa200() {
   STATE.showMa200 = STATE.showMa200 === false ? true : false;
   const on = STATE.showMa200 !== false;
@@ -4892,7 +4901,7 @@ function toggleMa200() {
     b.style.background = on ? 'rgba(148,163,184,.14)' : '';
   }
   const leg = document.getElementById('legMa200');
-  if (leg) leg.style.display = on ? 'inline' : 'none';
+  if (leg) leg.classList.toggle('off', !on);
   requestAnimationFrame(mountTv);
 }
 function togglePattern() {
@@ -5485,17 +5494,6 @@ function mountTv() {
     }
     return out;
   };
-  const legRsEl = document.getElementById('legRsState');
-  if (legRsEl) {
-    const rsv = ch.rs_vs_21ma;
-    if (rsv && typeof rsv.above === 'boolean') {
-      const distStr = (rsv.dist_pct != null && isFinite(Number(rsv.dist_pct))) ? ` (${Number(rsv.dist_pct)>=0?'+':''}${Number(rsv.dist_pct).toFixed(1)}%)` : '';
-      legRsEl.textContent = rsv.above ? `> 21MA${distStr}` : `< 21MA${distStr}`;
-      legRsEl.style.color = rsv.above ? '#34d39f' : '#ff6b81';
-    } else {
-      legRsEl.textContent = '';
-    }
-  }
   const microEl = document.getElementById('chMicroRow');
   if (microEl) {
     const mTags = [];
@@ -5510,6 +5508,11 @@ function mountTv() {
     }
     if (ch.base20_depth_pct != null && isFinite(Number(ch.base20_depth_pct))) {
       mTags.push(`<span class="ch-micro-tag"><span>基底20日</span><strong style="color:#f59e0b">-${Math.abs(Number(ch.base20_depth_pct)).toFixed(1)}%</strong></span>`);
+    }
+    const rsv = ch.rs_vs_21ma;
+    if (rsv && typeof rsv.above === 'boolean') {
+      const distStr = (rsv.dist_pct != null && isFinite(Number(rsv.dist_pct))) ? `${Number(rsv.dist_pct)>=0?'+':''}${Number(rsv.dist_pct).toFixed(1)}%` : (rsv.above ? '> 21MA' : '< 21MA');
+      mTags.push(`<span class="ch-micro-tag"><span>RS(21)</span><strong style="color:${rsv.above?'#34d39f':'#ff6b81'}">${rsv.above?'>':'<'} ${distStr}</strong></span>`);
     }
     if (mTags.length) {
       microEl.innerHTML = mTags.join('');
@@ -5576,13 +5579,15 @@ function mountTv() {
         if (bpLinePxWk > 0) wCs.createPriceLine({ price:bpLinePxWk, color:'#f8fafc', lineWidth:1, lineStyle:LWC.LineStyle.Dashed, axisLabelVisible:true, title:wkBpLbl });
         if (STATE.scrPool === 'pos' && !x.isPending && x.addPivot > 0) wCs.createPriceLine({ price:x.addPivot, color:'#f2be68', lineWidth:1, lineStyle:LWC.LineStyle.Dashed, axisLabelVisible:true, title:'加買點' });
         if (x.sl > 0) wCs.createPriceLine({ price:x.sl, color:'#f472b6', lineWidth:1, lineStyle:LWC.LineStyle.Dashed, axisLabelVisible:true, title:wkSlLbl });
-        const sma10Pts = wkBars.filter(b => b.sma10w != null).map(b => ({ time:b.time, value:b.sma10w }));
-        if (sma10Pts.length) tvWkChart.addLineSeries({ color:'#f59e0b', lineWidth:2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(sma10Pts);
+        if (STATE.showSma50 !== false) {
+          const sma10Pts = wkBars.filter(b => b.sma10w != null).map(b => ({ time:b.time, value:b.sma10w }));
+          if (sma10Pts.length) tvWkChart.addLineSeries({ color:'#f59e0b', lineWidth:2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(sma10Pts);
+        }
         if (STATE.showMa200 !== false) {
           const sma40Pts = calcSmaPts(wkBars, 40);
-          if (sma40Pts.length) tvWkChart.addLineSeries({ color:'#94a3b8', lineWidth:1, lineStyle:LWC.LineStyle.Dashed, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(sma40Pts);
+          if (sma40Pts.length) tvWkChart.addLineSeries({ color:'#94a3b8', lineWidth:1.2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(sma40Pts);
         }
-        const wRsPts = wkBars.filter(b => b.rs != null).map(b => ({ time:b.time, value:b.rs }));
+        const wRsPts = STATE.showRs !== false ? wkBars.filter(b => b.rs != null).map(b => ({ time:b.time, value:b.rs })) : [];
         if (wRsPts.length) {
           const wRsS = tvWkChart.addLineSeries({ color:'#2563eb', lineWidth:1, priceScaleId:'rs', priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false });
           tvWkChart.priceScale('rs').applyOptions({ scaleMargins:{ top:0.56, bottom:0.22 }, visible:false });
@@ -5691,26 +5696,29 @@ function mountTv() {
     slTag.textContent = STATE.scrPool === 'pos' ? 'SL' : slLbl;
   }
   if (!isWeekly) {
-    [['ema9','#22d3ee',1.4],['ema21','#a78bfa',1.4],['sma50','#f59e0b',1.7]].forEach(([k,col,lw]) => {
+    [['ema9','#22d3ee',1.4,'showEma9'],['ema21','#a78bfa',1.4,'showEma21'],['sma50','#f59e0b',1.7,'showSma50']].forEach(([k,col,lw,sk]) => {
+      if (STATE[sk] === false) return;
       const pts = viewBars.filter(b => b[k] != null).map(b => ({ time:b.time, value:b[k] }));
       if (pts.length) tvChart.addLineSeries({ color:col, lineWidth:lw, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(pts);
     });
     if (STATE.showMa200 !== false) {
       const sma200Pts = calcSmaPts(viewBars, 200);
-      if (sma200Pts.length) tvChart.addLineSeries({ color:'#94a3b8', lineWidth:1, lineStyle:LWC.LineStyle.Dashed, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(sma200Pts);
+      if (sma200Pts.length) tvChart.addLineSeries({ color:'#94a3b8', lineWidth:1.2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(sma200Pts);
     }
   } else {
-    const pts = viewBars.filter(b => b.sma10w != null).map(b => ({ time:b.time, value:b.sma10w }));
-    if (pts.length) tvChart.addLineSeries({ color:'#f59e0b', lineWidth:2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(pts);
+    if (STATE.showSma50 !== false) {
+      const pts = viewBars.filter(b => b.sma10w != null).map(b => ({ time:b.time, value:b.sma10w }));
+      if (pts.length) tvChart.addLineSeries({ color:'#f59e0b', lineWidth:2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(pts);
+    }
     if (STATE.showMa200 !== false) {
       const sma40Pts = calcSmaPts(viewBars, 40);
-      if (sma40Pts.length) tvChart.addLineSeries({ color:'#94a3b8', lineWidth:1, lineStyle:LWC.LineStyle.Dashed, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(sma40Pts);
+      if (sma40Pts.length) tvChart.addLineSeries({ color:'#94a3b8', lineWidth:1.2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(sma40Pts);
     }
   }
 
   // RS line: THIN DARK BLUE (#2563eb, 1px) + RSNH green/pink dots
   let rsSeries = null, lastRs = null;
-  const rsPts = viewBars.filter(b => b.rs != null).map(b => ({ time:b.time, value:b.rs }));
+  const rsPts = STATE.showRs !== false ? viewBars.filter(b => b.rs != null).map(b => ({ time:b.time, value:b.rs })) : [];
   if (rsPts.length) {
     lastRs = rsPts[rsPts.length - 1].value;
     rsSeries = tvChart.addLineSeries({ color:'#2563eb', lineWidth:1, priceScaleId:'rs', priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false });
