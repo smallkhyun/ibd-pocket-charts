@@ -1639,12 +1639,6 @@
 <div class="app">
   <!-- Desktop Sidebar -->
   <aside class="side">
-    <div class="brand"><span class="st-dot"></span>IBD 交易中樞</div>
-    <div class="side-stat">
-      <div class="lbl">帳戶淨值</div>
-      <div class="val tnum" id="dNav">—</div>
-      <div class="sub tnum" id="dSub">—</div>
-    </div>
     <nav class="snav" id="dNavList">
       <button data-tab="scr" class="active">選股 <span class="cnt tnum" id="dCntScr">—</span></button>
       <button data-tab="war">市場 <span class="cnt">FTD</span></button>
@@ -2870,9 +2864,6 @@ function updateHeader() {
     }
   }
   refreshLiveStatus(false);
-  document.getElementById('dNav').innerHTML = `${fmtM(pf.nav)} <span class="${pf.total_return_pct>=0?'up':'dn'}" style="font-size:12.5px;">${fmtPct(pf.total_return_pct)}</span>`;
-  const dualTxt = dual.sys ? `IBD官方：${dual.ibd.short} ｜ 系統：${dual.sys.short}` : `IBD官方：${dual.ibd.short}`;
-  document.getElementById('dSub').textContent = `${dualTxt} · 曝險 ${expPct}%`;
   const nextPlan = (STATE.orders && STATE.orders.next_trade_date) ? STATE.orders.next_trade_date.slice(5).replace('-', '/') : '—';
   document.getElementById('dMeta').textContent = ck.allOk
     ? `數據日期 ${ck.dataTargetDate || '—'} · 盤前動作 ${ck.planTargetDate || '—'} ☑️`
