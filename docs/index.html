@@ -5558,7 +5558,7 @@ function mountTv() {
     const mTags = [];
     if (atr21Val != null && isFinite(atr21Val)) mTags.push(`<span class="ch-micro-tag"><span>ATR21</span><strong style="color:#38bdf8">${atr21Val.toFixed(1)}%</strong></span>`);
     if (crVal != null && isFinite(crVal)) {
-      mTags.push(`<span class="ch-micro-tag"><span>CR</span><strong style="color:${crVal>=60?'#34d39f':(crVal<=30?'#ff6b81':'#e2e8f0')}">${crVal.toFixed(0)}%</strong></span>`);
+      mTags.push(`<span class="ch-micro-tag"><span>日內位置</span><strong style="color:${crVal>=60?'#34d39f':(crVal<=30?'#ff6b81':'#e2e8f0')}">${crVal.toFixed(0)}%</strong></span>`);
     }
     if (slpVal != null && isFinite(slpVal)) {
       mTags.push(`<span class="ch-micro-tag"><span>50S斜率</span><strong style="color:${slpVal>0?'#34d39f':(slpVal<0?'#ff6b81':'#e2e8f0')}">${slpVal>0?'+':''}${slpVal.toFixed(1)}%</strong></span>`);
