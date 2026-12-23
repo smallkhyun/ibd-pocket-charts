@@ -1718,7 +1718,7 @@
 </div>
 
 <script>
-const BUILD_REV = '478-remove-breakout-breadth';
+const BUILD_REV = '479-exp-cap-label';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -6624,7 +6624,7 @@ function renderWar() {
   const ec = STATE.exposureCoach;
   const ecCap = (ec && ec.exposure_ceiling_pct != null && isFinite(Number(ec.exposure_ceiling_pct))) ? Number(ec.exposure_ceiling_pct) : null;
   const capPct = ecCap != null ? ecCap : ((rg.max_exposure_pct || 0.6) * 100);
-  const capLabel = ecCap != null ? '持股曝險（依曝險教練上限）' : '持股曝險（依 IBD 官方上限）';
+  const capLabel = ecCap != null ? '持股曝險（依系統計算上限）' : '持股曝險（依 IBD 官方上限）';
   const capTitle = ec ? `曝險教練綜合分 ${ec.composite_score ?? '—'}（基礎上限 ${ec.base_ceiling_pct ?? '—'}%）｜${ec.recommendation || ''}｜信心 ${ec.confidence || ''}` : '';
 
   const SECTOR_ZH = {
