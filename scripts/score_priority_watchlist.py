@@ -165,9 +165,10 @@ def main() -> None:
                 bp = r.get("buy_point")
                 if tk and bp is not None and float(bp) > 0:
                     wc_pivots[tk] = float(bp)
-    pivots = {**wc_pivots, **parse_pivots(args.pivots)}
+    cli_pivots = parse_pivots(args.pivots)
+    pivots = {**wc_pivots, **cli_pivots}
     tickers = [t.strip().upper() for t in args.tickers.split(",") if t.strip()]
-    for k in pivots:
+    for k in cli_pivots:
         if k not in tickers:
             tickers.append(k)
     if not tickers:
