@@ -2990,13 +2990,19 @@ function openWlMoveModal(sym, fromSecId) {
   list.appendChild(btnNew);
   const curSec = wl.sections.find(s => s.id === fromSecId);
   if (curSec) {
+    const isDefaultSec = curSec.id === 'sec_default' || curSec.name === '核心追蹤';
+    const defaultSec = !isDefaultSec ? wl.sections.find(s => s.id === 'sec_default' || s.name === '核心追蹤') : null;
     const btnRemove = document.createElement('button');
     btnRemove.type = 'button';
-    btnRemove.textContent = `× 從「${curSec.name}」移除`;
+    btnRemove.textContent = defaultSec ? `× 從「${curSec.name}」移除（保留於${defaultSec.name}）` : `× 從「${curSec.name}」移除`;
     btnRemove.style.cssText = 'width:100%;padding:9px 12px;border-radius:8px;font-size:13.5px;font-weight:600;background:rgba(255,107,129,0.12);border:1px solid rgba(255,107,129,0.42);color:#ff6b81;cursor:pointer;';
     btnRemove.onclick = () => {
       close();
-      removeFromCustomWl(null, sym, fromSecId);
+      if (defaultSec) {
+        moveTickerToWlSection(sym, fromSecId, defaultSec.id);
+      } else {
+        removeFromCustomWl(null, sym, fromSecId);
+      }
     };
     list.appendChild(btnRemove);
   }
