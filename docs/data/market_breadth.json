@@ -1,33 +1,27 @@
 {
-  "as_of": "2026-12-21",
+  "as_of": "2026-12-22",
   "is_sample": false,
   "universe_source": "SPY+QQQ+R2K (2,500 US stocks)",
-  "universe_count": 2426,
+  "universe_count": 2429,
   "total_nh": 55,
   "total_nl": 37,
   "ma_pct": {
     "ema21": 45.8,
     "sma50": 39.1,
-    "sma200": 42.6
+    "sma200": 42.7
   },
   "nhnl_10d": [
     {
-      "date": "12/08",
-      "nh": 76,
-      "nl": 87,
-      "net": -11
-    },
-    {
       "date": "12/09",
       "nh": 53,
-      "nl": 49,
-      "net": 4
+      "nl": 48,
+      "net": 5
     },
     {
       "date": "12/10",
       "nh": 13,
-      "nl": 152,
-      "net": -139
+      "nl": 151,
+      "net": -138
     },
     {
       "date": "12/11",
@@ -38,20 +32,20 @@
     {
       "date": "12/14",
       "nh": 11,
-      "nl": 171,
-      "net": -160
+      "nl": 170,
+      "net": -159
     },
     {
       "date": "12/15",
       "nh": 18,
-      "nl": 249,
-      "net": -231
+      "nl": 248,
+      "net": -230
     },
     {
       "date": "12/16",
       "nh": 29,
-      "nl": 151,
-      "net": -122
+      "nl": 150,
+      "net": -121
     },
     {
       "date": "12/17",
@@ -70,6 +64,12 @@
       "nh": 55,
       "nl": 37,
       "net": 18
+    },
+    {
+      "date": "12/22",
+      "nh": 0,
+      "nl": 2,
+      "net": -2
     }
   ],
   "by_sector": [
@@ -508,52 +508,52 @@
   ],
   "stage_6d": [
     {
-      "date": "12/14",
-      "s1": 10.06,
-      "s2": 27.62,
-      "s3": 26.05,
-      "s4": 36.27
-    },
-    {
       "date": "12/15",
-      "s1": 9.4,
-      "s2": 25.93,
+      "s1": 9.43,
+      "s2": 25.94,
       "s3": 27.54,
-      "s4": 37.14
+      "s4": 37.09
     },
     {
       "date": "12/16",
-      "s1": 9.15,
-      "s2": 26.38,
-      "s3": 27.0,
-      "s4": 37.47
+      "s1": 9.18,
+      "s2": 26.39,
+      "s3": 27.01,
+      "s4": 37.42
     },
     {
       "date": "12/17",
-      "s1": 9.53,
-      "s2": 28.33,
-      "s3": 25.03,
-      "s4": 37.11
+      "s1": 9.56,
+      "s2": 28.34,
+      "s3": 25.04,
+      "s4": 37.07
     },
     {
       "date": "12/18",
-      "s1": 9.81,
+      "s1": 9.84,
       "s2": 29.93,
-      "s3": 23.54,
-      "s4": 36.73
+      "s3": 23.55,
+      "s4": 36.68
     },
     {
       "date": "12/21",
-      "s1": 10.22,
+      "s1": 10.25,
       "s2": 30.26,
-      "s3": 23.25,
-      "s4": 36.27
+      "s3": 23.26,
+      "s4": 36.23
+    },
+    {
+      "date": "12/22",
+      "s1": 3.33,
+      "s2": 0.0,
+      "s3": 53.33,
+      "s4": 43.33
     }
   ],
   "rs_rating_anchors": {
     "source": "fred6725_rs_log_live",
-    "universe_count": 2426,
-    "rs_ref": 1.0185,
+    "universe_count": 2429,
+    "rs_ref": 1.0162,
     "anchors": [
       204.23,
       125.84,
@@ -565,34 +565,38 @@
     ]
   },
   "rs_1m_anchors": {
-    "universe_count": 2426,
-    "rs_ref": 1.0242,
+    "universe_count": 2429,
+    "rs_ref": 1.059,
     "anchors": [
-      140.7459,
-      114.5081,
-      103.1191,
-      98.2546,
-      93.8536,
-      86.2662,
-      77.2091
+      136.1072,
+      110.7682,
+      99.7417,
+      95.0295,
+      90.7459,
+      83.4478,
+      74.8874
     ]
   },
   "market_regime_state": {
     "qqq": {
       "close": 677.99,
-      "dist_count_25d": 8,
+      "dist_count_25d": 3,
       "stalling_count_25d": 0,
       "dist_dates": [
         "2026-11-16",
         "2026-11-17",
+        "2026-12-04"
+      ],
+      "cleared_dist_dates": [
         "2026-11-19",
         "2026-11-20",
         "2026-11-25",
-        "2026-12-04",
         "2026-12-10",
         "2026-12-15"
       ],
       "stalling_dates": [],
+      "is_stalling_today": false,
+      "is_dist_today": false,
       "nearest_expiry_days": 1,
       "rally_day_count": 20,
       "latest_ftd_date": "2026-12-18",
@@ -604,19 +608,23 @@
     },
     "spy": {
       "close": 731.48,
-      "dist_count_25d": 8,
+      "dist_count_25d": 6,
       "stalling_count_25d": 0,
       "dist_dates": [
         "2026-11-16",
         "2026-11-17",
         "2026-11-19",
-        "2026-11-20",
         "2026-11-25",
         "2026-12-04",
-        "2026-12-10",
+        "2026-12-10"
+      ],
+      "cleared_dist_dates": [
+        "2026-11-20",
         "2026-12-15"
       ],
       "stalling_dates": [],
+      "is_stalling_today": false,
+      "is_dist_today": false,
       "nearest_expiry_days": 1,
       "rally_day_count": 20,
       "latest_ftd_date": "2026-12-17",
@@ -627,6 +635,9 @@
     "qqq_above_21e": true,
     "qqq_consec_below_21e": 0,
     "qqq_21e_cycle_broken": false,
+    "is_stalling_today": false,
+    "is_dist_today": false,
+    "stalling_count_25d": 0,
     "exposure_tier": "20-40%",
     "risk_per_trade_pct": 0.5,
     "max_open_heat_pct": 3.0,
@@ -653,61 +664,63 @@
       "dist_50s_pct": -1.93
     },
     "VIX": {
-      "close": 17.0,
-      "chg_1d": -2.24
+      "close": 17.35,
+      "chg_1d": 2.06
     }
   },
   "major_indices_ftd": {
     "^IXIC": {
-      "as_of": "2026-12-21",
-      "close": 25017.28,
-      "chg_1d": 0.52,
+      "as_of": "2026-12-22",
+      "close": 24745.98,
+      "chg_1d": -1.08,
       "status": "FTD_CONFIRMED",
       "ftd_date": "2026-12-18",
       "ftd_gain_pct": 1.92,
       "ftd_low": 24312.74,
       "ftd_low_broken": false,
-      "rally_day": 20,
+      "rally_day": 21,
       "rally_low": 22513.01,
       "post_ftd_dist_count": 0,
-      "dist_count_25d": 8,
+      "early_post_ftd_dist_count": 1,
+      "early_post_ftd_dist_dates": [
+        "2026-12-07"
+      ],
+      "dist_count_25d": 3,
       "dist_dates_25d": [
-        "2026-11-16",
         "2026-11-17",
         "2026-11-19",
-        "2026-11-20",
-        "2026-11-25",
-        "2026-12-07",
-        "2026-12-10",
-        "2026-12-15"
+        "2026-12-07"
       ],
+      "stalling_count_25d": 0,
+      "is_stalling_today": false,
       "manual_ftd_override": true,
       "manual_ftd_note": "手動指定 2026-12-18 為本輪 FTD（11/30 曾跌破低點；12/18 含四巫日放量）"
     },
     "^GSPC": {
-      "as_of": "2026-12-21",
-      "close": 7349.16,
-      "chg_1d": 0.66,
+      "as_of": "2026-12-22",
+      "close": 7318.07,
+      "chg_1d": -0.42,
       "status": "FTD_CONFIRMED",
       "ftd_date": "2026-12-18",
       "ftd_gain_pct": 1.46,
       "ftd_low": 7181.06,
       "ftd_low_broken": false,
-      "rally_day": 20,
+      "rally_day": 21,
       "rally_low": 6882.66,
       "post_ftd_dist_count": 0,
-      "dist_count_25d": 9,
+      "early_post_ftd_dist_count": 0,
+      "early_post_ftd_dist_dates": [],
+      "dist_count_25d": 6,
       "dist_dates_25d": [
-        "2026-11-16",
         "2026-11-17",
         "2026-11-18",
         "2026-11-19",
-        "2026-11-20",
         "2026-11-25",
         "2026-12-07",
-        "2026-12-10",
-        "2026-12-15"
+        "2026-12-10"
       ],
+      "stalling_count_25d": 0,
+      "is_stalling_today": false,
       "manual_ftd_override": true,
       "manual_ftd_note": "手動指定 2026-12-18 為本輪 FTD（11/30 曾跌破低點；12/18 含四巫日放量）"
     }
