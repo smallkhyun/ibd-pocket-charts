@@ -5553,7 +5553,7 @@ function mountTv() {
     }
     if (rsv && typeof rsv.above === 'boolean') {
       const distStr = (rsv.dist_pct != null && isFinite(Number(rsv.dist_pct))) ? `${Number(rsv.dist_pct)>=0?'+':''}${Number(rsv.dist_pct).toFixed(1)}%` : (rsv.above ? '> 21MA' : '< 21MA');
-      mTags.push(`<span class="ch-micro-tag"><span>RS(21)</span><strong style="color:${rsv.above?'#34d39f':'#ff6b81'}">${rsv.above?'>':'<'} ${distStr}</strong></span>`);
+      mTags.push(`<span class="ch-micro-tag"><span>RS(21)</span><strong style="color:${rsv.above?'#34d39f':'#ff6b81'}">${distStr}</strong></span>`);
     }
     const rsArr = Array.isArray(ch.rs) ? ch.rs : [];
     let lastRsVal = null;
