@@ -109,6 +109,8 @@ def main() -> None:
             ws = wb["篩選池名單"]
             mmdd = as_of[5:].replace("-", "/") if len(as_of) >= 10 else as_of
             ws.cell(4, 7).value = f"{mmdd}收盤"
+            ws.cell(4, 33).value = "vol_dry_up_ratio"
+            ws.cell(4, 34).value = "dry_up_ratio"
             max_rows = max(630, len(cands_sorted))
             for i in range(max_rows):
                 r = 5 + i
@@ -135,8 +137,10 @@ def main() -> None:
                     ws.cell(r, 29).value = c.get("weinstein_stage", "")
                     ws.cell(r, 31).value = _ae_formula(r)
                     ws.cell(r, 32).value = _af_formula(r)
+                    ws.cell(r, 33).value = c.get("vol_dry_up_ratio")
+                    ws.cell(r, 34).value = c.get("dry_up_ratio")
                 else:
-                    for col in range(1, 33):
+                    for col in range(1, 35):
                         ws.cell(r, col).value = None
 
         if "雙層核心與候補總表" in wb.sheetnames:
