@@ -8472,23 +8472,10 @@ async function fetchJson(path, fallback) {
   try { const _b = Math.floor(Date.now() / 60000); const r = await fetch(path + '?t=' + _b); if (!r.ok) return fallback; return await r.json(); } catch(_) { return fallback; }
 }
 async function fetchJsonl(path) {
-  try { const r = await fetch(path + '?t=' + Date.now()); if (!r.ok) return []; const t = await r.text(); return t.split('\n').filter(l=>l.trim()).map(l=>JSON.parse(l)); } catch(_) { return []; }
+  try { const _b = Math.floor(Date.now() / 60000); const r = await fetch(path + '?t=' + _b); if (!r.ok) return []; const t = await r.text(); return t.split('\n').filter(l=>l.trim()).map(l=>JSON.parse(l)); } catch(_) { return []; }
 }
 async function boot() {
-  // Stage 1: fetch only ~53KB core JSONs so mobile paints instantly
-  const wcPromise = fetchJson('data/watchlist_charts.json', { t1:[], ibd_2w:[], charts:{} });
-  const bgPromise = Promise.all([
-    fetchJsonl('data/trades.jsonl'),
-    fetchJson('data/rules_chapters.json', { chapters:[] }),
-    fetchJson('data/market_breadth.json', null),
-    fetchJson('data/journal_daily.json', {}),
-    fetchJson('data/momo_rank.json', null),
-    fetchJson('data/event_calendar.json', null),
-    fetchJson('data/tml_charts.json', { charts:{} }),
-    fetchJson('data/candidates_today.json', { candidates:[] }),
-    fetchJson('data/fundamentals.json', { tickers:{} }),
-    fetchWlCloud(),
-  ]);
+  // Stage 1: fetch ONLY ~53KB core JSONs with zero bandwidth contention
   const [snap, orders, tml, posAlerts] = await Promise.all([
     fetchJson('data/snapshot.json', null),
     fetchJson('data/orders_active.json', { orders:[], next_trade_date:'' }),
@@ -8505,13 +8492,24 @@ async function boot() {
   updateHeader(); renderScr(); renderPos(); renderOrd();
   syncCfLiveTimer();
   fetchCfLiveQuotes(true);
-  // Stage 1.5: hydrate watchlist_charts.json (1.8MB) as soon as it arrives
-  wcPromise.then(wc => {
+  // Stage 1.5: start watchlist_charts.json AFTER Stage 1 has painted
+  fetchJson('data/watchlist_charts.json', { t1:[], ibd_2w:[], charts:{} }).then(wc => {
     STATE.wc = wc || { t1:[], ibd_2w:[], charts:{} };
     if (STATE.tab === 'scr') renderScr();
   });
-  // Stage 2: hydrate heavy JSONs & cloud watchlist in the background
-  const [trades, rules, breadth, journalDaily, momoRank, eventCal, tmlChartsObj, poolData, fundObj, wlRemote] = await bgPromise;
+  // Stage 2: start heavy JSONs & cloud watchlist strictly AFTER Stage 1 has painted
+  const [trades, rules, breadth, journalDaily, momoRank, eventCal, tmlChartsObj, poolData, fundObj, wlRemote] = await Promise.all([
+    fetchJsonl('data/trades.jsonl'),
+    fetchJson('data/rules_chapters.json', { chapters:[] }),
+    fetchJson('data/market_breadth.json', null),
+    fetchJson('data/journal_daily.json', {}),
+    fetchJson('data/momo_rank.json', null),
+    fetchJson('data/event_calendar.json', null),
+    fetchJson('data/tml_charts.json', { charts:{} }),
+    fetchJson('data/candidates_today.json', { candidates:[] }),
+    fetchJson('data/fundamentals.json', { tickers:{} }),
+    fetchWlCloud(),
+  ]);
   STATE.customWlRemoteOk = !!(wlRemote && wlRemote.ok);
   STATE.customWlRemote = (wlRemote && wlRemote.ok) ? wlRemote.data : null;
   STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.journalDaily = journalDaily || {};

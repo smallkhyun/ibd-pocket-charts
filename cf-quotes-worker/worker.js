@@ -62,7 +62,7 @@ export default {
         try {
           const r = await fetch(
             `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=1d&interval=1m&includePrePost=true`,
-            { headers: { 'User-Agent': 'Mozilla/5.0' } }
+            { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(3000) : undefined }
           );
           if (!r.ok) return;
           const j = await r.json();
@@ -164,11 +164,11 @@ export default {
     const resp = new Response(JSON.stringify({ quotes }), {
       headers: {
         ...cors,
-        'Cache-Control': `public, max-age=0, s-maxage=${CACHE_TTL_SEC}`,
+        'Cache-Control': `public, max-age=0, s-maxage=${CACHE_TTL_SEC}, stale-while-revalidate=30`,
         'X-Cache': 'MISS',
       },
     });
-    ctx.waitUntil(cache.put(cacheKey, resp.clone()));
+    if (Object.keys(quotes).length > 0) ctx.waitUntil(cache.put(cacheKey, resp.clone()));
     return resp;
   },
 };
