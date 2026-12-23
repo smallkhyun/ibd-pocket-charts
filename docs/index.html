@@ -2937,7 +2937,18 @@ function getScrRows() {
     const seen = new Set(), out = [];
     (pf.open_positions || []).forEach(p => {
       if (seen.has(p.ticker)) return; seen.add(p.ticker);
-      out.push(Object.assign({ sym:p.ticker, isPending:false, ind:p.is_free_roll?'Free Roll':'持倉', dt:(p.open_date||'').slice(5), close:Number(p.close||0), pivot:Number(p.entry||0), sl:Number(p.active_sl||0), dist:Number(p.pct||0), chg:getDailyChg(p.ticker) }, getRsPair(p.ticker, null)));
+      const base = resolveTickerRow(p.ticker, '');
+      out.push(Object.assign({}, base, {
+        sym: p.ticker,
+        isPending: false,
+        ind: base.ind || lookupZhInd4(p.ticker, p.theme || p.sector_zh || p.sector || p.industry),
+        dt: '',
+        close: Number(p.close || 0),
+        pivot: Number(p.entry || 0),
+        sl: Number(p.active_sl || 0),
+        dist: Number(p.pct || 0),
+        chg: getDailyChg(p.ticker),
+      }));
     });
     const pendSeen = new Set();
     const ordList = (STATE.orders && Array.isArray(STATE.orders.orders)) ? STATE.orders.orders : [];
@@ -2956,8 +2967,8 @@ function getScrRows() {
       out.push(Object.assign({}, base, {
         sym,
         isPending: true,
-        ind: '掛單中',
-        dt: (o.date || '').slice(5),
+        ind: base.ind || lookupZhInd4(sym, o.sector || o.theme),
+        dt: '',
         close: cl,
         pivot: buyPx,
         sl: slPx,
