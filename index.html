@@ -5449,9 +5449,7 @@ function mountTv() {
     dt.setUTCDate(dt.getUTCDate() - ((dt.getUTCDay() + 6) % 7));
     return dt.toISOString().slice(0, 10);
   };
-  let _xhSync = null;
-  let _wkBarsRef = [], _wkByTimeRef = null, _wkCsRef = null, _wkLastRef = null, _setWkHudRef = null;
-  let _xhLock = false;
+  let _wkBarsRef = [], _wkByTimeRef = null;
   if (isDualDesk) {
     try {
       const wkBars = resampleWeekly(allBars);
@@ -5461,7 +5459,6 @@ function mountTv() {
         const wkByTime = new Map(wkBars.map((b, i) => [b.time, i]));
         _wkBarsRef = wkBars;
         _wkByTimeRef = wkByTime;
-        _wkLastRef = wkLast;
         const setWkHud = (bar, prev) => {
           if (!wkHud || !bar) return;
           const pc = prev ? prev.close : bar.open, chg = pc ? (bar.close / pc - 1) * 100 : 0;
@@ -5495,8 +5492,6 @@ function mountTv() {
           wickUpColor:'#22c55e', wickDownColor:'#ef4444',
           priceLineVisible:true, priceLineWidth:1, priceLineStyle:LWC.LineStyle.Dotted, lastValueVisible:true,
         });
-        _wkCsRef = wCs;
-        _setWkHudRef = setWkHud;
         wCs.setData(wkBars.map(b => ({ time:b.time, open:b.open, high:b.high, low:b.low, close:b.close })));
         const bpLinePxWk = (STATE.scrPool === 'pos' && !x.isPending && x.entry > 0) ? x.entry : x.pivot;
         if (bpLinePxWk > 0) wCs.createPriceLine({ price:bpLinePxWk, color:'#f8fafc', lineWidth:1, lineStyle:LWC.LineStyle.Dashed, axisLabelVisible:true, title:'' });
@@ -5530,15 +5525,9 @@ function mountTv() {
         }
         tvWkChart.timeScale().setVisibleLogicalRange({ from: -1, to: wkBars.length - 1 + wPad });
         tvWkChart.subscribeCrosshairMove(param => {
-          if (_xhLock) return;
-          if (!param || !param.time) {
-            setWkHud(wkLast, wkBars[wkBars.length - 2]);
-            if (_xhSync && typeof _xhSync.clearFromWk === 'function') _xhSync.clearFromWk();
-            return;
-          }
+          if (!param || !param.time) { setWkHud(wkLast, wkBars[wkBars.length - 2]); return; }
           const idx = wkByTime.get(param.time);
           if (idx !== undefined) setWkHud(wkBars[idx], idx > 0 ? wkBars[idx - 1] : null);
-          if (_xhSync && typeof _xhSync.fromWk === 'function') _xhSync.fromWk(param.time);
         });
         if (typeof ResizeObserver !== 'undefined') {
           let _lastWkW = ww;
@@ -6060,79 +6049,7 @@ function mountTv() {
       _tsSyncLock = false;
     });
   }
-    // Build daily <-> weekly bidirectional crosshair sync in dual-chart mode
-  if (isDualDesk && tvWkChart && _wkCsRef && _wkByTimeRef) {
-    const dailyLastByWk = new Map();
-    for (let i = 0; i < viewBars.length; i++) {
-      dailyLastByWk.set(_toWkKey(viewBars[i].time), i);
-    }
-    _xhSync = {
-      fromWk: wkTime => {
-        if (_xhLock || !tvChart) return;
-        _xhLock = true;
-        try {
-          let dIdx = dailyLastByWk.get(wkTime);
-          if (dIdx === undefined && typeof wkTime === 'string') {
-            for (let i = viewBars.length - 1; i >= 0; i--) {
-              if (viewBars[i].time <= wkTime) { dIdx = i; break; }
-            }
-          }
-          if (dIdx !== undefined && viewBars[dIdx]) {
-            const dBar = viewBars[dIdx];
-            if (STATE._liveSeries) STATE._liveSeries.hovering = true;
-            setHud(dBar, dIdx > 0 ? viewBars[dIdx - 1] : null);
-            try { tvChart.setCrosshairPosition(dBar.close, dBar.time, cs); } catch(_) {}
-            if (atrxByTime && atrxByTime.has(dBar.time)) {
-              const av = atrxByTime.get(dBar.time);
-              setAtrxHud(av);
-            }
-          }
-        } finally { _xhLock = false; }
-      },
-      clearFromWk: () => {
-        if (_xhLock || !tvChart) return;
-        _xhLock = true;
-        try {
-          if (STATE._liveSeries) STATE._liveSeries.hovering = false;
-          setHud(lastBar, viewBars[viewBars.length - 2]);
-          if (atrxByTime) {
-            const lv = lastBar ? atrxByTime.get(lastBar.time) : null;
-            setAtrxHud(lv != null ? lv : null);
-          }
-          try { tvChart.clearCrosshairPosition(); } catch(_) {}
-          if (atrxChart) { try { atrxChart.clearCrosshairPosition(); } catch(_) {} }
-        } finally { _xhLock = false; }
-      },
-    };
-  }
-  const syncWkFromDaily = dTime => {
-    if (!isDualDesk || !tvWkChart || !_wkCsRef || !_wkByTimeRef || _xhLock) return;
-    _xhLock = true;
-    try {
-      const wkKey = _toWkKey(dTime);
-      let wIdx = _wkByTimeRef.get(wkKey);
-      if (wIdx === undefined) {
-        for (let i = _wkBarsRef.length - 1; i >= 0; i--) {
-          if (_wkBarsRef[i].time <= dTime) { wIdx = i; break; }
-        }
-      }
-      if (wIdx !== undefined && _wkBarsRef[wIdx]) {
-        const wBar = _wkBarsRef[wIdx];
-        if (_setWkHudRef) _setWkHudRef(wBar, wIdx > 0 ? _wkBarsRef[wIdx - 1] : null);
-        try { tvWkChart.setCrosshairPosition(wBar.close, wBar.time, _wkCsRef); } catch(_) {}
-      }
-    } finally { _xhLock = false; }
-  };
-  const clearWkFromDaily = () => {
-    if (!isDualDesk || !tvWkChart || _xhLock) return;
-    _xhLock = true;
-    try {
-      if (_setWkHudRef && _wkLastRef) _setWkHudRef(_wkLastRef, _wkBarsRef[_wkBarsRef.length - 2]);
-      try { tvWkChart.clearCrosshairPosition(); } catch(_) {}
-    } finally { _xhLock = false; }
-  };
-  tvChart.subscribeCrosshairMove(param => {
-    if (_xhLock) return;
+    tvChart.subscribeCrosshairMove(param => {
     if (!param || !param.time) {
       if (STATE._liveSeries) STATE._liveSeries.hovering = false;
       setHud(lastBar, viewBars[viewBars.length-2]);
@@ -6140,14 +6057,12 @@ function mountTv() {
         const lv = lastBar ? atrxByTime.get(lastBar.time) : null;
         setAtrxHud(lv != null ? lv : null);
       }
-      clearWkFromDaily();
       return;
     }
     if (STATE._liveSeries) STATE._liveSeries.hovering = true;
     const idx = byTime.get(param.time);
     if (idx !== undefined) setHud(viewBars[idx], idx > 0 ? viewBars[idx-1] : null);
     if (atrxByTime && atrxByTime.has(param.time)) setAtrxHud(atrxByTime.get(param.time));
-    syncWkFromDaily(param.time);
   });
   if (typeof ResizeObserver !== 'undefined') {
     let _lastRoW = el.clientWidth || 0;
