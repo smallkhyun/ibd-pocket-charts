@@ -6004,11 +6004,10 @@ function mountTv() {
       }
     }
     if (!showAtrxPane || !atrxHud) return;
-    const autoChip = '<span style="margin-left:5px;padding:0 4px;border-radius:3px;font-size:9.5px;font-weight:800;color:#38d39f;border:1px solid rgba(56,211,159,.45);background:rgba(56,211,159,.12);">AUTO</span>';
-    if (val == null) { atrxHud.innerHTML = `<span>ATRX</span><span class="mut">—</span>${autoChip}`; return; }
+    if (val == null) { atrxHud.innerHTML = '<span>ATRX</span><span class="mut">—</span>'; return; }
     const col = val >= 6 ? '#4CAF50' : (val <= -4 ? '#F23645' : (val < 0 ? '#F23645' : '#2962FF'));
     const badge = val >= 6 ? ' ●延展' : (val <= -4 ? ' ●超跌' : '');
-    atrxHud.innerHTML = `<span>ATRX</span><strong style="color:${col}">${val.toFixed(2)}${pTxt}${badge}</strong>${autoChip}`;
+    atrxHud.innerHTML = `<span>ATRX</span><strong style="color:${col}">${val.toFixed(2)}${pTxt}${badge}</strong>`;
   };
   setAtrxHud(lastAtrxObj ? lastAtrxObj.val : null);
   scheduleSyncOverlays();
