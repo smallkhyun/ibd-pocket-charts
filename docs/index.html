@@ -1718,7 +1718,7 @@
 </div>
 
 <script>
-const BUILD_REV = '473-fix-rsnh-static-idx';
+const BUILD_REV = '474-fix-live-pan-snapback';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -2539,7 +2539,16 @@ async function fetchCfLiveQuotes(isManual) {
         if (fillsChanged && STATE.scrPool === 'pos' && typeof renderScr === 'function') renderScr();
         else {
           patchScrLiveDom(quotes, sess);
-          if (needChartRemount && typeof mountTv === 'function') requestAnimationFrame(mountTv);
+          if (needChartRemount && typeof mountTv === 'function') {
+            window._preserveTvRangeOnce = null;
+            try {
+              if (tvChart && STATE.lastSym === STATE.selTk) {
+                const _r = tvChart.timeScale().getVisibleLogicalRange();
+                if (_r && isFinite(_r.from) && isFinite(_r.to)) window._preserveTvRangeOnce = { from: _r.from, to: _r.to };
+              }
+            } catch(_) {}
+            requestAnimationFrame(mountTv);
+          }
         }
       }
     }
@@ -4716,21 +4725,29 @@ function initScrSplitter() {
     if (tvWkChart && wkEl && wkEl.clientWidth > 0 && wkEl.clientHeight > 0) {
       try { tvWkChart.applyOptions({ width: wkEl.clientWidth, height: wkEl.clientHeight }); } catch(_) {}
       if (tvWkLastBarCount > 0) {
-        const wPad = calcRightPad(tvWkLastBarCount, wkEl.clientWidth);
-        try { tvWkChart.timeScale().setVisibleLogicalRange({ from: -1, to: tvWkLastBarCount - 1 + wPad }); } catch(_) {}
+        let curWk = null;
+        try { curWk = tvWkChart.timeScale().getVisibleLogicalRange(); } catch(_) {}
+        if (!curWk || !isFinite(curWk.from) || !isFinite(curWk.to)) {
+          const wPad = calcRightPad(tvWkLastBarCount, wkEl.clientWidth);
+          try { tvWkChart.timeScale().setVisibleLogicalRange({ from: -1, to: tvWkLastBarCount - 1 + wPad }); } catch(_) {}
+        }
       }
     }
     if (tvChart && el && el.clientWidth > 0 && el.clientHeight > 0) {
       try { tvChart.applyOptions({ width: el.clientWidth, height: el.clientHeight }); } catch(_) {}
       const n = STATE.lastBarCount || 0;
       if (n > 0) {
-        const vis = STATE.lastVisCount || n;
-        const pad = calcRightPad(vis, el.clientWidth);
-        const rng = { from: Math.max(-1, n - vis - 1), to: n - 1 + pad };
-        try { tvChart.timeScale().setVisibleLogicalRange(rng); } catch(_) {}
+        let curRng = null;
+        try { curRng = tvChart.timeScale().getVisibleLogicalRange(); } catch(_) {}
+        if (!curRng || !isFinite(curRng.from) || !isFinite(curRng.to)) {
+          const vis = STATE.lastVisCount || n;
+          const pad = calcRightPad(vis, el.clientWidth);
+          curRng = { from: Math.max(-1, n - vis - 1), to: n - 1 + pad };
+        }
+        try { tvChart.timeScale().setVisibleLogicalRange(curRng); } catch(_) {}
         if (atrxChart && atrxEl && atrxEl.clientWidth > 0 && atrxEl.clientHeight > 0) {
           try { atrxChart.applyOptions({ width: atrxEl.clientWidth, height: atrxEl.clientHeight }); } catch(_) {}
-          try { atrxChart.timeScale().setVisibleLogicalRange(rng); } catch(_) {}
+          try { atrxChart.timeScale().setVisibleLogicalRange(curRng); } catch(_) {}
         }
       }
     } else if (atrxChart && atrxEl && atrxEl.clientWidth > 0 && atrxEl.clientHeight > 0) {
@@ -5639,7 +5656,7 @@ function mountTv() {
             mode: STATE.isLog ? LWC.PriceScaleMode.Logarithmic : LWC.PriceScaleMode.Normal,
             scaleMargins: { top: 0.18, bottom: 0.24 },
           },
-          timeScale: { borderColor:'rgba(173,201,235,0.14)', timeVisible:false, rightOffset:wPad, rightBarStaysOnScroll:false },
+          timeScale: { borderColor:'rgba(173,201,235,0.14)', timeVisible:false, rightOffset:wPad, rightBarStaysOnScroll:false, shiftVisibleRangeOnNewBar:false },
           handleScroll: { mouseWheel:true, pressedMouseMove:true, horzTouchDrag:true, vertTouchDrag:true },
           handleScale: { axisPressedMouseMove:true, mouseWheel:true, pinch:true },
         });
@@ -5747,10 +5764,13 @@ function mountTv() {
             if (!tvWkChart || wkEl.clientWidth <= 0 || wkEl.clientHeight <= 0) return;
             const nw = wkEl.clientWidth, nh = wkEl.clientHeight;
             tvWkChart.applyOptions({ width: nw, height: nh });
-            if (Math.abs(nw - _lastWkW) >= 4 && tvWkLastBarCount > 0) {
+            if (Math.abs(nw - _lastWkW) >= 40 && tvWkLastBarCount > 0) {
               _lastWkW = nw;
-              const pad = calcRightPad(tvWkLastBarCount, nw);
-              try { tvWkChart.timeScale().setVisibleLogicalRange({ from: -1, to: tvWkLastBarCount - 1 + pad }); } catch(_) {}
+              let curWk = null;
+              try { curWk = tvWkChart.timeScale().getVisibleLogicalRange(); } catch(_) {}
+              if (curWk && isFinite(curWk.from) && isFinite(curWk.to)) {
+                try { tvWkChart.timeScale().setVisibleLogicalRange(curWk); } catch(_) {}
+              }
             }
             requestAnimationFrame(syncWkTags);
           });
@@ -5813,7 +5833,7 @@ function mountTv() {
       mode: STATE.isLog ? LWC.PriceScaleMode.Logarithmic : LWC.PriceScaleMode.Normal,
       scaleMargins: { top: 0.20, bottom: window.innerWidth < 860 ? 0.20 : 0.26 },
     },
-    timeScale: { borderColor:'rgba(173,201,235,0.14)', timeVisible:false, rightOffset:rightPad, rightBarStaysOnScroll:false },
+    timeScale: { borderColor:'rgba(173,201,235,0.14)', timeVisible:false, rightOffset:rightPad, rightBarStaysOnScroll:false, shiftVisibleRangeOnNewBar:false },
     handleScroll: { mouseWheel:true, pressedMouseMove:true, horzTouchDrag:true, vertTouchDrag:true },
     handleScale: { axisPressedMouseMove:true, mouseWheel:true, pinch:true },
   });
@@ -6133,7 +6153,10 @@ function mountTv() {
       _ovRaf2 = requestAnimationFrame(() => { _ovRaf2 = 0; syncOverlays(); });
     });
   };
-  tvChart.timeScale().setVisibleLogicalRange({ from:Math.max(-1, viewBars.length - visCount - 1), to:viewBars.length - 1 + rightPad });
+  const _initRng = window._preserveTvRangeOnce || { from:Math.max(-1, viewBars.length - visCount - 1), to:viewBars.length - 1 + rightPad };
+  window._preserveTvRangeOnce = null;
+  STATE.lastSym = x.sym;
+  tvChart.timeScale().setVisibleLogicalRange(_initRng);
   STATE.syncOverlays = scheduleSyncOverlays;
   scheduleSyncOverlays();
   setTimeout(scheduleSyncOverlays, 60);
@@ -6224,7 +6247,7 @@ function mountTv() {
         horzLine: { color:'rgba(173,201,235,0.35)', width:1, style:LWC.LineStyle.Dashed, labelBackgroundColor:'#1e293b' },
       },
       rightPriceScale: { autoScale: true, borderColor:'rgba(173,201,235,0.14)', scaleMargins: { top: 0.08, bottom: 0.08 } },
-      timeScale: { visible: false, borderColor:'rgba(173,201,235,0.14)', rightOffset: rightPad, rightBarStaysOnScroll: false },
+      timeScale: { visible: false, borderColor:'rgba(173,201,235,0.14)', rightOffset: rightPad, rightBarStaysOnScroll: false, shiftVisibleRangeOnNewBar: false },
       handleScroll: { mouseWheel:true, pressedMouseMove:true, horzTouchDrag:true, vertTouchDrag:false },
       handleScale: { axisPressedMouseMove:{ time:true, price:false }, axisDoubleClickReset:{ time:true, price:true }, mouseWheel:true, pinch:true },
     });
@@ -6258,7 +6281,7 @@ function mountTv() {
       else if (d.val <= -4.0) atrxMarks.push({ time: d.time, position: 'inBar', shape: 'circle', color: '#F23645', size: 0.6 });
     });
     if (atrxMarks.length) atrxSeries.setMarkers(atrxMarks);
-    atrxChart.timeScale().setVisibleLogicalRange({ from:Math.max(-1, viewBars.length - visCount - 1), to:viewBars.length - 1 + rightPad });
+    atrxChart.timeScale().setVisibleLogicalRange(_initRng);
 
     // One-leader-at-a-time timeScale sync (prevents async feedback loop / scale drift when dragging)
     window._tvActiveLeader = null;
