@@ -187,15 +187,36 @@ def audit_single_position(
     else:
         super_leader_sl = round(max(entry, highest_since * 0.80), 2)
 
-    # 2. days_held, hold_8w_active, time_stop_flag
+    # 2. days_held, hold_8w_active, time_stop_flag (probe/swing: 8-10d; core: >=65d)
     days_held = _trading_days_held(open_date, as_of)
     hold_8w_active = bool(max_gain_pct >= 20.0 and days_held <= 40)
-    is_probe = "試單" in tag or "1/4" in tag
-    time_stop_flag = bool((is_probe and days_held >= 10 and current_r < 0.5) or (not is_probe and days_held >= 65 and current_r < 0.5))
+    is_core = ("核心" in tag) or ("core" in tag.lower()) or bool(p.get("is_core"))
+    time_stop_flag = bool((is_core and days_held >= 65 and current_r < 0.5) or (not is_core and days_held >= 8 and current_r < 0.5))
 
-    # 3. consec_below_21e / consec_below_50s
+    # Monotonic upward-only trailing stop:
+    # - MIN(2R, +10%) -> BE
+    # - gain >= +10% -> MAX(BE, 2×ATR14 Chandelier), upward only
+    # - 8w hold -> MAX(BE, Hi*0.80, 50S*0.98), upward only
+    prev_rec_sl = float((prev_state or {}).get("recommended_sl") or 0.0)
+    sl_floor = max(active_sl, prev_rec_sl)
+    if hold_8w_active:
+        trailing_stop_mode = "SUPER_LEADER_8W"
+        candidate_sl = super_leader_sl
+    elif gain_pct >= 10.0:
+        trailing_stop_mode = "CHANDELIER_2ATR14"
+        candidate_sl = round(max(entry, chandelier_2atr14), 2)
+    elif current_r >= 2.0 or is_fr:
+        trailing_stop_mode = "BREAKEVEN"
+        candidate_sl = round(entry, 2)
+    else:
+        trailing_stop_mode = "INITIAL_SL"
+        candidate_sl = round(active_sl, 2)
+    recommended_sl = round(max(sl_floor, candidate_sl), 2)
+
+    # 3. consec_below_21e / consec_below_50s (50SMA: single-day close break triggers exit)
     consec_below_21e = _consec_below_ma(ohlc, ema21)
     consec_below_50s = _consec_below_ma(ohlc, sma50)
+    below_sma50_exit = bool(consec_below_50s >= 1)
 
     # 4. gap_day_low persistence & breach flag
     gap_day_low = (prev_state or {}).get("gap_day_low")
@@ -220,7 +241,7 @@ def audit_single_position(
     offensive_signals = [k for k, v in climax.items() if v]
     offensive_signal_count = len(offensive_signals)
 
-    # 6. Earnings T-1 cushion check
+    # 6. Earnings T-5 blackout & T-1 tiered holding rule (>=20% keep 100%, >=10% keep 50%, >=5% keep 25%, <5% exit all)
     t5 = bool(f.get("t5_blackout"))
     days_to_earn = None
     if f.get("next_earnings_date"):
@@ -230,29 +251,45 @@ def audit_single_position(
             days_to_earn = (d_e - d_n).days
         except Exception:
             pass
-    is_green_regime = regime_tier in ("60-80%", "80-100%")
-    req_cushion = 5.0 if is_green_regime else 10.0
-    earnings_t1_cushion_ok = True if (days_to_earn is None or days_to_earn > 1) else bool(gain_pct >= req_cushion)
+    is_green_regime = regime_tier in ("60-80%", "80-100%", "GREEN_60_80", "DEEP_80_100", "DARK_GREEN_80_100", "BLUE_80_100")
+    earnings_t1_action = "NONE"
+    earnings_t1_cushion_ok = True
+    if days_to_earn is not None and days_to_earn <= 1:
+        if gain_pct >= 20.0:
+            earnings_t1_action = "KEEP_100"
+            earnings_t1_cushion_ok = True
+        elif gain_pct >= 10.0:
+            earnings_t1_action = "KEEP_50"
+            earnings_t1_cushion_ok = True
+        elif gain_pct >= 5.0:
+            earnings_t1_action = "KEEP_25"
+            earnings_t1_cushion_ok = False
+        else:
+            earnings_t1_action = "EXIT_ALL"
+            earnings_t1_cushion_ok = False
 
     # Build alerts
     alerts = []
     if free_roll_ready:
         alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%) 門檻（盤前減倉並上移 BE）"})
+    if recommended_sl > active_sl and (gain_pct >= 10.0 or hold_8w_active):
+        alerts.append({"code": "TRAILING_SL_UP", "level": "ACTION", "msg": f"移動止損上移至 ${recommended_sl:.2f}（{trailing_stop_mode}，只上移不下移）"})
     if target_3r_ready and not hold_8w_active:
         _t3_msg = (
-            f"浮盈 +{current_r:.2f}R 達 3R（${target_3r_price:.2f}）：綠／深綠燈再減 1/3（剩餘半數），尾倉走 2×ATR(14)／21E／50S"
+            f"浮盈 +{current_r:.2f}R 達 3R（${target_3r_price:.2f}）：綠／深綠燈再減 1/3（剩餘半數），尾倉走 MAX(BE, 2×ATR14)／50S"
             if is_green_regime
-            else f"浮盈 +{current_r:.2f}R 達 3R（${target_3r_price:.2f}）：橘／黃燈維持 1/2 減碼後不重複減倉，續走 2×ATR(14) Chandelier 追蹤"
+            else f"浮盈 +{current_r:.2f}R 達 3R（${target_3r_price:.2f}）：橘／黃燈再賣剩餘 1/2（保留 1/4 尾倉），走 MAX(BE, 2×ATR14)"
         )
         alerts.append({"code": "TARGET_3R_REACHED", "level": "ACTION", "msg": _t3_msg})
     if hold_8w_active:
-        alerts.append({"code": "HOLD_8W_ACTIVE", "level": "INFO", "msg": f"15 日內漲幅達 +{max_gain_pct:.1f}% ≥ 20%，啟動 8 週持有只守 50S 規則"})
+        alerts.append({"code": "HOLD_8W_ACTIVE", "level": "INFO", "msg": f"15 日內漲幅達 +{max_gain_pct:.1f}% ≥ 20%，啟動 8 週持有（遇出貨／停滯日先賣 1/2，尾倉守 ${super_leader_sl:.2f}）"})
     if time_stop_flag:
-        alerts.append({"code": "TIME_STOP", "level": "WARN", "msg": f"持有 {days_held} 交易日滯漲（{current_r:+.2f}R），檢視汰弱換強"})
+        _ts_lbl = "核心倉 ≥65 日" if is_core else "試單／波段 8–10 日"
+        alerts.append({"code": "TIME_STOP", "level": "WARN", "msg": f"持有 {days_held} 交易日滯漲（{current_r:+.2f}R，門檻：{_ts_lbl}），檢視汰弱換強"})
     if consec_below_21e >= 2 and not hold_8w_active:
         alerts.append({"code": "TWO_CLOSE_BELOW_EMA21", "level": "WARN", "msg": f"連續 {consec_below_21e} 日收破 21EMA，檢視次日盤前減碼／出場"})
-    if consec_below_50s >= 2:
-        alerts.append({"code": "TWO_CLOSE_BELOW_SMA50", "level": "CRITICAL", "msg": f"連續 {consec_below_50s} 日收破 50SMA，建議次日盤前撤離"})
+    if below_sma50_exit:
+        alerts.append({"code": "BELOW_SMA50_EXIT", "level": "CRITICAL", "msg": f"收盤跌破 50SMA（單日跌破即出場，已連續 {consec_below_50s} 日）"})
     if below_gap_day_low:
         alerts.append({"code": "BELOW_GAP_DAY_LOW", "level": "CRITICAL", "msg": f"跌破跳空日低點 ${gap_day_low:.2f}"})
     if defensive_signal_count >= 2:
@@ -260,9 +297,13 @@ def audit_single_position(
     if offensive_signal_count >= 1:
         alerts.append({"code": "OFFENSIVE_CLIMAX_EXT", "level": "ACTION", "msg": f"進攻型高潮延伸 {offensive_signal_count} 項（{', '.join(offensive_signals)}），可趁強勢分批鎖利"})
     if t5:
-        alerts.append({"code": "EARNINGS_T5", "level": "WARN", "msg": f"進入財報 T-5 警戒區（{f.get('next_earnings_date')}）"})
-    if not earnings_t1_cushion_ok:
-        alerts.append({"code": "EARNINGS_T1_LOW_CUSHION", "level": "CRITICAL", "msg": f"財報 T-1 浮盈 {gain_pct:.1f}% 低於安全緩衝 {req_cushion:.0f}%"})
+        alerts.append({"code": "EARNINGS_T5", "level": "WARN", "msg": f"進入財報 T-5 禁買警戒區（{f.get('next_earnings_date')}）"})
+    if earnings_t1_action == "KEEP_50":
+        alerts.append({"code": "EARNINGS_T1_TRIM", "level": "ACTION", "msg": f"財報 T-1 浮盈 +{gain_pct:.1f}%（≥10% 留半）：盤前減碼 50% 後留半過財報"})
+    elif earnings_t1_action == "KEEP_25":
+        alerts.append({"code": "EARNINGS_T1_LOW_CUSHION", "level": "CRITICAL", "msg": f"財報 T-1 浮盈 +{gain_pct:.1f}%（≥5% 僅留 25%）：盤前減碼 75%"})
+    elif earnings_t1_action == "EXIT_ALL":
+        alerts.append({"code": "EARNINGS_T1_LOW_CUSHION", "level": "CRITICAL", "msg": f"財報 T-1 浮盈 {gain_pct:+.1f}%（<5% 或虧損）：盤前全出不賭財報"})
 
     return {
         "lot_id": lot_id,
@@ -276,6 +317,8 @@ def audit_single_position(
         "atr14": atr14,
         "chandelier_2atr14": chandelier_2atr14,
         "super_leader_sl": super_leader_sl,
+        "trailing_stop_mode": trailing_stop_mode,
+        "recommended_sl": recommended_sl,
         "free_roll_ready": free_roll_ready,
         "target_3r_price": target_3r_price,
         "target_3r_ready": target_3r_ready,
@@ -283,6 +326,7 @@ def audit_single_position(
         "time_stop_flag": time_stop_flag,
         "consec_below_21e": consec_below_21e,
         "consec_below_50s": consec_below_50s,
+        "below_sma50_exit": below_sma50_exit,
         "gap_day_low": gap_day_low,
         "below_gap_day_low": below_gap_day_low,
         "rs_below_21ma": rs_below_21ma,
@@ -291,6 +335,7 @@ def audit_single_position(
         **climax,
         "offensive_signals": offensive_signals,
         "offensive_signal_count": offensive_signal_count,
+        "earnings_t1_action": earnings_t1_action,
         "earnings_t1_cushion_ok": earnings_t1_cushion_ok,
         "status": "TRIGGER" if alerts else "PASS",
         "alerts": alerts,

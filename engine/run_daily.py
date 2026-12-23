@@ -106,12 +106,15 @@ def main(settle_live: bool = False, skip_charts: bool = False):
     )
     regime = asdict(regime_obj)
     audits = load_position_audits(base, portfolio["open_positions"])
+    mb_path = base / "data/market_breadth.json"
+    market_breadth = json.loads(mb_path.read_text(encoding="utf-8")) if mb_path.exists() else None
     order_plan = build_premarket_plan(
         portfolio=portfolio,
         regime=regime,
         scanner_t1=mstate["scanner_t1"],
         as_of_date=as_of_date,
         next_trade_date=next_td,
+        market_breadth=market_breadth,
     )
 
     snapshot = {

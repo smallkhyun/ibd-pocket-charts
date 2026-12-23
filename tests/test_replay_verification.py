@@ -7,6 +7,8 @@ from engine.order_engine import settle_orders_eod
 from engine.market_regime import evaluate_regime
 from engine.trade_planner import build_premarket_plan
 from engine.schema_guard import run_schema_guards
+from scripts.scan_position_alerts import audit_single_position
+from scripts.build_market_breadth import _compute_index_dist_and_ftd
 
 BASE = Path(__file__).resolve().parent.parent
 
@@ -145,7 +147,7 @@ class TestTradingEngineV2(unittest.TestCase):
             "effective_daily_new_exp": 0.15, "effective_daily_new_heat": 0.0125,
             "max_open_heat_pct": 0.05, "max_exposure_pct": 0.80, "effective_risk_pct": 0.01,
         }
-        # ADD1: 1 lot held, spot +2.5% above entry, within +5% of buyPoint
+        # Yellow/Green/Deep Green: 1 lot held within +5% buy zone -> emit ADD1 (30%) + ADD2 (20%) simultaneously pre-market
         pf1 = {
             "nav": 100000.0, "cash": 95000.0, "market_value": 5000.0, "open_heat": 350.0,
             "open_positions": [
@@ -157,14 +159,18 @@ class TestTradingEngineV2(unittest.TestCase):
             {"symbol": "LEAD", "spot": 102.5, "buyPoint": 100.0, "stopLoss": 93.0},
             {"symbol": "EXT", "spot": 106.0, "buyPoint": 100.0, "stopLoss": 93.0},
         ]
-        plan1 = build_premarket_plan(pf1, reg_green, cands, "2026-12-21", "2026-12-22")
-        buys1 = [o for o in plan1["orders"] if o["order_type"] == "BUY_STP_LMT" and o["ticker"] == "LEAD"]
-        self.assertEqual(len(buys1), 1)
-        self.assertEqual(buys1[0]["tag"], "加碼1")
-        self.assertTrue(buys1[0]["lot_id"].startswith("ADD1_LEAD_"))
-        self.assertEqual(buys1[0]["initial_sl"], round(buys1[0]["limit_price"] * 0.95, 2))
+        for tier in ("YELLOW_40_60", "GREEN_60_80", "DEEP_80_100"):
+            plan_both = build_premarket_plan(pf1, dict(reg_green, tier_key=tier), cands, "2026-12-21", "2026-12-22")
+            buys_both = [o for o in plan_both["orders"] if o["order_type"] == "BUY_STP_LMT" and o["ticker"] == "LEAD"]
+            self.assertEqual([o["tag"] for o in buys_both], ["加碼1", "加碼2"])
+            self.assertEqual([o["pilot_ratio"] for o in buys_both], [0.30, 0.20])
+            self.assertTrue(buys_both[0]["lot_id"].startswith("ADD1_LEAD_"))
+            self.assertTrue(buys_both[1]["lot_id"].startswith("ADD2_LEAD_"))
+            for o in buys_both:
+                self.assertLessEqual(o["limit_price"], 105.0)
+                self.assertEqual(o["initial_sl"], round(o["limit_price"] * 0.95, 2))
 
-        # Extended (> +5% above buyPoint) must NOT emit ADD1
+        # Extended (> +5% above buyPoint) must NOT emit ADD1/ADD2
         pf_ext = {
             "nav": 100000.0, "cash": 95000.0, "market_value": 5000.0, "open_heat": 350.0,
             "open_positions": [
@@ -176,7 +182,7 @@ class TestTradingEngineV2(unittest.TestCase):
         buys_ext = [o for o in plan_ext["orders"] if o["order_type"] == "BUY_STP_LMT" and o["ticker"] == "EXT"]
         self.assertEqual(len(buys_ext), 0)
 
-        # ADD2: 2 lots held, spot +4.0% above base entry, limit_price <= 105.0
+        # ADD2 only when 2 lots held
         pf2 = {
             "nav": 100000.0, "cash": 92000.0, "market_value": 8000.0, "open_heat": 500.0,
             "open_positions": [
@@ -194,18 +200,31 @@ class TestTradingEngineV2(unittest.TestCase):
         self.assertTrue(buys2[0]["lot_id"].startswith("ADD2_LEAD_"))
         self.assertEqual(buys2[0]["initial_sl"], round(buys2[0]["limit_price"] * 0.95, 2))
 
-        # Blocked in ORANGE_20_40
-        reg_orange = dict(reg_green, tier_key="ORANGE_20_40")
+        # ORANGE_20_40: allows next-day ADD1 1/4 (25%) only (no ADD2, max 2 lots)
+        reg_orange = dict(reg_green, tier_key="ORANGE_20_40", effective_risk_pct=0.0075)
         plan_o = build_premarket_plan(pf1, reg_orange, cands, "2026-12-21", "2026-12-22")
-        self.assertEqual([o for o in plan_o["orders"] if o["order_type"] == "BUY_STP_LMT" and o["ticker"] == "LEAD"], [])
+        buys_o = [o for o in plan_o["orders"] if o["order_type"] == "BUY_STP_LMT" and o["ticker"] == "LEAD"]
+        self.assertEqual(len(buys_o), 1)
+        self.assertEqual(buys_o[0]["tag"], "加碼1")
+        self.assertEqual(buys_o[0]["pilot_ratio"], 0.25)
+        self.assertEqual(buys_o[0]["initial_sl"], round(buys_o[0]["limit_price"] * 0.95, 2))
+        plan_o2 = build_premarket_plan(pf2, reg_orange, cands2, "2026-12-21", "2026-12-22")
+        self.assertEqual([o for o in plan_o2["orders"] if o["order_type"] == "BUY_STP_LMT" and o["ticker"] == "LEAD"], [])
 
-    def test_green_3r_second_trim_no_double_trim(self):
+    def test_green_3r_second_trim_055_guard_and_orange_yellow_3r_half(self):
         pf = {
             "nav": 100000.0, "cash": 85000.0, "market_value": 15000.0, "open_heat": 0.0,
             "open_positions": [
+                # Green 2/3 remaining (20/30 = 0.667 > 0.55) -> 3R trims 10
                 {"lot_id": "G23", "ticker": "RUN", "open_date": "2026-11-20", "qty": 20, "init_qty": 30, "entry": 100.0,
                  "initial_sl": 93.0, "active_sl": 100.0, "target": 121.0, "close": 115.0, "heat": 0.0, "is_free_roll": True},
-                {"lot_id": "G13", "ticker": "TAIL", "open_date": "2026-11-20", "qty": 10, "init_qty": 30, "entry": 100.0,
+                # Already halved lots like L06 SHOP 8/16 & L07 CPA 8/16 (0.50 <= 0.55) -> blocked on Green upgrade!
+                {"lot_id": "L06", "ticker": "SHOP", "open_date": "2026-11-20", "qty": 8, "init_qty": 16, "entry": 150.78,
+                 "initial_sl": 143.19, "active_sl": 156.64, "target": 180.94, "close": 168.00, "heat": 0.0, "is_free_roll": True},
+                {"lot_id": "L07", "ticker": "CPA", "open_date": "2026-11-20", "qty": 8, "init_qty": 16, "entry": 149.43,
+                 "initial_sl": 142.00, "active_sl": 150.00, "target": 179.00, "close": 165.00, "heat": 0.0, "is_free_roll": True},
+                # Already at 1/4 tail (4/16 = 0.25 <= 0.30) -> never double-trimmed in Orange/Yellow
+                {"lot_id": "OY14", "ticker": "TAIL", "open_date": "2026-11-20", "qty": 4, "init_qty": 16, "entry": 100.0,
                  "initial_sl": 93.0, "active_sl": 107.0, "target": 121.0, "close": 115.0, "heat": 0.0, "is_free_roll": True},
             ],
         }
@@ -218,14 +237,96 @@ class TestTradingEngineV2(unittest.TestCase):
         tp_g = {o["lot_id"]: o for o in plan_g["orders"] if o["order_type"] == "SELL_LMT"}
         self.assertIn("G23", tp_g)
         self.assertEqual(tp_g["G23"]["qty"], 10)
-        self.assertEqual(tp_g["G23"]["limit_price"], 121.00)  # Exact 3R
-        self.assertNotIn("G13", tp_g)  # Already at 1/3 tail -> no double trim
+        self.assertEqual(tp_g["G23"]["limit_price"], 121.00)
+        self.assertNotIn("L06", tp_g)   # 8/16 <= 0.55 blocked on Green upgrade
+        self.assertNotIn("L07", tp_g)   # 8/16 <= 0.55 blocked on Green upgrade
+        self.assertNotIn("OY14", tp_g)
 
-        reg_yellow = dict(reg_green, tier_key="YELLOW_40_60")
-        plan_y = build_premarket_plan(pf, reg_yellow, [], "2026-12-21", "2026-12-22")
-        tp_y = {o["lot_id"]: o for o in plan_y["orders"] if o["order_type"] == "SELL_LMT"}
-        self.assertNotIn("G23", tp_y)  # Yellow/Orange never double trim after 1/2
-        self.assertNotIn("G13", tp_y)
+        # Orange / Yellow: 2R sells 1/2, 3R sells remaining 1/2 (8 -> sell 4, keep 4 = 1/4 tail); 1/4 tail blocked
+        for tier in ("ORANGE_20_40", "YELLOW_40_60"):
+            plan_oy = build_premarket_plan(pf, dict(reg_green, tier_key=tier), [], "2026-12-21", "2026-12-22")
+            tp_oy = {o["lot_id"]: o for o in plan_oy["orders"] if o["order_type"] == "SELL_LMT"}
+            self.assertIn("L06", tp_oy)
+            self.assertEqual(tp_oy["L06"]["qty"], 4)
+            self.assertEqual(tp_oy["L06"]["limit_price"], round(150.78 + 3 * (150.78 - 143.19), 2))
+            self.assertNotIn("OY14", tp_oy)
+
+    def test_stalling_day_blocks_new_buys_and_8w_dist_trims_half(self):
+        pf = {
+            "nav": 100000.0, "cash": 80000.0, "market_value": 20000.0, "open_heat": 0.0,
+            "open_positions": [
+                {"lot_id": "L8W", "ticker": "FAST", "open_date": "2026-12-15", "qty": 30, "init_qty": 30,
+                 "entry": 100.0, "initial_sl": 93.0, "active_sl": 100.0, "target": 120.0,
+                 "close": 125.0, "highest_price_since_entry": 130.0, "sma50": 108.0, "heat": 0.0, "is_free_roll": False},
+            ],
+        }
+        reg = {
+            "tier_key": "YELLOW_40_60", "brake_mode": "NORMAL_100",
+            "effective_daily_new_exp": 0.10, "effective_daily_new_heat": 0.01,
+            "max_open_heat_pct": 0.045, "max_exposure_pct": 0.60, "effective_risk_pct": 0.0075,
+        }
+        cands = [{"symbol": "NEWB", "spot": 100.0, "buyPoint": 100.0, "stopLoss": 93.0}]
+        mb_stalling = {"market_regime_state": {"is_stalling_today": True, "is_dist_today": False}}
+        plan = build_premarket_plan(pf, reg, cands, "2026-12-21", "2026-12-22", market_breadth=mb_stalling)
+        self.assertEqual(plan["summary"]["buy_orders"], 0)
+        self.assertTrue(any("停滯日" in s["reason"] for s in plan["skipped_candidates"]))
+        tp = {o["lot_id"]: o for o in plan["orders"] if o["order_type"] == "SELL_LMT"}
+        sl = {o["lot_id"]: o for o in plan["orders"] if o["order_type"] == "SELL_STP"}
+        self.assertIn("L8W", tp)
+        self.assertEqual(tp["L8W"]["qty"], 15)  # 8-week hold trims 1/2 on stalling/dist day
+        # Remaining half protected by MAX(BE=100, Hi*0.80=104, 50S*0.98=105.84) = 105.84
+        self.assertEqual(sl["L8W"]["trigger"], 105.84)
+
+    def test_position_alerts_10pct_chandelier_50sma_single_day_and_earnings_tiers(self):
+        # +10% switches to MAX(BE, 2xATR14) and never moves downward
+        ohlc = [[f"2026-12-{i:02d}", 110, 114, 110, 112, 100000] for i in range(1, 16)]
+        p = {"lot_id": "T1", "ticker": "TRL", "open_date": "2026-12-01", "entry": 100.0, "initial_sl": 93.0, "active_sl": 100.0, "close": 112.0}
+        res1 = audit_single_position(p, {"ohlc": ohlc, "sma50": [95.0] * len(ohlc)}, {}, "2026-12-15")
+        # atr14 = 4.0, highest = 114 -> chandelier = 106.0 -> MAX(BE=100, 106) = 106.0
+        self.assertEqual(res1["trailing_stop_mode"], "CHANDELIER_2ATR14")
+        self.assertEqual(res1["recommended_sl"], 106.0)
+        # Monotonic: if prev recommended_sl was 108.0, never drops back to 106.0
+        res2 = audit_single_position(p, {"ohlc": ohlc, "sma50": [95.0] * len(ohlc)}, {}, "2026-12-15", prev_state={"recommended_sl": 108.0})
+        self.assertEqual(res2["recommended_sl"], 108.0)
+
+        # Single-day close below 50SMA triggers immediate exit (not waiting 2 closes)
+        ohlc_50 = [["2026-12-17", 102, 103, 101, 102, 1000], ["2026-12-18", 101, 101, 98, 99, 1200]]
+        res_50 = audit_single_position(p, {"ohlc": ohlc_50, "sma50": [100.0, 100.0]}, {}, "2026-12-18")
+        self.assertEqual(res_50["consec_below_50s"], 1)
+        self.assertTrue(res_50["below_sma50_exit"])
+        self.assertIn("BELOW_SMA50_EXIT", [a["code"] for a in res_50["alerts"]])
+
+        # Earnings T-1 tiered rule: >=20% KEEP_100, >=10% KEEP_50, >=5% KEEP_25, <5% EXIT_ALL
+        f_t1 = {"next_earnings_date": "2026-12-19", "t5_blackout": True}
+        for close_px, expected in [(122.0, "KEEP_100"), (112.0, "KEEP_50"), (106.0, "KEEP_25"), (102.0, "EXIT_ALL")]:
+            r_e = audit_single_position({**p, "close": close_px}, {"ohlc": [["2026-12-18", close_px, close_px, close_px, close_px, 1000]]}, f_t1, "2026-12-18")
+            self.assertEqual(r_e["earnings_t1_action"], expected)
+
+    def test_distribution_day_cleared_by_5pct_rally_and_stalling_flag(self):
+        # Build 35 bars: bar 20 is a distribution day (close=99.0, vol up), bar 30 closes at 104.5 (>= 99*1.05=103.95) -> cleared!
+        closes = [100.0] * 35
+        highs = [101.0] * 35
+        lows = [99.0] * 35
+        vols = [1000.0] * 35
+        dates = [f"2026-11-{i+1:02d}" if i < 30 else f"2026-12-{i-29:02d}" for i in range(35)]
+        # Distribution day at index 20: -1.0% on higher volume
+        closes[20] = 99.0
+        vols[20] = 1500.0
+        # Subsequent rally >= +5% above 99.0 (103.95) at index 30 clears it
+        for j in range(21, 35):
+            closes[j] = 100.0 + (j - 20) * 0.5
+            highs[j] = closes[j] + 1.0
+            lows[j] = closes[j] - 1.0
+        # Final bar (index 34): stalling day (0.0 <= chg < 0.4%, vol up, close in bottom 45% of range, near 20d high)
+        closes[34] = round(closes[33] * 1.002, 4)
+        lows[34] = closes[34] - 0.5
+        highs[34] = closes[34] + 2.0
+        vols[34] = 2000.0
+        res = _compute_index_dist_and_ftd(closes, highs, lows, vols, dates)
+        self.assertEqual(res["dist_count_25d"], 0)
+        self.assertIn(dates[20], res["cleared_dist_dates"])
+        self.assertTrue(res["is_stalling_today"])
+        self.assertGreaterEqual(res["stalling_count_25d"], 1)
 
 if __name__ == "__main__":
     unittest.main()

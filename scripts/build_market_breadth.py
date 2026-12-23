@@ -551,15 +551,19 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
 
 
 def _compute_index_dist_and_ftd(closes: list[float], highs: list[float], lows: list[float], vols: list[float], dates: list[str]) -> dict:
-    """Compute rolling 25-trading-day Distribution/Stalling days, rally day count, FTD state."""
+    """Compute rolling 25-trading-day Distribution/Stalling days (+5% rally clearance), rally day count, FTD state."""
     n = len(closes)
     if n < 30:
-        return {"dist_count_25d": 0, "stalling_count_25d": 0, "dist_dates": [], "stalling_dates": [], "nearest_expiry_days": None, "rally_day_count": 0, "latest_ftd_date": None, "ftd_gain_pct": None, "ftd_quality": None, "ftd_low_intact": None}
+        return {
+            "dist_count_25d": 0, "stalling_count_25d": 0, "dist_dates": [], "stalling_dates": [],
+            "cleared_dist_dates": [], "is_stalling_today": False, "is_dist_today": False,
+            "nearest_expiry_days": None, "rally_day_count": 0, "latest_ftd_date": None,
+            "ftd_gain_pct": None, "ftd_quality": None, "ftd_low_intact": None,
+        }
 
     start_i = max(1, n - 25)
-    dist_dates: list[str] = []
+    raw_dist: list[tuple[int, str, float]] = []
     stalling_dates: list[str] = []
-    dist_indices: list[int] = []
     for i in range(start_i, n):
         pc = closes[i - 1]
         if pc <= 0:
@@ -569,12 +573,25 @@ def _compute_index_dist_and_ftd(closes: list[float], highs: list[float], lows: l
         rng = highs[i] - lows[i]
         close_pos = ((closes[i] - lows[i]) / rng) if rng > 0 else 0.5
         if chg_pct <= -0.2 and vol_up:
-            dist_dates.append(dates[i])
-            dist_indices.append(i)
+            raw_dist.append((i, dates[i], closes[i]))
         elif 0.0 <= chg_pct < 0.4 and vol_up and close_pos <= 0.45 and highs[i] >= max(highs[max(0, i - 20) : i]) * 0.995:
             stalling_dates.append(dates[i])
 
-    # Nearest rolling 25d expiry (trading days remaining before oldest dist day drops out)
+    # Clear any distribution day once a subsequent close rises >= +5% above that DD's close
+    dist_dates: list[str] = []
+    dist_indices: list[int] = []
+    cleared_dist_dates: list[str] = []
+    for idx, d_str, dd_close in raw_dist:
+        if dd_close > 0 and any(closes[j] >= dd_close * 1.05 for j in range(idx + 1, n)):
+            cleared_dist_dates.append(d_str)
+        else:
+            dist_dates.append(d_str)
+            dist_indices.append(idx)
+
+    is_stalling_today = bool(stalling_dates and stalling_dates[-1] == dates[-1])
+    is_dist_today = bool(dist_dates and dist_dates[-1] == dates[-1])
+
+    # Nearest rolling 25d expiry (trading days remaining before oldest active dist day drops out)
     nearest_expiry_days = (dist_indices[0] + 25 - (n - 1)) if dist_indices else None
 
     # Rally day count & latest FTD (look back up to 90 bars)
@@ -606,7 +623,10 @@ def _compute_index_dist_and_ftd(closes: list[float], highs: list[float], lows: l
         "dist_count_25d": len(dist_dates),
         "stalling_count_25d": len(stalling_dates),
         "dist_dates": dist_dates,
+        "cleared_dist_dates": cleared_dist_dates,
         "stalling_dates": stalling_dates,
+        "is_stalling_today": is_stalling_today,
+        "is_dist_today": is_dist_today,
         "nearest_expiry_days": nearest_expiry_days,
         "rally_day_count": rally_day,
         "latest_ftd_date": dates[latest_ftd_idx] if latest_ftd_idx is not None else None,
@@ -686,6 +706,9 @@ def compute_market_regime_state(yf_module=None) -> dict:
         "qqq_above_21e": qqq_above_21e,
         "qqq_consec_below_21e": qqq_consec_below_21e,
         "qqq_21e_cycle_broken": qqq_21e_cycle_broken,
+        "is_stalling_today": bool(q_st.get("is_stalling_today") or s_st.get("is_stalling_today")),
+        "is_dist_today": bool(q_st.get("is_dist_today") or s_st.get("is_dist_today")),
+        "stalling_count_25d": max(int(q_st.get("stalling_count_25d", 0)), int(s_st.get("stalling_count_25d", 0))),
         **tier,
     }
 
@@ -730,14 +753,28 @@ def _analyze_index_ftd(bars: list[dict]) -> dict:
     """O'Neil / ftd-detector state machine on real index daily bars (^IXIC / ^GSPC)."""
     if len(bars) < 2:
         return {}
-    # Compute rolling 25d distribution days
-    dist_dates_all: list[str] = []
+    # Compute rolling 25d distribution & stalling days (clear DD once subsequent close >= dd_close * 1.05)
+    raw_dist_all: list[tuple[int, str, float]] = []
+    stalling_all: list[str] = []
     for i in range(1, len(bars)):
-        chg = (bars[i]["close"] / bars[i - 1]["close"] - 1.0) * 100.0 if bars[i - 1]["close"] > 0 else 0.0
-        if chg <= -0.2 and bars[i]["volume"] > bars[i - 1]["volume"]:
-            dist_dates_all.append(bars[i]["date"])
+        pc = bars[i - 1]["close"]
+        chg = (bars[i]["close"] / pc - 1.0) * 100.0 if pc > 0 else 0.0
+        vol_up = bars[i]["volume"] > bars[i - 1]["volume"]
+        rng = bars[i]["high"] - bars[i]["low"]
+        close_pos = ((bars[i]["close"] - bars[i]["low"]) / rng) if rng > 0 else 0.5
+        if chg <= -0.2 and vol_up:
+            raw_dist_all.append((i, bars[i]["date"], bars[i]["close"]))
+        elif 0.0 <= chg < 0.4 and vol_up and close_pos <= 0.45 and bars[i]["high"] >= max(x["high"] for x in bars[max(0, i - 20):i]) * 0.995:
+            stalling_all.append(bars[i]["date"])
+    dist_dates_all: list[str] = []
+    for idx, d_str, dd_close in raw_dist_all:
+        if dd_close > 0 and any(bars[j]["close"] >= dd_close * 1.05 for j in range(idx + 1, len(bars))):
+            continue
+        dist_dates_all.append(d_str)
     recent_dates = {b["date"] for b in bars[-25:]}
     dist_25d = [d for d in dist_dates_all if d in recent_dates]
+    stalling_25d = [d for d in stalling_all if d in recent_dates]
+    is_stalling_today = bool(stalling_25d and stalling_25d[-1] == bars[-1]["date"])
 
     # Simple rally attempt / FTD replay across fetched bars
     rally_active = False
@@ -826,6 +863,8 @@ def _analyze_index_ftd(bars: list[dict]) -> dict:
         "early_post_ftd_dist_dates": early_post_ftd_dd,
         "dist_count_25d": len(dist_25d),
         "dist_dates_25d": dist_25d,
+        "stalling_count_25d": len(stalling_25d),
+        "is_stalling_today": is_stalling_today,
     }
 
 
