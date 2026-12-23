@@ -1574,6 +1574,7 @@
       <button data-tab="rul">規則 <span class="cnt">10章</span></button>
     </nav>
     <div class="side-foot">
+      <div id="dSideDataDate" class="tnum" style="font-size:11px;color:var(--dim);margin-bottom:6px;padding:0 2px;">資料日期 —</div>
       <button type="button" class="side-zoom-btn" onclick="openPageZoomModal()" title="設定選股表單＋K棒小視窗（可縮小、四邊四角對角縮放與在大視窗內移動；左側選單保持 100%）">
         <span>⚙ 選股視窗</span>
         <span class="side-zoom-tag" id="sideZoomBadge">滿版</span>
@@ -1621,7 +1622,7 @@
 </div>
 
 <script>
-const BUILD_REV = '458-dual-regime-lamp';
+const BUILD_REV = '459-data-date-badge';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -2463,20 +2464,47 @@ function refreshLiveStatus(manual) {
     });
   }
 }
+function getWebsiteDataDates() {
+  const snapDate = String((STATE.snap && STATE.snap.as_of_date) || '').slice(0, 10);
+  const breadthDate = String((STATE.breadth && (STATE.breadth.as_of || STATE.breadth.as_of_date)) || '').slice(0, 10);
+  const poolDate = String((STATE.candidates && STATE.candidates.as_of_date) || '').slice(0, 10);
+  const marketDates = [breadthDate, poolDate].filter(Boolean).sort();
+  const marketDataDate = marketDates.length ? marketDates[0] : snapDate;
+  return { snapDate, breadthDate, poolDate, marketDataDate };
+}
 function updateHeader() {
   const pf = STATE.snap.portfolio, rg = STATE.snap.regime;
   const dual = getDualRegimeInfo(rg, STATE.breadth);
   const expPct = (pf.market_value / pf.nav * 100).toFixed(1);
+  const dt = getWebsiteDataDates();
+  const fmtMd = s => (s && s.length >= 10) ? s.slice(5, 10).replace('-', '/') : '—';
   const ldEl = document.getElementById('mListDate');
   if (ldEl) {
-    const asof = (STATE.snap && STATE.snap.as_of_date) ? STATE.snap.as_of_date.slice(5).replace('-', '/') : '—';
-    ldEl.innerHTML = `<span class="ls-lbl">名單</span>${asof}`;
+    if (dt.marketDataDate && dt.snapDate && dt.marketDataDate !== dt.snapDate) {
+      ldEl.innerHTML = `<span class="ls-lbl">資料</span>${fmtMd(dt.marketDataDate)}<span style="color:#f59e0b;font-size:10px;margin-left:3px;">(帳${fmtMd(dt.snapDate)})</span>`;
+      ldEl.title = `全池／寬度資料：${dt.marketDataDate}｜帳務基準：${dt.snapDate}`;
+    } else {
+      const shown = dt.marketDataDate || dt.snapDate;
+      ldEl.innerHTML = `<span class="ls-lbl">資料</span>${fmtMd(shown)}`;
+      ldEl.title = shown ? `網站資料日期：${shown}` : '網站資料日期';
+    }
+  }
+  const sideDtEl = document.getElementById('dSideDataDate');
+  if (sideDtEl) {
+    if (dt.marketDataDate && dt.snapDate && dt.marketDataDate !== dt.snapDate) {
+      sideDtEl.innerHTML = `資料日期 ${dt.marketDataDate} <span style="color:#f59e0b;">(帳 ${fmtMd(dt.snapDate)})</span>`;
+    } else {
+      sideDtEl.textContent = `資料日期 ${dt.marketDataDate || dt.snapDate || '—'}`;
+    }
   }
   refreshLiveStatus(false);
   document.getElementById('dNav').innerHTML = `${fmtM(pf.nav)} <span class="${pf.total_return_pct>=0?'up':'dn'}" style="font-size:12.5px;">${fmtPct(pf.total_return_pct)}</span>`;
   const dualTxt = dual.sys ? `IBD官方：${dual.ibd.short} ｜ 系統：${dual.sys.short}` : `IBD官方：${dual.ibd.short}`;
   document.getElementById('dSub').textContent = `${dualTxt} · 曝險 ${expPct}%`;
-  document.getElementById('dMeta').textContent = `${STATE.snap.as_of_date} 收盤基準 · ${(STATE.orders.next_trade_date||'').slice(5).replace('-','/')} 盤前計畫`;
+  const nextPlan = (STATE.orders && STATE.orders.next_trade_date) ? STATE.orders.next_trade_date.slice(5).replace('-', '/') : '—';
+  document.getElementById('dMeta').textContent = (dt.marketDataDate && dt.snapDate && dt.marketDataDate !== dt.snapDate)
+    ? `全池資料 ${dt.marketDataDate} · 帳務基準 ${dt.snapDate} · ${nextPlan} 盤前計畫`
+    : `資料日期 ${dt.marketDataDate || dt.snapDate || '—'} · ${nextPlan} 盤前計畫`;
   document.getElementById('dCntScr').textContent = ((STATE.wc && STATE.wc.ibd_2w) || []).length;
   document.getElementById('dCntPos').textContent = new Set((pf.open_positions||[]).map(p=>p.ticker)).size;
   document.getElementById('dCntOrd').textContent = ((STATE.orders && STATE.orders.orders) || []).length;
