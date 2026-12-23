@@ -1,6 +1,6 @@
 {
   "as_of_date": "2026-12-22",
-  "generated_utc": "2026-12-23T04:34:48Z",
+  "generated_utc": "2026-12-23T04:47:56Z",
   "selection_method": "watchlist_plus_top_dollar_volume_and_market_cap",
   "source_status": {
     "tv_green_sheet": {
@@ -845,7 +845,7 @@
     {
       "symbol": "U",
       "sector": "Watchlist",
-      "status": "自選",
+      "status": "篩選池",
       "close": 51.5,
       "chg_1d": -4.86,
       "spark": [
@@ -2841,7 +2841,7 @@
     {
       "symbol": "NET",
       "sector": "Information Technology",
-      "status": "篩選池",
+      "status": "自選",
       "close": 388.59,
       "chg_1d": -2.36,
       "spark": [
@@ -3051,7 +3051,7 @@
     {
       "symbol": "PANW",
       "sector": "Information Technology",
-      "status": "篩選池",
+      "status": "自選",
       "close": 492.88,
       "chg_1d": -0.08,
       "spark": [
@@ -16893,8 +16893,8 @@
         309.05
       ],
       "weinstein_stage": "Stage 2 推進",
-      "buy_point": null,
-      "dist_to_bp_pct": null,
+      "buy_point": 301.44,
+      "dist_to_bp_pct": 2.52,
       "auto_buy_point": 301.44,
       "auto_dist_pct": 2.52,
       "auto_initial_sl": 286.8,
@@ -16917,7 +16917,23 @@
       "volume_footprints": [],
       "pp_pass": false,
       "bars_since_pp": 37,
-      "pyramid_plan": null,
+      "pyramid_plan": {
+        "tranche_1": {
+          "pct": 50,
+          "price": 301.44,
+          "stop": 280.34
+        },
+        "tranche_2": {
+          "pct": 30,
+          "price": 308.98,
+          "stop": 292.4
+        },
+        "tranche_3": {
+          "pct": 20,
+          "price": 315.0,
+          "stop": 301.44
+        }
+      },
       "t5_blackout": false,
       "passed_12_rules": false,
       "mm_pass": true,
@@ -19322,7 +19338,7 @@
     {
       "symbol": "U",
       "sector": "Watchlist",
-      "status": "自選",
+      "status": "篩選池",
       "close": 51.5,
       "chg_1d": -4.86,
       "spark": [
@@ -27519,7 +27535,7 @@
     {
       "symbol": "REGN",
       "sector": "Health Care",
-      "status": "篩選池",
+      "status": "自選",
       "close": 1032.19,
       "chg_1d": 0.23,
       "spark": [
@@ -27567,11 +27583,11 @@
         1032.19
       ],
       "weinstein_stage": "Stage 2 推進",
-      "buy_point": null,
-      "dist_to_bp_pct": null,
+      "buy_point": 1068.0,
+      "dist_to_bp_pct": -3.35,
       "auto_buy_point": 990.72,
       "auto_dist_pct": 4.19,
-      "auto_initial_sl": 932.96,
+      "auto_initial_sl": 997.47,
       "atr21_pct": 2.44,
       "avg_vol_50d_m": 0.908,
       "avg_dvol_50d_m": 937.7,
@@ -27591,7 +27607,23 @@
       "volume_footprints": [],
       "pp_pass": false,
       "bars_since_pp": 2,
-      "pyramid_plan": null,
+      "pyramid_plan": {
+        "tranche_1": {
+          "pct": 50,
+          "price": 1068.0,
+          "stop": 993.24
+        },
+        "tranche_2": {
+          "pct": 30,
+          "price": 1094.7,
+          "stop": 1035.96
+        },
+        "tranche_3": {
+          "pct": 20,
+          "price": 1116.06,
+          "stop": 1068.0
+        }
+      },
       "t5_blackout": false,
       "passed_12_rules": false,
       "mm_pass": true,
@@ -27609,7 +27641,6 @@
       "in_finviz": true,
       "verdict": "",
       "fail_reasons": [
-        "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.44%)"
       ]
     },
@@ -32448,7 +32479,7 @@
     {
       "symbol": "APPN",
       "sector": "Information Technology",
-      "status": "篩選池",
+      "status": "自選",
       "close": 56.92,
       "chg_1d": 4.33,
       "spark": [
@@ -32496,11 +32527,11 @@
         56.92
       ],
       "weinstein_stage": "Stage 2 推進",
-      "buy_point": null,
-      "dist_to_bp_pct": null,
+      "buy_point": 44.06,
+      "dist_to_bp_pct": 29.19,
       "auto_buy_point": 57.26,
       "auto_dist_pct": -0.59,
-      "auto_initial_sl": 54.92,
+      "auto_initial_sl": 40.98,
       "atr21_pct": 4.95,
       "avg_vol_50d_m": 0.987,
       "avg_dvol_50d_m": 56.17,
@@ -32520,7 +32551,23 @@
       "volume_footprints": [],
       "pp_pass": false,
       "bars_since_pp": 53,
-      "pyramid_plan": null,
+      "pyramid_plan": {
+        "tranche_1": {
+          "pct": 50,
+          "price": 44.06,
+          "stop": 40.98
+        },
+        "tranche_2": {
+          "pct": 30,
+          "price": 45.16,
+          "stop": 42.74
+        },
+        "tranche_3": {
+          "pct": 20,
+          "price": 46.04,
+          "stop": 44.06
+        }
+      },
       "t5_blackout": false,
       "passed_12_rules": false,
       "mm_pass": true,
@@ -33847,7 +33894,7 @@
     {
       "symbol": "V",
       "sector": "Consumer Discretionary",
-      "status": "篩選池",
+      "status": "自選",
       "close": 438.72,
       "chg_1d": 1.39,
       "spark": [
@@ -33895,8 +33942,8 @@
         438.72
       ],
       "weinstein_stage": "Stage 2 初期",
-      "buy_point": null,
-      "dist_to_bp_pct": null,
+      "buy_point": 441.49,
+      "dist_to_bp_pct": -0.63,
       "auto_buy_point": 441.41,
       "auto_dist_pct": -0.61,
       "auto_initial_sl": 412.56,
@@ -33919,7 +33966,23 @@
       "volume_footprints": [],
       "pp_pass": false,
       "bars_since_pp": 2,
-      "pyramid_plan": null,
+      "pyramid_plan": {
+        "tranche_1": {
+          "pct": 50,
+          "price": 441.49,
+          "stop": 410.59
+        },
+        "tranche_2": {
+          "pct": 30,
+          "price": 452.53,
+          "stop": 428.25
+        },
+        "tranche_3": {
+          "pct": 20,
+          "price": 461.36,
+          "stop": 441.49
+        }
+      },
       "t5_blackout": false,
       "passed_12_rules": false,
       "mm_pass": true,
@@ -33937,7 +34000,6 @@
       "in_finviz": true,
       "verdict": "",
       "fail_reasons": [
-        "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (1.84%)"
       ]
     },
@@ -37278,7 +37340,7 @@
     {
       "symbol": "CPAY",
       "sector": "Consumer Discretionary",
-      "status": "篩選池",
+      "status": "自選",
       "close": 464.1,
       "chg_1d": 1.19,
       "spark": [
@@ -37326,8 +37388,8 @@
         464.1
       ],
       "weinstein_stage": "Stage 2 初期",
-      "buy_point": null,
-      "dist_to_bp_pct": null,
+      "buy_point": 479.53,
+      "dist_to_bp_pct": -3.22,
       "auto_buy_point": 479.53,
       "auto_dist_pct": -3.22,
       "auto_initial_sl": 452.56,
@@ -37350,7 +37412,23 @@
       "volume_footprints": [],
       "pp_pass": false,
       "bars_since_pp": 4,
-      "pyramid_plan": null,
+      "pyramid_plan": {
+        "tranche_1": {
+          "pct": 50,
+          "price": 479.53,
+          "stop": 445.96
+        },
+        "tranche_2": {
+          "pct": 30,
+          "price": 491.52,
+          "stop": 465.14
+        },
+        "tranche_3": {
+          "pct": 20,
+          "price": 501.11,
+          "stop": 479.53
+        }
+      },
       "t5_blackout": false,
       "passed_12_rules": false,
       "mm_pass": true,
@@ -37368,7 +37446,6 @@
       "in_finviz": true,
       "verdict": "",
       "fail_reasons": [
-        "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.86%)",
         "1M RS < 70 (69)"
       ]
@@ -44067,7 +44144,7 @@
     {
       "symbol": "HCA",
       "sector": "Health Care",
-      "status": "篩選池",
+      "status": "自選",
       "close": 505.84,
       "chg_1d": 2.72,
       "spark": [
@@ -44115,11 +44192,11 @@
         505.84
       ],
       "weinstein_stage": "Stage 2 初期",
-      "buy_point": null,
-      "dist_to_bp_pct": null,
+      "buy_point": 521.48,
+      "dist_to_bp_pct": -3.0,
       "auto_buy_point": 520.63,
       "auto_dist_pct": -2.84,
-      "auto_initial_sl": 484.19,
+      "auto_initial_sl": 484.98,
       "atr21_pct": 2.75,
       "avg_vol_50d_m": 1.359,
       "avg_dvol_50d_m": 687.48,
@@ -44139,7 +44216,23 @@
       "volume_footprints": [],
       "pp_pass": false,
       "bars_since_pp": 2,
-      "pyramid_plan": null,
+      "pyramid_plan": {
+        "tranche_1": {
+          "pct": 50,
+          "price": 521.48,
+          "stop": 484.98
+        },
+        "tranche_2": {
+          "pct": 30,
+          "price": 534.52,
+          "stop": 505.84
+        },
+        "tranche_3": {
+          "pct": 20,
+          "price": 544.95,
+          "stop": 521.48
+        }
+      },
       "t5_blackout": false,
       "passed_12_rules": false,
       "mm_pass": false,
@@ -44157,7 +44250,6 @@
       "in_finviz": true,
       "verdict": "",
       "fail_reasons": [
-        "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.75%)",
         "1M RS < 70 (64)"
       ]
@@ -45361,7 +45453,7 @@
     {
       "symbol": "COR",
       "sector": "Health Care",
-      "status": "篩選池",
+      "status": "自選",
       "close": 359.46,
       "chg_1d": 2.66,
       "spark": [
@@ -45409,11 +45501,11 @@
         359.46
       ],
       "weinstein_stage": "Stage 2 初期",
-      "buy_point": null,
-      "dist_to_bp_pct": null,
+      "buy_point": 338.71,
+      "dist_to_bp_pct": 6.13,
       "auto_buy_point": 363.5,
       "auto_dist_pct": -1.11,
-      "auto_initial_sl": 344.62,
+      "auto_initial_sl": 315.0,
       "atr21_pct": 2.25,
       "avg_vol_50d_m": 1.429,
       "avg_dvol_50d_m": 513.84,
@@ -45433,7 +45525,23 @@
       "volume_footprints": [],
       "pp_pass": false,
       "bars_since_pp": 14,
-      "pyramid_plan": null,
+      "pyramid_plan": {
+        "tranche_1": {
+          "pct": 50,
+          "price": 338.71,
+          "stop": 315.0
+        },
+        "tranche_2": {
+          "pct": 30,
+          "price": 347.18,
+          "stop": 328.55
+        },
+        "tranche_3": {
+          "pct": 20,
+          "price": 353.95,
+          "stop": 338.71
+        }
+      },
       "t5_blackout": false,
       "passed_12_rules": false,
       "mm_pass": false,
@@ -46164,7 +46272,7 @@
     {
       "symbol": "TOST",
       "sector": "Information Technology",
-      "status": "自選",
+      "status": "篩選池",
       "close": 33.21,
       "chg_1d": -0.72,
       "spark": [
@@ -57059,7 +57167,7 @@
     {
       "symbol": "MSGE",
       "sector": "Consumer Discretionary",
-      "status": "自選",
+      "status": "篩選池",
       "close": 79.93,
       "chg_1d": -0.09,
       "spark": [
@@ -63224,7 +63332,7 @@
     {
       "symbol": "MCK",
       "sector": "Health Care",
-      "status": "篩選池",
+      "status": "自選",
       "close": 1080.21,
       "chg_1d": 2.0,
       "spark": [
@@ -63272,8 +63380,8 @@
         1080.21
       ],
       "weinstein_stage": "Stage 2 初期",
-      "buy_point": null,
-      "dist_to_bp_pct": null,
+      "buy_point": 1121.5,
+      "dist_to_bp_pct": -3.68,
       "auto_buy_point": 1120.52,
       "auto_dist_pct": -3.6,
       "auto_initial_sl": 1044.6,
@@ -63296,7 +63404,23 @@
       "volume_footprints": [],
       "pp_pass": false,
       "bars_since_pp": 2,
-      "pyramid_plan": null,
+      "pyramid_plan": {
+        "tranche_1": {
+          "pct": 50,
+          "price": 1121.5,
+          "stop": 1043.0
+        },
+        "tranche_2": {
+          "pct": 30,
+          "price": 1149.54,
+          "stop": 1087.86
+        },
+        "tranche_3": {
+          "pct": 20,
+          "price": 1171.97,
+          "stop": 1121.5
+        }
+      },
       "t5_blackout": false,
       "passed_12_rules": false,
       "mm_pass": true,
@@ -63314,7 +63438,6 @@
       "in_finviz": false,
       "verdict": "",
       "fail_reasons": [
-        "無有效買點或距買點超出 -8%~+2%",
         "ATR21% 超出 3%~7% (2.03%)",
         "1M RS < 70 (45)"
       ]
@@ -66781,7 +66904,7 @@
     {
       "symbol": "LION",
       "sector": "Watchlist",
-      "status": "自選",
+      "status": "篩選池",
       "close": 13.16,
       "chg_1d": 0.84,
       "spark": [
