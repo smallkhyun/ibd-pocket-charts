@@ -3217,16 +3217,24 @@ function getScrRows() {
     return out;
   }
   const src = wc.ibd_2w || [];
-  return src.map(r => Object.assign({
-    sym: r.ticker,
-    ind: (r.sector || r.company || r.pattern || '').replace(/\s+/g, '').slice(0, 4),
-    dt: (r.date || STATE.snap.as_of_date).slice(5),
-    close: Number(r.close || 0),
-    pivot: Number(r.buy_point || 0),
-    sl: Number(r.initial_sl || Number(r.buy_point || 0) * 0.93),
-    dist: Number(r.dist_pct || 0),
-    chg: getDailyChg(r.ticker),
-  }, getRsPair(r.ticker, r)));
+  const poolList = (STATE.poolData && STATE.poolData.candidates) || [];
+  const tmlList = (STATE.tml && STATE.tml.items) || [];
+  return src.map(r => {
+    const sym = String(r.ticker || '').toUpperCase();
+    const poolHit = poolList.find(p => String(p.symbol || p.ticker || '').toUpperCase() === sym);
+    const tmlHit = tmlList.find(t => String(t.ticker || t.symbol || '').toUpperCase() === sym);
+    const rawSec = r.sector || (tmlHit && (tmlHit.theme || tmlHit.sector_zh || tmlHit.sector)) || (poolHit && poolHit.sector) || '';
+    return Object.assign({
+      sym: r.ticker,
+      ind: lookupZhInd4(r.ticker, rawSec),
+      dt: (r.date || STATE.snap.as_of_date).slice(5),
+      close: Number(r.close || 0),
+      pivot: Number(r.buy_point || 0),
+      sl: Number(r.initial_sl || Number(r.buy_point || 0) * 0.93),
+      dist: Number(r.dist_pct || 0),
+      chg: getDailyChg(r.ticker),
+    }, getRsPair(r.ticker, r));
+  });
 }
 function toggleSparkMode() {
   STATE.sparkMode = STATE.sparkMode === '2M' ? '1M' : (STATE.sparkMode === '1M' ? '1D' : '2M');
