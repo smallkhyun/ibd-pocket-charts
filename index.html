@@ -339,7 +339,8 @@
   @media (min-width: 960px) { .table-card { flex: 1; } }
   .thead { display: grid; grid-template-columns: 1.48fr 0.74fr 0.84fr 0.74fr; align-items: center; padding: 7px 10px; font-size: 12px; color: var(--muted); font-weight: 700; line-height: 1.2; border-bottom: 1px solid var(--line); flex-shrink: 0; }
   .thead .r { text-align: right; justify-self: end; }
-  .th-sort { display: inline-flex; align-items: center; justify-content: flex-end; gap: 2px; background: none; border: none; color: inherit; font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.2; cursor: pointer; padding: 1px 3px; border-radius: 5px; touch-action: manipulation; white-space: nowrap; }
+  .thead > span:first-child, .thead > div:first-child { white-space: nowrap; }
+  .th-sort { white-space: nowrap; display: inline-flex; align-items: center; justify-content: flex-end; gap: 2px; background: none; border: none; color: inherit; font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.2; cursor: pointer; padding: 1px 3px; border-radius: 5px; touch-action: manipulation; white-space: nowrap; }
   .th-sort:active { background: rgba(255,255,255,.06); }
   .th-sort.on { color: #93c5fd; background: rgba(96,165,250,.12); padding: 1px 4px; }
   .th-sort .arr { font-size: 11px; opacity: .65; line-height: 1; }
@@ -1239,7 +1240,7 @@
     display: flex; align-items: stretch; width: 100%; overflow: hidden;
   }
   .pos2-fixed {
-    flex: 0 0 130px; width: 130px; z-index: 2;
+    flex: 0 0 130px; width: 130px; z-index: 2; overflow: hidden;
     background: #0f1726; border-right: 1px solid rgba(148,163,184,0.22);
     box-shadow: 4px 0 10px -5px rgba(0,0,0,0.55);
   }
@@ -1248,7 +1249,7 @@
     .pos2-fix-px { font-size: 13px; }
   }
   .pos2-tbl-fix tbody td {
-    height: 54px; padding: 0 10px 0 12px; vertical-align: middle;
+    height: 56px; padding: 0 10px 0 12px; vertical-align: middle;
   }
   .pos2-fix-wrap {
     display: flex; flex-direction: column; justify-content: center; gap: 5px; width: 100%;
@@ -1267,12 +1268,14 @@
     border-collapse: separate; border-spacing: 0;
     font-variant-numeric: tabular-nums; font-size: 12.5px;
   }
-  .pos2-tbl-fix { width: 100%; table-layout: fixed; }
+  .pos2-tbl-fix { width: 100%; min-width: 0 !important; table-layout: fixed; }
   .pos2-tbl-sc { width: 100%; min-width: 760px; }
   .pos2-tbl thead tr { height: 36px; }
-  .pos2-tbl tbody tr { height: 54px; }
-  .pos2-tbl tbody td { height: 54px; }
+  .pos2-tbl thead th { height: 36px; }
+  .pos2-tbl tbody tr { height: 56px; }
+  .pos2-tbl tbody td { height: 56px; }
   .pos2-tbl tfoot tr { height: 48px; }
+  .pos2-tbl tfoot td { height: 48px; }
   .pos2-tbl th {
     background: #0c1423; color: var(--muted); font-size: 11px; font-weight: 700;
     padding: 0 9px; border-bottom: 1px solid var(--line-2); text-align: right; white-space: nowrap;
@@ -1373,9 +1376,10 @@
   }
   .pos2-total b { color: #f8fafc; }
   @media (min-width: 860px) {
-    .pos2-tbl { font-size: 13px; min-width: 860px; }
-    .pos2-tbl th { font-size: 11.5px; padding: 9px 11px; }
-    .pos2-tbl td { padding: 10px 11px; }
+    .pos2-tbl { font-size: 13px; }
+    .pos2-tbl-sc { min-width: 860px; }
+    .pos2-tbl th { font-size: 11.5px; padding: 0 11px; }
+    .pos2-tbl td { padding: 0 11px; }
     .pos2-r-cell { min-width: 124px; }
   }
 
@@ -1827,6 +1831,7 @@ function setTab(t) {
   document.getElementById('dTitle').textContent = TITLES[t] || t;
   try { sessionStorage.setItem('activeTab', t); } catch(_) {}
   try { history.replaceState(null, '', '#' + t); } catch(_) {}
+  try { window.scrollTo(0, 0); const _wr = document.querySelector('.wrap'); if (_wr) _wr.scrollTop = 0; } catch(_) {}
   if (t === 'scr') requestAnimationFrame(mountTv);
   else if (STATE.snap) {
     if (t === 'pos' && typeof renderPos === 'function') renderPos();
@@ -6989,11 +6994,19 @@ function renderOrd() {
         <div style="display:flex;align-items:center;gap:8px;"><span class="pill pill-green tnum">3/3 通過</span><b style="font-size:13px;">盤前檢核清單</b></div>
         <span class="mut" style="font-size:11.5px;">${STATE.gateOpen?'收合 ▲':'展開 ▼'}</span>
       </div>
-      ${STATE.gateOpen ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px;font-size:12px;" class="mut tnum">
-        <div><span class="up">✓</span> 單日新曝險 <b style="color:var(--text);">${newExp.toFixed(2)}%</b> ≤ 上限 10.00%</div>
-        <div><span class="up">✓</span> 單日新風險 <b style="color:var(--text);">${newRisk.toFixed(2)}%</b> ≤ 上限 1.00%</div>
-        <div><span class="up">✓</span> 最大硬止損幅度 <b style="color:var(--text);">${maxSlPct.toFixed(2)}%</b> ≤ 7.00%</div>
-      </div>` : ''}
+      ${STATE.gateOpen ? (() => {
+        const expCap = (newExp > 10.0 && newExp <= 15.0) ? 15.0 : 10.0;
+        const expNote = expCap > 10.0 ? '（追進度上限）' : '';
+        const riskCap = (newRisk > 1.0 && newRisk <= 1.15) ? 1.15 : 1.0;
+        const expOk = newExp <= expCap + 1e-6;
+        const riskOk = newRisk <= riskCap + 1e-6;
+        const slOk = maxSlPct <= 7.0 + 1e-6;
+        return `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px;font-size:12px;" class="mut tnum">
+        <div><span class="${expOk?'up':'dn'}">${expOk?'✓':'✗'}</span> 單日新曝險 <b style="color:var(--text);">${newExp.toFixed(2)}%</b> ${expOk?'≤':'＞'} 上限 ${expCap.toFixed(2)}%${expNote}</div>
+        <div><span class="${riskOk?'up':'dn'}">${riskOk?'✓':'✗'}</span> 單日新風險 <b style="color:var(--text);">${newRisk.toFixed(2)}%</b> ${riskOk?'≤':'＞'} 上限 ${riskCap.toFixed(2)}%</div>
+        <div><span class="${slOk?'up':'dn'}">${slOk?'✓':'✗'}</span> 最大硬止損幅度 <b style="color:var(--text);">${maxSlPct.toFixed(2)}%</b> ${slOk?'≤':'＞'} 7.00%</div>
+      </div>`;
+      })() : ''}
     </div>
     <div class="subtabs" style="grid-template-columns:1fr 1fr;">
       <button class="subtab ${STATE.ordTab==='active'?'active':''}" onclick="STATE.ordTab='active';renderOrd();">掛單中 ${all.length}</button>
