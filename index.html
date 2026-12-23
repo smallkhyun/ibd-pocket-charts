@@ -1621,7 +1621,7 @@
 </div>
 
 <script>
-const BUILD_REV = '456-minervini-volbadge-fix';
+const BUILD_REV = '457-per-stock-live-catchup';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -2100,6 +2100,41 @@ function recomputeIntradayFills(sess) {
   STATE.intradayFills = fills;
   return changed;
 }
+function getChartObjsForSym(tk) {
+  const sym = String(tk || '').toUpperCase();
+  if (!sym) return [];
+  const maps = [
+    STATE.wc && STATE.wc.charts,
+    STATE.tmlCharts,
+    (typeof _momoCharts !== 'undefined' && _momoCharts) ? _momoCharts : null,
+    STATE.poolCharts,
+  ];
+  const out = [];
+  maps.forEach(m => {
+    const ch = m && m[sym];
+    if (ch && out.indexOf(ch) === -1) out.push(ch);
+  });
+  return out;
+}
+function getStockStaticAsOf(tk) {
+  const chs = getChartObjsForSym(tk);
+  for (let i = 0; i < chs.length; i++) {
+    const ch = chs[i];
+    if (ch._staticLastDate) return String(ch._staticLastDate);
+    if (Array.isArray(ch.ohlc) && ch.ohlc.length) {
+      const last = ch.ohlc[ch.ohlc.length - 1];
+      if (Array.isArray(last) && last[0]) return String(last[0]);
+    }
+  }
+  return String((STATE.snap && STATE.snap.as_of_date) || '');
+}
+function isFreshLiveRegQuote(tk, q, sess) {
+  if (!q || !(Number(q.close) > 0)) return false;
+  if (sess === 'REGULAR') return true;
+  if (!q.date) return false;
+  const refDate = getStockStaticAsOf(tk);
+  return Boolean(!refDate || String(q.date) > refDate);
+}
 function applyLiveQuotesToState(quotes, sess) {
   if (!quotes) return 0;
   let updated = 0;
@@ -2134,14 +2169,12 @@ function applyLiveQuotesToState(quotes, sess) {
   const fillsChanged = recomputeIntradayFills(sess);
   updated += fillsChanged;
   if (fillsChanged > 0) window._liveFillsChanged = true;
-  const asof = String((STATE.snap && STATE.snap.as_of_date) || '');
-  const isFreshReg = q => Boolean(q && Number(q.close) > 0 && (isReg || (q.date && asof && String(q.date) > asof)));
   if (STATE.wc) {
     ['t1', 'ibd_2w'].forEach(k => {
       (STATE.wc[k] || []).forEach(r => {
         const tk = String(r.ticker || r.sym || '').toUpperCase();
         const q = quotes[tk];
-        if (isFreshReg(q)) {
+        if (isFreshLiveRegQuote(tk, q, sess)) {
           r.close = +Number(q.close).toFixed(2);
           if (q.chgPct != null && isFinite(Number(q.chgPct))) r.chg_1d = +Number(q.chgPct).toFixed(2);
           const bp = Number(r.buy_point || r.pivot || 0);
@@ -2149,52 +2182,56 @@ function applyLiveQuotesToState(quotes, sess) {
         }
       });
     });
-    const charts = STATE.wc.charts || {};
-    Object.keys(quotes).forEach(tk => {
-      const q = quotes[tk];
-      const ch = charts[tk] || (STATE.tmlCharts || {})[tk] || (STATE.poolCharts || {})[tk];
-      if (!isFreshReg(q) || !ch || !Array.isArray(ch.ohlc) || !ch.ohlc.length) return;
-      const px = +Number(q.close).toFixed(2);
-      const last = ch.ohlc[ch.ohlc.length - 1];
-      if (Array.isArray(last) && last.length >= 5) {
-        const canUseIdOpen = q.intradayType !== 'POST' && q.intradayType !== 'PRE';
-        const idArr = (canUseIdOpen && Array.isArray(q.intraday)) ? q.intraday.map(Number).filter(v => isFinite(v) && v > 0) : [];
-        const rawO = Number(q.open) > 0 ? Number(q.open) : (Number(q.regularMarketOpen) > 0 ? Number(q.regularMarketOpen) : (idArr.length ? idArr[0] : 0));
-        const hasRealO = rawO > 0;
-        const qo = hasRealO ? +rawO.toFixed(2) : px;
-        const qh = Math.max(px, qo, Number(q.high) > 0 ? +Number(q.high).toFixed(2) : px);
-        const ql = Math.min(px, qo, Number(q.low) > 0 ? +Number(q.low).toFixed(2) : px);
-        const qv = Number(q.volume) > 0 ? Number(q.volume) : Number(last[5] || 0);
-        if (q.date && String(q.date) > last[0]) {
-          ch.ohlc.push([q.date, qo, qh, ql, px, Number(q.volume || 0)]);
-          if (Array.isArray(ch.vol_ma50) && ch.vol_ma50.length) {
-            ch.vol_ma50.push(ch.vol_ma50[ch.vol_ma50.length - 1]);
-          }
-          updated++;
-          if (tk === String(STATE.selTk || '').toUpperCase()) window._liveChartDirty = true;
-        } else {
-          if (Number(last[4]) !== px || (Number(q.volume) > 0 && Number(last[5] || 0) !== qv)) updated++;
-          if (hasRealO) last[1] = qo;
-          last[2] = Math.max(Number(last[2] || 0), qh);
-          last[3] = Number(last[3]) > 0 ? Math.min(Number(last[3]), ql) : ql;
-          last[4] = px;
-          if (Number(q.volume) > 0) last[5] = qv;
-        }
-        ch.close = px;
-      }
-    });
   }
+  Object.keys(quotes).forEach(rawTk => {
+    const tk = String(rawTk || '').toUpperCase();
+    const q = quotes[rawTk];
+    if (!q || !(Number(q.close) > 0)) return;
+    const chs = getChartObjsForSym(tk);
+    if (!chs.length) return;
+    const px = +Number(q.close).toFixed(2);
+    const canUseIdOpen = q.intradayType !== 'POST' && q.intradayType !== 'PRE';
+    const idArr = (canUseIdOpen && Array.isArray(q.intraday)) ? q.intraday.map(Number).filter(v => isFinite(v) && v > 0) : [];
+    const rawO = Number(q.open) > 0 ? Number(q.open) : (Number(q.regularMarketOpen) > 0 ? Number(q.regularMarketOpen) : (idArr.length ? idArr[0] : 0));
+    const hasRealO = rawO > 0;
+    const qo = hasRealO ? +rawO.toFixed(2) : px;
+    const qh = Math.max(px, qo, Number(q.high) > 0 ? +Number(q.high).toFixed(2) : px);
+    const ql = Math.min(px, qo, Number(q.low) > 0 ? +Number(q.low).toFixed(2) : px);
+    chs.forEach(ch => {
+      if (!Array.isArray(ch.ohlc) || !ch.ohlc.length) return;
+      const last = ch.ohlc[ch.ohlc.length - 1];
+      if (!Array.isArray(last) || last.length < 5) return;
+      const chRefDate = ch._staticLastDate ? String(ch._staticLastDate) : String(last[0] || '');
+      const chFresh = Boolean(isReg || (q.date && (!chRefDate || String(q.date) > chRefDate)));
+      if (!chFresh) return;
+      if (!ch._staticLastDate && last[0]) ch._staticLastDate = String(last[0]);
+      const qv = Number(q.volume) > 0 ? Number(q.volume) : Number(last[5] || 0);
+      if (q.date && String(q.date) > last[0]) {
+        ch.ohlc.push([q.date, qo, qh, ql, px, Number(q.volume || 0)]);
+        if (Array.isArray(ch.vol_ma50) && ch.vol_ma50.length) {
+          ch.vol_ma50.push(ch.vol_ma50[ch.vol_ma50.length - 1]);
+        }
+        updated++;
+        if (tk === String(STATE.selTk || '').toUpperCase()) window._liveChartDirty = true;
+      } else {
+        if (Number(last[4]) !== px || (Number(q.volume) > 0 && Number(last[5] || 0) !== qv)) updated++;
+        if (hasRealO) last[1] = qo;
+        last[2] = Math.max(Number(last[2] || 0), qh);
+        last[3] = Number(last[3]) > 0 ? Math.min(Number(last[3]), ql) : ql;
+        last[4] = px;
+        if (Number(q.volume) > 0) last[5] = qv;
+      }
+      ch.close = px;
+    });
+  });
   return updated;
 }
 function patchScrLiveDom(quotes, sess) {
-  const isReg = sess === 'REGULAR';
-  const asof = String((STATE.snap && STATE.snap.as_of_date) || '');
-  const isFreshReg = q => Boolean(q && Number(q.close) > 0 && (isReg || (q.date && asof && String(q.date) > asof)));
   document.querySelectorAll('#tab-scr .trow[data-sym]').forEach(btn => {
     const tk = String(btn.dataset.sym || '').toUpperCase();
     const q = quotes[tk];
     if (!q) return;
-    const fresh = isFreshReg(q);
+    const fresh = isFreshLiveRegQuote(tk, q, sess);
     const pxEl = btn.querySelector('.c-px');
     const chgEl = btn.querySelector('.c-chg');
     if (pxEl) {
@@ -2234,7 +2271,8 @@ function patchScrLiveDom(quotes, sess) {
   if (ls && ls.cs && tvChart) {
     const tk = String(ls.sym || '').toUpperCase();
     const q = quotes[tk];
-    if (isFreshReg(q)) {
+    const lsFresh = isFreshLiveRegQuote(tk, q, sess) || Boolean(!ls.isWeekly && q && Number(q.close) > 0 && q.date && ls.lastTime && String(q.date) > ls.lastTime);
+    if (lsFresh) {
       if (!ls.isWeekly && q.date && ls.lastTime && String(q.date) > ls.lastTime) {
         requestAnimationFrame(mountTv);
         return;
@@ -2426,10 +2464,7 @@ function getLiveRegQuote(tk) {
   const sym = String(tk || '').toUpperCase();
   const q = STATE.liveQuotes && STATE.liveQuotes[sym];
   if (!q || !(Number(q.close) > 0)) return null;
-  const sess = getUsMarketSession();
-  const asof = String((STATE.snap && STATE.snap.as_of_date) || '');
-  if (sess === 'REGULAR' || (q.date && asof && String(q.date) > asof)) return q;
-  return null;
+  return isFreshLiveRegQuote(sym, q, getUsMarketSession()) ? q : null;
 }
 function getDailyChg(tk) {
   const lq = getLiveRegQuote(tk);
