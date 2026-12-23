@@ -2465,9 +2465,26 @@ async function fetchCfLiveQuotes(isManual) {
   _cfLiveLastFetchTs = Date.now();
   try {
     const cacheSyms = Array.from(new Set(syms.map(s => String(s).trim().toUpperCase()).filter(Boolean))).sort();
-    const resp = await fetch(`${baseUrl}?symbols=${encodeURIComponent(cacheSyms.join(','))}`, { cache: 'no-store' });
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-    const data = await resp.json();
+    const _cacheKey = 'pm_cf_live_cache_v1';
+    const _cacheSig = cacheSyms.join(',');
+    let data = null;
+    if (!isManual) {
+      try {
+        const _rawC = localStorage.getItem(_cacheKey);
+        if (_rawC) {
+          const _c = JSON.parse(_rawC);
+          if (_c && _c.sig === _cacheSig && (Date.now() - Number(_c.ts || 0)) < 3000 && _c.data) {
+            data = _c.data;
+          }
+        }
+      } catch (_) {}
+    }
+    if (!data) {
+      const resp = await fetch(`${baseUrl}?symbols=${encodeURIComponent(_cacheSig)}`, { cache: 'no-store' });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      data = await resp.json();
+      try { localStorage.setItem(_cacheKey, JSON.stringify({ sig: _cacheSig, ts: Date.now(), data })); } catch (_) {}
+    }
     const quotes = data && (data.quotes || data);
     const n = applyLiveQuotesToState(quotes, sess);
     const now = new Date();
