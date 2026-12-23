@@ -651,22 +651,32 @@ def _compute_index_dist_and_ftd(closes: list[float], highs: list[float], lows: l
     }
 
 
-def _map_exposure_tier(qqq_state: dict, spy_state: dict, qqq_cycle_broken: bool) -> dict:
-    """Map index health to official 5-tier IBD exposure matrix."""
-    d_max = max(int(qqq_state.get("dist_count_25d", 0)), int(spy_state.get("dist_count_25d", 0)))
+def _map_exposure_tier(
+    qqq_state: dict,
+    spy_state: dict,
+    qqq_cycle_broken: bool,
+    extra_dist_max: int = 0,
+    sma50_pct: float | None = None,
+) -> dict:
+    """Map index health + market breadth to official 5-tier IBD exposure matrix."""
+    d_max = max(
+        int(qqq_state.get("dist_count_25d", 0)),
+        int(spy_state.get("dist_count_25d", 0)),
+        int(extra_dist_max or 0),
+    )
     ftd_ok = bool(qqq_state.get("latest_ftd_date")) and (qqq_state.get("ftd_low_intact") is not False)
     if (not ftd_ok and d_max >= 6) or (qqq_cycle_broken and d_max >= 6):
         return {"exposure_tier": "0-20%", "risk_per_trade_pct": 0.25, "max_open_heat_pct": 1.5, "daily_new_exposure_cap_pct": 0.0, "daily_new_heat_cap_pct": 0.0}
     if qqq_cycle_broken or d_max >= 5:
         return {"exposure_tier": "20-40%", "risk_per_trade_pct": 0.5, "max_open_heat_pct": 3.0, "daily_new_exposure_cap_pct": 5.0, "daily_new_heat_cap_pct": 0.5}
-    if d_max == 4 or not ftd_ok:
+    if d_max == 4 or not ftd_ok or (sma50_pct is not None and float(sma50_pct) < 40.0):
         return {"exposure_tier": "40-60%", "risk_per_trade_pct": 0.75, "max_open_heat_pct": 4.5, "daily_new_exposure_cap_pct": 10.0, "daily_new_heat_cap_pct": 1.0}
-    if d_max in (2, 3):
+    if d_max in (2, 3) or (sma50_pct is not None and float(sma50_pct) < 50.0):
         return {"exposure_tier": "60-80%", "risk_per_trade_pct": 0.75, "max_open_heat_pct": 5.5, "daily_new_exposure_cap_pct": 15.0, "daily_new_heat_cap_pct": 1.5}
     return {"exposure_tier": "80-100%", "risk_per_trade_pct": 1.0, "max_open_heat_pct": 6.5, "daily_new_exposure_cap_pct": 20.0, "daily_new_heat_cap_pct": 2.0}
 
 
-def compute_market_regime_state(yf_module=None) -> dict:
+def compute_market_regime_state(yf_module=None, major_indices_ftd: dict | None = None, ma_pct: dict | None = None) -> dict:
     """Download QQQ & SPY to build structured P0-1 market_regime_state."""
     if yf_module is None:
         import yfinance as yf_module
@@ -730,7 +740,12 @@ def compute_market_regime_state(yf_module=None) -> dict:
             if isinstance(st.get("stalling_dates"), list):
                 st["stalling_dates"] = [d for d in st["stalling_dates"] if str(d) > str(market_first_ftd)]
                 st["stalling_count_25d"] = len(st["stalling_dates"])
-    tier = _map_exposure_tier(q_st, s_st, qqq_21e_cycle_broken)
+    extra_dd = max(
+        [int((v or {}).get("dist_count_25d", 0)) for v in (major_indices_ftd or {}).values() if isinstance(v, dict)],
+        default=0,
+    )
+    sma50_val = (ma_pct or {}).get("sma50")
+    tier = _map_exposure_tier(q_st, s_st, qqq_21e_cycle_broken, extra_dist_max=extra_dd, sma50_pct=sma50_val)
     return {
         "qqq": q_st,
         "spy": s_st,
@@ -998,9 +1013,20 @@ def main() -> None:
         print("No breadth data computed; keeping existing JSON if any.", file=sys.stderr)
         sys.exit(1)
 
-    # P0-1: append structured market_regime_state (QQQ/SPY dist days, FTD, 21E cycle, 5-tier map)
+    # Real ^IXIC & ^GSPC FTD / rolling 25d distribution day tracker (computed first so regime uses official DDs)
     try:
-        result["market_regime_state"] = compute_market_regime_state()
+        result["major_indices_ftd"] = _preserve_manual_ftd_overrides(
+            compute_major_indices_ftd(), OUT_PATHS[0]
+        )
+    except Exception as exc:
+        print(f"MAJOR FTD warn: {exc}")
+
+    # P0-1: append structured market_regime_state (QQQ/SPY + ^IXIC/^GSPC dist days, FTD, 21E cycle, breadth-capped 5-tier map)
+    try:
+        result["market_regime_state"] = compute_market_regime_state(
+            major_indices_ftd=result.get("major_indices_ftd"),
+            ma_pct=result.get("ma_pct"),
+        )
     except Exception as exc:
         print(f"REGIME STATE warn: {exc}")
 
@@ -1009,14 +1035,6 @@ def main() -> None:
         result["index_diffusion"] = compute_index_diffusion()
     except Exception as exc:
         print(f"DIFFUSION warn: {exc}")
-
-    # Real ^IXIC & ^GSPC FTD / rolling 25d distribution day tracker
-    try:
-        result["major_indices_ftd"] = _preserve_manual_ftd_overrides(
-            compute_major_indices_ftd(), OUT_PATHS[0]
-        )
-    except Exception as exc:
-        print(f"MAJOR FTD warn: {exc}")
 
     payload = json.dumps(result, ensure_ascii=False, indent=2)
     for out in OUT_PATHS:

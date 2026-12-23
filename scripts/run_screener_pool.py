@@ -708,7 +708,7 @@ def main() -> None:
 
     sec_map = {x["ticker"]: x["sector"] for x in pool}
     syms = [x["ticker"] for x in pool]
-    as_of = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    as_of = ""
 
     # Load/download benchmark ^GSPC for RS proxy (reuse 14mo adj=True Bar Store)
     bench_close: dict[str, float] = {}
@@ -747,7 +747,8 @@ def main() -> None:
                 lows = [float(x) for x in sub["Low"].values]
                 vols = [float(x) for x in sub["Volume"].values]
                 dates = [d.strftime("%Y-%m-%d") for d in sub.index]
-                as_of = dates[-1]
+                if dates[-1] > as_of:
+                    as_of = dates[-1]
                 cl = closes[-1]
 
                 # EMA21 / SMA50 / SMA150
@@ -1102,6 +1103,8 @@ def main() -> None:
     for idx, x in enumerate(passed, 1):
         x["tie_breaker_rank"] = idx
 
+    if not as_of:
+        as_of = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     payload = json.dumps({
         "as_of_date": as_of,
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
