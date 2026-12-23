@@ -1718,7 +1718,7 @@
 </div>
 
 <script>
-const BUILD_REV = '465-wk-tag-match-daily';
+const BUILD_REV = '466-wl-sync-stage2-fix';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -8562,6 +8562,12 @@ async function boot() {
   ]);
   STATE.customWlRemoteOk = !!(wlRemote && wlRemote.ok);
   STATE.customWlRemote = (wlRemote && wlRemote.ok) ? wlRemote.data : null;
+  if (STATE.customWlRemote && Array.isArray(STATE.customWlRemote.sections)) {
+    const _curWl = STATE.customWl;
+    if (!_curWl || Number(STATE.customWlRemote.updated || 0) > Number(_curWl.updated || 0)) {
+      applyWlRemote(STATE.customWlRemote);
+    }
+  }
   STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.journalDaily = journalDaily || {};
   STATE.momoRank = momoRank; STATE.eventCal = eventCal; STATE.tmlCharts = (tmlChartsObj && tmlChartsObj.charts) || {};
   STATE.poolData = poolData; STATE.fund = (fundObj && fundObj.tickers) || {};
