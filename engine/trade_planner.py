@@ -243,8 +243,13 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
                 if buy_pt > 0 and spot > round(buy_pt * 1.05, 2):
                     skipped.append({"ticker": sym, "reason": "現價超過樞紐點 +5% 買區上限"})
                     continue
-                if spot < base_entry:
-                    skipped.append({"ticker": sym, "reason": "持倉未獲利，不進行加碼"})
+                # Minervini Earn the Right: pilot lot must hold above pivot or carry positive unrealized gain (never add to a losing lot)
+                pilot_close = float(t_lots[0].get("close") or spot)
+                has_traction = (spot > base_entry and pilot_close >= base_entry) or (
+                    buy_pt > 0 and pilot_close >= buy_pt and spot >= base_entry
+                )
+                if not has_traction:
+                    skipped.append({"ticker": sym, "reason": "Earn the Right：試單尚未站穩買點或未具正浮盈，絕不加碼虧損／平盤部位"})
                     continue
 
                 if is_orange:

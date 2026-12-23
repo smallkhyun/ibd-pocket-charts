@@ -328,5 +328,103 @@ class TestTradingEngineV2(unittest.TestCase):
         self.assertTrue(res["is_stalling_today"])
         self.assertGreaterEqual(res["stalling_count_25d"], 1)
 
+    def test_earn_the_right_blocks_losing_pilot_addon(self):
+        """Minervini Earn the Right: losing or underwater pilot lot MUST NOT trigger ADD1/ADD2."""
+        pf = {
+            "nav": 100000.0,
+            "open_heat": 500.0,
+            "market_value": 10000.0,
+            "open_positions": [{
+                "lot_id": "L_LOSS",
+                "ticker": "TEST",
+                "sector": "Tech",
+                "qty": 50,
+                "init_qty": 50,
+                "entry": 100.0,
+                "close": 98.5,
+                "initial_sl": 93.0,
+                "active_sl": 93.0,
+                "mkt_val": 4925.0,
+                "heat": 350.0,
+                "is_free_roll": False,
+                "open_date": "2026-12-20",
+            }],
+        }
+        reg = {
+            "tier_key": "GREEN_60_80",
+            "brake_mode": "NORMAL_100",
+            "effective_daily_new_exp": 0.30,
+            "effective_daily_new_heat": 0.03,
+            "max_open_heat_pct": 0.065,
+            "max_exposure_pct": 0.80,
+            "effective_risk_pct": 0.01,
+        }
+        t1 = [{"symbol": "TEST", "spot": 99.0, "buyPoint": 100.0, "stopLoss": 93.0, "sector": "Tech"}]
+        plan = build_premarket_plan(pf, reg, t1, "2026-12-21", "2026-12-22")
+        buy_orders = [o for o in plan["orders"] if o["order_type"] == "BUY_STP_LMT"]
+        self.assertEqual(len(buy_orders), 0)
+        self.assertTrue(any("Earn the Right" in s["reason"] for s in plan["skipped_candidates"]))
+
+    def test_early_squat_days_1_to_3_observation_only_and_character_change_warn(self):
+        """Days 1-3 squat above SL logs EARLY_SQUAT_WATCH (INFO) without premature exit; >=3/5 recent triggers CHARACTER_CHANGE_WARN."""
+        from scripts.scan_position_alerts import audit_single_position, audit_account_alerts
+
+        ohlc_squat = [
+            ["2026-12-18", 99.0, 100.5, 98.5, 100.0, 1000000],
+            ["2026-12-21", 100.2, 103.0, 98.0, 99.0, 1200000],
+        ]
+        p = {
+            "lot_id": "L_SQ1",
+            "ticker": "SQ1",
+            "open_date": "2026-12-18",
+            "entry": 100.0,
+            "initial_sl": 93.0,
+            "active_sl": 93.0,
+            "close": 99.0,
+            "is_free_roll": False,
+        }
+        ch = {"ohlc": ohlc_squat, "ema21": [101.0, 101.0], "sma50": [95.0, 95.0], "vol_ma50": [900000, 900000], "rs": [80] * 25}
+        res = audit_single_position(p, ch, {}, "2026-12-21")
+        codes = [a["code"] for a in res["alerts"]]
+        self.assertTrue(res["early_squat"])
+        self.assertIn("EARLY_SQUAT_WATCH", codes)
+        self.assertNotIn("TWO_CLOSE_BELOW_EMA21", codes)
+        self.assertNotIn("DEFENSIVE_CLUSTER", codes)
+
+        # Account-level CHARACTER_CHANGE_WARN (>=3 of 5 most recent entries failed/squatted)
+        recent_rows = [
+            {"lot_id": f"L{i}", "ticker": f"T{i}", "open_date": f"2026-12-1{i}", "days_held": 2, "gain_pct": -1.0 if i <= 3 else 4.0, "early_squat": (i == 1), "is_free_roll": False, "hold_8w_active": False}
+            for i in range(1, 6)
+        ]
+        acct = audit_account_alerts(recent_rows, open_heat_pct=2.0, max_heat_cap_pct=6.5)
+        self.assertTrue(any(a["code"] == "CHARACTER_CHANGE_WARN" for a in acct))
+
+        # Account-level TWO_FOR_ONE (>=6 positions, open heat >= 75% of cap, >=2 stagnant >5d)
+        six_rows = [
+            {"lot_id": f"P{i}", "ticker": f"S{i}", "open_date": "2026-12-01", "days_held": 10, "gain_pct": 1.0 if i <= 2 else 8.0, "early_squat": False, "is_free_roll": False, "hold_8w_active": False}
+            for i in range(1, 7)
+        ]
+        acct2 = audit_account_alerts(six_rows, open_heat_pct=5.2, max_heat_cap_pct=6.5)
+        self.assertTrue(any(a["code"] == "TWO_FOR_ONE" for a in acct2))
+
+    def test_minervini_screener_power_play_and_overhead_supply_warn(self):
+        from scripts.run_screener_pool import _eval_minervini_screener_flags
+
+        # Power Play: surged +120% in 40d and pulled back 10%
+        lows_pp = [50.0] * 10 + [50.0 + i * 2.5 for i in range(25)] + [100.0] * 5
+        highs_pp = [52.0] * 10 + [52.0 + i * 2.5 for i in range(25)] + [112.0] * 5
+        closes_pp = [51.0] * 10 + [51.0 + i * 2.5 for i in range(25)] + [102.0] * 5
+        res_pp = _eval_minervini_screener_flags(highs_pp, lows_pp, closes_pp, sma200=60.0)
+        self.assertTrue(res_pp["power_play"])
+        self.assertTrue(res_pp["power_play_exempt_200ma"])
+
+        # Overhead supply V-shape: dropped >45% (100 -> 50) then rallied >=35% in <=25d into supply (75 < 98)
+        highs_v = [100.0] * 10 + [80.0] * 10 + [52.0] * 5 + [76.0] * 5
+        lows_v = [95.0] * 10 + [65.0] * 10 + [50.0] * 5 + [60.0] * 5
+        closes_v = [98.0] * 10 + [70.0] * 10 + [51.0] * 5 + [75.0] * 5
+        res_v = _eval_minervini_screener_flags(highs_v, lows_v, closes_v, sma200=70.0)
+        self.assertTrue(res_v["overhead_supply_warn"])
+        self.assertIn("OVERHEAD_SUPPLY_WARN", res_v["warnings"])
+
 if __name__ == "__main__":
     unittest.main()

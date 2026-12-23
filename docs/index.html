@@ -1621,7 +1621,7 @@
 </div>
 
 <script>
-const BUILD_REV = '455-volbadge-bottom-align';
+const BUILD_REV = '456-minervini-volbadge-fix';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -5029,53 +5029,22 @@ function mountTv() {
       if (ySl != null && ySl > 14 && ySl < el.clientHeight - 36) { slTag.style.top = ySl+'px'; slTag.style.display = 'block'; } else slTag.style.display = 'none';
     }
     const xEndBar = tvChart.timeScale().logicalToCoordinate(viewBars.length - 1);
+    const isMobOv = window.innerWidth < 860;
     const tsH = (typeof tvChart.timeScale().height === 'function' && tvChart.timeScale().height() > 0)
       ? tvChart.timeScale().height()
-      : (window.innerWidth < 860 ? 29 : 34);
+      : (isMobOv ? 29 : 34);
     const vbBottom = Math.ceil(tsH) + 2;
+    const vbRight = (axisW + (isMobOv ? 4 : 6)) + 'px';
+    volBadge.style.left = '';
+    volBadge.style.width = '';
+    volBadge.style.right = vbRight;
     volBadge.style.bottom = vbBottom + 'px';
-    if (window.innerWidth < 860) {
-      volBadge.style.width = '';
-      if (xEndBar != null) {
-        const badgeW = volBadge.offsetWidth || 48;
-        const xPrevBar = viewBars.length > 1 ? tvChart.timeScale().logicalToCoordinate(viewBars.length - 2) : null;
-        const halfBar = (xPrevBar != null && xEndBar > xPrevBar) ? Math.max(2, (xEndBar - xPrevBar) * 0.5) : 4;
-        const minLeft = Math.round(xEndBar + halfBar + 6);
-        const maxLeft = Math.max(4, el.clientWidth - axisW - badgeW - 3);
-        const desiredLeft = Math.max(minLeft, Math.round(xEndBar + 8));
-        const targetLeft = Math.min(maxLeft, desiredLeft);
-        volBadge.style.left = targetLeft + 'px';
-        volBadge.style.right = 'auto';
-      } else {
-        volBadge.style.left = '';
-        volBadge.style.right = (axisW + 3) + 'px';
-      }
-    } else {
-      volBadge.style.left = '';
-      volBadge.style.width = '';
-      volBadge.style.right = (axisW + 6) + 'px';
-    }
     if (atrxTag && atrxTag.innerHTML) {
-      const vbH = volBadge.offsetHeight || (window.innerWidth < 860 ? 28 : 44);
+      const vbH = volBadge.offsetHeight || (isMobOv ? 28 : 44);
+      atrxTag.style.left = '';
+      atrxTag.style.right = vbRight;
       atrxTag.style.bottom = Math.round(vbBottom + vbH + 3) + 'px';
       atrxTag.style.display = 'block';
-      if (window.innerWidth < 860) {
-        if (volBadge.style.left) {
-          const vbL = parseFloat(volBadge.style.left) || 0;
-          const vbW = volBadge.offsetWidth || 48;
-          const tagW = atrxTag.offsetWidth || 54;
-          const centered = Math.round(vbL + (vbW - tagW) / 2);
-          const clamped = Math.max(4, Math.min(el.clientWidth - axisW - tagW - 2, centered));
-          atrxTag.style.left = clamped + 'px';
-          atrxTag.style.right = 'auto';
-        } else {
-          atrxTag.style.left = '';
-          atrxTag.style.right = (axisW + 3) + 'px';
-        }
-      } else {
-        atrxTag.style.left = '';
-        atrxTag.style.right = (axisW + 6) + 'px';
-      }
     }
     if (rsSeries && lastRs != null) {
       const yRs = rsSeries.priceToCoordinate(lastRs);
@@ -6202,6 +6171,15 @@ function renderPos() {
   const resetBtn = !isPos2DefaultOrder(colOrder)
     ? `<button type="button" class="pos2-reset-btn" onclick="resetPos2ColOrder()">重設順序</button>`
     : '';
+  const acctAlerts = (STATE.posAlerts && Array.isArray(STATE.posAlerts.account_alerts)) ? STATE.posAlerts.account_alerts : [];
+  const acctAlertsHtml = acctAlerts.length ? `<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;">${acctAlerts.map(a => {
+    const isWarn = a.code === 'CHARACTER_CHANGE_WARN' || a.level === 'WARN';
+    const badge = a.code === 'CHARACTER_CHANGE_WARN' ? 'Character Change' : (a.code === 'TWO_FOR_ONE' ? 'Two-for-One' : a.code);
+    const bCol = isWarn ? 'rgba(251,113,133,0.45)' : 'rgba(251,191,36,0.45)';
+    const bgCol = isWarn ? 'rgba(251,113,133,0.12)' : 'rgba(251,191,36,0.12)';
+    const tCol = isWarn ? '#fda4af' : '#fde68a';
+    return `<div style="display:flex;align-items:flex-start;gap:7px;padding:7px 10px;border-radius:9px;border:1px solid ${bCol};background:${bgCol};font-size:12px;line-height:1.45;"><span class="pill" style="flex-shrink:0;background:${bgCol};border:1px solid ${bCol};color:${tCol};font-size:10.5px;padding:1px 7px;font-weight:800;">${badge}</span><span style="color:#e2e8f0;">${a.msg || ''}</span></div>`;
+  }).join('')}</div>` : '';
 
   document.getElementById('tab-pos').innerHTML = `
     <div class="pos2-hero">
@@ -6217,6 +6195,7 @@ function renderPos() {
         <div class="pos2-heat-track"><div class="pos2-heat-fill" style="width:${heatFillW.toFixed(1)}%;background:${heatCol};"></div></div>
       </div>
     </div>
+    ${acctAlertsHtml}
     <div class="pos2-bar-top">
       <div class="pos2-seg">
         <button class="${!isLotView?'active':''}" onclick="STATE.posView='ticker';renderPos();">按個股 (${uniq.size})</button>
@@ -7408,7 +7387,7 @@ async function fetchJsonl(path) {
   try { const r = await fetch(path + '?t=' + Date.now()); if (!r.ok) return []; const t = await r.text(); return t.split('\n').filter(l=>l.trim()).map(l=>JSON.parse(l)); } catch(_) { return []; }
 }
 async function boot() {
-  const [snap, orders, wc, trades, rules, breadth, journalDaily, momoRank, eventCal, tml, tmlChartsObj, poolData, fundObj, wlRemote] = await Promise.all([
+  const [snap, orders, wc, trades, rules, breadth, journalDaily, momoRank, eventCal, tml, tmlChartsObj, poolData, fundObj, posAlerts, wlRemote] = await Promise.all([
     fetchJson('data/snapshot.json', null),
     fetchJson('data/orders_active.json', { orders:[], next_trade_date:'' }),
     fetchJson('data/watchlist_charts.json', { t1:[], ibd_2w:[], charts:{} }),
@@ -7422,11 +7401,12 @@ async function boot() {
     fetchJson('data/tml_charts.json', { charts:{} }),
     fetchJson('data/candidates_today.json', { candidates:[] }),
     fetchJson('data/fundamentals.json', { tickers:{} }),
+    fetchJson('data/position_alerts.json', null),
     fetchWlCloud(),
   ]);
   STATE.customWlRemoteOk = !!(wlRemote && wlRemote.ok);
   STATE.customWlRemote = (wlRemote && wlRemote.ok) ? wlRemote.data : null;
-  STATE.snap = snap; STATE.basePortfolio = (snap && snap.portfolio) ? JSON.parse(JSON.stringify(snap.portfolio)) : null; STATE.orders = orders; STATE.wc = wc; STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.journalDaily = journalDaily || {}; STATE.momoRank = momoRank; STATE.eventCal = eventCal; STATE.tml = tml; STATE.tmlCharts = (tmlChartsObj && tmlChartsObj.charts) || {}; STATE.poolData = poolData; STATE.fund = (fundObj && fundObj.tickers) || {};
+  STATE.snap = snap; STATE.basePortfolio = (snap && snap.portfolio) ? JSON.parse(JSON.stringify(snap.portfolio)) : null; STATE.orders = orders; STATE.wc = wc; STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.journalDaily = journalDaily || {}; STATE.momoRank = momoRank; STATE.eventCal = eventCal; STATE.tml = tml; STATE.tmlCharts = (tmlChartsObj && tmlChartsObj.charts) || {}; STATE.poolData = poolData; STATE.fund = (fundObj && fundObj.tickers) || {}; STATE.posAlerts = posAlerts;
   if (!STATE.snap) return;
   updateHeader(); renderScr(); renderWar(); renderPos(); renderOrd(); renderCal(); renderRev(); renderRules();
   syncCfLiveTimer();
@@ -8097,34 +8077,17 @@ function renderMomoChart(sym) {
         ? chart.timeScale().height()
         : (isMob ? 29 : 34);
       const vbBottom = Math.ceil(tsH) + 2;
+      const vbRight = (axisW + (isMob ? 4 : 6)) + 'px';
+      volBadge.style.left = '';
+      volBadge.style.right = vbRight;
       volBadge.style.bottom = vbBottom + 'px';
-      if (isMob && xEnd != null) {
-        const vbW = Math.max(36, Math.round(volBadge.getBoundingClientRect().width || 44));
-        const maxL = Math.max(4, (el.clientWidth || 320) - axisW - vbW - 3);
-        const minL = Math.round(xEnd + 5);
-        volBadge.style.left = Math.min(maxL, minL) + 'px';
-        volBadge.style.right = 'auto';
-      } else {
-        volBadge.style.left = '';
-        volBadge.style.right = (axisW + 6) + 'px';
-      }
       volBadge.style.display = 'block';
       if (momoAtrxTag && momoAtrxTag.innerHTML) {
         const vbH = volBadge.offsetHeight || (isMob ? 28 : 44);
+        momoAtrxTag.style.left = '';
+        momoAtrxTag.style.right = vbRight;
         momoAtrxTag.style.bottom = Math.round(vbBottom + vbH + 3) + 'px';
         momoAtrxTag.style.display = 'block';
-        if (isMob && volBadge.style.left) {
-          const vbL = parseFloat(volBadge.style.left) || 0;
-          const vbW = volBadge.offsetWidth || 44;
-          const tagW = momoAtrxTag.offsetWidth || 54;
-          const centered = Math.round(vbL + (vbW - tagW) / 2);
-          const clamped = Math.max(4, Math.min((el.clientWidth || 320) - axisW - tagW - 2, centered));
-          momoAtrxTag.style.left = clamped + 'px';
-          momoAtrxTag.style.right = 'auto';
-        } else {
-          momoAtrxTag.style.left = '';
-          momoAtrxTag.style.right = (axisW + 6) + 'px';
-        }
       }
     }
   };

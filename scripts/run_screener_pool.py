@@ -446,6 +446,58 @@ def _compute_pine_v6_pp(
     return (bars_since == 0), bars_since
 
 
+def _eval_minervini_screener_flags(
+    highs: list[float],
+    lows: list[float],
+    closes: list[float],
+    sma200: float | None,
+) -> dict:
+    """Minervini screener annotations (non-destructive warnings + Power Play 200MA exemption)."""
+    if not closes:
+        return {"ext_200ma_pct": None, "power_play": False, "power_play_exempt_200ma": False, "overhead_supply_warn": False, "warnings": []}
+    cl = float(closes[-1])
+    ext_200 = round((cl / sma200 - 1.0) * 100.0, 2) if (sma200 is not None and sma200 > 0) else None
+
+    # Power Play: >= +100% surge within 8 weeks (40 trading days) & pullback <= 25% from peak
+    power_play = False
+    if len(closes) >= 20:
+        w40_lows = lows[-40:] if len(lows) >= 40 else lows
+        w40_highs = highs[-40:] if len(highs) >= 40 else highs
+        lo40 = min(w40_lows)
+        hi40 = max(w40_highs)
+        lo_idx = w40_lows.index(lo40)
+        hi_after = max(w40_highs[lo_idx:]) if lo_idx < len(w40_highs) else hi40
+        if lo40 > 0 and (hi_after / lo40 - 1.0) >= 1.00 and hi_after > 0 and (1.0 - cl / hi_after) <= 0.25:
+            power_play = True
+
+    # Overhead supply warning (do NOT hard-delete): sharp drop > 45% in <= 90 trading days followed by V-shape rebound into supply
+    overhead_supply_warn = False
+    if len(closes) >= 25:
+        win_h = highs[-90:] if len(highs) >= 90 else highs
+        win_l = lows[-90:] if len(lows) >= 90 else lows
+        peak = max(win_h)
+        peak_idx = win_h.index(peak)
+        if peak > 0 and peak_idx < len(win_l) - 3:
+            trough = min(win_l[peak_idx:])
+            trough_idx = peak_idx + win_l[peak_idx:].index(trough)
+            drop_pct = (peak - trough) / peak * 100.0
+            bars_since_trough = (len(win_l) - 1) - trough_idx
+            rebound_pct = ((cl / trough - 1.0) * 100.0) if trough > 0 else 0.0
+            if drop_pct > 45.0 and 1 <= bars_since_trough <= 25 and rebound_pct >= 35.0 and cl < peak * 0.98:
+                overhead_supply_warn = True
+
+    warnings: list[str] = []
+    if overhead_supply_warn:
+        warnings.append("OVERHEAD_SUPPLY_WARN")
+    return {
+        "ext_200ma_pct": ext_200,
+        "power_play": power_play,
+        "power_play_exempt_200ma": power_play,
+        "overhead_supply_warn": overhead_supply_warn,
+        "warnings": warnings,
+    }
+
+
 def _calc_struct_sl(lows: list[float], ema21: list[float], sma50: list[float | None], bp: float) -> float:
     hard = bp * 0.93
     ceil_sl = bp * 0.985
@@ -765,6 +817,7 @@ def main() -> None:
                 pp_pass, bars_since_pp = _compute_pine_v6_pp(opens, closes, vols)
                 if pp_pass:
                     vol_fps.append("Pocket Pivot")
+                mm_flags = _eval_minervini_screener_flags(highs, lows, closes, sma200)
 
                 chg_1d = round((cl / closes[-2] - 1.0) * 100.0, 2) if len(closes) >= 2 and closes[-2] > 0 else 0.0
                 spark_42 = [round(float(x), 2) for x in closes[-42:]]
@@ -830,6 +883,7 @@ def main() -> None:
                     "vcp_score": vcp_score,
                     "vcp_contractions": vcp_cnt,
                     "vcp_pivot": vcp_piv,
+                    **mm_flags,
                 })
             except Exception:
                 continue
@@ -1000,6 +1054,11 @@ def main() -> None:
             "vcp_score": int(r.get("vcp_score") or 0),
             "vcp_contractions": int(r.get("vcp_contractions") or 0),
             "vcp_pivot": r.get("vcp_pivot"),
+            "ext_200ma_pct": r.get("ext_200ma_pct"),
+            "power_play": bool(r.get("power_play")),
+            "power_play_exempt_200ma": bool(r.get("power_play_exempt_200ma")),
+            "overhead_supply_warn": bool(r.get("overhead_supply_warn")),
+            "warnings": r.get("warnings") or [],
             "in_finviz": sym in finviz_s_set,
             "verdict": "篩選通過確認" if len(fails) == 0 else "",
             "fail_reasons": fails,

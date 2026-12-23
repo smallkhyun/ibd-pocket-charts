@@ -135,6 +135,86 @@ def _detect_offensive_climax(ohlc: list, vol_ma50: list, gain_pct: float, sma200
     return out
 
 
+def _detect_early_squat(ohlc: list, entry: float, active_sl: float, days_held: int) -> bool:
+    """Minervini early squat (days 1-3): broke above entry/pivot intraday then closed weak, yet still above initial SL."""
+    if not (1 <= days_held <= 3) or not ohlc or entry <= 0:
+        return False
+    o, h, l, c = (float(x) for x in ohlc[-1][1:5])
+    if c <= active_sl:
+        return False
+    rng = h - l
+    if rng <= 0:
+        return False
+    close_pos = (c - l) / rng
+    return bool(h >= entry and close_pos <= 0.40 and (c < o or c <= entry * 1.005))
+
+
+def audit_account_alerts(
+    positions: list[dict],
+    open_heat_pct: float = 0.0,
+    max_heat_cap_pct: float = 6.5,
+) -> list[dict]:
+    """Account-level Minervini diagnostics: CHARACTER_CHANGE_WARN & TWO_FOR_ONE."""
+    acct_alerts: list[dict] = []
+    if not positions:
+        return acct_alerts
+
+    # 1. Character Change: >= 3 of the 5 most recent new entries suffer early pivot failure / squat
+    recent5 = sorted(
+        positions,
+        key=lambda x: (str(x.get("open_date") or ""), str(x.get("lot_id") or "")),
+        reverse=True,
+    )[:5]
+    failed_recent = [
+        x for x in recent5
+        if bool(x.get("early_squat"))
+        or (
+            int(x.get("days_held") or 0) <= 5
+            and (float(x.get("gain_pct") or 0.0) < 0.0 or bool(x.get("below_gap_day_low")) or bool(x.get("below_sma50_exit")))
+        )
+    ]
+    if len(failed_recent) >= 3:
+        syms = [str(x.get("ticker") or "") for x in failed_recent]
+        acct_alerts.append({
+            "code": "CHARACTER_CHANGE_WARN",
+            "level": "WARN",
+            "count": len(failed_recent),
+            "sample_size": len(recent5),
+            "tickers": syms,
+            "msg": f"Character Change 警訊：近 {len(recent5)} 筆新倉有 {len(failed_recent)} 檔出現樞紐失敗／Squat（{', '.join(syms)}），建議降檔或暫緩新買",
+        })
+
+    # 2. Two-for-One: >= 6 positions & Open Heat approaching cap & >= 2 stagnant lots (> 5 trading days, low gain)
+    uniq_tickers = {str(x.get("ticker") or "").upper() for x in positions if x.get("ticker")}
+    pos_count = max(len(uniq_tickers), len(positions))
+    heat_near_cap = max_heat_cap_pct > 0 and open_heat_pct >= (max_heat_cap_pct * 0.75)
+    if pos_count >= 6 and heat_near_cap:
+        stagnant = [
+            x for x in positions
+            if int(x.get("days_held") or 0) > 5
+            and not bool(x.get("is_free_roll"))
+            and not bool(x.get("hold_8w_active"))
+            and float(x.get("gain_pct") or 0.0) < 3.0
+        ]
+        if len(stagnant) >= 2:
+            stagnant.sort(key=lambda x: (float(x.get("gain_pct") or 0.0), -int(x.get("days_held") or 0)))
+            stag_syms = []
+            for x in stagnant:
+                tk = str(x.get("ticker") or "")
+                if tk and tk not in stag_syms:
+                    stag_syms.append(tk)
+            if len(stag_syms) >= 2:
+                acct_alerts.append({
+                    "code": "TWO_FOR_ONE",
+                    "level": "ACTION",
+                    "candidates": stag_syms[:4],
+                    "open_heat_pct": round(open_heat_pct, 2),
+                    "max_heat_cap_pct": round(max_heat_cap_pct, 2),
+                    "msg": f"Two-for-One 汰弱留強：持倉 {pos_count} 檔且 Open Heat {open_heat_pct:.2f}% 逼近上限 {max_heat_cap_pct:.1f}%，{', '.join(stag_syms[:2])} 持有逾 5 日仍滯漲，建議各賣一半換進 1 檔強勢新倉",
+                })
+    return acct_alerts
+
+
 def audit_single_position(
     p: dict,
     ch: dict,
@@ -236,6 +316,7 @@ def audit_single_position(
         rs_ma21 = sum(rs_valid[-21:]) / 21.0
         rs_below_21ma = bool(rs_valid[-1] < rs_ma21)
     reversals = _detect_reversal_candles(ohlc, vol_ma50)
+    early_squat = _detect_early_squat(ohlc, entry, active_sl, days_held)
     defensive_signal_count = int(rs_below_21ma) + sum(1 for v in reversals.values() if v) + int(consec_below_21e >= 2) + int(below_gap_day_low)
     climax = _detect_offensive_climax(ohlc, vol_ma50, gain_pct, ch.get("sma200"))
     offensive_signals = [k for k, v in climax.items() if v]
@@ -286,13 +367,16 @@ def audit_single_position(
     if time_stop_flag:
         _ts_lbl = "核心倉 ≥65 日" if is_core else "試單／波段 8–10 日"
         alerts.append({"code": "TIME_STOP", "level": "WARN", "msg": f"持有 {days_held} 交易日滯漲（{current_r:+.2f}R，門檻：{_ts_lbl}），檢視汰弱換強"})
-    if consec_below_21e >= 2 and not hold_8w_active:
+    if early_squat:
+        alerts.append({"code": "EARLY_SQUAT_WATCH", "level": "INFO", "msg": f"進場第 {days_held} 日出現 Squat 回落（收 ${close_px:.2f}，仍守止損 ${active_sl:.2f} 上方）：僅觀察不提前減碼／平倉"})
+    if consec_below_21e >= 2 and not hold_8w_active and not early_squat:
         alerts.append({"code": "TWO_CLOSE_BELOW_EMA21", "level": "WARN", "msg": f"連續 {consec_below_21e} 日收破 21EMA，檢視次日盤前減碼／出場"})
     if below_sma50_exit:
-        alerts.append({"code": "BELOW_SMA50_EXIT", "level": "CRITICAL", "msg": f"收盤跌破 50SMA（單日跌破即出場，已連續 {consec_below_50s} 日）"})
+        _sma50_role = "3週+20% 核心倉最終防線，單日跌破即出場" if hold_8w_active else "單日跌破即出場（波段優先守 MAX(BE, 2×ATR14)）"
+        alerts.append({"code": "BELOW_SMA50_EXIT", "level": "CRITICAL", "msg": f"收盤跌破 50SMA（{_sma50_role}，已連續 {consec_below_50s} 日）"})
     if below_gap_day_low:
         alerts.append({"code": "BELOW_GAP_DAY_LOW", "level": "CRITICAL", "msg": f"跌破跳空日低點 ${gap_day_low:.2f}"})
-    if defensive_signal_count >= 2:
+    if defensive_signal_count >= 2 and not early_squat:
         alerts.append({"code": "DEFENSIVE_CLUSTER", "level": "WARN", "msg": f"防守訊號累計 {defensive_signal_count} 項（RS破21MA／反轉K／破線）"})
     if offensive_signal_count >= 1:
         alerts.append({"code": "OFFENSIVE_CLIMAX_EXT", "level": "ACTION", "msg": f"進攻型高潮延伸 {offensive_signal_count} 項（{', '.join(offensive_signals)}），可趁強勢分批鎖利"})
@@ -308,7 +392,9 @@ def audit_single_position(
     return {
         "lot_id": lot_id,
         "ticker": sym,
+        "open_date": open_date[:10],
         "days_held": days_held,
+        "early_squat": early_squat,
         "r_mult": current_r,
         "current_r": current_r,
         "gain_pct": round(gain_pct, 2),
@@ -349,8 +435,13 @@ def main() -> None:
 
     snap = json.loads(SNAP_PATH.read_text(encoding="utf-8"))
     as_of = str(snap.get("as_of_date") or datetime.now(timezone.utc).strftime("%Y-%m-%d"))
-    open_pos = ((snap.get("portfolio") or {}).get("open_positions") or [])
-    regime_tier = str(((snap.get("regime") or {}).get("tier_key")) or "40-60%")
+    pf = snap.get("portfolio") or {}
+    open_pos = (pf.get("open_positions") or [])
+    regime = snap.get("regime") or {}
+    regime_tier = str(regime.get("tier_key") or "40-60%")
+    nav = float(pf.get("nav") or 0.0)
+    open_heat_pct = (float(pf.get("open_heat") or 0.0) / nav * 100.0) if nav > 0 else 0.0
+    max_heat_cap_pct = min(float(regime.get("max_open_heat_pct") or 0.065) * 100.0, 6.5)
 
     charts = json.loads(WC_PATH.read_text(encoding="utf-8")).get("charts") or {} if WC_PATH.exists() else {}
     fund = json.loads(FUND_PATH.read_text(encoding="utf-8")).get("tickers") or {} if FUND_PATH.exists() else {}
@@ -384,11 +475,14 @@ def main() -> None:
             trigger_count += 1
         results.append(res)
 
+    account_alerts = audit_account_alerts(results, open_heat_pct=open_heat_pct, max_heat_cap_pct=max_heat_cap_pct)
+
     payload = json.dumps({
         "as_of_date": as_of,
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "total_positions": len(results),
         "triggered_count": trigger_count,
+        "account_alerts": account_alerts,
         "positions": results,
     }, ensure_ascii=False, indent=2)
     for p in OUT_PATHS:
