@@ -2956,7 +2956,7 @@ function getCustomWl() {
   }
   const seedTickers = (((STATE.wc && STATE.wc.t1) || []).map(r => String(r.ticker || '').toUpperCase()).filter(Boolean));
   STATE.customWl = {
-    sections: [{ id: 'sec_default', name: '核心追蹤', tickers: Array.from(new Set(seedTickers)) }],
+    sections: [{ id: 'sec_default', name: '自選', tickers: Array.from(new Set(seedTickers)) }],
     activeAddSec: 'sec_default',
   };
   // 只有確認雲端是空的（GET 成功且回 null）才把 T1 種子名單推上雲端，避免讀取失敗時覆蓋雲端
@@ -3133,7 +3133,7 @@ function addToCustomWl(symRaw, secId) {
   if (!sym) return;
   const wl = getCustomWl();
   if (!wl.sections.length) {
-    wl.sections.push({ id: 'sec_' + Date.now(), name: '核心追蹤', tickers: [] });
+    wl.sections.push({ id: 'sec_' + Date.now(), name: '自選', tickers: [] });
     wl.activeAddSec = wl.sections[0].id;
   }
   const target = wl.sections.find(s => s.id === secId) || wl.sections.find(s => s.id === wl.activeAddSec) || wl.sections[0];
@@ -3217,7 +3217,7 @@ async function deleteWlSection(secId) {
   if (sec.tickers.length && !(await uiConfirm(`確定刪除分區「${sec.name}」（內含 ${sec.tickers.length} 檔）？`, { okText: '刪除', danger: true }))) return;
   wl.sections = wl.sections.filter(s => s.id !== secId);
   if (!wl.sections.length) {
-    wl.sections.push({ id: 'sec_' + Date.now(), name: '核心追蹤', tickers: [] });
+    wl.sections.push({ id: 'sec_' + Date.now(), name: '自選', tickers: [] });
   }
   if (wl.activeAddSec === secId) wl.activeAddSec = wl.sections[0].id;
   saveCustomWl();
@@ -3314,11 +3314,11 @@ function openWlMoveModal(sym, fromSecId) {
   list.appendChild(btnNew);
   const curSec = wl.sections.find(s => s.id === fromSecId);
   if (curSec) {
-    const isDefaultSec = curSec.id === 'sec_default' || curSec.name === '核心追蹤';
-    const defaultSec = !isDefaultSec ? wl.sections.find(s => s.id === 'sec_default' || s.name === '核心追蹤') : null;
+    const isDefaultSec = curSec.id === 'sec_default' || curSec.name === '核心追蹤' || curSec.name === '自選';
+    const defaultSec = !isDefaultSec ? wl.sections.find(s => s.id === 'sec_default' || s.name === '核心追蹤' || s.name === '自選') : null;
     const btnRemove = document.createElement('button');
     btnRemove.type = 'button';
-    btnRemove.textContent = defaultSec ? `× 從「${curSec.name}」移除（保留於${defaultSec.name}）` : `× 從「${curSec.name}」移除`;
+    btnRemove.textContent = defaultSec ? `× 從「${curSec.name}」移除（保留於自選）` : `× 從「${curSec.name}」移除`;
     btnRemove.style.cssText = 'width:100%;padding:9px 12px;border-radius:8px;font-size:13.5px;font-weight:600;background:rgba(255,107,129,0.12);border:1px solid rgba(255,107,129,0.42);color:#ff6b81;cursor:pointer;';
     btnRemove.onclick = () => {
       close();
@@ -3949,7 +3949,12 @@ function renderScr() {
           ${isCustomWl ? `<div class="wl-bar">
             <input type="text" class="wl-inp" id="wlAddInp" placeholder="輸入代號 (如 NVDA)" onkeydown="if(event.key==='Enter'){addWlFromInput();}">
             <select class="wl-sel" id="wlAddSec" onchange="setWlActiveSec(this.value)">
-              ${cwl.sections.map(sec => `<option value="${sec.id}" ${sec.id===cwl.activeAddSec?'selected':''}>${sec.name}</option>`).join('')}
+              ${(() => {
+                const named = cwl.sections.filter(sec => sec.id !== 'sec_default' && sec.name !== '核心追蹤');
+                const opts = named.length ? named : cwl.sections;
+                const selId = opts.some(s => s.id === cwl.activeAddSec) ? cwl.activeAddSec : (opts[0] && opts[0].id);
+                return opts.map(sec => `<option value="${sec.id}" ${sec.id===selId?'selected':''}>${sec.name==='核心追蹤'?'自選':sec.name}</option>`).join('');
+              })()}
             </select>
             <button type="button" class="wl-btn" onclick="addWlFromInput()">+ 加入</button>
             <button type="button" class="wl-btn sec" onclick="createWlSection()">+ 分區</button>
@@ -3995,7 +4000,7 @@ function renderScr() {
                 return sortBanner + cwl.sections.map((sec, secIdx) => {
                   const rawSecRows = (sec.tickers || []).map(sym => resolveTickerRow(sym, sec.id));
                   const isTarget = sec.id === cwl.activeAddSec;
-                  const isDefaultSec = sec.id === 'sec_default' || sec.name === '核心追蹤';
+                  const isDefaultSec = sec.id === 'sec_default' || sec.name === '核心追蹤' || sec.name === '自選';
                   const hideDefaultHdr = isDefaultSec;
                   const moveBtns = secCount > 1
                     ? `<button type="button" class="wl-sec-btn" title="上移分區" ${secIdx===0?'disabled':''} onclick="moveWlSection('${sec.id}',-1)">↑</button><button type="button" class="wl-sec-btn" title="下移分區" ${secIdx===secCount-1?'disabled':''} onclick="moveWlSection('${sec.id}',1)">↓</button>`
