@@ -1,0 +1,25 @@
+name: Deploy Cloudflare Quotes Worker
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'cf-quotes-worker/**'
+      - '.github/workflows/deploy_worker.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    name: Deploy gentle-dust-7421
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: cf-quotes-worker
