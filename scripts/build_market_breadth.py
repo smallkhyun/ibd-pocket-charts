@@ -561,10 +561,14 @@ def _compute_index_dist_and_ftd(closes: list[float], highs: list[float], lows: l
             "ftd_gain_pct": None, "ftd_quality": None, "ftd_low_intact": None,
         }
 
-    # Rally day count & latest FTD (look back up to 90 bars) — compute first so IBD FTD resets distribution count
+    # Rally day count & FTD tracking (look back up to 90 bars)
+    # IBD 5-tier official rule: distribution days are counted in the current uptrend cycle
+    # (starting after the first FTD following a correction swing low, not hard-wiped by later FTDs
+    # within the same cycle), and each DD clears on 25 trading days OR intraday high >= dd_close * 1.05.
     lb_start = max(1, n - 90)
-    swing_low = closes[lb_start]
+    swing_low = lows[lb_start]
     swing_low_idx = lb_start
+    first_ftd_idx = None
     latest_ftd_idx = None
     ftd_gain_pct = None
     ftd_low = None
@@ -574,22 +578,24 @@ def _compute_index_dist_and_ftd(closes: list[float], highs: list[float], lows: l
             swing_low = lows[i]
             swing_low_idx = i
             rally_day = 0
+            first_ftd_idx = None
         else:
             if closes[i] > closes[i - 1] or rally_day > 0:
                 rally_day += 1
             if rally_day >= 4 and closes[i - 1] > 0:
                 g = (closes[i] / closes[i - 1] - 1.0) * 100.0
                 if g >= 1.25 and vols[i] > vols[i - 1]:
+                    if first_ftd_idx is None:
+                        first_ftd_idx = i
                     latest_ftd_idx = i
                     ftd_gain_pct = round(g, 2)
                     ftd_low = lows[i]
     ftd_low_intact = bool(closes[-1] >= ftd_low) if ftd_low is not None else None
     ftd_quality = ("HIGH_CONVICTION" if (ftd_gain_pct is not None and ftd_gain_pct >= 1.75) else ("VALID" if (ftd_gain_pct is not None and ftd_gain_pct >= 1.25) else None))
 
-    # IBD official rule: a confirmed FTD resets distribution day count to 0 (only count post-FTD distribution days)
     start_i = max(1, n - 25)
-    if latest_ftd_idx is not None and ftd_low_intact:
-        start_i = max(start_i, latest_ftd_idx + 1)
+    if swing_low_idx > lb_start:
+        start_i = max(start_i, swing_low_idx + 1)
     raw_dist: list[tuple[int, str, float]] = []
     stalling_dates: list[str] = []
     for i in range(start_i, n):
@@ -605,12 +611,12 @@ def _compute_index_dist_and_ftd(closes: list[float], highs: list[float], lows: l
         elif 0.0 <= chg_pct < 0.4 and vol_up and close_pos <= 0.45 and highs[i] >= max(highs[max(0, i - 20) : i]) * 0.995:
             stalling_dates.append(dates[i])
 
-    # Clear any distribution day once a subsequent close rises >= +5% above that DD's close
+    # Clear any distribution day once a subsequent intraday high rises >= +5% above that DD's close
     dist_dates: list[str] = []
     dist_indices: list[int] = []
     cleared_dist_dates: list[str] = []
     for idx, d_str, dd_close in raw_dist:
-        if dd_close > 0 and any(closes[j] >= dd_close * 1.05 for j in range(idx + 1, n)):
+        if dd_close > 0 and any(highs[j] >= dd_close * 1.05 for j in range(idx + 1, n)):
             cleared_dist_dates.append(d_str)
         else:
             dist_dates.append(d_str)
@@ -632,6 +638,7 @@ def _compute_index_dist_and_ftd(closes: list[float], highs: list[float], lows: l
         "is_dist_today": is_dist_today,
         "nearest_expiry_days": nearest_expiry_days,
         "rally_day_count": rally_day,
+        "first_ftd_date": dates[first_ftd_idx] if first_ftd_idx is not None else None,
         "latest_ftd_date": dates[latest_ftd_idx] if latest_ftd_idx is not None else None,
         "ftd_gain_pct": ftd_gain_pct,
         "ftd_quality": ftd_quality,
@@ -702,6 +709,17 @@ def compute_market_regime_state(yf_module=None) -> dict:
             print(f"REGIME {sym} warn: {exc}")
     q_st = states.get("QQQ", {})
     s_st = states.get("SPY", {})
+    # IBD official rule: once EITHER major index prints the cycle's first FTD, start counting DDs after that FTD
+    ftd_cands = [st.get("first_ftd_date") for st in (q_st, s_st) if st.get("first_ftd_date")]
+    if ftd_cands:
+        market_first_ftd = min(ftd_cands)
+        for st in (q_st, s_st):
+            if isinstance(st.get("dist_dates"), list):
+                st["dist_dates"] = [d for d in st["dist_dates"] if str(d) > str(market_first_ftd)]
+                st["dist_count_25d"] = len(st["dist_dates"])
+            if isinstance(st.get("stalling_dates"), list):
+                st["stalling_dates"] = [d for d in st["stalling_dates"] if str(d) > str(market_first_ftd)]
+                st["stalling_count_25d"] = len(st["stalling_dates"])
     tier = _map_exposure_tier(q_st, s_st, qqq_21e_cycle_broken)
     return {
         "qqq": q_st,
@@ -771,7 +789,7 @@ def _analyze_index_ftd(bars: list[dict]) -> dict:
             stalling_all.append(bars[i]["date"])
     dist_dates_all: list[str] = []
     for idx, d_str, dd_close in raw_dist_all:
-        if dd_close > 0 and any(bars[j]["close"] >= dd_close * 1.05 for j in range(idx + 1, len(bars))):
+        if dd_close > 0 and any(bars[j]["high"] >= dd_close * 1.05 for j in range(idx + 1, len(bars))):
             continue
         dist_dates_all.append(d_str)
     recent_dates = {b["date"] for b in bars[-25:]}
@@ -828,6 +846,16 @@ def _analyze_index_ftd(bars: list[dict]) -> dict:
                     ftd_low_broken = True
                 elif ftd_low is not None and b["close"] >= ftd_low:
                     ftd_low_broken = False
+
+    # IBD 5-tier cycle alignment: exclude distribution days from prior correction before the current cycle's FTD
+    if ftd_active and ftd_date:
+        dist_25d = [d for d in dist_25d if d > ftd_date]
+        stalling_25d = [d for d in stalling_25d if d > ftd_date]
+        is_stalling_today = bool(stalling_25d and stalling_25d[-1] == bars[-1]["date"])
+    elif rally_active and rally_d1_date:
+        dist_25d = [d for d in dist_25d if d >= rally_d1_date]
+        stalling_25d = [d for d in stalling_25d if d >= rally_d1_date]
+        is_stalling_today = bool(stalling_25d and stalling_25d[-1] == bars[-1]["date"])
 
     # Post-FTD distribution days (plus early window: trading days 1..5 after FTD)
     post_ftd_dd = [d for d in dist_dates_all if ftd_date and d > ftd_date] if ftd_active else []
@@ -902,6 +930,14 @@ def compute_major_indices_ftd(yf_module=None) -> dict:
                 out[sym] = _analyze_index_ftd(bars)
         except Exception as exc:
             print(f"MAJOR FTD {sym} warn: {exc}")
+    # IBD official rule: align both ^IXIC and ^GSPC DD windows to the earliest cycle FTD across either index
+    ftd_cands = [v.get("ftd_date") for v in out.values() if isinstance(v, dict) and v.get("ftd_date")]
+    if ftd_cands:
+        market_first_ftd = min(ftd_cands)
+        for v in out.values():
+            if isinstance(v, dict) and isinstance(v.get("dist_dates_25d"), list):
+                v["dist_dates_25d"] = [d for d in v["dist_dates_25d"] if str(d) > str(market_first_ftd)]
+                v["dist_count_25d"] = len(v["dist_dates_25d"])
     return out
 
 
