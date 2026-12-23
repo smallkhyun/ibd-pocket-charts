@@ -1,4 +1,4 @@
-# Deterministic IBD CAN SLIM Trading Engine v2
+# Deterministic US Growth Stock Trading Engine v2
 
 單一真實來源（Single Source of Truth）美股模擬交易與風險管理核心，整合：
 - `trading-agent`：無伺服器純 JSON 輸出架構
