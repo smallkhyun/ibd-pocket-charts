@@ -1,6 +1,6 @@
 {
   "as_of_date": "2026-12-22",
-  "generated_utc": "2026-12-23T05:16:07Z",
+  "generated_utc": "2026-12-23T11:41:44Z",
   "total_positions": 10,
   "triggered_count": 2,
   "account_alerts": [],
@@ -64,8 +64,8 @@
       "gain_pct": 16.73,
       "is_free_roll": true,
       "highest_price_since_entry": 177.37,
-      "atr14": 8.97,
-      "chandelier_2atr14": 159.43,
+      "atr14": 8.96,
+      "chandelier_2atr14": 159.45,
       "super_leader_sl": 151.66,
       "trailing_stop_mode": "CHANDELIER_2ATR14",
       "recommended_sl": 159.69,
@@ -94,11 +94,6 @@
       "earnings_t1_cushion_ok": true,
       "status": "TRIGGER",
       "alerts": [
-        {
-          "code": "TRAILING_SL_UP",
-          "level": "ACTION",
-          "msg": "移動止損上移至 $159.69（CHANDELIER_2ATR14，只上移不下移）"
-        },
         {
           "code": "TARGET_3R_REACHED",
           "level": "ACTION",
@@ -369,8 +364,8 @@
       "gain_pct": 1.1,
       "is_free_roll": false,
       "highest_price_since_entry": 310.0,
-      "atr14": 8.8,
-      "chandelier_2atr14": 292.4,
+      "atr14": 8.81,
+      "chandelier_2atr14": 292.38,
       "super_leader_sl": 305.69,
       "trailing_stop_mode": "INITIAL_SL",
       "recommended_sl": 284.57,
