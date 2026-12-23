@@ -1051,6 +1051,8 @@ def main() -> None:
             "mm_tight_pass": bool(
                 r.get("mm_7")
                 and rs_score >= 70
+                and r["avg_vol_50d_m"] >= 0.5
+                and r["avg_dvol_50d_m"] >= 25.0
                 and r.get("rmv_5") is not None
                 and r.get("atr21_pct")
                 and float(r["atr21_pct"]) > 0
