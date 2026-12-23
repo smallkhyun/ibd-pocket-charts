@@ -21,6 +21,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 WC_PATH = REPO / "data/watchlist_charts.json"
 ORD_PATH = REPO / "data/orders_active.json"
+SNAP_PATH = REPO / "data/snapshot.json"
 TML_PATH = REPO / "data/tml_watchlist.json"
 OUT_PATHS = [REPO / "data/fundamentals.json", REPO / "docs/data/fundamentals.json"]
 
@@ -217,11 +218,20 @@ def load_tickers() -> list[str]:
         wc = json.loads(WC_PATH.read_text(encoding="utf-8"))
         for k in (wc.get("charts") or {}).keys():
             syms.add(str(k).upper().strip())
+        for row in (wc.get("ibd_2w") or []) + (wc.get("t1") or []):
+            tk = str(row.get("ticker") or row.get("sym") or "").upper().strip()
+            if tk:
+                syms.add(tk)
     if ORD_PATH.exists():
         od = json.loads(ORD_PATH.read_text(encoding="utf-8"))
         for o in od.get("orders") or []:
             if o.get("ticker"):
                 syms.add(str(o["ticker"]).upper().strip())
+    if SNAP_PATH.exists():
+        snap = json.loads(SNAP_PATH.read_text(encoding="utf-8"))
+        for p in ((snap.get("portfolio") or {}).get("open_positions") or []):
+            if p.get("ticker"):
+                syms.add(str(p["ticker"]).upper().strip())
     if TML_PATH.exists():
         td = json.loads(TML_PATH.read_text(encoding="utf-8"))
         for it in td.get("items") or []:

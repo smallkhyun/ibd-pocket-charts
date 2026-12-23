@@ -26,6 +26,7 @@ REPO = Path(__file__).resolve().parent.parent
 WC_PATHS = [REPO / "data/watchlist_charts.json", REPO / "docs/data/watchlist_charts.json"]
 ORD_PATH = REPO / "data/orders_active.json"
 SNAP_PATH = REPO / "data/snapshot.json"
+TML_PATH = REPO / "data/tml_watchlist.json"
 MAX_BARS = 260
 
 
@@ -420,6 +421,12 @@ def main() -> None:
         for p in ((snap.get("portfolio") or {}).get("open_positions") or []):
             if p.get("ticker"):
                 syms.add(str(p["ticker"]).upper().strip())
+    if TML_PATH.exists():
+        td = json.loads(TML_PATH.read_text(encoding="utf-8"))
+        for it in td.get("items") or []:
+            tk = it.get("ticker") or it.get("symbol")
+            if tk:
+                syms.add(str(tk).upper().strip())
 
     all_syms = sorted(s for s in syms if s)
     if not all_syms:
