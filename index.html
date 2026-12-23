@@ -1621,7 +1621,7 @@
 </div>
 
 <script>
-const BUILD_REV = '457-per-stock-live-catchup';
+const BUILD_REV = '458-dual-regime-lamp';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -1665,6 +1665,29 @@ const TIER_KEY_ALIAS = {
 function resolveTierKey(rg) {
   const raw = String((rg && (rg.tier_key || rg.ibd_tier || rg.tier)) || 'YELLOW_40_60').trim().toUpperCase();
   return TIER_MAP[raw] ? raw : (TIER_KEY_ALIAS[raw] || 'YELLOW_40_60');
+}
+function resolveSystemTierKey(br, rg) {
+  const raw = String((br && br.market_regime_state && br.market_regime_state.exposure_tier) || (rg && rg.system_exposure_tier) || '').trim().toUpperCase().replace(/\s+/g, '');
+  if (!raw) return null;
+  if (TIER_MAP[raw]) return raw;
+  if (TIER_KEY_ALIAS[raw]) return TIER_KEY_ALIAS[raw];
+  if (raw.includes('80-100') || raw.includes('80–100')) return 'GREEN_80_100';
+  if (raw.includes('60-80') || raw.includes('60–80')) return 'YELLOW_60_80';
+  if (raw.includes('40-60') || raw.includes('40–60')) return 'YELLOW_40_60';
+  if (raw.includes('20-40') || raw.includes('20–40')) return 'ORANGE_20_40';
+  if (raw.includes('0-20') || raw.includes('0–20')) return 'RED_0_20';
+  return null;
+}
+function getDualRegimeInfo(rg, br) {
+  const ibdKey = resolveTierKey(rg);
+  const sysKey = resolveSystemTierKey(br, rg);
+  return {
+    ibdKey,
+    sysKey,
+    ibd: TIER_MAP[ibdKey] || TIER_MAP.YELLOW_40_60,
+    sys: sysKey ? (TIER_MAP[sysKey] || null) : null,
+    diverge: Boolean(sysKey && sysKey !== ibdKey),
+  };
 }
 function getRegimeMaxHeatCap(rg) {
   const rawCap = rg && rg.max_open_heat_pct != null ? Number(rg.max_open_heat_pct) : NaN;
@@ -2442,7 +2465,7 @@ function refreshLiveStatus(manual) {
 }
 function updateHeader() {
   const pf = STATE.snap.portfolio, rg = STATE.snap.regime;
-  const ti = TIER_MAP[resolveTierKey(rg)] || TIER_MAP.YELLOW_40_60;
+  const dual = getDualRegimeInfo(rg, STATE.breadth);
   const expPct = (pf.market_value / pf.nav * 100).toFixed(1);
   const ldEl = document.getElementById('mListDate');
   if (ldEl) {
@@ -2451,7 +2474,8 @@ function updateHeader() {
   }
   refreshLiveStatus(false);
   document.getElementById('dNav').innerHTML = `${fmtM(pf.nav)} <span class="${pf.total_return_pct>=0?'up':'dn'}" style="font-size:12.5px;">${fmtPct(pf.total_return_pct)}</span>`;
-  document.getElementById('dSub').textContent = `${ti.lbl} · 曝險 ${expPct}%`;
+  const dualTxt = dual.sys ? `IBD官方：${dual.ibd.short} ｜ 系統：${dual.sys.short}` : `IBD官方：${dual.ibd.short}`;
+  document.getElementById('dSub').textContent = `${dualTxt} · 曝險 ${expPct}%`;
   document.getElementById('dMeta').textContent = `${STATE.snap.as_of_date} 收盤基準 · ${(STATE.orders.next_trade_date||'').slice(5).replace('-','/')} 盤前計畫`;
   document.getElementById('dCntScr').textContent = ((STATE.wc && STATE.wc.ibd_2w) || []).length;
   document.getElementById('dCntPos').textContent = new Set((pf.open_positions||[]).map(p=>p.ticker)).size;
@@ -5557,12 +5581,19 @@ function renderWar() {
       }).join('')
     : '<div style="font-size:12px;color:var(--dim);padding:6px 0;">待排程寫入近 6 日 Stage 1–4 佔比。</div>';
 
+  const dual = getDualRegimeInfo(rg, br);
+  const qqqDist = br && br.market_regime_state && br.market_regime_state.qqq && br.market_regime_state.qqq.dist_21e_pct != null
+    ? Number(br.market_regime_state.qqq.dist_21e_pct) : null;
+  const brakeLbl = String(rg.brake_mode || '').includes('HALF') ? '減半 50%' : (String(rg.brake_mode || '').includes('HALT') ? '停買 0%' : '正常 100%');
+  const sysPillHtml = dual.sys
+    ? `<span class="pill" style="background:rgba(15,23,42,.65);border:1px solid ${dual.sys.color}66;color:${dual.sys.color};"><span class="st-dot" style="background:${dual.sys.color};"></span>系統：${dual.sys.lbl}</span>`
+    : '';
   document.getElementById('tab-war').innerHTML = `
     <div class="hero">
-      <div class="hero-top"><span class="pill pill-amber"><span class="st-dot"></span>${ti.lbl}</span><span class="pill pill-green">正常 100%</span></div>
-      <div class="exp-row"><span class="mut" style="font-size:12.5px;">持股曝險</span><span class="tnum"><span class="exp-val">${expPct.toFixed(1)}%</span> <span class="mut">/ ${capPct.toFixed(0)}%</span></span></div>
+      <div class="hero-top" style="flex-wrap:wrap;gap:6px;"><span class="pill" style="background:rgba(15,23,42,.75);border:1px solid ${dual.ibd.color}88;color:${dual.ibd.color};"><span class="st-dot" style="background:${dual.ibd.color};"></span>IBD官方：${dual.ibd.lbl}</span>${sysPillHtml}<span class="pill pill-green">${brakeLbl}</span></div>
+      <div class="exp-row"><span class="mut" style="font-size:12.5px;">持股曝險（依 IBD 官方上限）</span><span class="tnum"><span class="exp-val">${expPct.toFixed(1)}%</span> <span class="mut">/ ${capPct.toFixed(0)}%</span></span></div>
       <div class="progress-track"><div class="progress-fill" style="width:${Math.min(100,expPct/capPct*100).toFixed(1)}%"></div></div>
-      <div class="hero-params"><span>單筆 <b class="tnum">${ti.risk}</b></span><span>單日上限 <b class="tnum">${ti.dayExp}</b></span><span>QQQ <b class="tnum up">+3.55%</b> vs 21E</span></div>
+      <div class="hero-params"><span>單筆 <b class="tnum">${ti.risk}</b></span><span>單日上限 <b class="tnum">${ti.dayExp}</b></span><span>QQQ <b class="tnum ${qqqDist!=null&&qqqDist<0?'dn':'up'}">${qqqDist!=null?fmtPct(qqqDist):'—'}</b> vs 21E</span></div>
     </div>
     <div class="kpi-grid">
       <div class="kpi-card"><div class="kpi-label">帳戶淨值</div><div class="kpi-num">${fmtM(pf.nav)}</div><div class="kpi-sub up">${fmtPct(pf.total_return_pct)} · 總報酬</div></div>

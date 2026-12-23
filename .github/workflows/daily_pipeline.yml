@@ -2,10 +2,8 @@ name: Daily 07A Pipeline (Breadth, Charts, Fundamentals, Alerts & Gates)
 
 on:
   schedule:
-    # Pass 1: Mon-Fri 21:45 UTC = Tue-Sat 04:45 UTC+7 (independent post-close refresh of breadth, K-lines, MOMO, TML, alerts)
-    - cron: '45 21 * * 1-5'
-    # Pass 2: Tue-Sat 00:45 UTC = Tue-Sat 07:45 UTC+7 (sync updated IBD buy points & T1_And_Regime after Gemini 04/05/07A)
-    - cron: '45 0 * * 2-6'
+    # Tue-Sat 00:15 UTC = 07:15 UTC+7 (single writer for breadth, charts, MOMO, TML, pool & Excel after 06:45 07A ingest)
+    - cron: '15 0 * * 2-6'
   workflow_dispatch:
 
 permissions:

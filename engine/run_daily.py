@@ -62,8 +62,8 @@ def main(settle_live: bool = False, skip_charts: bool = False):
     mstate_path = base / "data/market_state.json"
     mstate = json.loads(mstate_path.read_text(encoding="utf-8"))
 
-    # Sync latest IBD regime + 07A T1 list from AI_Daily_Journal_And_Orders (T1_And_Regime) when live
-    if not skip_charts:
+    # Sync latest IBD official regime + 07A T1 list from AI_Daily_Journal_And_Orders (T1_And_Regime) when live
+    if settle_live or not skip_charts:
         try:
             b_tier, b_dir, b_t1 = fetch_t1_and_regime_from_bridge()
             changed = False
@@ -108,6 +108,8 @@ def main(settle_live: bool = False, skip_charts: bool = False):
     audits = load_position_audits(base, portfolio["open_positions"])
     mb_path = base / "data/market_breadth.json"
     market_breadth = json.loads(mb_path.read_text(encoding="utf-8")) if mb_path.exists() else None
+    regime["source"] = "IBD_OFFICIAL"
+    regime["system_exposure_tier"] = ((market_breadth or {}).get("market_regime_state") or {}).get("exposure_tier")
     order_plan = build_premarket_plan(
         portfolio=portfolio,
         regime=regime,

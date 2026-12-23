@@ -2,7 +2,7 @@ name: Daily Deterministic Trading Engine
 on:
   workflow_dispatch:
   schedule:
-    - cron: "15 1 * * 2-6" # Tue-Sat 08:15 UTC+7 (09:15 Taipei; after 07A 08:00 UTC+7, before 07B 08:30 UTC+7)
+    - cron: "35 0 * * 2-6" # Tue-Sat 07:35 UTC+7 (after daily_pipeline.yml 07:15 UTC+7; ledger/orders single writer)
 permissions:
   contents: write
 
@@ -24,8 +24,8 @@ jobs:
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
         run: |
-          # Note: 07A screening is owned exclusively by daily_pipeline.yml (single writer).
-          PYTHONPATH=. python3 engine/run_daily.py --settle-live
+          # Note: watchlist_charts & 07A screening are owned exclusively by daily_pipeline.yml (single writer).
+          PYTHONPATH=. python3 engine/run_daily.py --settle-live --skip-charts
           PYTHONPATH=. python3 engine/hydrate_original_site.py
           PYTHONPATH=. python3 -m unittest discover -s tests -v
       - name: Commit Updated Ledger, Site, Screener XLSX & JSON State
