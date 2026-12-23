@@ -5291,6 +5291,18 @@ function tvAuto() {
     tvWkChart.timeScale().applyOptions({ rightOffset: wRp });
     tvWkChart.timeScale().setVisibleLogicalRange({ from: -1, to: tvWkLastBarCount - 1 + wRp });
   }
+  if (atrxChart && tvChart) {
+    try {
+      atrxChart.priceScale('right').applyOptions({ autoScale: true });
+      const effTfA = (window.innerWidth >= 860 && STATE.dualChart !== false && document.getElementById('tvWkCanvas')) ? (STATE.dailyTf || '6M') : STATE.tf;
+      const nA = STATE.lastBarCount || (effTfA === '1Y' ? 52 : 260);
+      const visA = STATE.lastVisCount || Math.min(nA, effTfA === '1Y' ? nA : (effTfA === '6M' ? 130 : 65));
+      const elA = document.getElementById('tvCanvas');
+      const rpA = calcRightPad(visA, elA ? elA.clientWidth : 340);
+      atrxChart.timeScale().applyOptions({ rightOffset: rpA });
+      atrxChart.timeScale().setVisibleLogicalRange({ from: Math.max(-1, nA - visA - 1), to: nA - 1 + rpA });
+    } catch(_) {}
+  }
   if (!tvChart) return;
   const el = document.getElementById('tvCanvas');
   const ba = document.getElementById('btnAuto'); if (ba) ba.classList.add('on');
@@ -5977,10 +5989,11 @@ function mountTv() {
       }
     }
     if (!showAtrxPane || !atrxHud) return;
-    if (val == null) { atrxHud.innerHTML = '<span>ATRX</span><span class="mut">—</span>'; return; }
+    const autoChip = '<span style="margin-left:5px;padding:0 4px;border-radius:3px;font-size:9.5px;font-weight:800;color:#38d39f;border:1px solid rgba(56,211,159,.45);background:rgba(56,211,159,.12);">AUTO</span>';
+    if (val == null) { atrxHud.innerHTML = `<span>ATRX</span><span class="mut">—</span>${autoChip}`; return; }
     const col = val >= 6 ? '#4CAF50' : (val <= -4 ? '#F23645' : (val < 0 ? '#F23645' : '#2962FF'));
     const badge = val >= 6 ? ' ●延展' : (val <= -4 ? ' ●超跌' : '');
-    atrxHud.innerHTML = `<span>ATRX</span><strong style="color:${col}">${val.toFixed(2)}${pTxt}${badge}</strong>`;
+    atrxHud.innerHTML = `<span>ATRX</span><strong style="color:${col}">${val.toFixed(2)}${pTxt}${badge}</strong>${autoChip}`;
   };
   setAtrxHud(lastAtrxObj ? lastAtrxObj.val : null);
   scheduleSyncOverlays();
@@ -6017,7 +6030,7 @@ function mountTv() {
       rightPriceScale: { autoScale: true, borderColor:'rgba(173,201,235,0.14)', scaleMargins: { top: 0.12, bottom: 0.12 } },
       timeScale: { visible: false, borderColor:'rgba(173,201,235,0.14)', rightOffset: rightPad, rightBarStaysOnScroll: false },
       handleScroll: { mouseWheel:true, pressedMouseMove:true, horzTouchDrag:true, vertTouchDrag:false },
-      handleScale: { axisPressedMouseMove:true, mouseWheel:true, pinch:true },
+      handleScale: { axisPressedMouseMove:{ time:true, price:false }, axisDoubleClickReset:{ time:true, price:true }, mouseWheel:true, pinch:true },
     });
     const atrxSeries = atrxChart.addLineSeries({
       lineWidth: 2, priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: true,
@@ -6056,7 +6069,7 @@ function mountTv() {
     tvChart.timeScale().subscribeVisibleLogicalRangeChange(r => {
       if (_syncLock || !atrxChart || !r) return;
       _syncLock = true;
-      try { atrxChart.timeScale().setVisibleLogicalRange(r); } catch(_) {}
+      try { atrxChart.priceScale('right').applyOptions({ autoScale: true }); atrxChart.timeScale().setVisibleLogicalRange(r); } catch(_) {}
       _syncLock = false;
     });
     atrxChart.timeScale().subscribeVisibleLogicalRangeChange(r => {
