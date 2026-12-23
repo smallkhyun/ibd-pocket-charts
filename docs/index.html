@@ -1638,7 +1638,7 @@ const STATE = {
   customWl: null, customWlRemote: null, actOpenSym: '', liveExt: {}, liveIntraday: {},
   basePortfolio: null, liveQuotes: {}, intradayFills: {},
 };
-let tvChart = null, tvRo = null, atrxChart = null, atrxRo = null;
+let tvChart = null, tvRo = null, atrxChart = null, atrxRo = null, tvOverlayCleanup = null;
 
 const TITLES = { scr:'選股雷達', war:'市場總覽', pos:'部位控管', ord:'掛單終端', cal:'交易月曆', rev:'復盤報表', rul:'交易規則' };
 const TIER_MAP = {
@@ -4546,14 +4546,47 @@ function tvAuto() {
     atrxChart.timeScale().applyOptions({ rightOffset: rp });
     atrxChart.timeScale().setVisibleLogicalRange({ from, to: n - 1 + rp });
   }
-  if (typeof STATE.syncOverlays === 'function') setTimeout(STATE.syncOverlays, 30);
+  if (typeof STATE.syncOverlays === 'function') { STATE.syncOverlays(); setTimeout(STATE.syncOverlays, 60); }
 }
 function tvToggleLog() {
   STATE.isLog = !STATE.isLog;
   const b = document.getElementById('btnLog'); if (b) b.classList.toggle('on', STATE.isLog);
   if (tvChart && window.LightweightCharts) {
     tvChart.priceScale('right').applyOptions({ mode: STATE.isLog ? window.LightweightCharts.PriceScaleMode.Logarithmic : window.LightweightCharts.PriceScaleMode.Normal });
+    if (typeof STATE.syncOverlays === 'function') STATE.syncOverlays();
   }
+}
+function bindChartOverlaySync(el, scheduleSync) {
+  if (!el || typeof scheduleSync !== 'function') return null;
+  let settleTid = 0;
+  const kick = () => scheduleSync();
+  const kickAndSettle = () => {
+    scheduleSync();
+    if (settleTid) clearTimeout(settleTid);
+    settleTid = setTimeout(() => { settleTid = 0; scheduleSync(); }, 120);
+  };
+  const onPointerMove = e => {
+    if (e.buttons > 0 || e.pointerType === 'touch') scheduleSync();
+  };
+  el.addEventListener('pointermove', onPointerMove, { passive: true });
+  el.addEventListener('pointerup', kickAndSettle, { passive: true });
+  el.addEventListener('pointercancel', kickAndSettle, { passive: true });
+  el.addEventListener('touchmove', kick, { passive: true });
+  el.addEventListener('touchend', kickAndSettle, { passive: true });
+  el.addEventListener('touchcancel', kickAndSettle, { passive: true });
+  el.addEventListener('wheel', kickAndSettle, { passive: true });
+  el.addEventListener('dblclick', kickAndSettle, { passive: true });
+  return () => {
+    if (settleTid) { clearTimeout(settleTid); settleTid = 0; }
+    el.removeEventListener('pointermove', onPointerMove);
+    el.removeEventListener('pointerup', kickAndSettle);
+    el.removeEventListener('pointercancel', kickAndSettle);
+    el.removeEventListener('touchmove', kick);
+    el.removeEventListener('touchend', kickAndSettle);
+    el.removeEventListener('touchcancel', kickAndSettle);
+    el.removeEventListener('wheel', kickAndSettle);
+    el.removeEventListener('dblclick', kickAndSettle);
+  };
 }
 function getPoolShardKey(sym) {
   const c = String(sym || '').trim().toUpperCase().charAt(0);
@@ -4604,6 +4637,7 @@ async function loadPoolShardFor(sym) {
   if (STATE.selTk === sym && STATE.tab === 'scr') requestAnimationFrame(mountTv);
 }
 function mountTv() {
+  if (tvOverlayCleanup) { tvOverlayCleanup(); tvOverlayCleanup = null; }
   if (tvRo) { tvRo.disconnect(); tvRo = null; }
   if (tvChart) { tvChart.remove(); tvChart = null; }
   if (atrxRo) { atrxRo.disconnect(); atrxRo = null; }
@@ -4914,14 +4948,23 @@ function mountTv() {
       } else rsTip.style.display = 'none';
     }
   };
-  tvChart.timeScale().setVisibleLogicalRange({ from:Math.max(-1, viewBars.length - visCount - 1), to:viewBars.length - 1 + rightPad });
-  setTimeout(syncOverlays, 45);
-  STATE.syncOverlays = syncOverlays;
-  let _ovRaf = 0;
-  tvChart.timeScale().subscribeVisibleLogicalRangeChange(() => {
+  let _ovRaf = 0, _ovRaf2 = 0;
+  const scheduleSyncOverlays = () => {
     if (_ovRaf) return;
-    _ovRaf = requestAnimationFrame(() => { _ovRaf = 0; syncOverlays(); });
-  });
+    _ovRaf = requestAnimationFrame(() => {
+      _ovRaf = 0;
+      syncOverlays();
+      if (_ovRaf2) cancelAnimationFrame(_ovRaf2);
+      _ovRaf2 = requestAnimationFrame(() => { _ovRaf2 = 0; syncOverlays(); });
+    });
+  };
+  tvChart.timeScale().setVisibleLogicalRange({ from:Math.max(-1, viewBars.length - visCount - 1), to:viewBars.length - 1 + rightPad });
+  STATE.syncOverlays = scheduleSyncOverlays;
+  scheduleSyncOverlays();
+  setTimeout(scheduleSyncOverlays, 60);
+  setTimeout(scheduleSyncOverlays, 180);
+  tvOverlayCleanup = bindChartOverlaySync(el, scheduleSyncOverlays);
+  tvChart.timeScale().subscribeVisibleLogicalRangeChange(scheduleSyncOverlays);
 
   // ── ATRX Sub-pane (Desktop & Mobile; ATR% Multiple History, exact Pine v5 port) ──
   const showAtrxPane = STATE.showAtrx !== false && atrxWrap && atrxEl;
@@ -5027,7 +5070,6 @@ function mountTv() {
     // Bi-directional timeScale sync between main K-line chart and ATRX sub-pane
     let _syncLock = false;
     tvChart.timeScale().subscribeVisibleLogicalRangeChange(r => {
-      syncOverlays();
       if (_syncLock || !atrxChart || !r) return;
       _syncLock = true;
       try { atrxChart.timeScale().setVisibleLogicalRange(r); } catch(_) {}
@@ -5036,7 +5078,7 @@ function mountTv() {
     atrxChart.timeScale().subscribeVisibleLogicalRangeChange(r => {
       if (_syncLock || !tvChart || !r) return;
       _syncLock = true;
-      try { tvChart.timeScale().setVisibleLogicalRange(r); syncOverlays(); } catch(_) {}
+      try { tvChart.timeScale().setVisibleLogicalRange(r); scheduleSyncOverlays(); } catch(_) {}
       _syncLock = false;
     });
     atrxChart.subscribeCrosshairMove(param => {
@@ -5051,8 +5093,6 @@ function mountTv() {
       });
       atrxRo.observe(atrxEl);
     }
-  } else {
-    tvChart.timeScale().subscribeVisibleLogicalRangeChange(syncOverlays);
   }
   tvChart.subscribeCrosshairMove(param => {
     if (!param || !param.time) {
@@ -5081,7 +5121,7 @@ function mountTv() {
         try { tvChart.timeScale().setVisibleLogicalRange(rng); } catch(_) {}
         if (atrxChart) { try { atrxChart.timeScale().setVisibleLogicalRange(rng); } catch(_) {} }
       }
-      syncOverlays();
+      scheduleSyncOverlays();
     });
     tvRo.observe(el);
   }
@@ -7384,17 +7424,19 @@ function momoTvAuto() {
     _momoAtrxChart.timeScale().applyOptions({ rightOffset: rp });
     _momoAtrxChart.timeScale().setVisibleLogicalRange({ from, to: n - 1 + rp });
   }
-  if (typeof _momoSyncOverlays === 'function') setTimeout(_momoSyncOverlays, 30);
+  if (typeof _momoSyncOverlays === 'function') { _momoSyncOverlays(); setTimeout(_momoSyncOverlays, 60); }
 }
 function momoTvToggleLog() {
   STATE.isLog = !STATE.isLog;
   const b = document.getElementById('momoBtnLog'); if (b) b.classList.toggle('on', STATE.isLog);
   if (_momoTvChart && window.LightweightCharts) {
     _momoTvChart.priceScale('right').applyOptions({ mode: STATE.isLog ? window.LightweightCharts.PriceScaleMode.Logarithmic : window.LightweightCharts.PriceScaleMode.Normal });
+    if (typeof _momoSyncOverlays === 'function') _momoSyncOverlays();
   }
 }
 let _momoLastBarCount = 0;
 let _momoSyncOverlays = null;
+let _momoOverlayCleanup = null;
 
 function renderMomoHoldList(etf) {
   const listEl = document.getElementById('momoHoldList');
@@ -7652,6 +7694,7 @@ function renderMomoChart(sym) {
 
   const el = document.getElementById('momoChartEl');
   if (!el) return;
+  if (_momoOverlayCleanup) { _momoOverlayCleanup(); _momoOverlayCleanup = null; }
   if (_momoAtrxChart) { try { _momoAtrxChart.remove(); } catch(_) {} _momoAtrxChart = null; }
   if (_momoTvChart) { try { _momoTvChart.remove(); } catch(_) {} _momoTvChart = null; }
   el.innerHTML = '';
@@ -7824,19 +7867,21 @@ function renderMomoChart(sym) {
   });
 
   const syncOverlays = () => {
+    if (!_momoTvChart) return;
     const axisW = Math.max(48, Math.round(chart.priceScale('right').width() || 54));
     const isMob = window.innerWidth < 860;
+    const hMax = (el.clientHeight || 300) - 36;
     const xEnd = last ? chart.timeScale().timeToCoordinate(last.time) : null;
     if (bpTag && lvl && lvl.bp > 0) {
       const y = candles.priceToCoordinate(lvl.bp);
-      if (y != null) { bpTag.style.right = (axisW + 2) + 'px'; bpTag.style.top = y + 'px'; bpTag.style.display = 'block'; }
+      if (y != null && y > 14 && y < hMax) { bpTag.style.right = (axisW + 2) + 'px'; bpTag.style.top = y + 'px'; bpTag.style.display = 'block'; }
       else bpTag.style.display = 'none';
     }
     if (slTag && lvl && lvl.sl > 0) {
       const y = candles.priceToCoordinate(lvl.sl);
       const slPct = lvl.bp > 0 ? ((lvl.sl / lvl.bp - 1) * 100).toFixed(1) + '%' : '-7.0%';
       slTag.textContent = slPct;
-      if (y != null) { slTag.style.right = (axisW + 2) + 'px'; slTag.style.top = y + 'px'; slTag.style.display = 'block'; }
+      if (y != null && y > 14 && y < hMax) { slTag.style.right = (axisW + 2) + 'px'; slTag.style.top = y + 'px'; slTag.style.display = 'block'; }
       else slTag.style.display = 'none';
     }
     if (rsTip && rsSer && lastRsVal != null && rsInfo.rs12 != null) {
@@ -7862,9 +7907,22 @@ function renderMomoChart(sym) {
       volBadge.style.display = 'block';
     }
   };
-  _momoSyncOverlays = syncOverlays;
-  setTimeout(syncOverlays, 40);
-  chart.timeScale().subscribeVisibleLogicalRangeChange(syncOverlays);
+  let _momoOvRaf = 0, _momoOvRaf2 = 0;
+  const scheduleSyncOverlays = () => {
+    if (_momoOvRaf) return;
+    _momoOvRaf = requestAnimationFrame(() => {
+      _momoOvRaf = 0;
+      syncOverlays();
+      if (_momoOvRaf2) cancelAnimationFrame(_momoOvRaf2);
+      _momoOvRaf2 = requestAnimationFrame(() => { _momoOvRaf2 = 0; syncOverlays(); });
+    });
+  };
+  _momoSyncOverlays = scheduleSyncOverlays;
+  scheduleSyncOverlays();
+  setTimeout(scheduleSyncOverlays, 60);
+  setTimeout(scheduleSyncOverlays, 180);
+  _momoOverlayCleanup = bindChartOverlaySync(el, scheduleSyncOverlays);
+  chart.timeScale().subscribeVisibleLogicalRangeChange(scheduleSyncOverlays);
 }
 function updateMomoWlPill(sym) {
   const pill = document.getElementById('momoWlPill');
