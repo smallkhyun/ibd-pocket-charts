@@ -1613,7 +1613,7 @@
 </div>
 
 <script>
-const BUILD_REV = '450-pool-pp-filter';
+const BUILD_REV = '451-pos-heat-cap-regime-sync';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -1642,12 +1642,30 @@ let tvChart = null, tvRo = null, atrxChart = null, atrxRo = null, tvOverlayClean
 
 const TITLES = { scr:'選股雷達', war:'市場總覽', pos:'部位控管', ord:'掛單終端', cal:'交易月曆', rev:'復盤報表', rul:'交易規則' };
 const TIER_MAP = {
-  GREEN_80_100:{ lbl:'深綠 80%–100%', short:'深綠', range:'80%–100%', color:'#38d39f', risk:'1.25%–1.50%', dayExp:'≤ 20%', dayHeat:'1.50%', maxHeat:'4.0%–5.5% (頂6.5%)', cap:'100%' },
-  YELLOW_60_80:{ lbl:'綠燈 60%–80%',  short:'綠燈', range:'60%–80%',  color:'#a3e635', risk:'1.00%–1.25%', dayExp:'15% (追20%)', dayHeat:'1.25%', maxHeat:'3.5%–5.0%', cap:'80%' },
-  YELLOW_40_60:{ lbl:'黃燈 40%–60%',  short:'黃燈', range:'40%–60%',  color:'#f2be68', risk:'0.75%–1.00%', dayExp:'10% (追15%)', dayHeat:'1.00%', maxHeat:'2.5%–4.0% (頂4.5%)', cap:'60%' },
-  ORANGE_20_40:{ lbl:'橘燈 20%–40%',  short:'橘燈', range:'20%–40%',  color:'#fb923c', risk:'0.50%–0.75%', dayExp:'5–7.5% (追10%)', dayHeat:'0.75%', maxHeat:'1.5%–3.0%', cap:'40%' },
-  RED_0_20:    { lbl:'紅燈 0%–20%',   short:'紅燈', range:'0%–20%',   color:'#ff6b81', risk:'0% (停買)', dayExp:'0%', dayHeat:'0%', maxHeat:'≤ 1.5%', cap:'20%' },
+  GREEN_80_100:{ lbl:'深綠 80%–100%', short:'深綠', range:'80%–100%', color:'#38d39f', risk:'1.25%–1.50%', dayExp:'≤ 20%', dayHeat:'1.50%', maxHeat:'4.0%–5.5% (頂6.5%)', maxHeatNum:6.5, cap:'100%' },
+  YELLOW_60_80:{ lbl:'綠燈 60%–80%',  short:'綠燈', range:'60%–80%',  color:'#a3e635', risk:'1.00%–1.25%', dayExp:'15% (追20%)', dayHeat:'1.25%', maxHeat:'3.5%–5.0%', maxHeatNum:5.0, cap:'80%' },
+  YELLOW_40_60:{ lbl:'黃燈 40%–60%',  short:'黃燈', range:'40%–60%',  color:'#f2be68', risk:'0.75%–1.00%', dayExp:'10% (追15%)', dayHeat:'1.00%', maxHeat:'2.5%–4.0% (頂4.5%)', maxHeatNum:4.5, cap:'60%' },
+  ORANGE_20_40:{ lbl:'橘燈 20%–40%',  short:'橘燈', range:'20%–40%',  color:'#fb923c', risk:'0.50%–0.75%', dayExp:'5–7.5% (追10%)', dayHeat:'0.75%', maxHeat:'1.5%–3.0%', maxHeatNum:3.0, cap:'40%' },
+  RED_0_20:    { lbl:'紅燈 0%–20%',   short:'紅燈', range:'0%–20%',   color:'#ff6b81', risk:'0% (停買)', dayExp:'0%', dayHeat:'0%', maxHeat:'≤ 1.5%', maxHeatNum:1.5, cap:'20%' },
 };
+const TIER_KEY_ALIAS = {
+  DEEP_80_100: 'GREEN_80_100',
+  DARK_GREEN_80_100: 'GREEN_80_100',
+  BLUE_80_100: 'GREEN_80_100',
+  GREEN_60_80: 'YELLOW_60_80',
+};
+function resolveTierKey(rg) {
+  const raw = String((rg && (rg.tier_key || rg.ibd_tier || rg.tier)) || 'YELLOW_40_60').trim().toUpperCase();
+  return TIER_MAP[raw] ? raw : (TIER_KEY_ALIAS[raw] || 'YELLOW_40_60');
+}
+function getRegimeMaxHeatCap(rg) {
+  const rawCap = rg && rg.max_open_heat_pct != null ? Number(rg.max_open_heat_pct) : NaN;
+  if (isFinite(rawCap) && rawCap > 0) {
+    return rawCap <= 1 ? rawCap * 100 : rawCap;
+  }
+  const tk = resolveTierKey(rg);
+  return (TIER_MAP[tk] && TIER_MAP[tk].maxHeatNum) || 4.5;
+}
 const KNOWN_SEC = { PRVA:'醫療', SHOP:'科技', CPA:'工業', ANET:'科技', BBIO:'生技', PLTR:'科技', FTNT:'科技', VCEL:'生技', OSPN:'科技', CRWD:'科技', NTAP:'科技', CDNA:'生技', IBM:'科技', DOCU:'科技', INTA:'科技', U:'科技' };
 const SEC_COLOR = { '科技':'#f2be68', '生技':'#60a5fa', '醫療':'#38d39f', '工業':'#a78bfa', '消費':'#f472b6', '金融':'#38bdf8', '通訊':'#fb923c', '能源':'#f87171', '原物料':'#c084fc', '公用':'#2dd4bf', '房地產':'#e879f9', '其他':'#94a3b8' };
 function resolveBroadSec(tkRaw) {
@@ -2378,7 +2396,7 @@ function refreshLiveStatus(manual) {
 }
 function updateHeader() {
   const pf = STATE.snap.portfolio, rg = STATE.snap.regime;
-  const ti = TIER_MAP[rg.ibd_tier || rg.tier] || TIER_MAP.YELLOW_40_60;
+  const ti = TIER_MAP[resolveTierKey(rg)] || TIER_MAP.YELLOW_40_60;
   const expPct = (pf.market_value / pf.nav * 100).toFixed(1);
   const ldEl = document.getElementById('mListDate');
   if (ldEl) {
@@ -5403,7 +5421,7 @@ function buildEventCalendarHtml() {
 }
 function renderWar() {
   const pf = STATE.snap.portfolio, rg = STATE.snap.regime;
-  const ti = TIER_MAP[rg.ibd_tier || rg.tier] || TIER_MAP.YELLOW_40_60;
+  const ti = TIER_MAP[resolveTierKey(rg)] || TIER_MAP.YELLOW_40_60;
   const expPct = pf.market_value / pf.nav * 100;
   const cashPct = pf.cash / pf.nav * 100;
   const heatPct = pf.open_heat / pf.nav * 100;
@@ -5976,9 +5994,11 @@ function renderPos() {
   const rows = (isLotView ? lotRows : tickerRows).slice().sort(byHoldAsc);
 
   const heatPct = nav > 0 ? (Number(pf.open_heat||0) / nav * 100) : 0;
-  const maxHeatCap = 6.5;
-  const heatFillW = Math.min(100, Math.max(0, heatPct / maxHeatCap * 100));
-  const heatCol = heatPct >= 5.0 ? 'linear-gradient(90deg,#f59e0b,#ff6b81)' : (heatPct >= 3.0 ? 'linear-gradient(90deg,#38d39f,#f2be68)' : 'linear-gradient(90deg,#38d39f,#60a5fa)');
+  const rg = (STATE.snap && STATE.snap.regime) || {};
+  const maxHeatCap = getRegimeMaxHeatCap(rg);
+  const heatFillW = maxHeatCap > 0 ? Math.min(100, Math.max(0, heatPct / maxHeatCap * 100)) : 0;
+  const heatRatio = maxHeatCap > 0 ? (heatPct / maxHeatCap) : 1;
+  const heatCol = heatRatio >= 0.85 ? 'linear-gradient(90deg,#f59e0b,#ff6b81)' : (heatRatio >= 0.60 ? 'linear-gradient(90deg,#38d39f,#f2be68)' : 'linear-gradient(90deg,#38d39f,#60a5fa)');
   const totalMv = rows.reduce((a, x) => a + Number(x.mktVal||0), 0);
   const totalUnreal = rows.reduce((a, x) => a + Number(x.unreal||0), 0);
   const totalRealized = rows.reduce((a, x) => a + Number(x.realized||0), 0);
@@ -7287,7 +7307,7 @@ function sortRep(col) {
 
 /* ==================== 7. RULES (Enhanced Readability Layout) ==================== */
 function renderRules() {
-  const rg = STATE.snap.regime || {}, tierKey = rg.ibd_tier || rg.tier || 'YELLOW_40_60';
+  const rg = STATE.snap.regime || {}, tierKey = resolveTierKey(rg);
   const ti = TIER_MAP[tierKey] || TIER_MAP.YELLOW_40_60;
   const tbl = Object.entries(TIER_MAP).map(([k,v])=>`<div class="t-row ${k===tierKey?'now':''}"><b style="color:${v.color};">${v.lbl}${k===tierKey?'<span class="t-now-tag">目前</span>':''}</b><span>${v.risk}</span><span>${v.dayExp}</span><span>${v.maxHeat}</span></div>`).join('');
   const rawChs = Array.isArray(STATE.rules) ? STATE.rules : ((STATE.rules && STATE.rules.chapters) || []);
