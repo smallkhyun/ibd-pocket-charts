@@ -1622,7 +1622,7 @@
 </div>
 
 <script>
-const BUILD_REV = '461-live-quote-gte-fix';
+const BUILD_REV = '462-hud-chg-2dec';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -4941,7 +4941,7 @@ function mountTv() {
     if (!bar) return;
     const pc = prev ? prev.close : bar.open, chg = pc ? (bar.close/pc - 1)*100 : 0;
     const col = chg >= 0 ? '#38d39f' : '#ff6b81';
-    hud.innerHTML = `<span>O<strong>${bar.open.toFixed(2)}</strong></span><span>H<strong>${bar.high.toFixed(2)}</strong></span><span>L<strong>${bar.low.toFixed(2)}</strong></span><span>C<strong style="color:${col}">${bar.close.toFixed(2)}(${fmtPct(chg,1)})</strong></span><span>V<strong>${fmtVol(bar.volume)}</strong></span>${atrPct!=null?`<span>ATR<strong style="color:#38bdf8">${atrPct.toFixed(1)}%</strong></span>`:''}`;
+    hud.innerHTML = `<span>O<strong>${bar.open.toFixed(2)}</strong></span><span>H<strong>${bar.high.toFixed(2)}</strong></span><span>L<strong>${bar.low.toFixed(2)}</strong></span><span>C<strong style="color:${col}">${bar.close.toFixed(2)}(${fmtPct(chg,2)})</strong></span><span>V<strong>${fmtVol(bar.volume)}</strong></span>${atrPct!=null?`<span>ATR<strong style="color:#38bdf8">${atrPct.toFixed(1)}%</strong></span>`:''}`;
   };
   setHud(lastBar, viewBars[viewBars.length - 2]);
 
@@ -8025,7 +8025,7 @@ function renderMomoChart(sym) {
     if (!hud || !bar) return;
     const pc = pBar ? pBar.close : bar.open, chg = pc ? (bar.close / pc - 1) * 100 : 0;
     const col = chg >= 0 ? '#38d39f' : '#ff6b81';
-    hud.innerHTML = `<span>O<strong>${bar.open.toFixed(2)}</strong></span><span>H<strong>${bar.high.toFixed(2)}</strong></span><span>L<strong>${bar.low.toFixed(2)}</strong></span><span>C<strong style="color:${col}">${bar.close.toFixed(2)}(${fmtPct(chg,1)})</strong></span><span>V<strong>${fmtVol(bar.volume)}</strong></span>${atrPct!=null?`<span>ATR<strong style="color:#38bdf8">${atrPct.toFixed(1)}%</strong></span>`:''}`;
+    hud.innerHTML = `<span>O<strong>${bar.open.toFixed(2)}</strong></span><span>H<strong>${bar.high.toFixed(2)}</strong></span><span>L<strong>${bar.low.toFixed(2)}</strong></span><span>C<strong style="color:${col}">${bar.close.toFixed(2)}(${fmtPct(chg,2)})</strong></span><span>V<strong>${fmtVol(bar.volume)}</strong></span>${atrPct!=null?`<span>ATR<strong style="color:#38bdf8">${atrPct.toFixed(1)}%</strong></span>`:''}`;
   };
   setHud(last, prev);
 
