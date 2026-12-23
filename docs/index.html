@@ -1718,7 +1718,7 @@
 </div>
 
 <script>
-const BUILD_REV = '475-chg-sort-no-ext';
+const BUILD_REV = '476-exposure-coach';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -1742,7 +1742,7 @@ const STATE = {
   repScope: 'all', // all | closed
   repSort: { col: 'date', dir: -1 },
   rulQ: '',
-  snap: null, orders: null, wc: null, trades: [], rules: null, breadth: null, breakoutBreadth: null, fund: {},
+  snap: null, orders: null, wc: null, trades: [], rules: null, breadth: null, breakoutBreadth: null, exposureCoach: null, fund: {},
   poolData: null, poolQuery: '', poolFilter: 'all', scrRsMode: 'rs1m', sparkMode: (function(){ try { const m = localStorage.getItem('pm_spark_mode'); return (m === '1M' || m === '1D') ? m : '2M'; } catch(_) { return '2M'; } })(),
   poolCharts: {}, poolShardsLoaded: {}, poolShardsPending: {},
   customWl: null, customWlRemote: null, actOpenSym: '', liveExt: {}, liveIntraday: {},
@@ -2781,7 +2781,7 @@ function getWebsiteDataChecklist() {
   };
 }
 async function refreshDataChecklist() {
-  const [sn, od, wc, pool, tml, br, bb, momo, pa, ev] = await Promise.all([
+  const [sn, od, wc, pool, tml, br, bb, ec, momo, pa, ev] = await Promise.all([
     fetchJson('data/snapshot.json', STATE.snap),
     fetchJson('data/orders_active.json', STATE.orders),
     fetchJson('data/watchlist_charts.json', STATE.wc),
@@ -2789,6 +2789,7 @@ async function refreshDataChecklist() {
     fetchJson('data/tml_watchlist.json', STATE.tml),
     fetchJson('data/market_breadth.json', STATE.breadth),
     fetchJson('data/breakout_breadth.json', STATE.breakoutBreadth),
+    fetchJson('data/exposure_coach.json', STATE.exposureCoach),
     fetchJson('data/momo_rank.json', STATE.momoRank),
     fetchJson('data/position_alerts.json', STATE.posAlerts),
     fetchJson('data/event_calendar.json', STATE.eventCal),
@@ -2800,6 +2801,7 @@ async function refreshDataChecklist() {
   if (tml) STATE.tml = tml;
   if (br) STATE.breadth = br;
   if (bb) STATE.breakoutBreadth = bb;
+  if (ec) STATE.exposureCoach = ec;
   if (momo) STATE.momoRank = momo;
   if (pa) STATE.posAlerts = pa;
   if (ev) STATE.eventCal = ev;
@@ -6583,6 +6585,84 @@ function buildMaBreadthCardHtml() {
     <div class="ma-wrap">${gHtml}${nhnlHtml}</div>
   </div>`;
 }
+function buildExposureCoachCardHtml() {
+  const ec = STATE.exposureCoach;
+  if (!ec) {
+    return `<div class="card">
+      <div class="card-head"><span class="card-title">曝險教練（Exposure Coach）</span><span class="pill pill-dim">待更新</span></div>
+      <div style="font-size:12px;color:var(--dim);padding:6px 0;">尚無曝險教練資料（執行 <code>scripts/build_exposure_coach.py</code> 或等待每日排程寫入 <code>data/exposure_coach.json</code>）。</div>
+    </div>`;
+  }
+  const rec = String(ec.recommendation || 'REDUCE_ONLY');
+  const recMap = {
+    NEW_ENTRY_ALLOWED: ['pill-green', '允許新倉', 'var(--green)'],
+    REDUCE_ONLY: ['pill-amber', '僅減碼', 'var(--amber)'],
+    CASH_PRIORITY: ['pill-red', '現金優先', 'var(--red)'],
+  };
+  const [recCls, recZh, recCol] = recMap[rec] || ['pill-amber', rec, 'var(--amber)'];
+  const biasMap = { GROWTH: '成長股', VALUE: '價值股', NEUTRAL: '中性平衡' };
+  const partMap = { BROAD: '廣泛健康', NARROW: '窄幅集中' };
+  const confCls = ec.confidence === 'HIGH' ? 'pill-green' : (ec.confidence === 'MEDIUM' ? 'pill-amber' : 'pill-dim');
+  const cs = ec.component_scores || {};
+  const cd = ec.component_details || {};
+  const ov = ec.market_status_overlay || null;
+  const barCol = v => v >= 70 ? 'var(--green)' : (v >= 50 ? 'var(--blue, #60a5fa)' : (v >= 30 ? 'var(--amber)' : 'var(--red)'));
+  const rows = [
+    ['Top Risk 出貨風險', cs.top_risk_score, cd.top_risk ? `QQQ ${cd.top_risk.qqq_dist_25d} / SPY ${cd.top_risk.spy_dist_25d} 天出貨` : ''],
+    ['Breadth 新高新低', cs.breadth_score, cd.breadth ? `10日 NH/NL ${cd.breadth.nh_nl_ratio_10d}（今日 ${cd.breadth.today_nh}/${cd.breadth.today_nl}）` : ''],
+    ['Uptrend 趨勢參與', cs.uptrend_score, cd.uptrend ? `>50S ${cd.uptrend.sma50_pct}% · Stage 2 ${cd.uptrend.stage2_pct ?? '—'}%` : ''],
+    ['FTD 跟進日', cs.ftd_score, ov && ov.days_since_ftd != null ? `${ov.legacy_state} · 約 ${ov.days_since_ftd} 交易日` : ''],
+    ['Sector 產業廣度', cs.sector_score, cd.sector ? `${cd.sector.sector_count} 產業新高佔比 ${Math.round((cd.sector.mean_nh_share || 0) * 100)}%` : ''],
+  ].filter(r => r[1] != null);
+  const barsHtml = rows.map(([lbl, val, detail]) => `
+    <div style="display:grid;grid-template-columns:118px 1fr 34px;align-items:center;gap:8px;font-size:11.5px;">
+      <span style="color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${detail}">${lbl}</span>
+      <div style="display:flex;flex-direction:column;gap:2px;min-width:0;">
+        <div style="height:6px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden;">
+          <div style="height:100%;width:${Math.max(0, Math.min(100, Number(val)))}%;background:${barCol(Number(val))};border-radius:99px;"></div>
+        </div>
+        ${detail ? `<span class="mut tnum" style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${detail}</span>` : ''}
+      </div>
+      <span class="tnum" style="text-align:right;font-weight:700;color:${barCol(Number(val))};">${val}</span>
+    </div>`).join('');
+  const ovHtml = ov ? `<div style="margin-top:8px;padding:7px 9px;background:rgba(96,165,250,.07);border:1px solid rgba(96,165,250,.2);border-radius:8px;font-size:11px;line-height:1.45;color:var(--muted);">
+      <b style="color:#93c5fd;">狀態上限疊加（${ov.status}）：</b>${ov.reason}${ov.applied ? `（基礎上限 ${ec.base_ceiling_pct}% → 限縮至 ${ec.exposure_ceiling_pct}%）` : ''}
+    </div>` : '';
+  const miss = (ec.inputs_missing || []).join('、');
+  return `<div class="card">
+    <div class="card-head" style="flex-wrap:wrap;gap:6px;">
+      <span class="card-title">曝險教練 <span class="mut tnum" style="font-size:11.5px;font-weight:600;">（Exposure Coach · ${ec.inputs_provided ? ec.inputs_provided.length : 0}/8 訊號）</span></span>
+      <span style="display:flex;align-items:center;gap:6px;"><span class="pill ${confCls}">信心 ${ec.confidence || 'LOW'}</span><span class="mut tnum" style="font-size:11px;">${ec.as_of || ''}</span></span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px;">
+      <div style="background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px;">
+        <div style="font-size:10.5px;color:var(--muted);">曝險上限</div>
+        <div class="tnum" style="font-size:20px;font-weight:800;color:${recCol};margin-top:2px;">${ec.exposure_ceiling_pct != null ? ec.exposure_ceiling_pct + '%' : '—'}</div>
+        <div class="mut tnum" style="font-size:10px;margin-top:2px;">綜合分 ${ec.composite_score ?? '—'}（基礎 ${ec.base_ceiling_pct ?? '—'}%）</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px;">
+        <div style="font-size:10.5px;color:var(--muted);">操作建議</div>
+        <div style="margin-top:4px;"><span class="pill ${recCls}" style="font-size:11px;">${recZh}</span></div>
+        <div class="mut tnum" style="font-size:9.5px;margin-top:4px;">${rec}</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px;">
+        <div style="font-size:10.5px;color:var(--muted);">市場偏向</div>
+        <div style="font-size:16px;font-weight:800;color:var(--text);margin-top:3px;">${biasMap[ec.bias] || ec.bias || '—'}</div>
+        <div class="mut" style="font-size:10px;margin-top:2px;">${ec.bias || ''}</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px;">
+        <div style="font-size:10.5px;color:var(--muted);">參與度</div>
+        <div style="font-size:16px;font-weight:800;color:${ec.participation === 'BROAD' ? 'var(--green)' : 'var(--amber)'};margin-top:3px;">${partMap[ec.participation] || ec.participation || '—'}</div>
+        <div class="mut" style="font-size:10px;margin-top:2px;">${ec.participation || ''}</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:7px;margin-top:10px;">${barsHtml}</div>
+    ${ovHtml}
+    <div style="margin-top:8px;font-size:10.5px;line-height:1.45;color:var(--dim);">
+      <b style="color:var(--muted);">口徑與缺口：</b>採本地 <code>market_breadth.json</code> 計算（<code>sector</code> 為 11 產業 52W 新高佔比代理值）；缺席外部訊號：<code>${miss || '無'}</code>${ec.missing_critical_haircut_pct ? `（關鍵缺席扣減 ${ec.missing_critical_haircut_pct}%）` : ''}。僅供新倉曝險環境參考，不影響既有持倉或 -7% 硬止損。
+    </div>
+  </div>`;
+}
 function buildBreakoutBreadthCardHtml() {
   const bb = STATE.breakoutBreadth;
   if (!bb) {
@@ -6932,6 +7012,7 @@ function renderWar() {
       <div class="card-head"><span class="card-title">Stage 1–4 市場階段佔比${uniCount !== '—' ? ` <span class="mut tnum" style="font-size:12px;font-weight:600;">（${uniCount} 檔）</span>` : ''}</span><span class="mut" style="font-size:11px;">近 6 日${br && br.as_of ? ' · ' + br.as_of : ''}</span></div>
       ${stHtml}
     </div>
+    ${buildExposureCoachCardHtml()}
     ${buildBreakoutBreadthCardHtml()}
     ${buildMomoCardHtml()}`;
 }
@@ -8708,7 +8789,7 @@ async function boot() {
   STATE.customWlRemote = null;
   STATE.snap = snap; STATE.basePortfolio = (snap && snap.portfolio) ? JSON.parse(JSON.stringify(snap.portfolio)) : null;
   STATE.orders = orders; STATE.wc = { t1:[], ibd_2w:[], charts:{} }; STATE.tml = tml; STATE.posAlerts = posAlerts;
-  STATE.trades = []; STATE.rules = { chapters:[] }; STATE.breadth = null; STATE.breakoutBreadth = null; STATE.journalDaily = {};
+  STATE.trades = []; STATE.rules = { chapters:[] }; STATE.breadth = null; STATE.breakoutBreadth = null; STATE.exposureCoach = null; STATE.journalDaily = {};
   STATE.momoRank = null; STATE.eventCal = null; STATE.tmlCharts = {}; STATE.poolData = { candidates:[] }; STATE.fund = {};
   if (!STATE.snap) return;
   updateHeader(); renderScr(); renderPos(); renderOrd();
@@ -8720,11 +8801,12 @@ async function boot() {
     if (STATE.tab === 'scr') renderScr();
   });
   // Stage 2: start heavy JSONs & cloud watchlist strictly AFTER Stage 1 has painted
-  const [trades, rules, breadth, breakoutBreadth, journalDaily, momoRank, eventCal, tmlChartsObj, poolData, fundObj, wlRemote] = await Promise.all([
+  const [trades, rules, breadth, breakoutBreadth, exposureCoach, journalDaily, momoRank, eventCal, tmlChartsObj, poolData, fundObj, wlRemote] = await Promise.all([
     fetchJsonl('data/trades.jsonl'),
     fetchJson('data/rules_chapters.json', { chapters:[] }),
     fetchJson('data/market_breadth.json', null),
     fetchJson('data/breakout_breadth.json', null),
+    fetchJson('data/exposure_coach.json', null),
     fetchJson('data/journal_daily.json', {}),
     fetchJson('data/momo_rank.json', null),
     fetchJson('data/event_calendar.json', null),
@@ -8741,7 +8823,7 @@ async function boot() {
       applyWlRemote(STATE.customWlRemote);
     }
   }
-  STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.breakoutBreadth = breakoutBreadth; STATE.journalDaily = journalDaily || {};
+  STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.breakoutBreadth = breakoutBreadth; STATE.exposureCoach = exposureCoach || null; STATE.journalDaily = journalDaily || {};
   STATE.momoRank = momoRank; STATE.eventCal = eventCal; STATE.tmlCharts = (tmlChartsObj && tmlChartsObj.charts) || {};
   STATE.poolData = poolData; STATE.fund = (fundObj && fundObj.tickers) || {};
   renderWar(); renderCal(); renderRev(); renderRules();
