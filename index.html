@@ -1718,7 +1718,7 @@
 </div>
 
 <script>
-const BUILD_REV = '481-restore-tml-health-bar';
+const BUILD_REV = '482-ema9-pattern-default-on';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -1728,11 +1728,11 @@ const STATE = {
   tf: '3M',
   isLog: true,
   showAtrx: (() => { try { return localStorage.getItem('pm_show_atrx') !== '0'; } catch(_) { return true; } })(),
-  showEma9: false,
+  showEma9: true,
   showEma21: true,
   showSma50: true,
   showMa200: false,
-  showPattern: false,
+  showPattern: true,
   posFilt: 'all',
   posView: 'lot',
   secMode: 'all',
