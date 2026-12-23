@@ -1718,7 +1718,7 @@
 </div>
 
 <script>
-const BUILD_REV = '466-wl-sync-stage2-fix';
+const BUILD_REV = '467-freeze-final-ui-rmv';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -1728,6 +1728,11 @@ const STATE = {
   tf: '3M',
   isLog: true,
   showAtrx: (() => { try { return localStorage.getItem('pm_show_atrx') !== '0'; } catch(_) { return true; } })(),
+  showEma9: false,
+  showEma21: true,
+  showSma50: true,
+  showMa200: false,
+  showPattern: false,
   posFilt: 'all',
   posView: 'lot',
   secMode: 'all',
@@ -5526,24 +5531,10 @@ function mountTv() {
       const wTr = trs.slice(-21);
       atr21Val = (wTr.reduce((a, b) => a + b, 0) / wTr.length) / _lastB.close * 100;
     }
-    let crVal = (ch.cr_pct != null && isFinite(Number(ch.cr_pct))) ? Number(ch.cr_pct) : null;
-    if (crVal == null && _lastB) {
-      const hi = Number(_lastB.high), lo = Number(_lastB.low), cl = Number(_lastB.close);
-      crVal = hi === lo ? 50.0 : ((cl - lo) / (hi - lo)) * 100;
-    }
-    let slpVal = (ch.sma50_slope_10d != null && isFinite(Number(ch.sma50_slope_10d))) ? Number(ch.sma50_slope_10d) : null;
-    if (slpVal == null && _n >= 60) {
-      const s50Now = _lastB && _lastB.sma50 != null ? Number(_lastB.sma50) : allBars.slice(-50).reduce((a, b) => a + Number(b.close), 0) / 50;
-      const b10 = allBars[_n - 11];
-      const s50Prev = b10 && b10.sma50 != null ? Number(b10.sma50) : allBars.slice(_n - 60, _n - 10).reduce((a, b) => a + Number(b.close), 0) / 50;
-      if (s50Prev > 0) slpVal = (s50Now / s50Prev - 1) * 100;
-    }
-    let base20Val = (ch.base20_depth_pct != null && isFinite(Number(ch.base20_depth_pct))) ? Number(ch.base20_depth_pct) : null;
-    if (base20Val == null && _n >= 5) {
-      const w20 = allBars.slice(-20);
-      const maxH = Math.max(...w20.map(b => Number(b.high)));
-      const minL = Math.min(...w20.map(b => Number(b.low)));
-      if (maxH > 0) base20Val = (maxH - minL) / maxH * 100;
+    let rmv5Val = (ch.rmv5 != null && isFinite(Number(ch.rmv5))) ? Number(ch.rmv5) : null;
+    if (rmv5Val == null && _n >= 5) {
+      const rngs5 = allBars.slice(-5).filter(b => Number(b.close) > 0).map(b => (Number(b.high) - Number(b.low)) / Number(b.close) * 100);
+      if (rngs5.length) rmv5Val = rngs5.reduce((a, b) => a + b, 0) / rngs5.length;
     }
     let rsv = (ch.rs_vs_21ma && typeof ch.rs_vs_21ma.above === 'boolean') ? ch.rs_vs_21ma : null;
     if (!rsv) {
@@ -5556,27 +5547,16 @@ function mountTv() {
       }
     }
     const mTags = [];
-    if (atr21Val != null && isFinite(atr21Val)) mTags.push(`<span class="ch-micro-tag"><span>ATR21</span><strong style="color:#38bdf8">${atr21Val.toFixed(1)}%</strong></span>`);
-    if (crVal != null && isFinite(crVal)) {
-      mTags.push(`<span class="ch-micro-tag"><span>日內位置</span><strong style="color:${crVal>=60?'#34d39f':(crVal<=30?'#ff6b81':'#e2e8f0')}">${crVal.toFixed(0)}%</strong></span>`);
+    if (atr21Val != null && isFinite(atr21Val)) {
+      mTags.push(`<span class="ch-micro-tag"><span>ATR21</span><strong style="color:#38bdf8">${atr21Val.toFixed(1)}%</strong></span>`);
     }
-    if (slpVal != null && isFinite(slpVal)) {
-      mTags.push(`<span class="ch-micro-tag"><span>50S斜率</span><strong style="color:${slpVal>0?'#34d39f':(slpVal<0?'#ff6b81':'#e2e8f0')}">${slpVal>0?'+':''}${slpVal.toFixed(1)}%</strong></span>`);
-    }
-    if (base20Val != null && isFinite(base20Val)) {
-      mTags.push(`<span class="ch-micro-tag"><span>基底20日</span><strong style="color:#f59e0b">-${Math.abs(base20Val).toFixed(1)}%</strong></span>`);
+    if (rmv5Val != null && isFinite(rmv5Val)) {
+      const rmvCol = rmv5Val < 8 ? '#34d39f' : '#e2e8f0';
+      mTags.push(`<span class="ch-micro-tag" title="5日相對量測波動度（&lt; 8 為極致壓縮）"><span>RMV5</span><strong style="color:${rmvCol}">${rmv5Val.toFixed(2)}</strong></span>`);
     }
     if (rsv && typeof rsv.above === 'boolean') {
-      const distStr = (rsv.dist_pct != null && isFinite(Number(rsv.dist_pct))) ? `${Number(rsv.dist_pct)>=0?'+':''}${Number(rsv.dist_pct).toFixed(1)}%` : (rsv.above ? '> 21MA' : '< 21MA');
+      const distStr = (rsv.dist_pct != null && isFinite(Number(rsv.dist_pct))) ? `${Number(rsv.dist_pct)>=0?'+':''}${Number(rsv.dist_pct).toFixed(1)}%` : (rsv.above ? '21MA上' : '21MA下');
       mTags.push(`<span class="ch-micro-tag"><span>RS(21)</span><strong style="color:${rsv.above?'#34d39f':'#ff6b81'}">${distStr}</strong></span>`);
-    }
-    const rsArr = Array.isArray(ch.rs) ? ch.rs : [];
-    let lastRsVal = null;
-    for (let i = rsArr.length - 1; i >= 0; i--) {
-      if (rsArr[i] != null && isFinite(Number(rsArr[i]))) { lastRsVal = Number(rsArr[i]); break; }
-    }
-    if (lastRsVal != null) {
-      mTags.push(`<span class="ch-micro-tag" title="相對大盤比值（收盤價 / ^GSPC × 1000，與 RS/SPY 近似）"><span>RS / SPY</span><strong style="color:#34d39f">${lastRsVal.toFixed(2)}</strong></span>`);
     }
     if (mTags.length) {
       microEl.innerHTML = mTags.join('');
