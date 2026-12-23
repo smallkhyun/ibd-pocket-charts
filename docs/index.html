@@ -1718,7 +1718,7 @@
 </div>
 
 <script>
-const BUILD_REV = '464-dual-chart-ui-and-mobile-perf';
+const BUILD_REV = '465-wk-tag-match-daily';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -4154,6 +4154,9 @@ function renderScr() {
               <div class="tv-wk-wrap" id="tvWkWrap">
                 <div class="tv-wk-canvas" id="tvWkCanvas"></div>
                 <div class="tv-wk-hud" id="tvWkHud"><span class="tv-wk-badge">1Y 週線</span></div>
+                <div class="v2-tv-line-tag bp" id="wkBpTag">買點</div>
+                <div class="v2-tv-line-tag addbp" id="wkAddBpTag">加買點</div>
+                <div class="v2-tv-line-tag sl" id="wkSlTag">-7.0%</div>
               </div>
               <div class="tv-dual-split" id="tvDualSplit" title="上下拖曳調整週線／日K比例（連點兩下重設）"><span></span></div>
               <div class="tv-daily-pane" id="tvDailyPane">${dailyWrapHtml}</div>
@@ -5637,9 +5640,52 @@ function mountTv() {
         const bpLinePxWk = (STATE.scrPool === 'pos' && !x.isPending && x.entry > 0) ? x.entry : x.pivot;
         const wkBpLbl = (STATE.scrPool === 'pos' && !x.isPending) ? '均價' : (x.isPending ? '買入' : '買點');
         const wkSlLbl = STATE.scrPool === 'pos' ? 'SL' : (x.pivot > 0 ? ((x.sl/x.pivot - 1)*100).toFixed(1)+'%' : 'SL');
-        if (bpLinePxWk > 0) wCs.createPriceLine({ price:bpLinePxWk, color:'#f8fafc', lineWidth:1, lineStyle:LWC.LineStyle.Dashed, axisLabelVisible:true, title:wkBpLbl });
-        if (STATE.scrPool === 'pos' && !x.isPending && x.addPivot > 0) wCs.createPriceLine({ price:x.addPivot, color:'#f2be68', lineWidth:1, lineStyle:LWC.LineStyle.Dashed, axisLabelVisible:true, title:'加買點' });
-        if (x.sl > 0) wCs.createPriceLine({ price:x.sl, color:'#f472b6', lineWidth:1, lineStyle:LWC.LineStyle.Dashed, axisLabelVisible:true, title:wkSlLbl });
+        if (bpLinePxWk > 0) wCs.createPriceLine({ price:bpLinePxWk, color:'#f8fafc', lineWidth:1, lineStyle:LWC.LineStyle.Dashed, axisLabelVisible:true, title:'' });
+        if (STATE.scrPool === 'pos' && !x.isPending && x.addPivot > 0) wCs.createPriceLine({ price:x.addPivot, color:'#f2be68', lineWidth:1, lineStyle:LWC.LineStyle.Dashed, axisLabelVisible:true, title:'' });
+        if (x.sl > 0) wCs.createPriceLine({ price:x.sl, color:'#f472b6', lineWidth:1, lineStyle:LWC.LineStyle.Dashed, axisLabelVisible:true, title:'' });
+        const _wkBpTag = document.getElementById('wkBpTag');
+        const _wkAddTag = document.getElementById('wkAddBpTag');
+        const _wkSlTag = document.getElementById('wkSlTag');
+        const syncWkTags = () => {
+          if (!tvWkChart || !wCs) return;
+          const axW = (tvWkChart.priceScale('right').width && tvWkChart.priceScale('right').width()) || 56;
+          const _wTags = [];
+          const _wMinY = 14, _wMaxY = Math.max(40, wkEl.clientHeight - 36), _wGap = 22;
+          if (_wkBpTag && bpLinePxWk > 0) {
+            _wkBpTag.textContent = wkBpLbl;
+            _wkBpTag.style.right = (axW + 2) + 'px';
+            const y = wCs.priceToCoordinate(bpLinePxWk);
+            if (y != null && y > _wMinY && y < _wMaxY) _wTags.push({ el: _wkBpTag, y });
+            else _wkBpTag.style.display = 'none';
+          } else if (_wkBpTag) _wkBpTag.style.display = 'none';
+          if (_wkAddTag && STATE.scrPool === 'pos' && !x.isPending && x.addPivot > 0) {
+            _wkAddTag.textContent = '加買點';
+            _wkAddTag.style.right = (axW + 2) + 'px';
+            const y = wCs.priceToCoordinate(x.addPivot);
+            if (y != null && y > _wMinY && y < _wMaxY) _wTags.push({ el: _wkAddTag, y });
+            else _wkAddTag.style.display = 'none';
+          } else if (_wkAddTag) _wkAddTag.style.display = 'none';
+          if (_wkSlTag && x.sl > 0) {
+            _wkSlTag.textContent = wkSlLbl;
+            _wkSlTag.style.right = (axW + 2) + 'px';
+            const y = wCs.priceToCoordinate(x.sl);
+            if (y != null && y > _wMinY && y < _wMaxY) _wTags.push({ el: _wkSlTag, y });
+            else _wkSlTag.style.display = 'none';
+          } else if (_wkSlTag) _wkSlTag.style.display = 'none';
+          if (_wTags.length) {
+            _wTags.sort((a, b) => a.y - b.y);
+            for (let i = 1; i < _wTags.length; i++) {
+              if (_wTags[i].y - _wTags[i - 1].y < _wGap) _wTags[i].y = _wTags[i - 1].y + _wGap;
+            }
+            if (_wTags[_wTags.length - 1].y > _wMaxY) {
+              _wTags[_wTags.length - 1].y = _wMaxY;
+              for (let i = _wTags.length - 2; i >= 0; i--) {
+                if (_wTags[i + 1].y - _wTags[i].y < _wGap) _wTags[i].y = Math.max(_wMinY, _wTags[i + 1].y - _wGap);
+              }
+            }
+            _wTags.forEach(t => { t.el.style.top = Math.round(t.y) + 'px'; t.el.style.display = 'block'; });
+          }
+        };
         if (STATE.showSma50 !== false) {
           const sma10Pts = wkBars.filter(b => b.sma10w != null).map(b => ({ time:b.time, value:b.sma10w }));
           if (sma10Pts.length) tvWkChart.addLineSeries({ color:'#f59e0b', lineWidth:2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(sma10Pts);
@@ -5675,6 +5721,9 @@ function mountTv() {
           if (wkPat) { try { drawMsPattern(tvWkChart, allBars, wkBars, true, wkPat); } catch(_) {} }
         }
         tvWkChart.timeScale().setVisibleLogicalRange({ from: -1, to: wkBars.length - 1 + wPad });
+        requestAnimationFrame(syncWkTags);
+        setTimeout(syncWkTags, 80);
+        tvWkChart.timeScale().subscribeVisibleLogicalRangeChange(() => requestAnimationFrame(syncWkTags));
         tvWkChart.subscribeCrosshairMove(param => {
           if (!param || !param.time) { setWkHud(wkLast, wkBars[wkBars.length - 2]); return; }
           const idx = wkByTime.get(param.time);
@@ -5691,6 +5740,7 @@ function mountTv() {
               const pad = calcRightPad(tvWkLastBarCount, nw);
               try { tvWkChart.timeScale().setVisibleLogicalRange({ from: -1, to: tvWkLastBarCount - 1 + pad }); } catch(_) {}
             }
+            requestAnimationFrame(syncWkTags);
           });
           tvWkRo.observe(wkEl);
         }
