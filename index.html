@@ -1718,7 +1718,7 @@
 </div>
 
 <script>
-const BUILD_REV = '482-ema9-pattern-default-on';
+const BUILD_REV = '483-hero-clean-ui';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -6716,10 +6716,10 @@ function renderWar() {
     : '';
   document.getElementById('tab-war').innerHTML = `
     <div class="hero">
-      <div class="hero-top" style="flex-wrap:wrap;gap:6px;"><span class="pill" style="background:rgba(15,23,42,.75);border:1px solid ${dual.ibd.color}88;color:${dual.ibd.color};"><span class="st-dot" style="background:${dual.ibd.color};"></span>IBD官方：${dual.ibd.lbl}</span><span class="pill ${brakeCls}" title="Anti-Tilt 紀律煞車檔位（非總曝險上限）：代表目前允許使用 IBD 燈號額度的比例">${brakeLbl}</span></div>
+      <div class="hero-top" style="flex-wrap:wrap;gap:6px;"><span class="pill" style="background:rgba(15,23,42,.75);border:1px solid ${dual.ibd.color}88;color:${dual.ibd.color};"><span class="st-dot" style="background:${dual.ibd.color};"></span>IBD官方：${dual.ibd.lbl}</span></div>
       <div class="exp-row" title="${capTitle}"><span class="mut" style="font-size:12.5px;">${capLabel}</span><span class="tnum"><span class="exp-val">${expPct.toFixed(1)}%</span> <span class="mut">/ ${capPct.toFixed(0)}%</span></span></div>
       <div class="progress-track"><div class="progress-fill" style="width:${(capPct > 0 ? Math.min(100, expPct / capPct * 100) : 100).toFixed(1)}%"></div></div>
-      <div class="hero-params"><span>單筆 <b class="tnum">${ti.risk}</b></span><span>單日上限 <b class="tnum">${ti.dayExp}</b></span><span>QQQ <b class="tnum ${qqqDist!=null&&qqqDist<0?'dn':'up'}">${qqqDist!=null?fmtPct(qqqDist):'—'}</b> vs 21E</span></div>
+      <div class="hero-params"><span>單筆 <b class="tnum">${ti.risk}</b></span><span>單日上限 <b class="tnum">${ti.dayExp}</b></span></div>
     </div>
     <div class="kpi-grid">
       <div class="kpi-card"><div class="kpi-label">帳戶淨值</div><div class="kpi-num">${fmtM(pf.nav)}</div><div class="kpi-sub up">${fmtPct(pf.total_return_pct)} · 總報酬</div></div>
