@@ -2464,7 +2464,8 @@ async function fetchCfLiveQuotes(isManual) {
   _cfLiveInFlight = true;
   _cfLiveLastFetchTs = Date.now();
   try {
-    const resp = await fetch(`${baseUrl}?symbols=${encodeURIComponent(syms.join(','))}`, { cache: 'no-store' });
+    const cacheSyms = Array.from(new Set(syms.map(s => String(s).trim().toUpperCase()).filter(Boolean))).sort();
+    const resp = await fetch(`${baseUrl}?symbols=${encodeURIComponent(cacheSyms.join(','))}`, { cache: 'no-store' });
     if (!resp.ok) throw new Error('HTTP ' + resp.status);
     const data = await resp.json();
     const quotes = data && (data.quotes || data);
