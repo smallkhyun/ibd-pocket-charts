@@ -439,13 +439,14 @@ class TestTradingEngineV2(unittest.TestCase):
                 "sector": "Tech",
                 "qty": 50,
                 "initial_qty": 50,
-                "entry_price": 100.0,
-                "spot": 105.0,
+                "entry": 100.0,
+                "close": 105.0,
                 "mkt_val": 5250.0,
                 "initial_sl": 93.0,
-                "current_sl": 93.0,
+                "active_sl": 93.0,
+                "heat": 350.0,
                 "is_free_roll": False,
-                "entry_date": "2026-12-10",
+                "open_date": "2026-12-10",
             }],
         }
         regime = {
