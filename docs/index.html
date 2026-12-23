@@ -940,13 +940,23 @@
   .kpi-num { font-size: 19px; font-weight: 900; margin-top: 2px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
   .kpi-sub { font-size: 12px; color: var(--dim); margin-top: 2px; }
   .ftd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .idx-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 11px; }
+  .idx-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 11px; transition: border-color .15s, background .15s; }
+  .idx-card.clickable { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .idx-card.clickable:hover, .idx-card.clickable.open { border-color: rgba(96,165,250,0.45); }
   .idx-head { display: flex; justify-content: space-between; align-items: center; gap: 4px; flex-wrap: wrap; }
   .idx-name { font-size: 13.5px; font-weight: 800; }
   .idx-price { font-size: 18px; font-weight: 900; margin-top: 5px; font-variant-numeric: tabular-nums; }
   .idx-chg { font-size: 12px; color: var(--green); font-weight: 700; margin-top: 1px; }
   .idx-meta { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
-  .idx-meta-row { display: flex; justify-content: space-between; }
+  .idx-meta-row { display: flex; justify-content: space-between; align-items: center; }
+  .idx-dist-caret { display: inline-block; margin-left: 3px; font-size: 10px; color: var(--dim); transition: transform .15s; }
+  .idx-card.open .idx-dist-caret { transform: rotate(180deg); color: var(--blue); }
+  .idx-dist-drawer { margin-top: 7px; padding-top: 7px; border-top: 1px dashed rgba(148,163,184,0.22); display: flex; flex-direction: column; gap: 5px; font-size: 11px; color: var(--muted); }
+  .idx-dist-lbl { font-size: 10.5px; color: var(--dim); }
+  .idx-dist-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .idx-dist-chip { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 5px; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; background: rgba(255,107,129,0.14); color: #ff6b81; border: 1px solid rgba(255,107,129,0.34); }
+  .idx-dist-chip.early { background: rgba(242,190,104,0.16); color: #f2be68; border-color: rgba(242,190,104,0.42); }
+  .idx-dist-chip.none { background: rgba(148,163,184,0.1); color: var(--dim); border-color: rgba(148,163,184,0.2); font-weight: 600; }
   .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; }
   .card-title { font-size: 13.5px; font-weight: 800; }
   .breadth-head { display: flex; align-items: center; gap: 10px; margin: 4px 0 10px; flex-wrap: wrap; }
@@ -5589,6 +5599,11 @@ function buildEventCalendarHtml() {
     </div>
   </div>`;
 }
+function toggleIdxDistDates(sym) {
+  STATE.idxDistOpen = STATE.idxDistOpen || {};
+  STATE.idxDistOpen[sym] = !STATE.idxDistOpen[sym];
+  renderWar();
+}
 function renderWar() {
   const pf = STATE.snap.portfolio, rg = STATE.snap.regime;
   const ti = TIER_MAP[resolveTierKey(rg)] || TIER_MAP.YELLOW_40_60;
@@ -5700,6 +5715,7 @@ function renderWar() {
     </div>
     ${(() => {
       const mftd = (STATE.breadth && STATE.breadth.major_indices_ftd) || {};
+      STATE.idxDistOpen = STATE.idxDistOpen || {};
       const fmtCard = (sym, fallbackClose, fallbackChg) => {
         const d = mftd[sym];
         if (!d) {
@@ -5721,14 +5737,24 @@ function renderWar() {
         const isLiveIdx = Boolean(lqIdx && getUsMarketSession() === 'REGULAR');
         const chgTxt = `${chg>=0?'+':''}${chg.toFixed(2)}% · ${isLiveIdx ? (chg>=0?'盤中漲':'盤中跌') : (chg>=0?'收漲':'收跌')}`;
         const earlyDd = Number(d.early_post_ftd_dist_count || 0);
+        const isOpen = Boolean(STATE.idxDistOpen[sym]);
+        const dist25 = Array.isArray(d.dist_dates_25d) ? d.dist_dates_25d : [];
+        const earlySet = new Set(Array.isArray(d.early_post_ftd_dist_dates) ? d.early_post_ftd_dist_dates : []);
+        const postFtdDates = d.ftd_date ? dist25.filter(dt => String(dt) > String(d.ftd_date)) : [];
+        const drawerHtml = isOpen ? `<div class="idx-dist-drawer">
+          <div class="idx-dist-lbl">滾動 25 日出貨日期（${dist25.length} 日）</div>
+          <div class="idx-dist-chips">${dist25.length ? dist25.map(dt => `<span class="idx-dist-chip${earlySet.has(dt)?' early':''}">${mmdd(dt)}${earlySet.has(dt)?' 早':''}</span>`).join('') : '<span class="idx-dist-chip none">近 25 日無出貨日</span>'}</div>
+          ${(d.status === 'FTD_CONFIRMED' || d.status === 'FTD_UNDER_PRESSURE') && postFtdDates.length ? `<div class="idx-dist-lbl">FTD 後出貨</div><div class="idx-dist-chips">${postFtdDates.map(dt => `<span class="idx-dist-chip${earlySet.has(dt)?' early':''}">${mmdd(dt)}${earlySet.has(dt)?' 早期':''}</span>`).join('')}</div>` : ''}
+        </div>` : '';
         const row1 = (d.status === 'FTD_CONFIRMED' || d.status === 'FTD_UNDER_PRESSURE')
           ? `<div class="idx-meta-row"><span>FTD 後出貨</span><b class="tnum">${d.post_ftd_dist_count ?? 0} 日</b></div>${earlyDd > 0 ? `<div class="idx-meta-row"><span class="amb">⚠ 早期出貨</span><b class="tnum amb">${earlyDd} 日</b></div>` : ''}`
           : `<div class="idx-meta-row"><span>反彈低點</span><b class="tnum">${d.rally_low != null ? Number(d.rally_low).toLocaleString('en-US',{maximumFractionDigits:2}) : '—'}</b></div>`;
-        return `<div class="idx-card">
+        return `<div class="idx-card clickable${isOpen?' open':''}" onclick="toggleIdxDistDates('${sym}')" title="點擊展開／收合出貨日期明細">
           <div class="idx-head"><span class="idx-name">${sym}</span><span class="pill ${pillCls}">${pillTxt}</span></div>
           <div class="idx-price">${dispClose.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
           <div class="idx-chg ${chg>=0?'up':'dn'}">${chgTxt}</div>
-          <div class="idx-meta">${row1}<div class="idx-meta-row"><span>滾動 25 日</span><b class="tnum">${d.dist_count_25d ?? 0} 日</b></div></div>
+          <div class="idx-meta">${row1}<div class="idx-meta-row"><span>滾動 25 日</span><b class="tnum">${d.dist_count_25d ?? 0} 日<span class="idx-dist-caret">▾</span></b></div></div>
+          ${drawerHtml}
         </div>`;
       };
       return `<div class="ftd-grid">${fmtCard('^IXIC','—','—')}${fmtCard('^GSPC','—','—')}</div>`;
