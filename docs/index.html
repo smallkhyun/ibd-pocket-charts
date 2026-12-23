@@ -6857,7 +6857,6 @@ function renderWar() {
     </div>
     ${breadthSummary}
     ${buildMaBreadthCardHtml()}
-    ${buildBreakoutBreadthCardHtml()}
     <div class="card">
       <div class="nh-card-head">
         <span class="nh-card-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M8 20v-7"/><path d="M12 20V6"/><path d="M16 20v-10"/></svg>52 週新高與新低（依產業）</span>
@@ -6871,6 +6870,7 @@ function renderWar() {
       <div class="card-head"><span class="card-title">Stage 1–4 市場階段佔比${uniCount !== '—' ? ` <span class="mut tnum" style="font-size:12px;font-weight:600;">（${uniCount} 檔）</span>` : ''}</span><span class="mut" style="font-size:11px;">近 6 日${br && br.as_of ? ' · ' + br.as_of : ''}</span></div>
       ${stHtml}
     </div>
+    ${buildBreakoutBreadthCardHtml()}
     ${buildMomoCardHtml()}`;
 }
 
