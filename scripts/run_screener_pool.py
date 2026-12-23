@@ -403,6 +403,49 @@ def _calc_5w_base_bp(highs: list[float], lows: list[float], closes: list[float])
     return round(best_h, 2)
 
 
+def _compute_pine_v6_pp(
+    opens: list[float],
+    closes: list[float],
+    vols: list[float],
+    pp_len: int = 10,
+    pp_cooldown: int = 9,
+) -> tuple[bool, int | None]:
+    """1:1 match with Task 05 Pine Script v6 (X CANSLIM 18.1.0) Pocket Pivot state machine.
+
+    Rules:
+      - bar_index > 100 (requires >= 102 bars; scans t in 101..n-1)
+      - up_day: close[t] > open[t] and close[t] > close[t-1]
+      - cooldown: (t - last_pp_idx) > pp_cooldown (default 9, i.e. >= 10 bars apart)
+      - volume: scan back i=1..min(50, t-1) for the most recent pp_len (10) down-days
+        (close[idx] < close[idx-1]); vols[t] must strictly exceed ALL 10 down-days.
+    Returns (pp_pass_today, bars_since_last_pp).
+    """
+    n = min(len(opens), len(closes), len(vols))
+    if n <= 101:
+        return False, None
+    last_pp_idx = -10**9
+    for t in range(101, n):
+        up_day = (closes[t] > opens[t]) and (closes[t] > closes[t - 1])
+        if up_day and (t - last_pp_idx) > pp_cooldown:
+            pp_vol1 = 0
+            max_i = min(50, t - 1)
+            for i in range(1, max_i + 1):
+                idx = t - i
+                if closes[idx] < closes[idx - 1]:
+                    if vols[t] > vols[idx]:
+                        pp_vol1 += 1
+                        if pp_vol1 >= pp_len:
+                            break
+                    else:
+                        break
+            if pp_vol1 == pp_len:
+                last_pp_idx = t
+    if last_pp_idx < 0:
+        return False, None
+    bars_since = (n - 1) - last_pp_idx
+    return (bars_since == 0), bars_since
+
+
 def _calc_struct_sl(lows: list[float], ema21: list[float], sma50: list[float | None], bp: float) -> float:
     hard = bp * 0.93
     ceil_sl = bp * 0.985
@@ -719,8 +762,8 @@ def main() -> None:
                     vol_fps.append("HVE")
                 elif len(vols) >= 22 and vols[-1] >= max(vols[-22:-1]) * 0.999 and cl >= closes[-2]:
                     vol_fps.append("HV1")
-                down_vols_10 = [vols[i] for i in range(-11, -1) if closes[i] < closes[i - 1]]
-                if down_vols_10 and vols[-1] > max(down_vols_10) and cl > closes[-2]:
+                pp_pass, bars_since_pp = _compute_pine_v6_pp(opens, closes, vols)
+                if pp_pass:
                     vol_fps.append("Pocket Pivot")
 
                 chg_1d = round((cl / closes[-2] - 1.0) * 100.0, 2) if len(closes) >= 2 and closes[-2] > 0 else 0.0
@@ -780,6 +823,8 @@ def main() -> None:
                     "base_depth_pct": base_depth_pct,
                     "rmv_5": rmv_5,
                     "volume_footprints": vol_fps,
+                    "pp_pass": pp_pass,
+                    "bars_since_pp": bars_since_pp,
                     "mm_7": mm_7,
                     "vcp_valid": vcp_valid,
                     "vcp_score": vcp_score,
@@ -927,6 +972,8 @@ def main() -> None:
             "base_depth_pct": r.get("base_depth_pct"),
             "rmv_5": r.get("rmv_5"),
             "volume_footprints": r.get("volume_footprints") or [],
+            "pp_pass": bool(r.get("pp_pass")),
+            "bars_since_pp": r.get("bars_since_pp"),
             "pyramid_plan": pyramid_plan,
             "t5_blackout": t5_blackout,
             "passed_12_rules": len(fails) == 0,
