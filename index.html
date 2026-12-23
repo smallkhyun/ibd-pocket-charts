@@ -1718,7 +1718,7 @@
 </div>
 
 <script>
-const BUILD_REV = '472-fix-pan-snapback';
+const BUILD_REV = '473-fix-rsnh-static-idx';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -2354,6 +2354,7 @@ function applyLiveQuotesToState(quotes, sess) {
       const chFresh = Boolean(isReg || (q.date && (!chRefDate || String(q.date) >= chRefDate)));
       if (!chFresh) return;
       if (!ch._staticLastDate && last[0]) ch._staticLastDate = String(last[0]);
+      if (ch._staticLastIdx == null) ch._staticLastIdx = ch.ohlc.length - 1;
       const qv = Number(q.volume) > 0 ? Number(q.volume) : Number(last[5] || 0);
       if (q.date && String(q.date) > last[0]) {
         ch.ohlc.push([q.date, qo, qh, ql, px, Number(q.volume || 0)]);
@@ -3113,7 +3114,7 @@ function getChartLatestRsDot(sym, fallbackDot) {
   const s = String(sym || '').trim().toUpperCase();
   const ch = ((STATE.wc && STATE.wc.charts) || {})[s] || ((STATE.tmlCharts || {})[s]);
   if (ch && Array.isArray(ch.ohlc) && ch.ohlc.length && Array.isArray(ch.rs_dots)) {
-    const lastIdx = ch.ohlc.length - 1;
+    const lastIdx = ch._staticLastIdx != null ? ch._staticLastIdx : (ch.ohlc.length - 1);
     const hit = ch.rs_dots.find(d => Array.isArray(d) && d[0] === lastIdx);
     return hit ? (hit[1] === 2 ? 'RSNHBP' : (hit[1] === 1 ? 'RSNH' : 'NONE')) : 'NONE';
   }
@@ -3592,7 +3593,7 @@ function getScrRows() {
       const sym = r.symbol || r.ticker || '';
       if (!sym) continue;
       const secZh = lookupZhInd4(sym, r.sector);
-      const dot = getChartLatestRsDot(sym, r.rs_dot_label);
+      const dot = (typeof r.rs_dot_label === 'string' && r.rs_dot_label.trim() !== '') ? r.rs_dot_label.trim().toUpperCase() : getChartLatestRsDot(sym, r.rs_dot_label);
       const distBp = r.dist_to_bp_pct != null ? Number(r.dist_to_bp_pct) : (r.auto_dist_pct != null ? Number(r.auto_dist_pct) : null);
       if (pfMode === 'pass12' && !r.passed_12_rules) continue;
       if (pfMode === 'zone' && (distBp == null || distBp < -5 || distBp > 2)) continue;
@@ -3906,7 +3907,7 @@ function renderScr() {
     if (explicitDot === 'RSNH') return '<i class="rs-dot nh" title="RSNH"></i>';
     const ch = ((STATE.wc && STATE.wc.charts) || {})[sym] || ((STATE.tmlCharts || {})[sym]);
     if (!ch || !ch.ohlc || !ch.ohlc.length || !Array.isArray(ch.rs_dots)) return '';
-    const lastIdx = ch.ohlc.length - 1;
+    const lastIdx = ch._staticLastIdx != null ? ch._staticLastIdx : (ch.ohlc.length - 1);
     const hit = ch.rs_dots.find(d => Array.isArray(d) && d[0] === lastIdx);
     if (!hit) return '';
     if (hit[1] === 2) return '<i class="rs-dot bp" title="RSNHBP"></i>';
