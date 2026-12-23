@@ -2,7 +2,9 @@ name: Daily 07A Pipeline (Breadth, Charts, Fundamentals, Alerts & Gates)
 
 on:
   schedule:
-    # Tue-Sat 00:15 UTC = 07:15 UTC+7 (single writer for breadth, charts, MOMO, TML, pool & Excel after 06:45 07A ingest)
+    # Mon-Fri 21:15 UTC = Tue-Sat 04:15 UTC+7 (15 min after US EST close — fastest EOD site update via spark EOD close auto-heal)
+    - cron: '15 21 * * 1-5'
+    # Tue-Sat 00:15 UTC = 07:15 UTC+7 (follow-up sync after 06:45 07A private sheet ingest)
     - cron: '15 0 * * 2-6'
   workflow_dispatch:
 

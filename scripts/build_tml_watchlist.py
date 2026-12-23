@@ -714,6 +714,11 @@ def _fetch_missing_charts(symbols: list[str], existing: dict[str, Any]) -> dict[
         df = yf.download(dl_list, period="1y", interval="1d", group_by="ticker", auto_adjust=False, progress=False, threads=True)
     except Exception:
         return {}
+    try:
+        from scripts.yf_eod_patch import patch_yf_eod_close
+    except ImportError:
+        from yf_eod_patch import patch_yf_eod_close
+    df = patch_yf_eod_close(df, dl_list)
 
     def _get_sym_df(sym: str):
         try:

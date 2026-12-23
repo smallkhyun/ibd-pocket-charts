@@ -373,6 +373,11 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
 
         if df is None or df.empty:
             continue
+        try:
+            from scripts.yf_eod_patch import patch_yf_eod_close
+        except ImportError:
+            from yf_eod_patch import patch_yf_eod_close
+        df = patch_yf_eod_close(df, batch)
 
         for sym in batch:
             try:
@@ -674,6 +679,11 @@ def compute_market_regime_state(yf_module=None) -> dict:
             df = yf_module.download(sym, period="8mo", interval="1d", auto_adjust=False, progress=False)
             if df is None or df.empty:
                 continue
+            try:
+                from scripts.yf_eod_patch import patch_yf_eod_close
+            except ImportError:
+                from yf_eod_patch import patch_yf_eod_close
+            df = patch_yf_eod_close(df, sym)
             def _col(name: str) -> list[float]:
                 s = df[name]
                 if hasattr(s, "ndim") and getattr(s, "ndim", 1) > 1:

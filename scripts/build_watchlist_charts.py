@@ -338,6 +338,11 @@ def main() -> None:
         df = yf.download(batch, period="15mo", interval="1d", auto_adjust=False, group_by="ticker", threads=True, progress=False)
         if df is None or df.empty:
             continue
+        try:
+            from scripts.yf_eod_patch import patch_yf_eod_close
+        except ImportError:
+            from yf_eod_patch import patch_yf_eod_close
+        df = patch_yf_eod_close(df, batch)
         for sym in batch:
             try:
                 sub = df[sym] if len(batch) > 1 else df
