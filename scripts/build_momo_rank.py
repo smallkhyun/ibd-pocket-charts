@@ -19,6 +19,7 @@ import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 REPO = Path(__file__).resolve().parent.parent
 OUT_PATHS = [REPO / "data/momo_rank.json", REPO / "docs/data/momo_rank.json"]
@@ -185,14 +186,20 @@ def main() -> None:
     if not items:
         print("MOMO RANK WARN: empty rows returned; keeping existing JSON.")
         return
-    as_of = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    as_of = datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
     # Track day-over-day lamp delta (▲+1 / ▼-1) by comparing against previous day's snapshot
     prev_ranks: dict[str, int] = {}
     if OUT_PATHS[0].exists():
         try:
             old = json.loads(OUT_PATHS[0].read_text(encoding="utf-8"))
             if old.get("as_of_date") and old.get("as_of_date") != as_of:
-                prev_ranks = {str(x["ticker"]): int(x.get("rank", 0)) for x in (old.get("items") or []) if x.get("ticker")}
+                for x in (old.get("items") or []):
+                    rk = int(x.get("rank", 0))
+                    if x.get("ticker"):
+                        prev_ranks[str(x["ticker"])] = rk
+                    for alt_tk in (x.get("alt_tickers") or []):
+                        if alt_tk:
+                            prev_ranks[str(alt_tk)] = rk
             elif isinstance(old.get("prev_ranks"), dict):
                 prev_ranks = {str(k): int(v) for k, v in old["prev_ranks"].items()}
         except Exception:

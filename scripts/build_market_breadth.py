@@ -561,7 +561,35 @@ def _compute_index_dist_and_ftd(closes: list[float], highs: list[float], lows: l
             "ftd_gain_pct": None, "ftd_quality": None, "ftd_low_intact": None,
         }
 
+    # Rally day count & latest FTD (look back up to 90 bars) — compute first so IBD FTD resets distribution count
+    lb_start = max(1, n - 90)
+    swing_low = closes[lb_start]
+    swing_low_idx = lb_start
+    latest_ftd_idx = None
+    ftd_gain_pct = None
+    ftd_low = None
+    rally_day = 0
+    for i in range(lb_start, n):
+        if lows[i] < swing_low:
+            swing_low = lows[i]
+            swing_low_idx = i
+            rally_day = 0
+        else:
+            if closes[i] > closes[i - 1] or rally_day > 0:
+                rally_day += 1
+            if rally_day >= 4 and closes[i - 1] > 0:
+                g = (closes[i] / closes[i - 1] - 1.0) * 100.0
+                if g >= 1.25 and vols[i] > vols[i - 1]:
+                    latest_ftd_idx = i
+                    ftd_gain_pct = round(g, 2)
+                    ftd_low = lows[i]
+    ftd_low_intact = bool(closes[-1] >= ftd_low) if ftd_low is not None else None
+    ftd_quality = ("HIGH_CONVICTION" if (ftd_gain_pct is not None and ftd_gain_pct >= 1.75) else ("VALID" if (ftd_gain_pct is not None and ftd_gain_pct >= 1.25) else None))
+
+    # IBD official rule: a confirmed FTD resets distribution day count to 0 (only count post-FTD distribution days)
     start_i = max(1, n - 25)
+    if latest_ftd_idx is not None and ftd_low_intact:
+        start_i = max(start_i, latest_ftd_idx + 1)
     raw_dist: list[tuple[int, str, float]] = []
     stalling_dates: list[str] = []
     for i in range(start_i, n):
@@ -593,31 +621,6 @@ def _compute_index_dist_and_ftd(closes: list[float], highs: list[float], lows: l
 
     # Nearest rolling 25d expiry (trading days remaining before oldest active dist day drops out)
     nearest_expiry_days = (dist_indices[0] + 25 - (n - 1)) if dist_indices else None
-
-    # Rally day count & latest FTD (look back up to 90 bars)
-    lb_start = max(1, n - 90)
-    swing_low = closes[lb_start]
-    swing_low_idx = lb_start
-    latest_ftd_idx = None
-    ftd_gain_pct = None
-    ftd_low = None
-    rally_day = 0
-    for i in range(lb_start, n):
-        if lows[i] < swing_low:
-            swing_low = lows[i]
-            swing_low_idx = i
-            rally_day = 0
-        else:
-            if closes[i] > closes[i - 1] or rally_day > 0:
-                rally_day += 1
-            if rally_day >= 4 and closes[i - 1] > 0:
-                g = (closes[i] / closes[i - 1] - 1.0) * 100.0
-                if g >= 1.25 and vols[i] > vols[i - 1]:
-                    latest_ftd_idx = i
-                    ftd_gain_pct = round(g, 2)
-                    ftd_low = lows[i]
-    ftd_low_intact = bool(closes[-1] >= ftd_low) if ftd_low is not None else None
-    ftd_quality = ("HIGH_CONVICTION" if (ftd_gain_pct is not None and ftd_gain_pct >= 1.75) else ("VALID" if (ftd_gain_pct is not None and ftd_gain_pct >= 1.25) else None))
     return {
         "close": round(closes[-1], 2),
         "dist_count_25d": len(dist_dates),

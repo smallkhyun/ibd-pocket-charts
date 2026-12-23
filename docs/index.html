@@ -1020,6 +1020,7 @@
   .momo-badge.res { background: rgba(56,211,159,0.12); color: #6ee7b7; border: 1px solid rgba(56,211,159,0.28); }
   .momo-badge.rise { background: rgba(96,165,250,0.15); color: #93c5fd; border: 1px solid rgba(96,165,250,0.35); }
   .momo-badge.cool { background: rgba(242,190,104,0.14); color: #f2be68; border: 1px solid rgba(242,190,104,0.3); }
+  .momo-badge.flat { background: rgba(148,163,184,0.14); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.3); }
   .momo-badge.fade { background: rgba(255,107,129,0.13); color: #fb7185; border: 1px solid rgba(255,107,129,0.28); }
   .momo-delta { display: inline-flex; align-items: center; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 5px; margin-left: 5px; font-variant-numeric: tabular-nums; }
   .momo-delta.up { background: rgba(56,211,159,0.18); color: #38d39f; }
@@ -1622,7 +1623,7 @@
 </div>
 
 <script>
-const BUILD_REV = '462-hud-chg-2dec';
+const BUILD_REV = '463-momo-brake-dist-fix';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -5402,6 +5403,7 @@ function buildMomoCardHtml() {
     if (x.trend === '共振') return 'res';
     if (x.trend === '↑轉強') return 'rise';
     if (x.trend === '↘降溫') return 'cool';
+    if (x.trend === '持平') return x.rank >= 4 ? 'res' : 'flat';
     return 'fade';
   };
   const rowsHtml = filtered.map(x => {
@@ -5657,13 +5659,15 @@ function renderWar() {
   const dual = getDualRegimeInfo(rg, br);
   const qqqDist = br && br.market_regime_state && br.market_regime_state.qqq && br.market_regime_state.qqq.dist_21e_pct != null
     ? Number(br.market_regime_state.qqq.dist_21e_pct) : null;
-  const brakeLbl = String(rg.brake_mode || '').includes('HALF') ? '減半 50%' : (String(rg.brake_mode || '').includes('HALT') ? '停買 0%' : '正常 100%');
+  const brakeModeStr = String(rg.brake_mode || '');
+  const brakeLbl = brakeModeStr.includes('HALF') ? '煞車：減半 50%' : (brakeModeStr.includes('HALT') ? '煞車：停買 0%' : '煞車：正常 100%');
+  const brakeCls = brakeModeStr.includes('HALF') ? 'pill-amber' : (brakeModeStr.includes('HALT') ? 'pill-red' : 'pill-green');
   const sysPillHtml = dual.sys
     ? `<span class="pill" style="background:rgba(15,23,42,.65);border:1px solid ${dual.sys.color}66;color:${dual.sys.color};"><span class="st-dot" style="background:${dual.sys.color};"></span>系統：${dual.sys.lbl}</span>`
     : '';
   document.getElementById('tab-war').innerHTML = `
     <div class="hero">
-      <div class="hero-top" style="flex-wrap:wrap;gap:6px;"><span class="pill" style="background:rgba(15,23,42,.75);border:1px solid ${dual.ibd.color}88;color:${dual.ibd.color};"><span class="st-dot" style="background:${dual.ibd.color};"></span>IBD官方：${dual.ibd.lbl}</span>${sysPillHtml}<span class="pill pill-green">${brakeLbl}</span></div>
+      <div class="hero-top" style="flex-wrap:wrap;gap:6px;"><span class="pill" style="background:rgba(15,23,42,.75);border:1px solid ${dual.ibd.color}88;color:${dual.ibd.color};"><span class="st-dot" style="background:${dual.ibd.color};"></span>IBD官方：${dual.ibd.lbl}</span>${sysPillHtml}<span class="pill ${brakeCls}" title="Anti-Tilt 紀律煞車檔位（非總曝險上限）：代表目前允許使用 IBD 燈號額度的比例">${brakeLbl}</span></div>
       <div class="exp-row"><span class="mut" style="font-size:12.5px;">持股曝險（依 IBD 官方上限）</span><span class="tnum"><span class="exp-val">${expPct.toFixed(1)}%</span> <span class="mut">/ ${capPct.toFixed(0)}%</span></span></div>
       <div class="progress-track"><div class="progress-fill" style="width:${Math.min(100,expPct/capPct*100).toFixed(1)}%"></div></div>
       <div class="hero-params"><span>單筆 <b class="tnum">${ti.risk}</b></span><span>單日上限 <b class="tnum">${ti.dayExp}</b></span><span>QQQ <b class="tnum ${qqqDist!=null&&qqqDist<0?'dn':'up'}">${qqqDist!=null?fmtPct(qqqDist):'—'}</b> vs 21E</span></div>
