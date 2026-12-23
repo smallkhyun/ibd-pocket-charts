@@ -94,6 +94,10 @@ jobs:
                     data/tml_watchlist.json docs/data/tml_watchlist.json \
                     data/tml_charts.json docs/data/tml_charts.json
             git commit -m "chore(07a): update daily breadth, charts, fundamentals, alerts, and candidates"
-            git pull --rebase origin main
-            git push
+            for attempt in 1 2 3; do
+              git pull --rebase origin main && git push && break
+              echo "git push attempt $attempt failed; retrying in $((attempt * 15))s..."
+              sleep $((attempt * 15))
+              if [ "$attempt" -eq 3 ]; then exit 1; fi
+            done
           fi
