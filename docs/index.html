@@ -1718,7 +1718,7 @@
 </div>
 
 <script>
-const BUILD_REV = '474-fix-live-pan-snapback';
+const BUILD_REV = '475-chg-sort-no-ext';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -3676,33 +3676,12 @@ function toggleScrRsMode() {
   STATE.scrRsMode = next;
   renderScr();
 }
-function hasExtQuotes() {
-  const s = getUsMarketSession();
-  return s === 'PRE' || s === 'POST' || Object.keys(STATE.liveExt || {}).length > 0;
-}
-function getExtSortLabel() {
-  return getUsMarketSession() === 'POST' ? '盤後' : '盤前';
-}
 function cycleScrSort(k) {
   if (!Array.isArray(STATE.scrSorts)) STATE.scrSorts = [];
-  if (k === 'chg' && hasExtQuotes()) {
-    const eIdx = STATE.scrSorts.findIndex(s => s.key === 'ext');
-    const cIdx = STATE.scrSorts.findIndex(s => s.key === 'chg');
-    if (eIdx !== -1) {
-      if (STATE.scrSorts[eIdx].dir === -1) STATE.scrSorts[eIdx].dir = 1;
-      else STATE.scrSorts[eIdx] = { key: 'chg', dir: -1 };
-    } else if (cIdx !== -1) {
-      if (STATE.scrSorts[cIdx].dir === -1) STATE.scrSorts[cIdx].dir = 1;
-      else STATE.scrSorts.splice(cIdx, 1);
-    } else {
-      STATE.scrSorts.push({ key: 'ext', dir: -1 });
-    }
-  } else {
-    const idx = STATE.scrSorts.findIndex(s => s.key === k);
-    if (idx === -1) STATE.scrSorts.push({ key: k, dir: -1 });
-    else if (STATE.scrSorts[idx].dir === -1) STATE.scrSorts[idx].dir = 1;
-    else STATE.scrSorts.splice(idx, 1);
-  }
+  const idx = STATE.scrSorts.findIndex(s => s.key === k);
+  if (idx === -1) STATE.scrSorts.push({ key: k, dir: -1 });
+  else if (STATE.scrSorts[idx].dir === -1) STATE.scrSorts[idx].dir = 1;
+  else STATE.scrSorts.splice(idx, 1);
   STATE.scrSortKey = STATE.scrSorts.length ? STATE.scrSorts[0].key : '';
   STATE.scrSortDir = STATE.scrSorts.length ? STATE.scrSorts[0].dir : 0;
   renderScr();
@@ -3735,10 +3714,6 @@ function sortScrRows(rows) {
     : (STATE.scrSortKey ? [{ key: STATE.scrSortKey, dir: STATE.scrSortDir || -1 }] : []);
   if (!sorts.length) return rows;
   const getVal = (row, key) => {
-    if (key === 'ext') {
-      const ex = getExtQuote(row.sym);
-      return ex ? ex.extChgPct : null;
-    }
     const lq = (key === 'chg' || key === 'dist') ? getLiveRegQuote(row.sym) : null;
     if (key === 'chg' && lq && lq.chgPct != null && isFinite(Number(lq.chgPct))) {
       return Number(lq.chgPct);
@@ -3870,7 +3845,7 @@ function onPoolSearch(val) {
   const hasSort = (Array.isArray(STATE.scrSorts) && STATE.scrSorts.length) || STATE.scrSortKey;
   const sortBanner = hasSort ? (() => {
     const sorts = (Array.isArray(STATE.scrSorts) && STATE.scrSorts.length) ? STATE.scrSorts : [{ key: STATE.scrSortKey, dir: STATE.scrSortDir || -1 }];
-    const lblMap = { rs1m:'RS(1M)', rs:'RS(12M)', ext:getExtSortLabel()+'漲跌', chg:'漲跌幅', dist:'距買點' };
+    const lblMap = { rs1m:'RS(1M)', rs:'RS(12M)', chg:'漲跌幅', dist:'距買點' };
     const desc = sorts.map(s => `${lblMap[s.key]||s.key} ${s.dir===-1?'▼':'▲'}`).join(' → ');
     return `<div class="grp-bar sort"><span>依 ${desc}<button type="button" class="sort-clr-btn" onclick="clearScrSort()">重設</button></span><span>${rows.length} 檔</span></div>`;
   })() : '';
@@ -4032,13 +4007,13 @@ function renderScr() {
               <button type="button" class="pool-pill ${STATE.poolFilter==='s'?'active':''}" onclick="setPoolFilter('s')" title="Finviz 篩選網址名單">S</button>
             </div>
           </div>` : ''}
-          <div class="thead"><div class="th-sym-wrap"><span class="th-sym-l"><span>代號</span><button type="button" class="th-sort rs12-btn ${getScrSortItem('rs')?'on':''}" onclick="cycleScrSort('rs')" title="依 RS(12M) 排序；可與 1M 同時複合排序">12M${scrSortArr('rs')}</button><button type="button" class="th-sort rs1m-btn ${getScrSortItem('rs1m')?'on':''}" onclick="cycleScrSort('rs1m')" title="依 RS(1M) 排序；可與 12M 同時複合排序">1M${scrSortArr('rs1m')}</button></span><button type="button" class="spark-sw${STATE.sparkMode==='1D'?' d1':''}" onclick="toggleSparkMode()" title="切換小線圖區間 2M / 1M / 1D 當日分時">${STATE.sparkMode==='1D'?'1D線':(STATE.sparkMode==='1M'?'1M線':'2M線')}</button></div><span class="r">現價</span><button type="button" class="th-sort r ${getScrSortItem('ext')||getScrSortItem('chg')?'on':''}" onclick="cycleScrSort('chg')" title="盤前/盤後優先依盤前/盤後漲跌排序，再切換收盤漲跌">${getScrSortItem('ext')?`${getExtSortLabel()} ${scrSortArr('ext')}`:`漲跌 ${scrSortArr('chg')}`}</button><button type="button" class="th-sort r ${getScrSortItem('dist')?'on':''}" onclick="cycleScrSort('dist')">距買點 ${scrSortArr('dist')}</button></div>
+          <div class="thead"><div class="th-sym-wrap"><span class="th-sym-l"><span>代號</span><button type="button" class="th-sort rs12-btn ${getScrSortItem('rs')?'on':''}" onclick="cycleScrSort('rs')" title="依 RS(12M) 排序；可與 1M 同時複合排序">12M${scrSortArr('rs')}</button><button type="button" class="th-sort rs1m-btn ${getScrSortItem('rs1m')?'on':''}" onclick="cycleScrSort('rs1m')" title="依 RS(1M) 排序；可與 12M 同時複合排序">1M${scrSortArr('rs1m')}</button></span><button type="button" class="spark-sw${STATE.sparkMode==='1D'?' d1':''}" onclick="toggleSparkMode()" title="切換小線圖區間 2M / 1M / 1D 當日分時">${STATE.sparkMode==='1D'?'1D線':(STATE.sparkMode==='1M'?'1M線':'2M線')}</button></div><span class="r">現價</span><button type="button" class="th-sort r ${getScrSortItem('chg')?'on':''}" onclick="cycleScrSort('chg')" title="依漲跌幅排序">漲跌 ${scrSortArr('chg')}</button><button type="button" class="th-sort r ${getScrSortItem('dist')?'on':''}" onclick="cycleScrSort('dist')">距買點 ${scrSortArr('dist')}</button></div>
           <div class="tbl-scroll" id="scrTblScroll">
             ${(() => {
               const hasSort = (Array.isArray(STATE.scrSorts) && STATE.scrSorts.length) || STATE.scrSortKey;
               const sortBanner = hasSort ? (() => {
                 const sorts = (Array.isArray(STATE.scrSorts) && STATE.scrSorts.length) ? STATE.scrSorts : [{ key: STATE.scrSortKey, dir: STATE.scrSortDir || -1 }];
-                const lblMap = { rs1m:'RS(1M)', rs:'RS(12M)', ext:getExtSortLabel()+'漲跌', chg:'漲跌幅', dist:'距買點' };
+                const lblMap = { rs1m:'RS(1M)', rs:'RS(12M)', chg:'漲跌幅', dist:'距買點' };
                 const desc = sorts.map(s => `${lblMap[s.key]||s.key} ${s.dir===-1?'▼':'▲'}`).join(' → ');
                 return `<div class="grp-bar sort"><span>依 ${desc}<button type="button" class="sort-clr-btn" onclick="clearScrSort()">重設</button></span><span>${rows.length} 檔</span></div>`;
               })() : '';
