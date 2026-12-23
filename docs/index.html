@@ -1718,7 +1718,7 @@
 </div>
 
 <script>
-const BUILD_REV = '469-rmv-crisp-dots-fix';
+const BUILD_REV = '470-rmv-dots-removed';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -4115,8 +4115,6 @@ function renderScr() {
           <div class="v2-tv-rs-tip" id="rsTip"></div>
           <div class="v2-tv-atrx-tag" id="atrxTag"></div>
           <div class="v2-tv-vol-badge" id="volBadge"></div>
-          <div id="rmvDotStrip" style="display:none;position:absolute;left:0;right:64px;bottom:29px;height:8px;z-index:4;pointer-events:none;overflow:hidden;"></div>
-          <div id="rmvTip" style="display:none;position:absolute;bottom:42px;left:10px;z-index:7;pointer-events:none;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:4px;background:rgba(9,15,28,0.90);border:1px solid rgba(56,189,248,0.40);color:#eef2f7;font-variant-numeric:tabular-nums;"></div>
           <div class="tv-al-corner">
             <button type="button" class="tv-al-btn on" id="btnAuto" onclick="event.stopPropagation();tvAuto();">A</button>
             <button type="button" class="tv-al-btn ${STATE.isLog?'on':''}" id="btnLog" onclick="event.stopPropagation();tvToggleLog();">L</button>
@@ -5475,8 +5473,6 @@ function mountTv() {
   if (atrxEl) atrxEl.innerHTML = ''; if (atrxHud) atrxHud.innerHTML = ''; if (atrxTbl) atrxTbl.innerHTML = '';
   if (atrxTag) { atrxTag.innerHTML = ''; atrxTag.style.display = 'none'; }
   if (addBpTag) addBpTag.style.display = 'none';
-  const rmvTipEl = document.getElementById('rmvTip'); if (rmvTipEl) rmvTipEl.style.display = 'none';
-  const rmvStripEl = document.getElementById('rmvDotStrip'); if (rmvStripEl) { rmvStripEl.innerHTML = ''; rmvStripEl.style.display = 'none'; }
   bpTag.style.display = slTag.style.display = rsTip.style.display = volBadge.style.display = 'none';
   if (!ch || !ch.ohlc || !ch.ohlc.length) {
     if (atrxWrap) atrxWrap.classList.add('hidden');
@@ -5874,37 +5870,6 @@ function mountTv() {
   const vmPts = viewBars.filter(b => b.volMa50 > 0).map(b => ({ time:b.time, value:b.volMa50 }));
   if (vmPts.length) tvChart.addLineSeries({ color:'#38bdf8', lineWidth:1.2, priceScaleId:'vol', priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(vmPts);
 
-  // Daily-only crisp HTML RMV dot strip (3px semi-transparent for 5..10, 4px solid bright for <5, >=10 none)
-  const syncRmvDots = () => {
-    if (!rmvStripEl) return;
-    if (isWeekly || !_rmvByTime.size || !tvChart) { rmvStripEl.style.display = 'none'; return; }
-    const isMobD = window.innerWidth < 860;
-    const axisW = (tvChart.priceScale('right').width && tvChart.priceScale('right').width()) || (isMobD ? 52 : 62);
-    const vbW = (volBadge && volBadge.style.display !== 'none' && volBadge.offsetWidth) ? (volBadge.offsetWidth + 12) : 0;
-    const rightCut = Math.max(axisW + 4, axisW + vbW);
-    const maxX = Math.max(0, el.clientWidth - rightCut);
-    const tsH = (typeof tvChart.timeScale().height === 'function' && tvChart.timeScale().height() > 0) ? tvChart.timeScale().height() : (isMobD ? 26 : 29);
-    rmvStripEl.style.right = rightCut + 'px';
-    rmvStripEl.style.bottom = (Math.ceil(tsH) + 1) + 'px';
-    let html = '';
-    for (let i = 0; i < viewBars.length; i++) {
-      const rv = _rmvByTime.get(viewBars[i].time);
-      if (rv == null || rv >= 10) continue;
-      const xc = tvChart.timeScale().logicalToCoordinate(i);
-      if (xc == null || xc < 2 || xc > maxX - 3) continue;
-      const d = rv < 5 ? (isMobD ? 3 : 4) : (isMobD ? 2 : 3);
-      const col = rv < 5 ? '#38bdf8' : 'rgba(56,189,248,0.40)';
-      html += `<span style="position:absolute;left:${(xc - d / 2).toFixed(1)}px;top:${Math.round((8 - d) / 2)}px;width:${d}px;height:${d}px;border-radius:50%;background:${col};"></span>`;
-    }
-    rmvStripEl.innerHTML = html;
-    rmvStripEl.style.display = html ? 'block' : 'none';
-  };
-  if (!isWeekly && _rmvByTime.size) {
-    requestAnimationFrame(syncRmvDots);
-    setTimeout(syncRmvDots, 120);
-    tvChart.timeScale().subscribeVisibleLogicalRangeChange(() => requestAnimationFrame(syncRmvDots));
-  }
-
   // MarketSurge Pattern Recognition v2.24 overlay
   const chPat = document.getElementById('chPat');
   const msPat = detectMsPattern(allBars, isWeekly);
@@ -6253,16 +6218,6 @@ function mountTv() {
     atrxChart.subscribeCrosshairMove(param => {
       if (!param || !param.time) { setAtrxHud(lastAtrxObj ? lastAtrxObj.val : null); return; }
       if (atrxByTime && atrxByTime.has(param.time)) setAtrxHud(atrxByTime.get(param.time));
-    const _tipEl = document.getElementById('rmvTip');
-    const _ptKey = typeof param.time === 'string' ? param.time : (param.time && param.time.year ? `${param.time.year}-${String(param.time.month).padStart(2,'0')}-${String(param.time.day).padStart(2,'0')}` : '');
-    if (_tipEl && !isWeekly && _ptKey && _rmvByTime.has(_ptKey)) {
-      const rv = _rmvByTime.get(_ptKey);
-      const rc = rv < 5 ? '#38bdf8' : (rv < 10 ? '#94c5df' : '#94a3b8');
-      _tipEl.innerHTML = `${_rmvMode}: <strong style="color:${rc}">${rv.toFixed(2)}</strong>`;
-      _tipEl.style.display = 'block';
-    } else if (_tipEl) {
-      _tipEl.style.display = 'none';
-    }
     });
     if (typeof ResizeObserver !== 'undefined') {
       atrxRo = new ResizeObserver(() => {
@@ -6373,7 +6328,6 @@ function mountTv() {
         const lv = lastBar ? atrxByTime.get(lastBar.time) : null;
         setAtrxHud(lv != null ? lv : null);
       }
-      if (rmvTipEl) rmvTipEl.style.display = 'none';
       return;
     }
     if (STATE._liveSeries) STATE._liveSeries.hovering = true;
