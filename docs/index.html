@@ -1742,7 +1742,7 @@ const STATE = {
   repScope: 'all', // all | closed
   repSort: { col: 'date', dir: -1 },
   rulQ: '',
-  snap: null, orders: null, wc: null, trades: [], rules: null, breadth: null, fund: {},
+  snap: null, orders: null, wc: null, trades: [], rules: null, breadth: null, breakoutBreadth: null, fund: {},
   poolData: null, poolQuery: '', poolFilter: 'all', scrRsMode: 'rs1m', sparkMode: (function(){ try { const m = localStorage.getItem('pm_spark_mode'); return (m === '1M' || m === '1D') ? m : '2M'; } catch(_) { return '2M'; } })(),
   poolCharts: {}, poolShardsLoaded: {}, poolShardsPending: {},
   customWl: null, customWlRemote: null, actOpenSym: '', liveExt: {}, liveIntraday: {},
@@ -2771,13 +2771,14 @@ function getWebsiteDataChecklist() {
   };
 }
 async function refreshDataChecklist() {
-  const [sn, od, wc, pool, tml, br, momo, pa, ev] = await Promise.all([
+  const [sn, od, wc, pool, tml, br, bb, momo, pa, ev] = await Promise.all([
     fetchJson('data/snapshot.json', STATE.snap),
     fetchJson('data/orders_active.json', STATE.orders),
     fetchJson('data/watchlist_charts.json', STATE.wc),
     fetchJson('data/candidates_today.json', STATE.poolData),
     fetchJson('data/tml_watchlist.json', STATE.tml),
     fetchJson('data/market_breadth.json', STATE.breadth),
+    fetchJson('data/breakout_breadth.json', STATE.breakoutBreadth),
     fetchJson('data/momo_rank.json', STATE.momoRank),
     fetchJson('data/position_alerts.json', STATE.posAlerts),
     fetchJson('data/event_calendar.json', STATE.eventCal),
@@ -2788,6 +2789,7 @@ async function refreshDataChecklist() {
   if (pool) STATE.poolData = pool;
   if (tml) STATE.tml = tml;
   if (br) STATE.breadth = br;
+  if (bb) STATE.breakoutBreadth = bb;
   if (momo) STATE.momoRank = momo;
   if (pa) STATE.posAlerts = pa;
   if (ev) STATE.eventCal = ev;
@@ -6519,6 +6521,106 @@ function buildMaBreadthCardHtml() {
     <div class="ma-wrap">${gHtml}${nhnlHtml}</div>
   </div>`;
 }
+function buildBreakoutBreadthCardHtml() {
+  const bb = STATE.breakoutBreadth;
+  if (!bb) {
+    return `<div class="card">
+      <div class="card-head"><span class="card-title">突破廣度 s5_20（Breakout Breadth）</span><span class="pill pill-dim">待更新</span></div>
+      <div style="font-size:12px;color:var(--dim);padding:6px 0;">尚無突破廣度資料（執行 <code>scripts/build_breakout_breadth.py</code> 或等待每日排程寫入 <code>data/breakout_breadth.json</code>）。</div>
+    </div>`;
+  }
+  const st = String(bb.status || 'INSUFFICIENT_DATA');
+  let stCls = 'pill-amber', stTxt = '資料不足', rateCol = 'var(--amber)';
+  if (st === 'AT_OR_ABOVE_50') { stCls = 'pill-green'; stTxt = '≥ 50% 達標'; rateCol = 'var(--green)'; }
+  else if (st === 'BELOW_50') { stCls = 'pill-red'; stTxt = '< 50% 偏弱'; rateCol = 'var(--red)'; }
+  else if (st === 'DATA_INCOMPLETE') { stCls = 'pill-amber'; stTxt = '資料不完整'; rateCol = 'var(--amber)'; }
+  const ratePct = bb.rate_pct != null ? Number(bb.rate_pct) : null;
+  const prevPct = bb.previous_rate_pct != null ? Number(bb.previous_rate_pct) : null;
+  const chgPp = bb.change_pp != null ? Number(bb.change_pp) : null;
+  const chgCls = chgPp == null ? 'mut' : (chgPp >= 0 ? 'up' : 'dn');
+  const chgTxt = chgPp == null ? '—' : `${chgPp >= 0 ? '+' : ''}${chgPp.toFixed(2)} pp`;
+  const mult = bb.research_multiplier != null ? `${Number(bb.research_multiplier).toFixed(1)}×` : '—';
+  const multCol = bb.research_multiplier === 1 ? 'var(--green)' : (bb.research_multiplier === 0.5 ? 'var(--amber)' : 'var(--muted)');
+  const symCnt = bb.universe && bb.universe.symbol_count ? Number(bb.universe.symbol_count).toLocaleString() : '—';
+  const hist = Array.isArray(bb.history) ? bb.history.filter(h => h && h.rate_pct != null) : [];
+  let chartHtml = '';
+  if (hist.length >= 2) {
+    const W = 640, H = 132, PL = 34, PR = 12, PT = 12, PB = 22;
+    const innerW = W - PL - PR, innerH = H - PT - PB;
+    const vals = hist.map(h => Number(h.rate_pct));
+    const yMin = Math.max(0, Math.floor((Math.min(20, ...vals) - 4) / 10) * 10);
+    const yMax = Math.min(100, Math.ceil((Math.max(60, ...vals) + 4) / 10) * 10);
+    const ySpan = Math.max(10, yMax - yMin);
+    const xOf = i => PL + (hist.length <= 1 ? 0 : (i / (hist.length - 1)) * innerW);
+    const yOf = v => PT + (1 - (v - yMin) / ySpan) * innerH;
+    const pts = hist.map((h, i) => `${xOf(i).toFixed(1)},${yOf(Number(h.rate_pct)).toFixed(1)}`).join(' ');
+    const areaPts = `${PL.toFixed(1)},${(PT + innerH).toFixed(1)} ${pts} ${xOf(hist.length - 1).toFixed(1)},${(PT + innerH).toFixed(1)}`;
+    const lastH = hist[hist.length - 1];
+    const lx = xOf(hist.length - 1), ly = yOf(Number(lastH.rate_pct));
+    const lineCol = Number(lastH.rate_pct) >= 50 ? '#38d39f' : '#ff6b81';
+    const firstDt = String(hist[0].date || '').slice(5).replace('-', '/');
+    const midDt = String(hist[Math.floor(hist.length / 2)].date || '').slice(5).replace('-', '/');
+    const lastDt = String(lastH.date || '').slice(5).replace('-', '/');
+    const yTicks = [yMin, 50, yMax].filter((v, i, a) => v >= yMin && v <= yMax && a.indexOf(v) === i);
+    chartHtml = `<div style="margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;margin-bottom:6px;">
+        <span style="font-weight:700;color:var(--text);">近 ${hist.length} 個交易日滾動勝率</span>
+        <span class="mut tnum" style="font-size:11px;">虛線：50% 門檻</span>
+      </div>
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;overflow:visible;">
+        <defs>
+          <linearGradient id="bbGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${lineCol}" stop-opacity="0.24"/>
+            <stop offset="100%" stop-color="${lineCol}" stop-opacity="0.01"/>
+          </linearGradient>
+        </defs>
+        ${yTicks.map(t => `<line x1="${PL}" y1="${yOf(t).toFixed(1)}" x2="${W - PR}" y2="${yOf(t).toFixed(1)}" stroke="${t === 50 ? 'rgba(242,190,104,0.65)' : 'rgba(148,163,184,0.16)'}" stroke-dasharray="${t === 50 ? '4 4' : 'none'}" stroke-width="${t === 50 ? '1.3' : '1'}"/>
+        <text x="${PL - 6}" y="${(yOf(t) + 3.5).toFixed(1)}" text-anchor="end" fill="#8b9bb4" font-size="10" font-family="ui-monospace,monospace">${t}%</text>`).join('')}
+        <polygon points="${areaPts}" fill="url(#bbGrad)"/>
+        <polyline points="${pts}" fill="none" stroke="${lineCol}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="3.5" fill="${lineCol}" stroke="#0a101b" stroke-width="1.5"/>
+        <text x="${PL}" y="${H - 4}" text-anchor="start" fill="#8b9bb4" font-size="10" font-family="ui-monospace,monospace">${firstDt}</text>
+        <text x="${(PL + W - PR) / 2}" y="${H - 4}" text-anchor="middle" fill="#8b9bb4" font-size="10" font-family="ui-monospace,monospace">${midDt}</text>
+        <text x="${W - PR}" y="${H - 4}" text-anchor="end" fill="#8b9bb4" font-size="10" font-family="ui-monospace,monospace">${lastDt}</text>
+      </svg>
+    </div>`;
+  }
+  const winRange = `${String(bb.window_start || '').slice(5).replace('-', '/')}–${String(bb.window_end || '').slice(5).replace('-', '/')}`;
+  const prevRange = `${String(bb.previous_window_start || '').slice(5).replace('-', '/')}–${String(bb.previous_window_end || '').slice(5).replace('-', '/')}`;
+  const covTxt = bb.universe && bb.universe.coverage_128d_pct != null ? `${Number(bb.universe.coverage_128d_pct).toFixed(2)}%` : '—';
+  return `<div class="card">
+    <div class="card-head" style="flex-wrap:wrap;gap:6px;">
+      <span class="card-title">突破廣度 s5_20 <span class="mut tnum" style="font-size:11.5px;font-weight:600;">（local_pool · ${symCnt} 檔）</span></span>
+      <span style="display:flex;align-items:center;gap:6px;"><span class="pill ${stCls}">${stTxt}</span><span class="mut tnum" style="font-size:11px;">截至 ${bb.data_through || bb.as_of || ''}</span></span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px;">
+      <div style="background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 11px;">
+        <div style="font-size:11px;color:var(--muted);">20 日突破勝率</div>
+        <div class="tnum" style="font-size:20px;font-weight:800;color:${rateCol};margin-top:2px;">${ratePct != null ? ratePct.toFixed(2) + '%' : '—'}</div>
+        <div class="mut tnum" style="font-size:10.5px;margin-top:2px;">${bb.wins ?? 0} 勝 / ${bb.n ?? 0} 筆</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 11px;">
+        <div style="font-size:11px;color:var(--muted);">較前 20 日</div>
+        <div class="tnum ${chgCls}" style="font-size:18px;font-weight:800;margin-top:2px;">${chgTxt}</div>
+        <div class="mut tnum" style="font-size:10.5px;margin-top:2px;">前期 ${prevPct != null ? prevPct.toFixed(2) + '%' : '—'}（${bb.previous_n ?? '—'} 筆）</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 11px;">
+        <div style="font-size:11px;color:var(--muted);">新倉研究乘數</div>
+        <div class="tnum" style="font-size:18px;font-weight:800;color:${multCol};margin-top:2px;">${mult}</div>
+        <div class="mut" style="font-size:10.5px;margin-top:2px;">僅限新倉研究</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 11px;">
+        <div style="font-size:11px;color:var(--muted);">待確認 / 排除</div>
+        <div class="tnum" style="font-size:18px;font-weight:800;color:var(--text);margin-top:2px;">${bb.unconfirmed ?? 0} / ${bb.excluded ?? 0}</div>
+        <div class="mut tnum" style="font-size:10.5px;margin-top:2px;">覆蓋率 ${covTxt}</div>
+      </div>
+    </div>
+    ${chartHtml}
+    <div style="margin-top:8px;font-size:11px;line-height:1.5;color:var(--dim);">
+      <b style="color:var(--muted);">口徑與限制：</b>本區間 ${winRange}、前期 ${prevRange}；嚴格 63 日盤中高點突破、20 日冷卻、T+1 開盤買進、T+5 收盤結算、雙邊各扣 10 bps 成本。50% 為觀察門檻（非損益兩平率，未衡量平均盈虧幅）；<code>s5_20__local_pool</code> 採現有 <code>pool_charts</code> 快照（具存活者偏差），僅供新倉環境參考，不影響既有持倉或 -7% 硬停損。${bb.data_through && bb.as_of && bb.data_through < bb.as_of ? ` 評估基準日 D = ${bb.as_of}（資料截至 ${bb.data_through}）。` : ''}
+    </div>
+  </div>`;
+}
 function buildEventCalendarHtml() {
   const ec = STATE.eventCal;
   const macros = (ec && ec.macro_events) || [];
@@ -6755,6 +6857,7 @@ function renderWar() {
     </div>
     ${breadthSummary}
     ${buildMaBreadthCardHtml()}
+    ${buildBreakoutBreadthCardHtml()}
     <div class="card">
       <div class="nh-card-head">
         <span class="nh-card-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M8 20v-7"/><path d="M12 20V6"/><path d="M16 20v-10"/></svg>52 週新高與新低（依產業）</span>
@@ -8543,7 +8646,7 @@ async function boot() {
   STATE.customWlRemote = null;
   STATE.snap = snap; STATE.basePortfolio = (snap && snap.portfolio) ? JSON.parse(JSON.stringify(snap.portfolio)) : null;
   STATE.orders = orders; STATE.wc = { t1:[], ibd_2w:[], charts:{} }; STATE.tml = tml; STATE.posAlerts = posAlerts;
-  STATE.trades = []; STATE.rules = { chapters:[] }; STATE.breadth = null; STATE.journalDaily = {};
+  STATE.trades = []; STATE.rules = { chapters:[] }; STATE.breadth = null; STATE.breakoutBreadth = null; STATE.journalDaily = {};
   STATE.momoRank = null; STATE.eventCal = null; STATE.tmlCharts = {}; STATE.poolData = { candidates:[] }; STATE.fund = {};
   if (!STATE.snap) return;
   updateHeader(); renderScr(); renderPos(); renderOrd();
@@ -8555,10 +8658,11 @@ async function boot() {
     if (STATE.tab === 'scr') renderScr();
   });
   // Stage 2: start heavy JSONs & cloud watchlist strictly AFTER Stage 1 has painted
-  const [trades, rules, breadth, journalDaily, momoRank, eventCal, tmlChartsObj, poolData, fundObj, wlRemote] = await Promise.all([
+  const [trades, rules, breadth, breakoutBreadth, journalDaily, momoRank, eventCal, tmlChartsObj, poolData, fundObj, wlRemote] = await Promise.all([
     fetchJsonl('data/trades.jsonl'),
     fetchJson('data/rules_chapters.json', { chapters:[] }),
     fetchJson('data/market_breadth.json', null),
+    fetchJson('data/breakout_breadth.json', null),
     fetchJson('data/journal_daily.json', {}),
     fetchJson('data/momo_rank.json', null),
     fetchJson('data/event_calendar.json', null),
@@ -8575,7 +8679,7 @@ async function boot() {
       applyWlRemote(STATE.customWlRemote);
     }
   }
-  STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.journalDaily = journalDaily || {};
+  STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.breakoutBreadth = breakoutBreadth; STATE.journalDaily = journalDaily || {};
   STATE.momoRank = momoRank; STATE.eventCal = eventCal; STATE.tmlCharts = (tmlChartsObj && tmlChartsObj.charts) || {};
   STATE.poolData = poolData; STATE.fund = (fundObj && fundObj.tickers) || {};
   renderWar(); renderCal(); renderRev(); renderRules();

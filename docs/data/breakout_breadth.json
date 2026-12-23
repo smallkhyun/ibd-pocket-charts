@@ -1,0 +1,1124 @@
+{
+  "schema_version": "1.0",
+  "series": "s5_20__local_pool",
+  "as_of": "2026-12-23",
+  "data_through": "2026-12-22",
+  "universe": {
+    "name": "local_pool",
+    "source": "data/pool_charts/A.json..Z.json",
+    "symbol_count": 945,
+    "calendar_sessions": 260,
+    "earliest_session": "2025-12-10",
+    "latest_session": "2026-12-22",
+    "coverage_128d_pct": 99.99,
+    "shard_as_of_hint": "2026-12-22"
+  },
+  "parameters": {
+    "lookback_sessions": 63,
+    "cooldown_sessions": 20,
+    "hold_sessions": 5,
+    "window_sessions": 20,
+    "cost_bps_one_way": 10.0,
+    "min_n": 30,
+    "threshold": 0.5
+  },
+  "window_start": "2026-11-24",
+  "window_end": "2026-12-22",
+  "previous_window_start": "2026-10-27",
+  "previous_window_end": "2026-11-23",
+  "wins": 54,
+  "losses": 115,
+  "n": 169,
+  "excluded": 0,
+  "unconfirmed": 31,
+  "rate": 0.319527,
+  "rate_pct": 31.95,
+  "previous_rate": 0.37884,
+  "previous_rate_pct": 37.88,
+  "previous_n": 293,
+  "change_pp": -5.93,
+  "status": "BELOW_50",
+  "research_multiplier": 0.5,
+  "multiplier_mode": "NEW_ENTRIES_ONLY",
+  "history_insufficient": false,
+  "incomplete_reasons": [],
+  "warnings": [
+    "SURVIVORSHIP_BIAS: local_pool uses current pool_charts constituents (945 US stocks), not a point-in-time historical membership snapshot.",
+    "METHOD_NOTE: 50% threshold is not a break-even rate; average gain/loss sizes are not measured.",
+    "SCOPE_NOTE: research_multiplier applies only to new-entry sizing research, never to existing holdings or hard-stop rules."
+  ],
+  "fetch": {
+    "mode": "local_pool_charts",
+    "failed_symbols": 0,
+    "total_symbols": 945
+  },
+  "provenance": {
+    "script": "scripts/build_breakout_breadth.py",
+    "generated_at_utc": "2026-12-23T16:01:53Z",
+    "methodology_ref": "claude-trading-skills/breakout-breadth-analyzer"
+  },
+  "sample_events": {
+    "wins_latest": [
+      {
+        "sym": "RLAY",
+        "signal": "2026-12-15",
+        "buy": "2026-12-16",
+        "exit": "2026-12-22"
+      },
+      {
+        "sym": "IQMX",
+        "signal": "2026-12-14",
+        "buy": "2026-12-15",
+        "exit": "2026-12-21"
+      },
+      {
+        "sym": "HWM",
+        "signal": "2026-12-14",
+        "buy": "2026-12-15",
+        "exit": "2026-12-21"
+      },
+      {
+        "sym": "MOD",
+        "signal": "2026-12-09",
+        "buy": "2026-12-10",
+        "exit": "2026-12-16"
+      },
+      {
+        "sym": "CSCO",
+        "signal": "2026-12-09",
+        "buy": "2026-12-10",
+        "exit": "2026-12-16"
+      },
+      {
+        "sym": "CPNG",
+        "signal": "2026-12-09",
+        "buy": "2026-12-10",
+        "exit": "2026-12-16"
+      },
+      {
+        "sym": "CASY",
+        "signal": "2026-12-09",
+        "buy": "2026-12-10",
+        "exit": "2026-12-16"
+      },
+      {
+        "sym": "CHTR",
+        "signal": "2026-12-07",
+        "buy": "2026-12-08",
+        "exit": "2026-12-14"
+      }
+    ],
+    "losses_latest": [
+      {
+        "sym": "KOD",
+        "signal": "2026-12-15",
+        "buy": "2026-12-16",
+        "exit": "2026-12-22"
+      },
+      {
+        "sym": "SPHR",
+        "signal": "2026-12-11",
+        "buy": "2026-12-14",
+        "exit": "2026-12-18"
+      },
+      {
+        "sym": "CPA",
+        "signal": "2026-12-11",
+        "buy": "2026-12-14",
+        "exit": "2026-12-18"
+      },
+      {
+        "sym": "ATAT",
+        "signal": "2026-12-11",
+        "buy": "2026-12-14",
+        "exit": "2026-12-18"
+      },
+      {
+        "sym": "TDG",
+        "signal": "2026-12-09",
+        "buy": "2026-12-10",
+        "exit": "2026-12-16"
+      },
+      {
+        "sym": "OC",
+        "signal": "2026-12-09",
+        "buy": "2026-12-10",
+        "exit": "2026-12-16"
+      },
+      {
+        "sym": "ICE",
+        "signal": "2026-12-09",
+        "buy": "2026-12-10",
+        "exit": "2026-12-16"
+      },
+      {
+        "sym": "GE",
+        "signal": "2026-12-09",
+        "buy": "2026-12-10",
+        "exit": "2026-12-16"
+      }
+    ]
+  },
+  "history": [
+    {
+      "date": "2026-07-06",
+      "wins": 154,
+      "n": 323,
+      "excluded": 0,
+      "rate": 0.47678,
+      "rate_pct": 47.68
+    },
+    {
+      "date": "2026-07-07",
+      "wins": 166,
+      "n": 328,
+      "excluded": 0,
+      "rate": 0.506098,
+      "rate_pct": 50.61
+    },
+    {
+      "date": "2026-07-08",
+      "wins": 165,
+      "n": 315,
+      "excluded": 0,
+      "rate": 0.52381,
+      "rate_pct": 52.38
+    },
+    {
+      "date": "2026-07-09",
+      "wins": 171,
+      "n": 321,
+      "excluded": 0,
+      "rate": 0.53271,
+      "rate_pct": 53.27
+    },
+    {
+      "date": "2026-07-10",
+      "wins": 182,
+      "n": 350,
+      "excluded": 0,
+      "rate": 0.52,
+      "rate_pct": 52.0
+    },
+    {
+      "date": "2026-07-13",
+      "wins": 183,
+      "n": 359,
+      "excluded": 0,
+      "rate": 0.509749,
+      "rate_pct": 50.97
+    },
+    {
+      "date": "2026-07-14",
+      "wins": 180,
+      "n": 363,
+      "excluded": 0,
+      "rate": 0.495868,
+      "rate_pct": 49.59
+    },
+    {
+      "date": "2026-07-15",
+      "wins": 180,
+      "n": 366,
+      "excluded": 0,
+      "rate": 0.491803,
+      "rate_pct": 49.18
+    },
+    {
+      "date": "2026-07-16",
+      "wins": 175,
+      "n": 358,
+      "excluded": 0,
+      "rate": 0.488827,
+      "rate_pct": 48.88
+    },
+    {
+      "date": "2026-07-17",
+      "wins": 175,
+      "n": 355,
+      "excluded": 0,
+      "rate": 0.492958,
+      "rate_pct": 49.3
+    },
+    {
+      "date": "2026-07-20",
+      "wins": 171,
+      "n": 346,
+      "excluded": 0,
+      "rate": 0.49422,
+      "rate_pct": 49.42
+    },
+    {
+      "date": "2026-07-21",
+      "wins": 160,
+      "n": 333,
+      "excluded": 0,
+      "rate": 0.48048,
+      "rate_pct": 48.05
+    },
+    {
+      "date": "2026-07-22",
+      "wins": 151,
+      "n": 330,
+      "excluded": 0,
+      "rate": 0.457576,
+      "rate_pct": 45.76
+    },
+    {
+      "date": "2026-07-23",
+      "wins": 151,
+      "n": 351,
+      "excluded": 0,
+      "rate": 0.430199,
+      "rate_pct": 43.02
+    },
+    {
+      "date": "2026-07-24",
+      "wins": 151,
+      "n": 345,
+      "excluded": 0,
+      "rate": 0.437681,
+      "rate_pct": 43.77
+    },
+    {
+      "date": "2026-07-27",
+      "wins": 148,
+      "n": 333,
+      "excluded": 0,
+      "rate": 0.444444,
+      "rate_pct": 44.44
+    },
+    {
+      "date": "2026-07-28",
+      "wins": 137,
+      "n": 319,
+      "excluded": 0,
+      "rate": 0.429467,
+      "rate_pct": 42.95
+    },
+    {
+      "date": "2026-07-29",
+      "wins": 136,
+      "n": 318,
+      "excluded": 0,
+      "rate": 0.427673,
+      "rate_pct": 42.77
+    },
+    {
+      "date": "2026-07-30",
+      "wins": 123,
+      "n": 296,
+      "excluded": 0,
+      "rate": 0.415541,
+      "rate_pct": 41.55
+    },
+    {
+      "date": "2026-07-31",
+      "wins": 111,
+      "n": 280,
+      "excluded": 0,
+      "rate": 0.396429,
+      "rate_pct": 39.64
+    },
+    {
+      "date": "2026-08-03",
+      "wins": 98,
+      "n": 259,
+      "excluded": 0,
+      "rate": 0.378378,
+      "rate_pct": 37.84
+    },
+    {
+      "date": "2026-08-04",
+      "wins": 103,
+      "n": 289,
+      "excluded": 0,
+      "rate": 0.356401,
+      "rate_pct": 35.64
+    },
+    {
+      "date": "2026-08-05",
+      "wins": 104,
+      "n": 280,
+      "excluded": 0,
+      "rate": 0.371429,
+      "rate_pct": 37.14
+    },
+    {
+      "date": "2026-08-06",
+      "wins": 100,
+      "n": 273,
+      "excluded": 0,
+      "rate": 0.3663,
+      "rate_pct": 36.63
+    },
+    {
+      "date": "2026-08-07",
+      "wins": 90,
+      "n": 241,
+      "excluded": 0,
+      "rate": 0.373444,
+      "rate_pct": 37.34
+    },
+    {
+      "date": "2026-08-10",
+      "wins": 95,
+      "n": 243,
+      "excluded": 0,
+      "rate": 0.390947,
+      "rate_pct": 39.09
+    },
+    {
+      "date": "2026-08-11",
+      "wins": 102,
+      "n": 260,
+      "excluded": 0,
+      "rate": 0.392308,
+      "rate_pct": 39.23
+    },
+    {
+      "date": "2026-08-12",
+      "wins": 112,
+      "n": 271,
+      "excluded": 0,
+      "rate": 0.413284,
+      "rate_pct": 41.33
+    },
+    {
+      "date": "2026-08-13",
+      "wins": 120,
+      "n": 283,
+      "excluded": 0,
+      "rate": 0.424028,
+      "rate_pct": 42.4
+    },
+    {
+      "date": "2026-08-14",
+      "wins": 126,
+      "n": 296,
+      "excluded": 0,
+      "rate": 0.425676,
+      "rate_pct": 42.57
+    },
+    {
+      "date": "2026-08-17",
+      "wins": 128,
+      "n": 304,
+      "excluded": 0,
+      "rate": 0.421053,
+      "rate_pct": 42.11
+    },
+    {
+      "date": "2026-08-18",
+      "wins": 132,
+      "n": 303,
+      "excluded": 0,
+      "rate": 0.435644,
+      "rate_pct": 43.56
+    },
+    {
+      "date": "2026-08-19",
+      "wins": 132,
+      "n": 295,
+      "excluded": 0,
+      "rate": 0.447458,
+      "rate_pct": 44.75
+    },
+    {
+      "date": "2026-08-20",
+      "wins": 136,
+      "n": 292,
+      "excluded": 0,
+      "rate": 0.465753,
+      "rate_pct": 46.58
+    },
+    {
+      "date": "2026-08-21",
+      "wins": 140,
+      "n": 303,
+      "excluded": 0,
+      "rate": 0.462046,
+      "rate_pct": 46.2
+    },
+    {
+      "date": "2026-08-24",
+      "wins": 146,
+      "n": 314,
+      "excluded": 0,
+      "rate": 0.464968,
+      "rate_pct": 46.5
+    },
+    {
+      "date": "2026-08-25",
+      "wins": 147,
+      "n": 317,
+      "excluded": 0,
+      "rate": 0.463722,
+      "rate_pct": 46.37
+    },
+    {
+      "date": "2026-08-26",
+      "wins": 157,
+      "n": 333,
+      "excluded": 0,
+      "rate": 0.471471,
+      "rate_pct": 47.15
+    },
+    {
+      "date": "2026-08-27",
+      "wins": 157,
+      "n": 336,
+      "excluded": 0,
+      "rate": 0.467262,
+      "rate_pct": 46.73
+    },
+    {
+      "date": "2026-08-28",
+      "wins": 154,
+      "n": 336,
+      "excluded": 0,
+      "rate": 0.458333,
+      "rate_pct": 45.83
+    },
+    {
+      "date": "2026-08-31",
+      "wins": 150,
+      "n": 336,
+      "excluded": 0,
+      "rate": 0.446429,
+      "rate_pct": 44.64
+    },
+    {
+      "date": "2026-09-01",
+      "wins": 130,
+      "n": 292,
+      "excluded": 0,
+      "rate": 0.445205,
+      "rate_pct": 44.52
+    },
+    {
+      "date": "2026-09-02",
+      "wins": 128,
+      "n": 288,
+      "excluded": 0,
+      "rate": 0.444444,
+      "rate_pct": 44.44
+    },
+    {
+      "date": "2026-09-03",
+      "wins": 128,
+      "n": 293,
+      "excluded": 0,
+      "rate": 0.43686,
+      "rate_pct": 43.69
+    },
+    {
+      "date": "2026-09-04",
+      "wins": 126,
+      "n": 291,
+      "excluded": 0,
+      "rate": 0.43299,
+      "rate_pct": 43.3
+    },
+    {
+      "date": "2026-09-08",
+      "wins": 115,
+      "n": 273,
+      "excluded": 0,
+      "rate": 0.421245,
+      "rate_pct": 42.12
+    },
+    {
+      "date": "2026-09-09",
+      "wins": 104,
+      "n": 247,
+      "excluded": 0,
+      "rate": 0.421053,
+      "rate_pct": 42.11
+    },
+    {
+      "date": "2026-09-10",
+      "wins": 91,
+      "n": 238,
+      "excluded": 0,
+      "rate": 0.382353,
+      "rate_pct": 38.24
+    },
+    {
+      "date": "2026-09-11",
+      "wins": 81,
+      "n": 231,
+      "excluded": 0,
+      "rate": 0.350649,
+      "rate_pct": 35.06
+    },
+    {
+      "date": "2026-09-14",
+      "wins": 71,
+      "n": 212,
+      "excluded": 0,
+      "rate": 0.334906,
+      "rate_pct": 33.49
+    },
+    {
+      "date": "2026-09-15",
+      "wins": 62,
+      "n": 195,
+      "excluded": 0,
+      "rate": 0.317949,
+      "rate_pct": 31.79
+    },
+    {
+      "date": "2026-09-16",
+      "wins": 59,
+      "n": 191,
+      "excluded": 0,
+      "rate": 0.308901,
+      "rate_pct": 30.89
+    },
+    {
+      "date": "2026-09-17",
+      "wins": 58,
+      "n": 186,
+      "excluded": 0,
+      "rate": 0.311828,
+      "rate_pct": 31.18
+    },
+    {
+      "date": "2026-09-18",
+      "wins": 52,
+      "n": 164,
+      "excluded": 0,
+      "rate": 0.317073,
+      "rate_pct": 31.71
+    },
+    {
+      "date": "2026-09-21",
+      "wins": 50,
+      "n": 157,
+      "excluded": 0,
+      "rate": 0.318471,
+      "rate_pct": 31.85
+    },
+    {
+      "date": "2026-09-22",
+      "wins": 46,
+      "n": 159,
+      "excluded": 0,
+      "rate": 0.289308,
+      "rate_pct": 28.93
+    },
+    {
+      "date": "2026-09-23",
+      "wins": 45,
+      "n": 156,
+      "excluded": 0,
+      "rate": 0.288462,
+      "rate_pct": 28.85
+    },
+    {
+      "date": "2026-09-24",
+      "wins": 34,
+      "n": 144,
+      "excluded": 0,
+      "rate": 0.236111,
+      "rate_pct": 23.61
+    },
+    {
+      "date": "2026-09-25",
+      "wins": 30,
+      "n": 136,
+      "excluded": 0,
+      "rate": 0.220588,
+      "rate_pct": 22.06
+    },
+    {
+      "date": "2026-09-28",
+      "wins": 32,
+      "n": 134,
+      "excluded": 0,
+      "rate": 0.238806,
+      "rate_pct": 23.88
+    },
+    {
+      "date": "2026-09-29",
+      "wins": 36,
+      "n": 132,
+      "excluded": 0,
+      "rate": 0.272727,
+      "rate_pct": 27.27
+    },
+    {
+      "date": "2026-09-30",
+      "wins": 36,
+      "n": 124,
+      "excluded": 0,
+      "rate": 0.290323,
+      "rate_pct": 29.03
+    },
+    {
+      "date": "2026-10-01",
+      "wins": 35,
+      "n": 121,
+      "excluded": 0,
+      "rate": 0.289256,
+      "rate_pct": 28.93
+    },
+    {
+      "date": "2026-10-02",
+      "wins": 32,
+      "n": 107,
+      "excluded": 0,
+      "rate": 0.299065,
+      "rate_pct": 29.91
+    },
+    {
+      "date": "2026-10-05",
+      "wins": 33,
+      "n": 106,
+      "excluded": 0,
+      "rate": 0.311321,
+      "rate_pct": 31.13
+    },
+    {
+      "date": "2026-10-06",
+      "wins": 33,
+      "n": 102,
+      "excluded": 0,
+      "rate": 0.323529,
+      "rate_pct": 32.35
+    },
+    {
+      "date": "2026-10-07",
+      "wins": 33,
+      "n": 98,
+      "excluded": 0,
+      "rate": 0.336735,
+      "rate_pct": 33.67
+    },
+    {
+      "date": "2026-10-08",
+      "wins": 35,
+      "n": 96,
+      "excluded": 0,
+      "rate": 0.364583,
+      "rate_pct": 36.46
+    },
+    {
+      "date": "2026-10-09",
+      "wins": 37,
+      "n": 97,
+      "excluded": 0,
+      "rate": 0.381443,
+      "rate_pct": 38.14
+    },
+    {
+      "date": "2026-10-12",
+      "wins": 44,
+      "n": 109,
+      "excluded": 0,
+      "rate": 0.40367,
+      "rate_pct": 40.37
+    },
+    {
+      "date": "2026-10-13",
+      "wins": 47,
+      "n": 116,
+      "excluded": 0,
+      "rate": 0.405172,
+      "rate_pct": 40.52
+    },
+    {
+      "date": "2026-10-14",
+      "wins": 48,
+      "n": 114,
+      "excluded": 0,
+      "rate": 0.421053,
+      "rate_pct": 42.11
+    },
+    {
+      "date": "2026-10-15",
+      "wins": 49,
+      "n": 113,
+      "excluded": 0,
+      "rate": 0.433628,
+      "rate_pct": 43.36
+    },
+    {
+      "date": "2026-10-16",
+      "wins": 53,
+      "n": 123,
+      "excluded": 0,
+      "rate": 0.430894,
+      "rate_pct": 43.09
+    },
+    {
+      "date": "2026-10-19",
+      "wins": 55,
+      "n": 124,
+      "excluded": 0,
+      "rate": 0.443548,
+      "rate_pct": 44.35
+    },
+    {
+      "date": "2026-10-20",
+      "wins": 59,
+      "n": 120,
+      "excluded": 0,
+      "rate": 0.491667,
+      "rate_pct": 49.17
+    },
+    {
+      "date": "2026-10-21",
+      "wins": 65,
+      "n": 126,
+      "excluded": 0,
+      "rate": 0.515873,
+      "rate_pct": 51.59
+    },
+    {
+      "date": "2026-10-22",
+      "wins": 85,
+      "n": 149,
+      "excluded": 0,
+      "rate": 0.57047,
+      "rate_pct": 57.05
+    },
+    {
+      "date": "2026-10-23",
+      "wins": 91,
+      "n": 155,
+      "excluded": 0,
+      "rate": 0.587097,
+      "rate_pct": 58.71
+    },
+    {
+      "date": "2026-10-26",
+      "wins": 91,
+      "n": 150,
+      "excluded": 0,
+      "rate": 0.606667,
+      "rate_pct": 60.67
+    },
+    {
+      "date": "2026-10-27",
+      "wins": 93,
+      "n": 156,
+      "excluded": 0,
+      "rate": 0.596154,
+      "rate_pct": 59.62
+    },
+    {
+      "date": "2026-10-28",
+      "wins": 102,
+      "n": 171,
+      "excluded": 0,
+      "rate": 0.596491,
+      "rate_pct": 59.65
+    },
+    {
+      "date": "2026-10-29",
+      "wins": 112,
+      "n": 206,
+      "excluded": 0,
+      "rate": 0.543689,
+      "rate_pct": 54.37
+    },
+    {
+      "date": "2026-10-30",
+      "wins": 119,
+      "n": 215,
+      "excluded": 0,
+      "rate": 0.553488,
+      "rate_pct": 55.35
+    },
+    {
+      "date": "2026-11-02",
+      "wins": 125,
+      "n": 221,
+      "excluded": 0,
+      "rate": 0.565611,
+      "rate_pct": 56.56
+    },
+    {
+      "date": "2026-11-03",
+      "wins": 124,
+      "n": 224,
+      "excluded": 0,
+      "rate": 0.553571,
+      "rate_pct": 55.36
+    },
+    {
+      "date": "2026-11-04",
+      "wins": 128,
+      "n": 230,
+      "excluded": 0,
+      "rate": 0.556522,
+      "rate_pct": 55.65
+    },
+    {
+      "date": "2026-11-05",
+      "wins": 139,
+      "n": 248,
+      "excluded": 0,
+      "rate": 0.560484,
+      "rate_pct": 56.05
+    },
+    {
+      "date": "2026-11-06",
+      "wins": 142,
+      "n": 251,
+      "excluded": 0,
+      "rate": 0.565737,
+      "rate_pct": 56.57
+    },
+    {
+      "date": "2026-11-09",
+      "wins": 147,
+      "n": 263,
+      "excluded": 0,
+      "rate": 0.558935,
+      "rate_pct": 55.89
+    },
+    {
+      "date": "2026-11-10",
+      "wins": 148,
+      "n": 262,
+      "excluded": 0,
+      "rate": 0.564885,
+      "rate_pct": 56.49
+    },
+    {
+      "date": "2026-11-11",
+      "wins": 155,
+      "n": 318,
+      "excluded": 0,
+      "rate": 0.487421,
+      "rate_pct": 48.74
+    },
+    {
+      "date": "2026-11-12",
+      "wins": 162,
+      "n": 328,
+      "excluded": 0,
+      "rate": 0.493902,
+      "rate_pct": 49.39
+    },
+    {
+      "date": "2026-11-13",
+      "wins": 158,
+      "n": 321,
+      "excluded": 0,
+      "rate": 0.492212,
+      "rate_pct": 49.22
+    },
+    {
+      "date": "2026-11-16",
+      "wins": 155,
+      "n": 327,
+      "excluded": 0,
+      "rate": 0.474006,
+      "rate_pct": 47.4
+    },
+    {
+      "date": "2026-11-17",
+      "wins": 148,
+      "n": 322,
+      "excluded": 0,
+      "rate": 0.459627,
+      "rate_pct": 45.96
+    },
+    {
+      "date": "2026-11-18",
+      "wins": 145,
+      "n": 324,
+      "excluded": 0,
+      "rate": 0.447531,
+      "rate_pct": 44.75
+    },
+    {
+      "date": "2026-11-19",
+      "wins": 121,
+      "n": 292,
+      "excluded": 0,
+      "rate": 0.414384,
+      "rate_pct": 41.44
+    },
+    {
+      "date": "2026-11-20",
+      "wins": 115,
+      "n": 289,
+      "excluded": 0,
+      "rate": 0.397924,
+      "rate_pct": 39.79
+    },
+    {
+      "date": "2026-11-23",
+      "wins": 111,
+      "n": 293,
+      "excluded": 0,
+      "rate": 0.37884,
+      "rate_pct": 37.88
+    },
+    {
+      "date": "2026-11-24",
+      "wins": 103,
+      "n": 278,
+      "excluded": 0,
+      "rate": 0.370504,
+      "rate_pct": 37.05
+    },
+    {
+      "date": "2026-11-25",
+      "wins": 95,
+      "n": 267,
+      "excluded": 0,
+      "rate": 0.355805,
+      "rate_pct": 35.58
+    },
+    {
+      "date": "2026-11-27",
+      "wins": 85,
+      "n": 230,
+      "excluded": 0,
+      "rate": 0.369565,
+      "rate_pct": 36.96
+    },
+    {
+      "date": "2026-11-30",
+      "wins": 78,
+      "n": 221,
+      "excluded": 0,
+      "rate": 0.352941,
+      "rate_pct": 35.29
+    },
+    {
+      "date": "2026-12-01",
+      "wins": 71,
+      "n": 214,
+      "excluded": 0,
+      "rate": 0.331776,
+      "rate_pct": 33.18
+    },
+    {
+      "date": "2026-12-02",
+      "wins": 77,
+      "n": 223,
+      "excluded": 0,
+      "rate": 0.345291,
+      "rate_pct": 34.53
+    },
+    {
+      "date": "2026-12-03",
+      "wins": 78,
+      "n": 231,
+      "excluded": 0,
+      "rate": 0.337662,
+      "rate_pct": 33.77
+    },
+    {
+      "date": "2026-12-04",
+      "wins": 73,
+      "n": 219,
+      "excluded": 0,
+      "rate": 0.333333,
+      "rate_pct": 33.33
+    },
+    {
+      "date": "2026-12-07",
+      "wins": 72,
+      "n": 210,
+      "excluded": 0,
+      "rate": 0.342857,
+      "rate_pct": 34.29
+    },
+    {
+      "date": "2026-12-08",
+      "wins": 64,
+      "n": 197,
+      "excluded": 0,
+      "rate": 0.324873,
+      "rate_pct": 32.49
+    },
+    {
+      "date": "2026-12-09",
+      "wins": 67,
+      "n": 206,
+      "excluded": 0,
+      "rate": 0.325243,
+      "rate_pct": 32.52
+    },
+    {
+      "date": "2026-12-10",
+      "wins": 60,
+      "n": 176,
+      "excluded": 0,
+      "rate": 0.340909,
+      "rate_pct": 34.09
+    },
+    {
+      "date": "2026-12-11",
+      "wins": 52,
+      "n": 181,
+      "excluded": 0,
+      "rate": 0.287293,
+      "rate_pct": 28.73
+    },
+    {
+      "date": "2026-12-14",
+      "wins": 52,
+      "n": 182,
+      "excluded": 0,
+      "rate": 0.285714,
+      "rate_pct": 28.57
+    },
+    {
+      "date": "2026-12-15",
+      "wins": 50,
+      "n": 178,
+      "excluded": 0,
+      "rate": 0.280899,
+      "rate_pct": 28.09
+    },
+    {
+      "date": "2026-12-16",
+      "wins": 54,
+      "n": 186,
+      "excluded": 0,
+      "rate": 0.290323,
+      "rate_pct": 29.03
+    },
+    {
+      "date": "2026-12-17",
+      "wins": 51,
+      "n": 175,
+      "excluded": 0,
+      "rate": 0.291429,
+      "rate_pct": 29.14
+    },
+    {
+      "date": "2026-12-18",
+      "wins": 51,
+      "n": 178,
+      "excluded": 0,
+      "rate": 0.286517,
+      "rate_pct": 28.65
+    },
+    {
+      "date": "2026-12-21",
+      "wins": 53,
+      "n": 177,
+      "excluded": 0,
+      "rate": 0.299435,
+      "rate_pct": 29.94
+    },
+    {
+      "date": "2026-12-22",
+      "wins": 54,
+      "n": 169,
+      "excluded": 0,
+      "rate": 0.319527,
+      "rate_pct": 31.95
+    }
+  ]
+}
