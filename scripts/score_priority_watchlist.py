@@ -138,11 +138,34 @@ def main() -> None:
 
     snap = json.loads((REPO / "data/snapshot.json").read_text(encoding="utf-8"))
     portfolio = snap.get("portfolio") or {}
-    held = {str(p.get("ticker", "")).upper() for p in portfolio.get("open_positions") or [] if p.get("status") == "OPEN"}
+    held_lots: dict[str, list[tuple[float, float]]] = {}
+    for p in portfolio.get("open_positions") or []:
+        if p.get("status", "OPEN") != "OPEN":
+            continue
+        tk = str(p.get("ticker", "")).upper()
+        en = float(p.get("entry") or 0.0)
+        qty = float(p.get("qty") or 1.0)
+        if tk and en > 0:
+            held_lots.setdefault(tk, []).append((en, qty))
+    held = set(held_lots.keys())
+    held_entry = {
+        tk: round(sum(e * q for e, q in lots) / max(sum(q for _, q in lots), 1e-9), 2)
+        for tk, lots in held_lots.items()
+    }
     fund = (json.loads((REPO / "data/fundamentals.json").read_text(encoding="utf-8")).get("tickers") or {})
     charts = load_all_charts()
 
-    pivots = parse_pivots(args.pivots)
+    wc_path = REPO / "data/watchlist_charts.json"
+    wc_pivots: dict[str, float] = {}
+    if wc_path.exists():
+        wc_obj = json.loads(wc_path.read_text(encoding="utf-8"))
+        for grp in ("t1", "ibd_2w"):
+            for r in wc_obj.get(grp) or []:
+                tk = str(r.get("ticker", "")).upper()
+                bp = r.get("buy_point")
+                if tk and bp is not None and float(bp) > 0:
+                    wc_pivots[tk] = float(bp)
+    pivots = {**wc_pivots, **parse_pivots(args.pivots)}
     tickers = [t.strip().upper() for t in args.tickers.split(",") if t.strip()]
     for k in pivots:
         if k not in tickers:
@@ -161,9 +184,16 @@ def main() -> None:
             "reasons": [],
             "order_type": "BUY_STP_LMT",
         }
-        if sym in held:
+        sym_pivot = pivots.get(sym)
+        sym_entry = held_entry.get(sym, 0.0)
+        has_higher_add_pivot = bool(sym in held and sym_pivot is not None and sym_entry > 0 and sym_pivot > sym_entry * 1.001)
+        if sym in held and not has_higher_add_pivot:
             row["status"] = "SKIP_HELD"
             row["reasons"].append("already open in snapshot.json")
+        elif has_higher_add_pivot:
+            row["held_entry"] = sym_entry
+            row["add_buy_point"] = round(float(sym_pivot), 2)
+            row["reasons"].append(f"held (entry {sym_entry:.2f}) with higher new pivot {sym_pivot:.2f} -> pyramid add-on candidate")
         if fd.get("t5_blackout") is True:
             row["status"] = "SKIP_T5"
             row["reasons"].append("T-5 earnings blackout")
@@ -222,11 +252,11 @@ def main() -> None:
             max_starter = round(pivot * 1.02, 2)
             max_add = round(pivot * 1.05, 2)
             if close <= max_starter:
-                entry_role = "STARTER"
+                entry_role = "PYRAMID_ADD" if has_higher_add_pivot else "STARTER"
                 trigger = round((pivot + 0.10) if close < pivot else (close + 0.10), 2)
                 limit_px = round(trigger * 1.005, 2)
             elif close <= max_add:
-                entry_role = "ADD_ONLY_ZONE"
+                entry_role = "PYRAMID_ADD" if has_higher_add_pivot else "ADD_ONLY_ZONE"
                 if sym in held:
                     row["reasons"].append(f"held in +2%~+5% pyramiding add zone ({max_starter:.2f}~{max_add:.2f})")
                     trigger = round(close + 0.10, 2)

@@ -280,7 +280,7 @@
     .chart-card { padding: 10px 12px 8px; min-width: 180px; overflow: hidden; }
     .chart-card.narrow { padding: 8px 8px 6px; }
     .chart-card.narrow .chart-head { flex-wrap: wrap; gap: 4px; }
-    .chart-card.narrow #bpTag, .chart-card.narrow #slTag, .chart-card.narrow #rsTip, .chart-card.narrow #volBadge, .chart-card.narrow #atrxTag { display: none !important; }
+    .chart-card.narrow #bpTag, .chart-card.narrow #addBpTag, .chart-card.narrow #slTag, .chart-card.narrow #rsTip, .chart-card.narrow #volBadge, .chart-card.narrow #atrxTag { display: none !important; }
     .chart-head { margin-bottom: 5px; }
   }
   .scr-left { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; flex-shrink: 0; }
@@ -681,6 +681,7 @@
     pointer-events: none; display: none; white-space: nowrap;
   }
   .v2-tv-line-tag.bp { background: #f8fafc; color: #060a11; }
+  .v2-tv-line-tag.addbp { background: #f2be68; color: #060a11; }
   .v2-tv-line-tag.sl { background: #f472b6; color: #060a11; }
   .v2-tv-rs-tip {
     position: absolute; z-index: 5; transform: translateY(-50%);
@@ -3127,15 +3128,21 @@ function getScrRows() {
     (pf.open_positions || []).forEach(p => {
       if (seen.has(p.ticker)) return; seen.add(p.ticker);
       const base = resolveTickerRow(p.ticker, '');
+      const entry = Number(p.entry || 0);
+      const cl = Number(p.close || 0);
+      const addPivot = (base.pivot > 0 && entry > 0 && base.pivot > entry * 1.001) ? Number(base.pivot) : 0;
+      const distVal = (addPivot > 0 && cl > 0) ? +(((cl / addPivot) - 1) * 100).toFixed(2) : Number(p.pct || 0);
       out.push(Object.assign({}, base, {
         sym: p.ticker,
         isPending: false,
         ind: base.ind || lookupZhInd4(p.ticker, p.theme || p.sector_zh || p.sector || p.industry),
-        dt: '',
-        close: Number(p.close || 0),
-        pivot: Number(p.entry || 0),
+        dt: addPivot > 0 ? ('加買 $' + addPivot.toFixed(2)) : '',
+        close: cl,
+        entry,
+        addPivot,
+        pivot: addPivot > 0 ? addPivot : entry,
         sl: Number(p.active_sl || 0),
-        dist: Number(p.pct || 0),
+        dist: distVal,
         chg: getDailyChg(p.ticker),
       }));
     });
@@ -3740,6 +3747,7 @@ function renderScr() {
           <div class="v2-tv-earn-layer" id="earnLayer"></div>
           <div class="v2-tv-hud" id="tvHud"></div>
           <div class="v2-tv-line-tag bp" id="bpTag">買點</div>
+          <div class="v2-tv-line-tag addbp" id="addBpTag">加買點</div>
           <div class="v2-tv-line-tag sl" id="slTag">-7.0%</div>
           <div class="v2-tv-rs-tip" id="rsTip"></div>
           <div class="v2-tv-atrx-tag" id="atrxTag"></div>
@@ -4311,7 +4319,7 @@ function initScrSplitter() {
     }
     const tight = el && ((el.clientHeight > 0 && el.clientHeight < 155) || (el.clientWidth > 0 && el.clientWidth < 300));
     if (tight) {
-      ['bpTag','slTag','rsTip','volBadge','atrxTag'].forEach(id => {
+      ['bpTag','addBpTag','slTag','rsTip','volBadge','atrxTag'].forEach(id => {
         const node = document.getElementById(id);
         if (node) node.style.display = 'none';
       });
@@ -4937,10 +4945,11 @@ function mountTv() {
   if (!x) return;
   const ch = (STATE.wc.charts || {})[x.sym] || (STATE.tmlCharts || {})[x.sym] || (_momoCharts || {})[x.sym] || (STATE.poolCharts || {})[x.sym];
   const LWC = window.LightweightCharts;
-  const bpTag = document.getElementById('bpTag'), slTag = document.getElementById('slTag'), rsTip = document.getElementById('rsTip'), volBadge = document.getElementById('volBadge'), hud = document.getElementById('tvHud'), earnLayer = document.getElementById('earnLayer');
+  const bpTag = document.getElementById('bpTag'), addBpTag = document.getElementById('addBpTag'), slTag = document.getElementById('slTag'), rsTip = document.getElementById('rsTip'), volBadge = document.getElementById('volBadge'), hud = document.getElementById('tvHud'), earnLayer = document.getElementById('earnLayer');
   el.innerHTML = ''; if (hud) hud.innerHTML = ''; if (earnLayer) earnLayer.innerHTML = '';
   if (atrxEl) atrxEl.innerHTML = ''; if (atrxHud) atrxHud.innerHTML = ''; if (atrxTbl) atrxTbl.innerHTML = '';
   if (atrxTag) { atrxTag.innerHTML = ''; atrxTag.style.display = 'none'; }
+  if (addBpTag) addBpTag.style.display = 'none';
   bpTag.style.display = slTag.style.display = rsTip.style.display = volBadge.style.display = 'none';
   if (!ch || !ch.ohlc || !ch.ohlc.length) {
     if (atrxWrap) atrxWrap.classList.add('hidden');
@@ -5016,9 +5025,14 @@ function mountTv() {
   });
   cs.setData(viewBars.map(b => ({ time:b.time, open:b.open, high:b.high, low:b.low, close:b.close })));
   STATE._liveSeries = { sym: x.sym, isWeekly, cs, vs: null, volBadge, lastVm: 0, lastBar, lastTime: lastBar ? lastBar.time : '', lastKey: '', hovering: false, prevClose: viewBars.length >= 2 ? viewBars[viewBars.length - 2].close : (lastBar ? lastBar.open : 0), setHud, atrPct };
-  if (x.pivot > 0) {
-    cs.createPriceLine({ price:x.pivot, color:'#f8fafc', lineWidth:1, lineStyle:LWC.LineStyle.Dashed, axisLabelVisible:true, title:'' });
+  const bpLinePx = (STATE.scrPool === 'pos' && !x.isPending && x.entry > 0) ? x.entry : x.pivot;
+  if (bpLinePx > 0) {
+    cs.createPriceLine({ price:bpLinePx, color:'#f8fafc', lineWidth:1, lineStyle:LWC.LineStyle.Dashed, axisLabelVisible:true, title:'' });
     bpTag.textContent = (STATE.scrPool === 'pos' && !x.isPending) ? '均價' : (x.isPending ? '買入' : '買點');
+  }
+  if (STATE.scrPool === 'pos' && !x.isPending && x.addPivot > 0) {
+    cs.createPriceLine({ price:x.addPivot, color:'#f2be68', lineWidth:1, lineStyle:LWC.LineStyle.Dashed, axisLabelVisible:true, title:'' });
+    if (addBpTag) addBpTag.textContent = '加買點';
   }
   if (x.sl > 0) {
     const slLbl = x.pivot > 0 ? ((x.sl/x.pivot - 1)*100).toFixed(1)+'%' : 'SL';
@@ -5169,6 +5183,7 @@ function mountTv() {
     if (!tvChart) return;
     const axisW = Math.max(48, Math.round(tvChart.priceScale('right').width() || 54));
     bpTag.style.right = (axisW + 2) + 'px';
+    if (addBpTag) addBpTag.style.right = (axisW + 2) + 'px';
     slTag.style.right = (axisW + 2) + 'px';
     volBadge.style.right = (window.innerWidth < 860 ? 2 : (axisW + 6)) + 'px';
     if (earnLayer) {
@@ -5194,9 +5209,13 @@ function mountTv() {
         earnLayer.innerHTML = '';
       }
     }
-    if (x.pivot > 0) {
-      const yBp = cs.priceToCoordinate(x.pivot);
+    if (bpLinePx > 0) {
+      const yBp = cs.priceToCoordinate(bpLinePx);
       if (yBp != null && yBp > 14 && yBp < el.clientHeight - 36) { bpTag.style.top = yBp+'px'; bpTag.style.display = 'block'; } else bpTag.style.display = 'none';
+    }
+    if (addBpTag && STATE.scrPool === 'pos' && !x.isPending && x.addPivot > 0) {
+      const yAdd = cs.priceToCoordinate(x.addPivot);
+      if (yAdd != null && yAdd > 14 && yAdd < el.clientHeight - 36) { addBpTag.style.top = yAdd+'px'; addBpTag.style.display = 'block'; } else addBpTag.style.display = 'none';
     }
     if (x.sl > 0) {
       const ySl = cs.priceToCoordinate(x.sl);
