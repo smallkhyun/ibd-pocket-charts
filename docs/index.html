@@ -1766,7 +1766,7 @@
 </div>
 
 <script>
-const BUILD_REV = '512-hide-ext-when-closed';
+const BUILD_REV = '513-dual-no-timesync';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -6587,98 +6587,7 @@ function mountTv() {
       atrxRo.observe(atrxEl);
     }
   }
-  // Build daily <-> weekly bidirectional pan/zoom (timeScale) sync in dual-chart mode
-  if (isDualDesk && tvWkChart && _wkBarsRef.length && viewBars.length) {
-    const _dLastIdx = viewBars.length - 1;
-    const _wLastIdx = _wkBarsRef.length - 1;
-    const _dFirstByWk = new Map();
-    const _dLastByWk = new Map();
-    const _dWkIdx = new Array(viewBars.length);
-    for (let i = 0; i < viewBars.length; i++) {
-      const wk = _toWkKey(viewBars[i].time);
-      if (!_dFirstByWk.has(wk)) _dFirstByWk.set(wk, i);
-      _dLastByWk.set(wk, i);
-      let wi = _wkByTimeRef ? _wkByTimeRef.get(wk) : undefined;
-      if (wi === undefined) {
-        wi = _wLastIdx;
-        for (let k = _wLastIdx; k >= 0; k--) {
-          if (_wkBarsRef[k].time <= viewBars[i].time) { wi = k; break; }
-        }
-      }
-      _dWkIdx[i] = wi;
-    }
-    const _mapDailyToWk = (dLog) => {
-      if (dLog < 0) return dLog / 5;
-      if (dLog > _dLastIdx) return _wLastIdx + (dLog - _dLastIdx) / 5;
-      const i0 = Math.floor(dLog);
-      const frac = dLog - i0;
-      const w0 = _dWkIdx[i0] ?? 0;
-      const w1 = _dWkIdx[Math.min(_dLastIdx, i0 + 1)] ?? w0;
-      return w0 + (w1 - w0) * frac;
-    };
-    const _mapWkToDaily = (wLog, isEnd) => {
-      if (wLog < 0) return wLog * 5;
-      if (wLog > _wLastIdx) return _dLastIdx + (wLog - _wLastIdx) * 5;
-      const i0 = Math.floor(wLog);
-      const i1 = Math.min(_wLastIdx, i0 + 1);
-      const frac = wLog - i0;
-      const pick = (wi) => {
-        const wk = _wkBarsRef[wi].time;
-        const map = isEnd ? _dLastByWk : _dFirstByWk;
-        if (map.has(wk)) return map.get(wk);
-        for (let k = _dLastIdx; k >= 0; k--) {
-          if (viewBars[k].time <= wk) return k;
-        }
-        return 0;
-      };
-      const d0 = pick(i0);
-      const d1 = pick(i1);
-      return d0 + (d1 - d0) * frac;
-    };
-    if (wkEl) {
-      const _wkLeaderFn = () => { window._tvActiveLeader = 'wk'; };
-      ['pointerdown', 'wheel', 'touchstart'].forEach(ev => {
-        wkEl.addEventListener(ev, _wkLeaderFn, { passive: true });
-        tvLeaderCleanup.push(() => wkEl.removeEventListener(ev, _wkLeaderFn));
-      });
-    }
-    tvChart.timeScale().subscribeVisibleLogicalRangeChange(r => {
-      if (window._tvActiveLeader !== 'daily' || !tvWkChart || !r) return;
-      try {
-        const wFrom = _mapDailyToWk(r.from);
-        const wTo = _mapDailyToWk(r.to);
-        if (isFinite(wFrom) && isFinite(wTo) && wTo > wFrom) {
-          tvWkChart.timeScale().setVisibleLogicalRange({ from: wFrom, to: wTo });
-        }
-      } catch(_) {}
-    });
-    if (atrxChart) {
-      atrxChart.timeScale().subscribeVisibleLogicalRangeChange(r => {
-        if (window._tvActiveLeader !== 'atrx' || !tvWkChart || !r) return;
-        try {
-          const wFrom = _mapDailyToWk(r.from);
-          const wTo = _mapDailyToWk(r.to);
-          if (isFinite(wFrom) && isFinite(wTo) && wTo > wFrom) {
-            tvWkChart.timeScale().setVisibleLogicalRange({ from: wFrom, to: wTo });
-          }
-        } catch(_) {}
-      });
-    }
-    tvWkChart.timeScale().subscribeVisibleLogicalRangeChange(r => {
-      if (window._tvActiveLeader !== 'wk' || !tvChart || !r) return;
-      try {
-        const dFrom = _mapWkToDaily(r.from, false);
-        const dTo = _mapWkToDaily(r.to, true);
-        if (isFinite(dFrom) && isFinite(dTo) && dTo > dFrom) {
-          tvChart.timeScale().setVisibleLogicalRange({ from: dFrom, to: dTo });
-          if (atrxChart) {
-            try { atrxChart.timeScale().setVisibleLogicalRange({ from: dFrom, to: dTo }); } catch(_) {}
-          }
-          scheduleSyncOverlays();
-        }
-      } catch(_) {}
-    });
-  }
+  // Dual-chart mode: weekly and daily timeScales pan/zoom independently (only daily <-> ATRx stay synced)
     tvChart.subscribeCrosshairMove(param => {
     if (!param || !param.time) {
       if (STATE._liveSeries) STATE._liveSeries.hovering = false;
