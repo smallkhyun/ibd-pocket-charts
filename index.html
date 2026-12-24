@@ -1766,7 +1766,7 @@
 </div>
 
 <script>
-const BUILD_REV = '517-atrx-fixed-1-10';
+const BUILD_REV = '518-atrx-fixed-m4-10';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -6524,7 +6524,7 @@ function mountTv() {
     });
     const atrxSeries = atrxChart.addLineSeries({
       lineWidth: 2, priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: true,
-      autoscaleInfoProvider: () => ({ priceRange: { minValue: 1, maxValue: 10 } }),
+      autoscaleInfoProvider: () => ({ priceRange: { minValue: -4, maxValue: 10 } }),
     });
     const linePts = viewAtrx.map(d => d.val == null
       ? { time: d.time }
@@ -9630,11 +9630,11 @@ function renderMomoChart(sym) {
         height: atrxEl.clientHeight || 88,
         layout: { background: { type: 'solid', color: '#090f1c' }, textColor: '#94a3b8', fontSize: 10 },
         grid: { vertLines: { color: 'rgba(148,163,184,0.04)' }, horzLines: { color: 'rgba(148,163,184,0.06)' } },
-        rightPriceScale: { borderColor: 'rgba(148,163,184,0.14)', scaleMargins: { top: 0.14, bottom: 0.12 } },
+        rightPriceScale: { minimumWidth: 60, ticksVisible: false, borderColor: 'rgba(148,163,184,0.14)', scaleMargins: { top: 0.04, bottom: 0.04 } },
         timeScale: { borderColor: 'rgba(148,163,184,0.14)', visible: false },
       });
       _momoAtrxChart = ac;
-      const aser = ac.addLineSeries({ color: '#60a5fa', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: true });
+      const aser = ac.addLineSeries({ color: '#60a5fa', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: true, autoscaleInfoProvider: () => ({ priceRange: { minValue: -4, maxValue: 10 } }) });
       aser.setData(atrxPts);
       aser.createPriceLine({ price: 0, color: 'rgba(148,163,184,0.45)', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: false, title: '' });
       aser.createPriceLine({ price: 5, color: 'rgba(255,107,129,0.55)', lineWidth: 1, lineStyle: LWC.LineStyle.Dotted, axisLabelVisible: false, title: '' });
