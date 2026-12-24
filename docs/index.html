@@ -308,9 +308,9 @@
 
   @media (max-width: 959px) {
     .scr-layout { gap: 0; }
-    .scr-left { height: var(--scr-split, 40%); flex: 0 0 auto; overflow: hidden; }
+    .scr-left { height: 100%; flex: 1 1 auto; overflow: hidden; }
     .scr-left .table-card { flex: 1; min-height: 0; }
-    #tab-scr .chart-card { flex: 1; min-height: 92px; overflow: hidden; }
+    #tab-scr .scr-splitter, #tab-scr .chart-card { display: none !important; }
     #tab-scr .table-card { flex: 1; min-height: 0; display: flex; flex-direction: column; }
     #tab-scr .tbl-scroll { max-height: none !important; flex: 1; min-height: 0; overflow-y: auto; }
   }
@@ -1786,7 +1786,7 @@
 </div>
 
 <script>
-const BUILD_REV = '534-fix-gtc-plan-pending';
+const BUILD_REV = '535-scr-mobile-chart-modal';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -5198,7 +5198,15 @@ function selectScrTk(sym) {
   if (chSym) chSym.textContent = sym;
   const chEarn = document.getElementById('chEarn');
   if (chEarn) chEarn.innerHTML = earnBadgeHtml(lookupEarnDate(sym));
-  requestAnimationFrame(mountTv);
+  if (window.innerWidth < 960) {
+    const visibleSyms = Array.from(document.querySelectorAll('#tab-scr .trow[data-sym]'))
+      .map(el => String(el.dataset.sym || '').trim().toUpperCase())
+      .filter(Boolean);
+    STATE.nhNavList = Array.from(new Set(visibleSyms));
+    openNhStockModal(sym, { fromScr: true });
+  } else {
+    requestAnimationFrame(mountTv);
+  }
   const u = String(sym || '').toUpperCase();
   if (u && !(STATE.liveQuotes && STATE.liveQuotes[u])) {
     fetchCfLiveQuotes(true);
@@ -5817,7 +5825,7 @@ function mountTv() {
   const atrxHud = document.getElementById('atrxHud');
   const atrxTbl = document.getElementById('atrxTbl');
   const atrxTag = document.getElementById('atrxTag');
-  if (!el) return;
+  if (!el || window.innerWidth < 960) return;
   const rows = getScrRows();
   const x = rows.find(r => r.sym === STATE.selTk) || rows[0];
   if (!x) return;
@@ -9948,7 +9956,7 @@ function toggleMomoModalWl(ev) {
   toggleQuickWl(ev, _momoModalSym);
   updateMomoWlPill(_momoModalSym);
 }
-async function openNhStockModal(sym) {
+async function openNhStockModal(sym, opts) {
   const tk = String(sym || '').trim().toUpperCase();
   if (!tk) return;
   ensureMomoModalDom();
@@ -9958,10 +9966,17 @@ async function openNhStockModal(sym) {
   bg.classList.add('open');
   _momoModalEtf = '';
   _momoModalSym = tk;
+  if (STATE.tab === 'scr') {
+    STATE.selTk = tk;
+    document.querySelectorAll('#tab-scr .trow').forEach(btn => {
+      btn.classList.toggle('sel', String(btn.dataset.sym || '').toUpperCase() === tk);
+    });
+  }
   const titleEl = document.getElementById('momoModalTitle');
   if (titleEl) {
-    const ind = lookupZhInd4(tk, '') || '收盤新高';
-    titleEl.innerHTML = `<span class="ch-sym">${tk}</span><span style="font-size:13px;color:#94a3b8;font-weight:500;">${ind}</span>`;
+    const fallbackInd = (opts && opts.fromScr) || STATE.tab === 'scr' ? '' : '收盤新高';
+    const ind = lookupZhInd4(tk, '') || fallbackInd;
+    titleEl.innerHTML = `<span class="ch-sym">${tk}</span>${ind ? `<span style="font-size:13px;color:#94a3b8;font-weight:500;">${ind}</span>` : ''}`;
   }
   updateMomoNavBar(tk);
   requestAnimationFrame(() => renderMomoChart(tk));
