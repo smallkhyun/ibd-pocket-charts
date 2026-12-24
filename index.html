@@ -1718,7 +1718,7 @@
 </div>
 
 <script>
-const BUILD_REV = '487-worker-trigger-update';
+const BUILD_REV = '488-fix-render-all';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -2815,6 +2815,17 @@ function getWebsiteDataChecklist() {
     items: dataItems.concat(planItems),
   };
 }
+function renderAll() {
+  if (!STATE.snap) return;
+  if (typeof updateHeader === 'function') updateHeader();
+  if (typeof renderScr === 'function') renderScr();
+  if (typeof renderPos === 'function') renderPos();
+  if (typeof renderOrd === 'function') renderOrd();
+  if (STATE.tab === 'war' && typeof renderWar === 'function') renderWar();
+  else if (STATE.tab === 'cal' && typeof renderCal === 'function') renderCal();
+  else if (STATE.tab === 'rev' && typeof renderRev === 'function') renderRev();
+  else if (STATE.tab === 'rules' && typeof renderRules === 'function') renderRules();
+}
 async function refreshDataChecklist() {
   const [sn, od, wc, pool, tml, br, ec, momo, pa, ev] = await Promise.all([
     fetchJson('data/snapshot.json', STATE.snap),
@@ -2951,8 +2962,9 @@ function openDataChecklistModal() {
         st2.style.borderColor = res.ok ? 'rgba(56,211,159,.35)' : 'rgba(239,68,68,.35)';
         st2.textContent = res.message || (res.ok ? '已啟動後台重算' : '觸發失敗');
       }
-    } catch (_) {
-      showMsg('更新失敗，請稍後再試', true);
+    } catch (err) {
+      const reason = (err && err.message) ? `：${err.message}` : '';
+      showMsg(`更新失敗，請稍後再試${reason}`, true);
       if (b) { b.textContent = '更新'; b.disabled = false; }
     }
   };
