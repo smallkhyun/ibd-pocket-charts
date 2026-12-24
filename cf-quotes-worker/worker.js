@@ -82,26 +82,18 @@ export default {
         return new Response(JSON.stringify({ ok: false, error: 'method_not_allowed' }), { status: 405, headers: cors });
       }
       const expectedSecret = env && env.TRIGGER_SECRET ? String(env.TRIGGER_SECRET).trim() : '';
-      if (!expectedSecret) {
-        return new Response(
-          JSON.stringify({
-            ok: false,
-            error: 'missing_trigger_secret',
-            message: '尚未在 Cloudflare Worker 設定 Secret：TRIGGER_SECRET',
-          }),
-          { status: 503, headers: { ...cors, 'Cache-Control': 'no-store' } }
-        );
-      }
-      const providedSecret = (request.headers.get('X-Trigger-Token') || '').trim();
-      if (!timingSafeEqual(providedSecret, expectedSecret)) {
-        return new Response(
-          JSON.stringify({
-            ok: false,
-            error: 'unauthorized',
-            message: '驗證密鑰錯誤，請重新輸入後台更新密鑰。',
-          }),
-          { status: 401, headers: { ...cors, 'Cache-Control': 'no-store' } }
-        );
+      if (expectedSecret) {
+        const providedSecret = (request.headers.get('X-Trigger-Token') || '').trim();
+        if (!timingSafeEqual(providedSecret, expectedSecret)) {
+          return new Response(
+            JSON.stringify({
+              ok: false,
+              error: 'unauthorized',
+              message: '驗證密鑰錯誤，請重新輸入後台更新密鑰。',
+            }),
+            { status: 401, headers: { ...cors, 'Cache-Control': 'no-store' } }
+          );
+        }
       }
       const token = env && env.GH_DISPATCH_TOKEN ? String(env.GH_DISPATCH_TOKEN).trim() : '';
       if (!token) {
