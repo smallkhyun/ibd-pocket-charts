@@ -1,6 +1,6 @@
 {
   "as_of_date": "2026-12-24",
-  "updated_utc": "2026-12-24T21:35:26Z",
+  "updated_utc": "2026-12-24T22:24:05Z",
   "windows": [
     "120d",
     "60d",
@@ -9,8 +9,8 @@
     "10d",
     "5d"
   ],
-  "raw_count": 40,
-  "dedup_count": 36,
+  "raw_count": 39,
+  "dedup_count": 35,
   "prev_ranks": {
     "HACK": 6,
     "BUG": 6,
@@ -53,18 +53,16 @@
     "IBB": 1
   },
   "summary": {
-    "strong_4plus": 6,
-    "rising": 16,
+    "strong_4plus": 5,
+    "rising": 14,
     "fading": 9,
-    "delta_up": 0,
-    "delta_dn": 1
+    "delta_up": 3,
+    "delta_dn": 6
   },
   "items": [
     {
-      "ticker": "HACK",
-      "alt_tickers": [
-        "BUG"
-      ],
+      "ticker": "BUG",
+      "alt_tickers": [],
       "group_key": "cybersecurity",
       "name_zh": "網路資安",
       "name_en": "Cybersecurity",
@@ -86,8 +84,10 @@
       "delta": 0
     },
     {
-      "ticker": "CIBR",
-      "alt_tickers": [],
+      "ticker": "HACK",
+      "alt_tickers": [
+        "CIBR"
+      ],
       "group_key": "cybersecurity",
       "name_zh": "網路資安",
       "name_en": "Cybersecurity",
@@ -105,31 +105,8 @@
       "rank": 5,
       "trend": "共振",
       "label": "5燈 共振(3+2)",
-      "prev_rank": 5,
-      "delta": 0
-    },
-    {
-      "ticker": "IDGT",
-      "alt_tickers": [],
-      "group_key": "datacenter",
-      "name_zh": "數位基建與資料中心",
-      "name_en": "Digital Infrastructure & Data Centers",
-      "raw_group": "Digital Infrastructure & Data Centers",
-      "lamps": [
-        false,
-        true,
-        true,
-        true,
-        true,
-        false
-      ],
-      "lt": 2,
-      "st": 2,
-      "rank": 4,
-      "trend": "持平",
-      "label": "4燈 持平(2+2)",
-      "prev_rank": 4,
-      "delta": 0
+      "prev_rank": 6,
+      "delta": -1
     },
     {
       "ticker": "XLC",
@@ -224,29 +201,6 @@
       "delta": -1
     },
     {
-      "ticker": "BOAT",
-      "alt_tickers": [],
-      "group_key": "global shipping",
-      "name_zh": "Global Shipping",
-      "name_en": "Global Shipping",
-      "raw_group": "Global Shipping",
-      "lamps": [
-        true,
-        false,
-        false,
-        false,
-        true,
-        true
-      ],
-      "lt": 1,
-      "st": 2,
-      "rank": 3,
-      "trend": "↑轉強",
-      "label": "3燈 ↑轉強(1+2)",
-      "prev_rank": 3,
-      "delta": 0
-    },
-    {
       "ticker": "ARKW",
       "alt_tickers": [],
       "group_key": "internet_tech",
@@ -268,6 +222,29 @@
       "label": "3燈 ↑轉強(1+2)",
       "prev_rank": 3,
       "delta": 0
+    },
+    {
+      "ticker": "ARKF",
+      "alt_tickers": [],
+      "group_key": "ark fintech",
+      "name_zh": "ARK Fintech",
+      "name_en": "ARK Fintech",
+      "raw_group": "ARK Fintech",
+      "lamps": [
+        false,
+        false,
+        true,
+        true,
+        false,
+        true
+      ],
+      "lt": 1,
+      "st": 2,
+      "rank": 3,
+      "trend": "↑轉強",
+      "label": "3燈 ↑轉強(1+2)",
+      "prev_rank": 1,
+      "delta": 2
     },
     {
       "ticker": "XTL",
@@ -293,6 +270,29 @@
       "delta": 0
     },
     {
+      "ticker": "IDGT",
+      "alt_tickers": [],
+      "group_key": "datacenter",
+      "name_zh": "數位基建與資料中心",
+      "name_en": "Digital Infrastructure & Data Centers",
+      "raw_group": "Digital Infrastructure & Data Centers",
+      "lamps": [
+        false,
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "lt": 2,
+      "st": 1,
+      "rank": 3,
+      "trend": "↘降溫",
+      "label": "3燈 ↘降溫(2+1)",
+      "prev_rank": 4,
+      "delta": -1
+    },
+    {
       "ticker": "FDN",
       "alt_tickers": [],
       "group_key": "us internet giants",
@@ -313,6 +313,29 @@
       "trend": "↘降溫",
       "label": "3燈 ↘降溫(2+1)",
       "prev_rank": 3,
+      "delta": 0
+    },
+    {
+      "ticker": "XRPI",
+      "alt_tickers": [],
+      "group_key": "xrp spot",
+      "name_zh": "XRP Spot",
+      "name_en": "XRP Spot",
+      "raw_group": "XRP Spot",
+      "lamps": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "lt": 0,
+      "st": 2,
+      "rank": 2,
+      "trend": "↑轉強",
+      "label": "2燈 ↑轉強(0+2)",
+      "prev_rank": null,
       "delta": 0
     },
     {
@@ -362,12 +385,14 @@
       "delta": 0
     },
     {
-      "ticker": "REMX",
-      "alt_tickers": [],
-      "group_key": "rare earths",
-      "name_zh": "Rare Earths",
-      "name_en": "Rare Earths",
-      "raw_group": "Rare Earths",
+      "ticker": "IBIT",
+      "alt_tickers": [
+        "GBTC"
+      ],
+      "group_key": "bitcoin spot",
+      "name_zh": "Bitcoin Spot",
+      "name_en": "Bitcoin Spot",
+      "raw_group": "Bitcoin Spot",
       "lamps": [
         false,
         false,
@@ -381,8 +406,31 @@
       "rank": 2,
       "trend": "↑轉強",
       "label": "2燈 ↑轉強(0+2)",
-      "prev_rank": 2,
-      "delta": 0
+      "prev_rank": 1,
+      "delta": 1
+    },
+    {
+      "ticker": "BITW",
+      "alt_tickers": [],
+      "group_key": "crypto index (top 10 cryptocurrencies)",
+      "name_zh": "Crypto Index (Top 10 Cryptocurrencies)",
+      "name_en": "Crypto Index (Top 10 Cryptocurrencies)",
+      "raw_group": "Crypto Index (Top 10 Cryptocurrencies)",
+      "lamps": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "lt": 0,
+      "st": 2,
+      "rank": 2,
+      "trend": "↑轉強",
+      "label": "2燈 ↑轉強(0+2)",
+      "prev_rank": 1,
+      "delta": 1
     },
     {
       "ticker": "ITA",
@@ -408,6 +456,29 @@
       "label": "2燈 持平(1+1)",
       "prev_rank": 2,
       "delta": 0
+    },
+    {
+      "ticker": "BOAT",
+      "alt_tickers": [],
+      "group_key": "global shipping",
+      "name_zh": "Global Shipping",
+      "name_en": "Global Shipping",
+      "raw_group": "Global Shipping",
+      "lamps": [
+        true,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "lt": 1,
+      "st": 1,
+      "rank": 2,
+      "trend": "持平",
+      "label": "2燈 持平(1+1)",
+      "prev_rank": 3,
+      "delta": -1
     },
     {
       "ticker": "BAI",
@@ -456,29 +527,6 @@
       "delta": 0
     },
     {
-      "ticker": "ESPO",
-      "alt_tickers": [],
-      "group_key": "esports",
-      "name_zh": "電競遊戲",
-      "name_en": "E-Sports",
-      "raw_group": "E-Sports",
-      "lamps": [
-        true,
-        true,
-        false,
-        false,
-        false,
-        false
-      ],
-      "lt": 2,
-      "st": 0,
-      "rank": 2,
-      "trend": "↓退潮",
-      "label": "2燈 ↓退潮(2+0)",
-      "prev_rank": 2,
-      "delta": 0
-    },
-    {
       "ticker": "XES",
       "alt_tickers": [],
       "group_key": "oil & gas equipment & services",
@@ -500,6 +548,29 @@
       "label": "1燈 ↑轉強(0+1)",
       "prev_rank": 1,
       "delta": 0
+    },
+    {
+      "ticker": "REMX",
+      "alt_tickers": [],
+      "group_key": "rare earths",
+      "name_zh": "Rare Earths",
+      "name_en": "Rare Earths",
+      "raw_group": "Rare Earths",
+      "lamps": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "lt": 0,
+      "st": 1,
+      "rank": 1,
+      "trend": "↑轉強",
+      "label": "1燈 ↑轉強(0+1)",
+      "prev_rank": 2,
+      "delta": -1
     },
     {
       "ticker": "MEME",
@@ -525,83 +596,12 @@
       "delta": 0
     },
     {
-      "ticker": "MAGS",
-      "alt_tickers": [],
-      "group_key": "magnificent 7",
-      "name_zh": "Magnificent 7",
-      "name_en": "Magnificent 7",
-      "raw_group": "Magnificent 7",
-      "lamps": [
-        false,
-        false,
-        false,
-        false,
-        true,
-        false
-      ],
-      "lt": 0,
-      "st": 1,
-      "rank": 1,
-      "trend": "↑轉強",
-      "label": "1燈 ↑轉強(0+1)",
-      "prev_rank": 1,
-      "delta": 0
-    },
-    {
-      "ticker": "IBIT",
-      "alt_tickers": [
-        "GBTC"
-      ],
-      "group_key": "bitcoin spot",
-      "name_zh": "Bitcoin Spot",
-      "name_en": "Bitcoin Spot",
-      "raw_group": "Bitcoin Spot",
-      "lamps": [
-        false,
-        false,
-        false,
-        false,
-        false,
-        true
-      ],
-      "lt": 0,
-      "st": 1,
-      "rank": 1,
-      "trend": "↑轉強",
-      "label": "1燈 ↑轉強(0+1)",
-      "prev_rank": 1,
-      "delta": 0
-    },
-    {
       "ticker": "FXI",
       "alt_tickers": [],
       "group_key": "china large-caps",
       "name_zh": "China Large-Caps",
       "name_en": "China Large-Caps",
       "raw_group": "China Large-Caps",
-      "lamps": [
-        false,
-        false,
-        false,
-        false,
-        false,
-        true
-      ],
-      "lt": 0,
-      "st": 1,
-      "rank": 1,
-      "trend": "↑轉強",
-      "label": "1燈 ↑轉強(0+1)",
-      "prev_rank": 1,
-      "delta": 0
-    },
-    {
-      "ticker": "FCG",
-      "alt_tickers": [],
-      "group_key": "natural gas e&p",
-      "name_zh": "Natural Gas E&P",
-      "name_en": "Natural Gas E&P",
-      "raw_group": "Natural Gas E&P",
       "lamps": [
         false,
         false,
@@ -642,35 +642,12 @@
       "delta": 0
     },
     {
-      "ticker": "BUZZ",
+      "ticker": "BLOK",
       "alt_tickers": [],
-      "group_key": "social_media",
-      "name_zh": "社群媒體",
-      "name_en": "Social Media",
-      "raw_group": "Social Media",
-      "lamps": [
-        false,
-        false,
-        false,
-        false,
-        true,
-        false
-      ],
-      "lt": 0,
-      "st": 1,
-      "rank": 1,
-      "trend": "↑轉強",
-      "label": "1燈 ↑轉強(0+1)",
-      "prev_rank": 1,
-      "delta": 0
-    },
-    {
-      "ticker": "BITW",
-      "alt_tickers": [],
-      "group_key": "crypto index (top 10 cryptocurrencies)",
-      "name_zh": "Crypto Index (Top 10 Cryptocurrencies)",
-      "name_en": "Crypto Index (Top 10 Cryptocurrencies)",
-      "raw_group": "Crypto Index (Top 10 Cryptocurrencies)",
+      "group_key": "blockchain",
+      "name_zh": "Blockchain",
+      "name_en": "Blockchain",
+      "raw_group": "Blockchain",
       "lamps": [
         false,
         false,
@@ -684,30 +661,7 @@
       "rank": 1,
       "trend": "↑轉強",
       "label": "1燈 ↑轉強(0+1)",
-      "prev_rank": 1,
-      "delta": 0
-    },
-    {
-      "ticker": "ARKF",
-      "alt_tickers": [],
-      "group_key": "ark fintech",
-      "name_zh": "ARK Fintech",
-      "name_en": "ARK Fintech",
-      "raw_group": "ARK Fintech",
-      "lamps": [
-        false,
-        false,
-        false,
-        true,
-        false,
-        false
-      ],
-      "lt": 0,
-      "st": 1,
-      "rank": 1,
-      "trend": "↑轉強",
-      "label": "1燈 ↑轉強(0+1)",
-      "prev_rank": 1,
+      "prev_rank": null,
       "delta": 0
     },
     {
@@ -777,6 +731,29 @@
       "trend": "↓退潮",
       "label": "1燈 ↓退潮(1+0)",
       "prev_rank": 1,
+      "delta": 0
+    },
+    {
+      "ticker": "SCHH",
+      "alt_tickers": [],
+      "group_key": "u.s. reits",
+      "name_zh": "U.S. REITs",
+      "name_en": "U.S. REITs",
+      "raw_group": "U.S. REITs",
+      "lamps": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "lt": 1,
+      "st": 0,
+      "rank": 1,
+      "trend": "↓退潮",
+      "label": "1燈 ↓退潮(1+0)",
+      "prev_rank": null,
       "delta": 0
     },
     {
@@ -874,16 +851,16 @@
       "delta": 0
     },
     {
-      "ticker": "ARKX",
+      "ticker": "ESPO",
       "alt_tickers": [],
-      "group_key": "ark space exploration",
-      "name_zh": "ARK Space Exploration",
-      "name_en": "ARK Space Exploration",
-      "raw_group": "ARK Space Exploration",
+      "group_key": "esports",
+      "name_zh": "電競遊戲",
+      "name_en": "E-Sports",
+      "raw_group": "E-Sports",
       "lamps": [
-        false,
-        false,
         true,
+        false,
+        false,
         false,
         false,
         false
@@ -893,8 +870,8 @@
       "rank": 1,
       "trend": "↓退潮",
       "label": "1燈 ↓退潮(1+0)",
-      "prev_rank": null,
-      "delta": 0
+      "prev_rank": 2,
+      "delta": -1
     }
   ]
 }
