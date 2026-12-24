@@ -1,0 +1,15 @@
+# Local agent config & private secrets (never commit to public repo)
+GEMINI.md
+.env
+.env.*
+*.pem
+*.key
+*secret*.json
+*credentials*.json
+
+# Local caches & build artifacts
+.wrangler/
+cf-quotes-worker/.wrangler/
+__pycache__/
+*.pyc
+.DS_Store

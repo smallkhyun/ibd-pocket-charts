@@ -1,11 +1,37 @@
 const CACHE_TTL_SEC = 3;
 
+const ALLOWED_ORIGINS = new Set([
+  'https://smallkhyun.github.io',
+]);
+
+function isAllowedOrigin(origin) {
+  if (!origin) return true;
+  if (ALLOWED_ORIGINS.has(origin)) return true;
+  if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return true;
+  return false;
+}
+
+function timingSafeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
 export default {
   async fetch(request, env, ctx) {
+    const origin = request.headers.get('Origin') || '';
+    if (origin && !isAllowedOrigin(origin)) {
+      return new Response(JSON.stringify({ ok: false, error: 'forbidden_origin' }), {
+        status: 403,
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      });
+    }
     const cors = {
-      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Origin': origin || 'https://smallkhyun.github.io',
+      'Vary': 'Origin',
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Allow-Headers': 'Content-Type, X-Trigger-Token',
       'Access-Control-Expose-Headers': 'X-Cache',
       'Content-Type': 'application/json; charset=utf-8',
     };
@@ -54,6 +80,28 @@ export default {
     if (url.pathname === '/trigger-update') {
       if (request.method !== 'POST') {
         return new Response(JSON.stringify({ ok: false, error: 'method_not_allowed' }), { status: 405, headers: cors });
+      }
+      const expectedSecret = env && env.TRIGGER_SECRET ? String(env.TRIGGER_SECRET).trim() : '';
+      if (!expectedSecret) {
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            error: 'missing_trigger_secret',
+            message: '尚未在 Cloudflare Worker 設定 Secret：TRIGGER_SECRET',
+          }),
+          { status: 503, headers: { ...cors, 'Cache-Control': 'no-store' } }
+        );
+      }
+      const providedSecret = (request.headers.get('X-Trigger-Token') || '').trim();
+      if (!timingSafeEqual(providedSecret, expectedSecret)) {
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            error: 'unauthorized',
+            message: '驗證密鑰錯誤，請重新輸入後台更新密鑰。',
+          }),
+          { status: 401, headers: { ...cors, 'Cache-Control': 'no-store' } }
+        );
       }
       const token = env && env.GH_DISPATCH_TOKEN ? String(env.GH_DISPATCH_TOKEN).trim() : '';
       if (!token) {
@@ -141,7 +189,8 @@ export default {
     if (cached) {
       const hitHeaders = new Headers(cached.headers);
       hitHeaders.set('X-Cache', 'HIT');
-      hitHeaders.set('Access-Control-Allow-Origin', '*');
+      hitHeaders.set('Access-Control-Allow-Origin', cors['Access-Control-Allow-Origin']);
+      hitHeaders.set('Vary', 'Origin');
       hitHeaders.set('Access-Control-Expose-Headers', 'X-Cache');
       return new Response(cached.body, {
         status: cached.status,

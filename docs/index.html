@@ -1786,7 +1786,7 @@
 </div>
 
 <script>
-const BUILD_REV = '530-live-3s-batched';
+const BUILD_REV = '531-security-hardening';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -2992,11 +2992,27 @@ async function fetchBackendUpdateStatus() {
   }
 }
 async function triggerBackendDataUpdate() {
-  const base = (typeof CF_LIVE_DEFAULT_URL !== 'undefined' && CF_LIVE_DEFAULT_URL) ? String(CF_LIVE_DEFAULT_URL).replace(/\/+$/, '') : '';
+  const base = (typeof getCfLiveUrl === 'function' ? getCfLiveUrl() : '') || ((typeof CF_LIVE_DEFAULT_URL !== 'undefined' && CF_LIVE_DEFAULT_URL) ? String(CF_LIVE_DEFAULT_URL).replace(/\/+$/, '') : '');
   if (!base) return { ok: false, message: '未設定 Cloudflare Worker 網址' };
+  let trigToken = '';
+  try { trigToken = (localStorage.getItem('pm_trigger_token') || '').trim(); } catch (_) {}
+  if (!trigToken) {
+    const entered = await uiPrompt('請輸入後台更新驗證密鑰（僅存於本機瀏覽器）：', '', 'TRIGGER_SECRET');
+    if (!entered || !entered.trim()) return { ok: false, message: '已取消：未輸入驗證密鑰' };
+    trigToken = entered.trim();
+    try { localStorage.setItem('pm_trigger_token', trigToken); } catch (_) {}
+  }
   try {
-    const r = await fetch(`${base}/trigger-update`, { method: 'POST', cache: 'no-store' });
+    const r = await fetch(`${base}/trigger-update`, {
+      method: 'POST',
+      cache: 'no-store',
+      headers: { 'X-Trigger-Token': trigToken },
+    });
     const j = await r.json().catch(() => ({}));
+    if (r.status === 401) {
+      try { localStorage.removeItem('pm_trigger_token'); } catch (_) {}
+      return { ok: false, error: 'unauthorized', message: j.message || '驗證密鑰錯誤，請再試一次。' };
+    }
     if (r.ok || r.status === 202) return { ok: true, cooldown: !!j.cooldown, message: j.message || '已啟動後台重算，約需 10 分鐘。' };
     return { ok: false, error: j.error || '', message: j.message || `觸發失敗（HTTP ${r.status}）` };
   } catch (_) {
