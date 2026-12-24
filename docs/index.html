@@ -1785,7 +1785,7 @@
 </div>
 
 <script>
-const BUILD_REV = '522-left-line-tags';
+const BUILD_REV = '523-crosshair-atr-vol';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -5787,13 +5787,29 @@ function mountTv() {
     const v = tr / pc * 100;
     if (isFinite(v)) _trPct[i] = v;
   }
-  let _atr21Val = (ch.atr21_pct != null && isFinite(Number(ch.atr21_pct)) && Number(ch.atr21_pct) > 0) ? Number(ch.atr21_pct) : null;
-  if (_atr21Val == null && _allN > 21) {
-    const seg21 = _trPct.slice(_allN - 21, _allN);
+  const _atr21ByTime = new Map();
+  for (let i = 21; i < _allN; i++) {
+    const seg21 = _trPct.slice(i - 20, i + 1);
     if (seg21.length === 21 && seg21.every(v => v != null && isFinite(v))) {
       const m21 = seg21.reduce((a, b) => a + b, 0) / 21;
-      if (isFinite(m21) && m21 > 0) _atr21Val = m21;
+      if (isFinite(m21) && m21 > 0) _atr21ByTime.set(allBars[i].time, m21);
     }
+  }
+  if (isWeekly && viewBars.length && _atr21ByTime.size) {
+    let dPtr = 0, lastA = null;
+    for (let j = 0; j < viewBars.length; j++) {
+      const wt = viewBars[j].time;
+      while (dPtr < _allN && allBars[dPtr].time <= wt) {
+        if (_atr21ByTime.has(allBars[dPtr].time)) lastA = _atr21ByTime.get(allBars[dPtr].time);
+        dPtr++;
+      }
+      if (lastA != null) _atr21ByTime.set(wt, lastA);
+    }
+  }
+  let _atr21Val = (ch.atr21_pct != null && isFinite(Number(ch.atr21_pct)) && Number(ch.atr21_pct) > 0) ? Number(ch.atr21_pct) : null;
+  if (_atr21Val == null && _allN > 21) {
+    const lastA = _atr21ByTime.get(allBars[_allN - 1].time);
+    if (lastA != null && isFinite(lastA) && lastA > 0) _atr21Val = lastA;
   }
   let _compSeries = (Array.isArray(ch.atr_compress_series) && ch.atr_compress_series.length === _allN) ? ch.atr_compress_series : null;
   if (!_compSeries) {
@@ -5836,9 +5852,9 @@ function mountTv() {
     }
     const mTags = [];
     if (_atr21Val != null && isFinite(_atr21Val)) {
-      mTags.push(`<span class="ch-micro-tag" title="21日標準真實波幅百分比 (TR%)"><span>ATR21</span><strong style="color:#38bdf8">${_atr21Val.toFixed(1)}%</strong></span>`);
+      mTags.push(`<span id="chAtr21Tag" class="ch-micro-tag" title="21日標準真實波幅百分比 (TR%)"><span>ATR21</span><strong style="color:#38bdf8">${_atr21Val.toFixed(1)}%</strong></span>`);
     } else {
-      mTags.push(`<span class="ch-micro-tag" title="21日標準真實波幅百分比 (TR%)"><span>ATR21</span><strong style="color:#94a3b8">—</strong></span>`);
+      mTags.push(`<span id="chAtr21Tag" class="ch-micro-tag" title="21日標準真實波幅百分比 (TR%)"><span>ATR21</span><strong style="color:#94a3b8">—</strong></span>`);
     }
     if (_compVal != null && isFinite(_compVal)) {
       const compCol = _compVal <= 0.65 ? '#38bdf8' : (_compVal <= 0.80 ? '#94c5df' : '#e2e8f0');
@@ -6051,6 +6067,27 @@ function mountTv() {
       tagEl.title = '收斂比(ATR5/21): 資料不足';
     }
   };
+  const setVolBadge = (bar) => {
+    if (!volBadge || !bar) return;
+    const v = Number(bar.volume || 0);
+    const vm = Number(bar.volMa50 || 0) || (lastBar && lastBar.volMa50) || v || 1;
+    const diff = Math.round((v / vm - 1) * 100);
+    volBadge.innerHTML = `<div style="color:#eef2f7;">${fmtVol(v)}</div><div style="color:${diff>=0?'#38d39f':'#ff6b81'};">${diff>=0?'+':''}${diff}%</div>`;
+    volBadge.style.display = 'block';
+  };
+  const _setAtrHoverReadout = (atrShow) => {
+    const aTag = document.getElementById('chAtr21Tag');
+    if (!aTag) return;
+    const st = aTag.querySelector('strong');
+    if (!st) return;
+    if (atrShow != null && isFinite(atrShow)) {
+      st.style.color = '#38bdf8';
+      st.textContent = `${atrShow.toFixed(1)}%`;
+    } else {
+      st.style.color = '#94a3b8';
+      st.textContent = '—';
+    }
+  };
   const setHud = (bar, prev, isHover) => {
     if (!bar) return;
     const pc = prev ? prev.close : bar.open, chg = pc ? (bar.close/pc - 1)*100 : 0;
@@ -6058,9 +6095,12 @@ function mountTv() {
     const isMob = window.innerWidth < 860;
     const dBadge = isDualDesk ? `<span class="tv-d-badge">日${effTf}</span>` : '';
     const volHtml = isMob ? '' : `<span>V<strong>${fmtVol(bar.volume)}</strong></span>`;
-    const atrMob = (isMob && _atr21Val != null) ? `<span>ATR<strong style="color:#38bdf8">${_atr21Val.toFixed(1)}%</strong></span>` : '';
+    const atrShow = (isHover && bar.time && _atr21ByTime.has(bar.time)) ? _atr21ByTime.get(bar.time) : (isHover ? null : _atr21Val);
+    const atrMob = isMob ? (atrShow != null ? `<span>ATR<strong style="color:#38bdf8">${atrShow.toFixed(1)}%</strong></span>` : (_atr21Val != null ? `<span>ATR<strong style="color:#94a3b8">—</strong></span>` : '')) : '';
     hud.innerHTML = `${dBadge}<span>O<strong>${bar.open.toFixed(2)}</strong></span><span>H<strong>${bar.high.toFixed(2)}</strong></span><span>L<strong>${bar.low.toFixed(2)}</strong></span><span>C<strong style="color:${col}">${bar.close.toFixed(2)}(${fmtPct(chg,2)})</strong></span>${volHtml}${atrMob}`;
+    _setAtrHoverReadout(atrShow);
     _setCompHoverReadout(bar, !!isHover);
+    setVolBadge(bar);
   };
   setHud(lastBar, viewBars[viewBars.length - 2]);
 
@@ -6595,7 +6635,15 @@ function mountTv() {
       try { tvChart.timeScale().setVisibleLogicalRange(r); scheduleSyncOverlays(); } catch(_) {}
     });
     atrxChart.subscribeCrosshairMove(param => {
-      if (!param || !param.time) { setAtrxHud(lastAtrxObj ? lastAtrxObj.val : null); return; }
+      if (!param || !param.time) {
+        if (STATE._liveSeries) STATE._liveSeries.hovering = false;
+        setHud(lastBar, viewBars[viewBars.length - 2]);
+        setAtrxHud(lastAtrxObj ? lastAtrxObj.val : null);
+        return;
+      }
+      if (STATE._liveSeries) STATE._liveSeries.hovering = true;
+      const idx = byTime.get(param.time);
+      if (idx !== undefined) setHud(viewBars[idx], idx > 0 ? viewBars[idx - 1] : null, true);
       if (atrxByTime && atrxByTime.has(param.time)) setAtrxHud(atrxByTime.get(param.time));
     });
     if (typeof ResizeObserver !== 'undefined') {
@@ -9528,15 +9576,52 @@ function renderMomoChart(sym) {
   _momoLastBarCount = viewBars.length;
   _momoLastVisCount = visCount;
   const atrPct = computeAtrPct(allBars);
+  const momoAtrByTime = new Map();
+  if (allBars.length > 21) {
+    const trs = new Array(allBars.length).fill(null);
+    for (let i = 1; i < allBars.length; i++) {
+      const pc = Number(allBars[i - 1].close), hi = Number(allBars[i].high), lo = Number(allBars[i].low);
+      if (pc > 0 && isFinite(hi) && isFinite(lo)) trs[i] = Math.max(hi - lo, Math.abs(hi - pc), Math.abs(lo - pc)) / pc * 100;
+    }
+    for (let i = 21; i < allBars.length; i++) {
+      const seg = trs.slice(i - 20, i + 1);
+      if (seg.every(v => v != null && isFinite(v))) {
+        const m21 = seg.reduce((a, b) => a + b, 0) / 21;
+        if (isFinite(m21) && m21 > 0) momoAtrByTime.set(allBars[i].time, m21);
+      }
+    }
+    if (isWeekly && viewBars.length && momoAtrByTime.size) {
+      let dp = 0, la = null;
+      for (let j = 0; j < viewBars.length; j++) {
+        const wt = viewBars[j].time;
+        while (dp < allBars.length && allBars[dp].time <= wt) {
+          if (momoAtrByTime.has(allBars[dp].time)) la = momoAtrByTime.get(allBars[dp].time);
+          dp++;
+        }
+        if (la != null) momoAtrByTime.set(wt, la);
+      }
+    }
+  }
   const last = viewBars[viewBars.length - 1];
   const prev = viewBars.length >= 2 ? viewBars[viewBars.length - 2] : last;
-  const setHud = (bar, pBar) => {
+  const setMomoVolBadge = (bar) => {
+    if (!volBadge || !bar) return;
+    const v = Number(bar.volume || 0);
+    const vm = Number(bar.volMa50 || 0) || (last && last.volMa50) || v || 1;
+    const diff = Math.round((v / vm - 1) * 100);
+    volBadge.innerHTML = `<div style="color:#eef2f7;">${fmtVol(v)}</div><div style="color:${diff>=0?'#38d39f':'#ff6b81'};">${diff>=0?'+':''}${diff}%</div>`;
+    volBadge.style.display = 'block';
+  };
+  const setHud = (bar, pBar, isHover) => {
     if (!hud || !bar) return;
     const pc = pBar ? pBar.close : bar.open, chg = pc ? (bar.close / pc - 1) * 100 : 0;
     const col = chg >= 0 ? '#38d39f' : '#ff6b81';
     const isMob = window.innerWidth < 860;
     const volHtml = isMob ? '' : `<span>V<strong>${fmtVol(bar.volume)}</strong></span>`;
-    hud.innerHTML = `<span>O<strong>${bar.open.toFixed(2)}</strong></span><span>H<strong>${bar.high.toFixed(2)}</strong></span><span>L<strong>${bar.low.toFixed(2)}</strong></span><span>C<strong style="color:${col}">${bar.close.toFixed(2)}(${fmtPct(chg,2)})</strong></span>${volHtml}${atrPct!=null?`<span>ATR<strong style="color:#38bdf8">${atrPct.toFixed(1)}%</strong></span>`:''}`;
+    const aShow = (isHover && bar.time && momoAtrByTime.has(bar.time)) ? momoAtrByTime.get(bar.time) : (isHover ? null : atrPct);
+    const atrHtml = aShow != null ? `<span>ATR<strong style="color:#38bdf8">${aShow.toFixed(1)}%</strong></span>` : (atrPct != null ? `<span>ATR<strong style="color:#94a3b8">—</strong></span>` : '');
+    hud.innerHTML = `<span>O<strong>${bar.open.toFixed(2)}</strong></span><span>H<strong>${bar.high.toFixed(2)}</strong></span><span>L<strong>${bar.low.toFixed(2)}</strong></span><span>C<strong style="color:${col}">${bar.close.toFixed(2)}(${fmtPct(chg,2)})</strong></span>${volHtml}${atrHtml}`;
+    setMomoVolBadge(bar);
   };
   setHud(last, prev);
 
@@ -9691,7 +9776,7 @@ function renderMomoChart(sym) {
       return;
     }
     const idx = byTime.get(p.time);
-    if (idx != null) setHud(viewBars[idx], idx > 0 ? viewBars[idx - 1] : null);
+    if (idx != null) setHud(viewBars[idx], idx > 0 ? viewBars[idx - 1] : null, true);
     if (momoAtrxByTime && momoAtrxByTime.has(p.time)) setMomoAtrxLegend(momoAtrxByTime.get(p.time));
   });
 
