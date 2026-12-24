@@ -1,6 +1,6 @@
 {
   "as_of_date": "2026-12-23",
-  "updated_utc": "2026-12-24T01:07:53Z",
+  "updated_utc": "2026-12-24T01:33:11Z",
   "windows": [
     "120d",
     "60d",
@@ -58,7 +58,7 @@
     "rising": 16,
     "fading": 8,
     "delta_up": 6,
-    "delta_dn": 4
+    "delta_dn": 3
   },
   "items": [
     {
@@ -434,12 +434,12 @@
       "delta": 1
     },
     {
-      "ticker": "ARKG",
+      "ticker": "ARKK",
       "alt_tickers": [],
-      "group_key": "genomics",
-      "name_zh": "基因醫療",
-      "name_en": "Genomics",
-      "raw_group": "ARK Genomics",
+      "group_key": "ark innovation",
+      "name_zh": "ARK Innovation",
+      "name_en": "ARK Innovation",
+      "raw_group": "ARK Innovation",
       "lamps": [
         false,
         false,
@@ -689,12 +689,12 @@
       "delta": 0
     },
     {
-      "ticker": "ARKK",
+      "ticker": "ARKF",
       "alt_tickers": [],
-      "group_key": "ark innovation",
-      "name_zh": "ARK Innovation",
-      "name_en": "ARK Innovation",
-      "raw_group": "ARK Innovation",
+      "group_key": "ark fintech",
+      "name_zh": "ARK Fintech",
+      "name_en": "ARK Fintech",
+      "raw_group": "ARK Fintech",
       "lamps": [
         false,
         false,
@@ -708,8 +708,8 @@
       "rank": 1,
       "trend": "↑轉強",
       "label": "1燈 ↑轉強(0+1)",
-      "prev_rank": 2,
-      "delta": -1
+      "prev_rank": null,
+      "delta": 0
     },
     {
       "ticker": "XPH",
