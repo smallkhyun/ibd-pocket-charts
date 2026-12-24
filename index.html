@@ -1718,7 +1718,7 @@
 </div>
 
 <script>
-const BUILD_REV = '483-hero-clean-ui';
+const BUILD_REV = '484-atrx-hide-pct';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -6171,15 +6171,13 @@ function mountTv() {
     return Math.round((le / _atrx1yVals.length) * 100);
   };
   const setAtrxHud = val => {
-    const p1y = calcAtrxPct1y(val);
-    const pTxt = p1y != null ? ` (P${p1y}%)` : '';
     if (atrxTag) {
       if (val == null) {
         atrxTag.innerHTML = '';
         atrxTag.style.display = 'none';
       } else {
         const lCol = val >= 6 ? '#4CAF50' : (val < 0 ? '#F23645' : '#60a5fa');
-        atrxTag.innerHTML = `<span style="color:#94a3b8;font-weight:700;">ATRX</span> <span style="color:${lCol}">${val.toFixed(2)}${pTxt}</span>`;
+        atrxTag.innerHTML = `<span style="color:#94a3b8;font-weight:700;">ATRX</span> <span style="color:${lCol}">${val.toFixed(2)}</span>`;
         atrxTag.style.display = 'block';
       }
     }
@@ -6187,7 +6185,7 @@ function mountTv() {
     if (val == null) { atrxHud.innerHTML = '<span>ATRX</span><span class="mut">—</span>'; return; }
     const col = val >= 6 ? '#4CAF50' : (val <= -4 ? '#F23645' : (val < 0 ? '#F23645' : '#2962FF'));
     const badge = val >= 6 ? ' ●延展' : (val <= -4 ? ' ●超跌' : '');
-    atrxHud.innerHTML = `<span>ATRX</span><strong style="color:${col}">${val.toFixed(2)}${pTxt}${badge}</strong>`;
+    atrxHud.innerHTML = `<span>ATRX</span><strong style="color:${col}">${val.toFixed(2)}${badge}</strong>`;
   };
   setAtrxHud(lastAtrxObj ? lastAtrxObj.val : null);
   scheduleSyncOverlays();
