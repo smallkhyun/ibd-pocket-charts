@@ -1656,7 +1656,7 @@
   @media (min-width: 860px) {
     .momo-modal.single-stock .tv-wrap { height: 410px; }
   }
-  .momo-nav-bar { display: none; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; flex-shrink: 0; }
+  .momo-nav-bar { display: none; align-items: center; justify-content: center; gap: 14px; padding: 10px 8px 4px; flex-shrink: 0; }
   .momo-modal.single-stock .momo-nav-bar.show { display: flex; }
   .momo-modal.single-stock .momo-modal-hd { display: none !important; }
   .momo-modal.single-stock #momoChSym { display: none !important; }
@@ -1667,9 +1667,9 @@
   .momo-stock-strip .thead { pointer-events: none; padding-top: 5px; padding-bottom: 5px; font-size: 11px; border-bottom: 1px solid var(--line); background: rgba(9,15,28,0.65); }
   .momo-stock-strip .trow { cursor: default; border-bottom: 0; background: transparent; pointer-events: none; }
   .momo-stock-strip .trow-act { display: none !important; }
-  .momo-nav-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 92px; padding: 7px 12px; border-radius: 10px; border: 1px solid rgba(148,163,184,.28); background: rgba(15,23,42,.82); color: #e2e8f0; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .momo-nav-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 112px; padding: 11px 16px; border-radius: 12px; border: 1px solid rgba(148,163,184,.34); background: rgba(15,23,42,.88); color: #f1f5f9; font-size: 15px; font-weight: 800; cursor: pointer; font-family: inherit; }
   .momo-nav-btn:active { background: rgba(59,130,246,.22); border-color: rgba(96,165,250,.55); }
-  .momo-nav-pos { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .momo-nav-pos { font-size: 13.5px; font-weight: 700; min-width: 52px; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .momo-sym-btn { display:inline-flex; align-items:center; gap:5px; background:none; border:0; padding:0; cursor:pointer; font-family:inherit; }
   .momo-sym-btn:active { opacity: 0.78; }
   .momo-wl-pill { font-size:11px; font-weight:700; padding:2px 7px; border-radius:999px; border:1px solid rgba(96,165,250,.45); background:rgba(59,130,246,.14); color:#93c5fd; white-space:nowrap; }
@@ -1795,7 +1795,7 @@
 </div>
 
 <script>
-const BUILD_REV = '540-chart-ticker-watermark';
+const BUILD_REV = '541-larger-centered-modal-nav';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
