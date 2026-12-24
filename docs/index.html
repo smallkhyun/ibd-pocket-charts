@@ -1373,37 +1373,22 @@
   .pos2-sub { display: flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 11px; color: var(--muted); }
   .pos2-fr { font-size: 11px; font-weight: 800; color: #05222b; background: #22d3ee; padding: 0 4px; border-radius: 3px; line-height: 1.2; }
   .pos2-lot-pill { font-size: 11px; font-weight: 800; color: #c4b5fd; background: rgba(167,139,250,0.18); border: 1px solid rgba(167,139,250,0.38); padding: 0 4px; border-radius: 3px; line-height: 1.2; }
-  .pos2-r-cell { min-width: 142px; width: 148px; }
-  .pos2-r-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 11px; font-weight: 800; line-height: 1.15; margin-bottom: 5px; }
-  .pos2-r-pill {
-    display: inline-flex; align-items: center; gap: 2px; font-size: 9.5px; font-weight: 800;
-    padding: 1px 4.5px; border-radius: 4px; line-height: 1.25; white-space: nowrap; letter-spacing: -0.01em;
-    border: 1px solid transparent;
-  }
-  .pos2-r-pill.tp2 { color: #fde68a; background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.38); }
-  .pos2-r-pill.tp3 { color: #67e8f9; background: rgba(34,211,238,0.15); border-color: rgba(34,211,238,0.40); }
-  .pos2-r-pill.fr  { color: #67e8f9; background: rgba(34,211,238,0.14); border-color: rgba(34,211,238,0.35); }
-  .pos2-r-pill.tp1 { color: #6ee7b7; background: rgba(56,211,159,0.14); border-color: rgba(56,211,159,0.35); }
-  .pos2-r-track-wrap { position: relative; padding: 2px 0; }
+  .pos2-r-cell { min-width: 132px; width: 140px; }
+  .pos2-r-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-size: 11px; font-weight: 800; line-height: 1.2; margin-bottom: 5px; }
+  .pos2-r-tag { font-size: 10px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .pos2-r-tag.tp { color: #fcd34d; }
+  .pos2-r-tag.fr { color: #67e8f9; }
+  .pos2-r-track-wrap { position: relative; padding: 1px 0; }
   .pos2-r-track { position: relative; height: 6px; border-radius: 999px; background: #070d17; border: 1px solid rgba(148,163,184,0.14); overflow: hidden; }
-  .pos2-r-zero { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(148,163,184,0.48); z-index: 2; }
-  .pos2-r-one { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(148,163,184,0.24); z-index: 2; }
-  .pos2-r-two { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(148,163,184,0.20); z-index: 2; }
+  .pos2-r-zero { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(148,163,184,0.42); z-index: 2; }
   .pos2-r-fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; }
-  .pos2-r-be-tick {
-    position: absolute; top: 0; bottom: 0; width: 2px; border-radius: 2px;
-    background: #22d3ee; transform: translateX(-50%); z-index: 4;
-    box-shadow: 0 0 4px rgba(34,211,238,0.7); pointer-events: none;
-  }
   .pos2-r-tp-mark {
-    position: absolute; top: 50%; width: 7px; height: 7px; border-radius: 1.5px;
-    transform: translate(-50%, -50%) rotate(45deg); z-index: 5; pointer-events: none;
-    border: 1px solid #070d17; box-shadow: 0 0 4px rgba(0,0,0,0.65);
+    position: absolute; top: 50%; width: 6px; height: 6px; border-radius: 50%;
+    transform: translate(-50%, -50%); z-index: 4; pointer-events: none;
+    background: #fbbf24; border: 1px solid #070d17;
   }
-  .pos2-r-tp-mark.tp2 { background: #fbbf24; }
-  .pos2-r-tp-mark.tp3 { background: #22d3ee; }
-  .pos2-r-tp-mark.tp1 { background: #38d39f; }
-  .pos2-r-scale { display: flex; justify-content: space-between; gap: 4px; font-size: 11px; color: var(--dim); margin-top: 3px; line-height: 1; letter-spacing: -0.02em; }
+  .pos2-r-tp-mark.fr { background: #22d3ee; }
+  .pos2-r-scale { display: flex; justify-content: space-between; font-size: 10px; color: var(--dim); margin-top: 3px; line-height: 1; }
   .pos2-tbl th.pos2-drag-th {
     cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
     transition: background .12s ease, box-shadow .12s ease, color .12s ease;
@@ -1793,7 +1778,7 @@
 </div>
 
 <script>
-const BUILD_REV = '499-rbar-orders-pos2-sync-pan';
+const BUILD_REV = '500-rbar-simplified';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -7691,11 +7676,10 @@ function renderPos() {
           else tpFrac = tq + '股';
         }
         const rTxt = tpR != null ? (Math.abs(tpR - Math.round(tpR)) < 0.15 ? Math.round(tpR) + 'R' : tpR.toFixed(1) + 'R') : 'TP';
-        const pillCls = (tpR != null && tpR >= 2.6) ? 'tp3' : (tpR != null && tpR < 1.6 ? 'tp1' : 'tp2');
-        pillHtml = `<span class="pos2-r-pill ${pillCls}">${rTxt} 賣${tpFrac || '減'}</span>`;
+        pillHtml = `<span class="pos2-r-tag ${x.isFr ? 'fr' : 'tp'}">${rTxt}賣${tpFrac || '減'}</span>`;
         tipParts.push(`TP ${tq}股 @ $${tpPx.toFixed(2)}${tpR != null ? ' (+' + tpR.toFixed(1) + 'R)' : ''}`);
       } else if (x.isFr) {
-        pillHtml = `<span class="pos2-r-pill fr">FR 保本</span>`;
+        pillHtml = `<span class="pos2-r-tag fr">FR</span>`;
       }
       if (slOrd) {
         const sq = Number(slOrd.qty || 0), sp = Number(slOrd.sl_price || slOrd.trigger || 0);
@@ -7706,34 +7690,23 @@ function renderPos() {
       const maxR = (tpR != null && tpR > 2.05) ? Math.min(5, Math.ceil(tpR)) : 2;
       const rToPct = v => Math.max(0, Math.min(100, (v - minR) / (maxR - minR) * 100));
       const zeroPct = rToPct(0);
-      const onePct = rToPct(1);
-      const twoPct = maxR >= 3 ? rToPct(2) : null;
       const clamped = Math.max(minR, Math.min(maxR, rVal));
       const endPct = rToPct(clamped);
       const fillL = rVal >= 0 ? zeroPct : endPct;
       const fillW = Math.abs(endPct - zeroPct);
       const barCol = x.isFr ? '#22d3ee' : (rVal >= 0 ? '#38d39f' : '#ff6b81');
-      const beTickHtml = (x.isFr || (x.activeSl >= ePx - 0.01 && ePx > 0))
-        ? `<div class="pos2-r-be-tick" style="left:${zeroPct.toFixed(1)}%;"></div>` : '';
-      const tpMarkCls = (tpR != null && tpR >= 2.6) ? 'tp3' : (tpR != null && tpR < 1.6 ? 'tp1' : 'tp2');
       const tpMarkHtml = (tpOrd && tpR != null && tpR > 0)
-        ? `<div class="pos2-r-tp-mark ${tpMarkCls}" style="left:${rToPct(tpR).toFixed(1)}%;"></div>` : '';
-      const scaleHtml = maxR >= 3
-        ? `<span>-1R</span><span>0</span><span>+1R</span><span>+2R</span><span>+${maxR}R</span>`
-        : `<span>-1R</span><span>0</span><span>+1R</span><span>+2R</span>`;
+        ? `<div class="pos2-r-tp-mark${x.isFr ? ' fr' : ''}" style="left:${rToPct(tpR).toFixed(1)}%;"></div>` : '';
       return `<td class="pos2-r-cell"${titleAttr}>
         <div class="pos2-r-top" style="color:${barCol};">${pillHtml || '<span></span>'}<span>${rVal>=0?'+':''}${rVal.toFixed(1)}R</span></div>
         <div class="pos2-r-track-wrap">
           <div class="pos2-r-track">
             <div class="pos2-r-zero" style="left:${zeroPct.toFixed(1)}%;"></div>
-            <div class="pos2-r-one" style="left:${onePct.toFixed(1)}%;"></div>
-            ${twoPct != null ? `<div class="pos2-r-two" style="left:${twoPct.toFixed(1)}%;"></div>` : ''}
             <div class="pos2-r-fill" style="left:${fillL.toFixed(1)}%;width:${Math.max(2,fillW).toFixed(1)}%;background:${barCol};"></div>
           </div>
-          ${beTickHtml}
           ${tpMarkHtml}
         </div>
-        <div class="pos2-r-scale">${scaleHtml}</div>
+        <div class="pos2-r-scale"><span>-1R</span><span>0</span><span>+${maxR}R</span></div>
       </td>`;
     }
     if (k === 'unreal') return `<td class="${x.unreal>=0?'up':'dn'}" style="font-weight:700;">${fmtM(x.unreal, true)}</td>`;
