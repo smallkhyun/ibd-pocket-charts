@@ -1766,7 +1766,7 @@
 </div>
 
 <script>
-const BUILD_REV = '516-desktop-hide-dmeta';
+const BUILD_REV = '517-atrx-fixed-1-10';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -6517,20 +6517,14 @@ function mountTv() {
         vertLine: { color:'rgba(173,201,235,0.35)', width:1, style:LWC.LineStyle.Dashed, labelVisible:false },
         horzLine: { color:'rgba(173,201,235,0.35)', width:1, style:LWC.LineStyle.Dashed, labelBackgroundColor:'#1e293b' },
       },
-      rightPriceScale: { autoScale: true, minimumWidth: 60, ticksVisible: false, borderColor:'rgba(173,201,235,0.14)', scaleMargins: { top: 0.14, bottom: 0.14 } },
+      rightPriceScale: { autoScale: true, minimumWidth: 60, ticksVisible: false, borderColor:'rgba(173,201,235,0.14)', scaleMargins: { top: 0.04, bottom: 0.04 } },
       timeScale: { visible: false, borderColor:'rgba(173,201,235,0.14)', rightOffset: rightPad, rightBarStaysOnScroll: false, shiftVisibleRangeOnNewBar: false },
       handleScroll: { mouseWheel:true, pressedMouseMove:true, horzTouchDrag:true, vertTouchDrag:false },
       handleScale: { axisPressedMouseMove:{ time:true, price:false }, axisDoubleClickReset:{ time:true, price:true }, mouseWheel:true, pinch:true },
     });
     const atrxSeries = atrxChart.addLineSeries({
       lineWidth: 2, priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: true,
-      autoscaleInfoProvider: original => {
-        const res = original();
-        if (!res || !res.priceRange) return { priceRange: { minValue: -1.5, maxValue: 6.5 } };
-        const lo = res.priceRange.minValue, hi = res.priceRange.maxValue;
-        const pad = Math.max(0.8, (hi - lo) * 0.14);
-        return { priceRange: { minValue: lo - pad, maxValue: hi + pad } };
-      },
+      autoscaleInfoProvider: () => ({ priceRange: { minValue: 1, maxValue: 10 } }),
     });
     const linePts = viewAtrx.map(d => d.val == null
       ? { time: d.time }
