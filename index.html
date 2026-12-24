@@ -1766,7 +1766,7 @@
 </div>
 
 <script>
-const BUILD_REV = '511-pos2-baseline-align-r3';
+const BUILD_REV = '512-hide-ext-when-closed';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -1941,6 +1941,8 @@ function isLiveSessionActive(sess) {
   return s === 'REGULAR' || s === 'PRE' || s === 'POST';
 }
 function getExtQuote(sym) {
+  const sess = getUsMarketSession();
+  if (sess !== 'PRE' && sess !== 'POST') return null;
   const q = STATE.liveExt && STATE.liveExt[String(sym || '').toUpperCase()];
   if (!q || !(q.extPrice > 0) || q.extChgPct == null || !isFinite(q.extChgPct)) return null;
   return q;
@@ -2348,13 +2350,13 @@ function applyLiveQuotesToState(quotes, sess) {
     const prePct = q.preChgPct != null ? Number(q.preChgPct) : null;
     const postPx = Number(q.postPrice || 0);
     const postPct = q.postChgPct != null ? Number(q.postChgPct) : null;
-    if ((sess === 'PRE' || q.session === 'PRE' || (prePx > 0 && prePct != null && sess !== 'POST')) && prePx > 0 && prePct != null && isFinite(prePct)) {
+    if (sess === 'PRE' && prePx > 0 && prePct != null && isFinite(prePct)) {
       STATE.liveExt[tk] = { extPrice: +prePx.toFixed(2), extChgPct: +prePct.toFixed(2), extLabel: '盤前' };
       updated++;
-    } else if ((sess === 'POST' || q.session === 'POST' || (postPx > 0 && postPct != null)) && postPx > 0 && postPct != null && isFinite(postPct)) {
+    } else if (sess === 'POST' && postPx > 0 && postPct != null && isFinite(postPct)) {
       STATE.liveExt[tk] = { extPrice: +postPx.toFixed(2), extChgPct: +postPct.toFixed(2), extLabel: '盤後' };
       updated++;
-    } else if (isReg && STATE.liveExt[tk]) {
+    } else if ((isReg || sess === 'CLOSED') && STATE.liveExt[tk]) {
       delete STATE.liveExt[tk];
     }
     if (Array.isArray(q.intraday) && q.intraday.length >= 2) {
