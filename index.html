@@ -698,7 +698,7 @@
   .tv-e-badge.miss { color: #ff6b81; border-color: rgba(255, 107, 129, 0.78); }
   .tv-e-line.future { border-left: 1.5px dashed rgba(242, 190, 104, 0.78); }
   .tv-e-line.future-crit { border-left: 1.5px dashed rgba(255, 107, 129, 0.85); }
-  .tv-e-badge.future { width: auto; padding: 0 5px; white-space: nowrap; color: #f2be68; border-color: rgba(242, 190, 104, 0.85); }
+  .tv-e-badge.future { color: #f2be68; border-color: rgba(242, 190, 104, 0.85); }
   .tv-e-badge.future-crit { color: #ff6b81; border-color: rgba(255, 107, 129, 0.88); }
   .tv-e-pop.future { border-color: rgba(242, 190, 104, 0.52); }
   .tv-e-pop.future .tv-e-pop-hd { color: #f2be68; }
@@ -1786,7 +1786,7 @@
 </div>
 
 <script>
-const BUILD_REV = '526-real-ind4-tags';
+const BUILD_REV = '527-future-earn-e-only';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -6374,7 +6374,6 @@ function mountTv() {
         const barOff = isWeekly ? Math.max(1, Math.round(daysCal / 7)) : Math.max(1, tdOff);
         const fEst = futureEv && futureEv.est != null && isFinite(Number(futureEv.est)) ? Number(futureEv.est) : null;
         const isCrit = daysCal <= 5;
-        const mdLbl = fDate.slice(5).replace('-', '/');
         earnMarkers.push({
           idx: viewBars.length - 1 + barOff,
           d: fDate,
@@ -6382,7 +6381,7 @@ function mountTv() {
           daysCal,
           est: fEst,
           cls: isCrit ? 'future future-crit' : 'future',
-          label: `E ${mdLbl}`,
+          label: 'E',
           tip: `未來財報 ${fDate}（倒數 ${daysCal} 天）`,
         });
       }
