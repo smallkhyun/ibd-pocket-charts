@@ -716,7 +716,7 @@
   .v2-tv-hud span { white-space: nowrap; }
   .v2-tv-hud strong { color: #eef2f7; font-weight: 700; }
   .v2-tv-line-tag {
-    position: absolute; right: 54px; z-index: 5; transform: translateY(-50%);
+    position: absolute; left: 6px; z-index: 5; transform: translateY(-50%);
     font-size: 11px; font-weight: 800; line-height: 1; padding: 3px 6px; border-radius: 4px;
     pointer-events: none; display: none; white-space: nowrap;
   }
@@ -757,7 +757,7 @@
       column-gap: 8px; font-size: 13px; max-width: calc(100% - 76px);
     }
     .v2-tv-line-tag {
-      right: 62px; font-size: 12px; padding: 4px 7px; border-radius: 4px;
+      left: 8px; font-size: 12px; padding: 4px 7px; border-radius: 4px;
     }
     .v2-tv-vol-badge {
       right: 64px; bottom: 34px; width: auto; border-radius: 8px; padding: 6px 11px;
@@ -1785,7 +1785,7 @@
 </div>
 
 <script>
-const BUILD_REV = '521-mobile-hud-atr';
+const BUILD_REV = '522-left-line-tags';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -5921,28 +5921,30 @@ function mountTv() {
         const _wkSlTag = document.getElementById('wkSlTag');
         const syncWkTags = () => {
           if (!tvWkChart || !wCs) return;
-          const axW = (tvWkChart.priceScale('right').width && tvWkChart.priceScale('right').width()) || 56;
           const _wTags = [];
-          const _wMinY = 14, _wMaxY = Math.max(40, wkEl.clientHeight - 36), _wGap = 22;
+          const _wMinY = 14, _wHudFloor = 34, _wMaxY = Math.max(40, wkEl.clientHeight - 36), _wGap = 22;
           if (_wkBpTag && bpLinePxWk > 0) {
             _wkBpTag.textContent = wkBpLbl;
-            _wkBpTag.style.right = (axW + 2) + 'px';
+            _wkBpTag.style.right = '';
+            _wkBpTag.style.left = '8px';
             const y = wCs.priceToCoordinate(bpLinePxWk);
-            if (y != null && y > _wMinY && y < _wMaxY) _wTags.push({ el: _wkBpTag, y });
+            if (y != null && y > _wMinY && y < _wMaxY) _wTags.push({ el: _wkBpTag, y: Math.max(_wHudFloor, y) });
             else _wkBpTag.style.display = 'none';
           } else if (_wkBpTag) _wkBpTag.style.display = 'none';
           if (_wkAddTag && STATE.scrPool === 'pos' && !x.isPending && x.addPivot > 0) {
             _wkAddTag.textContent = '加買點';
-            _wkAddTag.style.right = (axW + 2) + 'px';
+            _wkAddTag.style.right = '';
+            _wkAddTag.style.left = '8px';
             const y = wCs.priceToCoordinate(x.addPivot);
-            if (y != null && y > _wMinY && y < _wMaxY) _wTags.push({ el: _wkAddTag, y });
+            if (y != null && y > _wMinY && y < _wMaxY) _wTags.push({ el: _wkAddTag, y: Math.max(_wHudFloor, y) });
             else _wkAddTag.style.display = 'none';
           } else if (_wkAddTag) _wkAddTag.style.display = 'none';
           if (_wkSlTag && x.sl > 0) {
             _wkSlTag.textContent = wkSlLbl;
-            _wkSlTag.style.right = (axW + 2) + 'px';
+            _wkSlTag.style.right = '';
+            _wkSlTag.style.left = '8px';
             const y = wCs.priceToCoordinate(x.sl);
-            if (y != null && y > _wMinY && y < _wMaxY) _wTags.push({ el: _wkSlTag, y });
+            if (y != null && y > _wMinY && y < _wMaxY) _wTags.push({ el: _wkSlTag, y: Math.max(_wHudFloor, y) });
             else _wkSlTag.style.display = 'none';
           } else if (_wkSlTag) _wkSlTag.style.display = 'none';
           if (_wTags.length) {
@@ -5953,7 +5955,7 @@ function mountTv() {
             if (_wTags[_wTags.length - 1].y > _wMaxY) {
               _wTags[_wTags.length - 1].y = _wMaxY;
               for (let i = _wTags.length - 2; i >= 0; i--) {
-                if (_wTags[i + 1].y - _wTags[i].y < _wGap) _wTags[i].y = Math.max(_wMinY, _wTags[i + 1].y - _wGap);
+                if (_wTags[i + 1].y - _wTags[i].y < _wGap) _wTags[i].y = Math.max(_wHudFloor, _wTags[i + 1].y - _wGap);
               }
             }
             _wTags.forEach(t => { t.el.style.top = Math.round(t.y) + 'px'; t.el.style.display = 'block'; });
@@ -6350,9 +6352,10 @@ function mountTv() {
   const syncOverlays = () => {
     if (!tvChart) return;
     const axisW = Math.max(48, Math.round(tvChart.priceScale('right').width() || 54));
-    bpTag.style.right = (axisW + 2) + 'px';
-    if (addBpTag) addBpTag.style.right = (axisW + 2) + 'px';
-    slTag.style.right = (axisW + 2) + 'px';
+    const tagLeft = (window.innerWidth < 860 ? 6 : 8) + 'px';
+    bpTag.style.right = ''; bpTag.style.left = tagLeft;
+    if (addBpTag) { addBpTag.style.right = ''; addBpTag.style.left = tagLeft; }
+    slTag.style.right = ''; slTag.style.left = tagLeft;
     volBadge.style.right = (window.innerWidth < 860 ? 2 : (axisW + 6)) + 'px';
     if (earnLayer) {
       if (earnMarkers.length && el.clientHeight >= 100) {
@@ -6378,20 +6381,20 @@ function mountTv() {
       }
     }
     const _tags = [];
-    const _minY = 14, _maxY = Math.max(40, el.clientHeight - 36), _minGap = 22;
+    const _minY = 14, _hudFloor = window.innerWidth < 860 ? 30 : 36, _maxY = Math.max(40, el.clientHeight - 36), _minGap = 22;
     if (bpLinePx > 0) {
       const yBp = cs.priceToCoordinate(bpLinePx);
-      if (yBp != null && yBp > _minY && yBp < _maxY) _tags.push({ el: bpTag, y: yBp });
+      if (yBp != null && yBp > _minY && yBp < _maxY) _tags.push({ el: bpTag, y: Math.max(_hudFloor, yBp) });
       else bpTag.style.display = 'none';
     } else bpTag.style.display = 'none';
     if (addBpTag && STATE.scrPool === 'pos' && !x.isPending && x.addPivot > 0) {
       const yAdd = cs.priceToCoordinate(x.addPivot);
-      if (yAdd != null && yAdd > _minY && yAdd < _maxY) _tags.push({ el: addBpTag, y: yAdd });
+      if (yAdd != null && yAdd > _minY && yAdd < _maxY) _tags.push({ el: addBpTag, y: Math.max(_hudFloor, yAdd) });
       else addBpTag.style.display = 'none';
     } else if (addBpTag) addBpTag.style.display = 'none';
     if (x.sl > 0) {
       const ySl = cs.priceToCoordinate(x.sl);
-      if (ySl != null && ySl > _minY && ySl < _maxY) _tags.push({ el: slTag, y: ySl });
+      if (ySl != null && ySl > _minY && ySl < _maxY) _tags.push({ el: slTag, y: Math.max(_hudFloor, ySl) });
       else slTag.style.display = 'none';
     } else slTag.style.display = 'none';
     if (_tags.length) {
@@ -6402,7 +6405,7 @@ function mountTv() {
       if (_tags[_tags.length - 1].y > _maxY) {
         _tags[_tags.length - 1].y = _maxY;
         for (let i = _tags.length - 2; i >= 0; i--) {
-          if (_tags[i + 1].y - _tags[i].y < _minGap) _tags[i].y = Math.max(_minY, _tags[i + 1].y - _minGap);
+          if (_tags[i + 1].y - _tags[i].y < _minGap) _tags[i].y = Math.max(_hudFloor, _tags[i + 1].y - _minGap);
         }
       }
       _tags.forEach(t => { t.el.style.top = Math.round(t.y) + 'px'; t.el.style.display = 'block'; });
