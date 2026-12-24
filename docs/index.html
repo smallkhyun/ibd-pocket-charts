@@ -1448,11 +1448,24 @@
   }
   .pos2-total b { color: #f8fafc; }
   @media (min-width: 860px) {
-    .pos2-tbl { font-size: 13px; }
-    .pos2-tbl-sc { min-width: 860px; }
-    .pos2-tbl th { font-size: 11.5px; padding: 0 11px; }
-    .pos2-tbl td { padding: 0 11px; }
-    .pos2-r-cell { min-width: 124px; }
+    .pos2-fixed { flex: 0 0 206px; width: 206px; }
+    .pos2-tbl { font-size: 14.5px; }
+    .pos2-tbl-sc { min-width: 980px; }
+    .pos2-tbl thead tr, .pos2-tbl thead th { height: 42px; }
+    .pos2-tbl tbody tr, .pos2-tbl tbody td, .pos2-tbl-fix tbody td { height: 62px; }
+    .pos2-tbl tfoot tr, .pos2-tbl tfoot td { height: 52px; font-size: 14px; }
+    .pos2-tbl th { font-size: 13px; padding: 0 14px; }
+    .pos2-tbl td { padding: 0 14px; line-height: 18px; }
+    .pos2-tk { font-size: 15.5px; }
+    .pos2-fix-px { font-size: 15px; }
+    .pos2-fix-chg { font-size: 12.5px; }
+    .pos2-sub { font-size: 12px; }
+    .pos2-fr, .pos2-lot-pill { font-size: 11.5px; padding: 1px 5px; }
+    .pos2-r-cell { min-width: 148px; }
+    .pos2-r-top { font-size: 12.5px; }
+    .pos2-r-scale { font-size: 10.5px; }
+    .pos2-pan-btn { width: 28px; height: 28px; font-size: 16px; }
+    .pos2-hint { font-size: 12.5px; }
   }
 
   /* ==================== 4. ORDERS (1:1 orders_final_sample) ==================== */
@@ -1768,7 +1781,7 @@
 </div>
 
 <script>
-const BUILD_REV = '519-ma200-micro-hud';
+const BUILD_REV = '520-pos2-desk-font-pan';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -7722,13 +7735,13 @@ function renderPos() {
       <div class="pos2-split">
         <div class="pos2-fixed">
           <table class="pos2-tbl pos2-tbl-fix">
-            <thead><tr><th style="display:flex;align-items:center;justify-content:space-between;height:34px;"><span>代號</span><span style="font-weight:600;opacity:.85;">現價</span></th></tr></thead>
+            <thead><tr><th style="display:flex;align-items:center;justify-content:space-between;"><span>代號</span><span style="font-weight:600;opacity:.85;">現價</span></th></tr></thead>
             <tbody>${fixedRowsHtml}</tbody>
-            <tfoot><tr><td style="text-align:left;"><div class="pos2-tk" style="font-size:12.5px;text-align:left;">合計</div><div class="pos2-sub" style="justify-content:flex-start;">${isLotView ? open.length + '批' : uniq.size + '檔'}</div></td></tr></tfoot>
+            <tfoot><tr><td style="text-align:left;"><div class="pos2-tk" style="text-align:left;">合計</div><div class="pos2-sub" style="justify-content:flex-start;">${isLotView ? open.length + '批' : uniq.size + '檔'}</div></td></tr></tfoot>
           </table>
         </div>
         <div class="pos2-scroll">
-          <table class="pos2-tbl pos2-tbl-sc" style="min-width:${Math.max(220, colOrder.length * 64)}px;">
+          <table class="pos2-tbl pos2-tbl-sc" style="min-width:${window.innerWidth >= 860 ? Math.max(980, colOrder.length * 116) : Math.max(220, colOrder.length * 64)}px;">
             <thead><tr>${theadColsHtml}</tr></thead>
             <tbody>${dataRowsHtml}</tbody>
             <tfoot><tr>${tfootColsHtml}</tr></tfoot>
