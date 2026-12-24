@@ -716,13 +716,14 @@
   .v2-tv-hud span { white-space: nowrap; }
   .v2-tv-hud strong { color: #eef2f7; font-weight: 700; }
   .v2-tv-line-tag {
-    position: absolute; left: 6px; z-index: 5; transform: translateY(-50%);
-    font-size: 11px; font-weight: 800; line-height: 1; padding: 3px 6px; border-radius: 4px;
+    position: absolute; left: 6px; z-index: 5; transform: translateY(calc(-100% - 2px));
+    font-size: 11px; font-weight: 800; line-height: 1.1; padding: 0 2px;
+    background: transparent; text-shadow: 0 1px 3px rgba(9, 15, 28, 0.95), 0 0 6px rgba(9, 15, 28, 0.9);
     pointer-events: none; display: none; white-space: nowrap;
   }
-  .v2-tv-line-tag.bp { background: #f8fafc; color: #060a11; }
-  .v2-tv-line-tag.addbp { background: #f2be68; color: #060a11; }
-  .v2-tv-line-tag.sl { background: #f472b6; color: #060a11; }
+  .v2-tv-line-tag.bp { color: #f8fafc; }
+  .v2-tv-line-tag.addbp { color: #f2be68; }
+  .v2-tv-line-tag.sl { color: #f472b6; }
   .v2-tv-rs-tip {
     position: absolute; z-index: 5; transform: translateY(-50%);
     font-size: 12px; font-weight: 700; color: #cbd5e1;
@@ -757,7 +758,7 @@
       column-gap: 8px; font-size: 13px; max-width: calc(100% - 76px);
     }
     .v2-tv-line-tag {
-      left: 8px; font-size: 12px; padding: 4px 7px; border-radius: 4px;
+      left: 8px; font-size: 12px; padding: 0 2px;
     }
     .v2-tv-vol-badge {
       right: 64px; bottom: 34px; width: auto; border-radius: 8px; padding: 6px 11px;
@@ -1785,7 +1786,7 @@
 </div>
 
 <script>
-const BUILD_REV = '523-crosshair-atr-vol';
+const BUILD_REV = '524-line-tag-above-nobg';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -5938,7 +5939,7 @@ function mountTv() {
         const syncWkTags = () => {
           if (!tvWkChart || !wCs) return;
           const _wTags = [];
-          const _wMinY = 14, _wHudFloor = 34, _wMaxY = Math.max(40, wkEl.clientHeight - 36), _wGap = 22;
+          const _wMinY = 14, _wHudFloor = 44, _wMaxY = Math.max(40, wkEl.clientHeight - 36), _wGap = 18;
           if (_wkBpTag && bpLinePxWk > 0) {
             _wkBpTag.textContent = wkBpLbl;
             _wkBpTag.style.right = '';
@@ -6421,7 +6422,7 @@ function mountTv() {
       }
     }
     const _tags = [];
-    const _minY = 14, _hudFloor = window.innerWidth < 860 ? 30 : 36, _maxY = Math.max(40, el.clientHeight - 36), _minGap = 22;
+    const _minY = 14, _hudFloor = window.innerWidth < 860 ? 38 : 46, _maxY = Math.max(40, el.clientHeight - 36), _minGap = 18;
     if (bpLinePx > 0) {
       const yBp = cs.priceToCoordinate(bpLinePx);
       if (yBp != null && yBp > _minY && yBp < _maxY) _tags.push({ el: bpTag, y: Math.max(_hudFloor, yBp) });
