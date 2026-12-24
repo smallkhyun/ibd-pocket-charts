@@ -1,6 +1,6 @@
 {
-  "as_of_utc": "2026-12-24T01:33:09Z",
-  "count": 222,
+  "as_of_utc": "2026-12-24T21:15:02Z",
+  "count": 254,
   "tickers": {
     "A": {
       "eps_latest": 1.59,
@@ -69,7 +69,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 5.28,
+      "implied_move_pct": 5.29,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -93,7 +93,7 @@
         },
         {
           "d": "2025-07-31",
-          "s": 9.5,
+          "s": 10.1,
           "est": 1.43,
           "rep": 1.57,
           "yoy": 12.14
@@ -107,7 +107,7 @@
         },
         {
           "d": "2026-01-29",
-          "s": 6.2,
+          "s": 6.3,
           "est": 2.67,
           "rep": 2.84,
           "yoy": 18.33
@@ -143,7 +143,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 0.66,
+      "implied_move_pct": 0.21,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -217,7 +217,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 0.84,
+      "implied_move_pct": 0.32,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -234,7 +234,7 @@
       "earnings_dates": [
         {
           "d": "2025-05-01",
-          "s": null,
+          "s": 2.0,
           "est": 0.24,
           "rep": 0.24,
           "yoy": -41.46
@@ -291,7 +291,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 1.03,
+      "implied_move_pct": 0.36,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -418,7 +418,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 7.84,
+      "implied_move_pct": 8.51,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -435,15 +435,15 @@
       "earnings_dates": [
         {
           "d": "2025-05-01",
-          "s": 16.8,
+          "s": 17.1,
           "est": 1.36,
           "rep": 1.59,
           "yoy": 62.24
         },
         {
           "d": "2025-07-31",
-          "s": 27.2,
-          "est": 1.32,
+          "s": 26.1,
+          "est": 1.33,
           "rep": 1.68,
           "yoy": 33.33
         },
@@ -492,7 +492,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 0.94,
+      "implied_move_pct": 0.24,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -505,7 +505,7 @@
       "eps_yoy_q2": null,
       "rev_yoy_q1": 58.45,
       "rev_yoy_q2": null,
-      "next_earnings_date": "2027-02-11",
+      "next_earnings_date": "2027-02-09",
       "earnings_dates": [
         {
           "d": "2025-05-06",
@@ -566,7 +566,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 1.02,
+      "implied_move_pct": 0.28,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -582,7 +582,7 @@
       "next_earnings_date": null,
       "earnings_dates": [],
       "t5_blackout": false,
-      "implied_move_pct": 3.25,
+      "implied_move_pct": 0.51,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -656,7 +656,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 10.45,
+      "implied_move_pct": 9.87,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -730,7 +730,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 11.55,
+      "implied_move_pct": 10.99,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -804,7 +804,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 12.16,
+      "implied_move_pct": 11.67,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -878,7 +878,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 17.49,
+      "implied_move_pct": 14.67,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -930,10 +930,10 @@
         },
         {
           "d": "2026-09-02",
-          "s": null,
+          "s": 2.5,
           "est": 3.24,
-          "rep": null,
-          "yoy": null
+          "rep": 3.32,
+          "yoy": 96.45
         },
         {
           "d": "2026-12-09",
@@ -952,7 +952,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 1.52,
+      "implied_move_pct": 0.29,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -1026,7 +1026,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 3.04,
+      "implied_move_pct": 0.65,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -1100,7 +1100,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 7.94,
+      "implied_move_pct": 7.66,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -1174,7 +1174,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 1.27,
+      "implied_move_pct": 0.48,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -1248,7 +1248,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 16.87,
+      "implied_move_pct": 17.37,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -1322,7 +1322,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 6.67,
+      "implied_move_pct": 6.52,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -1396,12 +1396,82 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 9.44,
+      "implied_move_pct": 8.8,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
       "future_catalysts": [],
       "one_time_notes": null
+    },
+    "CHYM": {
+      "eps_latest": 0.11,
+      "eps_yoy_q1": 173.33,
+      "eps_yoy_q2": null,
+      "rev_yoy_q1": 32.1,
+      "rev_yoy_q2": null,
+      "next_earnings_date": "2027-02-24",
+      "earnings_dates": [
+        {
+          "d": "2025-08-07",
+          "s": -89.1,
+          "est": -3.86,
+          "rep": -7.29,
+          "yoy": null
+        },
+        {
+          "d": "2025-11-05",
+          "s": 38.8,
+          "est": -0.24,
+          "rep": -0.15,
+          "yoy": null
+        },
+        {
+          "d": "2026-02-25",
+          "s": 32.1,
+          "est": -0.18,
+          "rep": -0.12,
+          "yoy": null
+        },
+        {
+          "d": "2026-05-06",
+          "s": 302.7,
+          "est": 0.03,
+          "rep": 0.13,
+          "yoy": null
+        },
+        {
+          "d": "2026-08-05",
+          "s": 345.3,
+          "est": 0.02,
+          "rep": 0.07,
+          "yoy": 100.96
+        },
+        {
+          "d": "2026-11-04",
+          "s": 14.8,
+          "est": 0.1,
+          "rep": 0.11,
+          "yoy": 173.33,
+          "rev_yoy": 32.1
+        },
+        {
+          "d": "2027-02-24",
+          "s": null,
+          "est": 0.39,
+          "rep": null,
+          "yoy": null
+        }
+      ],
+      "t5_blackout": false,
+      "implied_move_pct": 8.31,
+      "next_q_est_eps": 0.35,
+      "next_q_est_rev": 762.0,
+      "guidance_summary": "Q4 2026 rev $757M–$767M (+27%–29% YoY), Adj. EBITDA $161M–$166M. FY26 rev $2.792B–$2.802B (+28% YoY), Adj. EBITDA $519M–$524M.",
+      "future_catalysts": [
+        "2027-02-24: Q4 2026 earnings report (est.)",
+        "Bank subsidiary integration (>$100M expected annual after-tax synergies)"
+      ],
+      "one_time_notes": "Third consecutive quarter of GAAP profitability; EPS YoY % not meaningful due to prior-year loss (-$0.15)."
     },
     "CMBT": {
       "eps_latest": 1.29,
@@ -1470,7 +1540,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 6.7,
+      "implied_move_pct": 6.82,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -1544,7 +1614,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 1.36,
+      "implied_move_pct": 0.73,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -1589,15 +1659,15 @@
         },
         {
           "d": "2026-05-06",
-          "s": 0.5,
-          "est": 4.73,
+          "s": 0.7,
+          "est": 4.72,
           "rep": 4.75,
           "yoy": 7.47
         },
         {
           "d": "2026-08-05",
-          "s": 3.2,
-          "est": 4.34,
+          "s": 3.0,
+          "est": 4.35,
           "rep": 4.48,
           "yoy": 12.0
         },
@@ -1618,7 +1688,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 5.0,
+      "implied_move_pct": 5.16,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -1627,9 +1697,9 @@
     },
     "CPA": {
       "eps_latest": 1.6554,
-      "eps_yoy_q1": 2.2,
+      "eps_yoy_q1": null,
       "eps_yoy_q2": -54.1,
-      "rev_yoy_q1": 31.9,
+      "rev_yoy_q1": null,
       "rev_yoy_q2": 25.72,
       "next_earnings_date": "2027-02-10",
       "earnings_dates": [
@@ -1692,7 +1762,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 5.67,
+      "implied_move_pct": 5.74,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": "Updated FY26 guidance: ASM capacity +~14.5% YoY, operating margin 16%–17%, load factor ~87.5%, RASM 12.3–12.4¢, fuel ~$3.90/gal.",
@@ -1766,7 +1836,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 5.42,
+      "implied_move_pct": 5.05,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -1840,7 +1910,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 2.36,
+      "implied_move_pct": 0.37,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -1914,7 +1984,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 1.3,
+      "implied_move_pct": 0.33,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -1988,12 +2058,89 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 1.66,
+      "implied_move_pct": 0.42,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
       "future_catalysts": [],
       "one_time_notes": null
+    },
+    "DLTR": {
+      "eps_latest": 1.24,
+      "eps_yoy_q1": 3.33,
+      "eps_yoy_q2": null,
+      "rev_yoy_q1": 6.89,
+      "rev_yoy_q2": null,
+      "next_earnings_date": "2027-03-15",
+      "earnings_dates": [
+        {
+          "d": "2025-06-04",
+          "s": 4.5,
+          "est": 1.21,
+          "rep": 1.26,
+          "yoy": -11.89
+        },
+        {
+          "d": "2025-09-03",
+          "s": 87.7,
+          "est": 0.41,
+          "rep": 0.77,
+          "yoy": 14.93
+        },
+        {
+          "d": "2025-12-03",
+          "s": 11.8,
+          "est": 1.08,
+          "rep": 1.21,
+          "yoy": 8.04
+        },
+        {
+          "d": "2026-03-16",
+          "s": 1.1,
+          "est": 2.53,
+          "rep": 2.56,
+          "yoy": 11.79
+        },
+        {
+          "d": "2026-05-28",
+          "s": 12.9,
+          "est": 1.54,
+          "rep": 1.74,
+          "yoy": 38.1
+        },
+        {
+          "d": "2026-08-27",
+          "s": 136.1,
+          "est": 1.14,
+          "rep": 2.7,
+          "yoy": 250.65
+        },
+        {
+          "d": "2026-11-24",
+          "s": 25.4,
+          "est": 0.92,
+          "rep": 1.16,
+          "yoy": -4.13,
+          "rev_yoy": 6.9
+        },
+        {
+          "d": "2027-03-15",
+          "s": null,
+          "est": 2.53,
+          "rep": null,
+          "yoy": null
+        }
+      ],
+      "t5_blackout": false,
+      "implied_move_pct": 1.17,
+      "next_q_est_eps": 2.66,
+      "next_q_est_rev": null,
+      "guidance_summary": "Raised FY26 Adj. EPS guidance to $8.05–$8.25 (includes ~$0.65 tariff refunds); Q4 includes ~$0.25 further tariff reinvestment cost.",
+      "future_catalysts": [
+        "2027-03-15: Q4 FY26 earnings report (est.)",
+        "Multi-price store rollout (~7,400 stores; ~400 new FY26 openings)"
+      ],
+      "one_time_notes": "Q3 FY26 included 195 bps tariff reinvestment cost ($0.42/sh) and $18.3M insurance proceeds (~$0.07/sh); FY26 benefited from $372.4M IEEPA tariff refunds mostly booked in Q2."
     },
     "DRI": {
       "eps_latest": 2.04,
@@ -2062,7 +2209,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 5.12,
+      "implied_move_pct": 4.92,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -2136,7 +2283,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 12.35,
+      "implied_move_pct": 11.59,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -2210,7 +2357,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 8.51,
+      "implied_move_pct": 8.1,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -2284,7 +2431,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 1.64,
+      "implied_move_pct": 0.11,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -2432,7 +2579,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 1.06,
+      "implied_move_pct": 0.22,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -2506,7 +2653,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 6.75,
+      "implied_move_pct": 6.17,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -2580,7 +2727,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 10.87,
+      "implied_move_pct": 10.4,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -2654,7 +2801,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 6.25,
+      "implied_move_pct": 6.01,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -2728,7 +2875,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 5.16,
+      "implied_move_pct": 5.4,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -2795,7 +2942,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 9.23,
+      "implied_move_pct": 8.46,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -2869,7 +3016,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 1.1,
+      "implied_move_pct": 0.33,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -2943,7 +3090,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 7.78,
+      "implied_move_pct": 5.41,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -3040,7 +3187,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 19.27,
+      "implied_move_pct": 16.9,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -3114,7 +3261,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 9.43,
+      "implied_move_pct": 9.2,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -3188,7 +3335,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 8.59,
+      "implied_move_pct": 8.4,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -3262,7 +3409,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 11.72,
+      "implied_move_pct": 9.0,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -3336,7 +3483,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 13.97,
+      "implied_move_pct": 12.76,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -3410,7 +3557,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 1.21,
+      "implied_move_pct": 2.3,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -3484,7 +3631,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 4.63,
+      "implied_move_pct": 4.29,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -3501,24 +3648,24 @@
       "earnings_dates": [
         {
           "d": "2025-04-30",
-          "s": 23.5,
-          "est": 5.21,
+          "s": 23.1,
+          "est": 5.22,
           "rep": 6.43,
           "yoy": 36.52
         },
         {
           "d": "2025-07-30",
-          "s": 21.8,
-          "est": 5.86,
+          "s": 21.0,
+          "est": 5.9,
           "rep": 7.14,
           "yoy": 38.37
         },
         {
           "d": "2025-10-29",
-          "s": 8.7,
-          "est": 6.67,
-          "rep": 7.25,
-          "yoy": 20.23
+          "s": -84.3,
+          "est": 6.71,
+          "rep": 1.05,
+          "yoy": -82.59
         },
         {
           "d": "2026-01-28",
@@ -3529,10 +3676,10 @@
         },
         {
           "d": "2026-04-29",
-          "s": 7.2,
-          "est": 6.82,
-          "rep": 7.31,
-          "yoy": 13.69
+          "s": 56.8,
+          "est": 6.66,
+          "rep": 10.44,
+          "yoy": 62.36
         },
         {
           "d": "2026-07-29",
@@ -3546,7 +3693,7 @@
           "s": -29.3,
           "est": 5.42,
           "rep": 3.83,
-          "yoy": -47.17,
+          "yoy": 264.76,
           "rev_yoy": 26.1
         },
         {
@@ -3558,7 +3705,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 1.15,
+      "implied_move_pct": 0.1,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -3575,29 +3722,29 @@
       "earnings_dates": [
         {
           "d": "2025-05-01",
-          "s": 18.9,
-          "est": -3.11,
+          "s": 20.7,
+          "est": -3.18,
           "rep": -2.52,
           "yoy": 17.92
         },
         {
           "d": "2025-08-01",
-          "s": 29.0,
-          "est": -3.0,
+          "s": 28.3,
+          "est": -2.97,
           "rep": -2.13,
           "yoy": 36.04
         },
         {
           "d": "2025-11-06",
-          "s": 76.4,
-          "est": -2.16,
+          "s": 76.6,
+          "est": -2.18,
           "rep": -0.51,
           "yoy": -1800.0
         },
         {
           "d": "2026-02-13",
-          "s": 20.2,
-          "est": -2.64,
+          "s": 18.9,
+          "est": -2.6,
           "rep": -2.11,
           "yoy": 27.49
         },
@@ -3632,7 +3779,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 2.79,
+      "implied_move_pct": 0.63,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -3706,7 +3853,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 6.82,
+      "implied_move_pct": 6.27,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -3780,7 +3927,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 2.34,
+      "implied_move_pct": 0.3,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -3840,7 +3987,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 11.51,
+      "implied_move_pct": 11.93,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -3914,7 +4061,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 1.93,
+      "implied_move_pct": 0.45,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -3966,10 +4113,10 @@
         },
         {
           "d": "2026-09-02",
-          "s": null,
+          "s": 21.5,
           "est": 2.12,
-          "rep": null,
-          "yoy": null
+          "rep": 2.58,
+          "yoy": 66.45
         },
         {
           "d": "2026-11-30",
@@ -3988,7 +4135,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 8.73,
+      "implied_move_pct": 8.68,
       "next_q_est_eps": 2.39,
       "next_q_est_rev": 1990.0,
       "guidance_summary": "FY27 Non-GAAP EPS guidance $11.10–$11.40; Non-GAAP op margin guided 31.0%–32.0% next quarter; ~450 AI & data-lake modernization deals won in latest quarter.",
@@ -4065,7 +4212,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 11.3,
+      "implied_move_pct": 10.15,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -4139,7 +4286,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 10.28,
+      "implied_move_pct": 10.05,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -4213,7 +4360,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 1.78,
+      "implied_move_pct": 0.29,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -4287,12 +4434,89 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 7.1,
+      "implied_move_pct": 6.74,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
       "future_catalysts": [],
       "one_time_notes": null
+    },
+    "PAYS": {
+      "eps_latest": 0.11,
+      "eps_yoy_q1": 175.0,
+      "eps_yoy_q2": null,
+      "rev_yoy_q1": 42.62,
+      "rev_yoy_q2": null,
+      "next_earnings_date": "2027-03-23",
+      "earnings_dates": [
+        {
+          "d": "2025-03-25",
+          "s": -25.0,
+          "est": 0.03,
+          "rep": 0.02,
+          "yoy": -80.0
+        },
+        {
+          "d": "2025-05-08",
+          "s": 15.4,
+          "est": 0.04,
+          "rep": 0.05,
+          "yoy": 400.0
+        },
+        {
+          "d": "2025-08-05",
+          "s": -50.0,
+          "est": 0.04,
+          "rep": 0.02,
+          "yoy": 100.0
+        },
+        {
+          "d": "2025-11-12",
+          "s": 14.3,
+          "est": 0.04,
+          "rep": 0.04,
+          "yoy": 33.33
+        },
+        {
+          "d": "2026-03-24",
+          "s": -40.0,
+          "est": 0.03,
+          "rep": 0.02,
+          "yoy": 0.0
+        },
+        {
+          "d": "2026-08-05",
+          "s": 19.2,
+          "est": 0.08,
+          "rep": 0.1,
+          "yoy": 400.0
+        },
+        {
+          "d": "2026-11-09",
+          "s": -15.4,
+          "est": 0.13,
+          "rep": 0.11,
+          "yoy": 175.0,
+          "rev_yoy": 42.6
+        },
+        {
+          "d": "2027-03-23",
+          "s": null,
+          "est": 0.1,
+          "rep": null,
+          "yoy": null
+        }
+      ],
+      "t5_blackout": false,
+      "implied_move_pct": 13.12,
+      "next_q_est_eps": 0.058,
+      "next_q_est_rev": 29.35,
+      "guidance_summary": "FY26 revenue outlook $114.0M–$117.0M (+39%–43% YoY), GAAP EPS raised to $0.37–$0.38, Adj. EBITDA $38.5M–$40.0M.",
+      "future_catalysts": [
+        "2027-03-23: Q4 2026 earnings report (est.)",
+        "Patient affordability pharma program launches (190–195 target active programs)"
+      ],
+      "one_time_notes": "Transition of 113 plasma centers expected to reduce Q4 revenue by ~$1.5M and gross profit by ~$0.7M."
     },
     "PLTR": {
       "eps_latest": 0.44,
@@ -4361,7 +4585,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 1.5,
+      "implied_move_pct": 0.3,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -4442,6 +4666,83 @@
       "future_catalysts": [],
       "one_time_notes": null
     },
+    "QLYS": {
+      "eps_latest": 1.62,
+      "eps_yoy_q1": 16.55,
+      "eps_yoy_q2": null,
+      "rev_yoy_q1": 10.69,
+      "rev_yoy_q2": null,
+      "next_earnings_date": "2027-02-02",
+      "earnings_dates": [
+        {
+          "d": "2025-05-06",
+          "s": 13.8,
+          "est": 1.47,
+          "rep": 1.67,
+          "yoy": 15.17
+        },
+        {
+          "d": "2025-08-05",
+          "s": 13.3,
+          "est": 1.48,
+          "rep": 1.68,
+          "yoy": 10.53
+        },
+        {
+          "d": "2025-11-04",
+          "s": 19.2,
+          "est": 1.56,
+          "rep": 1.86,
+          "yoy": 19.23
+        },
+        {
+          "d": "2026-02-05",
+          "s": 4.9,
+          "est": 1.78,
+          "rep": 1.87,
+          "yoy": 16.88
+        },
+        {
+          "d": "2026-05-05",
+          "s": 8.4,
+          "est": 1.8,
+          "rep": 1.95,
+          "yoy": 16.77
+        },
+        {
+          "d": "2026-08-04",
+          "s": 10.9,
+          "est": 1.78,
+          "rep": 1.98,
+          "yoy": 17.86
+        },
+        {
+          "d": "2026-11-09",
+          "s": 8.4,
+          "est": 1.96,
+          "rep": 2.12,
+          "yoy": 13.98,
+          "rev_yoy": 10.7
+        },
+        {
+          "d": "2027-02-02",
+          "s": null,
+          "est": 2.08,
+          "rep": null,
+          "yoy": null
+        }
+      ],
+      "t5_blackout": false,
+      "implied_move_pct": 11.62,
+      "next_q_est_eps": 2.08,
+      "next_q_est_rev": 192.0,
+      "guidance_summary": "Q4 2026 guidance: revenue $191M–$193M, Non-GAAP EPS $2.05–$2.12; FY26 revenue raised to $736.9M–$738.9M.",
+      "future_catalysts": [
+        "2027-02-04: Q4 2026 earnings report (note: some calendars list Feb 8–11)",
+        "AI-native Risk Operations Center & TruRisk Eliminate adoption"
+      ],
+      "one_time_notes": "Calculated billings growth slowed to 8% from 14% in Q3 2026."
+    },
     "RBRK": {
       "eps_latest": -0.23,
       "eps_yoy_q1": 28.12,
@@ -4509,7 +4810,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 2.65,
+      "implied_move_pct": 0.06,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -4583,7 +4884,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 1.39,
+      "implied_move_pct": 0.95,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -4657,7 +4958,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 1.21,
+      "implied_move_pct": 0.55,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -4731,7 +5032,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 11.04,
+      "implied_move_pct": 8.58,
       "next_q_est_eps": null,
       "next_q_est_rev": 532.0,
       "guidance_summary": "Q4 2026 guidance: revenue $531M–$533M (+20%–21% YoY), Adj. EBITDA $104M–$106M (~20% margin). FY26 revenue $1.989B–$1.991B (+22% YoY), Adj. EBITDA $441M–$443M.",
@@ -4807,7 +5108,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 11.56,
+      "implied_move_pct": 11.03,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -4881,7 +5182,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 13.18,
+      "implied_move_pct": 12.37,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -4955,7 +5256,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 2.85,
+      "implied_move_pct": 0.26,
       "next_q_est_eps": 0.48,
       "next_q_est_rev": 4150.0,
       "guidance_summary": "Q4 2026 management guides low-30s% YoY revenue growth and ~19% FCF margin; FY26 consensus rev $15.31B / EPS $1.90–$1.91; FY27 consensus rev $19.39B (+26.6%) / EPS $2.47–$2.48.",
@@ -5032,7 +5333,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 5.07,
+      "implied_move_pct": 4.56,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -5071,7 +5372,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 1.72,
+      "implied_move_pct": 0.23,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -5145,7 +5446,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 4.84,
+      "implied_move_pct": 10.13,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -5156,7 +5457,7 @@
       "eps_latest": 12.41,
       "eps_yoy_q1": 221.5,
       "eps_yoy_q2": null,
-      "rev_yoy_q1": 6.5,
+      "rev_yoy_q1": null,
       "rev_yoy_q2": null,
       "next_earnings_date": "2027-02-10",
       "earnings_dates": [
@@ -5218,7 +5519,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 6.25,
+      "implied_move_pct": 6.13,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": "Raised FY26 outlook: Net operating revenue $22.05B–$22.45B, Adj. EBITDA $5.05B–$5.20B, Adj. EPS $22.05–$23.01, Adj. FCF $2.825B–$3.125B.",
@@ -5296,7 +5597,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 1.74,
+      "implied_move_pct": 1.66,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -5370,7 +5671,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 2.13,
+      "implied_move_pct": 0.09,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -5444,7 +5745,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 7.99,
+      "implied_move_pct": 7.38,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -5518,7 +5819,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 1.32,
+      "implied_move_pct": 0.27,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -5592,7 +5893,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 2.4,
+      "implied_move_pct": 1.41,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -5666,7 +5967,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 0.58,
+      "implied_move_pct": 0.03,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -5740,7 +6041,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 9.36,
+      "implied_move_pct": 9.3,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -5814,7 +6115,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 5.53,
+      "implied_move_pct": 5.89,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -5888,7 +6189,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 9.01,
+      "implied_move_pct": 8.52,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -5962,7 +6263,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 2.32,
+      "implied_move_pct": 0.6,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -5978,7 +6279,7 @@
       "next_earnings_date": null,
       "earnings_dates": [],
       "t5_blackout": false,
-      "implied_move_pct": 7.99,
+      "implied_move_pct": 8.64,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -6052,7 +6353,7 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": 2.45,
+      "implied_move_pct": 0.78,
       "next_q_est_eps": null,
       "next_q_est_rev": null,
       "guidance_summary": null,
@@ -6120,79 +6421,6 @@
           "d": "2027-01-21",
           "s": null,
           "est": 1.52,
-          "rep": null,
-          "yoy": null
-        }
-      ],
-      "t5_blackout": false,
-      "implied_move_pct": null,
-      "next_q_est_eps": null,
-      "next_q_est_rev": null,
-      "guidance_summary": null,
-      "future_catalysts": [],
-      "one_time_notes": null
-    },
-    "ABSI": {
-      "eps_latest": null,
-      "eps_yoy_q1": null,
-      "eps_yoy_q2": null,
-      "rev_yoy_q1": null,
-      "rev_yoy_q2": null,
-      "next_earnings_date": "2027-03-23",
-      "earnings_dates": [
-        {
-          "d": "2025-05-13",
-          "s": 6.0,
-          "est": -0.22,
-          "rep": -0.21,
-          "yoy": 4.55
-        },
-        {
-          "d": "2025-08-12",
-          "s": -15.1,
-          "est": -0.21,
-          "rep": -0.24,
-          "yoy": -9.09
-        },
-        {
-          "d": "2025-11-12",
-          "s": 2.5,
-          "est": -0.21,
-          "rep": -0.2,
-          "yoy": 16.67
-        },
-        {
-          "d": "2026-03-24",
-          "s": -32.5,
-          "est": -0.17,
-          "rep": -0.23,
-          "yoy": 8.0
-        },
-        {
-          "d": "2026-05-07",
-          "s": 4.6,
-          "est": -0.2,
-          "rep": -0.19,
-          "yoy": 9.52
-        },
-        {
-          "d": "2026-08-11",
-          "s": -6.4,
-          "est": -0.2,
-          "rep": -0.21,
-          "yoy": 12.5
-        },
-        {
-          "d": "2026-11-12",
-          "s": 3.9,
-          "est": -0.2,
-          "rep": -0.19,
-          "yoy": 5.0
-        },
-        {
-          "d": "2027-03-23",
-          "s": null,
-          "est": -0.2,
           "rep": null,
           "yoy": null
         }
@@ -6351,6 +6579,79 @@
       "future_catalysts": [],
       "one_time_notes": null
     },
+    "AKAM": {
+      "eps_latest": null,
+      "eps_yoy_q1": null,
+      "eps_yoy_q2": null,
+      "rev_yoy_q1": null,
+      "rev_yoy_q2": null,
+      "next_earnings_date": "2027-02-18",
+      "earnings_dates": [
+        {
+          "d": "2025-05-08",
+          "s": 8.6,
+          "est": 1.57,
+          "rep": 1.7,
+          "yoy": 3.66
+        },
+        {
+          "d": "2025-08-07",
+          "s": 13.2,
+          "est": 1.53,
+          "rep": 1.73,
+          "yoy": 9.49
+        },
+        {
+          "d": "2025-11-06",
+          "s": 13.7,
+          "est": 1.64,
+          "rep": 1.86,
+          "yoy": 16.98
+        },
+        {
+          "d": "2026-02-19",
+          "s": 5.1,
+          "est": 1.75,
+          "rep": 1.84,
+          "yoy": 10.84
+        },
+        {
+          "d": "2026-05-07",
+          "s": 0.3,
+          "est": 1.6,
+          "rep": 1.61,
+          "yoy": -5.29
+        },
+        {
+          "d": "2026-08-06",
+          "s": 0.8,
+          "est": 1.58,
+          "rep": 1.59,
+          "yoy": -8.09
+        },
+        {
+          "d": "2026-11-05",
+          "s": 5.8,
+          "est": 1.67,
+          "rep": 1.77,
+          "yoy": -4.84
+        },
+        {
+          "d": "2027-02-18",
+          "s": null,
+          "est": 1.62,
+          "rep": null,
+          "yoy": null
+        }
+      ],
+      "t5_blackout": false,
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
+    },
     "ALB": {
       "eps_latest": null,
       "eps_yoy_q1": null,
@@ -6417,7 +6718,85 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
+    },
+    "AMAT": {
+      "eps_latest": null,
+      "eps_yoy_q1": null,
+      "eps_yoy_q2": null,
+      "rev_yoy_q1": null,
+      "rev_yoy_q2": null,
+      "next_earnings_date": "2027-02-11",
+      "earnings_dates": [
+        {
+          "d": "2025-05-15",
+          "s": 3.5,
+          "est": 2.31,
+          "rep": 2.39,
+          "yoy": 14.35
+        },
+        {
+          "d": "2025-08-14",
+          "s": 5.1,
+          "est": 2.36,
+          "rep": 2.48,
+          "yoy": 16.98
+        },
+        {
+          "d": "2025-11-13",
+          "s": 3.6,
+          "est": 2.09,
+          "rep": 2.17,
+          "yoy": -6.47
+        },
+        {
+          "d": "2026-02-12",
+          "s": 7.9,
+          "est": 2.21,
+          "rep": 2.38,
+          "yoy": 0.0
+        },
+        {
+          "d": "2026-05-14",
+          "s": 6.5,
+          "est": 2.69,
+          "rep": 2.86,
+          "yoy": 19.67
+        },
+        {
+          "d": "2026-08-13",
+          "s": 3.1,
+          "est": 3.39,
+          "rep": 3.5,
+          "yoy": 41.13
+        },
+        {
+          "d": "2026-11-12",
+          "s": 2.6,
+          "est": 4.05,
+          "rep": 4.16,
+          "yoy": 91.71
+        },
+        {
+          "d": "2027-02-11",
+          "s": null,
+          "est": 4.37,
+          "rep": null,
+          "yoy": null
+        }
+      ],
+      "t5_blackout": false,
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "AMD": {
       "eps_latest": null,
@@ -6794,38 +7173,38 @@
       "earnings_dates": [
         {
           "d": "2025-05-07",
-          "s": 21.8,
-          "est": 1.96,
-          "rep": 2.38,
-          "yoy": 158.7
+          "s": 15.8,
+          "est": 1.44,
+          "rep": 1.67,
+          "yoy": 149.25
         },
         {
           "d": "2025-08-06",
           "s": 1.7,
           "est": 2.32,
           "rep": 2.36,
-          "yoy": 101.71
+          "yoy": 165.17
         },
         {
           "d": "2025-11-05",
-          "s": 0.6,
-          "est": 2.53,
-          "rep": 2.55,
-          "yoy": 73.47
+          "s": 2.6,
+          "est": 2.39,
+          "rep": 2.45,
+          "yoy": 96.0
         },
         {
           "d": "2026-02-11",
-          "s": 11.9,
-          "est": 3.11,
-          "rep": 3.48,
-          "yoy": 68.12
+          "s": 10.1,
+          "est": 2.94,
+          "rep": 3.24,
+          "yoy": 87.28
         },
         {
           "d": "2026-05-06",
-          "s": 3.5,
-          "est": 3.64,
-          "rep": 3.76,
-          "yoy": 57.98
+          "s": 3.4,
+          "est": 3.44,
+          "rep": 3.56,
+          "yoy": 113.17
         },
         {
           "d": "2026-08-05",
@@ -6839,7 +7218,7 @@
           "s": 6.7,
           "est": 4.03,
           "rep": 4.3,
-          "yoy": 68.63
+          "yoy": 75.51
         },
         {
           "d": "2027-02-10",
@@ -6930,6 +7309,79 @@
       "future_catalysts": [],
       "one_time_notes": null
     },
+    "AVAV": {
+      "eps_latest": null,
+      "eps_yoy_q1": null,
+      "eps_yoy_q2": null,
+      "rev_yoy_q1": null,
+      "rev_yoy_q2": null,
+      "next_earnings_date": "2027-03-02",
+      "earnings_dates": [
+        {
+          "d": "2025-06-24",
+          "s": 15.7,
+          "est": 1.39,
+          "rep": 1.61,
+          "yoy": 274.42
+        },
+        {
+          "d": "2025-09-09",
+          "s": -6.7,
+          "est": 0.34,
+          "rep": 0.32,
+          "yoy": -64.04
+        },
+        {
+          "d": "2025-12-09",
+          "s": -44.2,
+          "est": 0.79,
+          "rep": 0.44,
+          "yoy": -6.38
+        },
+        {
+          "d": "2026-03-10",
+          "s": -7.4,
+          "est": 0.69,
+          "rep": 0.64,
+          "yoy": 113.33
+        },
+        {
+          "d": "2026-06-29",
+          "s": 25.0,
+          "est": 1.47,
+          "rep": 1.84,
+          "yoy": 14.29
+        },
+        {
+          "d": "2026-09-09",
+          "s": 138.1,
+          "est": 0.25,
+          "rep": 0.59,
+          "yoy": 84.37
+        },
+        {
+          "d": "2026-12-08",
+          "s": 111.4,
+          "est": 0.42,
+          "rep": 0.89,
+          "yoy": 102.27
+        },
+        {
+          "d": "2027-03-02",
+          "s": null,
+          "est": 0.67,
+          "rep": null,
+          "yoy": null
+        }
+      ],
+      "t5_blackout": false,
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
+    },
     "AVPT": {
       "eps_latest": null,
       "eps_yoy_q1": null,
@@ -6975,7 +7427,7 @@
         },
         {
           "d": "2026-08-06",
-          "s": 62.7,
+          "s": 61.7,
           "est": 0.08,
           "rep": 0.13,
           "yoy": 333.33
@@ -7896,15 +8348,15 @@
         },
         {
           "d": "2025-07-25",
-          "s": -6.1,
-          "est": 9.77,
+          "s": -5.0,
+          "est": 9.66,
           "rep": 9.18,
           "yoy": 8.13
         },
         {
           "d": "2025-10-31",
-          "s": -10.5,
-          "est": 9.32,
+          "s": -10.3,
+          "est": 9.29,
           "rep": 8.34,
           "yoy": -5.44
         },
@@ -7945,7 +8397,12 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "CLF": {
       "eps_latest": null,
@@ -8232,7 +8689,12 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "COIN": {
       "eps_latest": null,
@@ -8390,23 +8852,23 @@
       "earnings_dates": [
         {
           "d": "2025-08-12",
-          "s": 813.9,
-          "est": -0.16,
-          "rep": 1.12,
+          "s": -450.4,
+          "est": -0.81,
+          "rep": -4.48,
           "yoy": null
         },
         {
           "d": "2025-11-12",
-          "s": 270.0,
-          "est": 0.22,
-          "rep": 0.82,
+          "s": 249.0,
+          "est": 0.18,
+          "rep": 0.64,
           "yoy": null
         },
         {
           "d": "2026-02-25",
-          "s": 128.9,
-          "est": 0.25,
-          "rep": 0.56,
+          "s": 165.4,
+          "est": 0.16,
+          "rep": 0.43,
           "yoy": null
         },
         {
@@ -8418,17 +8880,17 @@
         },
         {
           "d": "2026-08-05",
-          "s": 13.6,
+          "s": 12.8,
           "est": 0.16,
           "rep": 0.18,
-          "yoy": -83.93
+          "yoy": 104.02
         },
         {
           "d": "2026-11-04",
           "s": 115.0,
           "est": 0.39,
           "rep": 0.84,
-          "yoy": 2.44
+          "yoy": 31.25
         },
         {
           "d": "2027-02-24",
@@ -8512,7 +8974,12 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "CRM": {
       "eps_latest": null,
@@ -8587,79 +9054,6 @@
       "future_catalysts": [],
       "one_time_notes": null
     },
-    "CRSP": {
-      "eps_latest": null,
-      "eps_yoy_q1": null,
-      "eps_yoy_q2": null,
-      "rev_yoy_q1": null,
-      "rev_yoy_q2": null,
-      "next_earnings_date": "2027-02-11",
-      "earnings_dates": [
-        {
-          "d": "2025-05-06",
-          "s": -23.8,
-          "est": -1.28,
-          "rep": -1.58,
-          "yoy": -10.49
-        },
-        {
-          "d": "2025-08-04",
-          "s": 7.8,
-          "est": -1.4,
-          "rep": -1.29,
-          "yoy": 13.42
-        },
-        {
-          "d": "2025-11-10",
-          "s": 9.2,
-          "est": -1.29,
-          "rep": -1.17,
-          "yoy": -15.84
-        },
-        {
-          "d": "2026-02-12",
-          "s": -11.7,
-          "est": -1.23,
-          "rep": -1.37,
-          "yoy": -211.36
-        },
-        {
-          "d": "2026-05-04",
-          "s": -3.7,
-          "est": -1.23,
-          "rep": -1.28,
-          "yoy": 18.99
-        },
-        {
-          "d": "2026-08-03",
-          "s": 20.6,
-          "est": -1.18,
-          "rep": -0.94,
-          "yoy": 27.13
-        },
-        {
-          "d": "2026-11-02",
-          "s": -8.5,
-          "est": -1.06,
-          "rep": -1.15,
-          "yoy": 1.71
-        },
-        {
-          "d": "2027-02-11",
-          "s": null,
-          "est": -1.18,
-          "rep": null,
-          "yoy": null
-        }
-      ],
-      "t5_blackout": false,
-      "implied_move_pct": null,
-      "next_q_est_eps": null,
-      "next_q_est_rev": null,
-      "guidance_summary": null,
-      "future_catalysts": [],
-      "one_time_notes": null
-    },
     "CRWV": {
       "eps_latest": null,
       "eps_yoy_q1": null,
@@ -8677,9 +9071,9 @@
         },
         {
           "d": "2025-08-12",
-          "s": -21.7,
-          "est": -0.49,
-          "rep": -0.6,
+          "s": -29.8,
+          "est": -0.21,
+          "rep": -0.27,
           "yoy": null
         },
         {
@@ -8698,17 +9092,17 @@
         },
         {
           "d": "2026-05-07",
-          "s": -22.4,
-          "est": -0.91,
-          "rep": -1.12,
-          "yoy": 20.0
+          "s": -16.3,
+          "est": -1.2,
+          "rep": -1.4,
+          "yoy": 0.0
         },
         {
           "d": "2026-08-11",
           "s": 22.4,
           "est": -1.47,
           "rep": -1.14,
-          "yoy": -90.0
+          "yoy": -322.22
         },
         {
           "d": "2026-11-10",
@@ -8794,6 +9188,79 @@
           "d": "2027-01-12",
           "s": null,
           "est": 1.39,
+          "rep": null,
+          "yoy": null
+        }
+      ],
+      "t5_blackout": false,
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
+    },
+    "DE": {
+      "eps_latest": null,
+      "eps_yoy_q1": null,
+      "eps_yoy_q2": null,
+      "rev_yoy_q1": null,
+      "rev_yoy_q2": null,
+      "next_earnings_date": "2027-02-11",
+      "earnings_dates": [
+        {
+          "d": "2025-05-15",
+          "s": 17.8,
+          "est": 5.64,
+          "rep": 6.64,
+          "yoy": -22.16
+        },
+        {
+          "d": "2025-08-14",
+          "s": 1.9,
+          "est": 4.66,
+          "rep": 4.75,
+          "yoy": -24.48
+        },
+        {
+          "d": "2025-11-26",
+          "s": 2.5,
+          "est": 3.83,
+          "rep": 3.93,
+          "yoy": -13.63
+        },
+        {
+          "d": "2026-02-19",
+          "s": 15.4,
+          "est": 2.1,
+          "rep": 2.42,
+          "yoy": -24.14
+        },
+        {
+          "d": "2026-05-21",
+          "s": 14.1,
+          "est": 5.74,
+          "rep": 6.55,
+          "yoy": -1.36
+        },
+        {
+          "d": "2026-08-20",
+          "s": 8.3,
+          "est": 4.71,
+          "rep": 5.1,
+          "yoy": 7.37
+        },
+        {
+          "d": "2026-11-25",
+          "s": -4.0,
+          "est": 4.05,
+          "rep": 3.89,
+          "yoy": -1.02
+        },
+        {
+          "d": "2027-02-11",
+          "s": null,
+          "est": 2.9,
           "rep": null,
           "yoy": null
         }
@@ -9383,7 +9850,12 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "EQIX": {
       "eps_latest": null,
@@ -9555,7 +10027,12 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "EW": {
       "eps_latest": null,
@@ -10078,8 +10555,8 @@
       "earnings_dates": [
         {
           "d": "2025-04-23",
-          "s": 5.3,
-          "est": 3.48,
+          "s": 5.7,
+          "est": 3.46,
           "rep": 3.66,
           "yoy": 27.08
         },
@@ -10099,14 +10576,14 @@
         },
         {
           "d": "2026-01-28",
-          "s": 1.3,
-          "est": 4.12,
+          "s": 1.5,
+          "est": 4.11,
           "rep": 4.17,
           "yoy": 0.48
         },
         {
           "d": "2026-04-29",
-          "s": 11.1,
+          "s": 11.0,
           "est": 3.69,
           "rep": 4.1,
           "yoy": 12.02
@@ -10443,7 +10920,7 @@
       "earnings_dates": [
         {
           "d": "2025-04-24",
-          "s": 39.8,
+          "s": 40.1,
           "est": 2.01,
           "rep": 2.81,
           "yoy": 48.68
@@ -10718,7 +11195,12 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "HONA": {
       "eps_latest": null,
@@ -10768,38 +11250,38 @@
       "earnings_dates": [
         {
           "d": "2025-04-30",
-          "s": 19.8,
-          "est": 0.37,
-          "rep": 0.44,
-          "yoy": 144.44
+          "s": 13.5,
+          "est": 0.33,
+          "rep": 0.37,
+          "yoy": 105.56
         },
         {
           "d": "2025-07-30",
           "s": 36.0,
           "est": 0.31,
           "rep": 0.42,
-          "yoy": 40.0
+          "yoy": 100.0
         },
         {
           "d": "2025-11-05",
           "s": 12.1,
           "est": 0.54,
           "rep": 0.61,
-          "yoy": 134.62
+          "yoy": 258.82
         },
         {
           "d": "2026-02-10",
-          "s": 6.3,
-          "est": 0.68,
-          "rep": 0.73,
-          "yoy": -29.81
+          "s": 3.8,
+          "est": 0.64,
+          "rep": 0.66,
+          "yoy": -36.54
         },
         {
           "d": "2026-04-28",
-          "s": 8.6,
-          "est": 0.43,
-          "rep": 0.47,
-          "yoy": 6.82
+          "s": -2.0,
+          "est": 0.39,
+          "rep": 0.38,
+          "yoy": 2.7
         },
         {
           "d": "2026-07-29",
@@ -10965,79 +11447,6 @@
           "d": "2027-02-01",
           "s": null,
           "est": 3.32,
-          "rep": null,
-          "yoy": null
-        }
-      ],
-      "t5_blackout": false,
-      "implied_move_pct": null,
-      "next_q_est_eps": null,
-      "next_q_est_rev": null,
-      "guidance_summary": null,
-      "future_catalysts": [],
-      "one_time_notes": null
-    },
-    "ILMN": {
-      "eps_latest": null,
-      "eps_yoy_q1": null,
-      "eps_yoy_q2": null,
-      "rev_yoy_q1": null,
-      "rev_yoy_q2": null,
-      "next_earnings_date": "2027-02-04",
-      "earnings_dates": [
-        {
-          "d": "2025-05-08",
-          "s": 3.3,
-          "est": 0.94,
-          "rep": 0.97,
-          "yoy": 977.78
-        },
-        {
-          "d": "2025-07-31",
-          "s": 17.7,
-          "est": 1.01,
-          "rep": 1.19,
-          "yoy": 230.56
-        },
-        {
-          "d": "2025-10-30",
-          "s": 14.7,
-          "est": 1.17,
-          "rep": 1.34,
-          "yoy": 17.54
-        },
-        {
-          "d": "2026-02-05",
-          "s": 9.7,
-          "est": 1.23,
-          "rep": 1.35,
-          "yoy": 56.98
-        },
-        {
-          "d": "2026-04-30",
-          "s": 9.0,
-          "est": 1.05,
-          "rep": 1.15,
-          "yoy": 18.56
-        },
-        {
-          "d": "2026-07-30",
-          "s": 6.8,
-          "est": 1.23,
-          "rep": 1.31,
-          "yoy": 10.08
-        },
-        {
-          "d": "2026-10-29",
-          "s": 6.1,
-          "est": 1.36,
-          "rep": 1.44,
-          "yoy": 7.46
-        },
-        {
-          "d": "2027-02-04",
-          "s": null,
-          "est": 1.53,
           "rep": null,
           "yoy": null
         }
@@ -11262,7 +11671,12 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "IREN": {
       "eps_latest": null,
@@ -11330,7 +11744,12 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "ISRG": {
       "eps_latest": null,
@@ -11393,6 +11812,79 @@
           "d": "2027-01-21",
           "s": null,
           "est": 2.95,
+          "rep": null,
+          "yoy": null
+        }
+      ],
+      "t5_blackout": false,
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
+    },
+    "JNJ": {
+      "eps_latest": null,
+      "eps_yoy_q1": null,
+      "eps_yoy_q2": null,
+      "rev_yoy_q1": null,
+      "rev_yoy_q2": null,
+      "next_earnings_date": "2027-01-26",
+      "earnings_dates": [
+        {
+          "d": "2025-04-15",
+          "s": 7.4,
+          "est": 2.58,
+          "rep": 2.77,
+          "yoy": 2.21
+        },
+        {
+          "d": "2025-07-16",
+          "s": 3.2,
+          "est": 2.68,
+          "rep": 2.77,
+          "yoy": -1.77
+        },
+        {
+          "d": "2025-10-14",
+          "s": 1.5,
+          "est": 2.76,
+          "rep": 2.8,
+          "yoy": 15.7
+        },
+        {
+          "d": "2026-01-21",
+          "s": -0.1,
+          "est": 2.46,
+          "rep": 2.46,
+          "yoy": 20.59
+        },
+        {
+          "d": "2026-04-14",
+          "s": 0.8,
+          "est": 2.68,
+          "rep": 2.7,
+          "yoy": -2.53
+        },
+        {
+          "d": "2026-07-15",
+          "s": 1.6,
+          "est": 2.85,
+          "rep": 2.9,
+          "yoy": 4.69
+        },
+        {
+          "d": "2026-10-13",
+          "s": 2.7,
+          "est": 2.52,
+          "rep": 2.59,
+          "yoy": -7.5
+        },
+        {
+          "d": "2027-01-26",
+          "s": null,
+          "est": 2.36,
           "rep": null,
           "yoy": null
         }
@@ -11471,7 +11963,158 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
+    },
+    "KO": {
+      "eps_latest": null,
+      "eps_yoy_q1": null,
+      "eps_yoy_q2": null,
+      "rev_yoy_q1": null,
+      "rev_yoy_q2": null,
+      "next_earnings_date": "2027-02-09",
+      "earnings_dates": [
+        {
+          "d": "2025-04-29",
+          "s": 1.9,
+          "est": 0.72,
+          "rep": 0.73,
+          "yoy": 1.39
+        },
+        {
+          "d": "2025-07-22",
+          "s": 3.9,
+          "est": 0.84,
+          "rep": 0.87,
+          "yoy": 3.57
+        },
+        {
+          "d": "2025-10-21",
+          "s": 5.3,
+          "est": 0.78,
+          "rep": 0.82,
+          "yoy": 6.49
+        },
+        {
+          "d": "2026-02-10",
+          "s": 2.7,
+          "est": 0.56,
+          "rep": 0.58,
+          "yoy": 5.45
+        },
+        {
+          "d": "2026-04-28",
+          "s": 5.9,
+          "est": 0.81,
+          "rep": 0.86,
+          "yoy": 17.81
+        },
+        {
+          "d": "2026-07-28",
+          "s": 4.0,
+          "est": 0.93,
+          "rep": 0.97,
+          "yoy": 11.49
+        },
+        {
+          "d": "2026-10-27",
+          "s": 3.3,
+          "est": 0.88,
+          "rep": 0.91,
+          "yoy": 10.98
+        },
+        {
+          "d": "2027-02-09",
+          "s": null,
+          "est": 0.61,
+          "rep": null,
+          "yoy": null
+        }
+      ],
+      "t5_blackout": false,
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
+    },
+    "KTOS": {
+      "eps_latest": null,
+      "eps_yoy_q1": null,
+      "eps_yoy_q2": null,
+      "rev_yoy_q1": null,
+      "rev_yoy_q2": null,
+      "next_earnings_date": "2027-02-23",
+      "earnings_dates": [
+        {
+          "d": "2025-05-07",
+          "s": 32.9,
+          "est": 0.09,
+          "rep": 0.12,
+          "yoy": 9.09
+        },
+        {
+          "d": "2025-08-07",
+          "s": 17.8,
+          "est": 0.09,
+          "rep": 0.11,
+          "yoy": -21.43
+        },
+        {
+          "d": "2025-11-04",
+          "s": 12.3,
+          "est": 0.12,
+          "rep": 0.14,
+          "yoy": 27.27
+        },
+        {
+          "d": "2026-02-23",
+          "s": 22.1,
+          "est": 0.15,
+          "rep": 0.18,
+          "yoy": 38.46
+        },
+        {
+          "d": "2026-05-06",
+          "s": 19.3,
+          "est": 0.13,
+          "rep": 0.16,
+          "yoy": 33.33
+        },
+        {
+          "d": "2026-08-04",
+          "s": 38.4,
+          "est": 0.15,
+          "rep": 0.21,
+          "yoy": 90.91
+        },
+        {
+          "d": "2026-11-05",
+          "s": 15.9,
+          "est": 0.21,
+          "rep": 0.24,
+          "yoy": 71.43
+        },
+        {
+          "d": "2027-02-23",
+          "s": null,
+          "est": 0.23,
+          "rep": null,
+          "yoy": null
+        }
+      ],
+      "t5_blackout": false,
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "KVYO": {
       "eps_latest": null,
@@ -11518,7 +12161,7 @@
         },
         {
           "d": "2026-08-05",
-          "s": -0.3,
+          "s": -0.4,
           "est": 0.19,
           "rep": 0.19,
           "yoy": 18.75
@@ -11758,7 +12401,12 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "LLY": {
       "eps_latest": null,
@@ -11853,7 +12501,7 @@
           "s": -77.3,
           "est": 6.42,
           "rep": 1.46,
-          "yoy": -79.47
+          "yoy": -78.69
         },
         {
           "d": "2025-10-21",
@@ -11864,8 +12512,8 @@
         },
         {
           "d": "2026-01-29",
-          "s": 0.9,
-          "est": 5.75,
+          "s": -2.7,
+          "est": 5.96,
           "rep": 5.8,
           "yoy": 161.26
         },
@@ -11972,7 +12620,12 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "MANE": {
       "eps_latest": null,
@@ -12550,16 +13203,16 @@
         },
         {
           "d": "2025-08-07",
-          "s": 8.7,
-          "est": -0.42,
-          "rep": -0.38,
+          "s": 697.1,
+          "est": -0.41,
+          "rep": 2.45,
           "yoy": null
         },
         {
           "d": "2025-11-11",
-          "s": 23.3,
-          "est": -0.52,
-          "rep": -0.4,
+          "s": -20.2,
+          "est": -0.39,
+          "rep": -0.47,
           "yoy": null
         },
         {
@@ -12581,14 +13234,14 @@
           "s": 21.2,
           "est": -0.86,
           "rep": -0.68,
-          "yoy": -78.95
+          "yoy": -127.76
         },
         {
           "d": "2026-11-12",
           "s": 89.5,
           "est": -1.24,
           "rep": -0.13,
-          "yoy": 67.5
+          "yoy": 72.34
         },
         {
           "d": "2027-02-11",
@@ -12599,7 +13252,12 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "NE": {
       "eps_latest": null,
@@ -12667,7 +13325,12 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "NEM": {
       "eps_latest": null,
@@ -12752,15 +13415,15 @@
       "earnings_dates": [
         {
           "d": "2025-04-17",
-          "s": 16.4,
+          "s": 16.8,
           "est": 0.57,
           "rep": 0.66,
           "yoy": 24.53
         },
         {
           "d": "2025-07-17",
-          "s": 1.9,
-          "est": 0.71,
+          "s": 2.2,
+          "est": 0.7,
           "rep": 0.72,
           "yoy": 46.94
         },
@@ -12780,8 +13443,8 @@
         },
         {
           "d": "2026-04-16",
-          "s": -6.9,
-          "est": 1.32,
+          "s": -1.4,
+          "est": 1.25,
           "rep": 1.23,
           "yoy": 86.36
         },
@@ -13065,9 +13728,9 @@
         },
         {
           "d": "2026-09-02",
-          "s": null,
+          "s": 55.5,
           "est": -0.07,
-          "rep": null,
+          "rep": -0.03,
           "yoy": null
         },
         {
@@ -13430,8 +14093,8 @@
         },
         {
           "d": "2026-08-05",
-          "s": 29.8,
-          "est": 1.85,
+          "s": 29.0,
+          "est": 1.86,
           "rep": 2.4,
           "yoy": 515.38
         },
@@ -13760,15 +14423,15 @@
       "earnings_dates": [
         {
           "d": "2025-05-01",
-          "s": 18.2,
-          "est": -0.39,
+          "s": 20.4,
+          "est": -0.4,
           "rep": -0.32,
           "yoy": 25.58
         },
         {
           "d": "2025-07-31",
-          "s": -7.0,
-          "est": -0.38,
+          "s": -13.9,
+          "est": -0.36,
           "rep": -0.41,
           "yoy": -28.12
         },
@@ -13781,17 +14444,17 @@
         },
         {
           "d": "2026-02-05",
-          "s": 8.7,
-          "est": -0.49,
+          "s": 3.1,
+          "est": -0.46,
           "rep": -0.45,
           "yoy": -36.36
         },
         {
           "d": "2026-04-30",
-          "s": 35.0,
-          "est": -0.41,
-          "rep": -0.27,
-          "yoy": 15.62
+          "s": 13.3,
+          "est": -0.4,
+          "rep": -0.35,
+          "yoy": -9.37
         },
         {
           "d": "2026-07-30",
@@ -13962,7 +14625,12 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "RKLB": {
       "eps_latest": null,
@@ -13977,7 +14645,7 @@
           "s": 0.5,
           "est": -0.12,
           "rep": -0.12,
-          "yoy": -100.0
+          "yoy": -33.33
         },
         {
           "d": "2025-08-07",
@@ -13991,21 +14659,21 @@
           "s": 71.3,
           "est": -0.1,
           "rep": -0.03,
-          "yoy": 57.14
+          "yoy": 70.0
         },
         {
           "d": "2026-02-26",
           "s": 8.2,
           "est": -0.1,
           "rep": -0.09,
-          "yoy": -50.0
+          "yoy": 10.0
         },
         {
           "d": "2026-05-07",
-          "s": 58.2,
-          "est": -0.04,
-          "rep": -0.02,
-          "yoy": 83.33
+          "s": 11.0,
+          "est": -0.08,
+          "rep": -0.07,
+          "yoy": 41.67
         },
         {
           "d": "2026-08-10",
@@ -14475,6 +15143,79 @@
       "future_catalysts": [],
       "one_time_notes": null
     },
+    "S": {
+      "eps_latest": null,
+      "eps_yoy_q1": null,
+      "eps_yoy_q2": null,
+      "rev_yoy_q1": null,
+      "rev_yoy_q2": null,
+      "next_earnings_date": "2027-03-11",
+      "earnings_dates": [
+        {
+          "d": "2025-05-28",
+          "s": -166.6,
+          "est": -0.24,
+          "rep": -0.63,
+          "yoy": -173.91
+        },
+        {
+          "d": "2025-08-28",
+          "s": -14.9,
+          "est": -0.19,
+          "rep": -0.22,
+          "yoy": 0.0
+        },
+        {
+          "d": "2025-12-04",
+          "s": -2.9,
+          "est": -0.17,
+          "rep": -0.18,
+          "yoy": 28.0
+        },
+        {
+          "d": "2026-03-12",
+          "s": -79.2,
+          "est": -0.18,
+          "rep": -0.33,
+          "yoy": -50.0
+        },
+        {
+          "d": "2026-05-28",
+          "s": 2.8,
+          "est": -0.24,
+          "rep": -0.23,
+          "yoy": 63.49
+        },
+        {
+          "d": "2026-08-27",
+          "s": -16.5,
+          "est": -0.23,
+          "rep": -0.27,
+          "yoy": -22.73
+        },
+        {
+          "d": "2026-12-03",
+          "s": 20.4,
+          "est": 0.09,
+          "rep": 0.11,
+          "yoy": 161.11
+        },
+        {
+          "d": "2027-03-11",
+          "s": null,
+          "est": 0.11,
+          "rep": null,
+          "yoy": null
+        }
+      ],
+      "t5_blackout": false,
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
+    },
     "SAIL": {
       "eps_latest": null,
       "eps_yoy_q1": null,
@@ -14760,7 +15501,12 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "SEI": {
       "eps_latest": null,
@@ -14828,7 +15574,12 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "SEPN": {
       "eps_latest": null,
@@ -14913,10 +15664,10 @@
       "earnings_dates": [
         {
           "d": "2025-05-01",
-          "s": -10.1,
+          "s": 1.9,
           "est": 0.66,
-          "rep": 0.59,
-          "yoy": -15.71
+          "rep": 0.67,
+          "yoy": -4.29
         },
         {
           "d": "2025-07-31",
@@ -14934,17 +15685,17 @@
         },
         {
           "d": "2026-02-05",
-          "s": 10.0,
-          "est": 0.78,
-          "rep": 0.86,
-          "yoy": 6.17
+          "s": -69.0,
+          "est": 0.77,
+          "rep": 0.24,
+          "yoy": -71.08
         },
         {
           "d": "2026-04-30",
-          "s": 4.6,
+          "s": 0.8,
           "est": 0.71,
-          "rep": 0.74,
-          "yoy": 25.42
+          "rep": 0.72,
+          "yoy": 7.46
         },
         {
           "d": "2026-07-30",
@@ -15042,7 +15793,12 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "SMCI": {
       "eps_latest": null,
@@ -15110,7 +15866,12 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "SNDK": {
       "eps_latest": null,
@@ -15178,7 +15939,12 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "SNOW": {
       "eps_latest": null,
@@ -15225,10 +15991,10 @@
         },
         {
           "d": "2026-09-02",
-          "s": null,
+          "s": 38.7,
           "est": 0.45,
-          "rep": null,
-          "yoy": null
+          "rep": 0.62,
+          "yoy": 77.14
         },
         {
           "d": "2026-12-02",
@@ -15319,7 +16085,12 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "STLD": {
       "eps_latest": null,
@@ -15460,7 +16231,12 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "SYK": {
       "eps_latest": null,
@@ -15747,7 +16523,12 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "TEM": {
       "eps_latest": null,
@@ -15919,17 +16700,17 @@
         },
         {
           "d": "2025-10-23",
-          "s": 7.7,
-          "est": 2.57,
-          "rep": 2.77,
-          "yoy": 6.13
+          "s": 0.4,
+          "est": 2.4,
+          "rep": 2.41,
+          "yoy": -7.66
         },
         {
           "d": "2026-02-11",
           "s": -8.9,
           "est": 2.06,
           "rep": 1.88,
-          "yoy": -27.41
+          "yoy": -26.85
         },
         {
           "d": "2026-04-28",
@@ -15950,7 +16731,7 @@
           "s": 10.6,
           "est": 2.91,
           "rep": 3.22,
-          "yoy": 16.25
+          "yoy": 33.61
         },
         {
           "d": "2027-01-28",
@@ -16034,7 +16815,12 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "TRMB": {
       "eps_latest": null,
@@ -16192,52 +16978,52 @@
       "earnings_dates": [
         {
           "d": "2025-05-15",
-          "s": 18.9,
-          "est": 1.09,
-          "rep": 1.3,
-          "yoy": 107.64
+          "s": -42929.2,
+          "est": -0.05,
+          "rep": -21.08,
+          "yoy": -23.85
         },
         {
           "d": "2025-08-07",
-          "s": 128.1,
-          "est": 0.27,
-          "rep": 0.61,
-          "yoy": 140.13
+          "s": 90.2,
+          "est": -0.72,
+          "rep": -0.07,
+          "yoy": 95.39
         },
         {
           "d": "2025-11-06",
-          "s": 56.5,
-          "est": 0.93,
-          "rep": 1.46,
-          "yoy": 170.19
+          "s": -17.1,
+          "est": -0.62,
+          "rep": -0.73,
+          "yoy": 64.9
         },
         {
           "d": "2026-02-03",
-          "s": 47.5,
-          "est": 0.83,
-          "rep": 1.23,
-          "yoy": 273.24
+          "s": -87.1,
+          "est": -0.27,
+          "rep": -0.5,
+          "yoy": 29.58
         },
         {
           "d": "2026-05-21",
-          "s": 43.5,
-          "est": 0.56,
-          "rep": 0.8,
-          "yoy": -38.46
+          "s": 38.2,
+          "est": -0.52,
+          "rep": -0.32,
+          "yoy": 98.48
         },
         {
           "d": "2026-08-07",
           "s": 13.9,
           "est": -0.21,
           "rep": -0.18,
-          "yoy": -129.51
+          "yoy": -157.14
         },
         {
           "d": "2026-11-09",
           "s": 66.4,
           "est": -0.86,
           "rep": -0.29,
-          "yoy": -119.86
+          "yoy": 60.27
         },
         {
           "d": "2027-02-09",
@@ -16316,79 +17102,6 @@
           "d": "2027-02-01",
           "s": null,
           "est": -0.15,
-          "rep": null,
-          "yoy": null
-        }
-      ],
-      "t5_blackout": false,
-      "implied_move_pct": null,
-      "next_q_est_eps": null,
-      "next_q_est_rev": null,
-      "guidance_summary": null,
-      "future_catalysts": [],
-      "one_time_notes": null
-    },
-    "TXG": {
-      "eps_latest": null,
-      "eps_yoy_q1": null,
-      "eps_yoy_q2": null,
-      "rev_yoy_q1": null,
-      "rev_yoy_q2": null,
-      "next_earnings_date": "2027-02-11",
-      "earnings_dates": [
-        {
-          "d": "2025-05-08",
-          "s": 64.9,
-          "est": -0.29,
-          "rep": -0.1,
-          "yoy": 50.0
-        },
-        {
-          "d": "2025-08-07",
-          "s": 702.1,
-          "est": -0.08,
-          "rep": 0.48,
-          "yoy": 4700.0
-        },
-        {
-          "d": "2025-11-06",
-          "s": 67.4,
-          "est": -0.07,
-          "rep": -0.02,
-          "yoy": 0.0
-        },
-        {
-          "d": "2026-02-12",
-          "s": 276.2,
-          "est": -0.04,
-          "rep": 0.07,
-          "yoy": 150.0
-        },
-        {
-          "d": "2026-05-07",
-          "s": 219.2,
-          "est": -0.06,
-          "rep": 0.07,
-          "yoy": 170.0
-        },
-        {
-          "d": "2026-08-06",
-          "s": 258.4,
-          "est": -0.02,
-          "rep": 0.03,
-          "yoy": -93.75
-        },
-        {
-          "d": "2026-11-05",
-          "s": 240.3,
-          "est": -0.02,
-          "rep": 0.03,
-          "yoy": 250.0
-        },
-        {
-          "d": "2027-02-11",
-          "s": null,
-          "est": 0.1,
           "rep": null,
           "yoy": null
         }
@@ -17124,7 +17837,12 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "WHD": {
       "eps_latest": null,
@@ -17192,7 +17910,12 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "WMB": {
       "eps_latest": null,
@@ -17260,7 +17983,12 @@
         }
       ],
       "t5_blackout": false,
-      "implied_move_pct": null
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
     },
     "XERS": {
       "eps_latest": null,
@@ -17323,6 +18051,79 @@
           "d": "2027-03-04",
           "s": null,
           "est": 0.07,
+          "rep": null,
+          "yoy": null
+        }
+      ],
+      "t5_blackout": false,
+      "implied_move_pct": null,
+      "next_q_est_eps": null,
+      "next_q_est_rev": null,
+      "guidance_summary": null,
+      "future_catalysts": [],
+      "one_time_notes": null
+    },
+    "XOM": {
+      "eps_latest": null,
+      "eps_yoy_q1": null,
+      "eps_yoy_q2": null,
+      "rev_yoy_q1": null,
+      "rev_yoy_q2": null,
+      "next_earnings_date": "2027-01-29",
+      "earnings_dates": [
+        {
+          "d": "2025-05-02",
+          "s": 1.2,
+          "est": 1.74,
+          "rep": 1.76,
+          "yoy": -14.56
+        },
+        {
+          "d": "2025-08-01",
+          "s": 4.9,
+          "est": 1.56,
+          "rep": 1.64,
+          "yoy": -23.36
+        },
+        {
+          "d": "2025-10-31",
+          "s": 3.0,
+          "est": 1.82,
+          "rep": 1.88,
+          "yoy": -2.08
+        },
+        {
+          "d": "2026-01-30",
+          "s": 1.1,
+          "est": 1.69,
+          "rep": 1.71,
+          "yoy": 2.4
+        },
+        {
+          "d": "2026-05-01",
+          "s": 107.5,
+          "est": 1.01,
+          "rep": 2.09,
+          "yoy": 18.75
+        },
+        {
+          "d": "2026-07-31",
+          "s": -3.0,
+          "est": 3.63,
+          "rep": 3.52,
+          "yoy": 114.63
+        },
+        {
+          "d": "2026-10-30",
+          "s": 4.9,
+          "est": 4.03,
+          "rep": 4.23,
+          "yoy": 125.0
+        },
+        {
+          "d": "2027-01-29",
+          "s": null,
+          "est": 3.96,
           "rep": null,
           "yoy": null
         }
@@ -17480,118 +18281,6 @@
       "guidance_summary": null,
       "future_catalysts": [],
       "one_time_notes": null
-    },
-    "CHYM": {
-      "eps_latest": 0.11,
-      "eps_yoy_q1": null,
-      "eps_yoy_q2": null,
-      "rev_yoy_q1": 32.0,
-      "rev_yoy_q2": 27.0,
-      "next_earnings_date": "2027-02-24",
-      "earnings_dates": [
-        {
-          "d": "2026-11-04",
-          "s": 10.0,
-          "est": 0.1,
-          "rep": 0.11,
-          "yoy": null,
-          "rev_yoy": 32.0
-        }
-      ],
-      "t5_blackout": false,
-      "implied_move_pct": null,
-      "next_q_est_eps": 0.35,
-      "next_q_est_rev": 762.0,
-      "guidance_summary": "Q4 2026 rev $757M–$767M (+27%–29% YoY), Adj. EBITDA $161M–$166M. FY26 rev $2.792B–$2.802B (+28% YoY), Adj. EBITDA $519M–$524M.",
-      "future_catalysts": [
-        "2027-02-24: Q4 2026 earnings report (est.)",
-        "Bank subsidiary integration (>$100M expected annual after-tax synergies)"
-      ],
-      "one_time_notes": "Third consecutive quarter of GAAP profitability; EPS YoY % not meaningful due to prior-year loss (-$0.15)."
-    },
-    "QLYS": {
-      "eps_latest": 2.12,
-      "eps_yoy_q1": 14.0,
-      "eps_yoy_q2": null,
-      "rev_yoy_q1": 11.0,
-      "rev_yoy_q2": null,
-      "next_earnings_date": "2027-02-04",
-      "earnings_dates": [
-        {
-          "d": "2026-11-09",
-          "s": 8.2,
-          "est": 1.96,
-          "rep": 2.12,
-          "yoy": 14.0,
-          "rev_yoy": 11.0
-        }
-      ],
-      "t5_blackout": false,
-      "implied_move_pct": null,
-      "next_q_est_eps": 2.08,
-      "next_q_est_rev": 192.0,
-      "guidance_summary": "Q4 2026 guidance: revenue $191M–$193M, Non-GAAP EPS $2.05–$2.12; FY26 revenue raised to $736.9M–$738.9M.",
-      "future_catalysts": [
-        "2027-02-04: Q4 2026 earnings report (note: some calendars list Feb 8–11)",
-        "AI-native Risk Operations Center & TruRisk Eliminate adoption"
-      ],
-      "one_time_notes": "Calculated billings growth slowed to 8% from 14% in Q3 2026."
-    },
-    "PAYS": {
-      "eps_latest": 0.11,
-      "eps_yoy_q1": 175.0,
-      "eps_yoy_q2": null,
-      "rev_yoy_q1": 42.6,
-      "rev_yoy_q2": null,
-      "next_earnings_date": "2027-03-23",
-      "earnings_dates": [
-        {
-          "d": "2026-11-09",
-          "s": 120.0,
-          "est": 0.05,
-          "rep": 0.11,
-          "yoy": 175.0,
-          "rev_yoy": 42.6
-        }
-      ],
-      "t5_blackout": false,
-      "implied_move_pct": null,
-      "next_q_est_eps": 0.058,
-      "next_q_est_rev": 29.35,
-      "guidance_summary": "FY26 revenue outlook $114.0M–$117.0M (+39%–43% YoY), GAAP EPS raised to $0.37–$0.38, Adj. EBITDA $38.5M–$40.0M.",
-      "future_catalysts": [
-        "2027-03-23: Q4 2026 earnings report (est.)",
-        "Patient affordability pharma program launches (190–195 target active programs)"
-      ],
-      "one_time_notes": "Transition of 113 plasma centers expected to reduce Q4 revenue by ~$1.5M and gross profit by ~$0.7M."
-    },
-    "DLTR": {
-      "eps_latest": 1.16,
-      "eps_yoy_q1": -4.1,
-      "eps_yoy_q2": null,
-      "rev_yoy_q1": 6.9,
-      "rev_yoy_q2": null,
-      "next_earnings_date": "2027-03-15",
-      "earnings_dates": [
-        {
-          "d": "2026-11-24",
-          "s": 30.3,
-          "est": 0.89,
-          "rep": 1.16,
-          "yoy": -4.1,
-          "rev_yoy": 6.9
-        }
-      ],
-      "t5_blackout": false,
-      "implied_move_pct": null,
-      "next_q_est_eps": 2.66,
-      "next_q_est_rev": null,
-      "guidance_summary": "Raised FY26 Adj. EPS guidance to $8.05–$8.25 (includes ~$0.65 tariff refunds); Q4 includes ~$0.25 further tariff reinvestment cost.",
-      "future_catalysts": [
-        "2027-03-15: Q4 FY26 earnings report (est.)",
-        "Multi-price store rollout (~7,400 stores; ~400 new FY26 openings)"
-      ],
-      "one_time_notes": "Q3 FY26 included 195 bps tariff reinvestment cost ($0.42/sh) and $18.3M insurance proceeds (~$0.07/sh); FY26 benefited from $372.4M IEEPA tariff refunds mostly booked in Q2."
     }
   }
 }

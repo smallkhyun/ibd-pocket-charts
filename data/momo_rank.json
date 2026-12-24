@@ -1,6 +1,6 @@
 {
   "as_of_date": "2026-12-24",
-  "updated_utc": "2026-12-24T06:03:46Z",
+  "updated_utc": "2026-12-24T21:15:06Z",
   "windows": [
     "120d",
     "60d",
@@ -9,8 +9,8 @@
     "10d",
     "5d"
   ],
-  "raw_count": 41,
-  "dedup_count": 37,
+  "raw_count": 40,
+  "dedup_count": 36,
   "prev_ranks": {
     "HACK": 6,
     "BUG": 6,
@@ -54,15 +54,17 @@
   },
   "summary": {
     "strong_4plus": 6,
-    "rising": 17,
+    "rising": 16,
     "fading": 9,
     "delta_up": 0,
-    "delta_dn": 2
+    "delta_dn": 1
   },
   "items": [
     {
-      "ticker": "BUG",
-      "alt_tickers": [],
+      "ticker": "HACK",
+      "alt_tickers": [
+        "BUG"
+      ],
       "group_key": "cybersecurity",
       "name_zh": "網路資安",
       "name_en": "Cybersecurity",
@@ -84,10 +86,8 @@
       "delta": 0
     },
     {
-      "ticker": "HACK",
-      "alt_tickers": [
-        "CIBR"
-      ],
+      "ticker": "CIBR",
+      "alt_tickers": [],
       "group_key": "cybersecurity",
       "name_zh": "網路資安",
       "name_en": "Cybersecurity",
@@ -105,8 +105,8 @@
       "rank": 5,
       "trend": "共振",
       "label": "5燈 共振(3+2)",
-      "prev_rank": 6,
-      "delta": -1
+      "prev_rank": 5,
+      "delta": 0
     },
     {
       "ticker": "IDGT",
@@ -499,29 +499,6 @@
       "trend": "↑轉強",
       "label": "1燈 ↑轉強(0+1)",
       "prev_rank": 1,
-      "delta": 0
-    },
-    {
-      "ticker": "MTUM",
-      "alt_tickers": [],
-      "group_key": "usa momentum factor stocks",
-      "name_zh": "USA Momentum Factor Stocks",
-      "name_en": "USA Momentum Factor Stocks",
-      "raw_group": "USA Momentum Factor Stocks",
-      "lamps": [
-        false,
-        false,
-        false,
-        false,
-        false,
-        true
-      ],
-      "lt": 0,
-      "st": 1,
-      "rank": 1,
-      "trend": "↑轉強",
-      "label": "1燈 ↑轉強(0+1)",
-      "prev_rank": null,
       "delta": 0
     },
     {
