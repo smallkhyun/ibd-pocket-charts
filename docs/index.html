@@ -1786,7 +1786,7 @@
 </div>
 
 <script>
-const BUILD_REV = '527-future-earn-e-only';
+const BUILD_REV = '528-fix-evcal-target';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -2845,7 +2845,7 @@ function getWebsiteDataChecklist() {
       label: '月曆 · 財報與總經前瞻',
       file: 'event_calendar.json',
       date: _isoDate10(ev.as_of_date),
-      target: planTargetDate,
+      target: dataTargetDate,
       detail: evCount != null ? `${evCount} 筆事件` : '財報與總經行事曆',
     },
   ];
