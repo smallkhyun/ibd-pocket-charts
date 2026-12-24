@@ -1293,13 +1293,13 @@
     .pos2-fix-px { font-size: 13px; }
   }
   .pos2-tbl-fix tbody td {
-    height: 56px; padding: 0 10px 0 12px; vertical-align: middle;
+    height: 56px; padding: 11px 10px 0 12px; vertical-align: top;
   }
   .pos2-fix-wrap {
-    display: flex; flex-direction: column; justify-content: center; gap: 5px; width: 100%;
+    display: flex; flex-direction: column; justify-content: flex-start; gap: 5px; width: 100%;
   }
-  .pos2-fix-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; line-height: 1.2; width: 100%; }
-  .pos2-fix-px { font-size: 12.5px; font-weight: 600; color: #e2e8f0; font-variant-numeric: tabular-nums; line-height: 1.2; text-align: right; white-space: nowrap; }
+  .pos2-fix-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 16px; line-height: 16px; width: 100%; }
+  .pos2-fix-px { font-size: 12.5px; font-weight: 600; color: #e2e8f0; font-variant-numeric: tabular-nums; height: 16px; line-height: 16px; text-align: right; white-space: nowrap; }
   .pos2-fix-bot { display: flex; align-items: center; justify-content: space-between; gap: 6px; line-height: 1.15; width: 100%; }
   .pos2-fix-chg { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; line-height: 1.15; white-space: nowrap; }
   .pos2-scroll {
@@ -1343,7 +1343,7 @@
   .pos2-tbl thead tr { height: 36px; }
   .pos2-tbl thead th { height: 36px; }
   .pos2-tbl tbody tr { height: 56px; }
-  .pos2-tbl tbody td { height: 56px; }
+  .pos2-tbl tbody td { height: 56px; vertical-align: top; padding-top: 11px; line-height: 16px; }
   .pos2-tbl tfoot tr { height: 48px; }
   .pos2-tbl tfoot td { height: 48px; }
   .pos2-tbl th {
@@ -1371,13 +1371,12 @@
   .pos2-sub { display: flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 11px; color: var(--muted); }
   .pos2-fr { font-size: 11px; font-weight: 800; color: #05222b; background: #22d3ee; padding: 0 4px; border-radius: 3px; line-height: 1.2; }
   .pos2-lot-pill { font-size: 11px; font-weight: 800; color: #c4b5fd; background: rgba(167,139,250,0.18); border: 1px solid rgba(167,139,250,0.38); padding: 0 4px; border-radius: 3px; line-height: 1.2; }
-  .pos2-r-cell { min-width: 132px; width: 140px; }
-  .pos2-r-top { display: flex; justify-content: flex-end; font-size: 11px; font-weight: 800; line-height: 1.15; margin-bottom: 4px; }
-  .pos2-r-track { position: relative; height: 6px; border-radius: 999px; background: #070d17; border: 1px solid rgba(148,163,184,0.14); overflow: hidden; }
-  .pos2-r-zero { position: absolute; left: 33.33%; top: 0; bottom: 0; width: 1px; background: rgba(148,163,184,0.45); z-index: 2; }
-  .pos2-r-one { position: absolute; left: 66.66%; top: 0; bottom: 0; width: 1px; background: rgba(148,163,184,0.22); z-index: 2; }
+  .pos2-r-cell { min-width: 64px; width: 70px; }
+  .pos2-r-top { display: flex; justify-content: flex-end; font-size: 11px; font-weight: 800; line-height: 16px; height: 16px; margin-bottom: 4px; }
+  .pos2-r-track { position: relative; height: 5px; border-radius: 999px; background: #070d17; border: 1px solid rgba(148,163,184,0.14); overflow: hidden; }
+  .pos2-r-zero { position: absolute; left: 25%; top: 0; bottom: 0; width: 1px; background: rgba(148,163,184,0.45); z-index: 2; }
   .pos2-r-fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; }
-  .pos2-r-scale { display: flex; justify-content: space-between; gap: 4px; font-size: 11px; color: var(--dim); margin-top: 4px; line-height: 1; letter-spacing: -0.02em; }
+  .pos2-r-scale { display: flex; justify-content: space-between; gap: 2px; font-size: 9.5px; color: var(--dim); margin-top: 3px; line-height: 1; }
   .pos2-tbl th.pos2-drag-th {
     cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
     transition: background .12s ease, box-shadow .12s ease, color .12s ease;
@@ -1767,7 +1766,7 @@
 </div>
 
 <script>
-const BUILD_REV = '510-wl-longpress-no-callout';
+const BUILD_REV = '511-pos2-baseline-align-r3';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -7644,19 +7643,18 @@ function renderPos() {
   const renderCell = (k, x) => {
     const rVal = Number(x.r || 0);
     if (k === 'rbar') {
-      const clamped = Math.max(-1, Math.min(2, rVal));
-      const endPct = (clamped + 1) / 3 * 100;
-      const fillL = rVal >= 0 ? 33.33 : endPct;
-      const fillW = Math.abs(endPct - 33.33);
+      const clamped = Math.max(-1, Math.min(3, rVal));
+      const endPct = (clamped + 1) / 4 * 100;
+      const fillL = rVal >= 0 ? 25 : endPct;
+      const fillW = Math.abs(endPct - 25);
       const barCol = x.isFr ? '#22d3ee' : (rVal >= 0 ? '#38d39f' : '#ff6b81');
       return `<td class="pos2-r-cell">
         <div class="pos2-r-top" style="color:${barCol};">${rVal>=0?'+':''}${rVal.toFixed(1)}R</div>
         <div class="pos2-r-track">
           <div class="pos2-r-zero"></div>
-          <div class="pos2-r-one"></div>
           <div class="pos2-r-fill" style="left:${fillL.toFixed(1)}%;width:${Math.max(2,fillW).toFixed(1)}%;background:${barCol};"></div>
         </div>
-        <div class="pos2-r-scale"><span>-1R</span><span>0</span><span>+1R</span><span>+2R</span></div>
+        <div class="pos2-r-scale"><span>-1</span><span>0</span><span>+3</span></div>
       </td>`;
     }
     if (k === 'unreal') return `<td class="${x.unreal>=0?'up':'dn'}" style="font-weight:700;">${fmtM(x.unreal, true)}</td>`;
