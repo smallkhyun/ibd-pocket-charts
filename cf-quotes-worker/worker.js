@@ -165,10 +165,15 @@ export default {
     await Promise.all(
       syms.map(async sym => {
         try {
-          const r = await fetch(
-            `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=1d&interval=1m&includePrePost=true`,
-            { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(3000) : undefined }
-          );
+          const qs = `${encodeURIComponent(sym)}?range=1d&interval=1m&includePrePost=true`;
+          const fetchOpts = {
+            headers: { 'User-Agent': 'Mozilla/5.0' },
+            signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(4500) : undefined,
+          };
+          let r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${qs}`, fetchOpts);
+          if (!r.ok) {
+            r = await fetch(`https://query2.finance.yahoo.com/v8/finance/chart/${qs}`, fetchOpts);
+          }
           if (!r.ok) return;
           const j = await r.json();
           const res = j?.chart?.result?.[0];
@@ -203,21 +208,31 @@ export default {
           const regBars = [];
           const preBars = [];
 
+          const preWinStart = tp.pre ? tp.pre.start : (tp.regular ? tp.regular.start - 5.5 * 3600 : 0);
+          const preWinEnd = tp.pre ? tp.pre.end : (tp.regular ? tp.regular.start : 0);
+
           for (let i = 0; i < ts.length; i++) {
             const c = closes[i];
             if (c == null || !(c > 0)) continue;
             const t = ts[i];
             if (tp.regular && t >= tp.regular.start && t <= tp.regular.end) {
               regBars.push(c);
-            } else if (tp.pre && t >= tp.pre.start && t < tp.pre.end) {
+            } else if (preWinStart && preWinEnd && t >= preWinStart && t < preWinEnd) {
               preBars.push(c);
             }
           }
 
-          if (tp.pre && nowSec < tp.pre.end && preBars.length) {
+          const preBase = regPrice > 0 ? regPrice : prevClose;
+          if (preBars.length && (!tp.regular || nowSec < tp.regular.start || (tp.pre && nowSec < tp.pre.end))) {
             prePrice = +Number(preBars[preBars.length - 1]).toFixed(2);
-            const base = regPrice > 0 ? regPrice : prevClose;
-            if (base > 0) preChgPct = +(((prePrice - base) / base) * 100).toFixed(2);
+            if (preBase > 0) preChgPct = +(((prePrice - preBase) / preBase) * 100).toFixed(2);
+          } else if (Number(m.preMarketPrice) > 0) {
+            prePrice = +Number(m.preMarketPrice).toFixed(2);
+            if (m.preMarketChangePercent != null && isFinite(Number(m.preMarketChangePercent))) {
+              preChgPct = +Number(m.preMarketChangePercent).toFixed(2);
+            } else if (preBase > 0) {
+              preChgPct = +(((prePrice - preBase) / preBase) * 100).toFixed(2);
+            }
           }
 
           if (tp.post && nowSec >= tp.post.start) {
@@ -228,6 +243,14 @@ export default {
                 if (regPrice > 0) postChgPct = +(((postPrice - regPrice) / regPrice) * 100).toFixed(2);
                 break;
               }
+            }
+          }
+          if (postPrice == null && Number(m.postMarketPrice) > 0) {
+            postPrice = +Number(m.postMarketPrice).toFixed(2);
+            if (m.postMarketChangePercent != null && isFinite(Number(m.postMarketChangePercent))) {
+              postChgPct = +Number(m.postMarketChangePercent).toFixed(2);
+            } else if (regPrice > 0) {
+              postChgPct = +(((postPrice - regPrice) / regPrice) * 100).toFixed(2);
             }
           }
 
