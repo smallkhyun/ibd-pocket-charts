@@ -1795,7 +1795,7 @@
 </div>
 
 <script>
-const BUILD_REV = '538-modal-strip-thead';
+const BUILD_REV = '539-fix-modal-rs-and-dots';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -9591,13 +9591,17 @@ function computeFallbackRsDots(ohlc, rsArr) {
 function lookupMomoRsInfo(sym, holdingRow) {
   const tk = String(sym || '').toUpperCase();
   const wcCharts = (STATE.wc && STATE.wc.charts) || {};
-  const ch = wcCharts[tk] || (_momoCharts && _momoCharts[tk]) || {};
+  const ch = wcCharts[tk] || (STATE.tmlCharts || {})[tk] || (_momoCharts && _momoCharts[tk]) || (STATE.poolCharts || {})[tk] || {};
   const t1 = ((STATE.wc && STATE.wc.t1) || []).find(r => String(r.ticker || r.sym || '').toUpperCase() === tk);
   const ibd = ((STATE.wc && STATE.wc.ibd_2w) || []).find(r => String(r.ticker || r.sym || '').toUpperCase() === tk);
-  const ref = t1 || ibd;
-  const rs12 = ch.rs_rating ?? (ref && ref.rs) ?? ch.rs_est ?? (holdingRow && (holdingRow.rs_rating ?? holdingRow.rs_est)) ?? null;
-  const rs1m = ch.rs1m_est ?? (ref && ref.rs1m) ?? (holdingRow && holdingRow.rs1m_est) ?? null;
-  const dots = Array.isArray(ch.rs_dots) ? ch.rs_dots : (Array.isArray(ch.ohlc) ? computeFallbackRsDots(ch.ohlc, ch.rs) : []);
+  const tml = ((STATE.tml && STATE.tml.items) || []).find(r => String(r.ticker || r.symbol || r.sym || '').toUpperCase() === tk);
+  const pool = ((STATE.poolData && STATE.poolData.candidates) || []).find(r => String(r.symbol || r.ticker || '').toUpperCase() === tk);
+  const ref = t1 || ibd || tml || pool;
+  const rawRs12 = ch.rs_rating ?? (ref && (ref.rs ?? ref.rs_rating ?? ref.rs_12m)) ?? ch.rs_est ?? (holdingRow && (holdingRow.rs_rating ?? holdingRow.rs_est)) ?? null;
+  const rs12 = (rawRs12 != null && isFinite(Number(rawRs12))) ? Math.round(Number(rawRs12)) : null;
+  const rawRs1m = ch.rs1m_est ?? (ref && (ref.rs1m ?? ref.rs_1m ?? ref.rs1m_est)) ?? (holdingRow && holdingRow.rs1m_est) ?? null;
+  const rs1m = (rawRs1m != null && isFinite(Number(rawRs1m))) ? Math.round(Number(rawRs1m)) : null;
+  const dots = (Array.isArray(ch.rs_dots) && ch.rs_dots.length) ? ch.rs_dots : (Array.isArray(ch.ohlc) ? computeFallbackRsDots(ch.ohlc, ch.rs) : []);
   const lastIdx = Array.isArray(ch.ohlc) ? ch.ohlc.length - 1 : -1;
   let dotType = (holdingRow && holdingRow.rs_dot) ? holdingRow.rs_dot : 0;
   if (!dotType && lastIdx >= 0) {
