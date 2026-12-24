@@ -1118,13 +1118,27 @@
   .momo-modal-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
   .momo-modal-close { width: 32px; height: 32px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); font-size: 16px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
   .momo-modal-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 8px; }
-  .momo-modal .momo-hold-list { display: flex; flex-direction: column; overflow: hidden; max-height: 40%; min-height: 155px; }
-  .momo-modal .momo-hold-list .tbl-scroll { flex: 1; min-height: 0; overflow-y: auto; }
-  .momo-modal .momo-chart-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 7px 7px 5px; }
+  .momo-modal .momo-hold-list { display: flex; flex-direction: column; overflow: hidden; min-width: 0; max-height: 40%; min-height: 155px; }
+  .momo-modal .momo-hold-list .tbl-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+  .momo-modal .momo-chart-pane { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 7px 7px 5px; }
   .momo-modal .momo-chart-pane .atrx-wrap { height: 92px; margin-top: 5px; }
   @media (min-width: 860px) {
     .momo-modal .momo-hold-list { max-height: none; height: 100%; }
+    .momo-modal .momo-chart-pane { padding: 10px 12px 8px; }
     .momo-modal .momo-chart-pane .atrx-wrap { height: 136px; }
+    .momo-modal .momo-hold-list .thead,
+    .momo-modal .momo-hold-list .trow {
+      grid-template-columns: minmax(168px, 1.5fr) minmax(66px, 0.72fr) minmax(74px, 0.82fr) minmax(62px, 0.72fr);
+      padding-left: 10px;
+      padding-right: 10px;
+      column-gap: 4px;
+    }
+    .momo-modal .momo-hold-list .thead { font-size: 12px; padding-top: 8px; padding-bottom: 8px; }
+    .momo-modal .momo-hold-list .th-sort { font-size: 12px; padding: 1px 3px; }
+    .momo-modal .momo-hold-list .th-sort.rs12-btn,
+    .momo-modal .momo-hold-list .th-sort.rs1m-btn { font-size: 11.5px; padding: 1px 3px; }
+    .momo-modal .momo-hold-list .spark-sw { font-size: 11px; padding: 1px 5px; }
+    .momo-modal .momo-hold-list .scr-spark { width: 38px; height: 18px; }
   }
   .momo-hold-list { flex: 0 0 auto; max-height: 268px; overflow-y: auto; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); }
   .momo-hold-row { position: relative; display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 6px; width: 100%; text-align: left; padding: 7px 11px; border-bottom: 1px solid rgba(148,163,184,0.08); cursor: pointer; transition: padding-left .12s ease; }
@@ -1144,7 +1158,8 @@
   @media (min-width: 860px) { #momoChMeta { display: inline; } }
   .momo-chart-el { flex: 1; min-height: 0; width: 100%; position: relative; }
   @media (min-width: 860px) {
-    .momo-modal-body { display: grid; grid-template-columns: 320px 1fr; gap: 14px; padding: 14px; }
+    .momo-modal { max-width: min(96vw, 1280px); }
+    .momo-modal-body { display: grid; grid-template-columns: minmax(390px, 440px) minmax(0, 1fr); gap: 14px; padding: 14px; }
     .momo-hold-list { max-height: none; height: 100%; }
     .momo-hold-sym { font-size: 14px; }
     .momo-hold-nm { font-size: 11.5px; max-width: 165px; }
@@ -1718,7 +1733,7 @@
 </div>
 
 <script>
-const BUILD_REV = '488-fix-render-all';
+const BUILD_REV = '489-fix-momo-desktop-layout';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
