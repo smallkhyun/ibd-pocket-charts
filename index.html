@@ -689,6 +689,14 @@
   }
   .tv-e-badge.beat { color: #38d39f; border-color: rgba(56, 211, 159, 0.78); }
   .tv-e-badge.miss { color: #ff6b81; border-color: rgba(255, 107, 129, 0.78); }
+  .tv-e-line.future { border-left: 1.5px dashed rgba(242, 190, 104, 0.78); }
+  .tv-e-line.future-crit { border-left: 1.5px dashed rgba(255, 107, 129, 0.85); }
+  .tv-e-badge.future { width: auto; padding: 0 5px; white-space: nowrap; color: #f2be68; border-color: rgba(242, 190, 104, 0.85); }
+  .tv-e-badge.future-crit { color: #ff6b81; border-color: rgba(255, 107, 129, 0.88); }
+  .tv-e-pop.future { border-color: rgba(242, 190, 104, 0.52); }
+  .tv-e-pop.future .tv-e-pop-hd { color: #f2be68; }
+  .tv-e-pop.future-crit { border-color: rgba(255, 107, 129, 0.58); }
+  .tv-e-pop.future-crit .tv-e-pop-hd { color: #ff6b81; }
   .v2-tv-hud:empty { display: none; }
   .v2-tv-hud {
     position: absolute; top: 6px; left: 6px; z-index: 6;
@@ -1733,7 +1741,7 @@
 </div>
 
 <script>
-const BUILD_REV = '497-checklist-premarket-pending';
+const BUILD_REV = '498-future-earnings-line';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -6210,6 +6218,41 @@ function mountTv() {
       earnMarkers.push({ idx, d, s, est, rep, yoy, revYoy, cls, tip: tipParts.join(' · ') });
     });
   }
+  if (viewBars.length) {
+    const lastT = String(viewBars[viewBars.length - 1].time || '').slice(0, 10);
+    const futureEv = rawEarns
+      .filter(ev => ev && ev.d && String(ev.d).slice(0, 10) > lastT)
+      .sort((a, b) => String(a.d).localeCompare(String(b.d)))[0] || null;
+    const lookupRaw = String(lookupEarnDate(x.sym) || '').slice(0, 10);
+    const fDate = (futureEv && String(futureEv.d).slice(0, 10)) || (lookupRaw && /^\d{4}-\d{2}-\d{2}$/.test(lookupRaw) && lookupRaw > lastT ? lookupRaw : '');
+    if (fDate && /^\d{4}-\d{2}-\d{2}$/.test(lastT)) {
+      const dtLast = new Date(lastT + 'T00:00:00Z');
+      const dtEarn = new Date(fDate + 'T00:00:00Z');
+      const daysCal = Math.round((dtEarn - dtLast) / 86400000);
+      if (daysCal > 0 && daysCal <= 120) {
+        let tdOff = 0;
+        const cur = new Date(dtLast.getTime());
+        while (cur < dtEarn && tdOff < 90) {
+          cur.setUTCDate(cur.getUTCDate() + 1);
+          if (!_isUsNonTradeDay(cur)) tdOff++;
+        }
+        const barOff = isWeekly ? Math.max(1, Math.round(daysCal / 7)) : Math.max(1, tdOff);
+        const fEst = futureEv && futureEv.est != null && isFinite(Number(futureEv.est)) ? Number(futureEv.est) : null;
+        const isCrit = daysCal <= 5;
+        const mdLbl = fDate.slice(5).replace('-', '/');
+        earnMarkers.push({
+          idx: viewBars.length - 1 + barOff,
+          d: fDate,
+          isFuture: true,
+          daysCal,
+          est: fEst,
+          cls: isCrit ? 'future future-crit' : 'future',
+          label: `E ${mdLbl}`,
+          tip: `未來財報 ${fDate}（倒數 ${daysCal} 天）`,
+        });
+      }
+    }
+  }
   const openEarnPop = (em, xp, axisW) => {
     if (!earnLayer) return;
     const prev = earnLayer.querySelector('.tv-e-pop');
@@ -6222,17 +6265,27 @@ function mountTv() {
     const fmtS = v => v == null ? '—' : `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`;
     const clsS = v => v == null ? '' : (v >= 0 ? 'up' : 'dn');
     const pop = document.createElement('div');
-    pop.className = 'tv-e-pop';
+    pop.className = 'tv-e-pop' + (em.isFuture ? (' ' + em.cls) : '');
     pop.dataset.date = em.d;
     const maxL = Math.max(8, el.clientWidth - axisW - 228);
     pop.style.left = Math.max(8, Math.min(maxL, xp - 105)) + 'px';
-    pop.innerHTML = `
-      <div class="tv-e-pop-hd"><span>${x.sym} 財報 ${em.d}</span><button type="button" class="tv-e-pop-x" aria-label="關閉">×</button></div>
-      <div class="tv-e-pop-row"><span class="k">EPS 成長 (YoY)</span><span class="v ${clsS(em.yoy)}">${fmtS(em.yoy)}</span></div>
-      <div class="tv-e-pop-row"><span class="k">對比市場預期</span><span class="v ${clsS(em.s)}">${fmtS(em.s)}</span></div>
-      ${em.revYoy != null ? `<div class="tv-e-pop-row"><span class="k">營收成長 (YoY)</span><span class="v ${clsS(em.revYoy)}">${fmtS(em.revYoy)}</span></div>` : ''}
-      ${(em.rep != null || em.est != null) ? `<div class="tv-e-pop-sub">實際 ${em.rep != null ? '$' + em.rep.toFixed(2) : '—'} vs 預期 ${em.est != null ? '$' + em.est.toFixed(2) : '—'}</div>` : ''}
-    `;
+    if (em.isFuture) {
+      const dClr = em.daysCal <= 5 ? '#ff6b81' : '#f2be68';
+      pop.innerHTML = `
+        <div class="tv-e-pop-hd"><span>${x.sym} 未來財報 ${em.d.slice(5).replace('-', '/')}</span><button type="button" class="tv-e-pop-x" aria-label="關閉">×</button></div>
+        <div class="tv-e-pop-row"><span class="k">距今倒數</span><span class="v" style="color:${dClr};">${em.daysCal} 個日曆日</span></div>
+        ${em.est != null ? `<div class="tv-e-pop-row"><span class="k">市場預期 EPS</span><span class="v">$${em.est.toFixed(2)}</span></div>` : ''}
+        <div class="tv-e-pop-row"><span class="k">風控提醒</span><span class="v">${em.daysCal <= 5 ? '已進入 T-5 警戒區' : 'T-5 前檢查'}</span></div>
+      `;
+    } else {
+      pop.innerHTML = `
+        <div class="tv-e-pop-hd"><span>${x.sym} 財報 ${em.d}</span><button type="button" class="tv-e-pop-x" aria-label="關閉">×</button></div>
+        <div class="tv-e-pop-row"><span class="k">EPS 成長 (YoY)</span><span class="v ${clsS(em.yoy)}">${fmtS(em.yoy)}</span></div>
+        <div class="tv-e-pop-row"><span class="k">對比市場預期</span><span class="v ${clsS(em.s)}">${fmtS(em.s)}</span></div>
+        ${em.revYoy != null ? `<div class="tv-e-pop-row"><span class="k">營收成長 (YoY)</span><span class="v ${clsS(em.revYoy)}">${fmtS(em.revYoy)}</span></div>` : ''}
+        ${(em.rep != null || em.est != null) ? `<div class="tv-e-pop-sub">實際 ${em.rep != null ? '$' + em.rep.toFixed(2) : '—'} vs 預期 ${em.est != null ? '$' + em.est.toFixed(2) : '—'}</div>` : ''}
+      `;
+    }
     pop.addEventListener('click', e => e.stopPropagation());
     pop.querySelector('.tv-e-pop-x').onclick = e => {
       e.stopPropagation();
@@ -6257,7 +6310,7 @@ function mountTv() {
           const xPos = tvChart.timeScale().logicalToCoordinate(em.idx);
           if (xPos == null || xPos < 8 || xPos > el.clientWidth - axisW - 8) continue;
           const xp = Math.round(xPos);
-          eHtml += `<div class="tv-e-line ${em.cls}" style="left:${xp}px;"></div><div class="tv-e-badge ${em.cls}" data-eidx="${i}" data-date="${em.d}" style="left:${xp}px;" title="${em.tip}">E</div>`;
+          eHtml += `<div class="tv-e-line ${em.cls}" style="left:${xp}px;"></div><div class="tv-e-badge ${em.cls}" data-eidx="${i}" data-date="${em.d}" style="left:${xp}px;" title="${em.tip}">${em.label || "E"}</div>`;
         }
         earnLayer.innerHTML = eHtml;
         earnLayer.querySelectorAll('.tv-e-badge').forEach(b => {
