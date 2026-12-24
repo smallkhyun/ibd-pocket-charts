@@ -391,6 +391,26 @@ class TestTradingEngineV2(unittest.TestCase):
         self.assertNotIn("TWO_CLOSE_BELOW_EMA21", codes)
         self.assertNotIn("DEFENSIVE_CLUSTER", codes)
 
+        # Above-entry (+1.6%) small red bar closing near intraday low must NOT trigger early_squat (e.g. THC 12/24)
+        ohlc_above_entry = [
+            ["2026-12-22", 306.81, 310.0, 304.3, 309.05, 871900],
+            ["2026-12-23", 310.19, 315.43, 310.19, 311.39, 637200],
+            ["2026-12-24", 311.75, 313.74, 310.26, 310.70, 213787],
+        ]
+        p_thc = {
+            "lot_id": "L13",
+            "ticker": "THC",
+            "open_date": "2026-12-22",
+            "entry": 305.69,
+            "initial_sl": 284.57,
+            "active_sl": 284.57,
+            "close": 310.70,
+            "is_free_roll": False,
+        }
+        res_thc = audit_single_position(p_thc, {"ohlc": ohlc_above_entry, "ema21": [300.0] * 3, "sma50": [290.0] * 3, "vol_ma50": [500000] * 3, "rs": [85] * 25}, {}, "2026-12-24")
+        self.assertFalse(res_thc["early_squat"])
+        self.assertNotIn("EARLY_SQUAT_WATCH", [a["code"] for a in res_thc["alerts"]])
+
         # Account-level CHARACTER_CHANGE_WARN (>=3 of 5 most recent entries failed/squatted)
         recent_rows = [
             {"lot_id": f"L{i}", "ticker": f"T{i}", "open_date": f"2026-12-1{i}", "days_held": 2, "gain_pct": -1.0 if i <= 3 else 4.0, "early_squat": (i == 1), "is_free_roll": False, "hold_8w_active": False}

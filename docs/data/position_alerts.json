@@ -1,21 +1,20 @@
 {
-  "as_of_date": "2026-12-23",
-  "generated_utc": "2026-12-24T22:39:55Z",
-  "total_positions": 11,
-  "triggered_count": 4,
+  "as_of_date": "2026-12-24",
+  "generated_utc": "2026-12-24T23:20:55Z",
+  "total_positions": 13,
+  "triggered_count": 3,
   "account_alerts": [
     {
       "code": "CHARACTER_CHANGE_WARN",
       "level": "WARN",
-      "count": 4,
+      "count": 3,
       "sample_size": 5,
       "tickers": [
         "RELY",
         "SHOP",
-        "CHEF",
-        "THC"
+        "CHEF"
       ],
-      "msg": "Character Change 警訊：近 5 筆新倉有 4 檔出現樞紐失敗／Squat（RELY, SHOP, CHEF, THC），建議降檔或暫緩新買"
+      "msg": "Character Change 警訊：近 5 筆新倉有 3 檔出現樞紐失敗／Squat（RELY, SHOP, CHEF），建議降檔或暫緩新買"
     }
   ],
   "positions": [
@@ -383,7 +382,7 @@
       "ticker": "THC",
       "open_date": "2026-12-22",
       "days_held": 1,
-      "early_squat": true,
+      "early_squat": false,
       "r_mult": 0.24,
       "current_r": 0.24,
       "gain_pct": 1.64,
@@ -417,14 +416,8 @@
       "offensive_signal_count": 0,
       "earnings_t1_action": "NONE",
       "earnings_t1_cushion_ok": true,
-      "status": "TRIGGER",
-      "alerts": [
-        {
-          "code": "EARLY_SQUAT_WATCH",
-          "level": "INFO",
-          "msg": "進場第 1 日出現 Squat 回落（收 $310.70，仍守止損 $284.57 上方）：僅觀察不提前減碼／平倉"
-        }
-      ]
+      "status": "PASS",
+      "alerts": []
     },
     {
       "lot_id": "L14",

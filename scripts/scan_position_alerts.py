@@ -146,7 +146,7 @@ def _detect_early_squat(ohlc: list, entry: float, active_sl: float, days_held: i
     if rng <= 0:
         return False
     close_pos = (c - l) / rng
-    return bool(h >= entry and close_pos <= 0.40 and (c < o or c <= entry * 1.005))
+    return bool(h >= entry and close_pos <= 0.40 and c <= entry * 1.005)
 
 
 def audit_account_alerts(
