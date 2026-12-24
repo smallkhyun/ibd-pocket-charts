@@ -1383,9 +1383,9 @@
   .pos2-r-zero { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(148,163,184,0.42); z-index: 2; }
   .pos2-r-fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; }
   .pos2-r-tp-mark {
-    position: absolute; top: 50%; width: 6px; height: 6px; border-radius: 50%;
+    position: absolute; top: 50%; width: 7px; height: 7px; border-radius: 50%;
     transform: translate(-50%, -50%); z-index: 4; pointer-events: none;
-    background: #fbbf24; border: 1px solid #070d17;
+    background: #38d39f; border: 1.5px solid #070d17;
   }
   .pos2-r-tp-mark.fr { background: #22d3ee; }
   .pos2-r-scale { display: flex; justify-content: space-between; font-size: 10px; color: var(--dim); margin-top: 3px; line-height: 1; }
@@ -1778,7 +1778,7 @@
 </div>
 
 <script>
-const BUILD_REV = '501-pos2-label-r-pct';
+const BUILD_REV = '502-rbar-realized-only';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -7653,41 +7653,41 @@ function renderPos() {
   const renderCell = (k, x) => {
     const rVal = Number(x.r || 0);
     if (k === 'rbar') {
-      const allOrds = (STATE.orders && Array.isArray(STATE.orders.orders)) ? STATE.orders.orders : [];
-      const matchOrds = allOrds.filter(o => o && o.ticker === x.ticker && (x.lot_id ? o.lot_id === x.lot_id : true));
-      const tpOrd = matchOrds.find(o => o.order_type === 'SELL_LMT' && (Number(o.tp_price || o.limit_price || 0) > 0));
-      const slOrd = matchOrds.find(o => o.order_type === 'SELL_STP' && (Number(o.sl_price || o.trigger || 0) > 0));
+      const allTr = Array.isArray(STATE.trades) ? STATE.trades : [];
+      const matchTr = allTr.filter(t => t && t.ticker === x.ticker && (x.lot_id ? t.lot_id === x.lot_id : true));
+      const buyQty = matchTr.filter(t => t.side === 'BUY').reduce((s, t) => s + Number(t.qty || 0), 0);
       const ePx = Number(x.entry || 0), islPx = Number(x.initSl || 0), rUnit = ePx - islPx;
-      let tpR = null, tpPx = 0, tpFrac = '', pillHtml = '', tipParts = [];
-      if (tpOrd) {
-        tpPx = Number(tpOrd.tp_price || tpOrd.limit_price || 0);
-        if (rUnit > 0 && tpPx > ePx) tpR = (tpPx - ePx) / rUnit;
-        else {
-          const m = String((tpOrd.action || '') + ' ' + (tpOrd.note || '')).match(/(\d+(?:\.\d+)?)\s*R/i);
-          if (m) tpR = Number(m[1]);
+      const exits = matchTr
+        .filter(t => t.side === 'SELL' && Number(t.qty || 0) > 0 && Number(t.price || 0) > 0)
+        .map(t => {
+          const px = Number(t.price), q = Number(t.qty);
+          const er = rUnit > 0 ? (px - ePx) / rUnit : null;
+          return { qty: q, price: px, r: er, date: String(t.date || '').slice(5) };
+        })
+        .filter(ev => ev.r == null || ev.r > 0);
+      const totalExitedQty = exits.reduce((s, ev) => s + ev.qty, 0);
+      let tagHtml = '';
+      if (exits.length > 0) {
+        const baseQty = buyQty > 0 ? buyQty : (Number(x.qty || 0) + totalExitedQty);
+        let frac = totalExitedQty + '股';
+        if (baseQty > 0) {
+          const rat = totalExitedQty / baseQty;
+          if (rat >= 0.4 && rat <= 0.6) frac = '½';
+          else if (rat >= 0.28 && rat < 0.4) frac = '⅓';
+          else if (rat > 0.6 && rat <= 0.72) frac = '⅔';
+          else if (rat >= 0.73 && rat < 0.85) frac = '¾';
         }
-        const tq = Number(tpOrd.qty || 0), hq = Number(x.qty || 0);
-        if (tq > 0 && hq > 0) {
-          const rat = tq / hq;
-          if (rat >= 0.4 && rat <= 0.6) tpFrac = '½';
-          else if (rat >= 0.28 && rat < 0.4) tpFrac = '⅓';
-          else if (rat > 0.6 && rat <= 0.72) tpFrac = '⅔';
-          else if (rat >= 0.9) tpFrac = '全';
-          else tpFrac = tq + '股';
-        }
-        const rTxt = tpR != null ? (Math.abs(tpR - Math.round(tpR)) < 0.15 ? Math.round(tpR) + 'R' : tpR.toFixed(1) + 'R') : 'TP';
-        pillHtml = `<span class="pos2-r-tag ${x.isFr ? 'fr' : 'tp'}">${rTxt}賣${tpFrac || '減'}</span>`;
-        tipParts.push(`TP ${tq}股 @ $${tpPx.toFixed(2)}${tpR != null ? ' (+' + tpR.toFixed(1) + 'R)' : ''}`);
+        const lastR = exits[exits.length - 1].r;
+        const rLbl = lastR != null ? ((Math.abs(lastR - Math.round(lastR)) < 0.15 ? Math.round(lastR) : lastR.toFixed(1)) + 'R') : '';
+        tagHtml = `<span class="pos2-r-tag${x.isFr ? ' fr' : ''}">已出${frac}${rLbl ? '@' + rLbl : ''}</span>`;
       } else if (x.isFr) {
-        pillHtml = `<span class="pos2-r-tag fr">FR</span>`;
+        tagHtml = `<span class="pos2-r-tag fr">FR</span>`;
       }
-      if (slOrd) {
-        const sq = Number(slOrd.qty || 0), sp = Number(slOrd.sl_price || slOrd.trigger || 0);
-        tipParts.push(`止損 ${sq}股 @ $${sp.toFixed(2)}`);
-      }
+      const tipParts = exits.map(ev => `${ev.date ? ev.date + ' ' : ''}已出 ${ev.qty}股 @ $${ev.price.toFixed(2)}${ev.r != null ? ' (+' + ev.r.toFixed(1) + 'R)' : ''}`);
       const titleAttr = tipParts.length ? ` title="${x.ticker}${x.lot_id ? ' ' + x.lot_id : ''}：${tipParts.join(' · ').replace(/"/g,'&quot;')}"` : '';
       const minR = -1;
-      const maxR = (tpR != null && tpR > 2.05) ? Math.min(5, Math.ceil(tpR)) : 2;
+      const topR = Math.max(2, rVal, ...exits.map(ev => ev.r || 0));
+      const maxR = topR > 2.05 ? Math.min(5, Math.ceil(topR)) : 2;
       const rToPct = v => Math.max(0, Math.min(100, (v - minR) / (maxR - minR) * 100));
       const zeroPct = rToPct(0);
       const clamped = Math.max(minR, Math.min(maxR, rVal));
@@ -7695,16 +7695,18 @@ function renderPos() {
       const fillL = rVal >= 0 ? zeroPct : endPct;
       const fillW = Math.abs(endPct - zeroPct);
       const barCol = x.isFr ? '#22d3ee' : (rVal >= 0 ? '#38d39f' : '#ff6b81');
-      const tpMarkHtml = (tpOrd && tpR != null && tpR > 0)
-        ? `<div class="pos2-r-tp-mark${x.isFr ? ' fr' : ''}" style="left:${rToPct(tpR).toFixed(1)}%;"></div>` : '';
+      const exitDotsHtml = exits
+        .filter(ev => ev.r != null && ev.r > 0)
+        .map(ev => `<div class="pos2-r-tp-mark${x.isFr ? ' fr' : ''}" style="left:${rToPct(ev.r).toFixed(1)}%;"></div>`)
+        .join('');
       return `<td class="pos2-r-cell"${titleAttr}>
-        <div class="pos2-r-top" style="color:${barCol};">${pillHtml || '<span></span>'}<span>${rVal>=0?'+':''}${rVal.toFixed(1)}R</span></div>
+        <div class="pos2-r-top" style="color:${barCol};">${tagHtml || '<span></span>'}<span>${rVal>=0?'+':''}${rVal.toFixed(1)}R</span></div>
         <div class="pos2-r-track-wrap">
           <div class="pos2-r-track">
             <div class="pos2-r-zero" style="left:${zeroPct.toFixed(1)}%;"></div>
             <div class="pos2-r-fill" style="left:${fillL.toFixed(1)}%;width:${Math.max(2,fillW).toFixed(1)}%;background:${barCol};"></div>
           </div>
-          ${tpMarkHtml}
+          ${exitDotsHtml}
         </div>
         <div class="pos2-r-scale"><span>-1R</span><span>0</span><span>+${maxR}R</span></div>
       </td>`;
