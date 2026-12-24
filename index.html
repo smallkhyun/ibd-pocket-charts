@@ -1733,7 +1733,7 @@
 </div>
 
 <script>
-const BUILD_REV = '492-fix-boot-header-refresh';
+const BUILD_REV = '493-checklist-live-status';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -2883,13 +2883,25 @@ async function refreshDataChecklist() {
   renderAll();
   return getWebsiteDataChecklist();
 }
+async function fetchBackendUpdateStatus() {
+  const base = (typeof CF_LIVE_DEFAULT_URL !== 'undefined' && CF_LIVE_DEFAULT_URL) ? String(CF_LIVE_DEFAULT_URL).replace(/\/+$/, '') : '';
+  if (!base) return null;
+  try {
+    const r = await fetch(`${base}/update-status`, { method: 'GET', cache: 'no-store' });
+    if (!r.ok) return null;
+    const j = await r.json().catch(() => null);
+    return (j && j.ok && Array.isArray(j.runs)) ? j.runs : null;
+  } catch (_) {
+    return null;
+  }
+}
 async function triggerBackendDataUpdate() {
   const base = (typeof CF_LIVE_DEFAULT_URL !== 'undefined' && CF_LIVE_DEFAULT_URL) ? String(CF_LIVE_DEFAULT_URL).replace(/\/+$/, '') : '';
   if (!base) return { ok: false, message: '未設定 Cloudflare Worker 網址' };
   try {
     const r = await fetch(`${base}/trigger-update`, { method: 'POST', cache: 'no-store' });
     const j = await r.json().catch(() => ({}));
-    if (r.ok || r.status === 202) return { ok: true, cooldown: !!j.cooldown, message: j.message || '已啟動後台重算，約需 3–5 分鐘。' };
+    if (r.ok || r.status === 202) return { ok: true, cooldown: !!j.cooldown, message: j.message || '已啟動後台重算，約需 10 分鐘。' };
     return { ok: false, error: j.error || '', message: j.message || `觸發失敗（HTTP ${r.status}）` };
   } catch (_) {
     return { ok: false, message: '無法連線至 Cloudflare Worker' };
@@ -3000,6 +3012,46 @@ function openDataChecklistModal() {
   ov.onclick = (e) => { if (e.target === ov) close(); };
   document.addEventListener('keydown', onKey);
   document.body.appendChild(ov);
+  fetchBackendUpdateStatus().then(runs => {
+    if (!runs || done || !document.body.contains(ov)) return;
+    const stEl = card.querySelector('#dlgCkStatus');
+    if (!stEl || stEl.dataset.locked === '1') return;
+    const shortName = n => {
+      const t = String(n || '');
+      if (t.includes('07A')) return 'Daily 07A';
+      if (t.includes('Trading Engine')) return 'Trading Engine';
+      if (t.includes('pages-build')) return 'Pages 部署';
+      if (t.includes('Worker')) return 'Worker 部署';
+      return t || '後台任務';
+    };
+    const active = runs.filter(w => ['in_progress', 'queued', 'waiting', 'pending'].includes(String(w.status || '').toLowerCase()));
+    if (active.length) {
+      const desc = active.slice(0, 2).map(w => {
+        const sTxt = String(w.status || '').toLowerCase() === 'in_progress' ? '執行中' : '排隊中';
+        return `${shortName(w.name)}（${sTxt}）`;
+      }).join(' · ');
+      stEl.style.display = 'block';
+      stEl.style.color = '#93c5fd';
+      stEl.style.background = 'rgba(59,130,246,.12)';
+      stEl.style.borderColor = 'rgba(96,165,250,.38)';
+      stEl.textContent = `後台更新中：${desc}`;
+      return;
+    }
+    if (!ck.allOk) {
+      const coreRuns = runs.filter(w => {
+        const t = String(w.name || '');
+        return t.includes('07A') || t.includes('Trading Engine');
+      });
+      const failed = coreRuns.find(w => String(w.conclusion || '').toLowerCase() === 'failure');
+      if (failed && failed === coreRuns[0]) {
+        stEl.style.display = 'block';
+        stEl.style.color = '#fca5a5';
+        stEl.style.background = 'rgba(239,68,68,.12)';
+        stEl.style.borderColor = 'rgba(239,68,68,.35)';
+        stEl.textContent = `上次後台執行失敗：${shortName(failed.name)}`;
+      }
+    }
+  });
 }
 function updateHeader() {
   const pf = STATE.snap.portfolio, rg = STATE.snap.regime;
