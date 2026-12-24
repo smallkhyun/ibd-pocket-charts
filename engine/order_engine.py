@@ -18,7 +18,8 @@ def settle_orders_eod(orders: List[Dict[str, Any]], ohlc_today: Dict[str, Dict[s
         sym = o_copy["ticker"]
         bar = ohlc_today.get(sym)
         if not bar:
-            o_copy["status"] = "EXPIRED"
+            is_gtc_buy = (o_copy.get("order_type") == "BUY_STP_LMT" and str(o_copy.get("tif") or "GTC").upper() == "GTC")
+            o_copy["status"] = "OPEN_GTC" if is_gtc_buy else "EXPIRED"
             settled.append(o_copy)
             continue
 
@@ -41,7 +42,7 @@ def settle_orders_eod(orders: List[Dict[str, Any]], ohlc_today: Dict[str, Dict[s
 
     # Pass 2: BUY_STP_LMT and SELL_LMT (respecting OCO cancellation)
     for o_copy in settled:
-        if o_copy.get("status") in ("STOPPED", "EXPIRED"):
+        if o_copy.get("status") in ("STOPPED", "EXPIRED", "OPEN_GTC"):
             continue
         oco = o_copy.get("oco_group")
         if oco and oco in sl_triggered:
@@ -78,7 +79,8 @@ def settle_orders_eod(orders: List[Dict[str, Any]], ohlc_today: Dict[str, Dict[s
                     "reason": f"盤前突破限價成交 @{fill_px:.2f}"
                 })
             else:
-                o_copy["status"] = "EXPIRED"
+                tif = str(o_copy.get("tif") or "GTC").upper()
+                o_copy["status"] = "OPEN_GTC" if tif == "GTC" else "EXPIRED"
         else:
             o_copy["status"] = "EXPIRED"
 

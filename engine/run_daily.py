@@ -129,6 +129,50 @@ def main(settle_live: bool = False, skip_charts: bool = False, defensive_only: b
         "position_audits": audits,
         "equity_history": eq_hist,
     }
+    # Carry forward unfilled OPEN_GTC BUY_STP_LMT orders from the latest settlement file
+    import hashlib as _hl
+    _settled_files = sorted((base / "data").glob("orders_settled_*.json"))
+    if _settled_files:
+        try:
+            _sdoc = json.loads(_settled_files[-1].read_text(encoding="utf-8"))
+            _existing_buy_syms = {
+                str(o.get("ticker") or "").upper()
+                for o in order_plan.get("orders", [])
+                if o.get("order_type") == "BUY_STP_LMT"
+            }
+            _open_syms = {str(p.get("ticker") or "").upper() for p in portfolio.get("open_positions", [])}
+            _carried = []
+            for _o in (_sdoc.get("settled_orders") or []):
+                if _o.get("order_type") != "BUY_STP_LMT":
+                    continue
+                if str(_o.get("status") or "").upper() != "OPEN_GTC":
+                    continue
+                _sym = str(_o.get("ticker") or "").upper()
+                if not _sym or _sym in _existing_buy_syms or _sym in _open_syms:
+                    continue
+                _nc = dict(_o)
+                _nc["date"] = next_td
+                _nc["tif"] = "GTC"
+                _nc["status"] = "PENDING"
+                _carried.append(_nc)
+                _existing_buy_syms.add(_sym)
+            if _carried:
+                order_plan["orders"].extend(_carried)
+                _nav = float(portfolio.get("nav") or 100000.0)
+                _all_buys = [o for o in order_plan["orders"] if o.get("order_type") == "BUY_STP_LMT"]
+                _new_exp = sum(float(o.get("limit_price") or o.get("trigger") or 0) * int(o.get("qty") or 0) for o in _all_buys)
+                _new_heat = sum(max(0.0, float(o.get("limit_price") or o.get("trigger") or 0) - float(o.get("initial_sl") or o.get("sl_price") or 0)) * int(o.get("qty") or 0) for o in _all_buys)
+                order_plan["summary"]["total_orders"] = len(order_plan["orders"])
+                order_plan["summary"]["buy_orders"] = len(_all_buys)
+                order_plan["summary"]["planned_new_exposure"] = round(_new_exp, 2)
+                order_plan["summary"]["planned_new_exposure_pct"] = round(_new_exp / _nav * 100.0, 2) if _nav > 0 else 0.0
+                order_plan["summary"]["planned_new_heat"] = round(_new_heat, 2)
+                order_plan["summary"]["planned_new_heat_pct"] = round(_new_heat / _nav * 100.0, 2) if _nav > 0 else 0.0
+                _core = {k: v for k, v in order_plan.items() if k != "sha256"}
+                order_plan["sha256"] = _hl.sha256(json.dumps(_core, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+        except Exception as _exc:
+            print(f"GTC_CARRY_WARN: {_exc}")
+
     errors = run_schema_guards(snapshot, as_of_date)
     if errors:
         raise RuntimeError("Schema Guard FAILED:\n" + "\n".join(errors))
