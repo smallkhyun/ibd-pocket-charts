@@ -1306,8 +1306,36 @@
     flex: 1; min-width: 0;
     overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain; touch-action: pan-x pan-y;
-    scrollbar-width: thin; position: relative;
+    scrollbar-width: thin; scrollbar-color: rgba(148,163,184,0.42) rgba(15,23,38,0.65);
+    position: relative;
   }
+  .pos2-scroll::-webkit-scrollbar { height: 8px; }
+  .pos2-scroll::-webkit-scrollbar-track { background: rgba(7,13,23,0.75); border-radius: 999px; }
+  .pos2-scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.38); border-radius: 999px; border: 1.5px solid rgba(7,13,23,0.75); }
+  .pos2-scroll::-webkit-scrollbar-thumb:hover { background: rgba(96,165,250,0.65); }
+  .pos2-scroll.is-panning, .pos2-scroll.is-panning * { cursor: grabbing !important; user-select: none !important; }
+  .pos2-scroll tbody tr td { cursor: grab; }
+  .pos2-scroll tbody tr td:active { cursor: grabbing; }
+  .pos2-pan-grp { display: inline-flex; align-items: center; gap: 3px; }
+  .pos2-pan-btn {
+    width: 22px; height: 22px; border-radius: 6px; padding: 0;
+    border: 1px solid rgba(148,163,184,0.28); background: rgba(15,23,38,0.9);
+    color: #cbd5e1; font-size: 13px; font-weight: 800; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: background .12s ease, border-color .12s ease, opacity .12s ease;
+  }
+  .pos2-pan-btn:hover:not(:disabled) { background: rgba(59,130,246,0.22); border-color: rgba(96,165,250,0.55); color: #f8fafc; }
+  .pos2-pan-btn:disabled { opacity: 0.32; cursor: default; }
+  .pos2-col-sync-btn {
+    border: 1px solid rgba(56,211,159,0.45); background: rgba(56,211,159,0.14);
+    color: #6ee7b7; border-radius: 7px; padding: 5px 11px; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: background .12s ease, border-color .12s ease;
+  }
+  .pos2-col-sync-btn:hover:not(:disabled) { background: rgba(56,211,159,0.24); border-color: rgba(56,211,159,0.7); }
+  .pos2-col-sync-btn:disabled { opacity: 0.55; cursor: wait; }
+  .pos2-col-sync-stat { font-size: 11px; color: var(--muted); padding: 4px 2px 0; text-align: right; }
+  .pos2-col-sync-stat.dirty { color: #fbbf24; }
+  .pos2-col-sync-stat.ok { color: #38d39f; }
   .pos2-tbl {
     border-collapse: separate; border-spacing: 0;
     font-variant-numeric: tabular-nums; font-size: 12.5px;
@@ -1345,13 +1373,37 @@
   .pos2-sub { display: flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 11px; color: var(--muted); }
   .pos2-fr { font-size: 11px; font-weight: 800; color: #05222b; background: #22d3ee; padding: 0 4px; border-radius: 3px; line-height: 1.2; }
   .pos2-lot-pill { font-size: 11px; font-weight: 800; color: #c4b5fd; background: rgba(167,139,250,0.18); border: 1px solid rgba(167,139,250,0.38); padding: 0 4px; border-radius: 3px; line-height: 1.2; }
-  .pos2-r-cell { min-width: 132px; width: 140px; }
-  .pos2-r-top { display: flex; justify-content: flex-end; font-size: 11px; font-weight: 800; line-height: 1.15; margin-bottom: 4px; }
+  .pos2-r-cell { min-width: 142px; width: 148px; }
+  .pos2-r-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 11px; font-weight: 800; line-height: 1.15; margin-bottom: 5px; }
+  .pos2-r-pill {
+    display: inline-flex; align-items: center; gap: 2px; font-size: 9.5px; font-weight: 800;
+    padding: 1px 4.5px; border-radius: 4px; line-height: 1.25; white-space: nowrap; letter-spacing: -0.01em;
+    border: 1px solid transparent;
+  }
+  .pos2-r-pill.tp2 { color: #fde68a; background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.38); }
+  .pos2-r-pill.tp3 { color: #67e8f9; background: rgba(34,211,238,0.15); border-color: rgba(34,211,238,0.40); }
+  .pos2-r-pill.fr  { color: #67e8f9; background: rgba(34,211,238,0.14); border-color: rgba(34,211,238,0.35); }
+  .pos2-r-pill.tp1 { color: #6ee7b7; background: rgba(56,211,159,0.14); border-color: rgba(56,211,159,0.35); }
+  .pos2-r-track-wrap { position: relative; padding: 2px 0; }
   .pos2-r-track { position: relative; height: 6px; border-radius: 999px; background: #070d17; border: 1px solid rgba(148,163,184,0.14); overflow: hidden; }
-  .pos2-r-zero { position: absolute; left: 33.33%; top: 0; bottom: 0; width: 1px; background: rgba(148,163,184,0.45); z-index: 2; }
-  .pos2-r-one { position: absolute; left: 66.66%; top: 0; bottom: 0; width: 1px; background: rgba(148,163,184,0.22); z-index: 2; }
+  .pos2-r-zero { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(148,163,184,0.48); z-index: 2; }
+  .pos2-r-one { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(148,163,184,0.24); z-index: 2; }
+  .pos2-r-two { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(148,163,184,0.20); z-index: 2; }
   .pos2-r-fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; }
-  .pos2-r-scale { display: flex; justify-content: space-between; gap: 4px; font-size: 11px; color: var(--dim); margin-top: 4px; line-height: 1; letter-spacing: -0.02em; }
+  .pos2-r-be-tick {
+    position: absolute; top: 0; bottom: 0; width: 2px; border-radius: 2px;
+    background: #22d3ee; transform: translateX(-50%); z-index: 4;
+    box-shadow: 0 0 4px rgba(34,211,238,0.7); pointer-events: none;
+  }
+  .pos2-r-tp-mark {
+    position: absolute; top: 50%; width: 7px; height: 7px; border-radius: 1.5px;
+    transform: translate(-50%, -50%) rotate(45deg); z-index: 5; pointer-events: none;
+    border: 1px solid #070d17; box-shadow: 0 0 4px rgba(0,0,0,0.65);
+  }
+  .pos2-r-tp-mark.tp2 { background: #fbbf24; }
+  .pos2-r-tp-mark.tp3 { background: #22d3ee; }
+  .pos2-r-tp-mark.tp1 { background: #38d39f; }
+  .pos2-r-scale { display: flex; justify-content: space-between; gap: 4px; font-size: 11px; color: var(--dim); margin-top: 3px; line-height: 1; letter-spacing: -0.02em; }
   .pos2-tbl th.pos2-drag-th {
     cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
     transition: background .12s ease, box-shadow .12s ease, color .12s ease;
@@ -1741,7 +1793,7 @@
 </div>
 
 <script>
-const BUILD_REV = '498-future-earnings-line';
+const BUILD_REV = '499-rbar-orders-pos2-sync-pan';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -3296,6 +3348,9 @@ function applyWlRemote(remote) {
   STATE.customWlRemote = remote;
   STATE.customWl = JSON.parse(JSON.stringify(remote));
   try { localStorage.setItem('pm_custom_wl_v1', JSON.stringify(STATE.customWl)); } catch(_) {}
+  if (remote && remote.pos2Cols && typeof applyPos2ColsRemote === 'function') {
+    applyPos2ColsRemote(remote.pos2Cols, false);
+  }
   if (typeof renderScr === 'function') renderScr();
 }
 async function syncWlCloudNow() {
@@ -7122,8 +7177,50 @@ function getPos2HiddenCols() {
   } catch(_) {}
   return new Set(POS2_EXTRA_COLS);
 }
+function getPos2ColsUpdated() {
+  try { return Number(localStorage.getItem('pm_pos2_cols_updated_v1') || 0); } catch(_) { return 0; }
+}
+function markPos2ColsUpdated(ts) {
+  const v = Number(ts || Date.now());
+  try { localStorage.setItem('pm_pos2_cols_updated_v1', String(v)); } catch(_) {}
+  STATE.pos2ColsDirty = true;
+  STATE.pos2ColsLastMsg = '';
+  return v;
+}
+function getPos2ColsConfig() {
+  return {
+    hidden: Array.from(getPos2HiddenCols()),
+    order: getPos2ColOrder(),
+    updated: getPos2ColsUpdated() || Date.now(),
+  };
+}
+function applyPos2ColsRemote(cfg, force) {
+  if (!cfg || typeof cfg !== 'object') return false;
+  const rTs = Number(cfg.updated || 0);
+  const lTs = getPos2ColsUpdated();
+  if (!force && rTs <= lTs) return false;
+  try {
+    if (Array.isArray(cfg.hidden)) {
+      const h = cfg.hidden.filter(k => POS2_COL_LABELS[k]);
+      localStorage.setItem('pm_pos2_hidden_cols_v1', JSON.stringify(h));
+    }
+    if (Array.isArray(cfg.order)) {
+      const seen = new Set();
+      const valid = cfg.order.filter(k => POS2_COL_LABELS[k] && !seen.has(k) && seen.add(k));
+      POS2_ALL_COLS.forEach(k => { if (!seen.has(k)) valid.push(k); });
+      localStorage.setItem('pm_pos2_col_order_v1', JSON.stringify(valid));
+    }
+    if (rTs > 0) localStorage.setItem('pm_pos2_cols_updated_v1', String(rTs));
+    STATE.pos2ColsDirty = false;
+    STATE.pos2ColsSyncedAt = rTs || Date.now();
+  } catch(_) { return false; }
+  if (typeof renderPos === 'function' && STATE.snap) renderPos();
+  if (document.getElementById('pos2ColModalBg')?.classList.contains('open')) renderPos2ColModalBody();
+  return true;
+}
 function savePos2HiddenCols(setObj) {
   try { localStorage.setItem('pm_pos2_hidden_cols_v1', JSON.stringify(Array.from(setObj))); } catch(_) {}
+  markPos2ColsUpdated();
 }
 function getPos2ColOrder() {
   try {
@@ -7147,14 +7244,77 @@ function getPos2VisibleCols() {
 }
 function savePos2ColOrder(order) {
   try { localStorage.setItem('pm_pos2_col_order_v1', JSON.stringify(order)); } catch(_) {}
+  markPos2ColsUpdated();
 }
 function resetPos2ColOrder() {
   try {
     localStorage.removeItem('pm_pos2_col_order_v1');
     localStorage.removeItem('pm_pos2_hidden_cols_v1');
   } catch(_) {}
+  markPos2ColsUpdated();
   renderPos();
   if (document.getElementById('pos2ColModalBg')?.classList.contains('open')) renderPos2ColModalBody();
+}
+function getPos2ColSyncStatusHtml() {
+  if (STATE.pos2ColsLastMsg) {
+    const cls = STATE.pos2ColsDirty ? 'dirty' : 'ok';
+    return `<div class="pos2-col-sync-stat ${cls}" id="pos2ColSyncStat">${STATE.pos2ColsLastMsg}</div>`;
+  }
+  if (STATE.pos2ColsDirty) {
+    return `<div class="pos2-col-sync-stat dirty" id="pos2ColSyncStat">已存本機 · 尚未同步到雲端</div>`;
+  }
+  const ts = STATE.pos2ColsSyncedAt || getPos2ColsUpdated();
+  if (ts > 0) {
+    const d = new Date(ts);
+    const hm = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+    return `<div class="pos2-col-sync-stat ok" id="pos2ColSyncStat">本機已存 · 上次更新 ${hm}</div>`;
+  }
+  return `<div class="pos2-col-sync-stat" id="pos2ColSyncStat">調整後按「存檔同步」可跨裝置套用</div>`;
+}
+async function saveAndSyncPos2Cols() {
+  const btn = document.getElementById('pos2ColSyncBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '同步中…'; }
+  const cfg = {
+    hidden: Array.from(getPos2HiddenCols()),
+    order: getPos2ColOrder(),
+    updated: Date.now(),
+  };
+  try {
+    localStorage.setItem('pm_pos2_hidden_cols_v1', JSON.stringify(cfg.hidden));
+    localStorage.setItem('pm_pos2_col_order_v1', JSON.stringify(cfg.order));
+    localStorage.setItem('pm_pos2_cols_updated_v1', String(cfg.updated));
+  } catch(_) {}
+  try {
+    const wl = STATE.customWl || (typeof getCustomWl === 'function' ? getCustomWl() : { sections: [], updated: Date.now() });
+    const payload = JSON.parse(JSON.stringify(wl));
+    payload.pos2Cols = cfg;
+    payload.updated = Math.max(Number(payload.updated || 0), cfg.updated);
+    await putWlCloud(payload);
+    // Verify via GET whether remote preserved pos2Cols
+    const check = await fetchWlCloud();
+    const preserved = !!(check && check.ok && check.data && check.data.pos2Cols && Number(check.data.pos2Cols.updated || 0) >= cfg.updated);
+    STATE.customWl = payload;
+    try { localStorage.setItem('pm_custom_wl_v1', JSON.stringify(payload)); } catch(_) {}
+    if (preserved) {
+      STATE.customWlRemote = JSON.parse(JSON.stringify(check.data));
+      STATE.pos2ColsDirty = false;
+      STATE.pos2ColsSyncedAt = cfg.updated;
+      STATE.pos2ColsLastMsg = '已存檔並同步至雲端 ✓';
+      if (typeof showWlToast === 'function') showWlToast('持倉欄位設定已存檔並同步至雲端');
+    } else {
+      STATE.pos2ColsDirty = true;
+      STATE.pos2ColsLastMsg = '已存本機（雲端 Worker 尚未支援 pos2Cols 欄位）';
+      if (typeof showWlToast === 'function') showWlToast('欄位設定已存於本機（雲端未保留 pos2Cols）');
+    }
+  } catch (e) {
+    STATE.pos2ColsDirty = true;
+    const msg = (e && e.message) ? e.message : String(e);
+    STATE.pos2ColsLastMsg = `已存本機（雲端同步失敗：${msg}）`;
+    if (typeof showWlToast === 'function') showWlToast('欄位設定已存本機（雲端同步失敗）');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '☁ 存檔同步'; }
+    renderPos2ColModalBody();
+  }
 }
 function ensurePos2ColModal() {
   if (document.getElementById('pos2ColModalBg')) return;
@@ -7173,7 +7333,10 @@ function ensurePos2ColModal() {
         <button type="button" class="pos2-reset-btn" style="margin-left:0;" onclick="pos2ShowAllCols()">全部開啟</button>
         <button type="button" class="pos2-reset-btn" style="margin-left:0;" onclick="resetPos2ColOrder()">恢復預設</button>
       </div>
-      <button type="button" class="pos2-cfg-btn" style="padding:5px 14px;font-size:12px;" onclick="closePos2ColModal()">完成</button>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button type="button" class="pos2-col-sync-btn" id="pos2ColSyncBtn" onclick="saveAndSyncPos2Cols()">☁ 存檔同步</button>
+        <button type="button" class="pos2-cfg-btn" style="padding:5px 14px;font-size:12px;" onclick="closePos2ColModal()">完成</button>
+      </div>
     </div>
   </div>`;
   document.body.appendChild(bg);
@@ -7194,7 +7357,8 @@ function renderPos2ColModalBody() {
     <div>
       <div class="pos2-cfg-sec">進階內建欄位（可自由加入）</div>
       <div class="pos2-cfg-grid">${POS2_EXTRA_COLS.map(mkItem).join('')}</div>
-    </div>`;
+    </div>
+    ${getPos2ColSyncStatusHtml()}`;
 }
 function openPos2ColModal() {
   ensurePos2ColModal();
@@ -7456,13 +7620,13 @@ function renderPos() {
     const allFr = lots.every(x => x.is_free_roll);
     const earn = (lots.find(x => x.earn) || {}).earn || '';
     return {
-      ticker, sub: holdDaysLbl(lots[0].open_date), holdDays: holdDaysNum(lots[0].open_date), lotCnt: lots.length,
+      ticker, lot_id: lots.length === 1 ? (lots[0].lot_id || '') : '', sub: holdDaysLbl(lots[0].open_date), holdDays: holdDaysNum(lots[0].open_date), lotCnt: lots.length,
       isMulti: lots.length > 1, isFr: allFr, earn,
       qty, entry, close, activeSl, initSl, openDate: (lots[0].open_date||'').slice(5), target, mktVal, unreal, realized, heat, initR: Math.max(0, entry - initSl) * qty, pct, r,
     };
   });
   const lotRows = open.slice().sort((a, b) => Number(b.mkt_val||0) - Number(a.mkt_val||0)).map(p => ({
-    ticker: p.ticker, sub: holdDaysLbl(p.open_date), holdDays: holdDaysNum(p.open_date), lotCnt: 1, isMulti: false, isFr: !!p.is_free_roll, earn: p.earn || '',
+    ticker: p.ticker, lot_id: p.lot_id || '', sub: holdDaysLbl(p.open_date), holdDays: holdDaysNum(p.open_date), lotCnt: 1, isMulti: false, isFr: !!p.is_free_roll, earn: p.earn || '',
     qty: Number(p.qty||0), entry: Number(p.entry||0), close: Number(p.close||0),
     activeSl: Number(p.active_sl||0), target: (() => {
       const e = Number(p.entry||0), isl = Number(p.initial_sl || p.active_sl || 0);
@@ -7504,19 +7668,72 @@ function renderPos() {
   const renderCell = (k, x) => {
     const rVal = Number(x.r || 0);
     if (k === 'rbar') {
-      const clamped = Math.max(-1, Math.min(2, rVal));
-      const endPct = (clamped + 1) / 3 * 100;
-      const fillL = rVal >= 0 ? 33.33 : endPct;
-      const fillW = Math.abs(endPct - 33.33);
+      const allOrds = (STATE.orders && Array.isArray(STATE.orders.orders)) ? STATE.orders.orders : [];
+      const matchOrds = allOrds.filter(o => o && o.ticker === x.ticker && (x.lot_id ? o.lot_id === x.lot_id : true));
+      const tpOrd = matchOrds.find(o => o.order_type === 'SELL_LMT' && (Number(o.tp_price || o.limit_price || 0) > 0));
+      const slOrd = matchOrds.find(o => o.order_type === 'SELL_STP' && (Number(o.sl_price || o.trigger || 0) > 0));
+      const ePx = Number(x.entry || 0), islPx = Number(x.initSl || 0), rUnit = ePx - islPx;
+      let tpR = null, tpPx = 0, tpFrac = '', pillHtml = '', tipParts = [];
+      if (tpOrd) {
+        tpPx = Number(tpOrd.tp_price || tpOrd.limit_price || 0);
+        if (rUnit > 0 && tpPx > ePx) tpR = (tpPx - ePx) / rUnit;
+        else {
+          const m = String((tpOrd.action || '') + ' ' + (tpOrd.note || '')).match(/(\d+(?:\.\d+)?)\s*R/i);
+          if (m) tpR = Number(m[1]);
+        }
+        const tq = Number(tpOrd.qty || 0), hq = Number(x.qty || 0);
+        if (tq > 0 && hq > 0) {
+          const rat = tq / hq;
+          if (rat >= 0.4 && rat <= 0.6) tpFrac = '½';
+          else if (rat >= 0.28 && rat < 0.4) tpFrac = '⅓';
+          else if (rat > 0.6 && rat <= 0.72) tpFrac = '⅔';
+          else if (rat >= 0.9) tpFrac = '全';
+          else tpFrac = tq + '股';
+        }
+        const rTxt = tpR != null ? (Math.abs(tpR - Math.round(tpR)) < 0.15 ? Math.round(tpR) + 'R' : tpR.toFixed(1) + 'R') : 'TP';
+        const pillCls = (tpR != null && tpR >= 2.6) ? 'tp3' : (tpR != null && tpR < 1.6 ? 'tp1' : 'tp2');
+        pillHtml = `<span class="pos2-r-pill ${pillCls}">${rTxt} 賣${tpFrac || '減'}</span>`;
+        tipParts.push(`TP ${tq}股 @ $${tpPx.toFixed(2)}${tpR != null ? ' (+' + tpR.toFixed(1) + 'R)' : ''}`);
+      } else if (x.isFr) {
+        pillHtml = `<span class="pos2-r-pill fr">FR 保本</span>`;
+      }
+      if (slOrd) {
+        const sq = Number(slOrd.qty || 0), sp = Number(slOrd.sl_price || slOrd.trigger || 0);
+        tipParts.push(`止損 ${sq}股 @ $${sp.toFixed(2)}`);
+      }
+      const titleAttr = tipParts.length ? ` title="${x.ticker}${x.lot_id ? ' ' + x.lot_id : ''}：${tipParts.join(' · ').replace(/"/g,'&quot;')}"` : '';
+      const minR = -1;
+      const maxR = (tpR != null && tpR > 2.05) ? Math.min(5, Math.ceil(tpR)) : 2;
+      const rToPct = v => Math.max(0, Math.min(100, (v - minR) / (maxR - minR) * 100));
+      const zeroPct = rToPct(0);
+      const onePct = rToPct(1);
+      const twoPct = maxR >= 3 ? rToPct(2) : null;
+      const clamped = Math.max(minR, Math.min(maxR, rVal));
+      const endPct = rToPct(clamped);
+      const fillL = rVal >= 0 ? zeroPct : endPct;
+      const fillW = Math.abs(endPct - zeroPct);
       const barCol = x.isFr ? '#22d3ee' : (rVal >= 0 ? '#38d39f' : '#ff6b81');
-      return `<td class="pos2-r-cell">
-        <div class="pos2-r-top" style="color:${barCol};">${rVal>=0?'+':''}${rVal.toFixed(1)}R</div>
-        <div class="pos2-r-track">
-          <div class="pos2-r-zero"></div>
-          <div class="pos2-r-one"></div>
-          <div class="pos2-r-fill" style="left:${fillL.toFixed(1)}%;width:${Math.max(2,fillW).toFixed(1)}%;background:${barCol};"></div>
+      const beTickHtml = (x.isFr || (x.activeSl >= ePx - 0.01 && ePx > 0))
+        ? `<div class="pos2-r-be-tick" style="left:${zeroPct.toFixed(1)}%;"></div>` : '';
+      const tpMarkCls = (tpR != null && tpR >= 2.6) ? 'tp3' : (tpR != null && tpR < 1.6 ? 'tp1' : 'tp2');
+      const tpMarkHtml = (tpOrd && tpR != null && tpR > 0)
+        ? `<div class="pos2-r-tp-mark ${tpMarkCls}" style="left:${rToPct(tpR).toFixed(1)}%;"></div>` : '';
+      const scaleHtml = maxR >= 3
+        ? `<span>-1R</span><span>0</span><span>+1R</span><span>+2R</span><span>+${maxR}R</span>`
+        : `<span>-1R</span><span>0</span><span>+1R</span><span>+2R</span>`;
+      return `<td class="pos2-r-cell"${titleAttr}>
+        <div class="pos2-r-top" style="color:${barCol};">${pillHtml || '<span></span>'}<span>${rVal>=0?'+':''}${rVal.toFixed(1)}R</span></div>
+        <div class="pos2-r-track-wrap">
+          <div class="pos2-r-track">
+            <div class="pos2-r-zero" style="left:${zeroPct.toFixed(1)}%;"></div>
+            <div class="pos2-r-one" style="left:${onePct.toFixed(1)}%;"></div>
+            ${twoPct != null ? `<div class="pos2-r-two" style="left:${twoPct.toFixed(1)}%;"></div>` : ''}
+            <div class="pos2-r-fill" style="left:${fillL.toFixed(1)}%;width:${Math.max(2,fillW).toFixed(1)}%;background:${barCol};"></div>
+          </div>
+          ${beTickHtml}
+          ${tpMarkHtml}
         </div>
-        <div class="pos2-r-scale"><span>-1R</span><span>0</span><span>+1R</span><span>+2R</span></div>
+        <div class="pos2-r-scale">${scaleHtml}</div>
       </td>`;
     }
     if (k === 'unreal') return `<td class="${x.unreal>=0?'up':'dn'}" style="font-weight:700;">${fmtM(x.unreal, true)}</td>`;
@@ -7669,7 +7886,7 @@ function renderPos() {
         <button class="${!isLotView?'active':''}" onclick="STATE.posView='ticker';renderPos();">按個股 (${uniq.size})</button>
         <button class="${isLotView?'active':''}" onclick="STATE.posView='lot';renderPos();">按批次 (${open.length})</button>
       </div>
-      <span class="pos2-hint" style="display:inline-flex;align-items:center;gap:6px;"><span>長按標題可橫移</span>${resetBtn}<button type="button" class="pos2-cfg-btn" onclick="openPos2ColModal()">⚙ 欄位</button></span>
+      <span class="pos2-hint" style="display:inline-flex;align-items:center;gap:6px;"><span class="pos2-pan-grp"><button type="button" class="pos2-pan-btn" id="pos2PanLeft" title="向左滑移" aria-label="向左滑移">‹</button><button type="button" class="pos2-pan-btn" id="pos2PanRight" title="向右滑移" aria-label="向右滑移">›</button></span><span>可拖曳/長按標題橫移</span>${resetBtn}<button type="button" class="pos2-cfg-btn" onclick="openPos2ColModal()">⚙ 欄位</button></span>
     </div>
     <div class="pos2-card">
       <div class="pos2-split">
@@ -7681,7 +7898,7 @@ function renderPos() {
           </table>
         </div>
         <div class="pos2-scroll">
-          <table class="pos2-tbl pos2-tbl-sc" style="min-width:${Math.max(220, colOrder.length * 64)}px;">
+          <table class="pos2-tbl pos2-tbl-sc" style="min-width:${Math.max(220, colOrder.length * 88)}px;">
             <thead><tr>${theadColsHtml}</tr></thead>
             <tbody>${dataRowsHtml}</tbody>
             <tfoot><tr>${tfootColsHtml}</tr></tfoot>
@@ -7704,6 +7921,69 @@ function renderPos() {
   const _newPosScrollEl = document.querySelector('#tab-pos .pos2-scroll');
   if (_newPosScrollEl && _prevPosScrollLeft > 0) _newPosScrollEl.scrollLeft = _prevPosScrollLeft;
   initPos2ColDrag();
+  initPos2DesktopPan();
+}
+const _pos2PanState = { bound: false, el: null, panning: false, startX: 0, startLeft: 0, moved: false };
+function _updatePos2PanBtns() {
+  const scrollEl = document.querySelector('#tab-pos .pos2-scroll');
+  const btnL = document.getElementById('pos2PanLeft');
+  const btnR = document.getElementById('pos2PanRight');
+  if (!scrollEl) return;
+  const maxScroll = Math.max(0, scrollEl.scrollWidth - scrollEl.clientWidth);
+  if (btnL) btnL.disabled = scrollEl.scrollLeft <= 2;
+  if (btnR) btnR.disabled = maxScroll <= 2 || scrollEl.scrollLeft >= maxScroll - 2;
+}
+function initPos2DesktopPan() {
+  const scrollEl = document.querySelector('#tab-pos .pos2-scroll');
+  if (!scrollEl) return;
+  _pos2PanState.el = scrollEl;
+  const btnL = document.getElementById('pos2PanLeft');
+  const btnR = document.getElementById('pos2PanRight');
+  if (btnL) btnL.onclick = () => { scrollEl.scrollBy({ left: -240, behavior: 'smooth' }); };
+  if (btnR) btnR.onclick = () => { scrollEl.scrollBy({ left: 240, behavior: 'smooth' }); };
+  if (scrollEl.dataset.panInit !== '1') {
+    scrollEl.dataset.panInit = '1';
+    scrollEl.addEventListener('scroll', _updatePos2PanBtns, { passive: true });
+    scrollEl.addEventListener('wheel', e => {
+      if (e.shiftKey && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        scrollEl.scrollLeft += e.deltaY;
+        e.preventDefault();
+      }
+    }, { passive: false });
+    scrollEl.addEventListener('mousedown', e => {
+      if (e.button !== 0) return;
+      if (e.target.closest('thead th, a, button, input, select')) return;
+      _pos2PanState.el = scrollEl;
+      _pos2PanState.panning = true;
+      _pos2PanState.moved = false;
+      _pos2PanState.startX = e.clientX;
+      _pos2PanState.startLeft = scrollEl.scrollLeft;
+      scrollEl.classList.add('is-panning');
+    });
+  }
+  if (!_pos2PanState.bound) {
+    _pos2PanState.bound = true;
+    window.addEventListener('resize', _updatePos2PanBtns, { passive: true });
+    window.addEventListener('mousemove', e => {
+      if (!_pos2PanState.panning || !_pos2PanState.el) return;
+      const dx = e.clientX - _pos2PanState.startX;
+      if (Math.abs(dx) > 3) _pos2PanState.moved = true;
+      _pos2PanState.el.scrollLeft = _pos2PanState.startLeft - dx;
+    });
+    window.addEventListener('mouseup', () => {
+      if (!_pos2PanState.panning) return;
+      const el = _pos2PanState.el;
+      const moved = _pos2PanState.moved;
+      _pos2PanState.panning = false;
+      if (el) el.classList.remove('is-panning');
+      if (el && moved) {
+        const killClick = ev => { ev.stopPropagation(); ev.preventDefault(); };
+        el.addEventListener('click', killClick, { capture: true, once: true });
+        setTimeout(() => el.removeEventListener('click', killClick, { capture: true }), 0);
+      }
+    });
+  }
+  requestAnimationFrame(_updatePos2PanBtns);
 }
 
 /* ==================== 4. ORDERS ==================== */
@@ -8917,6 +9197,8 @@ async function boot() {
     const _curWl = STATE.customWl;
     if (!_curWl || Number(STATE.customWlRemote.updated || 0) > Number(_curWl.updated || 0)) {
       applyWlRemote(STATE.customWlRemote);
+    } else if (STATE.customWlRemote.pos2Cols && typeof applyPos2ColsRemote === 'function') {
+      applyPos2ColsRemote(STATE.customWlRemote.pos2Cols, false);
     }
   }
   STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.exposureCoach = exposureCoach || null; STATE.journalDaily = journalDaily || {};
