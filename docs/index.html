@@ -1795,7 +1795,7 @@
 </div>
 
 <script>
-const BUILD_REV = '541-larger-centered-modal-nav';
+const BUILD_REV = '542-modal-head-remove-tv-inline-pat';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -9487,18 +9487,17 @@ function ensureMomoModalDom() {
       <div class="table-card momo-hold-list" id="momoHoldList"></div>
       <div class="momo-stock-strip" id="momoStockStrip"></div>
       <div class="momo-chart-pane">
-        <div class="chart-head" style="flex-wrap:wrap;row-gap:4px;">
-          <span style="display:inline-flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto;">
-            <button type="button" class="momo-sym-btn" onclick="toggleMomoModalWl(event)" title="點擊加入／移除自選清單"><span class="ch-sym" id="momoChSym">—</span><span class="momo-wl-pill" id="momoWlPill">+ 自選</span></button>
-            <span id="momoChEarn"></span>
+        <div class="chart-head" style="gap:6px;">
+          <span style="display:inline-flex;align-items:center;gap:5px;min-width:0;flex:1 1 auto;overflow:hidden;">
+            <button type="button" class="momo-sym-btn" style="flex-shrink:0;" onclick="toggleMomoModalWl(event)" title="點擊加入／移除自選清單"><span class="ch-sym" id="momoChSym">—</span><span class="momo-wl-pill" id="momoWlPill">+ 自選</span></button>
+            <span id="momoChEarn" style="flex-shrink:0;"></span>
+            <span id="momoChPat" class="pill pill-dim" style="display:none;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;"></span>
           </span>
           <span style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0;">
             <button type="button" class="zoom-btn${atrxOn?' active':''}" id="momoAtrxBtn" onclick="toggleMomoAtrx()" style="${atrxOn?'color:#60a5fa;border-color:rgba(96,165,250,.55);background:rgba(96,165,250,.14);':''}">ATRX</button>
             <button type="button" class="zoom-btn${patOn?' active':''}" id="momoPatBtn" onclick="toggleMomoPattern()" style="${patOn?'color:#92c183;border-color:rgba(146,193,131,.55);background:rgba(146,193,131,.12);':''}">型態</button>
-            <a id="momoTvExt" target="_blank" rel="noopener" class="zoom-btn" style="text-decoration:none;font-size:11.5px;">TV↗</a>
             <button type="button" class="momo-inline-close" onclick="closeMomoEtfModal()" title="關閉">✕</button>
           </span>
-          <div style="flex-basis:100%;display:flex;align-items:center;"><span id="momoChPat" class="pill pill-dim" style="display:none;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;"></span></div>
         </div>
         <div class="chart-meta-row">
           <div class="ma-legend">
