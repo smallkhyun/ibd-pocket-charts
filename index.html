@@ -1733,7 +1733,7 @@
 </div>
 
 <script>
-const BUILD_REV = '496-checklist-mvc-timing';
+const BUILD_REV = '497-checklist-premarket-pending';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -2795,32 +2795,28 @@ function getWebsiteDataChecklist() {
     },
   ];
 
+  const ordList = Array.isArray(ord.orders) ? ord.orders : [];
+  const buyCnt = (ord.summary && ord.summary.buy_orders != null)
+    ? Number(ord.summary.buy_orders)
+    : ordList.filter(o => String(o.side || '').toUpperCase() === 'BUY' || String(o.order_type || '').toUpperCase().startsWith('BUY')).length;
+  const skipCnt = Array.isArray(ord.skipped_candidates) ? ord.skipped_candidates.length : 0;
+  const isDefOnly = buyCnt === 0 && skipCnt === 0;
+  const ordNextDate = _isoDate10(ord.next_trade_date);
   const rawPlanItems = [
     {
       label: '部位 · 持倉復盤與調整',
       file: 'snapshot.json',
       date: _isoDate10(snap.next_trade_date),
-      detail: `以 ${dataTargetDate ? dataTargetDate.slice(5).replace('-', '/') : '—'} 收盤基準綜合評估`,
+      detail: isDefOnly ? '待 12:30 07B 與新倉綜合評估' : `以 ${dataTargetDate ? dataTargetDate.slice(5).replace('-', '/') : '—'} 收盤基準綜合評估`,
+      forcePending: isDefOnly,
     },
-    (() => {
-      const ordList = Array.isArray(ord.orders) ? ord.orders : [];
-      const buyCnt = (ord.summary && ord.summary.buy_orders != null)
-        ? Number(ord.summary.buy_orders)
-        : ordList.filter(o => String(o.side || '').toUpperCase() === 'BUY' || String(o.order_type || '').toUpperCase().startsWith('BUY')).length;
-      const skipCnt = Array.isArray(ord.skipped_candidates) ? ord.skipped_candidates.length : 0;
-      const isDefOnly = buyCnt === 0 && skipCnt === 0;
-      const ordNextDate = _isoDate10(ord.next_trade_date);
-      const isPlanFresh = Boolean(planTargetDate && ordNextDate && ordNextDate >= planTargetDate);
-      return {
-        label: '掛單 · 建新倉與盤前委託',
-        file: 'orders_active.json',
-        date: ordNextDate,
-        detail: isDefOnly
-          ? (isPlanFresh ? `僅止損防守 ${ordList.length} 筆（已就緒）` : `防守單 ${ordList.length} 筆 · 待 12:30 07B`)
-          : `${ordList.length} 筆掛單（含 ${buyCnt} 買）`,
-        forcePending: false,
-      };
-    })(),
+    {
+      label: '掛單 · 建新倉與盤前委託',
+      file: 'orders_active.json',
+      date: ordNextDate,
+      detail: isDefOnly ? `僅止損防守 ${ordList.length} 筆 · 待 12:30 07B` : `${ordList.length} 筆掛單（含 ${buyCnt} 買）`,
+      forcePending: isDefOnly,
+    },
   ];
 
   const dataItems = rawDataItems.map(it => {
