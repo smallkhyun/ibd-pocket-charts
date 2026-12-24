@@ -1658,6 +1658,10 @@
   }
   .momo-nav-bar { display: none; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; flex-shrink: 0; }
   .momo-modal.single-stock .momo-nav-bar.show { display: flex; }
+  .momo-modal.single-stock .momo-modal-hd { display: none !important; }
+  .momo-modal.single-stock #momoChSym { display: none !important; }
+  .momo-inline-close { display: none; width: 28px; height: 26px; border-radius: 7px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); font-size: 13px; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+  .momo-modal.single-stock .momo-inline-close { display: inline-flex; }
   .momo-stock-strip { display: none; background: rgba(15,23,42,0.82); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; flex-shrink: 0; }
   .momo-modal.single-stock .momo-stock-strip.show { display: block; }
   .momo-stock-strip .trow { cursor: default; border-bottom: 0; background: transparent; pointer-events: none; }
@@ -1790,7 +1794,7 @@
 </div>
 
 <script>
-const BUILD_REV = '536-modal-strip-atrx-header';
+const BUILD_REV = '537-dedup-modal-ticker';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -9489,6 +9493,7 @@ function ensureMomoModalDom() {
             <button type="button" class="zoom-btn${atrxOn?' active':''}" id="momoAtrxBtn" onclick="toggleMomoAtrx()" style="${atrxOn?'color:#60a5fa;border-color:rgba(96,165,250,.55);background:rgba(96,165,250,.14);':''}">ATRX</button>
             <button type="button" class="zoom-btn${patOn?' active':''}" id="momoPatBtn" onclick="toggleMomoPattern()" style="${patOn?'color:#92c183;border-color:rgba(146,193,131,.55);background:rgba(146,193,131,.12);':''}">型態</button>
             <a id="momoTvExt" target="_blank" rel="noopener" class="zoom-btn" style="text-decoration:none;font-size:11.5px;">TV↗</a>
+            <button type="button" class="momo-inline-close" onclick="closeMomoEtfModal()" title="關閉">✕</button>
           </span>
           <div style="flex-basis:100%;display:flex;align-items:center;"><span id="momoChPat" class="pill pill-dim" style="display:none;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;"></span></div>
         </div>
