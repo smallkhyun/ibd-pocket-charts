@@ -633,14 +633,14 @@
   .tv-dual-split span { width: 54px; height: 4px; border-radius: 999px; background: rgba(148,163,184,0.40); transition: background .15s, width .15s; }
   .tv-dual-split:hover span, .tv-dual-split.dragging span { width: 78px; background: #60a5fa; }
   .tv-daily-pane { flex: 1; min-height: 140px; display: flex; flex-direction: column; width: 100%; overflow: hidden; }
-  .tv-daily-pane .atrx-wrap { height: 142px; margin-top: 5px; }
+  .tv-daily-pane .atrx-wrap { height: 102px; margin-top: 5px; }
   .atrx-wrap {
     display: flex; flex-direction: column;
-    height: 112px; width: 100%; margin-top: 6px; flex-shrink: 0;
+    height: 84px; width: 100%; margin-top: 6px; flex-shrink: 0;
     border-radius: 9px; overflow: hidden; background: #090f1c;
     border: 1px solid rgba(148,163,184,0.14); position: relative;
   }
-  @media (min-width: 960px) { .atrx-wrap { height: 170px; } }
+  @media (min-width: 960px) { .atrx-wrap { height: 118px; } }
   .atrx-wrap.hidden { display: none !important; }
   .atrx-bar {
     height: 26px; padding: 0 10px; background: rgba(15, 23, 42, 0.92);
@@ -1129,11 +1129,11 @@
   .momo-modal .momo-hold-list { display: flex; flex-direction: column; overflow: hidden; min-width: 0; max-height: 40%; min-height: 155px; }
   .momo-modal .momo-hold-list .tbl-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
   .momo-modal .momo-chart-pane { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 7px 7px 5px; }
-  .momo-modal .momo-chart-pane .atrx-wrap { height: 92px; margin-top: 5px; }
+  .momo-modal .momo-chart-pane .atrx-wrap { height: 78px; margin-top: 5px; }
   @media (min-width: 860px) {
     .momo-modal .momo-hold-list { max-height: none; height: 100%; }
     .momo-modal .momo-chart-pane { padding: 10px 12px 8px; }
-    .momo-modal .momo-chart-pane .atrx-wrap { height: 136px; }
+    .momo-modal .momo-chart-pane .atrx-wrap { height: 98px; }
     .momo-modal .momo-hold-list .thead,
     .momo-modal .momo-hold-list .trow {
       grid-template-columns: minmax(168px, 1.5fr) minmax(66px, 0.72fr) minmax(74px, 0.82fr) minmax(62px, 0.72fr);
@@ -1766,7 +1766,7 @@
 </div>
 
 <script>
-const BUILD_REV = '513-dual-no-timesync';
+const BUILD_REV = '514-atrx-compact-lbl';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -6507,7 +6507,7 @@ function mountTv() {
       atrxTbl.innerHTML = segs.join('');
     }
 
-    const aw = atrxEl.clientWidth || w, ah = atrxEl.clientHeight || 112;
+    const aw = atrxEl.clientWidth || w, ah = atrxEl.clientHeight || 84;
     atrxChart = LWC.createChart(atrxEl, {
       width: aw, height: ah,
       layout: { background: { type:'solid', color:'#090f1c' }, textColor:'#cbd5e1', fontSize: window.innerWidth >= 860 ? 11.5 : 10 },
@@ -6537,11 +6537,12 @@ function mountTv() {
     atrxSeries.setData(linePts);
 
     // Horizontal reference lines (bottom to top above 4): 6(黃), 8(橘), 10(紅), plus 4(白), 0(灰), -4(白)
+    // Keep right axis clean: only current ATRx value pill (lastValueVisible: true) is shown.
     [
-      [10, '#FF2A4B', true], [8, '#FF8C00', true], [6, '#FFEA00', true],
-      [4, 'rgba(255,255,255,0.68)', false], [0, '#787B86', true], [-4, 'rgba(255,255,255,0.68)', true],
-    ].forEach(([lvl, col, showLbl]) => {
-      atrxSeries.createPriceLine({ price: lvl, color: col, lineWidth: 1, lineStyle: LWC.LineStyle.Solid, axisLabelVisible: showLbl, title: showLbl ? String(lvl) : '' });
+      [10, '#FF2A4B'], [8, '#FF8C00'], [6, '#FFEA00'],
+      [4, 'rgba(255,255,255,0.68)'], [0, '#787B86'], [-4, 'rgba(255,255,255,0.68)'],
+    ].forEach(([lvl, col]) => {
+      atrxSeries.createPriceLine({ price: lvl, color: col, lineWidth: 1, lineStyle: LWC.LineStyle.Solid, axisLabelVisible: false, title: '' });
     });
 
     // Threshold markers: green circle >= 6, red circle <= -4
