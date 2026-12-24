@@ -1,4 +1,4 @@
-const CACHE_TTL_SEC = 15;
+const CACHE_TTL_SEC = 3;
 
 export default {
   async fetch(request, env, ctx) {
