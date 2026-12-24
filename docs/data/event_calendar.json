@@ -1,34 +1,34 @@
 {
-  "as_of_date": "2026-12-23",
-  "updated_utc": "2026-12-23T11:41:44Z",
+  "as_of_date": "2026-12-24",
+  "updated_utc": "2026-12-24T01:07:50Z",
   "macro_events": [
-    {
-      "date": "2026-12-23",
-      "code": "PCE",
-      "title": "美國核心 PCE 物價指數",
-      "impact": "high",
-      "days_away": 0
-    },
     {
       "date": "2027-01-08",
       "code": "NFP",
       "title": "美國非農就業報告",
       "impact": "high",
-      "days_away": 16
+      "days_away": 15
     },
     {
       "date": "2027-01-13",
       "code": "CPI",
       "title": "美國 CPI 消費者物價指數",
       "impact": "high",
-      "days_away": 21
+      "days_away": 20
     },
     {
       "date": "2027-01-27",
       "code": "FOMC",
       "title": "聯準會 FOMC 利率決議",
       "impact": "high",
-      "days_away": 35
+      "days_away": 34
+    },
+    {
+      "date": "2027-01-29",
+      "code": "PCE",
+      "title": "美國核心 PCE 物價指數",
+      "impact": "high",
+      "days_away": 36
     }
   ],
   "all_macro_events": [

@@ -1,6 +1,6 @@
 {
   "as_of_date": "2026-12-23",
-  "updated_utc": "2026-12-23T11:41:45Z",
+  "updated_utc": "2026-12-24T01:07:53Z",
   "windows": [
     "120d",
     "60d",
@@ -9,7 +9,7 @@
     "10d",
     "5d"
   ],
-  "raw_count": 40,
+  "raw_count": 39,
   "dedup_count": 35,
   "prev_ranks": {
     "BUG": 6,
@@ -54,16 +54,18 @@
     "BAI": 1
   },
   "summary": {
-    "strong_4plus": 6,
-    "rising": 15,
-    "fading": 11,
-    "delta_up": 0,
-    "delta_dn": 0
+    "strong_4plus": 7,
+    "rising": 16,
+    "fading": 8,
+    "delta_up": 6,
+    "delta_dn": 4
   },
   "items": [
     {
-      "ticker": "BUG",
-      "alt_tickers": [],
+      "ticker": "HACK",
+      "alt_tickers": [
+        "BUG"
+      ],
       "group_key": "cybersecurity",
       "name_zh": "網路資安",
       "name_en": "Cybersecurity",
@@ -81,37 +83,12 @@
       "rank": 6,
       "trend": "滿貫",
       "label": "6燈 滿貫(3+3)",
-      "prev_rank": 6,
-      "delta": 0
-    },
-    {
-      "ticker": "XLC",
-      "alt_tickers": [],
-      "group_key": "comm_services",
-      "name_zh": "通訊服務",
-      "name_en": "Communication Services",
-      "raw_group": "Communication Services",
-      "lamps": [
-        true,
-        true,
-        true,
-        true,
-        true,
-        false
-      ],
-      "lt": 3,
-      "st": 2,
-      "rank": 5,
-      "trend": "共振",
-      "label": "5燈 共振(3+2)",
       "prev_rank": 5,
-      "delta": 0
+      "delta": 1
     },
     {
-      "ticker": "HACK",
-      "alt_tickers": [
-        "CIBR"
-      ],
+      "ticker": "CIBR",
+      "alt_tickers": [],
       "group_key": "cybersecurity",
       "name_zh": "網路資安",
       "name_en": "Cybersecurity",
@@ -133,37 +110,35 @@
       "delta": 0
     },
     {
-      "ticker": "XTL",
-      "alt_tickers": [
-        "IYZ"
-      ],
-      "group_key": "telecom",
-      "name_zh": "電信服務",
-      "name_en": "Telecom",
-      "raw_group": "Telecom",
+      "ticker": "SVIX",
+      "alt_tickers": [],
+      "group_key": "short_vix",
+      "name_zh": "做空 VIX 波動率",
+      "name_en": "Short VIX Futures",
+      "raw_group": "Short VIX Futures (Volatility)",
       "lamps": [
+        false,
         false,
         true,
         true,
         true,
-        true,
-        false
+        true
       ],
-      "lt": 2,
-      "st": 2,
+      "lt": 1,
+      "st": 3,
       "rank": 4,
-      "trend": "持平",
-      "label": "4燈 持平(2+2)",
-      "prev_rank": 4,
-      "delta": 0
+      "trend": "↑轉強",
+      "label": "4燈 ↑轉強(1+3)",
+      "prev_rank": 3,
+      "delta": 1
     },
     {
-      "ticker": "FDN",
+      "ticker": "IDGT",
       "alt_tickers": [],
-      "group_key": "us internet giants",
-      "name_zh": "US Internet Giants",
-      "name_en": "US Internet Giants",
-      "raw_group": "US Internet Giants",
+      "group_key": "datacenter",
+      "name_zh": "數位基建與資料中心",
+      "name_en": "Digital Infrastructure & Data Centers",
+      "raw_group": "Digital Infrastructure & Data Centers",
       "lamps": [
         false,
         true,
@@ -177,8 +152,31 @@
       "rank": 4,
       "trend": "持平",
       "label": "4燈 持平(2+2)",
-      "prev_rank": 4,
-      "delta": 0
+      "prev_rank": 2,
+      "delta": 2
+    },
+    {
+      "ticker": "XLC",
+      "alt_tickers": [],
+      "group_key": "comm_services",
+      "name_zh": "通訊服務",
+      "name_en": "Communication Services",
+      "raw_group": "Communication Services",
+      "lamps": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "lt": 3,
+      "st": 1,
+      "rank": 4,
+      "trend": "↘降溫",
+      "label": "4燈 ↘降溫(3+1)",
+      "prev_rank": 5,
+      "delta": -1
     },
     {
       "ticker": "SHLD",
@@ -204,26 +202,26 @@
       "delta": 0
     },
     {
-      "ticker": "SVIX",
+      "ticker": "IYZ",
       "alt_tickers": [],
-      "group_key": "short_vix",
-      "name_zh": "做空 VIX 波動率",
-      "name_en": "Short VIX Futures",
-      "raw_group": "Short VIX Futures (Volatility)",
+      "group_key": "telecom",
+      "name_zh": "電信服務",
+      "name_en": "Telecom Services",
+      "raw_group": "Telecommunications Services",
       "lamps": [
-        false,
-        false,
-        false,
         true,
         true,
-        true
+        true,
+        true,
+        false,
+        false
       ],
-      "lt": 0,
-      "st": 3,
-      "rank": 3,
-      "trend": "↑轉強",
-      "label": "3燈 ↑轉強(0+3)",
-      "prev_rank": 3,
+      "lt": 3,
+      "st": 1,
+      "rank": 4,
+      "trend": "↘降溫",
+      "label": "4燈 ↘降溫(3+1)",
+      "prev_rank": 4,
       "delta": 0
     },
     {
@@ -273,27 +271,73 @@
       "delta": 0
     },
     {
-      "ticker": "ARGT",
+      "ticker": "XTL",
       "alt_tickers": [],
-      "group_key": "argentinian equities",
-      "name_zh": "Argentinian Equities",
-      "name_en": "Argentinian Equities",
-      "raw_group": "Argentinian Equities",
+      "group_key": "telecom",
+      "name_zh": "電信服務",
+      "name_en": "Telecom",
+      "raw_group": "Telecom",
+      "lamps": [
+        false,
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "lt": 2,
+      "st": 1,
+      "rank": 3,
+      "trend": "↘降溫",
+      "label": "3燈 ↘降溫(2+1)",
+      "prev_rank": 4,
+      "delta": -1
+    },
+    {
+      "ticker": "FDN",
+      "alt_tickers": [],
+      "group_key": "us internet giants",
+      "name_zh": "US Internet Giants",
+      "name_en": "US Internet Giants",
+      "raw_group": "US Internet Giants",
+      "lamps": [
+        false,
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "lt": 2,
+      "st": 1,
+      "rank": 3,
+      "trend": "↘降溫",
+      "label": "3燈 ↘降溫(2+1)",
+      "prev_rank": 4,
+      "delta": -1
+    },
+    {
+      "ticker": "XME",
+      "alt_tickers": [],
+      "group_key": "metals & mining",
+      "name_zh": "Metals & Mining",
+      "name_en": "Metals & Mining",
+      "raw_group": "Metals & Mining",
       "lamps": [
         false,
         false,
+        false,
+        false,
         true,
-        true,
-        true,
-        false
+        true
       ],
-      "lt": 1,
+      "lt": 0,
       "st": 2,
-      "rank": 3,
+      "rank": 2,
       "trend": "↑轉強",
-      "label": "3燈 ↑轉強(1+2)",
-      "prev_rank": 3,
-      "delta": 0
+      "label": "2燈 ↑轉強(0+2)",
+      "prev_rank": 1,
+      "delta": 1
     },
     {
       "ticker": "VCX",
@@ -319,12 +363,12 @@
       "delta": 0
     },
     {
-      "ticker": "USO",
+      "ticker": "REMX",
       "alt_tickers": [],
-      "group_key": "crude oil",
-      "name_zh": "Crude Oil",
-      "name_en": "Crude Oil",
-      "raw_group": "Crude Oil",
+      "group_key": "rare earths",
+      "name_zh": "Rare Earths",
+      "name_en": "Rare Earths",
+      "raw_group": "Rare Earths",
       "lamps": [
         false,
         false,
@@ -338,39 +382,41 @@
       "rank": 2,
       "trend": "↑轉強",
       "label": "2燈 ↑轉強(0+2)",
-      "prev_rank": 2,
+      "prev_rank": null,
       "delta": 0
     },
     {
-      "ticker": "ETHA",
-      "alt_tickers": [],
-      "group_key": "ether spot",
-      "name_zh": "Ether Spot",
-      "name_en": "Ether Spot",
-      "raw_group": "Ether Spot",
+      "ticker": "ITA",
+      "alt_tickers": [
+        "XAR"
+      ],
+      "group_key": "defense",
+      "name_zh": "航太與國防",
+      "name_en": "Aerospace & Defense",
+      "raw_group": "Aerospace & Defense",
       "lamps": [
         false,
-        false,
-        false,
-        false,
         true,
+        false,
+        false,
+        false,
         true
       ],
-      "lt": 0,
-      "st": 2,
+      "lt": 1,
+      "st": 1,
       "rank": 2,
-      "trend": "↑轉強",
-      "label": "2燈 ↑轉強(0+2)",
-      "prev_rank": 2,
-      "delta": 0
+      "trend": "持平",
+      "label": "2燈 持平(1+1)",
+      "prev_rank": 1,
+      "delta": 1
     },
     {
-      "ticker": "IDGT",
+      "ticker": "BAI",
       "alt_tickers": [],
-      "group_key": "datacenter",
-      "name_zh": "數位基建與資料中心",
-      "name_en": "Digital Infrastructure & Data Centers",
-      "raw_group": "Digital Infrastructure & Data Centers",
+      "group_key": "ai_tech",
+      "name_zh": "AI 與科技主動",
+      "name_en": "AI & Tech Active",
+      "raw_group": "AI & Tech Active",
       "lamps": [
         false,
         false,
@@ -384,31 +430,8 @@
       "rank": 2,
       "trend": "持平",
       "label": "2燈 持平(1+1)",
-      "prev_rank": 2,
-      "delta": 0
-    },
-    {
-      "ticker": "ARKK",
-      "alt_tickers": [],
-      "group_key": "ark innovation",
-      "name_zh": "ARK Innovation",
-      "name_en": "ARK Innovation",
-      "raw_group": "ARK Innovation",
-      "lamps": [
-        false,
-        false,
-        true,
-        true,
-        false,
-        false
-      ],
-      "lt": 1,
-      "st": 1,
-      "rank": 2,
-      "trend": "持平",
-      "label": "2燈 持平(1+1)",
-      "prev_rank": 2,
-      "delta": 0
+      "prev_rank": 1,
+      "delta": 1
     },
     {
       "ticker": "ARKG",
@@ -457,95 +480,49 @@
       "delta": 0
     },
     {
-      "ticker": "XOP",
+      "ticker": "XES",
       "alt_tickers": [],
-      "group_key": "oil & gas e&p",
-      "name_zh": "Oil & Gas E&P",
-      "name_en": "Oil & Gas E&P",
-      "raw_group": "Oil & Gas E&P",
+      "group_key": "oil & gas equipment & services",
+      "name_zh": "Oil & Gas Equipment & Services",
+      "name_en": "Oil & Gas Equipment & Services",
+      "raw_group": "Oil & Gas Equipment & Services",
       "lamps": [
         false,
         false,
         false,
         false,
-        false,
-        true
+        true,
+        false
       ],
       "lt": 0,
       "st": 1,
       "rank": 1,
       "trend": "↑轉強",
       "label": "1燈 ↑轉強(0+1)",
-      "prev_rank": 1,
+      "prev_rank": null,
       "delta": 0
     },
     {
-      "ticker": "XME",
+      "ticker": "MEME",
       "alt_tickers": [],
-      "group_key": "metals & mining",
-      "name_zh": "Metals & Mining",
-      "name_en": "Metals & Mining",
-      "raw_group": "Metals & Mining",
+      "group_key": "meme",
+      "name_zh": "迷因動能股",
+      "name_en": "Meme Stocks",
+      "raw_group": "Meme Stocks",
       "lamps": [
         false,
         false,
         false,
         false,
-        false,
-        true
+        true,
+        false
       ],
       "lt": 0,
       "st": 1,
       "rank": 1,
       "trend": "↑轉強",
       "label": "1燈 ↑轉強(0+1)",
-      "prev_rank": 1,
-      "delta": 0
-    },
-    {
-      "ticker": "XLE",
-      "alt_tickers": [],
-      "group_key": "energy",
-      "name_zh": "Energy",
-      "name_en": "Energy",
-      "raw_group": "Energy",
-      "lamps": [
-        false,
-        false,
-        false,
-        false,
-        false,
-        true
-      ],
-      "lt": 0,
-      "st": 1,
-      "rank": 1,
-      "trend": "↑轉強",
-      "label": "1燈 ↑轉強(0+1)",
-      "prev_rank": 1,
-      "delta": 0
-    },
-    {
-      "ticker": "SOLZ",
-      "alt_tickers": [],
-      "group_key": "solana spot",
-      "name_zh": "Solana Spot",
-      "name_en": "Solana Spot",
-      "raw_group": "Solana Spot",
-      "lamps": [
-        false,
-        false,
-        false,
-        false,
-        false,
-        true
-      ],
-      "lt": 0,
-      "st": 1,
-      "rank": 1,
-      "trend": "↑轉強",
-      "label": "1燈 ↑轉強(0+1)",
-      "prev_rank": 1,
+      "prev_rank": null,
       "delta": 0
     },
     {
@@ -597,6 +574,29 @@
       "delta": 0
     },
     {
+      "ticker": "FXI",
+      "alt_tickers": [],
+      "group_key": "china large-caps",
+      "name_zh": "China Large-Caps",
+      "name_en": "China Large-Caps",
+      "raw_group": "China Large-Caps",
+      "lamps": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "lt": 0,
+      "st": 1,
+      "rank": 1,
+      "trend": "↑轉強",
+      "label": "1燈 ↑轉強(0+1)",
+      "prev_rank": null,
+      "delta": 0
+    },
+    {
       "ticker": "FCG",
       "alt_tickers": [],
       "group_key": "natural gas e&p",
@@ -617,6 +617,52 @@
       "trend": "↑轉強",
       "label": "1燈 ↑轉強(0+1)",
       "prev_rank": 1,
+      "delta": 0
+    },
+    {
+      "ticker": "ENFR",
+      "alt_tickers": [],
+      "group_key": "energy infrastructure & pipelines",
+      "name_zh": "Energy Infrastructure & Pipelines",
+      "name_en": "Energy Infrastructure & Pipelines",
+      "raw_group": "Energy Infrastructure & Pipelines",
+      "lamps": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "lt": 0,
+      "st": 1,
+      "rank": 1,
+      "trend": "↑轉強",
+      "label": "1燈 ↑轉強(0+1)",
+      "prev_rank": null,
+      "delta": 0
+    },
+    {
+      "ticker": "BUZZ",
+      "alt_tickers": [],
+      "group_key": "social_media",
+      "name_zh": "社群媒體",
+      "name_en": "Social Media",
+      "raw_group": "Social Media",
+      "lamps": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "lt": 0,
+      "st": 1,
+      "rank": 1,
+      "trend": "↑轉強",
+      "label": "1燈 ↑轉強(0+1)",
+      "prev_rank": null,
       "delta": 0
     },
     {
@@ -641,6 +687,29 @@
       "label": "1燈 ↑轉強(0+1)",
       "prev_rank": 1,
       "delta": 0
+    },
+    {
+      "ticker": "ARKK",
+      "alt_tickers": [],
+      "group_key": "ark innovation",
+      "name_zh": "ARK Innovation",
+      "name_en": "ARK Innovation",
+      "raw_group": "ARK Innovation",
+      "lamps": [
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "lt": 0,
+      "st": 1,
+      "rank": 1,
+      "trend": "↑轉強",
+      "label": "1燈 ↑轉強(0+1)",
+      "prev_rank": 2,
+      "delta": -1
     },
     {
       "ticker": "XPH",
@@ -758,54 +827,6 @@
       "delta": 0
     },
     {
-      "ticker": "KURE",
-      "alt_tickers": [],
-      "group_key": "china health",
-      "name_zh": "China Health",
-      "name_en": "China Health",
-      "raw_group": "China Health",
-      "lamps": [
-        false,
-        true,
-        false,
-        false,
-        false,
-        false
-      ],
-      "lt": 1,
-      "st": 0,
-      "rank": 1,
-      "trend": "↓退潮",
-      "label": "1燈 ↓退潮(1+0)",
-      "prev_rank": 1,
-      "delta": 0
-    },
-    {
-      "ticker": "ITA",
-      "alt_tickers": [
-        "XAR"
-      ],
-      "group_key": "defense",
-      "name_zh": "航太與國防",
-      "name_en": "Aerospace & Defense",
-      "raw_group": "Aerospace & Defense",
-      "lamps": [
-        false,
-        true,
-        false,
-        false,
-        false,
-        false
-      ],
-      "lt": 1,
-      "st": 0,
-      "rank": 1,
-      "trend": "↓退潮",
-      "label": "1燈 ↓退潮(1+0)",
-      "prev_rank": 1,
-      "delta": 0
-    },
-    {
       "ticker": "IHI",
       "alt_tickers": [
         "XHE"
@@ -841,29 +862,6 @@
         true,
         false,
         false,
-        false,
-        false,
-        false
-      ],
-      "lt": 1,
-      "st": 0,
-      "rank": 1,
-      "trend": "↓退潮",
-      "label": "1燈 ↓退潮(1+0)",
-      "prev_rank": 1,
-      "delta": 0
-    },
-    {
-      "ticker": "BAI",
-      "alt_tickers": [],
-      "group_key": "ai_tech",
-      "name_zh": "AI 與科技主動",
-      "name_en": "AI & Tech Active",
-      "raw_group": "AI & Tech Active",
-      "lamps": [
-        false,
-        false,
-        true,
         false,
         false,
         false
