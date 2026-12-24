@@ -1795,7 +1795,7 @@
 </div>
 
 <script>
-const BUILD_REV = '539-fix-modal-rs-and-dots';
+const BUILD_REV = '540-chart-ticker-watermark';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -6001,6 +6001,7 @@ function mountTv() {
         tvWkChart = LWC.createChart(wkEl, {
           width: ww, height: wh,
           layout: { background: { type:'solid', color:'#090f1c' }, textColor:'#cbd5e1', fontSize: 12 },
+          watermark: { visible: true, fontSize: 48, horzAlign: 'center', vertAlign: 'center', color: 'rgba(148,163,184,0.12)', text: String(x.sym || '').toUpperCase() },
           grid: { vertLines: { color:'rgba(148,163,184,0.06)' }, horzLines: { color:'rgba(148,163,184,0.07)' } },
           crosshair: {
             mode: LWC.CrosshairMode.Normal,
@@ -6218,6 +6219,7 @@ function mountTv() {
   tvChart = LWC.createChart(el, {
     width: w, height: h,
     layout: { background: { type:'solid', color:'#090f1c' }, textColor:'#cbd5e1', fontSize: window.innerWidth >= 860 ? 12.5 : 11 },
+    watermark: { visible: true, fontSize: window.innerWidth >= 860 ? 64 : 48, horzAlign: 'center', vertAlign: 'center', color: 'rgba(148,163,184,0.12)', text: String(x.sym || '').toUpperCase() },
     grid: { vertLines: { color:'rgba(148,163,184,0.06)' }, horzLines: { color:'rgba(148,163,184,0.07)' } },
     crosshair: {
       mode: LWC.CrosshairMode.Normal,
@@ -9744,6 +9746,7 @@ function renderMomoChart(sym) {
     width: el.clientWidth || 320,
     height: el.clientHeight || 260,
     layout: { background: { type: 'solid', color: '#090f1c' }, textColor: '#cbd5e1', fontSize: 11 },
+    watermark: { visible: true, fontSize: window.innerWidth >= 860 ? 64 : 48, horzAlign: 'center', vertAlign: 'center', color: 'rgba(148,163,184,0.12)', text: String(sym || '').toUpperCase() },
     grid: { vertLines: { color: 'rgba(148,163,184,0.06)' }, horzLines: { color: 'rgba(148,163,184,0.07)' } },
     rightPriceScale: {
       borderColor: 'rgba(148,163,184,0.14)',
