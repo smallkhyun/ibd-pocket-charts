@@ -1786,7 +1786,7 @@
 </div>
 
 <script>
-const BUILD_REV = '524-line-tag-above-nobg';
+const BUILD_REV = '525-fix-tdz-mounttv';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -5796,17 +5796,6 @@ function mountTv() {
       if (isFinite(m21) && m21 > 0) _atr21ByTime.set(allBars[i].time, m21);
     }
   }
-  if (isWeekly && viewBars.length && _atr21ByTime.size) {
-    let dPtr = 0, lastA = null;
-    for (let j = 0; j < viewBars.length; j++) {
-      const wt = viewBars[j].time;
-      while (dPtr < _allN && allBars[dPtr].time <= wt) {
-        if (_atr21ByTime.has(allBars[dPtr].time)) lastA = _atr21ByTime.get(allBars[dPtr].time);
-        dPtr++;
-      }
-      if (lastA != null) _atr21ByTime.set(wt, lastA);
-    }
-  }
   let _atr21Val = (ch.atr21_pct != null && isFinite(Number(ch.atr21_pct)) && Number(ch.atr21_pct) > 0) ? Number(ch.atr21_pct) : null;
   if (_atr21Val == null && _allN > 21) {
     const lastA = _atr21ByTime.get(allBars[_allN - 1].time);
@@ -6045,6 +6034,17 @@ function mountTv() {
   const effTf = isDualDesk ? (STATE.dailyTf || '6M') : STATE.tf;
   const isWeekly = isDualDesk ? false : (effTf === '1Y');
   const viewBars = isWeekly ? resampleWeekly(allBars) : allBars;
+  if (isWeekly && viewBars.length && _atr21ByTime.size) {
+    let dPtr = 0, lastA = null;
+    for (let j = 0; j < viewBars.length; j++) {
+      const wt = viewBars[j].time;
+      while (dPtr < _allN && allBars[dPtr].time <= wt) {
+        if (_atr21ByTime.has(allBars[dPtr].time)) lastA = _atr21ByTime.get(allBars[dPtr].time);
+        dPtr++;
+      }
+      if (lastA != null) _atr21ByTime.set(wt, lastA);
+    }
+  }
   const visCount = isWeekly ? viewBars.length : Math.min(viewBars.length, effTf === '6M' ? 130 : 65);
   STATE.lastBarCount = viewBars.length;
   STATE.lastVisCount = visCount;
