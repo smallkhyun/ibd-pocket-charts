@@ -72,6 +72,11 @@ def _patch_mobile_addon_row(html: str) -> str:
 def hydrate_html(target_html: Path, snap: dict, sheet_snap: dict, bridge_script_tag: str) -> str:
     html = target_html.read_text(encoding="utf-8", errors="replace")
 
+    # Dynamic JSON architecture (v400+): no inline EQUITY_HISTORY / __BAKED_SHEET_SNAPSHOT to replace.
+    m_rev = re.search(r"const BUILD_REV = '([^']+)';", html)
+    if m_rev and "const EQUITY_HISTORY = [" not in html and "const __BAKED_SHEET_SNAPSHOT = {" not in html:
+        assert "script.google.com/macros" not in html, "Legacy Apps Script URL still present!"
+        return m_rev.group(1)
     if "402-final-1to1" in html:
         assert "script.google.com/macros" not in html, "Legacy Apps Script URL still present!"
         return "402-final-1to1"
