@@ -1733,7 +1733,7 @@
 </div>
 
 <script>
-const BUILD_REV = '489-fix-momo-desktop-layout';
+const BUILD_REV = '490-checklist-holidays-ec';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -2648,6 +2648,12 @@ function _isoDate10(v) {
   const s = String(v || '').slice(0, 10);
   return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
 }
+function _isUsNonTradeDay(dt) {
+  const dow = dt.getUTCDay();
+  if (dow === 0 || dow === 6) return true;
+  const iso = dt.toISOString().slice(0, 10);
+  return typeof US_HOLIDAYS !== 'undefined' && US_HOLIDAYS.has(iso);
+}
 function _getLatestUsCloseDate(nowObj) {
   try {
     const now = nowObj instanceof Date ? nowObj : new Date();
@@ -2661,14 +2667,11 @@ function _getLatestUsCloseDate(nowObj) {
     const y = Number(mp.year), m = Number(mp.month), d = Number(mp.day);
     const hh = Number(mp.hour) % 24, mm = Number(mp.minute) || 0;
     const dt = new Date(Date.UTC(y, m - 1, d));
-    const dow = dt.getUTCDay(); // 0=Sun, 6=Sat
     const mins = hh * 60 + mm;
-    if (dow === 6) dt.setUTCDate(dt.getUTCDate() - 1);
-    else if (dow === 0) dt.setUTCDate(dt.getUTCDate() - 2);
-    else if (mins < 960) {
+    if (_isUsNonTradeDay(dt) || mins < 960) {
       dt.setUTCDate(dt.getUTCDate() - 1);
-      while (dt.getUTCDay() === 0 || dt.getUTCDay() === 6) dt.setUTCDate(dt.getUTCDate() - 1);
     }
+    while (_isUsNonTradeDay(dt)) dt.setUTCDate(dt.getUTCDate() - 1);
     return dt.toISOString().slice(0, 10);
   } catch (_) { return ''; }
 }
@@ -2676,7 +2679,7 @@ function _getNextUsTradeDate(iso) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ''))) return '';
   const dt = new Date(iso + 'T00:00:00Z');
   dt.setUTCDate(dt.getUTCDate() + 1);
-  while (dt.getUTCDay() === 0 || dt.getUTCDay() === 6) dt.setUTCDate(dt.getUTCDate() + 1);
+  while (_isUsNonTradeDay(dt)) dt.setUTCDate(dt.getUTCDate() + 1);
   return dt.toISOString().slice(0, 10);
 }
 function getWebsiteDataChecklist() {
@@ -2684,6 +2687,7 @@ function getWebsiteDataChecklist() {
   const pool = STATE.poolData || {};
   const tml = STATE.tml || {};
   const br = STATE.breadth || {};
+  const ec = STATE.exposureCoach || {};
   const momo = STATE.momoRank || {};
   const snap = STATE.snap || {};
   const pa = STATE.posAlerts || {};
@@ -2695,6 +2699,7 @@ function getWebsiteDataChecklist() {
     _isoDate10(pool.as_of_date),
     _isoDate10(tml.as_of_date),
     _isoDate10(br.as_of || br.as_of_date),
+    _isoDate10(ec.as_of || ec.as_of_date),
     _isoDate10(snap.as_of_date),
     _isoDate10(pa.as_of_date),
     _isoDate10(ord.as_of_date),
@@ -2750,6 +2755,12 @@ function getWebsiteDataChecklist() {
       file: 'market_breadth.json',
       date: _isoDate10(br.as_of || br.as_of_date),
       detail: br.market_regime_state && br.market_regime_state.exposure_tier ? String(br.market_regime_state.exposure_tier) : '大盤寬度指標',
+    },
+    {
+      label: '市場 · 曝險上限評估',
+      file: 'exposure_coach.json',
+      date: _isoDate10(ec.as_of || ec.as_of_date),
+      detail: ec.exposure_ceiling_pct != null ? `上限 ${ec.exposure_ceiling_pct}%` : 'Exposure Coach',
     },
     {
       label: '市場 · MOMO 動能排行',
