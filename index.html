@@ -1733,7 +1733,7 @@
 </div>
 
 <script>
-const BUILD_REV = '495-checklist-3stage-gates';
+const BUILD_REV = '496-checklist-mvc-timing';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -2714,7 +2714,6 @@ function getWebsiteDataChecklist() {
   const planDates = [
     _isoDate10(snap.next_trade_date),
     _isoDate10(ord.next_trade_date),
-    _isoDate10(ev.as_of_date),
   ].filter(Boolean).sort();
   const expectedPlanDate = expectedCloseDate ? _getNextUsTradeDate(expectedCloseDate) : '';
   const maxJsonPlanDate = planDates.length ? planDates[planDates.length - 1] : '';
@@ -2729,8 +2728,7 @@ function getWebsiteDataChecklist() {
 
   const momoRawDate = _isoDate10(momo.as_of_date);
   const momoFetchDate = _isoDate10(momo.updated_utc) || momoRawDate;
-  const momoDisplayDate = (dataTargetDate && momoRawDate && momoRawDate > dataTargetDate) ? dataTargetDate : momoRawDate;
-  const momoFetchNote = (momoFetchDate && momoDisplayDate && momoFetchDate !== momoDisplayDate)
+  const momoFetchNote = (momoFetchDate && momoRawDate && momoFetchDate !== momoRawDate)
     ? ` · 抓取 ${momoFetchDate.slice(5).replace('-', '/')}`
     : '';
 
@@ -2762,7 +2760,7 @@ function getWebsiteDataChecklist() {
     {
       label: '市場 · MOMO 動能排行',
       file: 'momo_rank.json',
-      date: momoDisplayDate,
+      date: momoRawDate,
       rawDate: momoRawDate,
       detail: `${(momo.items || []).length} 檔族群${momoFetchNote}`,
     },
@@ -2811,12 +2809,16 @@ function getWebsiteDataChecklist() {
         : ordList.filter(o => String(o.side || '').toUpperCase() === 'BUY' || String(o.order_type || '').toUpperCase().startsWith('BUY')).length;
       const skipCnt = Array.isArray(ord.skipped_candidates) ? ord.skipped_candidates.length : 0;
       const isDefOnly = buyCnt === 0 && skipCnt === 0;
+      const ordNextDate = _isoDate10(ord.next_trade_date);
+      const isPlanFresh = Boolean(planTargetDate && ordNextDate && ordNextDate >= planTargetDate);
       return {
         label: '掛單 · 建新倉與盤前委託',
         file: 'orders_active.json',
-        date: _isoDate10(ord.next_trade_date),
-        detail: isDefOnly ? `防守單 ${ordList.length} 筆 · 待 12:30 07B` : `${ordList.length} 筆掛單（含 ${buyCnt} 買）`,
-        forcePending: isDefOnly,
+        date: ordNextDate,
+        detail: isDefOnly
+          ? (isPlanFresh ? `僅止損防守 ${ordList.length} 筆（已就緒）` : `防守單 ${ordList.length} 筆 · 待 12:30 07B`)
+          : `${ordList.length} 筆掛單（含 ${buyCnt} 買）`,
+        forcePending: false,
       };
     })(),
   ];
@@ -3021,11 +3023,25 @@ function openDataChecklistModal() {
         openDataChecklistModal();
         return;
       }
+      if (ckNow && ckNow.dataOk && ckNow.gateOk) {
+        openDataChecklistModal();
+        const st2 = document.getElementById('dlgCkStatus');
+        if (st2) {
+          st2.dataset.locked = '1';
+          st2.style.display = 'block';
+          st2.style.color = '#93c5fd';
+          st2.style.background = 'rgba(96,165,250,.10)';
+          st2.style.borderColor = 'rgba(96,165,250,.28)';
+          st2.textContent = '收盤數據與閘門已就緒，無需重跑後台；盤前委託請待 12:30 執行 07B → 07C。';
+        }
+        return;
+      }
       if (b) b.textContent = '啟動後台…';
       const res = await triggerBackendDataUpdate();
       openDataChecklistModal();
       const st2 = document.getElementById('dlgCkStatus');
       if (st2) {
+        st2.dataset.locked = '1';
         st2.style.display = 'block';
         st2.style.color = res.ok ? '#38d39f' : '#fca5a5';
         st2.style.background = res.ok ? 'rgba(56,211,159,.12)' : 'rgba(239,68,68,.12)';
@@ -3106,7 +3122,8 @@ function updateHeader() {
       sideDtEl.innerHTML = `數據 ${fmtMd(ck.dataTargetDate)} · 閘門 ☑️ · 盤前 ${fmtMd(ck.planTargetDate)}`;
     } else {
       const gClr = ck.gateOk ? '#38d39f' : '#f59e0b';
-      sideDtEl.innerHTML = `數據 ${ck.dataDone}/${ck.dataTotal} · 閘門 <span style="color:${gClr};">${ck.gateDone}/${ck.gateTotal}</span> · 盤前 <span style="color:#f59e0b;">${ck.planDone}/${ck.planTotal}</span>`;
+      const pClr = ck.planOk ? '#38d39f' : '#f59e0b';
+      sideDtEl.innerHTML = `數據 ${ck.dataDone}/${ck.dataTotal} · 閘門 <span style="color:${gClr};">${ck.gateDone}/${ck.gateTotal}</span> · 盤前 <span style="color:${pClr};">${ck.planDone}/${ck.planTotal}</span>`;
     }
   }
   refreshLiveStatus(false);

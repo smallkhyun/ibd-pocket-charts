@@ -83,7 +83,7 @@ export default {
         'User-Agent': 'ibd-pocket-charts-worker',
         'Content-Type': 'application/json',
       };
-      const workflows = ['daily_engine.yml', 'daily_pipeline.yml'];
+      const workflows = ['daily_pipeline.yml', 'daily_engine.yml'];
       const results = [];
       let anyOk = false;
       for (const wf of workflows) {
