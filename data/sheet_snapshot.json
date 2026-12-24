@@ -3,7 +3,7 @@
   "date": "2026-12-24",
   "asOfDate": "2026-12-23",
   "engineVersion": "v2-deterministic-ssot",
-  "ordersSha256": "7d38af0ef266495c6fa82acd8fa98b1c62fcc0cba183c6a575fe640323476324",
+  "ordersSha256": "282123e61a3d3dd1c3bb74f387a10042e3afa0f108963240ff5d343d9b049b6f",
   "positions": [
     {
       "id": "1",
@@ -233,7 +233,17 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261224-CPA-SL4",
+      "orderId": "PM-20261224-CPA-TP4",
+      "symbol": "CPA",
+      "side": "SELL",
+      "type": "LMT",
+      "qty": 4,
+      "stopPrice": 0.0,
+      "limitPrice": 161.91,
+      "status": "PENDING"
+    },
+    {
+      "orderId": "PM-20261224-CPA-SL5",
       "symbol": "CPA",
       "side": "SELL",
       "type": "STP",
@@ -243,7 +253,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261224-ANET-TP5",
+      "orderId": "PM-20261224-ANET-TP6",
       "symbol": "ANET",
       "side": "SELL",
       "type": "LMT",
@@ -253,7 +263,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261224-ANET-SL6",
+      "orderId": "PM-20261224-ANET-SL7",
       "symbol": "ANET",
       "side": "SELL",
       "type": "STP",
@@ -263,7 +273,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261224-BBIO-TP7",
+      "orderId": "PM-20261224-BBIO-TP8",
       "symbol": "BBIO",
       "side": "SELL",
       "type": "LMT",
@@ -273,7 +283,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261224-BBIO-SL8",
+      "orderId": "PM-20261224-BBIO-SL9",
       "symbol": "BBIO",
       "side": "SELL",
       "type": "STP",
@@ -283,7 +293,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261224-PLTR-TP9",
+      "orderId": "PM-20261224-PLTR-TP10",
       "symbol": "PLTR",
       "side": "SELL",
       "type": "LMT",
@@ -293,7 +303,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261224-PLTR-SL10",
+      "orderId": "PM-20261224-PLTR-SL11",
       "symbol": "PLTR",
       "side": "SELL",
       "type": "STP",
@@ -303,7 +313,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261224-ANET-TP11",
+      "orderId": "PM-20261224-ANET-TP12",
       "symbol": "ANET",
       "side": "SELL",
       "type": "LMT",
@@ -313,7 +323,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261224-ANET-SL12",
+      "orderId": "PM-20261224-ANET-SL13",
       "symbol": "ANET",
       "side": "SELL",
       "type": "STP",
@@ -323,7 +333,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261224-FTNT-TP13",
+      "orderId": "PM-20261224-FTNT-TP14",
       "symbol": "FTNT",
       "side": "SELL",
       "type": "LMT",
@@ -333,7 +343,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261224-FTNT-SL14",
+      "orderId": "PM-20261224-FTNT-SL15",
       "symbol": "FTNT",
       "side": "SELL",
       "type": "STP",
@@ -343,7 +353,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261224-THC-TP15",
+      "orderId": "PM-20261224-THC-TP16",
       "symbol": "THC",
       "side": "SELL",
       "type": "LMT",
@@ -353,7 +363,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261224-THC-SL16",
+      "orderId": "PM-20261224-THC-SL17",
       "symbol": "THC",
       "side": "SELL",
       "type": "STP",
@@ -363,7 +373,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261224-CHEF-TP17",
+      "orderId": "PM-20261224-CHEF-TP18",
       "symbol": "CHEF",
       "side": "SELL",
       "type": "LMT",
@@ -373,7 +383,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261224-CHEF-SL18",
+      "orderId": "PM-20261224-CHEF-SL19",
       "symbol": "CHEF",
       "side": "SELL",
       "type": "STP",
@@ -383,7 +393,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261224-GE-TP19",
+      "orderId": "PM-20261224-GE-TP20",
       "symbol": "GE",
       "side": "SELL",
       "type": "LMT",
@@ -393,7 +403,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261224-GE-SL20",
+      "orderId": "PM-20261224-GE-SL21",
       "symbol": "GE",
       "side": "SELL",
       "type": "STP",

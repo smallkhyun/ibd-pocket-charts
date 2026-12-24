@@ -413,7 +413,7 @@
       "ticker": "PRVA",
       "status": "TRIGGER",
       "flags": [
-        "{'code': 'TIME_STOP', 'level': 'WARN', 'msg': '持有 9 交易日滯漲（+0.05R，門檻：試單／波段 8–10 日），檢視汰弱換強'}"
+        "{'code': 'TIME_STOP', 'level': 'WARN', 'msg': '持有 10 交易日滯漲（+0.05R，門檻：試單／波段 8–10 日），檢視汰弱換強'}"
       ]
     },
     {
@@ -484,9 +484,9 @@
     {
       "lot_id": "L14",
       "ticker": "CHEF",
-      "status": "PASS",
+      "status": "TRIGGER",
       "flags": [
-        "PASS: 6 點攻守檢核正常"
+        "{'code': 'EARLY_SQUAT_WATCH', 'level': 'INFO', 'msg': '進場第 1 日出現 Squat 回落（收 $118.08，仍守止損 $113.70 上方）：僅觀察不提前減碼／平倉'}"
       ]
     },
     {
@@ -494,7 +494,7 @@
       "ticker": "GE",
       "status": "PASS",
       "flags": [
-        "PASS: 待下次 07A 完整 6 點檢核"
+        "PASS: 6 點攻守檢核正常"
       ]
     }
   ],
