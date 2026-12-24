@@ -1373,19 +1373,22 @@
   .pos2-sub { display: flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 11px; color: var(--muted); }
   .pos2-fr { font-size: 11px; font-weight: 800; color: #05222b; background: #22d3ee; padding: 0 4px; border-radius: 3px; line-height: 1.2; }
   .pos2-lot-pill { font-size: 11px; font-weight: 800; color: #c4b5fd; background: rgba(167,139,250,0.18); border: 1px solid rgba(167,139,250,0.38); padding: 0 4px; border-radius: 3px; line-height: 1.2; }
-  .pos2-r-cell { min-width: 132px; width: 140px; }
-  .pos2-r-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-size: 11px; font-weight: 800; line-height: 1.2; margin-bottom: 5px; }
-  .pos2-r-tag { font-size: 10px; font-weight: 600; color: var(--muted); white-space: nowrap; }
-  .pos2-r-tag.tp { color: #fcd34d; }
-  .pos2-r-tag.fr { color: #67e8f9; }
+  .pos2-r-cell { min-width: 136px; width: 146px; }
+  .pos2-r-top { position: relative; display: flex; align-items: flex-end; justify-content: flex-end; height: 15px; font-size: 11px; font-weight: 800; line-height: 1; margin-bottom: 3px; }
+  .pos2-r-exit-lbl {
+    position: absolute; bottom: 0; transform: translateX(-50%);
+    font-size: 10px; font-weight: 700; line-height: 1; white-space: nowrap;
+    color: #38d39f; pointer-events: none;
+  }
+  .pos2-r-exit-lbl.fr { color: #67e8f9; }
   .pos2-r-track-wrap { position: relative; padding: 1px 0; }
   .pos2-r-track { position: relative; height: 6px; border-radius: 999px; background: #070d17; border: 1px solid rgba(148,163,184,0.14); overflow: hidden; }
   .pos2-r-zero { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(148,163,184,0.42); z-index: 2; }
   .pos2-r-fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; }
   .pos2-r-tp-mark {
-    position: absolute; top: 50%; width: 7px; height: 7px; border-radius: 50%;
+    position: absolute; top: 50%; width: 6px; height: 6px; border-radius: 50%;
     transform: translate(-50%, -50%); z-index: 4; pointer-events: none;
-    background: #38d39f; border: 1.5px solid #070d17;
+    background: #38d39f; border: 1px solid #070d17;
   }
   .pos2-r-tp-mark.fr { background: #22d3ee; }
   .pos2-r-scale { display: flex; justify-content: space-between; font-size: 10px; color: var(--dim); margin-top: 3px; line-height: 1; }
@@ -1778,7 +1781,7 @@
 </div>
 
 <script>
-const BUILD_REV = '502-rbar-realized-only';
+const BUILD_REV = '503-rbar-fixed-3r-exits';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -7664,30 +7667,22 @@ function renderPos() {
           const er = rUnit > 0 ? (px - ePx) / rUnit : null;
           return { qty: q, price: px, r: er, date: String(t.date || '').slice(5) };
         })
-        .filter(ev => ev.r == null || ev.r > 0);
+        .filter(ev => ev.r != null && ev.r > 0);
       const totalExitedQty = exits.reduce((s, ev) => s + ev.qty, 0);
-      let tagHtml = '';
-      if (exits.length > 0) {
-        const baseQty = buyQty > 0 ? buyQty : (Number(x.qty || 0) + totalExitedQty);
-        let frac = totalExitedQty + '股';
+      const baseQty = buyQty > 0 ? buyQty : (Number(x.qty || 0) + totalExitedQty);
+      const fmtExitFrac = q => {
         if (baseQty > 0) {
-          const rat = totalExitedQty / baseQty;
-          if (rat >= 0.4 && rat <= 0.6) frac = '½';
-          else if (rat >= 0.28 && rat < 0.4) frac = '⅓';
-          else if (rat > 0.6 && rat <= 0.72) frac = '⅔';
-          else if (rat >= 0.73 && rat < 0.85) frac = '¾';
+          const rat = q / baseQty;
+          if (rat >= 0.4 && rat <= 0.6) return '1/2';
+          if (rat >= 0.28 && rat < 0.4) return '1/3';
+          if (rat > 0.6 && rat <= 0.72) return '2/3';
+          if (rat >= 0.73 && rat < 0.85) return '3/4';
         }
-        const lastR = exits[exits.length - 1].r;
-        const rLbl = lastR != null ? ((Math.abs(lastR - Math.round(lastR)) < 0.15 ? Math.round(lastR) : lastR.toFixed(1)) + 'R') : '';
-        tagHtml = `<span class="pos2-r-tag${x.isFr ? ' fr' : ''}">已出${frac}${rLbl ? '@' + rLbl : ''}</span>`;
-      } else if (x.isFr) {
-        tagHtml = `<span class="pos2-r-tag fr">FR</span>`;
-      }
-      const tipParts = exits.map(ev => `${ev.date ? ev.date + ' ' : ''}已出 ${ev.qty}股 @ $${ev.price.toFixed(2)}${ev.r != null ? ' (+' + ev.r.toFixed(1) + 'R)' : ''}`);
+        return q + '股';
+      };
+      const tipParts = exits.map(ev => `${ev.date ? ev.date + ' ' : ''}已出 ${ev.qty}股 @ $${ev.price.toFixed(2)} (+${ev.r.toFixed(1)}R)`);
       const titleAttr = tipParts.length ? ` title="${x.ticker}${x.lot_id ? ' ' + x.lot_id : ''}：${tipParts.join(' · ').replace(/"/g,'&quot;')}"` : '';
-      const minR = -1;
-      const topR = Math.max(2, rVal, ...exits.map(ev => ev.r || 0));
-      const maxR = topR > 2.05 ? Math.min(5, Math.ceil(topR)) : 2;
+      const minR = -1, maxR = 3;
       const rToPct = v => Math.max(0, Math.min(100, (v - minR) / (maxR - minR) * 100));
       const zeroPct = rToPct(0);
       const clamped = Math.max(minR, Math.min(maxR, rVal));
@@ -7695,12 +7690,15 @@ function renderPos() {
       const fillL = rVal >= 0 ? zeroPct : endPct;
       const fillW = Math.abs(endPct - zeroPct);
       const barCol = x.isFr ? '#22d3ee' : (rVal >= 0 ? '#38d39f' : '#ff6b81');
+      const exitLblsHtml = exits.map(ev => {
+        const leftPct = Math.max(12, Math.min(68, rToPct(ev.r)));
+        return `<span class="pos2-r-exit-lbl${x.isFr ? ' fr' : ''}" style="left:${leftPct.toFixed(1)}%;">${fmtExitFrac(ev.qty)} ☑</span>`;
+      }).join('');
       const exitDotsHtml = exits
-        .filter(ev => ev.r != null && ev.r > 0)
         .map(ev => `<div class="pos2-r-tp-mark${x.isFr ? ' fr' : ''}" style="left:${rToPct(ev.r).toFixed(1)}%;"></div>`)
         .join('');
       return `<td class="pos2-r-cell"${titleAttr}>
-        <div class="pos2-r-top" style="color:${barCol};">${tagHtml || '<span></span>'}<span>${rVal>=0?'+':''}${rVal.toFixed(1)}R</span></div>
+        <div class="pos2-r-top" style="color:${barCol};">${exitLblsHtml}<span>${rVal>=0?'+':''}${rVal.toFixed(1)}R</span></div>
         <div class="pos2-r-track-wrap">
           <div class="pos2-r-track">
             <div class="pos2-r-zero" style="left:${zeroPct.toFixed(1)}%;"></div>
@@ -7708,7 +7706,7 @@ function renderPos() {
           </div>
           ${exitDotsHtml}
         </div>
-        <div class="pos2-r-scale"><span>-1R</span><span>0</span><span>+${maxR}R</span></div>
+        <div class="pos2-r-scale"><span>-1R</span><span>0</span><span>+3R</span></div>
       </td>`;
     }
     if (k === 'unreal') return `<td class="${x.unreal>=0?'up':'dn'}" style="font-weight:700;">${fmtM(x.unreal, true)}</td>`;
