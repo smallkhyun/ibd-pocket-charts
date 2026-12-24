@@ -1733,7 +1733,7 @@
 </div>
 
 <script>
-const BUILD_REV = '493-checklist-live-status';
+const BUILD_REV = '494-checklist-defensive-label';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -2793,12 +2793,21 @@ function getWebsiteDataChecklist() {
       date: _isoDate10(snap.next_trade_date),
       detail: `以 ${dataTargetDate ? dataTargetDate.slice(5).replace('-', '/') : '—'} 收盤基準調整`,
     },
-    {
-      label: '掛單 · 選股與盤前委託',
-      file: 'orders_active.json',
-      date: _isoDate10(ord.next_trade_date),
-      detail: `${(ord.orders || []).length} 筆掛單`,
-    },
+    (() => {
+      const ordList = Array.isArray(ord.orders) ? ord.orders : [];
+      const buyCnt = (ord.summary && ord.summary.buy_orders != null)
+        ? Number(ord.summary.buy_orders)
+        : ordList.filter(o => String(o.side || '').toUpperCase() === 'BUY' || String(o.order_type || '').toUpperCase().startsWith('BUY')).length;
+      const skipCnt = Array.isArray(ord.skipped_candidates) ? ord.skipped_candidates.length : 0;
+      const isDefOnly = buyCnt === 0 && skipCnt === 0;
+      return {
+        label: '掛單 · 選股與盤前委託',
+        file: 'orders_active.json',
+        date: _isoDate10(ord.next_trade_date),
+        detail: isDefOnly ? `防守單 ${ordList.length} 筆 · 待 12:30 07B` : `${ordList.length} 筆掛單（含 ${buyCnt} 買）`,
+        forcePending: isDefOnly,
+      };
+    })(),
     {
       label: '月曆 · 財報與總經前瞻',
       file: 'event_calendar.json',
@@ -2814,7 +2823,7 @@ function getWebsiteDataChecklist() {
     });
   });
   const planItems = rawPlanItems.map(it => Object.assign({}, it, {
-    ok: Boolean(planTargetDate && it.date && it.date >= planTargetDate),
+    ok: Boolean(!it.forcePending && planTargetDate && it.date && it.date >= planTargetDate),
   }));
 
   const dataDone = dataItems.filter(it => it.ok).length;
