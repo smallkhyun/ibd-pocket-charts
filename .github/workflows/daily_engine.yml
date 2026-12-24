@@ -27,6 +27,7 @@ jobs:
           # Note: watchlist_charts & 07A screening are owned exclusively by daily_pipeline.yml (single writer).
           # New BUY_STP_LMT orders are owned exclusively by 12:30 07B -> 07C approval (--defensive-only).
           PYTHONPATH=. python3 engine/run_daily.py --settle-live --skip-charts --defensive-only
+          PYTHONPATH=. python3 scripts/scan_position_alerts.py
           PYTHONPATH=. python3 engine/hydrate_original_site.py
           PYTHONPATH=. python3 -m unittest discover -s tests -v
       - name: Commit Updated Ledger, Site, Screener XLSX & JSON State

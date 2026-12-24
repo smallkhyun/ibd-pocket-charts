@@ -1733,7 +1733,7 @@
 </div>
 
 <script>
-const BUILD_REV = '494-checklist-defensive-label';
+const BUILD_REV = '495-checklist-3stage-gates';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -2760,12 +2760,6 @@ function getWebsiteDataChecklist() {
       detail: br.market_regime_state && br.market_regime_state.exposure_tier ? String(br.market_regime_state.exposure_tier) : '大盤寬度指標',
     },
     {
-      label: '市場 · 曝險上限評估',
-      file: 'exposure_coach.json',
-      date: _isoDate10(ec.as_of || ec.as_of_date),
-      detail: ec.exposure_ceiling_pct != null ? `上限 ${ec.exposure_ceiling_pct}%` : 'Exposure Coach',
-    },
-    {
       label: '市場 · MOMO 動能排行',
       file: 'momo_rank.json',
       date: momoDisplayDate,
@@ -2786,12 +2780,29 @@ function getWebsiteDataChecklist() {
     },
   ];
 
+  const rawGateItems = [
+    {
+      label: '市場 · 曝險上限評估',
+      file: 'exposure_coach.json',
+      date: _isoDate10(ec.as_of || ec.as_of_date),
+      target: dataTargetDate,
+      detail: ec.exposure_ceiling_pct != null ? `上限 ${ec.exposure_ceiling_pct}%` : 'Exposure Coach',
+    },
+    {
+      label: '月曆 · 財報與總經前瞻',
+      file: 'event_calendar.json',
+      date: _isoDate10(ev.as_of_date),
+      target: planTargetDate,
+      detail: evCount != null ? `${evCount} 筆事件` : '財報與總經行事曆',
+    },
+  ];
+
   const rawPlanItems = [
     {
-      label: '部位 · 盤前復盤與計畫',
+      label: '部位 · 持倉復盤與調整',
       file: 'snapshot.json',
       date: _isoDate10(snap.next_trade_date),
-      detail: `以 ${dataTargetDate ? dataTargetDate.slice(5).replace('-', '/') : '—'} 收盤基準調整`,
+      detail: `以 ${dataTargetDate ? dataTargetDate.slice(5).replace('-', '/') : '—'} 收盤基準綜合評估`,
     },
     (() => {
       const ordList = Array.isArray(ord.orders) ? ord.orders : [];
@@ -2801,19 +2812,13 @@ function getWebsiteDataChecklist() {
       const skipCnt = Array.isArray(ord.skipped_candidates) ? ord.skipped_candidates.length : 0;
       const isDefOnly = buyCnt === 0 && skipCnt === 0;
       return {
-        label: '掛單 · 選股與盤前委託',
+        label: '掛單 · 建新倉與盤前委託',
         file: 'orders_active.json',
         date: _isoDate10(ord.next_trade_date),
         detail: isDefOnly ? `防守單 ${ordList.length} 筆 · 待 12:30 07B` : `${ordList.length} 筆掛單（含 ${buyCnt} 買）`,
         forcePending: isDefOnly,
       };
     })(),
-    {
-      label: '月曆 · 財報與總經前瞻',
-      file: 'event_calendar.json',
-      date: _isoDate10(ev.as_of_date),
-      detail: evCount != null ? `${evCount} 筆事件` : '財報與總經行事曆',
-    },
   ];
 
   const dataItems = rawDataItems.map(it => {
@@ -2822,6 +2827,9 @@ function getWebsiteDataChecklist() {
       ok: Boolean(dataTargetDate && chkDate && chkDate >= dataTargetDate),
     });
   });
+  const gateItems = rawGateItems.map(it => Object.assign({}, it, {
+    ok: Boolean(it.target && it.date && it.date >= it.target),
+  }));
   const planItems = rawPlanItems.map(it => Object.assign({}, it, {
     ok: Boolean(!it.forcePending && planTargetDate && it.date && it.date >= planTargetDate),
   }));
@@ -2829,11 +2837,14 @@ function getWebsiteDataChecklist() {
   const dataDone = dataItems.filter(it => it.ok).length;
   const dataTotal = dataItems.length;
   const dataOk = dataDone === dataTotal && dataTotal > 0;
+  const gateDone = gateItems.filter(it => it.ok).length;
+  const gateTotal = gateItems.length;
+  const gateOk = gateDone === gateTotal && gateTotal > 0;
   const planDone = planItems.filter(it => it.ok).length;
   const planTotal = planItems.length;
   const planOk = planDone === planTotal && planTotal > 0;
-  const done = dataDone + planDone;
-  const total = dataTotal + planTotal;
+  const done = dataDone + gateDone + planDone;
+  const total = dataTotal + gateTotal + planTotal;
 
   return {
     targetDate: dataTargetDate,
@@ -2842,15 +2853,19 @@ function getWebsiteDataChecklist() {
     dataDone,
     dataTotal,
     dataOk,
+    gateDone,
+    gateTotal,
+    gateOk,
     planDone,
     planTotal,
     planOk,
     done,
     total,
-    allOk: dataOk && planOk,
+    allOk: dataOk && gateOk && planOk,
     dataItems,
+    gateItems,
     planItems,
-    items: dataItems.concat(planItems),
+    items: dataItems.concat(gateItems, planItems),
   };
 }
 function renderAll() {
@@ -2958,12 +2973,17 @@ function openDataChecklistModal() {
     <div class="tnum" style="font-size:12px;color:#94a3b8;margin-bottom:10px;flex-shrink:0;">數據基準：${ck.dataTargetDate || '—'} · 盤前目標：${ck.planTargetDate || '—'} · 完成 ${ck.done}/${ck.total}</div>
     <div style="display:flex;flex-direction:column;gap:6px;overflow-y:auto;padding-right:2px;margin-bottom:12px;">
       <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 2px 1px;margin-top:2px;">
-        <span style="font-size:11.5px;font-weight:800;color:#cbd5e1;letter-spacing:.02em;">數據更新與整理（收盤基準 ${fmtMd(ck.dataTargetDate)}）</span>
+        <span style="font-size:11.5px;font-weight:800;color:#cbd5e1;letter-spacing:.02em;">1. 收盤數據與結算（04:15–07:35 · 基準 ${fmtMd(ck.dataTargetDate)}）</span>
         ${grpBadge(ck.dataOk, ck.dataDone, ck.dataTotal)}
       </div>
       ${renderRows(ck.dataItems)}
       <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 2px 1px;margin-top:4px;border-top:1px solid rgba(148,163,184,0.14);">
-        <span style="font-size:11.5px;font-weight:800;color:#93c5fd;letter-spacing:.02em;">盤前動作與前瞻（執行目標 ${fmtMd(ck.planTargetDate)}）</span>
+        <span style="font-size:11.5px;font-weight:800;color:#a7f3d0;letter-spacing:.02em;">2. 市場閘門與事件風險（早晨評估）</span>
+        ${grpBadge(ck.gateOk, ck.gateDone, ck.gateTotal)}
+      </div>
+      ${renderRows(ck.gateItems)}
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 2px 1px;margin-top:4px;border-top:1px solid rgba(148,163,184,0.14);">
+        <span style="font-size:11.5px;font-weight:800;color:#93c5fd;letter-spacing:.02em;">3. 盤前綜合決策與掛單（12:30 07B→07C · 目標 ${fmtMd(ck.planTargetDate)}）</span>
         ${grpBadge(ck.planOk, ck.planDone, ck.planTotal)}
       </div>
       ${renderRows(ck.planItems)}
@@ -3074,7 +3094,7 @@ function updateHeader() {
   if (ldEl) {
     if (ck.allOk) {
       ldEl.innerHTML = `<span class="ls-lbl">資料</span>${fmtMd(shown)} <span style="font-size:11px;">☑️</span>`;
-      ldEl.title = `數據 ${fmtMd(ck.dataTargetDate)} (${ck.dataDone}/${ck.dataTotal}) · 盤前 ${fmtMd(ck.planTargetDate)} (${ck.planDone}/${ck.planTotal}) 全部完成`;
+      ldEl.title = `數據 ${fmtMd(ck.dataTargetDate)} (${ck.dataDone}/${ck.dataTotal}) · 閘門 (${ck.gateDone}/${ck.gateTotal}) · 盤前 ${fmtMd(ck.planTargetDate)} (${ck.planDone}/${ck.planTotal}) 全部完成`;
     } else {
       ldEl.innerHTML = `<span class="ls-lbl">資料</span>${fmtMd(shown)}<span style="color:#f59e0b;font-size:11px;margin-left:4px;">${ck.done}/${ck.total}</span>`;
       ldEl.title = `已更新 ${ck.done}/${ck.total}（點擊查看待更新項目）`;
@@ -3083,16 +3103,17 @@ function updateHeader() {
   const sideDtEl = document.getElementById('dSideDataDate');
   if (sideDtEl) {
     if (ck.allOk) {
-      sideDtEl.innerHTML = `數據 ${fmtMd(ck.dataTargetDate)} · 盤前 ${fmtMd(ck.planTargetDate)} ☑️`;
+      sideDtEl.innerHTML = `數據 ${fmtMd(ck.dataTargetDate)} · 閘門 ☑️ · 盤前 ${fmtMd(ck.planTargetDate)}`;
     } else {
-      sideDtEl.innerHTML = `數據 ${ck.dataDone}/${ck.dataTotal} · 盤前 <span style="color:#f59e0b;">${ck.planDone}/${ck.planTotal}</span>`;
+      const gClr = ck.gateOk ? '#38d39f' : '#f59e0b';
+      sideDtEl.innerHTML = `數據 ${ck.dataDone}/${ck.dataTotal} · 閘門 <span style="color:${gClr};">${ck.gateDone}/${ck.gateTotal}</span> · 盤前 <span style="color:#f59e0b;">${ck.planDone}/${ck.planTotal}</span>`;
     }
   }
   refreshLiveStatus(false);
   const nextPlan = (STATE.orders && STATE.orders.next_trade_date) ? STATE.orders.next_trade_date.slice(5).replace('-', '/') : '—';
   document.getElementById('dMeta').textContent = ck.allOk
-    ? `數據日期 ${ck.dataTargetDate || '—'} · 盤前動作 ${ck.planTargetDate || '—'} ☑️`
-    : `數據 ${fmtMd(ck.dataTargetDate)} (${ck.dataDone}/${ck.dataTotal}) · 盤前 ${fmtMd(ck.planTargetDate)} (${ck.planDone}/${ck.planTotal})`;
+    ? `數據 ${ck.dataTargetDate || '—'} · 閘門 ☑️ · 盤前 ${ck.planTargetDate || '—'}`
+    : `數據 ${fmtMd(ck.dataTargetDate)} (${ck.dataDone}/${ck.dataTotal}) · 閘門 (${ck.gateDone}/${ck.gateTotal}) · 盤前 ${fmtMd(ck.planTargetDate)} (${ck.planDone}/${ck.planTotal})`;
   document.getElementById('dCntScr').textContent = ((STATE.wc && STATE.wc.ibd_2w) || []).length;
   document.getElementById('dCntPos').textContent = new Set((pf.open_positions||[]).map(p=>p.ticker)).size;
   document.getElementById('dCntOrd').textContent = ((STATE.orders && STATE.orders.orders) || []).length;
