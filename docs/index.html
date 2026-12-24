@@ -1658,6 +1658,10 @@
   }
   .momo-nav-bar { display: none; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; flex-shrink: 0; }
   .momo-modal.single-stock .momo-nav-bar.show { display: flex; }
+  .momo-stock-strip { display: none; background: rgba(15,23,42,0.82); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; flex-shrink: 0; }
+  .momo-modal.single-stock .momo-stock-strip.show { display: block; }
+  .momo-stock-strip .trow { cursor: default; border-bottom: 0; background: transparent; pointer-events: none; }
+  .momo-stock-strip .trow-act { display: none !important; }
   .momo-nav-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 92px; padding: 7px 12px; border-radius: 10px; border: 1px solid rgba(148,163,184,.28); background: rgba(15,23,42,.82); color: #e2e8f0; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
   .momo-nav-btn:active { background: rgba(59,130,246,.22); border-color: rgba(96,165,250,.55); }
   .momo-nav-pos { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -1786,7 +1790,7 @@
 </div>
 
 <script>
-const BUILD_REV = '535-scr-mobile-chart-modal';
+const BUILD_REV = '536-modal-strip-atrx-header';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -9474,18 +9478,19 @@ function ensureMomoModalDom() {
     </div>
     <div class="momo-modal-body">
       <div class="table-card momo-hold-list" id="momoHoldList"></div>
+      <div class="momo-stock-strip" id="momoStockStrip"></div>
       <div class="momo-chart-pane">
-        <div class="chart-head">
-          <span style="display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;">
+        <div class="chart-head" style="flex-wrap:wrap;row-gap:4px;">
+          <span style="display:inline-flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto;">
             <button type="button" class="momo-sym-btn" onclick="toggleMomoModalWl(event)" title="點擊加入／移除自選清單"><span class="ch-sym" id="momoChSym">—</span><span class="momo-wl-pill" id="momoWlPill">+ 自選</span></button>
             <span id="momoChEarn"></span>
-            <span id="momoChPat" class="pill pill-dim" style="display:none;white-space:nowrap;"></span>
           </span>
           <span style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0;">
             <button type="button" class="zoom-btn${atrxOn?' active':''}" id="momoAtrxBtn" onclick="toggleMomoAtrx()" style="${atrxOn?'color:#60a5fa;border-color:rgba(96,165,250,.55);background:rgba(96,165,250,.14);':''}">ATRX</button>
             <button type="button" class="zoom-btn${patOn?' active':''}" id="momoPatBtn" onclick="toggleMomoPattern()" style="${patOn?'color:#92c183;border-color:rgba(146,193,131,.55);background:rgba(146,193,131,.12);':''}">型態</button>
             <a id="momoTvExt" target="_blank" rel="noopener" class="zoom-btn" style="text-decoration:none;font-size:11.5px;">TV↗</a>
           </span>
+          <div style="flex-basis:100%;display:flex;align-items:center;"><span id="momoChPat" class="pill pill-dim" style="display:none;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;"></span></div>
         </div>
         <div class="chart-meta-row">
           <div class="ma-legend">
@@ -9816,38 +9821,63 @@ function renderMomoChart(sym) {
       }
       momoAtrxByTime = new Map(viewBars.map(b => [b.time, wkAtrx.has(b.time) ? wkAtrx.get(b.time) : null]));
     }
+    const showMomoAtrxPane = STATE.showAtrx !== false && !!atrxEl;
     const atrxPts = viewBars.map(b => {
       const v = momoAtrxByTime.get(b.time);
-      return (v != null && isFinite(v)) ? { time: b.time, value: +v.toFixed(2) } : { time: b.time };
+      return (v != null && isFinite(v))
+        ? { time: b.time, value: +v.toFixed(2), color: v < 0 ? '#F23645' : '#2962FF' }
+        : { time: b.time };
     });
     const lastAtrx = atrxPts.slice().reverse().find(p => p.value != null);
     setMomoAtrxLegend = val => {
-      if (!momoAtrxTag) return;
-      if (val == null || !isFinite(val)) {
-        momoAtrxTag.innerHTML = '';
-        momoAtrxTag.style.display = 'none';
-      } else {
-        const lCol = val >= 6 ? '#4CAF50' : (val < 0 ? '#F23645' : '#60a5fa');
-        momoAtrxTag.innerHTML = `<span style="color:#94a3b8;font-weight:700;">ATRX</span> <span style="color:${lCol}">${val.toFixed(2)}</span>`;
-        momoAtrxTag.style.display = 'block';
+      if (momoAtrxTag) {
+        if (val == null || !isFinite(val) || showMomoAtrxPane) {
+          momoAtrxTag.innerHTML = '';
+          momoAtrxTag.style.display = 'none';
+        } else {
+          const lCol = val >= 6 ? '#4CAF50' : (val < 0 ? '#F23645' : '#60a5fa');
+          momoAtrxTag.innerHTML = `<span style="color:#94a3b8;font-weight:700;">ATRX</span> <span style="color:${lCol}">${val.toFixed(2)}</span>`;
+          momoAtrxTag.style.display = 'block';
+        }
       }
+      if (!showMomoAtrxPane || !atrxHud) return;
+      if (val == null || !isFinite(val)) { atrxHud.innerHTML = '<span>ATRX</span><span class="mut">—</span>'; return; }
+      const col = val >= 6 ? '#4CAF50' : (val < 0 ? '#F23645' : '#2962FF');
+      const badge = val >= 6 ? ' ●延展' : (val <= -4 ? ' ●超跌' : '');
+      atrxHud.innerHTML = `<span>ATRX</span><strong style="color:${col}">${val.toFixed(2)}${badge}</strong>`;
     };
     setMomoAtrxLegend(lastAtrx ? lastAtrx.value : null);
-    if (STATE.showAtrx !== false && atrxEl) {
-      if (atrxHud) atrxHud.innerHTML = `<span style="color:#60a5fa;">ATRX(50)</span> <strong style="color:${lastAtrx&&lastAtrx.value>=5?'#ff6b81':(lastAtrx&&lastAtrx.value>=0?'#38d39f':'#f2be68')};">${lastAtrx ? lastAtrx.value.toFixed(2) : '—'}</strong>`;
+    if (showMomoAtrxPane) {
+      if (atrxTbl) {
+        const sl1y = atrxFull.slice(-252).filter(v => v != null && isFinite(v));
+        atrxTbl.innerHTML = sl1y.length
+          ? `<span><span class="atrx-bar-lbl">1Y Max</span>${Math.max(...sl1y).toFixed(2)}</span><span><span class="atrx-bar-lbl">Min</span>${Math.min(...sl1y).toFixed(2)}</span>`
+          : '';
+      }
       const ac = LWC.createChart(atrxEl, {
         width: atrxEl.clientWidth || 320,
         height: atrxEl.clientHeight || 88,
-        layout: { background: { type: 'solid', color: '#090f1c' }, textColor: '#94a3b8', fontSize: 10 },
-        grid: { vertLines: { color: 'rgba(148,163,184,0.04)' }, horzLines: { color: 'rgba(148,163,184,0.06)' } },
-        rightPriceScale: { minimumWidth: 60, ticksVisible: false, borderColor: 'rgba(148,163,184,0.14)', scaleMargins: { top: 0.04, bottom: 0.04 } },
-        timeScale: { borderColor: 'rgba(148,163,184,0.14)', visible: false },
+        layout: { background: { type: 'solid', color: '#090f1c' }, textColor: 'rgba(148,163,184,0.68)', fontSize: 10, attributionLogo: false },
+        grid: { vertLines: { color: 'rgba(148,163,184,0.05)' }, horzLines: { color: 'rgba(148,163,184,0.05)' } },
+        rightPriceScale: { autoScale: true, minimumWidth: 60, ticksVisible: false, borderColor: 'rgba(173,201,235,0.14)', scaleMargins: { top: 0.04, bottom: 0.04 } },
+        timeScale: { borderColor: 'rgba(173,201,235,0.14)', visible: false },
       });
       _momoAtrxChart = ac;
-      const aser = ac.addLineSeries({ color: '#60a5fa', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: true, autoscaleInfoProvider: () => ({ priceRange: { minValue: -4, maxValue: 10 } }) });
+      const aser = ac.addLineSeries({ lineWidth: 2, priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: true, autoscaleInfoProvider: () => ({ priceRange: { minValue: -4, maxValue: 10 } }) });
       aser.setData(atrxPts);
-      aser.createPriceLine({ price: 0, color: 'rgba(148,163,184,0.45)', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: false, title: '' });
-      aser.createPriceLine({ price: 5, color: 'rgba(255,107,129,0.55)', lineWidth: 1, lineStyle: LWC.LineStyle.Dotted, axisLabelVisible: false, title: '' });
+      [
+        [10, '#FF2A4B'], [8, '#FF8C00'], [6, '#FFEA00'],
+        [4, 'rgba(255,255,255,0.68)'], [0, '#787B86'], [-4, 'rgba(255,255,255,0.68)'],
+      ].forEach(([lv, cl]) => {
+        aser.createPriceLine({ price: lv, color: cl, lineWidth: 1, lineStyle: LWC.LineStyle.Solid, axisLabelVisible: false, title: '' });
+      });
+      const mMarks = [];
+      atrxPts.forEach(p => {
+        if (p.value == null) return;
+        if (p.value >= 6.0) mMarks.push({ time: p.time, position: 'inBar', shape: 'circle', color: '#4CAF50', size: 0.6 });
+        else if (p.value <= -4.0) mMarks.push({ time: p.time, position: 'inBar', shape: 'circle', color: '#F23645', size: 0.6 });
+      });
+      if (mMarks.length) aser.setMarkers(mMarks);
       let _syncing = false;
       chart.timeScale().subscribeVisibleLogicalRangeChange(r => {
         if (_syncing || !r) return; _syncing = true;
@@ -9978,8 +10008,51 @@ async function openNhStockModal(sym, opts) {
     const ind = lookupZhInd4(tk, '') || fallbackInd;
     titleEl.innerHTML = `<span class="ch-sym">${tk}</span>${ind ? `<span style="font-size:13px;color:#94a3b8;font-weight:500;">${ind}</span>` : ''}`;
   }
+  renderMomoStockStrip(tk);
   updateMomoNavBar(tk);
   requestAnimationFrame(() => renderMomoChart(tk));
+}
+function renderMomoStockStrip(tk) {
+  const strip = document.getElementById('momoStockStrip');
+  if (!strip) return;
+  const sym = String(tk || '').trim().toUpperCase();
+  if (!sym) { strip.innerHTML = ''; strip.classList.remove('show'); return; }
+  const srcRow = document.querySelector(`#tab-scr .trow[data-sym="${sym}"]`) || document.querySelector(`.trow[data-sym="${sym}"]`);
+  if (srcRow) {
+    strip.innerHTML = `<div class="trow">${srcRow.innerHTML}</div>`;
+    strip.classList.add('show');
+    return;
+  }
+  const rs = typeof lookupRs === 'function' ? lookupRs(sym) : {};
+  const ind = typeof lookupZhInd4 === 'function' ? lookupZhInd4(sym, '') : '';
+  const lq = (STATE.liveQuotes && STATE.liveQuotes[sym]) || null;
+  const wcC = ((STATE.wc && STATE.wc.charts) || {})[sym] || (STATE.tmlCharts || {})[sym] || (STATE.poolCharts || {})[sym] || null;
+  const bars = wcC && Array.isArray(wcC.ohlc) ? wcC.ohlc : [];
+  const lastB = bars.length ? bars[bars.length - 1] : null;
+  const prevB = bars.length > 1 ? bars[bars.length - 2] : null;
+  const px = lq && lq.close > 0 ? Number(lq.close) : (lastB ? Number(lastB[4]) : 0);
+  const chg = lq && lq.chgPct != null ? Number(lq.chgPct) : (lastB && prevB && prevB[4] > 0 ? ((lastB[4] - prevB[4]) / prevB[4]) * 100 : null);
+  const lvl = typeof lookupMomoLevels === 'function' ? lookupMomoLevels(sym) : null;
+  const dist = (px > 0 && lvl && lvl.bp > 0) ? ((px / lvl.bp - 1) * 100) : null;
+  const chgCls = chg == null ? 'flat' : (chg > 0 ? 'up' : (chg < 0 ? 'dn' : 'flat'));
+  const chgTxt = chg == null ? '—' : `${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%`;
+  const distTxt = dist == null ? '—' : `${dist >= 0 ? '+' : ''}${dist.toFixed(2)}%`;
+  const distCol = dist == null ? 'var(--dim)' : (dist >= -5 && dist <= 2 ? '#60a5fa' : (dist > 2 ? '#38d39f' : '#94a3b8'));
+  const extPx = lq && lq.postPrice > 0 ? lq.postPrice : (lq && lq.prePrice > 0 ? lq.prePrice : null);
+  const extChg = lq && lq.postPrice > 0 ? lq.postChgPct : (lq && lq.prePrice > 0 ? lq.preChgPct : null);
+  const extLbl = lq && lq.postPrice > 0 ? '盤後' : (lq && lq.prePrice > 0 ? '盤前' : '');
+  strip.innerHTML = `<div class="trow">
+    <div class="sym-spark-cell">
+      <div class="sym-meta">
+        <div class="sym">${sym}${rs.rs12 != null ? `<span class="rs-pill m12">${rs.rs12}</span>` : ''}${rs.rs1m != null ? `<span class="rs-pill">${rs.rs1m}</span>` : ''}</div>
+        <div class="sub">${ind || ''}</div>
+      </div>
+    </div>
+    <div class="px-cell tnum"><div>${px > 0 ? '$' + px.toFixed(2) : '—'}</div>${extPx != null ? `<div class="ext-sub">$${Number(extPx).toFixed(2)}</div>` : ''}</div>
+    <div class="chg-cell tnum"><span class="chg-pill ${chgCls}">${chgTxt}</span>${extLbl ? `<div class="ext-sub">${extChg != null ? (extChg >= 0 ? '+' : '') + Number(extChg).toFixed(2) + '% ' : ''}<span class="ext-tag">${extLbl}</span></div>` : ''}</div>
+    <div class="dist-cell tnum" style="color:${distCol};font-weight:700;">${distTxt}</div>
+  </div>`;
+  strip.classList.add('show');
 }
 function updateMomoNavBar(sym) {
   const bar = document.getElementById('momoNavBar');
