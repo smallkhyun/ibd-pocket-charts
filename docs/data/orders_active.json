@@ -6,14 +6,14 @@
   "is_stalling_today": false,
   "is_dist_today": false,
   "summary": {
-    "total_orders": 23,
-    "buy_orders": 3,
+    "total_orders": 24,
+    "buy_orders": 4,
     "tp_orders": 9,
     "sl_orders": 11,
-    "planned_new_exposure": 10657.25,
-    "planned_new_exposure_pct": 10.59,
-    "planned_new_heat": 745.95,
-    "planned_new_heat_pct": 0.741
+    "planned_new_exposure": 14878.25,
+    "planned_new_exposure_pct": 14.78,
+    "planned_new_heat": 1041.45,
+    "planned_new_heat_pct": 1.035
   },
   "orders": [
     {
@@ -78,6 +78,27 @@
       "sl_pct": 7.0,
       "exposure_pct": 1.88,
       "risk_pct": 0.132
+    },
+    {
+      "date": "2026-12-24",
+      "lot_id": "NEW_RELY",
+      "ticker": "RELY",
+      "order_type": "BUY_STP_LMT",
+      "action": "新版優先買單 (BUY STP LMT)",
+      "qty": 150,
+      "trigger": 28.0,
+      "limit_price": 28.14,
+      "initial_sl": 26.17,
+      "sl_price": 26.17,
+      "sl_pct": 7.0,
+      "tp_price": 30.95,
+      "exposure_dollars": 4221.0,
+      "exposure_pct": 4.19,
+      "risk_dollars": 295.5,
+      "risk_pct": 0.294,
+      "oco_group": "OCO_NEW_RELY",
+      "status": "PENDING",
+      "note": "獨立批次｜BUY STP LMT 觸價 $28.00 限價 $28.14 (+0.5%)｜硬止損 $26.17 (-7.00%)｜BE $30.95 / 2R $32.08｜曝險 $4,221.00 (4.19%) / 風險 $295.50 (0.294%)"
     },
     {
       "date": "2026-12-24",
@@ -380,20 +401,7 @@
       "note": "硬止損保護（單筆風險 $259.35）"
     }
   ],
-  "optional_pending_confirmation": [
-    {
-      "ticker": "RELY",
-      "qty": 150,
-      "trigger": 28.0,
-      "limit_price": 28.14,
-      "initial_sl": 26.17,
-      "exposure_dollars": 4221.0,
-      "exposure_pct": 4.19,
-      "risk_dollars": 295.5,
-      "risk_pct": 0.294,
-      "note": "可選標的（納入後 4 筆合計 14.78% / 1.035%，仍符合黃燈 Catch-Up 15% / 1.15%），待老闆確認"
-    }
-  ],
+  "optional_pending_confirmation": [],
   "skipped_candidates": [],
-  "sha256": "aee28d9e5d7ed9b4f053f686630acf06c72d7c95d5b074c417c8ccfa55c7e024"
+  "sha256": "fd82f87b7b47df2b48d8c1a77bc5922f59509acd219fefd8f063a178baa69c31"
 }
