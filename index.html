@@ -615,8 +615,8 @@
   .tv-canvas { width: 100%; height: 100%; }
   .desk-dual-only { display: none; }
   @media (min-width: 860px) { .desk-dual-only { display: inline-flex; align-items: center; } }
-  .tv-dual-host { display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; --dual-top-pct: 44%; }
-  .tv-wk-wrap { position: relative; flex: 0 0 calc(var(--dual-top-pct, 44%) - 5px); min-height: 110px; width: 100%; border-radius: 9px; overflow: hidden; background: #090f1c; border: 1px solid rgba(148,163,184,0.12); }
+  .tv-dual-host { display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; --dual-top-pct: 40%; }
+  .tv-wk-wrap { position: relative; flex: 0 0 calc(var(--dual-top-pct, 40%) - 5px); min-height: 110px; width: 100%; border-radius: 9px; overflow: hidden; background: #090f1c; border: 1px solid rgba(148,163,184,0.12); }
   .tv-wk-canvas { width: 100%; height: 100%; }
   .tv-wk-hud { position: absolute; top: 6px; left: 8px; z-index: 6; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; row-gap: 1px; background: rgba(9, 15, 28, 0.84); border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 6px; padding: 3px 8px; font-size: 11.5px; line-height: 1.3; color: #cbd5e1; font-variant-numeric: tabular-nums; max-width: calc(100% - 76px); pointer-events: none; backdrop-filter: blur(4px); }
   .tv-wk-hud span { white-space: nowrap; }
@@ -652,6 +652,7 @@
   .atrx-bar-r { display: inline-flex; align-items: center; gap: 10px; font-size: 11.5px; color: #f8fafc; }
   .atrx-bar-lbl { color: #94a3b8; font-weight: 600; margin-right: 3px; }
   .atrx-canvas { width: 100%; flex: 1; min-height: 0; }
+  .atrx-canvas a[href*="tradingview"], .atrx-canvas #tv-attr-logo { display: none !important; }
   .v2-tv-earn-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
   .tv-e-line {
     position: absolute; top: 0; bottom: 26px; width: 0;
@@ -1766,7 +1767,7 @@
 </div>
 
 <script>
-const BUILD_REV = '514-atrx-compact-lbl';
+const BUILD_REV = '515-chart-align-polish';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -1796,7 +1797,7 @@ const STATE = {
   customWl: null, customWlRemote: null, actOpenSym: '', liveExt: {}, liveIntraday: {},
   basePortfolio: null, liveQuotes: {}, intradayFills: {},
   dualChart: (() => { try { return localStorage.getItem('pm_scr_dual_chart') !== '0'; } catch(_) { return true; } })(),
-  dualSplitPct: (() => { try { const v = parseFloat(localStorage.getItem('pm_scr_dual_split_pct') || '44'); return isFinite(v) ? Math.max(22, Math.min(75, v)) : 44; } catch(_) { return 44; } })(),
+  dualSplitPct: (() => { try { const v = parseFloat(localStorage.getItem('pm_scr_dual_split_pct') || '40'); return isFinite(v) ? Math.max(22, Math.min(75, v)) : 40; } catch(_) { return 40; } })(),
   dailyTf: '6M',
 };
 let tvChart = null, tvRo = null, atrxChart = null, atrxRo = null, tvOverlayCleanup = null;
@@ -4395,7 +4396,7 @@ function renderScr() {
         </div>
         <div class="ch-micro-row" id="chMicroRow" style="display:none;"></div>
         ${isDualDesk
-          ? `<div class="tv-dual-host" id="tvDualHost" style="--dual-top-pct:${STATE.dualSplitPct||44}%;">
+          ? `<div class="tv-dual-host" id="tvDualHost" style="--dual-top-pct:${STATE.dualSplitPct||40}%;">
               <div class="tv-wk-wrap" id="tvWkWrap">
                 <div class="tv-wk-canvas" id="tvWkCanvas"></div>
                 <div class="tv-wk-hud" id="tvWkHud"><span class="tv-wk-badge">1Y 週線</span></div>
@@ -5506,7 +5507,7 @@ function initDualSplitter() {
   const host = document.getElementById('tvDualHost');
   if (!bar || !host || bar.dataset.bound === '1') return;
   bar.dataset.bound = '1';
-  let dragging = false, startY = 0, startTopH = 0, totalH = 1, lastPct = STATE.dualSplitPct || 44;
+  let dragging = false, startY = 0, startTopH = 0, totalH = 1, lastPct = STATE.dualSplitPct || 40;
   const applyTopPct = pct => {
     const clamped = Math.max(22, Math.min(75, pct));
     lastPct = clamped;
@@ -5880,9 +5881,10 @@ function mountTv() {
           },
           rightPriceScale: {
             autoScale: true,
+            minimumWidth: 60,
             borderColor:'rgba(173,201,235,0.14)',
             mode: STATE.isLog ? LWC.PriceScaleMode.Logarithmic : LWC.PriceScaleMode.Normal,
-            scaleMargins: { top: 0.18, bottom: 0.24 },
+            scaleMargins: { top: 0.12, bottom: 0.20 },
           },
           timeScale: { borderColor:'rgba(173,201,235,0.14)', timeVisible:false, rightOffset:wPad, rightBarStaysOnScroll:false, shiftVisibleRangeOnNewBar:false },
           handleScroll: { mouseWheel:true, pressedMouseMove:true, horzTouchDrag:true, vertTouchDrag:true },
@@ -5956,7 +5958,7 @@ function mountTv() {
         const wRsPts = STATE.showRs !== false ? wkBars.filter(b => b.rs != null).map(b => ({ time:b.time, value:b.rs })) : [];
         if (wRsPts.length) {
           const wRsS = tvWkChart.addLineSeries({ color:'#2563eb', lineWidth:1, priceScaleId:'rs', priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false });
-          tvWkChart.priceScale('rs').applyOptions({ scaleMargins:{ top:0.56, bottom:0.22 }, visible:false });
+          tvWkChart.priceScale('rs').applyOptions({ scaleMargins:{ top:0.44, bottom:0.19 }, visible:false });
           wRsS.setData(wRsPts);
           const wMarks = [];
           wkBars.forEach(b => {
@@ -5966,7 +5968,7 @@ function mountTv() {
           if (wMarks.length && typeof wRsS.setMarkers === 'function') wRsS.setMarkers(wMarks);
         }
         const wVs = tvWkChart.addHistogramSeries({ priceFormat:{ type:'volume' }, priceScaleId:'vol', priceLineVisible:false, lastValueVisible:false });
-        tvWkChart.priceScale('vol').applyOptions({ scaleMargins:{ top:0.80, bottom:0 }, visible:false });
+        tvWkChart.priceScale('vol').applyOptions({ scaleMargins:{ top:0.82, bottom:0 }, visible:false });
         wVs.setData(wkBars.map((b,i) => {
           const pc = i > 0 ? wkBars[i-1].close : b.open;
           return { time:b.time, value:b.volume, color:b.close>=pc?'rgba(34,197,94,0.45)':'rgba(239,68,68,0.45)' };
@@ -6057,9 +6059,10 @@ function mountTv() {
     },
     rightPriceScale: {
       autoScale: true,
+      minimumWidth: 60,
       borderColor:'rgba(173,201,235,0.14)',
       mode: STATE.isLog ? LWC.PriceScaleMode.Logarithmic : LWC.PriceScaleMode.Normal,
-      scaleMargins: { top: 0.20, bottom: window.innerWidth < 860 ? 0.20 : 0.26 },
+      scaleMargins: { top: 0.12, bottom: window.innerWidth < 860 ? 0.18 : 0.20 },
     },
     timeScale: { borderColor:'rgba(173,201,235,0.14)', timeVisible:false, rightOffset:rightPad, rightBarStaysOnScroll:false, shiftVisibleRangeOnNewBar:false },
     handleScroll: { mouseWheel:true, pressedMouseMove:true, horzTouchDrag:true, vertTouchDrag:true },
@@ -6118,7 +6121,7 @@ function mountTv() {
   if (rsPts.length) {
     lastRs = rsPts[rsPts.length - 1].value;
     rsSeries = tvChart.addLineSeries({ color:'#2563eb', lineWidth:1, priceScaleId:'rs', priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false });
-    tvChart.priceScale('rs').applyOptions({ scaleMargins:{ top:0.56, bottom:window.innerWidth < 860 ? 0.19 : 0.25 }, visible:false });
+    tvChart.priceScale('rs').applyOptions({ scaleMargins:{ top:0.44, bottom:window.innerWidth < 860 ? 0.17 : 0.19 }, visible:false });
     rsSeries.setData(rsPts);
     const markers = [];
     viewBars.forEach(b => {
@@ -6134,7 +6137,7 @@ function mountTv() {
 
   // Volume + cyan 50V MA line
   const vs = tvChart.addHistogramSeries({ priceFormat:{ type:'volume' }, priceScaleId:'vol', priceLineVisible:false, lastValueVisible:false });
-  tvChart.priceScale('vol').applyOptions({ scaleMargins:{ top:window.innerWidth < 860 ? 0.86 : 0.80, bottom:0 }, visible:false });
+  tvChart.priceScale('vol').applyOptions({ scaleMargins:{ top:window.innerWidth < 860 ? 0.85 : 0.82, bottom:0 }, visible:false });
   vs.setData(viewBars.map((b,i) => {
     const pc = i > 0 ? viewBars[i-1].close : b.open;
     return { time:b.time, value:b.volume, color:b.close>=pc?'rgba(34,197,94,0.45)':'rgba(239,68,68,0.45)' };
@@ -6399,12 +6402,14 @@ function mountTv() {
     volBadge.style.width = '';
     volBadge.style.right = vbRight;
     volBadge.style.bottom = vbBottom + 'px';
-    if (atrxTag && atrxTag.innerHTML) {
+    if (atrxTag && atrxTag.innerHTML && STATE.showAtrx === false) {
       const vbH = volBadge.offsetHeight || (isMobOv ? 28 : 44);
       atrxTag.style.left = '';
       atrxTag.style.right = vbRight;
       atrxTag.style.bottom = Math.round(vbBottom + vbH + 3) + 'px';
       atrxTag.style.display = 'block';
+    } else if (atrxTag && STATE.showAtrx !== false) {
+      atrxTag.style.display = 'none';
     }
     if (rsSeries && lastRs != null) {
       const yRs = rsSeries.priceToCoordinate(lastRs);
@@ -6470,7 +6475,7 @@ function mountTv() {
   };
   const setAtrxHud = val => {
     if (atrxTag) {
-      if (val == null) {
+      if (val == null || showAtrxPane) {
         atrxTag.innerHTML = '';
         atrxTag.style.display = 'none';
       } else {
@@ -6510,14 +6515,14 @@ function mountTv() {
     const aw = atrxEl.clientWidth || w, ah = atrxEl.clientHeight || 84;
     atrxChart = LWC.createChart(atrxEl, {
       width: aw, height: ah,
-      layout: { background: { type:'solid', color:'#090f1c' }, textColor:'#cbd5e1', fontSize: window.innerWidth >= 860 ? 11.5 : 10 },
+      layout: { background: { type:'solid', color:'#090f1c' }, textColor:'rgba(148,163,184,0.68)', fontSize: window.innerWidth >= 860 ? 11 : 10, attributionLogo: false },
       grid: { vertLines: { color:'rgba(148,163,184,0.05)' }, horzLines: { color:'rgba(148,163,184,0.05)' } },
       crosshair: {
         mode: LWC.CrosshairMode.Normal,
         vertLine: { color:'rgba(173,201,235,0.35)', width:1, style:LWC.LineStyle.Dashed, labelVisible:false },
         horzLine: { color:'rgba(173,201,235,0.35)', width:1, style:LWC.LineStyle.Dashed, labelBackgroundColor:'#1e293b' },
       },
-      rightPriceScale: { autoScale: true, borderColor:'rgba(173,201,235,0.14)', scaleMargins: { top: 0.08, bottom: 0.08 } },
+      rightPriceScale: { autoScale: true, minimumWidth: 60, ticksVisible: false, borderColor:'rgba(173,201,235,0.14)', scaleMargins: { top: 0.14, bottom: 0.14 } },
       timeScale: { visible: false, borderColor:'rgba(173,201,235,0.14)', rightOffset: rightPad, rightBarStaysOnScroll: false, shiftVisibleRangeOnNewBar: false },
       handleScroll: { mouseWheel:true, pressedMouseMove:true, horzTouchDrag:true, vertTouchDrag:false },
       handleScale: { axisPressedMouseMove:{ time:true, price:false }, axisDoubleClickReset:{ time:true, price:true }, mouseWheel:true, pinch:true },
@@ -6526,9 +6531,10 @@ function mountTv() {
       lineWidth: 2, priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: true,
       autoscaleInfoProvider: original => {
         const res = original();
-        const minV = res && res.priceRange ? Math.min(-4.5, res.priceRange.minValue) : -4.5;
-        const maxV = res && res.priceRange ? Math.max(11.0, res.priceRange.maxValue) : 11.0;
-        return { priceRange: { minValue: minV, maxValue: maxV } };
+        if (!res || !res.priceRange) return { priceRange: { minValue: -1.5, maxValue: 6.5 } };
+        const lo = res.priceRange.minValue, hi = res.priceRange.maxValue;
+        const pad = Math.max(0.8, (hi - lo) * 0.14);
+        return { priceRange: { minValue: lo - pad, maxValue: hi + pad } };
       },
     });
     const linePts = viewAtrx.map(d => d.val == null
