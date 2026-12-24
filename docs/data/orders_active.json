@@ -1,22 +1,22 @@
 {
-  "as_of_date": "2026-12-22",
-  "next_trade_date": "2026-12-23",
+  "as_of_date": "2026-12-23",
+  "next_trade_date": "2026-12-24",
   "brake_mode": "NORMAL_100",
   "is_stalling_today": false,
   "is_dist_today": false,
   "summary": {
     "total_orders": 21,
-    "buy_orders": 3,
-    "tp_orders": 8,
-    "sl_orders": 10,
-    "planned_new_exposure": 14479.49,
-    "planned_new_exposure_pct": 14.43,
-    "planned_new_heat": 870.77,
-    "planned_new_heat_pct": 0.87
+    "buy_orders": 0,
+    "tp_orders": 10,
+    "sl_orders": 11,
+    "planned_new_exposure": 0.0,
+    "planned_new_exposure_pct": 0.0,
+    "planned_new_heat": 0.0,
+    "planned_new_heat_pct": 0.0
   },
   "orders": [
     {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "lot_id": "L02",
       "ticker": "PRVA",
       "order_type": "SELL_LMT",
@@ -31,7 +31,7 @@
       "note": "MIN(2R, +10%) 減碼 1/2 鎖利並移止損至 BE（持倉 94 股）"
     },
     {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "lot_id": "L02",
       "ticker": "PRVA",
       "order_type": "SELL_STP",
@@ -46,22 +46,37 @@
       "note": "硬止損保護（單筆風險 $19.74）"
     },
     {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "lot_id": "L06",
       "ticker": "SHOP",
       "order_type": "SELL_STP",
-      "action": "追蹤止損 (SELL STP)",
+      "action": "保本止損 (SELL STP)",
       "qty": 8,
-      "trigger": 159.69,
+      "trigger": 156.64,
       "limit_price": null,
-      "sl_price": 159.69,
-      "initial_sl": 159.69,
+      "sl_price": 156.64,
+      "initial_sl": 156.64,
       "oco_group": "OCO_L06_SHOP",
       "status": "SL_PENDING",
-      "note": "Free Roll 2×ATR14 追蹤止損上調至 $159.69（不重複減碼）"
+      "note": "Free Roll 保本保護"
     },
     {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
+      "lot_id": "L07",
+      "ticker": "CPA",
+      "order_type": "SELL_LMT",
+      "action": "3R 停利再減剩餘 1/2 (SELL LMT)",
+      "qty": 4,
+      "trigger": 161.91,
+      "limit_price": 161.91,
+      "tp_price": 161.91,
+      "initial_sl": null,
+      "oco_group": "OCO_L07_CPA",
+      "status": "TP_PENDING",
+      "note": "橘／黃燈 1/2+1/4 尾倉：精確 3R 再賣剩餘一半（4/8 股），保留 1/4 尾倉走 MAX(BE, 2×ATR14)"
+    },
+    {
+      "date": "2026-12-24",
       "lot_id": "L07",
       "ticker": "CPA",
       "order_type": "SELL_STP",
@@ -76,7 +91,7 @@
       "note": "Free Roll 保本保護"
     },
     {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "lot_id": "L08",
       "ticker": "ANET",
       "order_type": "SELL_LMT",
@@ -91,7 +106,7 @@
       "note": "MIN(2R, +10%) 減碼 1/2 鎖利並移止損至 BE（持倉 11 股）"
     },
     {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "lot_id": "L08",
       "ticker": "ANET",
       "order_type": "SELL_STP",
@@ -106,7 +121,7 @@
       "note": "硬止損保護（單筆風險 $140.14）"
     },
     {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "lot_id": "L09",
       "ticker": "BBIO",
       "order_type": "SELL_LMT",
@@ -121,7 +136,7 @@
       "note": "MIN(2R, +10%) 減碼 1/2 鎖利並移止損至 BE（持倉 27 股）"
     },
     {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "lot_id": "L09",
       "ticker": "BBIO",
       "order_type": "SELL_STP",
@@ -136,7 +151,7 @@
       "note": "硬止損保護（單筆風險 $129.33）"
     },
     {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "lot_id": "L10",
       "ticker": "PLTR",
       "order_type": "SELL_LMT",
@@ -151,7 +166,7 @@
       "note": "MIN(2R, +10%) 減碼 1/2 鎖利並移止損至 BE（持倉 20 股）"
     },
     {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "lot_id": "L10",
       "ticker": "PLTR",
       "order_type": "SELL_STP",
@@ -166,7 +181,7 @@
       "note": "硬止損保護（單筆風險 $235.00）"
     },
     {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "lot_id": "L11",
       "ticker": "ANET",
       "order_type": "SELL_LMT",
@@ -181,7 +196,7 @@
       "note": "MIN(2R, +10%) 減碼 1/2 鎖利並移止損至 BE（持倉 5 股）"
     },
     {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "lot_id": "L11",
       "ticker": "ANET",
       "order_type": "SELL_STP",
@@ -196,7 +211,7 @@
       "note": "硬止損保護（單筆風險 $66.60）"
     },
     {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "lot_id": "L12",
       "ticker": "FTNT",
       "order_type": "SELL_LMT",
@@ -211,7 +226,7 @@
       "note": "MIN(2R, +10%) 減碼 1/2 鎖利並移止損至 BE（持倉 31 股）"
     },
     {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "lot_id": "L12",
       "ticker": "FTNT",
       "order_type": "SELL_STP",
@@ -226,7 +241,7 @@
       "note": "硬止損保護（單筆風險 $414.47）"
     },
     {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "lot_id": "L13",
       "ticker": "THC",
       "order_type": "SELL_LMT",
@@ -241,7 +256,7 @@
       "note": "MIN(2R, +10%) 減碼 1/2 鎖利並移止損至 BE（持倉 10 股）"
     },
     {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "lot_id": "L13",
       "ticker": "THC",
       "order_type": "SELL_STP",
@@ -256,7 +271,7 @@
       "note": "硬止損保護（單筆風險 $211.20）"
     },
     {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "lot_id": "L14",
       "ticker": "CHEF",
       "order_type": "SELL_LMT",
@@ -271,7 +286,7 @@
       "note": "MIN(2R, +10%) 減碼 1/2 鎖利並移止損至 BE（持倉 40 股）"
     },
     {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "lot_id": "L14",
       "ticker": "CHEF",
       "order_type": "SELL_STP",
@@ -286,87 +301,36 @@
       "note": "硬止損保護（單筆風險 $196.40）"
     },
     {
-      "date": "2026-12-23",
-      "lot_id": "NEW_ZETA_20261223",
-      "ticker": "ZETA",
-      "order_type": "BUY_STP_LMT",
-      "action": "新建倉買進 (BUY STP LMT)",
-      "tag": "試單 1/2",
-      "pilot_ratio": 0.5,
-      "qty": 141,
-      "trigger": 38.9,
-      "limit_price": 39.09,
-      "tp_price": 43.43,
-      "tp_3r_price": 45.6,
-      "sl_price": 36.92,
-      "sl_pct": -5.55,
-      "exposure_dollars": 5511.69,
-      "exposure_pct": 5.49,
-      "risk_dollars": 305.97,
-      "risk_pct": 0.3,
-      "initial_sl": 36.92,
-      "oco_group": null,
-      "status": "PENDING",
-      "note": "黃燈試單 1/2 (50%) 觸價 $38.90 限價 $39.09｜結構止損 $36.92 (-5.55%)｜2R $43.43 / 3R $45.60｜預估曝險 5.49% / 風險 0.30%"
-    },
-    {
-      "date": "2026-12-23",
-      "lot_id": "NEW_ICLR_20261223",
-      "ticker": "ICLR",
-      "order_type": "BUY_STP_LMT",
-      "action": "新建倉買進 (BUY STP LMT)",
-      "tag": "試單 1/2",
-      "pilot_ratio": 0.5,
-      "qty": 20,
-      "trigger": 219.14,
-      "limit_price": 220.24,
-      "tp_price": 249.42,
-      "tp_3r_price": 264.01,
-      "sl_price": 205.65,
-      "sl_pct": -6.62,
-      "exposure_dollars": 4404.8,
-      "exposure_pct": 4.39,
-      "risk_dollars": 291.8,
-      "risk_pct": 0.29,
-      "initial_sl": 205.65,
-      "oco_group": null,
-      "status": "PENDING",
-      "note": "黃燈試單 1/2 (50%) 觸價 $219.14 限價 $220.24｜結構止損 $205.65 (-6.62%)｜2R $249.42 / 3R $264.01｜預估曝險 4.39% / 風險 0.29%"
-    },
-    {
-      "date": "2026-12-23",
-      "lot_id": "NEW_GE_20261223",
+      "date": "2026-12-24",
+      "lot_id": "L15",
       "ticker": "GE",
-      "order_type": "BUY_STP_LMT",
-      "action": "新建倉買進 (BUY STP LMT)",
-      "tag": "試單 1/2",
-      "pilot_ratio": 0.5,
-      "qty": 13,
-      "trigger": 349.25,
-      "limit_price": 351.0,
-      "tp_price": 393.0,
-      "tp_3r_price": 414.0,
-      "sl_price": 330.0,
-      "sl_pct": -5.98,
-      "exposure_dollars": 4563.0,
-      "exposure_pct": 4.55,
-      "risk_dollars": 273.0,
-      "risk_pct": 0.27,
-      "initial_sl": 330.0,
-      "oco_group": null,
-      "status": "PENDING",
-      "note": "黃燈試單 1/2 (50%) 觸價 $349.25 限價 $351.00｜結構止損 $330.00 (-5.98%)｜2R $393.00 / 3R $414.00｜預估曝險 4.55% / 風險 0.27%"
-    }
-  ],
-  "skipped_candidates": [
-    {
-      "ticker": "FTNT",
-      "reason": "Earn the Right：試單尚未站穩買點或未具正浮盈，絕不加碼虧損／平盤部位"
+      "order_type": "SELL_LMT",
+      "action": "MIN(2R,+10%) 停利減半 (SELL LMT)",
+      "qty": 6,
+      "trigger": 384.94,
+      "limit_price": 384.94,
+      "tp_price": 384.94,
+      "initial_sl": null,
+      "oco_group": "OCO_L15_GE",
+      "status": "TP_PENDING",
+      "note": "MIN(2R, +10%) 減碼 1/2 鎖利並移止損至 BE（持倉 13 股）"
     },
     {
-      "ticker": "CRWD",
-      "reason": "已達當日新增曝險或風險上限"
+      "date": "2026-12-24",
+      "lot_id": "L15",
+      "ticker": "GE",
+      "order_type": "SELL_STP",
+      "action": "硬止損 (SELL STP)",
+      "qty": 13,
+      "trigger": 330.0,
+      "limit_price": null,
+      "sl_price": 330.0,
+      "initial_sl": 330.0,
+      "oco_group": "OCO_L15_GE",
+      "status": "SL_PENDING",
+      "note": "硬止損保護（單筆風險 $259.35）"
     }
   ],
-  "sha256": "3c3eef754d68151d63b911b1253540f0a7818b0b3da053328d5fae58e6fd1c00"
+  "skipped_candidates": [],
+  "sha256": "7d38af0ef266495c6fa82acd8fa98b1c62fcc0cba183c6a575fe640323476324"
 }

@@ -14,5 +14,13 @@
     "sl_moves": 0,
     "fills": 2,
     "nav": 100343.64
+  },
+  "2026-12-23": {
+    "orders_sha256": "3c3eef754d68151d63b911b1253540f0a7818b0b3da053328d5fae58e6fd1c00",
+    "ai_orders_merged": 3,
+    "ai_exits_applied": 0,
+    "sl_moves": 0,
+    "fills": 1,
+    "nav": 100659.49
   }
 }
