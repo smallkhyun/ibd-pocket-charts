@@ -1733,7 +1733,7 @@
 </div>
 
 <script>
-const BUILD_REV = '490-checklist-holidays-ec';
+const BUILD_REV = '491-cal-us-holidays';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -1885,12 +1885,15 @@ window.addEventListener('hashchange', () => {
 });
 document.querySelectorAll('#mNavList button, #dNavList button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
 
-const US_HOLIDAYS = new Set([
-  '2026-01-01', '2026-01-19', '2026-02-16', '2026-04-03', '2026-05-25', '2026-06-19',
-  '2026-07-03', '2026-09-07', '2026-11-26', '2026-12-25',
-  '2027-01-01', '2027-01-18', '2027-02-15', '2027-03-26',
-  '2027-05-31', '2027-06-18', '2027-07-05', '2027-09-06', '2027-11-25', '2027-12-24'
-]);
+const US_HOLIDAY_NAMES = {
+  '2026-01-01': '元旦', '2026-01-19': 'MLK日', '2026-02-16': '總統日', '2026-04-03': '耶穌受難',
+  '2026-05-25': '陣亡將士', '2026-06-19': '六月節', '2026-07-03': '獨立日', '2026-09-07': '勞動節',
+  '2026-11-26': '感恩節', '2026-12-25': '聖誕節',
+  '2027-01-01': '元旦', '2027-01-18': 'MLK日', '2027-02-15': '總統日', '2027-03-26': '耶穌受難',
+  '2027-05-31': '陣亡將士', '2027-06-18': '六月節', '2027-07-05': '獨立日', '2027-09-06': '勞動節',
+  '2027-11-25': '感恩節', '2027-12-24': '聖誕節',
+};
+const US_HOLIDAYS = new Set(Object.keys(US_HOLIDAY_NAMES));
 const CF_LIVE_DEFAULT_URL = 'https://gentle-dust-7421.allen-quotes.workers.dev'; // 公開 repo 不寫死帳號名網址；由瀏覽器本機設定（點擊狀態燈填入）
 const CF_LIVE_INTERVALS = { REGULAR: 3000, PRE: 15000, POST: 30000 }; // 盤中 3 秒｜盤前 15 秒｜盤後 30 秒
 const CF_LIVE_MAX_SYMS = 35; // 單次請求上限 35 檔，嚴防 Cloudflare subrequest 與 Yahoo 限流
@@ -7893,10 +7896,21 @@ function renderCal() {
           ${mp}
         </div>`;
       }
-      if (d.isEmpty) return `<div class="cal-cell flat" style="opacity:${mp?'.92':'.48'};cursor:default;">
-        <span class="mut tnum" style="font-size:11px;">${d.date}</span>
-        ${mp || '<span class="mut tnum" style="font-size:11px;">—</span>'}
-      </div>`;
+      if (d.isEmpty) {
+        const holName = (typeof US_HOLIDAY_NAMES !== 'undefined' && US_HOLIDAY_NAMES[d.full]) || '';
+        if (holName) {
+          return `<div class="cal-cell flat" title="美股休市 · ${holName}" style="opacity:.92;cursor:default;border-color:rgba(148,163,184,0.32);background:rgba(148,163,184,0.08);">
+            <span class="mut tnum" style="font-size:11px;">${d.date}</span>
+            <span style="display:inline-block;font-size:11px;font-weight:800;padding:1px 5px;border-radius:5px;background:rgba(148,163,184,0.20);color:#e2e8f0;border:1px solid rgba(148,163,184,0.38);line-height:1.3;">休市</span>
+            <span style="font-size:10px;color:#94a3b8;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${holName}</span>
+            ${mp}
+          </div>`;
+        }
+        return `<div class="cal-cell flat" style="opacity:${mp?'.92':'.48'};cursor:default;">
+          <span class="mut tnum" style="font-size:11px;">${d.date}</span>
+          ${mp || '<span class="mut tnum" style="font-size:11px;">—</span>'}
+        </div>`;
+      }
       return `<div class="cal-cell ${d.isBase?'flat':(d.diff>=0?'win':'loss')} ${STATE.calSel===d.full?'sel':''}" onclick="STATE.calSel='${d.full}';renderCal();">
         <span class="mut tnum" style="font-size:11px;">${d.date}</span>
         <span class="tnum ${d.isBase?'':(d.diff>=0?'up':'dn')}" style="font-size:11px;font-weight:800;line-height:1.25;">${d.isBase?'起算':(fmtM(d.diff,true)+'<br><span style="font-size:11px;opacity:.9;">'+fmtPct(d.pct)+'</span>')}</span>
