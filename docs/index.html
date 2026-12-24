@@ -1718,7 +1718,7 @@
 </div>
 
 <script>
-const BUILD_REV = '485-checklist-reset-at-close';
+const BUILD_REV = '486-checklist-update-btn';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -2838,6 +2838,7 @@ async function refreshDataChecklist() {
   if (momo) STATE.momoRank = momo;
   if (pa) STATE.posAlerts = pa;
   if (ev) STATE.eventCal = ev;
+  if (typeof fetchCfLiveQuotes === 'function') fetchCfLiveQuotes(true);
   updateHeader();
   renderAll();
   openDataChecklistModal();
@@ -2895,7 +2896,7 @@ function openDataChecklistModal() {
       ${renderRows(ck.planItems)}
     </div>
     <div style="display:flex;justify-content:flex-end;gap:8px;flex-shrink:0;">
-      <button type="button" id="dlgCkRefresh" style="background:#172133;border:1px solid rgba(96,165,250,0.42);color:#93c5fd;border-radius:8px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;">重新檢查</button>
+      <button type="button" id="dlgCkRefresh" style="background:#172133;border:1px solid rgba(96,165,250,0.42);color:#93c5fd;border-radius:8px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;">更新</button>
       <button type="button" id="dlgCkClose" style="border:none;background:#2563eb;color:#ffffff;border-radius:8px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;">關閉</button>
     </div>`;
   ov.appendChild(card);
@@ -2910,9 +2911,9 @@ function openDataChecklistModal() {
   card.querySelector('#dlgCkClose').onclick = close;
   card.querySelector('#dlgCkRefresh').onclick = () => {
     const b = card.querySelector('#dlgCkRefresh');
-    if (b) { b.textContent = '檢查中…'; b.disabled = true; }
+    if (b) { b.textContent = '更新中…'; b.disabled = true; }
     refreshDataChecklist().catch(() => {
-      if (b) { b.textContent = '重新檢查'; b.disabled = false; }
+      if (b) { b.textContent = '更新'; b.disabled = false; }
     });
   };
   ov.onclick = (e) => { if (e.target === ov) close(); };
