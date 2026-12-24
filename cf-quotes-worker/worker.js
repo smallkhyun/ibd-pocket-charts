@@ -83,7 +83,7 @@ export default {
         'User-Agent': 'ibd-pocket-charts-worker',
         'Content-Type': 'application/json',
       };
-      const workflows = ['daily_pipeline.yml'];
+      const workflows = ['daily_engine.yml', 'daily_pipeline.yml'];
       const results = [];
       let anyOk = false;
       for (const wf of workflows) {
@@ -114,7 +114,7 @@ export default {
         JSON.stringify({
           ok: anyOk,
           triggered: results,
-          message: anyOk ? '已啟動後台重算（Daily 07A Pipeline），約需 3–5 分鐘。' : '觸發失敗，請確認 GitHub PAT 權限（Actions: Read and write）。',
+          message: anyOk ? '已啟動後台重算（Daily Engine + 07A Pipeline），約需 10 分鐘。' : '觸發失敗，請確認 GitHub PAT 權限（Actions: Read and write）。',
         }),
         { status: anyOk ? 202 : 502, headers: { ...cors, 'Cache-Control': 'no-store' } }
       );
