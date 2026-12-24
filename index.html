@@ -1664,6 +1664,7 @@
   .momo-modal.single-stock .momo-inline-close { display: inline-flex; }
   .momo-stock-strip { display: none; background: rgba(15,23,42,0.82); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; flex-shrink: 0; }
   .momo-modal.single-stock .momo-stock-strip.show { display: block; }
+  .momo-stock-strip .thead { pointer-events: none; padding-top: 5px; padding-bottom: 5px; font-size: 11px; border-bottom: 1px solid var(--line); background: rgba(9,15,28,0.65); }
   .momo-stock-strip .trow { cursor: default; border-bottom: 0; background: transparent; pointer-events: none; }
   .momo-stock-strip .trow-act { display: none !important; }
   .momo-nav-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 92px; padding: 7px 12px; border-radius: 10px; border: 1px solid rgba(148,163,184,.28); background: rgba(15,23,42,.82); color: #e2e8f0; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
@@ -1794,7 +1795,7 @@
 </div>
 
 <script>
-const BUILD_REV = '537-dedup-modal-ticker';
+const BUILD_REV = '538-modal-strip-thead';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -10022,9 +10023,11 @@ function renderMomoStockStrip(tk) {
   if (!strip) return;
   const sym = String(tk || '').trim().toUpperCase();
   if (!sym) { strip.innerHTML = ''; strip.classList.remove('show'); return; }
+  const spkLbl = STATE.sparkMode === '1D' ? '1D線' : (STATE.sparkMode === '1M' ? '1M線' : '2M線');
+  const stripHead = `<div class="thead"><div class="th-sym-wrap"><span class="th-sym-l"><span>代號</span><span class="th-sort rs12-btn">12M</span><span class="th-sort rs1m-btn">1M</span></span><span class="spark-sw${STATE.sparkMode === '1D' ? ' d1' : ''}">${spkLbl}</span></div><span class="r">現價</span><span class="r">漲跌</span><span class="r">距買點</span></div>`;
   const srcRow = document.querySelector(`#tab-scr .trow[data-sym="${sym}"]`) || document.querySelector(`.trow[data-sym="${sym}"]`);
   if (srcRow) {
-    strip.innerHTML = `<div class="trow">${srcRow.innerHTML}</div>`;
+    strip.innerHTML = `${stripHead}<div class="trow">${srcRow.innerHTML}</div>`;
     strip.classList.add('show');
     return;
   }
@@ -10046,7 +10049,7 @@ function renderMomoStockStrip(tk) {
   const extPx = lq && lq.postPrice > 0 ? lq.postPrice : (lq && lq.prePrice > 0 ? lq.prePrice : null);
   const extChg = lq && lq.postPrice > 0 ? lq.postChgPct : (lq && lq.prePrice > 0 ? lq.preChgPct : null);
   const extLbl = lq && lq.postPrice > 0 ? '盤後' : (lq && lq.prePrice > 0 ? '盤前' : '');
-  strip.innerHTML = `<div class="trow">
+  strip.innerHTML = `${stripHead}<div class="trow">
     <div class="sym-spark-cell">
       <div class="sym-meta">
         <div class="sym">${sym}${rs.rs12 != null ? `<span class="rs-pill m12">${rs.rs12}</span>` : ''}${rs.rs1m != null ? `<span class="rs-pill">${rs.rs1m}</span>` : ''}</div>
