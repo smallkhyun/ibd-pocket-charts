@@ -466,7 +466,7 @@
   .wl-sec-btn:disabled { opacity: 0.3; cursor: not-allowed; pointer-events: none; }
   .wl-sec-box { position: relative; transition: background 0.14s ease, box-shadow 0.14s ease; }
   .wl-sec-box.wl-drop-over { background: rgba(59,130,246,0.14); box-shadow: inset 0 0 0 1.5px #60a5fa; border-radius: 6px; }
-  .trow[data-wl-sec] { -webkit-touch-callout: none; user-select: none; }
+  .trow[data-wl-sec], .trow[data-wl-sec] * { -webkit-touch-callout: none !important; -webkit-user-select: none !important; user-select: none !important; }
   .trow.wl-dragging { opacity: 0.38; }
   .wl-drag-ghost { position: fixed; z-index: 99998; pointer-events: none; background: #111927; border: 1.5px solid #60a5fa; color: #f8fafc; border-radius: 9px; padding: 6px 12px; font-size: 13px; font-weight: 700; box-shadow: 0 12px 28px rgba(0,0,0,0.55); display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
   .wl-drag-ghost .g-hint { font-size: 11px; font-weight: 500; color: #93c5fd; }
@@ -1767,7 +1767,7 @@
 </div>
 
 <script>
-const BUILD_REV = '509-pos2-addons-only';
+const BUILD_REV = '510-wl-longpress-no-callout';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -3563,12 +3563,14 @@ function openWlMoveModal(sym, fromSecId) {
   const old = document.getElementById('uiDlgOverlay');
   if (old) old.remove();
   const ov = document.createElement('div');
+  try { const _sel = window.getSelection && window.getSelection(); if (_sel) _sel.removeAllRanges(); } catch(_) {}
   ov.id = 'uiDlgOverlay';
-  ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(4,9,20,.72);display:flex;align-items:center;justify-content:center;padding:16px;';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(4,9,20,.72);display:flex;align-items:center;justify-content:center;padding:16px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;';
+  ov.addEventListener('contextmenu', e => e.preventDefault());
   const card = document.createElement('div');
   card.setAttribute('role', 'dialog');
   card.setAttribute('aria-modal', 'true');
-  card.style.cssText = 'width:100%;max-width:360px;background:#111927;border:1px solid #263449;border-radius:12px;padding:16px;color:#f8fafc;box-shadow:0 18px 40px rgba(0,0,0,.55);font-family:inherit;';
+  card.style.cssText = 'width:100%;max-width:360px;background:#111927;border:1px solid #263449;border-radius:12px;padding:16px;color:#f8fafc;box-shadow:0 18px 40px rgba(0,0,0,.55);font-family:inherit;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;';
   const title = document.createElement('div');
   title.textContent = `移動 ${sym} 至指定分區`;
   title.style.cssText = 'font-size:15px;font-weight:700;margin-bottom:12px;color:#f8fafc;';
@@ -3670,10 +3672,11 @@ function initWlInteractions() {
     clearTouch();
     touchTimer = setTimeout(() => {
       touchTimer = null;
+      try { const _sel = window.getSelection && window.getSelection(); if (_sel) _sel.removeAllRanges(); } catch(_) {}
       window._wlSuppressClickUntil = Date.now() + 700;
       if (navigator.vibrate) { try { navigator.vibrate(25); } catch(_) {} }
       openWlMoveModal(sym, fromSec);
-    }, 450);
+    }, 380);
   }, { passive: true });
   scroller.addEventListener('touchmove', e => {
     if (!touchTimer || !e.touches.length) return;
