@@ -1,8 +1,8 @@
 {
   "as_of_date": "2026-12-23",
-  "generated_utc": "2026-12-24T06:36:21Z",
+  "generated_utc": "2026-12-24T09:40:56Z",
   "total_positions": 11,
-  "triggered_count": 3,
+  "triggered_count": 2,
   "account_alerts": [],
   "positions": [
     {
@@ -71,7 +71,7 @@
       "recommended_sl": 161.04,
       "free_roll_ready": false,
       "target_3r_price": 173.55,
-      "target_3r_ready": true,
+      "target_3r_ready": false,
       "hold_8w_active": false,
       "time_stop_flag": false,
       "consec_below_21e": 0,
@@ -92,19 +92,8 @@
       "offensive_signal_count": 0,
       "earnings_t1_action": "NONE",
       "earnings_t1_cushion_ok": true,
-      "status": "TRIGGER",
-      "alerts": [
-        {
-          "code": "TRAILING_SL_UP",
-          "level": "ACTION",
-          "msg": "移動止損上移至 $161.04（CHANDELIER_2ATR14，只上移不下移）"
-        },
-        {
-          "code": "TARGET_3R_REACHED",
-          "level": "ACTION",
-          "msg": "浮盈 +3.65R 達 3R（$173.55）：橘／黃燈再賣剩餘 1/2（保留 1/4 尾倉），走 MAX(BE, 2×ATR14)"
-        }
-      ]
+      "status": "PASS",
+      "alerts": []
     },
     {
       "lot_id": "L07",

@@ -16,7 +16,14 @@ TIER_ALIASES = {
     "DARK_GREEN_80_100": "DEEP_80_100",
     "BLUE_80_100": "DEEP_80_100",
 }
-CATCH_UP_TIERS = {"YELLOW_40_60", "GREEN_60_80", "DEEP_80_100"}
+CATCH_UP_TIERS = {"ORANGE_20_40", "YELLOW_40_60", "GREEN_60_80"}
+# Official @ibd-canslim-playbook Catch-Up Mode midpoint guardrails:
+# scale pending nominal cap to 1.2x-1.5x when filled < tier midpoint AND Open Heat < tier heat guardrail.
+CATCH_UP_RULES = {
+    "ORANGE_20_40": {"mid_exp_pct": 30.0, "mid_heat_pct": 2.0, "exp_cap": 0.10, "heat_cap": 0.0075},
+    "YELLOW_40_60": {"mid_exp_pct": 50.0, "mid_heat_pct": 3.0, "exp_cap": 0.15, "heat_cap": 0.0115},
+    "GREEN_60_80":  {"mid_exp_pct": 70.0, "mid_heat_pct": 4.0, "exp_cap": 0.20, "heat_cap": 0.0150},
+}
 CATCH_UP_DAILY_EXP = 0.15
 CATCH_UP_DAILY_HEAT = 0.0115
 HARD_OPEN_HEAT_CAP = 0.065
@@ -34,10 +41,11 @@ def compute_daily_limits(
 ) -> Tuple[float, float, bool]:
     """Return (daily_new_exp_ratio, daily_new_heat_ratio, catch_up_active).
 
-    Catch-Up Mode only activates when:
+    Catch-Up Mode follows @ibd-canslim-playbook:
       - brake_mode == NORMAL_100
-      - tier is YELLOW or higher
-      - cur_exp_pct < 30.0 and cur_heat_pct < 1.5 (auto-throttles back to 1.0x above)
+      - filled exposure < official IBD tier midpoint (Orange <30%, Yellow <50%, Green <70%)
+      - total Open Heat < tier midpoint guardrail (Orange <2.0%, Yellow <3.0%, Green <4.0%)
+      - auto-throttles back to 1.0x once either midpoint is reached
     """
     ck = canonical_tier_key(tier_key)
     base = TIERS[ck]
@@ -46,17 +54,18 @@ def compute_daily_limits(
     mult = 0.5 if brake_mode == "HALF_50" else 1.0
     exp_cap = round(base["daily_new_exp"] * mult, 6)
     heat_cap = round(base["daily_new_heat"] * mult, 6)
+    rule = CATCH_UP_RULES.get(ck)
     catch_up = (
         brake_mode == "NORMAL_100"
-        and ck in CATCH_UP_TIERS
+        and rule is not None
         and cur_exp_pct is not None
         and cur_heat_pct is not None
-        and float(cur_exp_pct) < 30.0
-        and float(cur_heat_pct) < 1.5
+        and float(cur_exp_pct) < rule["mid_exp_pct"]
+        and float(cur_heat_pct) < rule["mid_heat_pct"]
     )
-    if catch_up:
-        exp_cap = max(exp_cap, CATCH_UP_DAILY_EXP)
-        heat_cap = max(heat_cap, CATCH_UP_DAILY_HEAT)
+    if catch_up and rule is not None:
+        exp_cap = max(exp_cap, rule["exp_cap"])
+        heat_cap = max(heat_cap, rule["heat_cap"])
     return exp_cap, heat_cap, catch_up
 
 
@@ -128,7 +137,8 @@ def evaluate_regime(
         ck, brake_mode=brake_mode, cur_exp_pct=cur_exp_pct, cur_heat_pct=cur_heat_pct
     )
     if catch_up:
-        reasons.append(f"啟用 Catch-Up 追進模式（已建倉 {cur_exp_pct:.2f}% < 30%、Open Heat {cur_heat_pct:.2f}% < 1.5%），單日上限放寬至 {eff_daily_exp*100:.2f}% / {eff_daily_heat*100:.2f}%")
+        _r = CATCH_UP_RULES.get(ck, {})
+        reasons.append(f"啟用 Catch-Up 追進模式（已建倉 {cur_exp_pct:.2f}% < {_r.get('mid_exp_pct', 50):.0f}%、Open Heat {cur_heat_pct:.2f}% < {_r.get('mid_heat_pct', 3.0):.1f}%），單日上限放寬至 {eff_daily_exp*100:.2f}% / {eff_daily_heat*100:.2f}%")
 
     return RegimeDecision(
         tier_key=ck,

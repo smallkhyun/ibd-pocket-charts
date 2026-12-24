@@ -17,12 +17,12 @@ class TestPhase2SingleSource(unittest.TestCase):
         self.assertAlmostEqual(heat_r, 0.0115)
 
     def test_catch_up_auto_throttles_at_exposure_or_heat_threshold(self):
-        exp1, heat1, cu1 = compute_daily_limits("YELLOW_40_60", "NORMAL_100", cur_exp_pct=30.0, cur_heat_pct=1.01)
+        exp1, heat1, cu1 = compute_daily_limits("YELLOW_40_60", "NORMAL_100", cur_exp_pct=50.0, cur_heat_pct=1.01)
         self.assertFalse(cu1)
         self.assertAlmostEqual(exp1, 0.10)
         self.assertAlmostEqual(heat1, 0.01)
 
-        exp2, heat2, cu2 = compute_daily_limits("YELLOW_40_60", "NORMAL_100", cur_exp_pct=21.39, cur_heat_pct=1.5)
+        exp2, heat2, cu2 = compute_daily_limits("YELLOW_40_60", "NORMAL_100", cur_exp_pct=21.39, cur_heat_pct=3.0)
         self.assertFalse(cu2)
         self.assertAlmostEqual(exp2, 0.10)
         self.assertAlmostEqual(heat2, 0.01)

@@ -57,7 +57,7 @@
         "sold_qty": 8,
         "entry": 150.78,
         "initial_sl": 143.19,
-        "active_sl": 159.69,
+        "active_sl": 161.04,
         "target": 180.94,
         "earn": "2027-02-10",
         "tag": "2R減半/BE",
@@ -111,7 +111,7 @@
         "initial_sl": 199.52,
         "active_sl": 199.52,
         "target": 254.71,
-        "earn": "2027-02-18",
+        "earn": "2027-02-11",
         "tag": "1/4試單",
         "realized": 0.0,
         "status": "OPEN",
@@ -137,7 +137,7 @@
         "initial_sl": 87.51,
         "active_sl": 87.51,
         "target": 110.76,
-        "earn": "2027-02-20",
+        "earn": "2027-02-23",
         "tag": "1/4試單",
         "realized": 0.0,
         "status": "OPEN",
@@ -163,7 +163,7 @@
         "initial_sl": 184.02,
         "active_sl": 184.02,
         "target": 227.51,
-        "earn": "2027-02-02",
+        "earn": "2027-02-01",
         "tag": "T1 #2 試水倉",
         "realized": 0.0,
         "status": "OPEN",
@@ -189,7 +189,7 @@
         "initial_sl": 208.6,
         "active_sl": 208.6,
         "target": 254.71,
-        "earn": "2027-02-18",
+        "earn": "2027-02-11",
         "tag": "贏家加碼 +30%",
         "realized": 0.0,
         "status": "OPEN",
@@ -241,7 +241,7 @@
         "initial_sl": 284.57,
         "active_sl": 284.57,
         "target": 347.93,
-        "earn": "",
+        "earn": "2027-02-10",
         "tag": "AI新倉",
         "realized": 0.0,
         "status": "OPEN",
@@ -396,14 +396,15 @@
     "tier_label": "黃燈 40%–60% 雙向過渡",
     "brake_mode": "NORMAL_100",
     "effective_risk_pct": 0.0075,
-    "effective_daily_new_exp": 0.1,
-    "effective_daily_new_heat": 0.01,
+    "effective_daily_new_exp": 0.15,
+    "effective_daily_new_heat": 0.0115,
     "max_open_heat_pct": 0.045,
     "max_exposure_pct": 0.6,
     "reasons": [
-      "滿足自動解鎖三條件（淨值 $100,659.49 創高、2 檔 Free Roll、黃燈 40%–60% 雙向過渡），恢復 100% 檔位"
+      "滿足自動解鎖三條件（淨值 $100,659.49 創高、2 檔 Free Roll、黃燈 40%–60% 雙向過渡），恢復 100% 檔位",
+      "啟用 Catch-Up 追進模式（已建倉 33.88% < 50%、Open Heat 1.66% < 3.0%），黃燈單日上限放寬至 12%–15% / <= 1.15%"
     ],
-    "catch_up_active": false,
+    "catch_up_active": true,
     "source": "IBD_OFFICIAL",
     "system_exposure_tier": "60-80%"
   },
@@ -421,8 +422,7 @@
       "ticker": "SHOP",
       "status": "TRIGGER",
       "flags": [
-        "{'code': 'TRAILING_SL_UP', 'level': 'ACTION', 'msg': '移動止損上移至 $161.04（CHANDELIER_2ATR14，只上移不下移）'}",
-        "{'code': 'TARGET_3R_REACHED', 'level': 'ACTION', 'msg': '浮盈 +3.65R 達 3R（$173.55）：橘／黃燈再賣剩餘 1/2（保留 1/4 尾倉），走 MAX(BE, 2×ATR14)'}"
+        "{'code': 'TRAILING_SL_UP', 'level': 'ACTION', 'msg': '移動止損上移至 $161.04（CHANDELIER_2ATR14，只上移不下移）'}"
       ]
     },
     {

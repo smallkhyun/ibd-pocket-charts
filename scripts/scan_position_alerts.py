@@ -232,6 +232,7 @@ def audit_single_position(
     active_sl = float(p.get("active_sl") or init_sl)
     close_px = float(p.get("close") or entry)
     is_fr = bool(p.get("is_free_roll")) or (active_sl >= entry and entry > 0)
+    sold_qty = int(p.get("sold_qty") or 0)
     tag = str(p.get("tag") or "")
 
     ohlc = ch.get("ohlc") or []
@@ -349,18 +350,21 @@ def audit_single_position(
             earnings_t1_action = "EXIT_ALL"
             earnings_t1_cushion_ok = False
 
+    # 3R second trim rule (GOV-07B-v3.3): strictly limited to Green/Deep-Green (1/3 + 1/3 + 1/3).
+    # In Orange/Yellow (or HALF_SIZE 1/2 + 1/2), when sold_qty > 0 or is_free_roll is True,
+    # NEVER trigger TARGET_3R_REACHED second trim — trail remaining shares via 2×ATR(14) Chandelier only.
+    is_half_size_mode = (not is_green_regime) or ("HALF_SIZE" in str(regime_tier).upper())
+    block_3r_double_trim = bool(is_half_size_mode and (sold_qty > 0 or is_fr))
+    emit_target_3r = bool(target_3r_ready and not hold_8w_active and is_green_regime and not block_3r_double_trim)
+
     # Build alerts
     alerts = []
     if free_roll_ready:
         alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%) 門檻（盤前減倉並上移 BE）"})
     if recommended_sl > active_sl and (gain_pct >= 10.0 or hold_8w_active):
         alerts.append({"code": "TRAILING_SL_UP", "level": "ACTION", "msg": f"移動止損上移至 ${recommended_sl:.2f}（{trailing_stop_mode}，只上移不下移）"})
-    if target_3r_ready and not hold_8w_active:
-        _t3_msg = (
-            f"浮盈 +{current_r:.2f}R 達 3R（${target_3r_price:.2f}）：綠／深綠燈再減 1/3（剩餘半數），尾倉走 MAX(BE, 2×ATR14)／50S"
-            if is_green_regime
-            else f"浮盈 +{current_r:.2f}R 達 3R（${target_3r_price:.2f}）：橘／黃燈再賣剩餘 1/2（保留 1/4 尾倉），走 MAX(BE, 2×ATR14)"
-        )
+    if emit_target_3r:
+        _t3_msg = f"浮盈 +{current_r:.2f}R 達 3R（${target_3r_price:.2f}）：綠／深綠燈再減 1/3（剩餘半數），尾倉走 MAX(BE, 2×ATR14)／50S"
         alerts.append({"code": "TARGET_3R_REACHED", "level": "ACTION", "msg": _t3_msg})
     if hold_8w_active:
         alerts.append({"code": "HOLD_8W_ACTIVE", "level": "INFO", "msg": f"15 日內漲幅達 +{max_gain_pct:.1f}% ≥ 20%，啟動 8 週持有（遇出貨／停滯日先賣 1/2，尾倉守 ${super_leader_sl:.2f}）"})
@@ -407,7 +411,7 @@ def audit_single_position(
         "recommended_sl": recommended_sl,
         "free_roll_ready": free_roll_ready,
         "target_3r_price": target_3r_price,
-        "target_3r_ready": target_3r_ready,
+        "target_3r_ready": emit_target_3r,
         "hold_8w_active": hold_8w_active,
         "time_stop_flag": time_stop_flag,
         "consec_below_21e": consec_below_21e,

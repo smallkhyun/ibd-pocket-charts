@@ -8,6 +8,11 @@ Fields per ticker:
   - rev_yoy_q1, rev_yoy_q2     (YoY Revenue growth %, latest 2 quarters)
   - next_earnings_date         (YYYY-MM-DD or null)
   - implied_move_pct           (ATM straddle implied move % on nearest expiry or null)
+  - next_q_est_eps             (next quarter consensus EPS estimate or null)
+  - next_q_est_rev             (next quarter consensus Revenue estimate or null)
+  - guidance_summary           (forward guidance summary string or null)
+  - future_catalysts           (array[string] of upcoming catalysts)
+  - one_time_notes             (non-recurring / clinical-stage / accounting notes or null)
 """
 from __future__ import annotations
 
@@ -23,6 +28,15 @@ WC_PATH = REPO / "data/watchlist_charts.json"
 ORD_PATH = REPO / "data/orders_active.json"
 SNAP_PATH = REPO / "data/snapshot.json"
 TML_PATH = REPO / "data/tml_watchlist.json"
+POOL_CHARTS_DIR = REPO / "data/pool_charts"
+PRIORITY_EXTRA_TICKERS = ("CHYM", "QLYS", "PAYS", "DLTR")
+FORWARD_FIELDS = (
+    "next_q_est_eps",
+    "next_q_est_rev",
+    "guidance_summary",
+    "future_catalysts",
+    "one_time_notes",
+)
 OUT_PATHS = [REPO / "data/fundamentals.json", REPO / "docs/data/fundamentals.json"]
 
 
@@ -238,6 +252,16 @@ def load_tickers() -> list[str]:
             tk = it.get("ticker") or it.get("symbol")
             if tk:
                 syms.add(str(tk).upper().strip())
+    for tk in PRIORITY_EXTRA_TICKERS:
+        shard_path = POOL_CHARTS_DIR / f"{tk[0]}.json"
+        if shard_path.exists():
+            try:
+                shard_data = json.loads(shard_path.read_text(encoding="utf-8")).get("charts") or {}
+                if tk in shard_data:
+                    syms.add(tk)
+            except Exception:
+                pass
+        syms.add(tk)
     return sorted(s for s in syms if s)
 
 
@@ -253,9 +277,17 @@ def main() -> None:
         print("No tickers found in watchlist_charts.json.", file=sys.stderr)
         sys.exit(1)
 
+    prev_tickers: dict[str, dict] = {}
+    if OUT_PATHS[0].exists():
+        try:
+            prev_tickers = json.loads(OUT_PATHS[0].read_text(encoding="utf-8")).get("tickers") or {}
+        except Exception:
+            prev_tickers = {}
+
     out_data: dict[str, dict] = {}
     ok_count = 0
     for i, sym in enumerate(tickers, 1):
+        prev_rec = prev_tickers.get(sym) or {}
         rec = {
             "eps_latest": None,
             "eps_yoy_q1": None,
@@ -266,6 +298,11 @@ def main() -> None:
             "earnings_dates": [],
             "t5_blackout": False,
             "implied_move_pct": None,
+            "next_q_est_eps": prev_rec.get("next_q_est_eps"),
+            "next_q_est_rev": prev_rec.get("next_q_est_rev"),
+            "guidance_summary": prev_rec.get("guidance_summary"),
+            "future_catalysts": list(prev_rec.get("future_catalysts") or []),
+            "one_time_notes": prev_rec.get("one_time_notes"),
         }
         try:
             t = yf.Ticker(sym)
@@ -330,6 +367,11 @@ def main() -> None:
                             "earnings_dates": hist,
                             "t5_blackout": False,
                             "implied_move_pct": None,
+                            "next_q_est_eps": (prev_tickers.get(sym) or {}).get("next_q_est_eps"),
+                            "next_q_est_rev": (prev_tickers.get(sym) or {}).get("next_q_est_rev"),
+                            "guidance_summary": (prev_tickers.get(sym) or {}).get("guidance_summary"),
+                            "future_catalysts": list((prev_tickers.get(sym) or {}).get("future_catalysts") or []),
+                            "one_time_notes": (prev_tickers.get(sym) or {}).get("one_time_notes"),
                         }
                 except Exception:
                     pass
