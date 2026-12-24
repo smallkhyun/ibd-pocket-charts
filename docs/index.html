@@ -626,9 +626,11 @@
   .ma-leg-btn { cursor: pointer; user-select: none; -webkit-user-select: none; transition: opacity .15s; padding: 0 2px; border-radius: 3px; }
   .ma-leg-btn:hover { background: rgba(148,163,184,0.12); }
   .ma-leg-btn.off { opacity: 0.35; text-decoration: line-through; }
-  .ch-micro-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 2px 10px 5px; font-size: 10.5px; color: #94a3b8; }
+  .v2-tv-hud-row { position: absolute; top: 6px; left: 6px; right: 64px; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; pointer-events: none; }
+  .v2-tv-hud-row .v2-tv-hud { position: static; max-width: none; }
+  .ch-micro-row { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 0; font-size: 10.5px; color: #94a3b8; pointer-events: none; }
   @media (max-width: 859px) { .ch-micro-row, #ma200Btn, #legMa200, #legRsDots { display: none !important; } }
-  .ch-micro-tag { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: 4px; background: rgba(148,163,184,0.10); border: 1px solid rgba(148,163,184,0.20); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ch-micro-tag { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 5px; background: rgba(9,15,28,0.84); border: 1px solid rgba(148,163,184,0.22); font-variant-numeric: tabular-nums; white-space: nowrap; backdrop-filter: blur(4px); }
   .tv-dual-split { flex: 0 0 10px; height: 10px; display: flex; align-items: center; justify-content: center; cursor: row-resize; touch-action: none; user-select: none; -webkit-user-select: none; z-index: 8; }
   .tv-dual-split span { width: 54px; height: 4px; border-radius: 999px; background: rgba(148,163,184,0.40); transition: background .15s, width .15s; }
   .tv-dual-split:hover span, .tv-dual-split.dragging span { width: 78px; background: #60a5fa; }
@@ -1766,7 +1768,7 @@
 </div>
 
 <script>
-const BUILD_REV = '518-atrx-fixed-m4-10';
+const BUILD_REV = '519-ma200-micro-hud';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -1779,7 +1781,7 @@ const STATE = {
   showEma9: true,
   showEma21: true,
   showSma50: true,
-  showMa200: false,
+  showMa200: (typeof window !== 'undefined' && window.innerWidth >= 860),
   showPattern: true,
   posFilt: 'all',
   posView: 'lot',
@@ -4344,7 +4346,7 @@ function renderScr() {
         const dailyWrapHtml = `<div class="tv-wrap">
           <div class="tv-canvas" id="tvCanvas"></div>
           <div class="v2-tv-earn-layer" id="earnLayer"></div>
-          <div class="v2-tv-hud" id="tvHud"></div>
+          <div class="v2-tv-hud-row"><div class="v2-tv-hud" id="tvHud"></div><div class="ch-micro-row" id="chMicroRow" style="display:none;"></div></div>
           <div class="v2-tv-line-tag bp" id="bpTag">買點</div>
           <div class="v2-tv-line-tag addbp" id="addBpTag">加買點</div>
           <div class="v2-tv-line-tag sl" id="slTag">-7.0%</div>
@@ -4366,7 +4368,7 @@ function renderScr() {
           <span style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0;">
             <button type="button" class="zoom-btn desk-dual-only${STATE.dualChart!==false?' active':''}" id="dualBtn" onclick="toggleDualChart()" title="切換上下雙圖（上：1Y週線／下：日K 6M）" style="${STATE.dualChart!==false?'color:#38d39f;border-color:rgba(56,211,159,.55);background:rgba(56,211,159,.12);':''}">雙圖</button>
             <button type="button" class="zoom-btn${STATE.showAtrx!==false?' active':''}" id="atrxBtn" onclick="toggleAtrx()" style="${STATE.showAtrx!==false?'color:#60a5fa;border-color:rgba(96,165,250,.55);background:rgba(96,165,250,.14);':''}">ATRX</button>
-            <button type="button" class="zoom-btn${STATE.showMa200!==false?' active':''}" id="ma200Btn" onclick="toggleMa200()" title="顯示/隱藏 200S" style="${STATE.showMa200!==false?'color:#cbd5e1;border-color:rgba(148,163,184,.55);background:rgba(148,163,184,.14);':''}">200S</button>
+            <button type="button" class="zoom-btn${STATE.showMa200!==false?' active':''}" id="ma200Btn" onclick="toggleMa200()" title="顯示/隱藏 200S/40W" style="${STATE.showMa200!==false?'color:#cbd5e1;border-color:rgba(148,163,184,.55);background:rgba(148,163,184,.14);':''}">200S/40W</button>
             <button type="button" class="zoom-btn${STATE.showPattern!==false?' active':''}" id="patBtn" onclick="togglePattern()" style="${STATE.showPattern!==false?'color:#92c183;border-color:rgba(146,193,131,.55);background:rgba(146,193,131,.12);':''}">型態</button>
             <button type="button" class="zoom-btn" onclick="toggleZoom()" id="zoomBtn">放大</button>
           </span>
@@ -4376,7 +4378,7 @@ function renderScr() {
             <span id="legEma9" class="ma-leg-btn${STATE.showEma9===false?' off':''}" style="color:#22d3ee" onclick="toggleMaLine('showEma9','legEma9')" title="點擊顯示/隱藏 9E">— 9E</span>
             <span id="legEma21" class="ma-leg-btn${STATE.showEma21===false?' off':''}" style="color:#a78bfa" onclick="toggleMaLine('showEma21','legEma21')" title="點擊顯示/隱藏 21E">— 21E</span>
             <span id="legSma50" class="ma-leg-btn${STATE.showSma50===false?' off':''}" style="color:#f59e0b" onclick="toggleMaLine('showSma50','legSma50')" title="點擊顯示/隱藏 50S / 10W">— ${isDualDesk ? '50S / 10W' : '50S'}</span>
-            <span id="legMa200" class="ma-leg-btn${STATE.showMa200===false?' off':''}" style="color:#94a3b8" onclick="toggleMa200()" title="點擊顯示/隱藏 200S">— 200S</span>
+            <span id="legMa200" class="ma-leg-btn${STATE.showMa200===false?' off':''}" style="color:#94a3b8" onclick="toggleMa200()" title="點擊顯示/隱藏 200S/40W">— 200S/40W</span>
             <span id="legRs" class="ma-leg-btn${STATE.showRs===false?' off':''}" style="color:#2563eb" onclick="toggleMaLine('showRs','legRs')" title="點擊顯示/隱藏 RS 線">— RS</span>
             <span id="legRsDots" style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#cbd5e1;white-space:nowrap;margin-left:2px;"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:rgba(52,211,153,0.9);"></span>RSNH <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:rgba(244,114,182,0.9);margin-left:3px;"></span>RSNHBP</span>
           </div>
@@ -4389,7 +4391,7 @@ function renderScr() {
                  <button class="tf ${STATE.tf==='1Y'?'active':''}" onclick="setScrTf('1Y');">1Y週</button>`}
           </div>
         </div>
-        <div class="ch-micro-row" id="chMicroRow" style="display:none;"></div>
+
         ${isDualDesk
           ? `<div class="tv-dual-host" id="tvDualHost" style="--dual-top-pct:${STATE.dualSplitPct||40}%;">
               <div class="tv-wk-wrap" id="tvWkWrap">
@@ -5833,7 +5835,7 @@ function mountTv() {
     }
     if (mTags.length) {
       microEl.innerHTML = mTags.join('');
-      microEl.style.display = 'flex';
+      microEl.style.display = 'inline-flex';
     } else {
       microEl.style.display = 'none';
     }
