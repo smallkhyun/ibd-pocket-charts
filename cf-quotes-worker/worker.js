@@ -4,7 +4,7 @@ export default {
   async fetch(request, env, ctx) {
     const cors = {
       'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, OPTIONS',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type',
       'Access-Control-Expose-Headers': 'X-Cache',
       'Content-Type': 'application/json; charset=utf-8',
@@ -14,6 +14,111 @@ export default {
     }
 
     const url = new URL(request.url);
+
+    // ── GitHub Actions workflow_dispatch proxy (Secret: GH_DISPATCH_TOKEN) ──
+    const GH_OWNER = 'smallkhyun';
+    const GH_REPO = 'ibd-pocket-charts';
+    if (url.pathname === '/update-status') {
+      try {
+        const ghHeaders = {
+          'Accept': 'application/vnd.github+json',
+          'User-Agent': 'ibd-pocket-charts-worker',
+        };
+        if (env && env.GH_DISPATCH_TOKEN) {
+          ghHeaders['Authorization'] = `Bearer ${env.GH_DISPATCH_TOKEN}`;
+        }
+        const r = await fetch(
+          `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/actions/runs?per_page=5`,
+          { headers: ghHeaders }
+        );
+        if (!r.ok) {
+          return new Response(JSON.stringify({ ok: false, status: r.status }), { status: r.status, headers: cors });
+        }
+        const j = await r.json();
+        const runs = (j.workflow_runs || []).map(w => ({
+          name: w.name,
+          status: w.status,
+          conclusion: w.conclusion,
+          created_at: w.created_at,
+          updated_at: w.updated_at,
+          html_url: w.html_url,
+        }));
+        return new Response(JSON.stringify({ ok: true, runs }), {
+          headers: { ...cors, 'Cache-Control': 'no-store' },
+        });
+      } catch (err) {
+        return new Response(JSON.stringify({ ok: false, error: 'fetch_failed' }), { status: 502, headers: cors });
+      }
+    }
+
+    if (url.pathname === '/trigger-update') {
+      if (request.method !== 'POST') {
+        return new Response(JSON.stringify({ ok: false, error: 'method_not_allowed' }), { status: 405, headers: cors });
+      }
+      const token = env && env.GH_DISPATCH_TOKEN ? String(env.GH_DISPATCH_TOKEN).trim() : '';
+      if (!token) {
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            error: 'missing_token',
+            message: '尚未設定 Cloudflare Secret：GH_DISPATCH_TOKEN',
+          }),
+          { status: 503, headers: { ...cors, 'Cache-Control': 'no-store' } }
+        );
+      }
+
+      // Edge cooldown guard (180s) to prevent accidental spam clicks
+      const cdCache = caches.default;
+      const cdKey = new Request(`${url.origin}/__cd_trigger_update`);
+      if (await cdCache.match(cdKey)) {
+        return new Response(
+          JSON.stringify({ ok: true, cooldown: true, message: '後台更新剛啟動，請等候 3–5 分鐘完成。' }),
+          { status: 202, headers: { ...cors, 'Cache-Control': 'no-store' } }
+        );
+      }
+
+      const ghHeaders = {
+        'Accept': 'application/vnd.github+json',
+        'Authorization': `Bearer ${token}`,
+        'User-Agent': 'ibd-pocket-charts-worker',
+        'Content-Type': 'application/json',
+      };
+      const workflows = ['daily_pipeline.yml'];
+      const results = [];
+      let anyOk = false;
+      for (const wf of workflows) {
+        try {
+          const r = await fetch(
+            `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/actions/workflows/${wf}/dispatches`,
+            {
+              method: 'POST',
+              headers: ghHeaders,
+              body: JSON.stringify({ ref: 'main' }),
+            }
+          );
+          if (r.status === 204 || r.ok) {
+            anyOk = true;
+            results.push({ workflow: wf, ok: true, status: r.status });
+          } else {
+            results.push({ workflow: wf, ok: false, status: r.status });
+          }
+        } catch (_) {
+          results.push({ workflow: wf, ok: false, status: 502 });
+        }
+      }
+      if (anyOk) {
+        const cdResp = new Response('1', { headers: { 'Cache-Control': 'public, max-age=180, s-maxage=180' } });
+        ctx.waitUntil(cdCache.put(cdKey, cdResp));
+      }
+      return new Response(
+        JSON.stringify({
+          ok: anyOk,
+          triggered: results,
+          message: anyOk ? '已啟動後台重算（Daily 07A Pipeline），約需 3–5 分鐘。' : '觸發失敗，請確認 GitHub PAT 權限（Actions: Read and write）。',
+        }),
+        { status: anyOk ? 202 : 502, headers: { ...cors, 'Cache-Control': 'no-store' } }
+      );
+    }
     const raw = url.searchParams.get('symbols') || '';
     const syms = Array.from(
       new Set(

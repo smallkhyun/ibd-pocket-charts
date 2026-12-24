@@ -1718,7 +1718,7 @@
 </div>
 
 <script>
-const BUILD_REV = '486-checklist-update-btn';
+const BUILD_REV = '487-worker-trigger-update';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -2841,7 +2841,19 @@ async function refreshDataChecklist() {
   if (typeof fetchCfLiveQuotes === 'function') fetchCfLiveQuotes(true);
   updateHeader();
   renderAll();
-  openDataChecklistModal();
+  return getWebsiteDataChecklist();
+}
+async function triggerBackendDataUpdate() {
+  const base = (typeof CF_LIVE_DEFAULT_URL !== 'undefined' && CF_LIVE_DEFAULT_URL) ? String(CF_LIVE_DEFAULT_URL).replace(/\/+$/, '') : '';
+  if (!base) return { ok: false, message: '未設定 Cloudflare Worker 網址' };
+  try {
+    const r = await fetch(`${base}/trigger-update`, { method: 'POST', cache: 'no-store' });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok || r.status === 202) return { ok: true, cooldown: !!j.cooldown, message: j.message || '已啟動後台重算，約需 3–5 分鐘。' };
+    return { ok: false, error: j.error || '', message: j.message || `觸發失敗（HTTP ${r.status}）` };
+  } catch (_) {
+    return { ok: false, message: '無法連線至 Cloudflare Worker' };
+  }
 }
 function openDataChecklistModal() {
   const ck = getWebsiteDataChecklist();
@@ -2895,6 +2907,7 @@ function openDataChecklistModal() {
       </div>
       ${renderRows(ck.planItems)}
     </div>
+    <div id="dlgCkStatus" style="display:none;font-size:11.5px;line-height:1.45;margin-bottom:8px;padding:6px 9px;border-radius:8px;background:rgba(96,165,250,.10);border:1px solid rgba(96,165,250,.28);color:#93c5fd;flex-shrink:0;"></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;flex-shrink:0;">
       <button type="button" id="dlgCkRefresh" style="background:#172133;border:1px solid rgba(96,165,250,0.42);color:#93c5fd;border-radius:8px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;">更新</button>
       <button type="button" id="dlgCkClose" style="border:none;background:#2563eb;color:#ffffff;border-radius:8px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;">關閉</button>
@@ -2909,12 +2922,39 @@ function openDataChecklistModal() {
   };
   const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
   card.querySelector('#dlgCkClose').onclick = close;
-  card.querySelector('#dlgCkRefresh').onclick = () => {
+  card.querySelector('#dlgCkRefresh').onclick = async () => {
     const b = card.querySelector('#dlgCkRefresh');
+    const st = card.querySelector('#dlgCkStatus');
+    const showMsg = (txt, isErr) => {
+      if (!st) return;
+      st.style.display = 'block';
+      st.style.color = isErr ? '#fca5a5' : '#93c5fd';
+      st.style.background = isErr ? 'rgba(239,68,68,.12)' : 'rgba(96,165,250,.10)';
+      st.style.borderColor = isErr ? 'rgba(239,68,68,.35)' : 'rgba(96,165,250,.28)';
+      st.textContent = txt;
+    };
     if (b) { b.textContent = '更新中…'; b.disabled = true; }
-    refreshDataChecklist().catch(() => {
+    try {
+      const ckNow = await refreshDataChecklist();
+      if (ckNow && ckNow.allOk) {
+        openDataChecklistModal();
+        return;
+      }
+      if (b) b.textContent = '啟動後台…';
+      const res = await triggerBackendDataUpdate();
+      openDataChecklistModal();
+      const st2 = document.getElementById('dlgCkStatus');
+      if (st2) {
+        st2.style.display = 'block';
+        st2.style.color = res.ok ? '#38d39f' : '#fca5a5';
+        st2.style.background = res.ok ? 'rgba(56,211,159,.12)' : 'rgba(239,68,68,.12)';
+        st2.style.borderColor = res.ok ? 'rgba(56,211,159,.35)' : 'rgba(239,68,68,.35)';
+        st2.textContent = res.message || (res.ok ? '已啟動後台重算' : '觸發失敗');
+      }
+    } catch (_) {
+      showMsg('更新失敗，請稍後再試', true);
       if (b) { b.textContent = '更新'; b.disabled = false; }
-    });
+    }
   };
   ov.onclick = (e) => { if (e.target === ov) close(); };
   document.addEventListener('keydown', onKey);
