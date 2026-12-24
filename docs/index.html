@@ -1751,7 +1751,6 @@
     <!-- Desktop Topbar -->
     <header class="d-top">
       <h1 id="dTitle">選股雷達</h1>
-      <span class="meta tnum" id="dMeta" onclick="openDataChecklistModal()" style="cursor:pointer;" title="點擊查看各頁面資料更新 Checklist">—</span>
     </header>
 
     <div class="wrap">
@@ -1767,7 +1766,7 @@
 </div>
 
 <script>
-const BUILD_REV = '515-chart-align-polish';
+const BUILD_REV = '516-desktop-hide-dmeta';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -3159,10 +3158,6 @@ function updateHeader() {
     }
   }
   refreshLiveStatus(false);
-  const nextPlan = (STATE.orders && STATE.orders.next_trade_date) ? STATE.orders.next_trade_date.slice(5).replace('-', '/') : '—';
-  document.getElementById('dMeta').textContent = ck.allOk
-    ? `數據 ${ck.dataTargetDate || '—'} · 閘門 ☑️ · 盤前 ${ck.planTargetDate || '—'}`
-    : `數據 ${fmtMd(ck.dataTargetDate)} (${ck.dataDone}/${ck.dataTotal}) · 閘門 (${ck.gateDone}/${ck.gateTotal}) · 盤前 ${fmtMd(ck.planTargetDate)} (${ck.planDone}/${ck.planTotal})`;
   document.getElementById('dCntScr').textContent = ((STATE.wc && STATE.wc.ibd_2w) || []).length;
   document.getElementById('dCntPos').textContent = new Set((pf.open_positions||[]).map(p=>p.ticker)).size;
   document.getElementById('dCntOrd').textContent = ((STATE.orders && STATE.orders.orders) || []).length;
