@@ -1786,7 +1786,7 @@
 </div>
 
 <script>
-const BUILD_REV = '525-fix-tdz-mounttv';
+const BUILD_REV = '526-real-ind4-tags';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -3236,22 +3236,62 @@ function earnBadgeHtml(earnStr) {
 }
 const POOL_SEC_ZH = {
   'Information Technology':'科技軟體', 'Technology':'科技軟體', 'Health Care':'生技醫療', 'Healthcare':'生技醫療',
-  'Financials':'金融服務', 'Financial':'金融服務', 'Industrials':'工業製造', 'Consumer Discretionary':'非必消費',
-  'Consumer Cyclical':'非必消費', 'Consumer Staples':'必需消費', 'Consumer Defensive':'必需消費',
+  'Financials':'金融服務', 'Financial':'金融服務', 'Industrials':'工業製造', 'Industrial':'工業製造',
+  'Consumer Discretionary':'非必消費', 'Consumer Cyclical':'非必消費', 'Consumer Staples':'必需消費', 'Consumer Defensive':'必需消費',
   'Communication Services':'通訊服務', 'Energy':'能源產業', 'Materials':'原物料業', 'Basic Materials':'原物料業',
-  'Utilities':'公用事業', 'Real Estate':'房地產業', 'Watchlist':'成長領袖', 'ExternalList':'成長領袖', 'Other':'美股成長',
+  'Utilities':'公用事業', 'Real Estate':'房地產業', 'REITs':'不動產託',
+  'AI Compute Serv.':'AI算力', 'AI Network':'AI網通', 'Ad Tech':'廣告科技', 'Aerospace':'航太國防', 'Apparel':'服飾零售',
+  'Auto Retail & Aftermarket':'汽車零售', 'Bank':'銀行金融', 'Beauty':'美妝消費', 'Big-Box Retail':'大型零售', 'Building Product':'建材製品',
+  'Car Maker':'汽車製造', 'Car Parts':'汽車零組', 'Chemical':'化工材料', 'China':'中概網路', 'Coal':'煤炭能源',
+  'CommTech':'通訊科技', 'Commercial Biotech':'商業生技', 'Construction & Materials':'營建材料', 'Consumer Finance':'消費金融',
+  'Crypto':'加密金融', 'Cyber Security':'資安防禦', 'Data Center Eng.':'機房工程', 'Data Center Equip':'機房設備', 'Drone':'無人機業',
+  'E-commerce':'電子商務', 'EMS ODM':'電子代工', 'ETF':'指數ETF', 'Education':'教育服務', 'Electric Utility':'公用電力',
+  'Electronic':'電子零組', 'Energy Service':'能源服務', 'Energy Transport':'能源儲運', 'Entertainment':'影視娛樂', 'Equipment Lease':'設備租賃',
+  'FANGMAN':'科技巨頭', 'FinTech Lending':'金融借貸', 'FinTech Neobank':'數位銀行', 'FinTech Pay':'金融支付', 'Food':'食品飲料',
+  'Freight':'貨運物流', 'Gambling':'博弈娛樂', 'Game':'遊戲娛樂', 'Genomics & Tools':'基因生技', 'Healthcare Distributors':'醫療通路',
+  'Home Furniture':'居家家具', 'Home Improvement':'居家修繕', 'Homebuilder':'住宅建商', 'Hotel':'連鎖飯店', 'IT Consulting':'資訊顧問',
+  'IT Hardware':'資訊硬體', 'IT Software':'企業軟體', 'IT Storage':'資料儲存', 'Insurance':'保險金融', 'Internet Infrastructure':'網際基礎',
+  'Invest Bank':'投資銀行', 'Large-Cap Pharma':'大型製藥', 'Leisure':'休閒娛樂', 'Machinery':'機械設備', 'Managed Care':'醫療保險',
+  'MedTech / Devices':'醫療器材', 'Media':'媒體出版', 'Molecular Diagnostics':'分子檢測', 'Net Media':'網路媒體', 'Nuclear':'核能電力',
+  'Precious Metal':'貴金屬礦', 'Quantum computing':'量子運算', 'Restaurant':'連鎖餐飲', 'Retail':'零售百貨', 'S-Cap Biotech':'小型生技',
+  'SaaS':'雲端軟體', 'SaaS Comm':'通訊軟體', 'SaaS Design':'設計軟體', 'SaaS Dev':'開發軟體', 'SaaS Health':'醫療軟體', 'SaaS-SCap':'小型軟體',
+  'Semi Sub Sys':'半導子系', 'Semi-Equip':'半導設備', 'Semi-Fab':'晶圓製造', 'Semi. AI Compute':'AI半導體', 'Semi. Analog':'類比晶片',
+  'Semi. EDA':'晶片設計', 'Server & Component':'伺服器業', 'Shipping':'海運物流', 'Social Media':'社群媒體', 'Solar':'太陽能業',
+  'Space':'太空科技', 'Steel':'鋼鐵金屬', 'Travel':'旅遊觀光', 'TravelTech':'旅遊科技', 'Weapon':'國防軍工',
 };
+const SYM_IND_ZH = {
+  ADP:'人資軟體', AERO:'航空客運', ALKS:'神經製藥', ALRM:'智慧安防', AMPL:'數據分析', AMX:'電信通訊', ANT:'數位媒體', APPN:'低碼軟體',
+  ARGX:'免疫生技', ATEX:'專網通訊', AXGN:'神經醫材', AZTA:'生技設備', BBIO:'罕病生技', CDW:'資訊通路', CME:'期貨交易', CRAI:'商業顧問',
+  CTAS:'企業服務', CVCO:'預製住宅', CVLT:'資料備份', DLTR:'平價零售', DPZ:'連鎖餐飲', EQIX:'資料中心', ETON:'罕病製藥', EXPO:'工程顧問',
+  EXTR:'企業網通', FFIV:'網通資安', FTDR:'居家保固', FUJIY:'影像醫療', GCT:'跨境電商', GDYN:'數位顧問', GH:'基因檢測', HAS:'玩具娛樂',
+  HQY:'醫療金融', HSIC:'醫療通路', ICLR:'臨床研究', IDXX:'動物醫療', IHG:'連鎖飯店', IQMX:'資訊軟體', KRYS:'基因治療', LIN:'工業氣體',
+  LION:'影視娛樂', LIVN:'醫療器材', NTCT:'網通監控', ONC:'腫瘤生技', ORKA:'免疫生技', OSPN:'資安驗證', PAYS:'金融支付', PGNY:'生育醫療',
+  PLMR:'財產保險', PRVA:'醫療服務', QLYS:'雲端資安', QNST:'數位行銷', RDWR:'網通資安', REGN:'生物製藥', RELX:'資訊數據', RGLD:'黃金權利',
+  RLAY:'精準生技', RPRX:'生技權利', SBLK:'散裝航運', SIBN:'骨科醫材', TENB:'資安防護', UFPT:'醫材製造', VCEL:'再生醫學', VCTR:'資產管理',
+  VRSK:'風險數據', VRSN:'網域服務', WING:'連鎖餐飲', WTW:'保險經紀', WWD:'航太控制', XEL:'公用電力', XSW:'軟體ETF', ZS:'雲端資安',
+};
+const _GENERIC_SEC = new Set(['', 'Watchlist', 'ExternalList', 'Other', 'Holding', 'Order', '成長領袖', '美股成長']);
 function lookupZhInd4(sym, rawSecOrTheme) {
+  const u = String(sym || '').toUpperCase().trim();
   const wc = STATE.wc || {};
-  const hit = (wc.ibd_2w || []).find(r => r.ticker === sym) || (wc.t1 || []).find(r => r.ticker === sym);
+  const hit = (wc.t1 || []).find(r => r.ticker === u) || (wc.ibd_2w || []).find(r => r.ticker === u);
   if (hit && (hit.sector || hit.company)) {
     const s = String(hit.sector || hit.company).replace(/\s+/g, '');
-    if (/[\u4e00-\u9fff]/.test(s)) return s.slice(0, 4);
+    if (/[\u4e00-\u9fff]/.test(s) && !_GENERIC_SEC.has(s)) return s.slice(0, 4);
   }
   const raw = String(rawSecOrTheme || '').trim();
-  if (POOL_SEC_ZH[raw]) return POOL_SEC_ZH[raw];
-  const zh = raw.replace(/\s+/g, '');
-  if (/[\u4e00-\u9fff]/.test(zh)) return zh.slice(0, 4);
+  if (raw && !_GENERIC_SEC.has(raw)) {
+    if (POOL_SEC_ZH[raw]) return POOL_SEC_ZH[raw];
+    const zh = raw.replace(/\s+/g, '');
+    if (/[\u4e00-\u9fff]/.test(zh)) return zh.slice(0, 4);
+  }
+  if (u && SYM_IND_ZH[u]) return SYM_IND_ZH[u];
+  const pd = STATE.poolData && Array.isArray(STATE.poolData.candidates) ? STATE.poolData.candidates.find(r => r.symbol === u) : null;
+  if (pd && pd.sector && !_GENERIC_SEC.has(pd.sector)) {
+    if (POOL_SEC_ZH[pd.sector]) return POOL_SEC_ZH[pd.sector];
+    const zh = String(pd.sector).replace(/\s+/g, '');
+    if (/[\u4e00-\u9fff]/.test(zh)) return zh.slice(0, 4);
+  }
   return '美股成長';
 }
 function getCustomWl() {

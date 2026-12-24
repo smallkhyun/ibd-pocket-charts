@@ -291,9 +291,12 @@ def _load_pool(extra_syms: set[str]) -> tuple[list[dict], set[str]]:
             fp = json.loads(FINTASTIC_POOL_PATH.read_text(encoding="utf-8"))
             for it in (fp.get("items") or []):
                 sym = str(it.get("symbol") or "").upper().strip()
-                cat = str(it.get("category") or "").strip() or "ExternalList"
+                cat = str(it.get("category") or "").strip()
                 if sym:
-                    priority.setdefault(sym, cat)
+                    if cat and priority.get(sym) in (None, "", "Watchlist", "Order", "Holding", "ExternalList", "Other"):
+                        priority[sym] = cat
+                    else:
+                        priority.setdefault(sym, cat or "ExternalList")
         except Exception as e:
             print(f'[WARN] run_screener_pool priority read failed: {e}', file=sys.stderr)
     for sym in extra_syms:
