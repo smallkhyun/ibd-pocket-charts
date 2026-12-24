@@ -1,4 +1,4 @@
-const CACHE_TTL_SEC = 3;
+const CACHE_TTL_SEC = 15;
 
 export default {
   async fetch(request, env, ctx) {
@@ -127,7 +127,7 @@ export default {
           .map(s => s.trim().toUpperCase())
           .filter(Boolean)
       )
-    ).slice(0, 40);
+    ).slice(0, 12);
 
     if (!syms.length) {
       return new Response(JSON.stringify({ quotes: {} }), { headers: cors });
@@ -165,7 +165,7 @@ export default {
     await Promise.all(
       syms.map(async sym => {
         try {
-          const qs = `${encodeURIComponent(sym)}?range=1d&interval=1m&includePrePost=true`;
+          const qs = `${encodeURIComponent(sym)}?range=1d&interval=5m&includePrePost=true`;
           const fetchOpts = {
             headers: { 'User-Agent': 'Mozilla/5.0' },
             signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(4500) : undefined,
