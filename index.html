@@ -1305,10 +1305,13 @@
     display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; overflow: hidden;
   }
   .pos2-fix-tk-row { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .pos2-fix-right {
+    display: flex; flex-direction: column; align-items: flex-end; justify-content: center;
+    gap: 2px; flex-shrink: 0;
+  }
   .pos2-fix-px {
-    display: flex; align-items: center; justify-content: flex-end; flex-shrink: 0;
     font-size: 12px; font-weight: 600; color: #e2e8f0; font-variant-numeric: tabular-nums;
-    line-height: 1.2; text-align: right; white-space: nowrap;
+    line-height: 1.15; text-align: right; white-space: nowrap;
   }
   .pos2-fix-chg { font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; white-space: nowrap; }
   .pos2-scroll {
@@ -1777,7 +1780,7 @@
 </div>
 
 <script>
-const BUILD_REV = '506-pos2-fix-fr-overlap';
+const BUILD_REV = '507-pos2-chg-under-price';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -7746,9 +7749,12 @@ function renderPos() {
         <div class="pos2-fix-wrap">
           <div class="pos2-fix-left">
             <span class="pos2-fix-tk-row"><span class="pos2-tk">${x.ticker}</span>${subBadge}</span>
-            <span class="pos2-sub" style="margin-top:0;gap:4px;"><span>${x.sub}</span>${chgHtml}</span>
+            <span class="pos2-sub" style="margin-top:0;">${x.sub}</span>
           </div>
-          <span class="pos2-fix-px">$${dispPx.toFixed(2)}</span>
+          <div class="pos2-fix-right">
+            <span class="pos2-fix-px">$${dispPx.toFixed(2)}</span>
+            ${chgHtml}
+          </div>
         </div>
       </td>
     </tr>`;
