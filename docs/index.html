@@ -1733,7 +1733,7 @@
 </div>
 
 <script>
-const BUILD_REV = '491-cal-us-holidays';
+const BUILD_REV = '492-fix-boot-header-refresh';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -8746,6 +8746,7 @@ async function boot() {
   // Stage 1.5: start watchlist_charts.json AFTER Stage 1 has painted
   fetchJson('data/watchlist_charts.json', { t1:[], ibd_2w:[], charts:{} }).then(wc => {
     STATE.wc = wc || { t1:[], ibd_2w:[], charts:{} };
+    updateHeader();
     if (STATE.tab === 'scr') renderScr();
   });
   // Stage 2: start heavy JSONs & cloud watchlist strictly AFTER Stage 1 has painted
@@ -8773,6 +8774,7 @@ async function boot() {
   STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.exposureCoach = exposureCoach || null; STATE.journalDaily = journalDaily || {};
   STATE.momoRank = momoRank; STATE.eventCal = eventCal; STATE.tmlCharts = (tmlChartsObj && tmlChartsObj.charts) || {};
   STATE.poolData = poolData; STATE.fund = (fundObj && fundObj.tickers) || {};
+  updateHeader();
   renderWar(); renderCal(); renderRev(); renderRules();
   if (STATE.tab === 'scr') renderScr();
 }
