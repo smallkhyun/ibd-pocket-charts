@@ -123,7 +123,16 @@ export default {
         'User-Agent': 'ibd-pocket-charts-worker',
         'Content-Type': 'application/json',
       };
-      const workflows = ['daily_pipeline.yml', 'daily_engine.yml'];
+      const allowedWf = new Set(['daily_engine.yml', 'daily_pipeline.yml']);
+      let reqWfs = null;
+      try {
+        const body = await request.json();
+        if (body && Array.isArray(body.workflows)) {
+          const filtered = body.workflows.filter(w => allowedWf.has(String(w)));
+          if (filtered.length) reqWfs = Array.from(new Set(filtered));
+        }
+      } catch (_) {}
+      const workflows = reqWfs || ['daily_engine.yml', 'daily_pipeline.yml'];
       const results = [];
       let anyOk = false;
       for (const wf of workflows) {
@@ -150,11 +159,14 @@ export default {
         const cdResp = new Response('1', { headers: { 'Cache-Control': 'public, max-age=180, s-maxage=180' } });
         ctx.waitUntil(cdCache.put(cdKey, cdResp));
       }
+      const wfLabel = workflows.length === 1
+        ? (workflows[0] === 'daily_engine.yml' ? 'Trading Engine（約 1–2 分鐘）' : 'Daily 07A Pipeline（約 10 分鐘）')
+        : 'Daily Engine + 07A Pipeline（約 10 分鐘）';
       return new Response(
         JSON.stringify({
           ok: anyOk,
           triggered: results,
-          message: anyOk ? '已啟動後台重算（Daily Engine + 07A Pipeline），約需 10 分鐘。' : '觸發失敗，請確認 GitHub PAT 權限（Actions: Read and write）。',
+          message: anyOk ? `已啟動後台重算：${wfLabel}。` : '觸發失敗，請確認 GitHub PAT 權限（Actions: Read and write）。',
         }),
         { status: anyOk ? 202 : 502, headers: { ...cors, 'Cache-Control': 'no-store' } }
       );

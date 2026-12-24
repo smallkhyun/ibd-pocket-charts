@@ -154,6 +154,25 @@ def main(settle_live: bool = False, skip_charts: bool = False, defensive_only: b
                 _nc["date"] = next_td
                 _nc["tif"] = "GTC"
                 _nc["status"] = "PENDING"
+                _entry_ref = float(_nc.get("limit_price") or _nc.get("trigger") or 0)
+                _sl_val = float(_nc.get("sl_price") or _nc.get("initial_sl") or 0)
+                _qty_val = int(_nc.get("qty") or 0)
+                _nav_ref = float(portfolio.get("nav") or 100000.0)
+                _r_ps = max(0.0, _entry_ref - _sl_val)
+                if _nc.get("sl_price") is None:
+                    _nc["sl_price"] = round(_sl_val, 2)
+                if _nc.get("tp_price") is None:
+                    _nc["tp_price"] = round(_entry_ref + 2.0 * _r_ps, 2)
+                if _nc.get("sl_pct") is None:
+                    _nc["sl_pct"] = round(((_sl_val - _entry_ref) / _entry_ref) * 100.0, 2) if _entry_ref > 0 else 0.0
+                if _nc.get("exposure_dollars") is None:
+                    _nc["exposure_dollars"] = round(_entry_ref * _qty_val, 2)
+                if _nc.get("exposure_pct") is None:
+                    _nc["exposure_pct"] = round((_entry_ref * _qty_val / _nav_ref) * 100.0, 2) if _nav_ref > 0 else 0.0
+                if _nc.get("risk_dollars") is None:
+                    _nc["risk_dollars"] = round(_r_ps * _qty_val, 2)
+                if _nc.get("risk_pct") is None:
+                    _nc["risk_pct"] = round((_r_ps * _qty_val / _nav_ref) * 100.0, 3) if _nav_ref > 0 else 0.0
                 _carried.append(_nc)
                 _existing_buy_syms.add(_sym)
             if _carried:

@@ -1786,7 +1786,7 @@
 </div>
 
 <script>
-const BUILD_REV = '532-trigger-optional-auth';
+const BUILD_REV = '533-fix-gtc-engine-and-smart-trigger';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -2991,12 +2991,15 @@ async function fetchBackendUpdateStatus() {
     return null;
   }
 }
-async function triggerBackendDataUpdate() {
+async function triggerBackendDataUpdate(workflows) {
   const base = (typeof getCfLiveUrl === 'function' ? getCfLiveUrl() : '') || ((typeof CF_LIVE_DEFAULT_URL !== 'undefined' && CF_LIVE_DEFAULT_URL) ? String(CF_LIVE_DEFAULT_URL).replace(/\/+$/, '') : '');
   if (!base) return { ok: false, message: '未設定 Cloudflare Worker 網址' };
+  const payload = (Array.isArray(workflows) && workflows.length) ? JSON.stringify({ workflows }) : undefined;
   const sendReq = async (tok) => {
-    const headers = tok ? { 'X-Trigger-Token': tok } : {};
-    return fetch(`${base}/trigger-update`, { method: 'POST', cache: 'no-store', headers });
+    const headers = {};
+    if (payload) headers['Content-Type'] = 'application/json';
+    if (tok) headers['X-Trigger-Token'] = tok;
+    return fetch(`${base}/trigger-update`, { method: 'POST', cache: 'no-store', headers, body: payload });
   };
   let trigToken = '';
   try { trigToken = (localStorage.getItem('pm_trigger_token') || '').trim(); } catch (_) {}
@@ -3125,7 +3128,14 @@ function openDataChecklistModal() {
         return;
       }
       if (b) b.textContent = '啟動後台…';
-      const res = await triggerBackendDataUpdate();
+      const _allCkItems = [].concat((ckNow && ckNow.dataItems) || [], (ckNow && ckNow.gateItems) || []);
+      const _engineFiles = new Set(['snapshot.json', 'position_alerts.json']);
+      const _needEngine = _allCkItems.some(it => !it.ok && _engineFiles.has(it.file));
+      const _needPipeline = _allCkItems.some(it => !it.ok && !_engineFiles.has(it.file));
+      const _targetWfs = [];
+      if (_needEngine) _targetWfs.push('daily_engine.yml');
+      if (_needPipeline) _targetWfs.push('daily_pipeline.yml');
+      const res = await triggerBackendDataUpdate(_targetWfs.length ? _targetWfs : ['daily_engine.yml', 'daily_pipeline.yml']);
       openDataChecklistModal();
       const st2 = document.getElementById('dlgCkStatus');
       if (st2) {
