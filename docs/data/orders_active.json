@@ -1,107 +1,22 @@
 {
-  "as_of_date": "2026-12-23",
-  "next_trade_date": "2026-12-24",
+  "as_of_date": "2026-12-24",
+  "next_trade_date": "2026-12-28",
   "brake_mode": "NORMAL_100",
-  "catch_up_active": true,
   "is_stalling_today": false,
   "is_dist_today": false,
   "summary": {
-    "total_orders": 24,
-    "buy_orders": 4,
-    "tp_orders": 9,
-    "sl_orders": 11,
-    "planned_new_exposure": 14878.25,
-    "planned_new_exposure_pct": 14.78,
-    "planned_new_heat": 1041.45,
-    "planned_new_heat_pct": 1.035
+    "total_orders": 26,
+    "buy_orders": 1,
+    "tp_orders": 12,
+    "sl_orders": 13,
+    "planned_new_exposure": 5672.97,
+    "planned_new_exposure_pct": 5.63,
+    "planned_new_heat": 397.17,
+    "planned_new_heat_pct": 0.39
   },
   "orders": [
     {
-      "date": "2026-12-24",
-      "lot_id": "NEW_NTAP",
-      "ticker": "NTAP",
-      "order_type": "BUY_STP_LMT",
-      "action": "新版優先買單 (BUY STP LMT)",
-      "qty": 27,
-      "trigger": 209.06,
-      "limit_price": 210.11,
-      "initial_sl": 195.4,
-      "sl_price": 195.4,
-      "tp_price": 231.12,
-      "exposure_dollars": 5672.97,
-      "risk_dollars": 397.17,
-      "oco_group": "OCO_NEW_NTAP",
-      "status": "PENDING",
-      "note": "獨立批次｜Cup 買點 $209.06 限價 $210.11 (+0.5%)｜硬止損 $195.40 (-7.00%)｜BE $231.12 / 2R $239.53｜曝險 $5,672.97 (5.64%) / 風險 $397.17 (0.395%)",
-      "sl_pct": 7.0,
-      "exposure_pct": 5.64,
-      "risk_pct": 0.395
-    },
-    {
-      "date": "2026-12-24",
-      "lot_id": "NEW_SHOP",
-      "ticker": "SHOP",
-      "order_type": "BUY_STP_LMT",
-      "action": "新版優先買單 (BUY STP LMT)",
-      "qty": 17,
-      "trigger": 180.88,
-      "limit_price": 181.78,
-      "initial_sl": 169.06,
-      "sl_price": 169.06,
-      "tp_price": 199.96,
-      "exposure_dollars": 3090.26,
-      "risk_dollars": 216.24,
-      "oco_group": "OCO_NEW_SHOP",
-      "status": "PENDING",
-      "note": "獨立批次（不合併 L06、不動 L06 止損 $161.04）｜買點 $180.88 限價 $181.78 (+0.5%)｜硬止損 $169.06 (-7.00%)｜BE $199.96 / 2R $207.22｜曝險 $3,090.26 (3.07%) / 風險 $216.24 (0.215%)",
-      "sl_pct": 7.0,
-      "exposure_pct": 3.07,
-      "risk_pct": 0.215
-    },
-    {
-      "date": "2026-12-24",
-      "lot_id": "NEW_THC",
-      "ticker": "THC",
-      "order_type": "BUY_STP_LMT",
-      "action": "新版獨立加碼單 (BUY STP LMT)",
-      "qty": 6,
-      "trigger": 314.1,
-      "limit_price": 315.67,
-      "initial_sl": 293.58,
-      "sl_price": 293.58,
-      "tp_price": 347.24,
-      "exposure_dollars": 1894.02,
-      "risk_dollars": 132.54,
-      "oco_group": "OCO_NEW_THC",
-      "status": "PENDING",
-      "note": "獨立批次（不合併 L13、不動 L13 止損 $284.57）｜加碼觸價 $314.10 限價 $315.67 (+0.5%)｜硬止損 $293.58 (-7.00%)｜BE $347.24 / 2R $359.85｜曝險 $1,894.02 (1.88%) / 風險 $132.54 (0.132%)",
-      "sl_pct": 7.0,
-      "exposure_pct": 1.88,
-      "risk_pct": 0.132
-    },
-    {
-      "date": "2026-12-24",
-      "lot_id": "NEW_RELY",
-      "ticker": "RELY",
-      "order_type": "BUY_STP_LMT",
-      "action": "新版優先買單 (BUY STP LMT)",
-      "qty": 150,
-      "trigger": 28.0,
-      "limit_price": 28.14,
-      "initial_sl": 26.17,
-      "sl_price": 26.17,
-      "sl_pct": 7.0,
-      "tp_price": 30.95,
-      "exposure_dollars": 4221.0,
-      "exposure_pct": 4.19,
-      "risk_dollars": 295.5,
-      "risk_pct": 0.294,
-      "oco_group": "OCO_NEW_RELY",
-      "status": "PENDING",
-      "note": "獨立批次｜BUY STP LMT 觸價 $28.00 限價 $28.14 (+0.5%)｜硬止損 $26.17 (-7.00%)｜BE $30.95 / 2R $32.08｜曝險 $4,221.00 (4.19%) / 風險 $295.50 (0.294%)"
-    },
-    {
-      "date": "2026-12-24",
+      "date": "2026-12-28",
       "lot_id": "L02",
       "ticker": "PRVA",
       "order_type": "SELL_LMT",
@@ -116,7 +31,7 @@
       "note": "MIN(2R, +10%) 減碼 1/2 鎖利並移止損至 BE（持倉 94 股）"
     },
     {
-      "date": "2026-12-24",
+      "date": "2026-12-28",
       "lot_id": "L02",
       "ticker": "PRVA",
       "order_type": "SELL_STP",
@@ -131,22 +46,37 @@
       "note": "硬止損保護（單筆風險 $19.74）"
     },
     {
-      "date": "2026-12-24",
+      "date": "2026-12-28",
       "lot_id": "L06",
       "ticker": "SHOP",
       "order_type": "SELL_STP",
       "action": "保本止損 (SELL STP)",
       "qty": 8,
-      "trigger": 161.04,
+      "trigger": 159.69,
       "limit_price": null,
-      "sl_price": 161.04,
-      "initial_sl": 161.04,
+      "sl_price": 159.69,
+      "initial_sl": 159.69,
       "oco_group": "OCO_L06_SHOP",
       "status": "SL_PENDING",
-      "note": "Free Roll 2×ATR14 吊燈止損由 $159.69 上移至 $161.04（黃燈不重複減碼，續抱 8 股）"
+      "note": "Free Roll 保本保護"
     },
     {
-      "date": "2026-12-24",
+      "date": "2026-12-28",
+      "lot_id": "L07",
+      "ticker": "CPA",
+      "order_type": "SELL_LMT",
+      "action": "3R 停利再減剩餘 1/2 (SELL LMT)",
+      "qty": 4,
+      "trigger": 161.91,
+      "limit_price": 161.91,
+      "tp_price": 161.91,
+      "initial_sl": null,
+      "oco_group": "OCO_L07_CPA",
+      "status": "TP_PENDING",
+      "note": "橘／黃燈 1/2+1/4 尾倉：精確 3R 再賣剩餘一半（4/8 股），保留 1/4 尾倉走 MAX(BE, 2×ATR14)"
+    },
+    {
+      "date": "2026-12-28",
       "lot_id": "L07",
       "ticker": "CPA",
       "order_type": "SELL_STP",
@@ -161,37 +91,37 @@
       "note": "Free Roll 保本保護"
     },
     {
-      "date": "2026-12-24",
+      "date": "2026-12-28",
       "lot_id": "L08",
       "ticker": "ANET",
       "order_type": "SELL_LMT",
-      "action": "MIN(2R,+10%) 停利減半 (SELL LMT)",
-      "qty": 5,
-      "trigger": 233.49,
-      "limit_price": 233.49,
-      "tp_price": 233.49,
+      "action": "3R 停利再減剩餘 1/2 (SELL LMT)",
+      "qty": 3,
+      "trigger": 250.48,
+      "limit_price": 250.48,
+      "tp_price": 250.48,
       "initial_sl": null,
       "oco_group": "OCO_L08_ANET",
       "status": "TP_PENDING",
-      "note": "MIN(2R, +10%) 減碼 1/2 鎖利並移止損至 BE（持倉 11 股）"
+      "note": "橘／黃燈 1/2+1/4 尾倉：精確 3R 再賣剩餘一半（3/6 股），保留 1/4 尾倉走 MAX(BE, 2×ATR14)"
     },
     {
-      "date": "2026-12-24",
+      "date": "2026-12-28",
       "lot_id": "L08",
       "ticker": "ANET",
       "order_type": "SELL_STP",
-      "action": "硬止損 (SELL STP)",
-      "qty": 11,
-      "trigger": 199.52,
+      "action": "保本止損 (SELL STP)",
+      "qty": 6,
+      "trigger": 212.26,
       "limit_price": null,
-      "sl_price": 199.52,
-      "initial_sl": 199.52,
+      "sl_price": 212.26,
+      "initial_sl": 212.26,
       "oco_group": "OCO_L08_ANET",
       "status": "SL_PENDING",
-      "note": "硬止損保護（單筆風險 $140.14）"
+      "note": "Free Roll 保本保護"
     },
     {
-      "date": "2026-12-24",
+      "date": "2026-12-28",
       "lot_id": "L09",
       "ticker": "BBIO",
       "order_type": "SELL_LMT",
@@ -206,7 +136,7 @@
       "note": "MIN(2R, +10%) 減碼 1/2 鎖利並移止損至 BE（持倉 27 股）"
     },
     {
-      "date": "2026-12-24",
+      "date": "2026-12-28",
       "lot_id": "L09",
       "ticker": "BBIO",
       "order_type": "SELL_STP",
@@ -221,7 +151,7 @@
       "note": "硬止損保護（單筆風險 $129.33）"
     },
     {
-      "date": "2026-12-24",
+      "date": "2026-12-28",
       "lot_id": "L10",
       "ticker": "PLTR",
       "order_type": "SELL_LMT",
@@ -236,7 +166,7 @@
       "note": "MIN(2R, +10%) 減碼 1/2 鎖利並移止損至 BE（持倉 20 股）"
     },
     {
-      "date": "2026-12-24",
+      "date": "2026-12-28",
       "lot_id": "L10",
       "ticker": "PLTR",
       "order_type": "SELL_STP",
@@ -251,7 +181,7 @@
       "note": "硬止損保護（單筆風險 $235.00）"
     },
     {
-      "date": "2026-12-24",
+      "date": "2026-12-28",
       "lot_id": "L11",
       "ticker": "ANET",
       "order_type": "SELL_LMT",
@@ -266,7 +196,7 @@
       "note": "MIN(2R, +10%) 減碼 1/2 鎖利並移止損至 BE（持倉 5 股）"
     },
     {
-      "date": "2026-12-24",
+      "date": "2026-12-28",
       "lot_id": "L11",
       "ticker": "ANET",
       "order_type": "SELL_STP",
@@ -281,7 +211,7 @@
       "note": "硬止損保護（單筆風險 $66.60）"
     },
     {
-      "date": "2026-12-24",
+      "date": "2026-12-28",
       "lot_id": "L12",
       "ticker": "FTNT",
       "order_type": "SELL_LMT",
@@ -296,7 +226,7 @@
       "note": "MIN(2R, +10%) 減碼 1/2 鎖利並移止損至 BE（持倉 31 股）"
     },
     {
-      "date": "2026-12-24",
+      "date": "2026-12-28",
       "lot_id": "L12",
       "ticker": "FTNT",
       "order_type": "SELL_STP",
@@ -311,7 +241,7 @@
       "note": "硬止損保護（單筆風險 $414.47）"
     },
     {
-      "date": "2026-12-24",
+      "date": "2026-12-28",
       "lot_id": "L13",
       "ticker": "THC",
       "order_type": "SELL_LMT",
@@ -326,7 +256,7 @@
       "note": "MIN(2R, +10%) 減碼 1/2 鎖利並移止損至 BE（持倉 10 股）"
     },
     {
-      "date": "2026-12-24",
+      "date": "2026-12-28",
       "lot_id": "L13",
       "ticker": "THC",
       "order_type": "SELL_STP",
@@ -341,7 +271,7 @@
       "note": "硬止損保護（單筆風險 $211.20）"
     },
     {
-      "date": "2026-12-24",
+      "date": "2026-12-28",
       "lot_id": "L14",
       "ticker": "CHEF",
       "order_type": "SELL_LMT",
@@ -356,7 +286,7 @@
       "note": "MIN(2R, +10%) 減碼 1/2 鎖利並移止損至 BE（持倉 40 股）"
     },
     {
-      "date": "2026-12-24",
+      "date": "2026-12-28",
       "lot_id": "L14",
       "ticker": "CHEF",
       "order_type": "SELL_STP",
@@ -371,7 +301,7 @@
       "note": "硬止損保護（單筆風險 $196.40）"
     },
     {
-      "date": "2026-12-24",
+      "date": "2026-12-28",
       "lot_id": "L15",
       "ticker": "GE",
       "order_type": "SELL_LMT",
@@ -386,7 +316,7 @@
       "note": "MIN(2R, +10%) 減碼 1/2 鎖利並移止損至 BE（持倉 13 股）"
     },
     {
-      "date": "2026-12-24",
+      "date": "2026-12-28",
       "lot_id": "L15",
       "ticker": "GE",
       "order_type": "SELL_STP",
@@ -399,9 +329,91 @@
       "oco_group": "OCO_L15_GE",
       "status": "SL_PENDING",
       "note": "硬止損保護（單筆風險 $259.35）"
+    },
+    {
+      "date": "2026-12-28",
+      "lot_id": "L16",
+      "ticker": "SHOP",
+      "order_type": "SELL_LMT",
+      "action": "MIN(2R,+10%) 停利減半 (SELL LMT)",
+      "qty": 8,
+      "trigger": 198.97,
+      "limit_price": 198.97,
+      "tp_price": 198.97,
+      "initial_sl": null,
+      "oco_group": "OCO_L16_SHOP",
+      "status": "TP_PENDING",
+      "note": "MIN(2R, +10%) 減碼 1/2 鎖利並移止損至 BE（持倉 17 股）"
+    },
+    {
+      "date": "2026-12-28",
+      "lot_id": "L16",
+      "ticker": "SHOP",
+      "order_type": "SELL_STP",
+      "action": "硬止損 (SELL STP)",
+      "qty": 17,
+      "trigger": 169.06,
+      "limit_price": null,
+      "sl_price": 169.06,
+      "initial_sl": 169.06,
+      "oco_group": "OCO_L16_SHOP",
+      "status": "SL_PENDING",
+      "note": "硬止損保護（單筆風險 $200.94）"
+    },
+    {
+      "date": "2026-12-28",
+      "lot_id": "L17",
+      "ticker": "RELY",
+      "order_type": "SELL_LMT",
+      "action": "MIN(2R,+10%) 停利減半 (SELL LMT)",
+      "qty": 75,
+      "trigger": 30.8,
+      "limit_price": 30.8,
+      "tp_price": 30.8,
+      "initial_sl": null,
+      "oco_group": "OCO_L17_RELY",
+      "status": "TP_PENDING",
+      "note": "MIN(2R, +10%) 減碼 1/2 鎖利並移止損至 BE（持倉 150 股）"
+    },
+    {
+      "date": "2026-12-28",
+      "lot_id": "L17",
+      "ticker": "RELY",
+      "order_type": "SELL_STP",
+      "action": "硬止損 (SELL STP)",
+      "qty": 150,
+      "trigger": 26.17,
+      "limit_price": null,
+      "sl_price": 26.17,
+      "initial_sl": 26.17,
+      "oco_group": "OCO_L17_RELY",
+      "status": "SL_PENDING",
+      "note": "硬止損保護（單筆風險 $274.50）"
+    },
+    {
+      "date": "2026-12-28",
+      "lot_id": "AI_NTAP_20261224",
+      "ticker": "NTAP",
+      "order_type": "BUY_STP_LMT",
+      "action": "AI 核准新建倉 (BUY STP LMT)",
+      "qty": 27,
+      "trigger": 209.06,
+      "limit_price": 210.11,
+      "initial_sl": 195.4,
+      "oco_group": null,
+      "status": "PENDING",
+      "tag": "新版優先買單",
+      "note": "獨立批次｜Cup 買點 $209.06 限價 $210.11 (+0.5%)｜硬止損 $195.40 (-7.00%)｜BE $231.12 / 2R $239.53｜曝險 $5,672.97 (5.64%) / 風險 $397.17 (0.395%)｜黃燈 Catch-Up (12%–15% / <=1.15%)｜財報 2027-03-04",
+      "tif": "GTC",
+      "sl_price": 195.4,
+      "tp_price": 239.53,
+      "sl_pct": -7.0,
+      "exposure_dollars": 5672.97,
+      "exposure_pct": 5.63,
+      "risk_dollars": 397.17,
+      "risk_pct": 0.394
     }
   ],
-  "optional_pending_confirmation": [],
   "skipped_candidates": [],
-  "sha256": "fd82f87b7b47df2b48d8c1a77bc5922f59509acd219fefd8f063a178baa69c31"
+  "sha256": "633f146ad58cc68922aa9d26ecb5d92ef69a9b9a59498f49474f83dc529a235c"
 }
