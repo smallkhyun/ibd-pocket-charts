@@ -1284,24 +1284,32 @@
     display: flex; align-items: stretch; width: 100%; overflow: hidden;
   }
   .pos2-fixed {
-    flex: 0 0 130px; width: 130px; z-index: 2; overflow: hidden;
+    flex: 0 0 136px; width: 136px; z-index: 2; overflow: hidden;
     background: #0f1726; border-right: 1px solid rgba(148,163,184,0.22);
     box-shadow: 4px 0 10px -5px rgba(0,0,0,0.55);
   }
   @media (min-width: 860px) {
-    .pos2-fixed { flex: 0 0 172px; width: 172px; }
-    .pos2-fix-px { font-size: 13px; }
+    .pos2-fixed { flex: 0 0 166px; width: 166px; }
+    .pos2-tbl tbody tr, .pos2-tbl tbody td, .pos2-tbl-fix tbody td { height: 50px; }
+    .pos2-tbl th, .pos2-tbl td, .pos2-tbl tfoot td { padding: 0 9px; }
+    .pos2-tbl { font-size: 12.5px; }
+    .pos2-fix-px { font-size: 12.5px; }
   }
   .pos2-tbl-fix tbody td {
-    height: 56px; padding: 0 10px 0 12px; vertical-align: middle;
+    height: 48px; padding: 0 8px 0 10px; vertical-align: middle;
   }
   .pos2-fix-wrap {
-    display: flex; flex-direction: column; justify-content: center; gap: 5px; width: 100%;
+    display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; width: 100%; height: 100%;
   }
-  .pos2-fix-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; line-height: 1.2; width: 100%; }
-  .pos2-fix-px { font-size: 12.5px; font-weight: 600; color: #e2e8f0; font-variant-numeric: tabular-nums; line-height: 1.2; text-align: right; white-space: nowrap; }
-  .pos2-fix-bot { display: flex; align-items: center; justify-content: space-between; gap: 6px; line-height: 1.15; width: 100%; }
-  .pos2-fix-chg { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; line-height: 1.15; white-space: nowrap; }
+  .pos2-fix-left {
+    display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0;
+  }
+  .pos2-fix-px {
+    display: flex; align-items: center; justify-content: flex-end; flex-shrink: 0;
+    font-size: 12px; font-weight: 600; color: #e2e8f0; font-variant-numeric: tabular-nums;
+    line-height: 1.2; text-align: right; white-space: nowrap;
+  }
+  .pos2-fix-chg { font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; white-space: nowrap; }
   .pos2-scroll {
     flex: 1; min-width: 0;
     overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
@@ -1338,30 +1346,30 @@
   .pos2-col-sync-stat.ok { color: #38d39f; }
   .pos2-tbl {
     border-collapse: separate; border-spacing: 0;
-    font-variant-numeric: tabular-nums; font-size: 12.5px;
+    font-variant-numeric: tabular-nums; font-size: 12px;
   }
   .pos2-tbl-fix { width: 100%; min-width: 0 !important; table-layout: fixed; }
-  .pos2-tbl-sc { width: 100%; min-width: 760px; }
-  .pos2-tbl thead tr { height: 36px; }
-  .pos2-tbl thead th { height: 36px; }
-  .pos2-tbl tbody tr { height: 56px; }
-  .pos2-tbl tbody td { height: 56px; }
-  .pos2-tbl tfoot tr { height: 48px; }
-  .pos2-tbl tfoot td { height: 48px; }
+  .pos2-tbl-sc { width: max-content; min-width: 100%; }
+  .pos2-tbl thead tr { height: 34px; }
+  .pos2-tbl thead th { height: 34px; }
+  .pos2-tbl tbody tr { height: 48px; }
+  .pos2-tbl tbody td { height: 48px; }
+  .pos2-tbl tfoot tr { height: 40px; }
+  .pos2-tbl tfoot td { height: 40px; }
   .pos2-tbl th {
     background: #0c1423; color: var(--muted); font-size: 11px; font-weight: 700;
-    padding: 0 9px; border-bottom: 1px solid var(--line-2); text-align: right; white-space: nowrap;
+    padding: 0 7px; border-bottom: 1px solid var(--line-2); text-align: right; white-space: nowrap;
     vertical-align: middle; box-sizing: border-box;
   }
   .pos2-tbl td {
-    padding: 0 9px; border-bottom: 1px solid rgba(148,163,184,0.09);
+    padding: 0 7px; border-bottom: 1px solid rgba(148,163,184,0.09);
     text-align: right; white-space: nowrap; vertical-align: middle; background: var(--surface);
-    box-sizing: border-box;
+    box-sizing: border-box; line-height: 1.2;
   }
   .pos2-tbl tbody tr:last-child td { border-bottom: 1px solid var(--line-2); }
   .pos2-tbl tfoot td {
     background: #0c1423; color: #e2e8f0; font-weight: 800;
-    padding: 0 9px; border-top: 1px solid var(--line-2); border-bottom: 0;
+    padding: 0 7px; border-top: 1px solid var(--line-2); border-bottom: 0;
     text-align: right; white-space: nowrap; vertical-align: middle; box-sizing: border-box;
   }
   .pos2-tbl-fix th, .pos2-tbl-fix td {
@@ -1373,12 +1381,12 @@
   .pos2-sub { display: flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 11px; color: var(--muted); }
   .pos2-fr { font-size: 11px; font-weight: 800; color: #05222b; background: #22d3ee; padding: 0 4px; border-radius: 3px; line-height: 1.2; }
   .pos2-lot-pill { font-size: 11px; font-weight: 800; color: #c4b5fd; background: rgba(167,139,250,0.18); border: 1px solid rgba(167,139,250,0.38); padding: 0 4px; border-radius: 3px; line-height: 1.2; }
-  .pos2-r-cell { min-width: 92px; width: 100px; }
-  .pos2-r-top { display: flex; justify-content: flex-end; font-size: 11px; font-weight: 800; line-height: 1.1; margin-bottom: 4px; }
-  .pos2-r-track { position: relative; height: 6px; border-radius: 999px; background: #070d17; border: 1px solid rgba(148,163,184,0.14); overflow: hidden; }
+  .pos2-r-cell { min-width: 52px; width: 56px; max-width: 60px; padding-left: 6px !important; padding-right: 6px !important; }
+  .pos2-r-top { display: flex; justify-content: flex-end; font-size: 10.5px; font-weight: 800; line-height: 1.05; margin-bottom: 3px; }
+  .pos2-r-track { position: relative; height: 5px; border-radius: 999px; background: #070d17; border: 1px solid rgba(148,163,184,0.14); overflow: hidden; }
   .pos2-r-zero { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(148,163,184,0.45); z-index: 2; }
   .pos2-r-fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; }
-  .pos2-r-scale { display: flex; justify-content: space-between; font-size: 9.5px; color: var(--dim); margin-top: 3px; line-height: 1; }
+  .pos2-r-scale { display: flex; justify-content: space-between; font-size: 8.5px; color: var(--dim); margin-top: 2px; line-height: 1; }
   .pos2-tbl th.pos2-drag-th {
     cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
     transition: background .12s ease, box-shadow .12s ease, color .12s ease;
@@ -1768,7 +1776,7 @@
 </div>
 
 <script>
-const BUILD_REV = '504-rbar-compact-clean';
+const BUILD_REV = '505-pos2-mobile-compact-align';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -7657,7 +7665,7 @@ function renderPos() {
           <div class="pos2-r-zero" style="left:${zeroPct.toFixed(1)}%;"></div>
           <div class="pos2-r-fill" style="left:${fillL.toFixed(1)}%;width:${Math.max(2,fillW).toFixed(1)}%;background:${barCol};"></div>
         </div>
-        <div class="pos2-r-scale"><span>-1R</span><span>0</span><span>+3R</span></div>
+        <div class="pos2-r-scale"><span>-1</span><span>0</span><span>+3</span></div>
       </td>`;
     }
     if (k === 'unreal') return `<td class="${x.unreal>=0?'up':'dn'}" style="font-weight:700;">${fmtM(x.unreal, true)}</td>`;
@@ -7735,8 +7743,11 @@ function renderPos() {
     return `<tr>
       <td>
         <div class="pos2-fix-wrap">
-          <div class="pos2-fix-top"><span class="pos2-tk">${x.ticker}</span><span class="pos2-fix-px">$${dispPx.toFixed(2)}</span></div>
-          <div class="pos2-fix-bot"><span class="pos2-sub" style="margin-top:0;">${x.sub}${subBadge}</span>${chgHtml}</div>
+          <div class="pos2-fix-left">
+            <span class="pos2-tk">${x.ticker}</span>
+            <span class="pos2-sub" style="margin-top:0;gap:3px;">${x.sub}${subBadge}${chgHtml}</span>
+          </div>
+          <span class="pos2-fix-px">$${dispPx.toFixed(2)}</span>
         </div>
       </td>
     </tr>`;
@@ -7816,13 +7827,13 @@ function renderPos() {
       <div class="pos2-split">
         <div class="pos2-fixed">
           <table class="pos2-tbl pos2-tbl-fix">
-            <thead><tr><th style="display:flex;align-items:center;justify-content:space-between;height:34px;"><span>代號</span><span style="font-weight:600;opacity:.85;">現價</span></th></tr></thead>
+            <thead><tr><th style="height:34px;padding:0 8px 0 10px;"><div style="display:flex;align-items:center;justify-content:space-between;"><span>代號</span><span style="font-weight:600;opacity:.85;">現價</span></div></th></tr></thead>
             <tbody>${fixedRowsHtml}</tbody>
             <tfoot><tr><td style="text-align:left;"><div class="pos2-tk" style="font-size:12.5px;text-align:left;">合計</div><div class="pos2-sub" style="justify-content:flex-start;">${isLotView ? open.length + '批' : uniq.size + '檔'}</div></td></tr></tfoot>
           </table>
         </div>
         <div class="pos2-scroll">
-          <table class="pos2-tbl pos2-tbl-sc" style="min-width:${Math.max(220, colOrder.length * 88)}px;">
+          <table class="pos2-tbl pos2-tbl-sc">
             <thead><tr>${theadColsHtml}</tr></thead>
             <tbody>${dataRowsHtml}</tbody>
             <tfoot><tr>${tfootColsHtml}</tr></tfoot>
