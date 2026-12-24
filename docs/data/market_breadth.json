@@ -2,86 +2,91 @@
   "as_of": "2026-12-24",
   "is_sample": false,
   "universe_source": "SPY+QQQ+R2K (2,500 US stocks)",
-  "universe_count": 2303,
-  "total_nh": 72,
-  "total_nl": 9,
+  "universe_count": 2429,
+  "total_nh": 76,
+  "total_nl": 12,
   "ma_pct": {
-    "ema21": 52.6,
-    "sma50": 43.2,
-    "sma200": 44.4
+    "ema21": 54.3,
+    "sma50": 43.8,
+    "sma200": 44.9
   },
   "nhnl_10d": [
     {
       "date": "12/11",
-      "nh": 29,
-      "nl": 116,
-      "net": -87
+      "nh": 23,
+      "nl": 122,
+      "net": -99
     },
     {
       "date": "12/14",
-      "nh": 18,
-      "nl": 158,
-      "net": -140
+      "nh": 11,
+      "nl": 170,
+      "net": -159
     },
     {
       "date": "12/15",
-      "nh": 22,
-      "nl": 231,
-      "net": -209
+      "nh": 18,
+      "nl": 248,
+      "net": -230
     },
     {
       "date": "12/16",
-      "nh": 36,
-      "nl": 137,
-      "net": -101
+      "nh": 29,
+      "nl": 150,
+      "net": -121
     },
     {
       "date": "12/17",
-      "nh": 52,
+      "nh": 38,
       "nl": 26,
-      "net": 26
+      "net": 12
     },
     {
       "date": "12/18",
-      "nh": 66,
-      "nl": 39,
-      "net": 27
+      "nh": 56,
+      "nl": 33,
+      "net": 23
     },
     {
       "date": "12/21",
-      "nh": 63,
-      "nl": 32,
-      "net": 31
+      "nh": 55,
+      "nl": 37,
+      "net": 18
     },
     {
       "date": "12/22",
-      "nh": 46,
-      "nl": 40,
-      "net": 6
+      "nh": 49,
+      "nl": 42,
+      "net": 7
     },
     {
       "date": "12/23",
-      "nh": 52,
-      "nl": 21,
-      "net": 31
+      "nh": 59,
+      "nl": 27,
+      "net": 32
     },
     {
       "date": "12/24",
-      "nh": 72,
-      "nl": 9,
-      "net": 63
+      "nh": 76,
+      "nl": 11,
+      "net": 65
     }
   ],
   "by_sector": [
     {
       "sector": "Information Technology",
-      "nh": 19,
+      "nh": 16,
       "nl": 1
     },
     {
       "sector": "Health Care",
       "nh": 13,
-      "nl": 2
+      "nl": 3
+    },
+    {
+      "sector": "Consumer Discretionary",
+      "nh": 13,
+      "nl": 6
     },
     {
       "sector": "Communication Services",
@@ -94,19 +99,19 @@
       "nl": 0
     },
     {
-      "sector": "Consumer Discretionary",
-      "nh": 10,
-      "nl": 4
-    },
-    {
       "sector": "Financials",
-      "nh": 6,
-      "nl": 0
+      "nh": 7,
+      "nl": 1
     },
     {
       "sector": "Industrials",
       "nh": 5,
-      "nl": 1
+      "nl": 0
+    },
+    {
+      "sector": "Utilities",
+      "nh": 4,
+      "nl": 0
     },
     {
       "sector": "Consumer Staples",
@@ -114,13 +119,8 @@
       "nl": 0
     },
     {
-      "sector": "Utilities",
-      "nh": 2,
-      "nl": 0
-    },
-    {
       "sector": "Energy",
-      "nh": 1,
+      "nh": 2,
       "nl": 1
     }
   ],
@@ -133,13 +133,6 @@
       "ret_1m": 139.41
     },
     {
-      "ticker": "RPD",
-      "sector": "Information Technology",
-      "close": 21.83,
-      "ret_1d": 13.76,
-      "ret_1m": 39.94
-    },
-    {
       "ticker": "MGNI",
       "sector": "Information Technology",
       "close": 33.27,
@@ -147,18 +140,11 @@
       "ret_1m": 26.45
     },
     {
-      "ticker": "PUBM",
-      "sector": "Information Technology",
-      "close": 24.85,
-      "ret_1d": 3.76,
-      "ret_1m": 27.7
-    },
-    {
-      "ticker": "CLMB",
-      "sector": "Information Technology",
-      "close": 47.35,
-      "ret_1d": 3.29,
-      "ret_1m": 13.77
+      "ticker": "AMC",
+      "sector": "Consumer Discretionary",
+      "close": 3.91,
+      "ret_1d": 3.71,
+      "ret_1m": 32.54
     },
     {
       "ticker": "NTSK",
@@ -336,6 +322,13 @@
       "ret_1m": 7.41
     },
     {
+      "ticker": "QSR",
+      "sector": "Consumer Discretionary",
+      "close": 80.37,
+      "ret_1d": 1.22,
+      "ret_1m": 7.24
+    },
+    {
       "ticker": "SUPN",
       "sector": "Health Care",
       "close": 33.99,
@@ -364,18 +357,18 @@
       "ret_1m": 4.53
     },
     {
-      "ticker": "RCEL",
-      "sector": "Health Care",
-      "close": 19.57,
-      "ret_1d": 1.14,
-      "ret_1m": 16.84
-    },
-    {
       "ticker": "SBRA",
       "sector": "Real Estate",
       "close": 22.65,
       "ret_1d": 1.12,
       "ret_1m": 7.7
+    },
+    {
+      "ticker": "BIP",
+      "sector": "Utilities",
+      "close": 50.94,
+      "ret_1d": 1.11,
+      "ret_1m": 13.03
     },
     {
       "ticker": "OUT",
@@ -385,6 +378,13 @@
       "ret_1m": 8.68
     },
     {
+      "ticker": "RBRK",
+      "sector": "Information Technology",
+      "close": 142.82,
+      "ret_1d": 1.11,
+      "ret_1m": 29.1
+    },
+    {
       "ticker": "IDXX",
       "sector": "Health Care",
       "close": 732.14,
@@ -392,18 +392,18 @@
       "ret_1m": 2.82
     },
     {
+      "ticker": "PBA",
+      "sector": "Energy",
+      "close": 52.54,
+      "ret_1d": 1.0,
+      "ret_1m": 9.33
+    },
+    {
       "ticker": "DIS",
       "sector": "Communication Services",
       "close": 136.27,
       "ret_1d": 0.99,
       "ret_1m": 12.1
-    },
-    {
-      "ticker": "DCBO",
-      "sector": "Information Technology",
-      "close": 38.74,
-      "ret_1d": 0.91,
-      "ret_1m": 25.74
     },
     {
       "ticker": "PANW",
@@ -441,11 +441,32 @@
       "ret_1m": 7.05
     },
     {
+      "ticker": "PACS",
+      "sector": "Health Care",
+      "close": 51.84,
+      "ret_1d": 0.8,
+      "ret_1m": 14.03
+    },
+    {
       "ticker": "MSI",
       "sector": "Information Technology",
       "close": 568.7,
       "ret_1d": 0.73,
       "ret_1m": 7.55
+    },
+    {
+      "ticker": "S",
+      "sector": "Information Technology",
+      "close": 34.57,
+      "ret_1d": 0.73,
+      "ret_1m": 44.04
+    },
+    {
+      "ticker": "SPWH",
+      "sector": "Consumer Discretionary",
+      "close": 2.75,
+      "ret_1d": 0.73,
+      "ret_1m": 114.84
     },
     {
       "ticker": "MSGK",
@@ -483,11 +504,11 @@
       "ret_1m": 12.67
     },
     {
-      "ticker": "RSVR",
+      "ticker": "CPA",
       "sector": "Consumer Discretionary",
-      "close": 11.8,
-      "ret_1d": 0.51,
-      "ret_1m": 17.76
+      "close": 160.29,
+      "ret_1d": 0.48,
+      "ret_1m": 10.24
     },
     {
       "ticker": "BATRK",
@@ -560,6 +581,13 @@
       "ret_1m": 7.73
     },
     {
+      "ticker": "CMBT",
+      "sector": "Consumer Discretionary",
+      "close": 20.54,
+      "ret_1d": 0.15,
+      "ret_1m": 21.13
+    },
+    {
       "ticker": "GSAT",
       "sector": "Consumer Discretionary",
       "close": 87.77,
@@ -574,18 +602,18 @@
       "ret_1m": 0.72
     },
     {
+      "ticker": "ARX",
+      "sector": "Financials",
+      "close": 20.06,
+      "ret_1d": 0.1,
+      "ret_1m": 0.7
+    },
+    {
       "ticker": "WEN",
       "sector": "Consumer Discretionary",
       "close": 9.71,
       "ret_1d": 0.1,
       "ret_1m": 14.04
-    },
-    {
-      "ticker": "DDI",
-      "sector": "Information Technology",
-      "close": 16.23,
-      "ret_1d": 0.06,
-      "ret_1m": 4.11
     },
     {
       "ticker": "RAL",
@@ -602,18 +630,18 @@
       "ret_1m": 0.68
     },
     {
+      "ticker": "TAC",
+      "sector": "Utilities",
+      "close": 15.59,
+      "ret_1d": 0.06,
+      "ret_1m": 22.82
+    },
+    {
       "ticker": "CUB",
       "sector": "Industrials",
       "close": 11.03,
       "ret_1d": 0.0,
       "ret_1m": 0.27
-    },
-    {
-      "ticker": "PRTH",
-      "sector": "Consumer Discretionary",
-      "close": 8.08,
-      "ret_1d": 0.0,
-      "ret_1m": 2.02
     },
     {
       "ticker": "RXO",
@@ -633,50 +661,50 @@
   "stage_6d": [
     {
       "date": "12/17",
-      "s1": 9.47,
-      "s2": 29.01,
-      "s3": 24.79,
-      "s4": 36.73
+      "s1": 9.51,
+      "s2": 28.34,
+      "s3": 25.08,
+      "s4": 37.07
     },
     {
       "date": "12/18",
-      "s1": 9.68,
-      "s2": 30.22,
-      "s3": 23.53,
-      "s4": 36.56
+      "s1": 9.8,
+      "s2": 29.93,
+      "s3": 23.59,
+      "s4": 36.68
     },
     {
       "date": "12/21",
-      "s1": 9.94,
-      "s2": 30.7,
-      "s3": 23.19,
-      "s4": 36.17
+      "s1": 10.21,
+      "s2": 30.26,
+      "s3": 23.3,
+      "s4": 36.23
     },
     {
       "date": "12/22",
-      "s1": 9.86,
-      "s2": 30.57,
-      "s3": 23.23,
-      "s4": 36.34
+      "s1": 9.92,
+      "s2": 30.47,
+      "s3": 22.93,
+      "s4": 36.68
     },
     {
       "date": "12/23",
-      "s1": 9.99,
-      "s2": 31.13,
-      "s3": 22.71,
-      "s4": 36.17
+      "s1": 10.25,
+      "s2": 30.84,
+      "s3": 22.6,
+      "s4": 36.31
     },
     {
       "date": "12/24",
-      "s1": 10.11,
-      "s2": 31.72,
-      "s3": 22.4,
-      "s4": 35.77
+      "s1": 10.44,
+      "s2": 31.48,
+      "s3": 22.28,
+      "s4": 35.81
     }
   ],
   "rs_rating_anchors": {
     "source": "fred6725_rs_log_live",
-    "universe_count": 2303,
+    "universe_count": 2429,
     "rs_ref": 1.0305,
     "anchors": [
       204.23,
@@ -689,16 +717,16 @@
     ]
   },
   "rs_1m_anchors": {
-    "universe_count": 2303,
+    "universe_count": 2429,
     "rs_ref": 1.0319,
     "anchors": [
-      142.9602,
-      114.2727,
-      102.3304,
-      97.1823,
-      92.4467,
-      85.0416,
-      78.5018
+      137.6054,
+      112.5013,
+      102.4864,
+      97.4217,
+      93.1982,
+      85.529,
+      76.9793
     ]
   },
   "major_indices_ftd": {
