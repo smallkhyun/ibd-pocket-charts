@@ -7572,7 +7572,7 @@ function renderWar() {
           ${(d.status === 'FTD_CONFIRMED' || d.status === 'FTD_UNDER_PRESSURE') && postFtdDates.length ? `<div class="idx-dist-lbl">FTD 後出貨</div><div class="idx-dist-chips">${postFtdDates.map(dt => `<span class="idx-dist-chip${earlySet.has(dt)?' early':''}">${mmdd(dt)}${earlySet.has(dt)?' 早期':''}</span>`).join('')}</div>` : ''}
         </div>` : '';
         const row1 = (d.status === 'FTD_CONFIRMED' || d.status === 'FTD_UNDER_PRESSURE')
-          ? `<div class="idx-meta-row"><span>FTD 後出貨</span><b class="tnum">${d.post_ftd_dist_count ?? 0} 日</b></div>${earlyDd > 0 ? `<div class="idx-meta-row"><span class="amb">⚠ 早期出貨</span><b class="tnum amb">${earlyDd} 日</b></div>` : ''}`
+          ? `<div class="idx-meta-row"><span>FTD 後出貨</span><b class="tnum">${d.post_ftd_dist_count ?? 0} 日</b></div>${earlyDd > 0 ? `<div class="idx-meta-row" title="FTD 後早期出貨（DD）失敗率：F1–F2 95%｜F3 70%｜F4–F5 30%（失敗定義：再次破底，恢復跌勢）"><span class="amb">⚠ 早期出貨</span><b class="tnum amb">${earlyDd} 日</b></div>` : ''}`
           : `<div class="idx-meta-row"><span>反彈低點</span><b class="tnum">${d.rally_low != null ? Number(d.rally_low).toLocaleString('en-US',{maximumFractionDigits:2}) : '—'}</b></div>`;
         return `<div class="idx-card clickable${isOpen?' open':''}" onclick="toggleIdxDistDates('${sym}')" title="點擊展開／收合出貨日期明細">
           <div class="idx-head"><span class="idx-name">${sym}</span><span class="pill ${pillCls}">${pillTxt}</span></div>
