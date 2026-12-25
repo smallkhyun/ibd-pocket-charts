@@ -4536,15 +4536,6 @@ function renderScr() {
                   return `<div class="wl-sec-box" data-sec-id="${sec.id}">${secHeader}${bodyHtml}</div>`;
                 }).join('');
               }
-              if (isIbd && STATE.ibdSub && STATE.ibdSub !== 'BP') {
-                const lblMap = { SSPT: 'Stock Spotlight (SSPT)', IBD50: 'IBD 50 (IBD50)', SOM: 'Stocks on the Move (SOM)' };
-                const lstAsOf = ((STATE.ibdLists && STATE.ibdLists.lists && STATE.ibdLists.lists[STATE.ibdSub] && STATE.ibdLists.lists[STATE.ibdSub].as_of_date) || (STATE.ibdLists && STATE.ibdLists.as_of_date) || '');
-                const listOut = hasSort ? sortScrRows(rows) : rows;
-                return sortBanner + `
-                  <div class="grp-bar go"><span>${lblMap[STATE.ibdSub] || STATE.ibdSub}${lstAsOf ? ' · ' + lstAsOf : ''}</span><span>${listOut.length} 檔</span></div>
-                  ${listOut.length ? listOut.map(rowHtml).join('') : '<div style="padding:18px;text-align:center;color:var(--dim);font-size:12.5px;">目前無清單資料</div>'}
-                `;
-              }
               if (isTml) {
                 const aList = hasSort ? sortScrRows(tmlA) : tmlA;
                 const bList = hasSort ? sortScrRows(tmlB) : tmlB;
