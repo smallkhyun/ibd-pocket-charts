@@ -4586,7 +4586,8 @@ function renderScr() {
               ${getIbdSubOrder().map(k => {
                 const cur = STATE.ibdSub || 'BP';
                 const cnt = _ibdCntMap[k] != null ? _ibdCntMap[k] : 0;
-                return `<button type="button" class="pool-pill ${cur===k?'active':''}" data-ibd-sub="${k}" onclick="setIbdSub('${k}')">${k} ${cnt}</button>`;
+                const lbl = k === 'IBD50' ? 'IBD' : (k === 'BC20' ? 'BC' : k);
+                return `<button type="button" class="pool-pill ${cur===k?'active':''}" data-ibd-sub="${k}" onclick="setIbdSub('${k}')">${lbl} ${cnt}</button>`;
               }).join('')}
             </div>
           </div>` : ''}
