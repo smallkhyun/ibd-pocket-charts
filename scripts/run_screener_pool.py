@@ -49,6 +49,7 @@ DEFAULT_FINVIZ_S_URL = (
     "https://finviz.com/screener/stocks?v=411&f=fa_eps5years_pos%2Cfa_epsqoq_pos%2Cfa_epsyoy_pos%2Cfa_epsyoy1_pos%2Cfa_estltgrowth_pos%2Cfa_sales5years_pos%2Cfa_salesqoq_pos%2Csh_avgvol_o500%2Csh_price_o15%2Cta_sma20_pa%2Cta_sma200_pa%2Cta_sma50_pa&ft=4&o=-high52w&x=relativeVolume&y=lastChange&size=const&color=relativeVolume"
 )
 FINTASTIC_POOL_PATH = REPO / "data/fintastic_pool.json"
+IBD_LISTS_PATH = REPO / "data/ibd_lists.json"
 VALID_STAGES = {"Stage 2 初期", "Stage 2 推進"}
 
 
@@ -299,6 +300,16 @@ def _load_pool(extra_syms: set[str]) -> tuple[list[dict], set[str]]:
                         priority.setdefault(sym, cat or "ExternalList")
         except Exception as e:
             print(f'[WARN] run_screener_pool priority read failed: {e}', file=sys.stderr)
+    if IBD_LISTS_PATH.exists():
+        try:
+            ibd_data = json.loads(IBD_LISTS_PATH.read_text(encoding="utf-8"))
+            for list_key, list_obj in (ibd_data.get("lists") or {}).items():
+                for it in (list_obj.get("items") or []):
+                    sym = str((it or {}).get("sym") or "").upper().strip()
+                    if sym:
+                        priority.setdefault(sym, f"IBD_{list_key}")
+        except Exception as e:
+            print(f"[WARN] run_screener_pool ibd_lists read failed: {e}", file=sys.stderr)
     for sym in extra_syms:
         if sym:
             priority.setdefault(sym, "ExternalList")
