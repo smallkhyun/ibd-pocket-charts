@@ -331,6 +331,10 @@
   .pool-inp:focus { border-color: rgba(96,165,250,0.55); }
   .pool-pills { display: inline-flex; gap: 3px; flex-shrink: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .pool-pills::-webkit-scrollbar { display: none; }
+  .ibd-sub-pills .pool-pill { touch-action: pan-x; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: transform .12s, box-shadow .12s, border-color .12s; }
+  .ibd-sub-pills .pool-pill.dragging { opacity: 0.92; transform: scale(1.06); box-shadow: 0 6px 18px rgba(0,0,0,0.48); border-color: rgba(96,165,250,0.85); background: var(--blue-soft); color: var(--blue); z-index: 20; position: relative; cursor: grabbing; }
+  .ibd-sub-pills .pool-pill.drag-over-l { box-shadow: inset 2.5px 0 0 #60a5fa; }
+  .ibd-sub-pills .pool-pill.drag-over-r { box-shadow: inset -2.5px 0 0 #60a5fa; }
   .pool-pill {
     font-size: 11px; font-weight: 700; color: var(--muted); background: var(--surface-2);
     border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; white-space: nowrap;
@@ -3541,6 +3545,122 @@ function setRsnhFilter(mode) {
   STATE.rsnhFilter = valid.includes(mode) ? mode : 'd_all';
   renderScr();
 }
+const DEFAULT_IBD_SUB_ORDER = ['BP', 'SSPT', 'IBD50', 'SOM', 'BC20', 'IPO', 'SL'];
+let _ibdSubJustDragged = false;
+function getIbdSubOrder() {
+  try {
+    const raw = localStorage.getItem('pm_ibd_sub_order');
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) {
+        const cleaned = arr.filter(k => DEFAULT_IBD_SUB_ORDER.includes(k));
+        const uniq = [...new Set(cleaned)];
+        DEFAULT_IBD_SUB_ORDER.forEach(k => { if (!uniq.includes(k)) uniq.push(k); });
+        return uniq;
+      }
+    }
+  } catch(_) {}
+  return DEFAULT_IBD_SUB_ORDER.slice();
+}
+function saveIbdSubOrder(arr) {
+  try { localStorage.setItem('pm_ibd_sub_order', JSON.stringify(arr)); } catch(_) {}
+}
+function setIbdSub(key) {
+  if (_ibdSubJustDragged) { _ibdSubJustDragged = false; return; }
+  STATE.ibdSub = key;
+  renderScr();
+}
+function initIbdSubDrag() {
+  const wrap = document.getElementById('ibdSubPills');
+  if (!wrap) return;
+  const pills = Array.from(wrap.querySelectorAll('.pool-pill[data-ibd-sub]'));
+  let timer = null, active = false, dragBtn = null, dragKey = '', overKey = '', overAfter = false;
+  let startX = 0, startY = 0, pointerId = null;
+
+  const clearHints = () => pills.forEach(el => el.classList.remove('drag-over-l', 'drag-over-r'));
+  const cleanup = () => {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (dragBtn) dragBtn.classList.remove('dragging');
+    clearHints();
+    active = false; dragBtn = null; dragKey = ''; overKey = ''; overAfter = false; pointerId = null;
+    wrap.style.overflowX = '';
+  };
+
+  pills.forEach(btn => {
+    btn.addEventListener('contextmenu', e => { if (active) e.preventDefault(); });
+    btn.addEventListener('pointerdown', e => {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+      cleanup();
+      startX = e.clientX; startY = e.clientY; pointerId = e.pointerId;
+      dragBtn = btn; dragKey = btn.dataset.ibdSub || '';
+      const delay = e.pointerType === 'touch' ? 280 : 200;
+      timer = setTimeout(() => {
+        active = true;
+        _ibdSubJustDragged = true;
+        btn.classList.add('dragging');
+        wrap.style.overflowX = 'hidden';
+        try { btn.setPointerCapture(pointerId); } catch(_) {}
+        try { if (navigator.vibrate) navigator.vibrate(12); } catch(_) {}
+      }, delay);
+    });
+  });
+
+  const onMove = e => {
+    if (!dragBtn || (pointerId !== null && e.pointerId !== pointerId)) return;
+    if (!active) {
+      if (Math.hypot(e.clientX - startX, e.clientY - startY) > 8) {
+        if (timer) { clearTimeout(timer); timer = null; }
+        dragBtn = null; pointerId = null;
+      }
+      return;
+    }
+    e.preventDefault();
+    clearHints();
+    let best = null, bestDist = Infinity;
+    pills.forEach(el => {
+      if (el === dragBtn) return;
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const d = Math.abs(e.clientX - cx);
+      if (d < bestDist) { bestDist = d; best = el; }
+    });
+    if (best) {
+      const r = best.getBoundingClientRect();
+      overKey = best.dataset.ibdSub || '';
+      overAfter = e.clientX > (r.left + r.width / 2);
+      best.classList.add(overAfter ? 'drag-over-r' : 'drag-over-l');
+    } else {
+      overKey = '';
+    }
+  };
+
+  const onEnd = e => {
+    if (!dragBtn && !timer) return;
+    if (pointerId !== null && e.pointerId !== undefined && e.pointerId !== pointerId) return;
+    const wasActive = active;
+    const fromKey = dragKey;
+    const targetKey = overKey;
+    const insertAfter = overAfter;
+    cleanup();
+    if (wasActive && fromKey && targetKey && fromKey !== targetKey) {
+      const ord = getIbdSubOrder().filter(k => k !== fromKey);
+      const tIdx = ord.indexOf(targetKey);
+      if (tIdx !== -1) {
+        ord.splice(insertAfter ? tIdx + 1 : tIdx, 0, fromKey);
+        saveIbdSubOrder(ord);
+        renderScr();
+      }
+    }
+    if (wasActive) {
+      setTimeout(() => { _ibdSubJustDragged = false; }, 120);
+    }
+  };
+
+  wrap.addEventListener('pointermove', onMove, { passive: false });
+  wrap.addEventListener('pointerup', onEnd);
+  wrap.addEventListener('pointercancel', onEnd);
+  window.addEventListener('pointerup', onEnd, { once: true });
+}
 function resolveTickerRow(symRaw, secId) {
   const sym = String(symRaw || '').trim().toUpperCase();
   const wc = STATE.wc || {};
@@ -4462,14 +4582,12 @@ function renderScr() {
             </div>
           </div>` : ''}
           ${isIbd ? `<div class="pool-bar">
-            <div class="pool-pills">
-              <button type="button" class="pool-pill ${(!STATE.ibdSub||STATE.ibdSub==='BP')?'active':''}" onclick="STATE.ibdSub='BP';renderScr();">BP ${ibdBpCnt}</button>
-              <button type="button" class="pool-pill ${STATE.ibdSub==='SSPT'?'active':''}" onclick="STATE.ibdSub='SSPT';renderScr();">SSPT ${ibdSsptCnt}</button>
-              <button type="button" class="pool-pill ${STATE.ibdSub==='IBD50'?'active':''}" onclick="STATE.ibdSub='IBD50';renderScr();">IBD50 ${ibd50Cnt}</button>
-              <button type="button" class="pool-pill ${STATE.ibdSub==='SOM'?'active':''}" onclick="STATE.ibdSub='SOM';renderScr();">SOM ${ibdSomCnt}</button>
-              <button type="button" class="pool-pill ${STATE.ibdSub==='BC20'?'active':''}" onclick="STATE.ibdSub='BC20';renderScr();">BC20 ${ibdBc20Cnt}</button>
-              <button type="button" class="pool-pill ${STATE.ibdSub==='IPO'?'active':''}" onclick="STATE.ibdSub='IPO';renderScr();">IPO ${ibdIpoCnt}</button>
-              <button type="button" class="pool-pill ${STATE.ibdSub==='SL'?'active':''}" onclick="STATE.ibdSub='SL';renderScr();">SL ${ibdSlCnt}</button>
+            <div class="pool-pills ibd-sub-pills" id="ibdSubPills" title="長按可拖曳調整分區順序">
+              ${getIbdSubOrder().map(k => {
+                const cur = STATE.ibdSub || 'BP';
+                const cnt = _ibdCntMap[k] != null ? _ibdCntMap[k] : 0;
+                return `<button type="button" class="pool-pill ${cur===k?'active':''}" data-ibd-sub="${k}" onclick="setIbdSub('${k}')">${k} ${cnt}</button>`;
+              }).join('')}
             </div>
           </div>` : ''}
           ${isPool ? `<div class="pool-bar">
@@ -4641,6 +4759,7 @@ function renderScr() {
   applyScrWin();
   initScrWinInteractions();
   if (isCustomWl) initWlInteractions();
+  if (isIbd) initIbdSubDrag();
   STATE._lastScrPool = STATE.scrPool;
   const _newScrEl = document.getElementById('scrTblScroll');
   if (_newScrEl) {
