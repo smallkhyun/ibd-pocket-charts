@@ -466,7 +466,7 @@
       "ticker": "PRVA",
       "status": "TRIGGER",
       "flags": [
-        "{'code': 'TIME_STOP', 'level': 'WARN', 'msg': '持有 10 交易日滯漲（+0.06R，門檻：試單／波段 8–10 日），檢視汰弱換強'}"
+        "{'code': 'TIME_STOP', 'level': 'WARN', 'msg': '持有 11 交易日滯漲（+0.06R，門檻：試單／波段 8–10 日），檢視汰弱換強'}"
       ]
     },
     {
@@ -474,6 +474,7 @@
       "ticker": "SHOP",
       "status": "TRIGGER",
       "flags": [
+        "{'code': 'TRAILING_SL_UP', 'level': 'ACTION', 'msg': '移動止損上移至 $161.04（SUPER_LEADER_8W，只上移不下移）'}",
         "{'code': 'HOLD_8W_ACTIVE', 'level': 'INFO', 'msg': '15 日內漲幅達 +22.4% ≥ 20%，啟動 8 週持有（遇出貨／停滯日先賣 1/2，尾倉守 $151.85）'}"
       ]
     },
@@ -490,7 +491,6 @@
       "ticker": "ANET",
       "status": "TRIGGER",
       "flags": [
-        "{'code': 'FREE_ROLL_READY', 'level': 'ACTION', 'msg': '浮盈 +10.5% / +1.75R，達 MIN(2R, +10%) 門檻（盤前減倉並上移 BE）'}",
         "{'code': 'TRAILING_SL_UP', 'level': 'ACTION', 'msg': '移動止損上移至 $216.05（CHANDELIER_2ATR14，只上移不下移）'}"
       ]
     },
@@ -529,9 +529,9 @@
     {
       "lot_id": "L13",
       "ticker": "THC",
-      "status": "TRIGGER",
+      "status": "PASS",
       "flags": [
-        "{'code': 'EARLY_SQUAT_WATCH', 'level': 'INFO', 'msg': '進場第 1 日出現 Squat 回落（收 $310.70，仍守止損 $284.57 上方）：僅觀察不提前減碼／平倉'}"
+        "PASS: 6 點攻守檢核正常"
       ]
     },
     {
@@ -555,7 +555,7 @@
       "ticker": "SHOP",
       "status": "PASS",
       "flags": [
-        "PASS: 待下次 07A 完整 6 點檢核"
+        "PASS: 6 點攻守檢核正常"
       ]
     },
     {
@@ -563,7 +563,7 @@
       "ticker": "RELY",
       "status": "PASS",
       "flags": [
-        "PASS: 待下次 07A 完整 6 點檢核"
+        "PASS: 6 點攻守檢核正常"
       ]
     }
   ],

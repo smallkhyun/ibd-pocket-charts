@@ -1,7 +1,7 @@
 {
   "baseCloseDate": "2026-12-18",
   "poolCount": 3,
-  "t1Count": 3,
+  "t1Count": 2,
   "sopGateResult": {
     "passed": 18,
     "total": 18,
@@ -102,42 +102,28 @@
   "t1Candidates": [
     {
       "rank": 1,
-      "symbol": "RBRK",
-      "sector": "雲端資料安全與資安",
-      "momoRank": "3燈",
-      "spot": 141.25,
-      "buyPoint": 139.92,
-      "distPct": 0.95,
-      "stopLoss": 130.13,
-      "rs1m": 93,
-      "rsnhTag": "DRS_NHBP+WRS_NHBP",
-      "pattern": "Consolidation",
-      "baseLabel": "Base 1"
-    },
-    {
-      "rank": 2,
       "symbol": "NTAP",
       "sector": "企業資料儲存架構",
       "momoRank": "3燈",
-      "spot": 202.83,
+      "spot": 206.18,
       "buyPoint": 209.06,
-      "distPct": -2.98,
+      "distPct": -1.38,
       "stopLoss": 194.43,
-      "rs1m": 91,
+      "rs1m": 96,
       "rsnhTag": "",
       "pattern": "Cup",
       "baseLabel": "Base 1"
     },
     {
-      "rank": 3,
+      "rank": 2,
       "symbol": "CRWD",
       "sector": "雲端端點資安龍頭",
       "momoRank": "3燈",
-      "spot": 257.07,
+      "spot": 259.64,
       "buyPoint": 272.29,
-      "distPct": -5.59,
+      "distPct": -4.65,
       "stopLoss": 253.23,
-      "rs1m": 72,
+      "rs1m": 94,
       "rsnhTag": "",
       "pattern": "DB",
       "baseLabel": "Base 1"
