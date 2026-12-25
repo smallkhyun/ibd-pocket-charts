@@ -142,6 +142,9 @@
   .tks-item-sym { font-size: 14.5px; font-weight: 800; letter-spacing: 0.02em; }
   .tks-item-ind { font-size: 12px; color: var(--muted); }
   .tks-empty { padding: 18px 14px; text-align: center; font-size: 13px; color: var(--dim); }
+  .tks-sec-hd { display: flex; align-items: center; justify-content: space-between; padding: 7px 14px 5px; font-size: 11.5px; font-weight: 700; color: var(--dim); border-bottom: 1px solid rgba(148,163,184,0.08); background: rgba(255,255,255,0.02); }
+  .tks-clr-btn { background: transparent; border: 0; color: var(--muted); font-size: 11.5px; font-weight: 600; cursor: pointer; padding: 1px 4px; font-family: inherit; }
+  .tks-clr-btn:active { color: #f87171; }
   .nav-underline { display: grid; grid-template-columns: repeat(7, 1fr); padding: 0 4px; }
   .nav-underline button {
     text-align: center; font-size: 14.5px; font-weight: 700; color: var(--muted);
@@ -2842,16 +2845,45 @@ function closeTickerSearchModal() {
   const bg = document.getElementById('tkSearchBg');
   if (bg) bg.classList.remove('open');
 }
+const _TKS_RECENT_KEY = 'pm_tk_search_recent_v1';
+function getTickerSearchRecent() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(_TKS_RECENT_KEY) || '[]');
+    return Array.isArray(arr) ? arr.filter(x => typeof x === 'string' && x.trim()).map(x => x.trim().toUpperCase()).slice(0, 8) : [];
+  } catch (_) { return []; }
+}
+function saveTickerSearchRecent(sym) {
+  const u = String(sym || '').trim().toUpperCase();
+  if (!u) return;
+  try {
+    const prev = getTickerSearchRecent().filter(x => x !== u);
+    prev.unshift(u);
+    localStorage.setItem(_TKS_RECENT_KEY, JSON.stringify(prev.slice(0, 8)));
+  } catch (_) {}
+}
+function clearTickerSearchRecent(e) {
+  if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+  try { localStorage.removeItem(_TKS_RECENT_KEY); } catch (_) {}
+  renderTickerSearchResults('');
+}
 function renderTickerSearchResults(rawQ) {
   const listEl = document.getElementById('tkSearchList');
   if (!listEl) return;
   const q = String(rawQ || '').trim().toUpperCase();
   const uMap = _getSearchUniverse();
   let syms = [];
+  let headHtml = '';
   if (!q) {
-    const wlSet = getCustomWlSet();
-    syms = Array.from(wlSet).slice(0, 8);
-    if (!syms.length) syms = Array.from(uMap.keys()).slice(0, 8);
+    const recent = getTickerSearchRecent();
+    if (recent.length) {
+      syms = recent;
+      headHtml = `<div class="tks-sec-hd"><span>近期搜尋</span><button type="button" class="tks-clr-btn" onclick="clearTickerSearchRecent(event)">清除</button></div>`;
+    } else {
+      const wlSet = getCustomWlSet();
+      syms = Array.from(wlSet).slice(0, 8);
+      if (!syms.length) syms = Array.from(uMap.keys()).slice(0, 8);
+      if (syms.length) headHtml = `<div class="tks-sec-hd"><span>自選／熱門</span></div>`;
+    }
   } else {
     const starts = [];
     const contains = [];
@@ -2870,7 +2902,7 @@ function renderTickerSearchResults(rawQ) {
     listEl.innerHTML = '<div class="tks-empty">找不到符合的代號</div>';
     return;
   }
-  listEl.innerHTML = syms.map(sym => {
+  listEl.innerHTML = headHtml + syms.map(sym => {
     const rawInd = uMap.get(sym) || '';
     const ind = lookupZhInd4(sym, rawInd);
     return `<button type="button" class="tks-item" onclick="jumpTickerFromSearch('${sym}')"><span class="tks-item-sym">${sym}</span><span class="tks-item-ind">${ind}</span></button>`;
@@ -2879,6 +2911,7 @@ function renderTickerSearchResults(rawQ) {
 function jumpTickerFromSearch(sym) {
   const u = String(sym || '').trim().toUpperCase();
   if (!u) return;
+  saveTickerSearchRecent(u);
   closeTickerSearchModal();
   const etfSet = new Set(((STATE.momoRank && STATE.momoRank.items) || []).map(x => String(x.ticker || '').toUpperCase()));
   if (etfSet.has(u) && typeof openMomoEtfModal === 'function') {
