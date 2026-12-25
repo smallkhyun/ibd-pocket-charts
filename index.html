@@ -4331,7 +4331,11 @@ function renderScr() {
   const ibdSsptCnt = ((_ibdListsMap.SSPT && _ibdListsMap.SSPT.items) || []).length;
   const ibd50Cnt = ((_ibdListsMap.IBD50 && _ibdListsMap.IBD50.items) || []).length;
   const ibdSomCnt = ((_ibdListsMap.SOM && _ibdListsMap.SOM.items) || []).length;
-  const ibdCurCnt = STATE.ibdSub === 'SSPT' ? ibdSsptCnt : (STATE.ibdSub === 'IBD50' ? ibd50Cnt : (STATE.ibdSub === 'SOM' ? ibdSomCnt : ibdBpCnt));
+  const ibdBc20Cnt = ((_ibdListsMap.BC20 && _ibdListsMap.BC20.items) || []).length;
+  const ibdIpoCnt = ((_ibdListsMap.IPO && _ibdListsMap.IPO.items) || []).length;
+  const ibdSlCnt = ((_ibdListsMap.SL && _ibdListsMap.SL.items) || []).length;
+  const _ibdCntMap = { BP: ibdBpCnt, SSPT: ibdSsptCnt, IBD50: ibd50Cnt, SOM: ibdSomCnt, BC20: ibdBc20Cnt, IPO: ibdIpoCnt, SL: ibdSlCnt };
+  const ibdCurCnt = _ibdCntMap[STATE.ibdSub] != null ? _ibdCntMap[STATE.ibdSub] : ibdBpCnt;
   let rsnhDailyCnt = 0, rsnhWNhCnt = 0, rsnhWBpCnt = 0;
   ((STATE.poolData && STATE.poolData.candidates) || []).forEach(r => {
     const sym = r.symbol || r.ticker || '';
@@ -4463,6 +4467,9 @@ function renderScr() {
               <button type="button" class="pool-pill ${STATE.ibdSub==='SSPT'?'active':''}" onclick="STATE.ibdSub='SSPT';renderScr();">SSPT ${ibdSsptCnt}</button>
               <button type="button" class="pool-pill ${STATE.ibdSub==='IBD50'?'active':''}" onclick="STATE.ibdSub='IBD50';renderScr();">IBD50 ${ibd50Cnt}</button>
               <button type="button" class="pool-pill ${STATE.ibdSub==='SOM'?'active':''}" onclick="STATE.ibdSub='SOM';renderScr();">SOM ${ibdSomCnt}</button>
+              <button type="button" class="pool-pill ${STATE.ibdSub==='BC20'?'active':''}" onclick="STATE.ibdSub='BC20';renderScr();">BC20 ${ibdBc20Cnt}</button>
+              <button type="button" class="pool-pill ${STATE.ibdSub==='IPO'?'active':''}" onclick="STATE.ibdSub='IPO';renderScr();">IPO ${ibdIpoCnt}</button>
+              <button type="button" class="pool-pill ${STATE.ibdSub==='SL'?'active':''}" onclick="STATE.ibdSub='SL';renderScr();">SL ${ibdSlCnt}</button>
             </div>
           </div>` : ''}
           ${isPool ? `<div class="pool-bar">

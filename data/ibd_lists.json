@@ -1,6 +1,6 @@
 {
   "as_of_date": "2026-12-24",
-  "updated_utc": "2026-12-25T05:08:28Z",
+  "updated_utc": "2026-12-25T05:13:23Z",
   "lists": {
     "SSPT": {
       "key": "SSPT",
@@ -795,6 +795,410 @@
           "price": 24.79,
           "chg": "-2.90%",
           "vol_pct": "+93%"
+        }
+      ]
+    },
+    "BC20": {
+      "key": "BC20",
+      "name": "Big Cap 20",
+      "url": "https://research.investors.com/stock-lists/big-cap-20/",
+      "as_of_date": "2026-12-24",
+      "items": [
+        {
+          "rank": 1,
+          "sym": "PLTR",
+          "name": "Palantir Technologies Inc.",
+          "price": 208.16,
+          "chg": "+0.16%",
+          "vol_pct": "-47%",
+          "eps_chg": 110,
+          "sales_chg": 96
+        },
+        {
+          "rank": 2,
+          "sym": "THC",
+          "name": "Tenet Healthcare Corp.",
+          "price": 310.7,
+          "chg": "+0.22%",
+          "vol_pct": "-22%",
+          "eps_chg": 79,
+          "sales_chg": 6
+        },
+        {
+          "rank": 3,
+          "sym": "APP",
+          "name": "Applovin Corp.",
+          "price": 505.65,
+          "chg": "+1.85%",
+          "vol_pct": "-26%",
+          "eps_chg": 76,
+          "sales_chg": 55
+        },
+        {
+          "rank": 4,
+          "sym": "ANET",
+          "name": "Arista Networks Inc.",
+          "price": 234.54,
+          "chg": "+1.17%",
+          "vol_pct": "-7%",
+          "eps_chg": 60,
+          "sales_chg": 58
+        },
+        {
+          "rank": 5,
+          "sym": "IOT",
+          "name": "Samsara Inc.",
+          "price": 43.14,
+          "chg": "+0.94%",
+          "vol_pct": "-17%",
+          "eps_chg": 60,
+          "sales_chg": 30
+        },
+        {
+          "rank": 6,
+          "sym": "SN",
+          "name": "Sharkninja Inc.",
+          "price": 245.93,
+          "chg": "+0.52%",
+          "vol_pct": "+17%",
+          "eps_chg": 56,
+          "sales_chg": 21
+        },
+        {
+          "rank": 7,
+          "sym": "SHOP",
+          "name": "Shopify Inc. Cl A",
+          "price": 179.99,
+          "chg": "+0.85%",
+          "vol_pct": "+27%",
+          "eps_chg": 49,
+          "sales_chg": 32
+        },
+        {
+          "rank": 8,
+          "sym": "FOXA",
+          "name": "Fox Corp. Cl A",
+          "price": 74.13,
+          "chg": "+1.85%",
+          "vol_pct": "-37%",
+          "eps_chg": 68,
+          "sales_chg": 22
+        },
+        {
+          "rank": 9,
+          "sym": "FTNT",
+          "name": "Fortinet Inc.",
+          "price": 202.14,
+          "chg": "+1.37%",
+          "vol_pct": "-21%",
+          "eps_chg": 23,
+          "sales_chg": 20
+        },
+        {
+          "rank": 10,
+          "sym": "ZS",
+          "name": "Zscaler Inc.",
+          "price": 289.42,
+          "chg": "+0.76%",
+          "vol_pct": "-64%",
+          "eps_chg": 28,
+          "sales_chg": 20
+        },
+        {
+          "rank": 11,
+          "sym": "DIS",
+          "name": "Walt Disney Co.",
+          "price": 136.27,
+          "chg": "+0.99%",
+          "vol_pct": "-37%",
+          "eps_chg": 59,
+          "sales_chg": 16
+        },
+        {
+          "rank": 12,
+          "sym": "ITT",
+          "name": "Itt Inc.",
+          "price": 231.73,
+          "chg": "+0.65%",
+          "vol_pct": "-45%",
+          "eps_chg": 27,
+          "sales_chg": 44
+        },
+        {
+          "rank": 13,
+          "sym": "MA",
+          "name": "Mastercard Inc.",
+          "price": 685.49,
+          "chg": "+1.80%",
+          "vol_pct": "-21%",
+          "eps_chg": 21,
+          "sales_chg": 14
+        },
+        {
+          "rank": 14,
+          "sym": "V",
+          "name": "Visa Inc. Cl A",
+          "price": 447.41,
+          "chg": "+1.51%",
+          "vol_pct": "-29%",
+          "eps_chg": 17,
+          "sales_chg": 13
+        },
+        {
+          "rank": 15,
+          "sym": "NDAQ",
+          "name": "Nasdaq Inc.",
+          "price": 115.11,
+          "chg": "+0.76%",
+          "vol_pct": "-49%",
+          "eps_chg": 18,
+          "sales_chg": 13
+        },
+        {
+          "rank": 16,
+          "sym": "IDXX",
+          "name": "Idexx Laboratories Inc.",
+          "price": 732.14,
+          "chg": "+1.06%",
+          "vol_pct": "-57%",
+          "eps_chg": 18,
+          "sales_chg": 10
+        },
+        {
+          "rank": 17,
+          "sym": "URI",
+          "name": "United Rentals Inc.",
+          "price": 1139.31,
+          "chg": "+0.70%",
+          "vol_pct": "-44%",
+          "eps_chg": 33,
+          "sales_chg": 16
+        },
+        {
+          "rank": 18,
+          "sym": "MSI",
+          "name": "Motorola Solutions Inc.",
+          "price": 568.7,
+          "chg": "+0.73%",
+          "vol_pct": "-47%",
+          "eps_chg": 16,
+          "sales_chg": 12
+        },
+        {
+          "rank": 19,
+          "sym": "PANW",
+          "name": "Palo Alto Networks Inc.",
+          "price": 500.95,
+          "chg": "+0.88%",
+          "vol_pct": "-38%",
+          "eps_chg": 13,
+          "sales_chg": 39
+        },
+        {
+          "rank": 20,
+          "sym": "REGN",
+          "name": "Regeneron Pharmaceuticals Inc.",
+          "price": 1049.51,
+          "chg": "+0.59%",
+          "vol_pct": "-35%",
+          "eps_chg": 70,
+          "sales_chg": 36
+        }
+      ]
+    },
+    "IPO": {
+      "key": "IPO",
+      "name": "IPO Leaders",
+      "url": "https://research.investors.com/stock-lists/ipo-leaders/",
+      "as_of_date": "2026-12-24",
+      "items": [
+        {
+          "sym": "CHA",
+          "name": "Chagee Holdings Ltd. Adr",
+          "rating": 97,
+          "price": 14.01,
+          "chg": "+0.57%",
+          "vol_pct": "-27%",
+          "eps_chg": 34,
+          "sales_chg": 33
+        },
+        {
+          "sym": "RBRK",
+          "name": "Rubrik Inc. Cl A",
+          "rating": 97,
+          "price": 142.82,
+          "chg": "+1.11%",
+          "vol_pct": "-34%",
+          "eps_chg": 170,
+          "sales_chg": 32
+        },
+        {
+          "sym": "HNGE",
+          "name": "Hinge Health Inc. Cl A",
+          "rating": 93,
+          "price": 131.26,
+          "chg": "+0.09%",
+          "vol_pct": "-38%",
+          "eps_chg": 68,
+          "sales_chg": 52
+        },
+        {
+          "sym": "CHYM",
+          "name": "Chime Financial Inc. Cl A",
+          "rating": 84,
+          "price": 34.01,
+          "chg": "+0.24%",
+          "vol_pct": "-11%",
+          "eps_chg": 173,
+          "sales_chg": 32
+        },
+        {
+          "sym": "ELMT",
+          "name": "Elmet Group Co.",
+          "rating": 79,
+          "price": 22.77,
+          "chg": "+8.07%",
+          "vol_pct": "+35%",
+          "eps_chg": 579,
+          "sales_chg": 56
+        },
+        {
+          "sym": "VIA",
+          "name": "Via Transportation Inc. Cl A",
+          "rating": 75,
+          "price": 42.12,
+          "chg": "+0.45%",
+          "vol_pct": "-52%",
+          "eps_chg": 102,
+          "sales_chg": 31
+        },
+        {
+          "sym": "ARXS",
+          "name": "Arxis Inc.",
+          "rating": 74,
+          "price": 56.65,
+          "chg": "+0.39%",
+          "vol_pct": "+3%",
+          "eps_chg": 1202,
+          "sales_chg": 36
+        },
+        {
+          "sym": "LB",
+          "name": "Landbridge Corp.",
+          "rating": 74,
+          "price": 83.02,
+          "chg": "+1.31%",
+          "vol_pct": "-24%",
+          "eps_chg": 67,
+          "sales_chg": 39
+        },
+        {
+          "sym": "LYNX",
+          "name": "Lyntris Inc.",
+          "rating": 61,
+          "price": 16.66,
+          "chg": "+1.46%",
+          "vol_pct": "+9%",
+          "eps_chg": null,
+          "sales_chg": null
+        }
+      ]
+    },
+    "SL": {
+      "key": "SL",
+      "name": "Sector Leaders",
+      "url": "https://research.investors.com/stock-lists/sector-leaders",
+      "as_of_date": "2026-12-23",
+      "items": [
+        {
+          "rank": 1,
+          "sym": "PLMR",
+          "name": "Palomar Holdings Inc.",
+          "price": 175.26,
+          "chg": "+1.14%",
+          "vol_pct": "-50%",
+          "eps_chg": 50,
+          "sales_chg": 28
+        },
+        {
+          "rank": 2,
+          "sym": "HEI",
+          "name": "Heico Corp.",
+          "price": 348.14,
+          "chg": "+0.51%",
+          "vol_pct": "-13%",
+          "eps_chg": 33,
+          "sales_chg": 21
+        },
+        {
+          "rank": 3,
+          "sym": "YOU",
+          "name": "Clear Secure Inc.",
+          "price": 54.55,
+          "chg": "+3.02%",
+          "vol_pct": "+34%",
+          "eps_chg": 37,
+          "sales_chg": 28
+        },
+        {
+          "rank": 4,
+          "sym": "PLTR",
+          "name": "Palantir Technologies Inc.",
+          "price": 208.16,
+          "chg": "+0.16%",
+          "vol_pct": "-47%",
+          "eps_chg": 110,
+          "sales_chg": 96
+        },
+        {
+          "rank": 5,
+          "sym": "ANET",
+          "name": "Arista Networks Inc.",
+          "price": 234.54,
+          "chg": "+1.17%",
+          "vol_pct": "-7%",
+          "eps_chg": 60,
+          "sales_chg": 58
+        },
+        {
+          "rank": 6,
+          "sym": "PAYS",
+          "name": "Paysign Inc.",
+          "price": 15.62,
+          "chg": "+1.88%",
+          "vol_pct": "-33%",
+          "eps_chg": 175,
+          "sales_chg": 43
+        },
+        {
+          "rank": 7,
+          "sym": "AVGO",
+          "name": "Broadcom Inc.",
+          "price": 398.38,
+          "chg": "+0.32%",
+          "vol_pct": "-34%",
+          "eps_chg": 101,
+          "sales_chg": 97
+        },
+        {
+          "rank": 8,
+          "sym": "HALO",
+          "name": "Halozyme Therapeutics Inc.",
+          "price": 103.28,
+          "chg": "+1.09%",
+          "vol_pct": "-54%",
+          "eps_chg": 39,
+          "sales_chg": 39
+        },
+        {
+          "rank": 9,
+          "sym": "MPWR",
+          "name": "Monolithic Power Systems Inc.",
+          "price": 1435.27,
+          "chg": "+0.99%",
+          "vol_pct": "-17%",
+          "eps_chg": 73,
+          "sales_chg": 63
         }
       ]
     }
