@@ -118,12 +118,12 @@
   .ls-dot.warn { background: #f2be68; box-shadow: 0 0 6px rgba(242,190,104,0.6); }
   .live-status-combo { padding: 2px 4px 2px 9px; gap: 6px; }
   .live-status-combo .ls-txt { display: inline-flex; align-items: center; gap: 5px; }
-  .ls-refresh-btn { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 999px; background: rgba(96,165,250,0.14); border: 1px solid rgba(96,165,250,0.28); color: #93c5fd; padding: 0; cursor: pointer; touch-action: manipulation; flex-shrink: 0; transition: color .15s ease, border-color .15s ease, background .15s ease; }
+  .ls-refresh-btn { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 999px; background: transparent; border: 0; color: #93c5fd; padding: 0; cursor: pointer; touch-action: manipulation; flex-shrink: 0; transition: color .15s ease; }
   .ls-refresh-btn:active { opacity: 0.7; transform: scale(0.92); }
   .ls-refresh-btn svg { width: 12.5px; height: 12.5px; display: block; }
   @keyframes lsSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
   .ls-refresh-btn.spinning svg { animation: lsSpin 0.75s linear infinite; }
-  .ls-refresh-btn.ok { color: #34d399; border-color: rgba(52,211,153,0.45); background: rgba(52,211,153,0.14); }
+  .ls-refresh-btn.ok { color: #34d399; background: transparent; border: 0; }
   .top-search-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 999px; background: rgba(255,255,255,0.05); border: 1px solid var(--line); color: #e2e8f0; padding: 0; cursor: pointer; touch-action: manipulation; flex-shrink: 0; }
   .top-search-btn:active { background: rgba(96,165,250,0.18); border-color: rgba(96,165,250,0.45); }
   .top-search-btn svg { width: 17px; height: 17px; display: block; }
@@ -10698,7 +10698,7 @@ function renderMomoStockStrip(tk) {
     strip.classList.add('show');
     return;
   }
-  const rs = typeof lookupRs === 'function' ? lookupRs(sym) : {};
+  const rs = typeof lookupMomoRsInfo === 'function' ? lookupMomoRsInfo(sym) : {};
   const ind = typeof lookupZhInd4 === 'function' ? lookupZhInd4(sym, '') : '';
   const lq = (STATE.liveQuotes && STATE.liveQuotes[sym]) || null;
   const wcC = ((STATE.wc && STATE.wc.charts) || {})[sym] || (STATE.tmlCharts || {})[sym] || (STATE.poolCharts || {})[sym] || null;
@@ -10716,16 +10716,18 @@ function renderMomoStockStrip(tk) {
   const extPx = lq && lq.postPrice > 0 ? lq.postPrice : (lq && lq.prePrice > 0 ? lq.prePrice : null);
   const extChg = lq && lq.postPrice > 0 ? lq.postChgPct : (lq && lq.prePrice > 0 ? lq.preChgPct : null);
   const extLbl = lq && lq.postPrice > 0 ? '盤後' : (lq && lq.prePrice > 0 ? '盤前' : '');
+  const rsDot = rs.dotType === 2 ? '<i class="rs-dot bp" title="RSNHBP"></i>' : (rs.dotType === 1 ? '<i class="rs-dot nh" title="RSNH"></i>' : '');
   strip.innerHTML = `${stripHead}<div class="trow">
     <div class="sym-spark-cell">
-      <div class="sym-meta">
-        <div class="sym">${sym}${rs.rs12 != null ? `<span class="rs-pill m12">${rs.rs12}</span>` : ''}${rs.rs1m != null ? `<span class="rs-pill">${rs.rs1m}</span>` : ''}</div>
-        <div class="sub">${ind || ''}</div>
+      <div class="sym-info">
+        <div class="sym">${sym}${rs.rs12 != null ? `<span class="rs-pill m12">${rs.rs12}</span>` : ''}${rs.rs1m != null ? `<span class="rs-pill">${rs.rs1m}</span>` : ''}${rsDot}</div>
+        <div class="ind">${ind || ''}</div>
       </div>
+      ${buildSparkSvg(sym, null)}
     </div>
-    <div class="px-cell tnum"><div>${px > 0 ? px.toFixed(2) : '—'}</div>${extPx != null ? `<div class="ext-sub">${Number(extPx).toFixed(2)}</div>` : ''}</div>
-    <div class="chg-cell tnum"><span class="chg-pill ${chgCls}">${chgTxt}</span>${extLbl ? `<div class="ext-sub">${extChg != null ? (extChg >= 0 ? '+' : '') + Number(extChg).toFixed(2) + '% ' : ''}<span class="ext-tag">${extLbl}</span></div>` : ''}</div>
-    <div class="dist-cell tnum" style="color:${distCol};font-weight:700;">${distTxt}</div>
+    <div class="num px-cell"><span>${px > 0 ? px.toFixed(2) : '—'}</span>${extPx != null ? `<span class="px-ext">${Number(extPx).toFixed(2)}</span>` : ''}</div>
+    <div class="chg-cell"><span class="chg-pill ${chgCls}">${chgTxt}</span>${extLbl ? `<div class="ext-sub">${extChg != null ? (extChg >= 0 ? '+' : '') + Number(extChg).toFixed(2) + '% ' : ''}<span class="ext-tag">${extLbl}</span></div>` : ''}</div>
+    <div class="num" style="color:${distCol};">${distTxt}</div>
   </div>`;
   strip.classList.add('show');
 }
