@@ -7587,34 +7587,63 @@ function renderWar() {
     })()}
     ${buildIndexDiffusionHtml()}
     ${(() => {
+      const ibd50Raw = (STATE.ibdLists && STATE.ibdLists.lists && STATE.ibdLists.lists.IBD50 && Array.isArray(STATE.ibdLists.lists.IBD50.items))
+        ? STATE.ibdLists.lists.IBD50.items.slice(0, 20) : [];
+      const poolAll = (STATE.poolData && Array.isArray(STATE.poolData.candidates)) ? STATE.poolData.candidates : [];
+      const poolMap = {};
+      poolAll.forEach(p => {
+        const k = String(p.symbol || p.ticker || '').toUpperCase();
+        if (k) poolMap[k] = p;
+      });
+      if (ibd50Raw.length > 0 && poolAll.length > 0) {
+        let ok21 = 0, n21 = 0, ok50 = 0, n50 = 0, warnN = 0, brokenN = 0;
+        const isReg = getUsMarketSession() === 'REGULAR';
+        ibd50Raw.forEach(it => {
+          const tk = String(it.sym || it.symbol || it.ticker || '').toUpperCase();
+          const p = poolMap[tk];
+          if (!p) return;
+          const baseClose = Number(p.close || it.price || 0);
+          const lq = isReg ? getLiveRegQuote(tk) : null;
+          const px = (lq && Number(lq.close) > 0) ? Number(lq.close) : baseClose;
+          let below21 = false, below50 = false;
+          if (p.dist_21e_pct != null && baseClose > 0 && px > 0) {
+            const ma21 = baseClose / (1 + Number(p.dist_21e_pct) / 100);
+            if (ma21 > 0) { n21++; if (px >= ma21) ok21++; else below21 = true; }
+          }
+          if (p.dist_50s_pct != null && baseClose > 0 && px > 0) {
+            const ma50 = baseClose / (1 + Number(p.dist_50s_pct) / 100);
+            if (ma50 > 0) { n50++; if (px >= ma50) ok50++; else below50 = true; }
+          }
+          if (below50) brokenN++;
+          else if (below21) warnN++;
+        });
+        const tot = ibd50Raw.length;
+        const pct21 = n21 > 0 ? (ok21 / n21) * 100 : 0;
+        const pct50 = n50 > 0 ? (ok50 / n50) * 100 : 0;
+        const badN = warnN + brokenN;
+        const lvl = (pct50 < 60 || brokenN >= 6) ? 'RED' : ((pct21 < 60 || badN >= 4) ? 'YELLOW' : 'GREEN');
+        const isWarn = lvl === 'RED';
+        return `<div class="tml-health-bar${isWarn?' is-warn':''}" onclick="STATE.scrPool='tml';setTab('scr');renderScr();" title="點擊前往選股雷達 → TML (IBD 50 前 20)">
+          <div class="tml-hb-left">
+            <span class="tml-hb-title">TML 領袖健康度</span>
+            <span class="tml-lvl-pill ${lvl}">${lvl}</span>
+          </div>
+          <div class="tml-hb-metrics">
+            <span>檔數 <b>${tot}</b></span>
+            <span>站上21E <b class="${pct21>=60?'up':(pct21<50?'dn':'')}">${pct21.toFixed(1)}%</b></span>
+            <span>站上50S <b>${pct50.toFixed(1)}%</b></span>
+            <span>警戒+破位 <b class="${badN>0?'dn':''}">${badN}</b></span>
+          </div>
+        </div>`;
+      }
       const th = STATE.tml && STATE.tml.tml_health_summary;
       if (!th) return '';
       const lvl = th.warning_level || (th.leader_breadth_warning ? 'YELLOW' : 'GREEN');
       const isWarn = lvl === 'RED' || Boolean(th.leader_breadth_warning);
       const tmlItems = (STATE.tml && Array.isArray(STATE.tml.items)) ? STATE.tml.items : [];
       const tot = tmlItems.length || th.total || th.total_count || 0;
-      let pct21 = Number(th.above_21e_pct || 0);
-      let pct50 = Number(th.above_50s_pct || 0);
-      if (tmlItems.length > 0 && getUsMarketSession() === 'REGULAR') {
-        let ok21 = 0, n21 = 0, ok50 = 0, n50 = 0, usedLive = false;
-        tmlItems.forEach(it => {
-          const tk = String(it.ticker || it.symbol || '').toUpperCase();
-          const lq = getLiveRegQuote(tk);
-          const baseClose = Number(it.close || 0);
-          const px = (lq && Number(lq.close) > 0) ? Number(lq.close) : baseClose;
-          if (lq && Number(lq.close) > 0) usedLive = true;
-          if (it.dist_21e_pct != null && baseClose > 0 && px > 0) {
-            const ma21 = baseClose / (1 + Number(it.dist_21e_pct) / 100);
-            if (ma21 > 0) { n21++; if (px >= ma21) ok21++; }
-          }
-          if (it.dist_50s_pct != null && baseClose > 0 && px > 0) {
-            const ma50 = baseClose / (1 + Number(it.dist_50s_pct) / 100);
-            if (ma50 > 0) { n50++; if (px >= ma50) ok50++; }
-          }
-        });
-        if (usedLive && n21 > 0) pct21 = (ok21 / n21) * 100;
-        if (usedLive && n50 > 0) pct50 = (ok50 / n50) * 100;
-      }
+      const pct21 = Number(th.above_21e_pct || 0);
+      const pct50 = Number(th.above_50s_pct || 0);
       const badN = Number(th.deteriorating_count || 0) + Number(th.broken_count || 0);
       return `<div class="tml-health-bar${isWarn?' is-warn':''}" onclick="STATE.scrPool='tml';setTab('scr');renderScr();" title="點擊前往選股雷達 → TML 領袖池">
         <div class="tml-hb-left">
