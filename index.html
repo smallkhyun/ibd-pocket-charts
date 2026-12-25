@@ -1804,6 +1804,41 @@
 .ft97-grp-row.open > .ft97-main .ft97-caret { transform:rotate(90deg); color:#60a5fa; }
 .ft97-legend { display:flex; gap:10px; flex-wrap:wrap; font-size:10px; color:var(--dim, #94a3b8); margin-top:8px; align-items:center; }
 
+
+/* === Rotation Views: RRG / Heatmap / Density / Rank Mover === */
+.ft97-rrg-wrap { background:rgba(2,6,23,.45); border:1px solid rgba(148,163,184,.18); border-radius:10px; padding:8px; }
+.ft97-rrg-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; }
+.ft97-quad { border-radius:9px; padding:7px 8px; border:1px solid rgba(148,163,184,.18); background:rgba(15,23,42,.5); }
+.ft97-quad-hd { display:flex; justify-content:space-between; align-items:center; font-size:11px; font-weight:800; margin-bottom:5px; }
+.ft97-quad-chips { display:flex; flex-wrap:wrap; gap:4px; }
+.ft97-qchip { font-size:10.5px; padding:2px 6px; border-radius:6px; cursor:pointer; background:rgba(255,255,255,.06); border:1px solid rgba(148,163,184,.2); color:#e2e8f0; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.ft97-qchip:hover { border-color:rgba(96,165,250,.6); }
+.ft97-q-imp { border-color:rgba(155,177,218,.4); }
+.ft97-q-lead { border-color:rgba(110,214,166,.45); }
+.ft97-q-weak { border-color:rgba(232,188,114,.42); }
+.ft97-q-lag { border-color:rgba(232,124,134,.4); }
+
+.ft97-hm-tbl { width:100%; border-collapse:collapse; font-size:11px; font-variant-numeric:tabular-nums; }
+.ft97-hm-tbl th { font-size:10px; color:var(--dim,#94a3b8); font-weight:700; padding:4px 3px 6px; border-bottom:1px solid rgba(148,163,184,.18); text-align:center; white-space:nowrap; }
+.ft97-hm-tbl th:first-child, .ft97-hm-tbl td:first-child { text-align:left; padding-left:2px; }
+.ft97-hm-tbl td { padding:5px 3px; border-bottom:1px solid rgba(148,163,184,.08); text-align:center; }
+.ft97-hm-tbl tr { cursor:pointer; }
+.ft97-hm-tbl tr:hover td { background:rgba(96,165,250,.06); }
+.ft97-hm-cell { border-radius:5px; padding:3px 4px; font-weight:700; font-size:10.5px; display:block; min-width:38px; white-space:nowrap; }
+
+.ft97-den-row { background:rgba(15,23,42,.46); border:1px solid rgba(148,163,184,.18); border-radius:9px; padding:8px 10px; cursor:pointer; }
+.ft97-den-row:hover { border-color:rgba(96,165,250,.45); }
+.ft97-den-top { display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:12.5px; font-weight:700; }
+.ft97-den-bar { display:flex; height:6px; border-radius:999px; overflow:hidden; background:rgba(148,163,184,.14); margin:6px 0 4px; }
+.ft97-den-meta { display:flex; gap:8px; flex-wrap:wrap; font-size:10.5px; color:var(--dim,#94a3b8); font-variant-numeric:tabular-nums; }
+
+.ft97-mv-row { display:grid; grid-template-columns:34px 1fr auto auto; gap:7px; align-items:center; background:rgba(15,23,42,.46); border:1px solid rgba(148,163,184,.18); border-radius:9px; padding:7px 10px; cursor:pointer; font-variant-numeric:tabular-nums; }
+.ft97-mv-row:hover { border-color:rgba(96,165,250,.45); }
+.ft97-mv-badge { font-size:11.5px; font-weight:800; text-align:center; padding:2px 4px; border-radius:6px; white-space:nowrap; }
+.ft97-mv-up { background:rgba(110,214,166,.18); color:#6ed6a6; }
+.ft97-mv-dn { background:rgba(232,124,134,.18); color:#e87c86; }
+.ft97-mv-fl { background:rgba(148,163,184,.14); color:#cbd5e1; }
+.ft97-note { font-size:10px; color:var(--dim,#94a3b8); margin-top:6px; line-height:1.45; }
 </style>
 </head>
 <body>
@@ -7517,7 +7552,7 @@ function renderWar() {
 }
 
 
-/* ==================== FINTASTIC 14→97 THEMES + RS (MARKET) ==================== */
+/* ==================== FINTASTIC 14→97 THEMES + RS + 4 ROTATION VIEWS (MARKET) ==================== */
 const FT97_GROUPS = [["biotech", "生技與醫療科技", ["Commercial Biotech", "S-Cap Biotech", "Large-Cap Pharma", "MedTech / Devices", "Genomics & Tools", "Molecular Diagnostics", "Healthcare Distributors", "Managed Care", "SaaS Health"]], ["media", "電商與媒體娛樂", ["E-commerce", "Social Media", "Net Media", "Media", "Entertainment", "Ad Tech", "Game"]], ["soft", "軟體與資安", ["Cyber Security", "SaaS", "SaaS-SCap", "SaaS Dev", "SaaS Comm", "SaaS Design", "IT Software", "IT Consulting"]], ["cons", "車用與日常消費", ["Car Maker", "Car Parts", "Auto Retail & Aftermarket", "Apparel", "Beauty", "Big-Box Retail", "Retail", "Food", "Consumer Staples", "Education"]], ["ind", "工業製造與物流", ["Machinery", "Industrial", "Electronic", "Equipment Lease", "Construction & Materials", "Building Product", "Freight", "Shipping"]], ["travel", "旅遊餐飲與休閒", ["Travel", "TravelTech", "Hotel", "Restaurant", "Leisure", "Gambling"]], ["fin", "金融與金融科技", ["Bank", "Invest Bank", "Insurance", "Financial", "Consumer Finance", "FinTech Pay", "FinTech Lending", "FinTech Neobank", "Crypto"]], ["ai", "AI 與資料中心", ["AI Compute Serv.", "AI Network", "Data Center Eng.", "Data Center Equip", "Server & Component", "IT Storage", "IT Hardware", "Internet Infrastructure", "Quantum computing", "FANGMAN"]], ["etf", "區域與主題 ETF", ["China", "ETF"]], ["pwr", "電力能源與公用", ["Electric Utility", "Nuclear", "Solar", "Energy", "Energy Service", "Energy Transport", "Coal"]], ["re", "不動產與住房", ["REITs", "Real Estate", "Homebuilder", "Home Improvement", "Home Furniture"]], ["mat", "原物料與貴金屬", ["Materials", "Precious Metal", "Steel", "Chemical"]], ["def", "太空國防與通訊", ["Aerospace", "Weapon", "Drone", "Space", "CommTech"]], ["semi", "半導體產業鏈", ["Semi. AI Compute", "Semi-Equip", "Semi-Fab", "Semi Sub Sys", "Semi. Analog", "Semi. EDA", "EMS ODM"]]];
 const FT97_CAT_TO_GRP = (() => {
   const m = {};
@@ -7525,7 +7560,7 @@ const FT97_CAT_TO_GRP = (() => {
   return m;
 })();
 
-let _ft97View = "grp";   // "grp" (14大主題→97產業) | "flat" (總榜97)
+let _ft97View = "grp";   // "grp" | "flat" | "rrg" | "hm" | "den" | "mv"
 let _ft97Sort = "rs";    // "rs" | "rs1m" | "delta" | "heat"
 let _ft97Filter = "all"; // "all" | "elig" | "act" | "emg"
 let _ft97OpenGrp = null;
@@ -7547,8 +7582,7 @@ function _ft97EnsureData() {
     if (fp) STATE.fintasticPool = fp;
     if (pd) STATE.poolData = pd;
     _ft97Loading = false;
-    const box = document.getElementById("ft97Box");
-    if (box) box.outerHTML = buildFineThemeCardHtml();
+    _ft97Rerender();
   }).catch(() => { _ft97Loading = false; });
 }
 function _ft97Rerender() {
@@ -7559,6 +7593,7 @@ function ft97SetView(v) { _ft97View = v; _ft97OpenCat = null; _ft97ShowAll = fal
 function ft97SetSort(s) { _ft97Sort = s; _ft97Rerender(); }
 function ft97SetFilter(f) { _ft97Filter = f; _ft97OpenCat = null; _ft97ShowAll = false; _ft97Rerender(); }
 function ft97ToggleGrp(id) { _ft97OpenGrp = (_ft97OpenGrp === id) ? null : id; _ft97OpenCat = null; _ft97Rerender(); }
+function ft97JumpGrp(id) { _ft97View = "grp"; _ft97Filter = "all"; _ft97Query = ""; _ft97OpenGrp = id; _ft97OpenCat = null; _ft97Rerender(); }
 function ft97ToggleCat(cat, ev) { if (ev) ev.stopPropagation(); _ft97OpenCat = (_ft97OpenCat === cat) ? null : cat; _ft97Rerender(); }
 function ft97ToggleAll() { _ft97ShowAll = !_ft97ShowAll; _ft97Rerender(); }
 function ft97OnSearch(val) {
@@ -7582,13 +7617,30 @@ function _ft97Cmp(a, b) {
   if (_ft97Sort === "heat") return b.heat - a.heat;
   return b.avgRsNum - a.avgRsNum;
 }
+function _ft97PctBg(val, maxAbs) {
+  if (val == null || !isFinite(val)) return "background:rgba(148,163,184,.1);color:#94a3b8;";
+  const t = Math.min(1, Math.abs(val) / (maxAbs || 5));
+  const a = (0.14 + t * 0.42).toFixed(2);
+  if (val > 0.05) return `background:rgba(110,214,166,${a});color:${t>0.55?"#ecfdf5":"#6ed6a6"};`;
+  if (val < -0.05) return `background:rgba(232,124,134,${a});color:${t>0.55?"#fff1f2":"#e87c86"};`;
+  return "background:rgba(148,163,184,.12);color:#cbd5e1;";
+}
+function _ft97RsBg(val) {
+  const n = Number(val || 50);
+  const d = n - 50;
+  const t = Math.min(1, Math.abs(d) / 35);
+  const a = (0.12 + t * 0.42).toFixed(2);
+  if (d >= 5) return `background:rgba(110,214,166,${a});color:${t>0.55?"#ecfdf5":"#6ed6a6"};`;
+  if (d <= -5) return `background:rgba(232,124,134,${a});color:${t>0.55?"#fff1f2":"#e87c86"};`;
+  return "background:rgba(148,163,184,.12);color:#cbd5e1;";
+}
 
 function buildFineThemeCardHtml() {
   const fp = STATE.fintasticPool;
   const pd = STATE.poolData;
   if (!fp || !pd || !Array.isArray(pd.candidates)) {
     setTimeout(_ft97EnsureData, 0);
-    return `<div class="card ft97-card" id="ft97Box"><div class="ft97-head"><span class="ft97-title">主題輪動 × 97 產業 RS（方案 A）</span><span class="ft97-cov">載入中…</span></div></div>`;
+    return `<div class="card ft97-card" id="ft97Box"><div class="ft97-head"><span class="ft97-title">主題輪動 × 97 產業 RS</span><span class="ft97-cov">載入中…</span></div></div>`;
   }
   const symToCat = {};
   (fp.items || []).forEach(it => {
@@ -7618,6 +7670,7 @@ function buildFineThemeCardHtml() {
   const themes = Object.keys(byCat).map(cat => {
     const g = byCat[cat], n = g.length;
     let s1=0,s2=0,s3=0,s4=0,sumRs=0,sumRs1m=0,hiCnt=0,sumDv=0,actCnt=0,freshCnt=0,extCnt=0;
+    let sumR1d=0, cntR1d=0, sumR5d=0, cntR5d=0;
     const stocks = g.map(c => {
       const st = String(c.weinstein_stage || "");
       if (st.includes("Stage 1")) s1++;
@@ -7630,7 +7683,10 @@ function buildFineThemeCardHtml() {
       if (rs >= 75 || c.rsnh_group) hiCnt++;
       sumDv += dvolPct(Number(c.avg_dvol_50d_m || 0));
       const sp = Array.isArray(c.spark) ? c.spark : [];
+      const r1d = (c.chg_1d != null) ? Number(c.chg_1d) : ((sp.length >= 2 && sp[sp.length-2]) ? ((sp[sp.length-1]/sp[sp.length-2]-1)*100) : null);
       const r5d = (sp.length >= 6 && sp[sp.length-6]) ? ((sp[sp.length-1]/sp[sp.length-6]-1)*100) : null;
+      if (r1d !== null && isFinite(r1d)) { sumR1d += r1d; cntR1d++; }
+      if (r5d !== null && isFinite(r5d)) { sumR5d += r5d; cntR5d++; }
       const isExt = (r5d !== null && r5d >= 15) || (c.dist_50s_pct !== null && c.dist_50s_pct !== undefined && Number(c.dist_50s_pct) >= 18);
       const isS2 = st.includes("Stage 2");
       const dbp = (c.dist_to_bp_pct !== null && c.dist_to_bp_pct !== undefined) ? Number(c.dist_to_bp_pct) : null;
@@ -7639,7 +7695,7 @@ function buildFineThemeCardHtml() {
       if (isAct) actCnt++;
       if (isFresh) freshCnt++;
       if (isExt) extCnt++;
-      return { sym: c.symbol, stage: st.replace("Stage ", "S") || "—", rs: Math.round(rs), rs1m: Math.round(rs1m), r5d, dbp, act: isAct, tag: isExt ? "EXT" : (isFresh ? "FRESH" : "—") };
+      return { sym: c.symbol, stage: st.replace("Stage ", "S") || "—", rs: Math.round(rs), rs1m: Math.round(rs1m), r1d, r5d, dbp, act: isAct, tag: isExt ? "EXT" : (isFresh ? "FRESH" : "—") };
     });
     stocks.sort((a,b) => (b.act - a.act) || ((b.tag==="FRESH") - (a.tag==="FRESH")) || (b.rs1m - a.rs1m));
     const avgRsNum = sumRs/n, avgRs1mNum = sumRs1m/n, s2Pct = s2/n*100;
@@ -7648,10 +7704,12 @@ function buildFineThemeCardHtml() {
     return {
       cat, grpId: FT97_CAT_TO_GRP[cat] || "other",
       zh: (typeof POOL_SEC_ZH !== "undefined" && POOL_SEC_ZH[cat]) ? POOL_SEC_ZH[cat] : cat,
-      n, rawCands: g, eligible: n >= 3, heat,
+      n, eligible: n >= 3, heat,
       s1c: s1, s2c: s2, s3c: s3, s4c: s4,
       s1: Math.round(s1/n*100), s2: Math.round(s2/n*100), s3: Math.round(s3/n*100), s4: Math.round(s4/n*100),
       s2Pct: s2Pct.toFixed(0), avgRsNum, avgRs1mNum, deltaRs: avgRs1mNum - avgRsNum,
+      avgR1d: cntR1d ? sumR1d/cntR1d : null, avgR5d: cntR5d ? sumR5d/cntR5d : null,
+      cntR1d, cntR5d, sumR1d, sumR5d,
       avgRs: avgRsNum.toFixed(1), avgRs1m: avgRs1mNum.toFixed(1),
       act: actCnt, fresh: freshCnt, ext: extCnt,
       emerging: (avgRs1mNum - avgRsNum >= 12),
@@ -7664,10 +7722,10 @@ function buildFineThemeCardHtml() {
   const medHeat = eligHeats.length ? eligHeats[eligHeats.length >> 1] : 50;
   themes.forEach(t => { t.dir = !t.eligible ? "N<3" : (t.heat >= medHeat ? "LEAD" : "LAG"); });
 
-  // Build 14 macro groups (strictly disjoint, 100% coverage)
+  // 14 macro groups
   const grpMap = {};
   FT97_GROUPS.forEach(([id, zh]) => {
-    grpMap[id] = { id, zh, cats: [], n: 0, s1c:0, s2c:0, s3c:0, s4c:0, sumRs:0, sumRs1m:0, sumHeat:0, act:0, fresh:0, ext:0 };
+    grpMap[id] = { id, zh, cats: [], n: 0, s1c:0, s2c:0, s3c:0, s4c:0, sumRs:0, sumRs1m:0, sumHeat:0, sumR1d:0, cntR1d:0, sumR5d:0, cntR5d:0, act:0, fresh:0, ext:0 };
   });
   themes.forEach(t => {
     const g = grpMap[t.grpId];
@@ -7678,6 +7736,8 @@ function buildFineThemeCardHtml() {
     g.sumRs += t.avgRsNum * t.n;
     g.sumRs1m += t.avgRs1mNum * t.n;
     g.sumHeat += t.heat * t.n;
+    g.sumR1d += t.sumR1d; g.cntR1d += t.cntR1d;
+    g.sumR5d += t.sumR5d; g.cntR5d += t.cntR5d;
     g.act += t.act; g.fresh += t.fresh; g.ext += t.ext;
   });
   const groups = Object.values(grpMap).filter(g => g.n > 0).map(g => {
@@ -7685,20 +7745,31 @@ function buildFineThemeCardHtml() {
     const avgRs1mNum = g.sumRs1m / g.n;
     const heat = g.sumHeat / g.n;
     g.cats.sort(_ft97Cmp);
+    const shortZh = g.zh.replace("與資料中心","").replace("產業鏈","").replace("與醫療科技","").replace("與媒體娛樂","").replace("與資安","").replace("與日常消費","").replace("與物流","").replace("與休閒","").replace("與金融科技","").replace("與主題 ETF","").replace("與公用","").replace("與住房","").replace("與貴金屬","").replace("與通訊","");
     return Object.assign(g, {
+      shortZh,
       avgRsNum, avgRs1mNum, deltaRs: avgRs1mNum - avgRsNum, heat,
+      avgR1d: g.cntR1d ? g.sumR1d / g.cntR1d : null,
+      avgR5d: g.cntR5d ? g.sumR5d / g.cntR5d : null,
       avgRs: avgRsNum.toFixed(1), avgRs1m: avgRs1mNum.toFixed(1),
       s1: Math.round(g.s1c/g.n*100), s2: Math.round(g.s2c/g.n*100), s3: Math.round(g.s3c/g.n*100), s4: Math.round(g.s4c/g.n*100),
       s2Pct: Math.round(g.s2c/g.n*100),
+      actionScore: ((g.act * 3 + g.fresh * 1.5 + g.s2c * 0.5) / g.n) * 100,
       emerging: (avgRs1mNum - avgRsNum >= 12),
       cooling: (avgRs1mNum - avgRsNum <= -12),
     });
   });
+
+  // Compute rank shifts: Rank(RS) vs Rank(1M RS)
+  const byRs = groups.slice().sort((a,b) => b.avgRsNum - a.avgRsNum);
+  const by1m = groups.slice().sort((a,b) => b.avgRs1mNum - a.avgRs1mNum);
+  byRs.forEach((g, i) => { g.rankRs = i + 1; });
+  by1m.forEach((g, i) => { g.rank1m = i + 1; g.rankDelta = g.rankRs - g.rank1m; });
   groups.sort(_ft97Cmp);
 
   const eligCnt = themes.filter(t => t.eligible).length;
   const covPct = cands.length ? (matchedTotal / cands.length * 100).toFixed(1) : "0.0";
-  const fmt = (v) => (v === null || v === undefined) ? "—" : ((v > 0 ? "+" : "") + Number(v).toFixed(1) + "%");
+  const fmt = (v) => (v === null || v === undefined || !isFinite(v)) ? "—" : ((v > 0 ? "+" : "") + Number(v).toFixed(1) + "%");
   const fmtDelta = (d) => {
     const cls = d >= 8 ? "up" : (d <= -8 ? "dn" : "flat");
     return `<span class="ft97-delta ${cls}">Δ${d >= 0 ? "+" : ""}${d.toFixed(1)}</span>`;
@@ -7760,11 +7831,116 @@ function buildFineThemeCardHtml() {
   };
 
   const q = _ft97Query.trim().toLowerCase();
-  const isFlat = (_ft97View === "flat") || Boolean(q);
+  const activeView = q ? "flat" : _ft97View;
   let bodyHtml = "";
   let moreBtn = "";
+  const showSortAndFilt = (activeView === "grp" || activeView === "flat");
 
-  if (!isFlat) {
+  if (activeView === "rrg") {
+    const medRs = 60;
+    const quads = { lead: [], imp: [], weak: [], lag: [] };
+    groups.forEach(g => {
+      if (g.avgRsNum >= medRs && g.deltaRs >= 0) quads.lead.push(g);
+      else if (g.avgRsNum < medRs && g.deltaRs >= 0) quads.imp.push(g);
+      else if (g.avgRsNum >= medRs && g.deltaRs < 0) quads.weak.push(g);
+      else quads.lag.push(g);
+    });
+    const W = 320, H = 200, P = 24;
+    const xOf = rs => P + Math.max(0, Math.min(1, (rs - 40) / 45)) * (W - P * 2);
+    const yOf = d => (H - P) - Math.max(0, Math.min(1, (d + 35) / 70)) * (H - P * 2);
+    const cx = xOf(medRs), cy = yOf(0);
+    const dots = groups.map(g => {
+      const x = xOf(g.avgRsNum).toFixed(1), y = yOf(g.deltaRs).toFixed(1);
+      const col = (g.avgRsNum>=medRs && g.deltaRs>=0) ? "#6ed6a6" : ((g.avgRsNum<medRs && g.deltaRs>=0) ? "#9bb1da" : ((g.avgRsNum>=medRs && g.deltaRs<0) ? "#e8bc72" : "#e87c86"));
+      const r = (5 + Math.sqrt(g.n) * 0.65).toFixed(1);
+      return `<g style="cursor:pointer" onclick="ft97JumpGrp('${escAttr(g.id)}')">
+        <circle cx="${x}" cy="${y}" r="${r}" fill="${col}" fill-opacity="0.72" stroke="#0f172a" stroke-width="1"/>
+        <text x="${x}" y="${(Number(y)-Number(r)-2).toFixed(1)}" text-anchor="middle" font-size="8.5" fill="#e2e8f0" font-weight="600">${g.shortZh}</text>
+      </g>`;
+    }).join("");
+    const chipList = (arr) => arr.length ? arr.map(g => `<button class="ft97-qchip" onclick="ft97JumpGrp('${escAttr(g.id)}')">${g.shortZh} <span style="opacity:.7">${g.avgRsNum.toFixed(0)}</span></button>`).join("") : `<span style="font-size:10px;color:#64748b">無</span>`;
+    bodyHtml = `<div class="ft97-rrg-wrap">
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
+        <rect x="${cx}" y="${P}" width="${W-P-cx}" height="${cy-P}" fill="rgba(110,214,166,.08)"/>
+        <rect x="${P}" y="${P}" width="${cx-P}" height="${cy-P}" fill="rgba(155,177,218,.08)"/>
+        <rect x="${cx}" y="${cy}" width="${W-P-cx}" height="${H-P-cy}" fill="rgba(232,188,114,.08)"/>
+        <rect x="${P}" y="${cy}" width="${cx-P}" height="${H-P-cy}" fill="rgba(232,124,134,.08)"/>
+        <line x1="${cx}" y1="${P}" x2="${cx}" y2="${H-P}" stroke="rgba(148,163,184,.35)" stroke-dasharray="3,3"/>
+        <line x1="${P}" y1="${cy}" x2="${W-P}" y2="${cy}" stroke="rgba(148,163,184,.35)" stroke-dasharray="3,3"/>
+        <text x="${P+4}" y="${P+10}" font-size="8.5" fill="#9bb1da" font-weight="700">轉強</text>
+        <text x="${W-P-4}" y="${P+10}" text-anchor="end" font-size="8.5" fill="#6ed6a6" font-weight="700">領漲</text>
+        <text x="${P+4}" y="${H-P-4}" font-size="8.5" fill="#e87c86" font-weight="700">落後</text>
+        <text x="${W-P-4}" y="${H-P-4}" text-anchor="end" font-size="8.5" fill="#e8bc72" font-weight="700">轉弱</text>
+        <text x="${W/2}" y="${H-6}" text-anchor="middle" font-size="8" fill="#94a3b8">綜合 RS 強度（基準 60）→</text>
+        <text x="10" y="${H/2}" text-anchor="middle" font-size="8" fill="#94a3b8" transform="rotate(-90 10 ${H/2})">ΔRS 加速 ↑</text>
+        ${dots}
+      </svg>
+      <div class="ft97-rrg-grid">
+        <div class="ft97-quad ft97-q-imp"><div class="ft97-quad-hd"><span style="color:#9bb1da">轉強 Improving</span><span>${quads.imp.length}</span></div><div class="ft97-quad-chips">${chipList(quads.imp)}</div></div>
+        <div class="ft97-quad ft97-q-lead"><div class="ft97-quad-hd"><span style="color:#6ed6a6">領漲 Leading</span><span>${quads.lead.length}</span></div><div class="ft97-quad-chips">${chipList(quads.lead)}</div></div>
+        <div class="ft97-quad ft97-q-lag"><div class="ft97-quad-hd"><span style="color:#e87c86">落後 Lagging</span><span>${quads.lag.length}</span></div><div class="ft97-quad-chips">${chipList(quads.lag)}</div></div>
+        <div class="ft97-quad ft97-q-weak"><div class="ft97-quad-hd"><span style="color:#e8bc72">轉弱 Weakening</span><span>${quads.weak.length}</span></div><div class="ft97-quad-chips">${chipList(quads.weak)}</div></div>
+      </div>
+      <div class="ft97-note">點擊任一圓點或標籤即可展開該主題底下的細分產業與個股。</div>
+    </div>`;
+  } else if (activeView === "hm") {
+    const hmSorted = groups.slice().sort((a,b) => (b.avgRs1mNum - a.avgRs1mNum));
+    bodyHtml = `<div style="overflow-x:auto">
+      <table class="ft97-hm-tbl">
+        <thead><tr><th>主題（點選展開）</th><th>1D</th><th>5D</th><th>1M RS</th><th>RS</th><th>ΔRS</th></tr></thead>
+        <tbody>${hmSorted.map(g => `<tr onclick="ft97JumpGrp('${escAttr(g.id)}')">
+          <td><strong>${g.zh}</strong><div style="font-size:9.5px;color:#94a3b8">${g.n} 檔 · S2 ${g.s2Pct}%</div></td>
+          <td><span class="ft97-hm-cell" style="${_ft97PctBg(g.avgR1d, 3)}">${fmt(g.avgR1d)}</span></td>
+          <td><span class="ft97-hm-cell" style="${_ft97PctBg(g.avgR5d, 8)}">${fmt(g.avgR5d)}</span></td>
+          <td><span class="ft97-hm-cell" style="${_ft97RsBg(g.avgRs1mNum)}">${g.avgRs1mNum.toFixed(0)}</span></td>
+          <td><span class="ft97-hm-cell" style="${_ft97RsBg(g.avgRsNum)}">${g.avgRsNum.toFixed(0)}</span></td>
+          <td><span class="ft97-hm-cell" style="${_ft97PctBg(g.deltaRs, 25)}">${g.deltaRs>=0?"+":""}${g.deltaRs.toFixed(0)}</span></td>
+        </tr>`).join("")}</tbody>
+      </table>
+      <div class="ft97-note">1D / 5D 由當日候選股 spark 收盤序列計算；依 1M RS 由強至弱排列，一眼抓出短線共振與轉強族群。</div>
+    </div>`;
+  } else if (activeView === "den") {
+    const denSorted = groups.slice().sort((a,b) => (b.act - a.act) || (b.actionScore - a.actionScore));
+    bodyHtml = denSorted.map(g => {
+      const s2W = g.s2, fW = Math.round(g.fresh/g.n*100), aW = Math.round(g.act/g.n*100), eW = Math.round(g.ext/g.n*100);
+      return `<div class="ft97-den-row" onclick="ft97JumpGrp('${escAttr(g.id)}')">
+        <div class="ft97-den-top">
+          <span>${g.zh} <span style="font-size:10.5px;color:#94a3b8;font-weight:500">(${g.n} 檔)</span></span>
+          <span style="display:flex;gap:4px">
+            ${g.act>0?`<span class="ft97-pill ft97-lead">可出手 ${g.act}</span>`:`<span class="ft97-pill ft97-neu">可出手 0</span>`}
+            ${g.ext>0?`<span class="ft97-pill ft97-warn">EXT ${g.ext}</span>`:""}
+          </span>
+        </div>
+        <div class="ft97-den-bar">
+          <div style="width:${aW}%;background:#38d39f" title="可出手"></div>
+          <div style="width:${Math.max(0,fW-aW)}%;background:#6ed6a6" title="FRESH"></div>
+          <div style="width:${Math.max(0,s2W-fW)}%;background:#9bb1da" title="其他 S2"></div>
+        </div>
+        <div class="ft97-den-meta">
+          <span>Stage 2: <strong style="color:#e2e8f0">${g.s2Pct}%</strong></span>
+          <span>FRESH: <strong style="color:#6ed6a6">${g.fresh}</strong></span>
+          <span>延伸 EXT: <strong style="color:#e8bc72">${g.ext} (${eW}%)</strong></span>
+          <span>RS ${g.avgRsNum.toFixed(0)} / 1M ${g.avgRs1mNum.toFixed(0)}</span>
+        </div>
+      </div>`;
+    }).join("") + `<div class="ft97-note">優先找「可出手 + FRESH 高、EXT 低」的族群，避開已經過度延伸的擁擠板塊。</div>`;
+  } else if (activeView === "mv") {
+    const mvSorted = groups.slice().sort((a,b) => b.rankDelta - a.rankDelta);
+    bodyHtml = mvSorted.map(g => {
+      const d = g.rankDelta;
+      const cls = d >= 3 ? "ft97-mv-up" : (d <= -3 ? "ft97-mv-dn" : "ft97-mv-fl");
+      const sym = d > 0 ? "▲" : (d < 0 ? "▼" : "—");
+      return `<div class="ft97-mv-row" onclick="ft97JumpGrp('${escAttr(g.id)}')">
+        <span class="ft97-mv-badge ${cls}">${sym}${d===0?"":Math.abs(d)}</span>
+        <div>
+          <div style="font-size:12.5px;font-weight:700">${g.zh}</div>
+          <div style="font-size:10.5px;color:#94a3b8">綜合 #${g.rankRs} → 1M #${g.rank1m} · ${g.n} 檔</div>
+        </div>
+        <span class="ft97-rs-box ${_ft97RsCls(g.avgRsNum)}">RS ${g.avgRsNum.toFixed(0)}</span>
+        <span class="ft97-rs-box ${_ft97RsCls(g.avgRs1mNum)}">1M ${g.avgRs1mNum.toFixed(0)}</span>
+      </div>`;
+    }).join("") + `<div class="ft97-note">目前使用「1M RS 排名 − 綜合 RS 排名」即時算出位移（無需假資料）；若後續每日保存快照，即可擴充為 IBD 式 1W / 3W / 6W 歷史名次位移。</div>`;
+  } else if (activeView === "grp") {
     const grpHtml = groups.map(g => {
       const isOpen = _ft97OpenGrp === g.id;
       const catsFiltered = g.cats.filter(t => {
@@ -7820,6 +7996,19 @@ function buildFineThemeCardHtml() {
     }
   }
 
+  const sortRow = !showSortAndFilt ? "" : `<div class="ft97-tabs">
+      <button class="ft97-tab ${_ft97Sort==="rs"?"active":""}" onclick="ft97SetSort('rs')">RS</button>
+      <button class="ft97-tab ${_ft97Sort==="rs1m"?"active":""}" onclick="ft97SetSort('rs1m')">1M</button>
+      <button class="ft97-tab ${_ft97Sort==="delta"?"active":""}" onclick="ft97SetSort('delta')">Δ加速</button>
+      <button class="ft97-tab ${_ft97Sort==="heat"?"active":""}" onclick="ft97SetSort('heat')">Heat</button>
+      <span class="ft97-sep"></span>
+      <button class="ft97-tab ${_ft97Filter==="all"?"active":""}" onclick="ft97SetFilter('all')">全部</button>
+      <button class="ft97-tab ${_ft97Filter==="elig"?"active":""}" onclick="ft97SetFilter('elig')">≥3 (${eligCnt})</button>
+      <button class="ft97-tab ${_ft97Filter==="act"?"active":""}" onclick="ft97SetFilter('act')">可出手</button>
+      <button class="ft97-tab ${_ft97Filter==="emg"?"active":""}" onclick="ft97SetFilter('emg')">加速</button>
+      <input id="ft97SearchInput" class="ft97-q" type="search" placeholder="搜尋主題 / 代號" value="${escAttr(_ft97Query)}" oninput="ft97OnSearch(this.value)" />
+    </div>`;
+
   return `<div class="card ft97-card" id="ft97Box">
     <div class="ft97-head">
       <span class="ft97-title">主題輪動 × 97 產業 RS</span>
@@ -7827,21 +8016,14 @@ function buildFineThemeCardHtml() {
     </div>
     <div class="ft97-cov-bar"><div class="ft97-cov-fill" style="width:${covPct}%"></div></div>
     <div class="ft97-tabs">
-      <button class="ft97-tab ${( _ft97View==="grp" && !q )?"active":""}" onclick="ft97SetView('grp')">14 主題</button>
-      <button class="ft97-tab ${isFlat?"active":""}" onclick="ft97SetView('flat')">總榜 97</button>
-      <span class="ft97-sep"></span>
-      <button class="ft97-tab ${_ft97Sort==="rs"?"active":""}" onclick="ft97SetSort('rs')">RS</button>
-      <button class="ft97-tab ${_ft97Sort==="rs1m"?"active":""}" onclick="ft97SetSort('rs1m')">1M</button>
-      <button class="ft97-tab ${_ft97Sort==="delta"?"active":""}" onclick="ft97SetSort('delta')">Δ加速</button>
-      <button class="ft97-tab ${_ft97Sort==="heat"?"active":""}" onclick="ft97SetSort('heat')">Heat</button>
+      <button class="ft97-tab ${activeView==="grp"?"active":""}" onclick="ft97SetView('grp')">14 主題</button>
+      <button class="ft97-tab ${activeView==="flat"?"active":""}" onclick="ft97SetView('flat')">總榜 97</button>
+      <button class="ft97-tab ${activeView==="rrg"?"active":""}" onclick="ft97SetView('rrg')">RRG 四象限</button>
+      <button class="ft97-tab ${activeView==="hm"?"active":""}" onclick="ft97SetView('hm')">熱力矩陣</button>
+      <button class="ft97-tab ${activeView==="den"?"active":""}" onclick="ft97SetView('den')">突破密度</button>
+      <button class="ft97-tab ${activeView==="mv"?"active":""}" onclick="ft97SetView('mv')">名次位移</button>
     </div>
-    <div class="ft97-tabs">
-      <button class="ft97-tab ${_ft97Filter==="all"?"active":""}" onclick="ft97SetFilter('all')">全部</button>
-      <button class="ft97-tab ${_ft97Filter==="elig"?"active":""}" onclick="ft97SetFilter('elig')">≥3 (${eligCnt})</button>
-      <button class="ft97-tab ${_ft97Filter==="act"?"active":""}" onclick="ft97SetFilter('act')">有可出手</button>
-      <button class="ft97-tab ${_ft97Filter==="emg"?"active":""}" onclick="ft97SetFilter('emg')">加速</button>
-      <input id="ft97SearchInput" class="ft97-q" type="search" placeholder="搜尋主題 / 代號" value="${escAttr(_ft97Query)}" oninput="ft97OnSearch(this.value)" />
-    </div>
+    ${sortRow}
     <div class="ft97-list">${bodyHtml}</div>
     ${moreBtn}
     <div class="ft97-legend">
@@ -7849,7 +8031,11 @@ function buildFineThemeCardHtml() {
       <span><b style="color:#93c5fd">60–74</b> 偏強</span>
       <span><b style="color:#cbd5e1">45–59</b> 中</span>
       <span><b style="color:#ff6b81">&lt;45</b> 弱</span>
-      <span>Δ = 1M RS − 綜合 RS</span><span style="display:inline-flex;align-items:center;gap:4px;"><i style="width:7px;height:7px;border-radius:50%;background:#9bb1da;display:inline-block"></i>S1</span><span style="display:inline-flex;align-items:center;gap:4px;"><i style="width:7px;height:7px;border-radius:50%;background:#6ed6a6;display:inline-block"></i>S2</span><span style="display:inline-flex;align-items:center;gap:4px;"><i style="width:7px;height:7px;border-radius:50%;background:#e8bc72;display:inline-block"></i>S3</span><span style="display:inline-flex;align-items:center;gap:4px;"><i style="width:7px;height:7px;border-radius:50%;background:#e87c86;display:inline-block"></i>S4</span>
+      <span>Δ = 1M RS − 綜合 RS</span>
+      <span style="display:inline-flex;align-items:center;gap:4px;"><i style="width:7px;height:7px;border-radius:50%;background:#9bb1da;display:inline-block"></i>S1</span>
+      <span style="display:inline-flex;align-items:center;gap:4px;"><i style="width:7px;height:7px;border-radius:50%;background:#6ed6a6;display:inline-block"></i>S2</span>
+      <span style="display:inline-flex;align-items:center;gap:4px;"><i style="width:7px;height:7px;border-radius:50%;background:#e8bc72;display:inline-block"></i>S3</span>
+      <span style="display:inline-flex;align-items:center;gap:4px;"><i style="width:7px;height:7px;border-radius:50%;background:#e87c86;display:inline-block"></i>S4</span>
     </div>
   </div>`;
 }
