@@ -4414,7 +4414,7 @@ function renderScr() {
             <button type="button" class="wl-btn sec" title="自動雲端同步（免 Token）：點一下立即雙向同步" onclick="syncWlCloudNow()">☁</button>
           </div>` : ''}
           ${isRsnh ? `<div class="pool-bar">
-            <div class="pool-pills" style="width:100%;justify-content:space-between;">
+            <div class="pool-pills">
               <button type="button" class="pool-pill ${STATE.rsnhFilter==='d_all'?'active':''}" onclick="setRsnhFilter('d_all')">D_RSNH&amp;BP ${rsnhDailyCnt}</button>
               <button type="button" class="pool-pill ${STATE.rsnhFilter==='w_rsnh'?'active':''}" onclick="setRsnhFilter('w_rsnh')">W_RSNH ${rsnhWNhCnt}</button>
               <button type="button" class="pool-pill ${STATE.rsnhFilter==='w_rsnhp'?'active':''}" onclick="setRsnhFilter('w_rsnhp')">W_RSNHP ${rsnhWBpCnt}</button>
