@@ -4,6 +4,10 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [ibd_buy_updated]
+  schedule:
+    # Tue-Sat 08:00 & 08:45 UTC+7 (01:00 & 01:45 UTC): catch IBD買點 updates after daily IBD briefing
+    - cron: '0 1 * * 2-6'
+    - cron: '45 1 * * 2-6'
 
 permissions:
   contents: write
