@@ -10326,6 +10326,9 @@ function renderMomoChart(sym) {
         const hTxt = msPat.pat === 'Cup with Handle' ? `·H${msPat.hdlDep.toFixed(0)}%` : '';
         chPat.textContent = `${msPat.zh} -${msPat.depth.toFixed(0)}%·${msPat.len}d${hTxt}`;
         chPat.style.display = 'inline-flex';
+        chPat.style.color = msPat.col;
+        chPat.style.borderColor = msPat.isBearish ? 'rgba(255,82,82,.45)' : (msPat.hasDefect ? 'rgba(255,152,0,.45)' : 'rgba(146,193,131,.45)');
+        chPat.style.background = msPat.isBearish ? 'rgba(255,82,82,.12)' : (msPat.hasDefect ? 'rgba(255,152,0,.12)' : 'rgba(146,193,131,.12)');
       }
     }
   }
