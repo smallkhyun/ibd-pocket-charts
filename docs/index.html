@@ -1817,6 +1817,8 @@ const STATE = {
   tab: 'scr',
   scrPool: 't1',
   rsnhFilter: 'd_all',
+  ibdSub: 'BP',
+  ibdLists: null,
   scrSortKey: '',
   scrSortDir: 0,
   selTk: 'VCEL',
@@ -4067,6 +4069,24 @@ function getScrRows() {
     });
     return out;
   }
+  if (STATE.scrPool === 'ibd' && STATE.ibdSub && STATE.ibdSub !== 'BP') {
+    const lstObj = (STATE.ibdLists && STATE.ibdLists.lists && STATE.ibdLists.lists[STATE.ibdSub]) || null;
+    const items = (lstObj && Array.isArray(lstObj.items)) ? lstObj.items : [];
+    const asOf = ((lstObj && lstObj.as_of_date) || (STATE.ibdLists && STATE.ibdLists.as_of_date) || '').slice(5);
+    return items.map(it => {
+      const sym = String((it && it.sym) || '').toUpperCase();
+      if (!sym) return null;
+      const baseRow = resolveTickerRow(sym, '');
+      const extraTag = it.rating ? `R:${it.rating}` : (it.chg ? String(it.chg) : '');
+      const dtVal = extraTag || asOf || baseRow.dt || '';
+      const dirMark = it.dir === 'up' ? '▲ ' : (it.dir === 'down' ? '▼ ' : '');
+      return Object.assign({}, baseRow, {
+        ind: baseRow.ind || (it.name ? String(it.name).slice(0, 14) : ''),
+        dt: dirMark ? `${dirMark}${dtVal}` : dtVal,
+        ibdRank: it.rank != null ? it.rank : null,
+      });
+    }).filter(Boolean);
+  }
   const src = wc.ibd_2w || [];
   const poolList = (STATE.poolData && STATE.poolData.candidates) || [];
   const tmlList = (STATE.tml && STATE.tml.items) || [];
@@ -4305,6 +4325,13 @@ function renderScr() {
   const wlSet = getCustomWlSet();
   const wlTotal = wlSet.size;
   const isRsnh = STATE.scrPool === 'rsnh';
+  const isIbd = STATE.scrPool === 'ibd';
+  const _ibdListsMap = (STATE.ibdLists && STATE.ibdLists.lists) || {};
+  const ibdBpCnt = (wc.ibd_2w || []).length;
+  const ibdSsptCnt = ((_ibdListsMap.SSPT && _ibdListsMap.SSPT.items) || []).length;
+  const ibd50Cnt = ((_ibdListsMap.IBD50 && _ibdListsMap.IBD50.items) || []).length;
+  const ibdSomCnt = ((_ibdListsMap.SOM && _ibdListsMap.SOM.items) || []).length;
+  const ibdCurCnt = STATE.ibdSub === 'SSPT' ? ibdSsptCnt : (STATE.ibdSub === 'IBD50' ? ibd50Cnt : (STATE.ibdSub === 'SOM' ? ibdSomCnt : ibdBpCnt));
   let rsnhDailyCnt = 0, rsnhWNhCnt = 0, rsnhWBpCnt = 0;
   ((STATE.poolData && STATE.poolData.candidates) || []).forEach(r => {
     const sym = r.symbol || r.ticker || '';
@@ -4404,7 +4431,7 @@ function renderScr() {
           <button class="subtab ${STATE.scrPool==='pos'?'active':''}" onclick="STATE.scrPool='pos';renderScr();">持倉<span class="cnt-chip">${uniqPos}</span></button>
           <button class="subtab ${STATE.scrPool==='t1'?'active':''}" onclick="STATE.scrPool='t1';renderScr();">自選<span class="cnt-chip">${wlTotal}</span></button>
           <button class="subtab ${STATE.scrPool==='rsnh'?'active':''}" onclick="STATE.scrPool='rsnh';renderScr();">RS<span class="cnt-chip">${rsnhCount}</span></button>
-          <button class="subtab ${STATE.scrPool==='ibd'?'active':''}" onclick="STATE.scrPool='ibd';if(!STATE.wcLoaded&&!((STATE.wc&&STATE.wc.ibd_2w)||[]).length)reloadWatchlistCharts();renderScr();">IBD<span class="cnt-chip">${(wc.ibd_2w||[]).length}</span></button>
+          <button class="subtab ${STATE.scrPool==='ibd'?'active':''}" onclick="STATE.scrPool='ibd';if(!STATE.wcLoaded&&!((STATE.wc&&STATE.wc.ibd_2w)||[]).length)reloadWatchlistCharts();renderScr();">IBD<span class="cnt-chip">${ibdCurCnt}</span></button>
           <button class="subtab ${STATE.scrPool==='tml'?'active':''}" onclick="STATE.scrPool='tml';renderScr();">TML<span class="cnt-chip">${((STATE.tml&&STATE.tml.items)||[]).length}</span></button>
           <button class="subtab ${STATE.scrPool==='pool'?'active':''}" onclick="STATE.scrPool='pool';renderScr();">全池<span class="cnt-chip">${((STATE.poolData&&STATE.poolData.candidates)||[]).length}</span></button>
         </div>
@@ -4428,6 +4455,14 @@ function renderScr() {
               <button type="button" class="pool-pill ${STATE.rsnhFilter==='d_all'?'active':''}" onclick="setRsnhFilter('d_all')">D_RSNH&amp;BP ${rsnhDailyCnt}</button>
               <button type="button" class="pool-pill ${STATE.rsnhFilter==='w_rsnh'?'active':''}" onclick="setRsnhFilter('w_rsnh')">W_RSNH ${rsnhWNhCnt}</button>
               <button type="button" class="pool-pill ${STATE.rsnhFilter==='w_rsnhp'?'active':''}" onclick="setRsnhFilter('w_rsnhp')">W_RSNHP ${rsnhWBpCnt}</button>
+            </div>
+          </div>` : ''}
+          ${isIbd ? `<div class="pool-bar">
+            <div class="pool-pills">
+              <button type="button" class="pool-pill ${(!STATE.ibdSub||STATE.ibdSub==='BP')?'active':''}" onclick="STATE.ibdSub='BP';renderScr();">BP ${ibdBpCnt}</button>
+              <button type="button" class="pool-pill ${STATE.ibdSub==='SSPT'?'active':''}" onclick="STATE.ibdSub='SSPT';renderScr();">SSPT ${ibdSsptCnt}</button>
+              <button type="button" class="pool-pill ${STATE.ibdSub==='IBD50'?'active':''}" onclick="STATE.ibdSub='IBD50';renderScr();">IBD50 ${ibd50Cnt}</button>
+              <button type="button" class="pool-pill ${STATE.ibdSub==='SOM'?'active':''}" onclick="STATE.ibdSub='SOM';renderScr();">SOM ${ibdSomCnt}</button>
             </div>
           </div>` : ''}
           ${isPool ? `<div class="pool-bar">
@@ -4500,6 +4535,15 @@ function renderScr() {
                   }
                   return `<div class="wl-sec-box" data-sec-id="${sec.id}">${secHeader}${bodyHtml}</div>`;
                 }).join('');
+              }
+              if (isIbd && STATE.ibdSub && STATE.ibdSub !== 'BP') {
+                const lblMap = { SSPT: 'Stock Spotlight (SSPT)', IBD50: 'IBD 50 (IBD50)', SOM: 'Stocks on the Move (SOM)' };
+                const lstAsOf = ((STATE.ibdLists && STATE.ibdLists.lists && STATE.ibdLists.lists[STATE.ibdSub] && STATE.ibdLists.lists[STATE.ibdSub].as_of_date) || (STATE.ibdLists && STATE.ibdLists.as_of_date) || '');
+                const listOut = hasSort ? sortScrRows(rows) : rows;
+                return sortBanner + `
+                  <div class="grp-bar go"><span>${lblMap[STATE.ibdSub] || STATE.ibdSub}${lstAsOf ? ' · ' + lstAsOf : ''}</span><span>${listOut.length} 檔</span></div>
+                  ${listOut.length ? listOut.map(rowHtml).join('') : '<div style="padding:18px;text-align:center;color:var(--dim);font-size:12.5px;">目前無清單資料</div>'}
+                `;
               }
               if (isTml) {
                 const aList = hasSort ? sortScrRows(tmlA) : tmlA;
@@ -9371,7 +9415,7 @@ async function boot() {
   // Stage 1.5: start watchlist_charts.json AFTER Stage 1 has painted (with retry for 4G/mobile)
   reloadWatchlistCharts();
   // Stage 2: start heavy JSONs & cloud watchlist strictly AFTER Stage 1 has painted
-  const [trades, rules, breadth, exposureCoach, journalDaily, momoRank, eventCal, tmlChartsObj, poolData, fundObj, wlRemote] = await Promise.all([
+  const [trades, rules, breadth, exposureCoach, journalDaily, momoRank, eventCal, tmlChartsObj, poolData, fundObj, ibdListsObj, wlRemote] = await Promise.all([
     fetchJsonl('data/trades.jsonl'),
     fetchJson('data/rules_chapters.json', { chapters:[] }),
     fetchJson('data/market_breadth.json', null),
@@ -9382,6 +9426,7 @@ async function boot() {
     fetchJson('data/tml_charts.json', { charts:{} }),
     fetchJson('data/candidates_today.json', { candidates:[] }),
     fetchJson('data/fundamentals.json', { tickers:{} }),
+    fetchJson('data/ibd_lists.json', null),
     fetchWlCloud(),
   ]);
   STATE.customWlRemoteOk = !!(wlRemote && wlRemote.ok);
@@ -9396,7 +9441,7 @@ async function boot() {
   }
   STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.exposureCoach = exposureCoach || null; STATE.journalDaily = journalDaily || {};
   STATE.momoRank = momoRank; STATE.eventCal = eventCal; STATE.tmlCharts = (tmlChartsObj && tmlChartsObj.charts) || {};
-  STATE.poolData = poolData; STATE.fund = (fundObj && fundObj.tickers) || {};
+  STATE.poolData = poolData; STATE.fund = (fundObj && fundObj.tickers) || {}; STATE.ibdLists = ibdListsObj || null;
   updateHeader();
   renderWar(); renderCal(); renderRev(); renderRules();
   if (STATE.tab === 'scr') renderScr();

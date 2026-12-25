@@ -1,0 +1,457 @@
+{
+  "as_of_date": "2026-12-24",
+  "updated_utc": "2026-12-25T05:00:00Z",
+  "lists": {
+    "SSPT": {
+      "label": "Stock Spotlight",
+      "url": "https://research.investors.com/stock-lists/stock-spotlight/",
+      "as_of": "2026-12-24",
+      "items": [
+        {
+          "sym": "FOX",
+          "name": "Fox Corp. Cl B",
+          "rating": 99
+        },
+        {
+          "sym": "THC",
+          "name": "Tenet Healthcare Corp.",
+          "rating": 99
+        },
+        {
+          "sym": "MGNI",
+          "name": "Magnite Inc.",
+          "rating": 99
+        },
+        {
+          "sym": "PLTR",
+          "name": "Palantir Technologies Inc.",
+          "rating": 99
+        },
+        {
+          "sym": "IOT",
+          "name": "Samsara Inc.",
+          "rating": 99
+        },
+        {
+          "sym": "TENB",
+          "name": "Tenable Holdings Ltd.",
+          "rating": 99
+        },
+        {
+          "sym": "DIS",
+          "name": "Walt Disney Co.",
+          "rating": 99
+        },
+        {
+          "sym": "HCSG",
+          "name": "Healthcare Services Group Inc.",
+          "rating": 99
+        },
+        {
+          "sym": "CMBT",
+          "name": "Cmb.Tech N.V.",
+          "rating": 99
+        },
+        {
+          "sym": "ANET",
+          "name": "Arista Networks Inc.",
+          "rating": 99
+        },
+        {
+          "sym": "FOXA",
+          "name": "Fox Corp. Cl A",
+          "rating": 99
+        },
+        {
+          "sym": "NET",
+          "name": "Cloudflare Inc. Cl A",
+          "rating": 98
+        },
+        {
+          "sym": "ECO",
+          "name": "Okeanis Eco Tankers Corp.",
+          "rating": 98
+        },
+        {
+          "sym": "INSW",
+          "name": "International Seaways Inc.",
+          "rating": 97
+        },
+        {
+          "sym": "RPRX",
+          "name": "Royalty Pharma Plc",
+          "rating": 95
+        },
+        {
+          "sym": "AMRX",
+          "name": "Amneal Pharmaceuticals Inc.",
+          "rating": 94
+        }
+      ],
+      "key": "SSPT"
+    },
+    "IBD50": {
+      "label": "IBD 50",
+      "url": "https://research.investors.com/stock-lists/ibd-50/",
+      "as_of": "2026-12-24",
+      "items": [
+        {
+          "rank": 1,
+          "sym": "TENB",
+          "name": "Tenable Holdings Ltd."
+        },
+        {
+          "rank": 2,
+          "sym": "SN",
+          "name": "Sharkninja Inc."
+        },
+        {
+          "rank": 3,
+          "sym": "RDWR",
+          "name": "Radware Ltd."
+        },
+        {
+          "rank": 4,
+          "sym": "PAYS",
+          "name": "Paysign Inc."
+        },
+        {
+          "rank": 5,
+          "sym": "MGNI",
+          "name": "Magnite Inc."
+        },
+        {
+          "rank": 6,
+          "sym": "QLYS",
+          "name": "Qualys Inc."
+        },
+        {
+          "rank": 7,
+          "sym": "GDYN",
+          "name": "Grid Dynamics Holdings Inc."
+        },
+        {
+          "rank": 8,
+          "sym": "PANW",
+          "name": "Palo Alto Networks Inc."
+        },
+        {
+          "rank": 9,
+          "sym": "PGNY",
+          "name": "Progyny Inc."
+        },
+        {
+          "rank": 10,
+          "sym": "RELY",
+          "name": "Remitly Global Inc."
+        },
+        {
+          "rank": 11,
+          "sym": "ANF",
+          "name": "Abercrombie & Fitch Co."
+        },
+        {
+          "rank": 12,
+          "sym": "ZS",
+          "name": "Zscaler Inc."
+        },
+        {
+          "rank": 13,
+          "sym": "ATEN",
+          "name": "A10 Networks Inc."
+        },
+        {
+          "rank": 14,
+          "sym": "ETON",
+          "name": "Eton Pharmaceuticals Inc."
+        },
+        {
+          "rank": 15,
+          "sym": "VCEL",
+          "name": "Vericel Corp."
+        },
+        {
+          "rank": 16,
+          "sym": "BB",
+          "name": "Blackberry Ltd."
+        },
+        {
+          "rank": 17,
+          "sym": "S",
+          "name": "Sentinelone Inc."
+        },
+        {
+          "rank": 18,
+          "sym": "ECO",
+          "name": "Okeanis Eco Tankers Corp."
+        },
+        {
+          "rank": 19,
+          "sym": "PLMR",
+          "name": "Palomar Holdings Inc."
+        },
+        {
+          "rank": 20,
+          "sym": "CVLT",
+          "name": "Commvault Systems Inc."
+        },
+        {
+          "rank": 21,
+          "sym": "FTNT",
+          "name": "Fortinet Inc."
+        },
+        {
+          "rank": 22,
+          "sym": "CBOE",
+          "name": "Cboe Global Markets Inc."
+        },
+        {
+          "rank": 23,
+          "sym": "GCT",
+          "name": "Gigacloud Technology Inc."
+        },
+        {
+          "rank": 24,
+          "sym": "CDNA",
+          "name": "Caredx Inc."
+        },
+        {
+          "rank": 25,
+          "sym": "REGN",
+          "name": "Regeneron Pharmaceuticals Inc."
+        },
+        {
+          "rank": 26,
+          "sym": "ONC",
+          "name": "Beone Medicines Ltd. Adr"
+        },
+        {
+          "rank": 27,
+          "sym": "QNST",
+          "name": "Quinstreet Inc."
+        },
+        {
+          "rank": 28,
+          "sym": "ANET",
+          "name": "Arista Networks Inc."
+        },
+        {
+          "rank": 29,
+          "sym": "NET",
+          "name": "Cloudflare Inc. Cl A"
+        },
+        {
+          "rank": 30,
+          "sym": "CPAY",
+          "name": "Corpay Inc."
+        },
+        {
+          "rank": 31,
+          "sym": "AMPL",
+          "name": "Amplitude Inc. Cl A"
+        },
+        {
+          "rank": 32,
+          "sym": "EXTR",
+          "name": "Extreme Networks Inc."
+        },
+        {
+          "rank": 33,
+          "sym": "APPN",
+          "name": "Appian Corp. Cl A"
+        },
+        {
+          "rank": 34,
+          "sym": "HAE",
+          "name": "Haemonetics Corp."
+        },
+        {
+          "rank": 35,
+          "sym": "AZTA",
+          "name": "Azenta Inc."
+        },
+        {
+          "rank": 36,
+          "sym": "EXPO",
+          "name": "Exponent Inc."
+        },
+        {
+          "rank": 37,
+          "sym": "ARGX",
+          "name": "Argenx Se Adr"
+        },
+        {
+          "rank": 38,
+          "sym": "P",
+          "name": "Everpure Inc."
+        },
+        {
+          "rank": 39,
+          "sym": "CRAI",
+          "name": "Cra International Inc."
+        },
+        {
+          "rank": 40,
+          "sym": "KNSA",
+          "name": "Kiniksa Pharmaceuticals International Plc"
+        },
+        {
+          "rank": 41,
+          "sym": "MOD",
+          "name": "Modexus Solutions Inc."
+        },
+        {
+          "rank": 42,
+          "sym": "FROG",
+          "name": "Jfrog Ltd."
+        },
+        {
+          "rank": 43,
+          "sym": "EXEL",
+          "name": "Exelixis Inc."
+        },
+        {
+          "rank": 44,
+          "sym": "OSW",
+          "name": "Onespaworld Holdings Ltd."
+        },
+        {
+          "rank": 45,
+          "sym": "BOX",
+          "name": "Box Inc. Cl A"
+        },
+        {
+          "rank": 46,
+          "sym": "FIGS",
+          "name": "Figs Inc."
+        },
+        {
+          "rank": 47,
+          "sym": "UFPT",
+          "name": "Ufp Technologies Inc."
+        },
+        {
+          "rank": 48,
+          "sym": "LIVN",
+          "name": "Livanova Plc"
+        },
+        {
+          "rank": 49,
+          "sym": "GMAB",
+          "name": "Genmab A/S Adr"
+        },
+        {
+          "rank": 50,
+          "sym": "FLYW",
+          "name": "Flywire Corp."
+        }
+      ]
+    },
+    "SOM": {
+      "label": "Stocks on the Move",
+      "url": "https://research.investors.com/stocksonthemove.aspx",
+      "as_of": "2026-12-24",
+      "items": [
+        {
+          "sym": "GNRC",
+          "name": "Generac Holdings Inc.",
+          "dir": "up",
+          "chg": 6.41,
+          "vol_pct": 138
+        },
+        {
+          "sym": "SEIC",
+          "name": "SEI Investments Co.",
+          "dir": "up",
+          "chg": 0.57,
+          "vol_pct": 134
+        },
+        {
+          "sym": "CVLT",
+          "name": "Commvault Systems Inc.",
+          "dir": "up",
+          "chg": 1.5,
+          "vol_pct": 93
+        },
+        {
+          "sym": "MGNI",
+          "name": "Magnite Inc.",
+          "dir": "up",
+          "chg": 5.62,
+          "vol_pct": 74
+        },
+        {
+          "sym": "CNK",
+          "name": "Cinemark Holdings Inc.",
+          "dir": "up",
+          "chg": 1.71,
+          "vol_pct": 66
+        },
+        {
+          "sym": "CPAY",
+          "name": "Corpay Inc.",
+          "dir": "up",
+          "chg": 1.07,
+          "vol_pct": 60
+        },
+        {
+          "sym": "SJM",
+          "name": "J.M. Smucker Co.",
+          "dir": "up",
+          "chg": 1.71,
+          "vol_pct": 60
+        },
+        {
+          "sym": "FIVE",
+          "name": "Five Below Inc.",
+          "dir": "down",
+          "chg": -2.73,
+          "vol_pct": 203
+        },
+        {
+          "sym": "GSHD",
+          "name": "Goosehead Insurance Inc. Cl A",
+          "dir": "down",
+          "chg": -6.65,
+          "vol_pct": 186
+        },
+        {
+          "sym": "URBN",
+          "name": "Urban Outfitters Inc.",
+          "dir": "down",
+          "chg": -1.55,
+          "vol_pct": 168
+        },
+        {
+          "sym": "BEP",
+          "name": "Brookfield Renewable Partners Inc. Cl A",
+          "dir": "down",
+          "chg": -3.59,
+          "vol_pct": 158
+        },
+        {
+          "sym": "KRSA",
+          "name": "Korsana Biosciences Inc.",
+          "dir": "down",
+          "chg": -2.6,
+          "vol_pct": 135
+        },
+        {
+          "sym": "ENTG",
+          "name": "Entegris Inc.",
+          "dir": "down",
+          "chg": -1.57,
+          "vol_pct": 118
+        },
+        {
+          "sym": "IA",
+          "name": "Innovative Solutions & Support Inc.",
+          "dir": "down",
+          "chg": -2.9,
+          "vol_pct": 93
+        }
+      ],
+      "key": "SOM"
+    }
+  }
+}
