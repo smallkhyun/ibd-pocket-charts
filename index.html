@@ -1751,6 +1751,40 @@
   .rul-ch-b p, .rul-ch-b li {
     letter-spacing: 0.01em;
   }
+
+/* === Fintastic 97 Fine Themes Card (.ft97-*) === */
+.ft97-card { margin-top: 12px; }
+.ft97-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+.ft97-title { font-size:14px; font-weight:700; display:flex; align-items:center; gap:6px; }
+.ft97-cov { font-size:11px; color:var(--dim, #94a3b8); }
+.ft97-cov-bar { height:6px; background:rgba(148,163,184,.16); border-radius:999px; overflow:hidden; margin-bottom:9px; }
+.ft97-cov-fill { height:100%; background:#3fb950; }
+.ft97-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; align-items:center; }
+.ft97-tab { background:rgba(148,163,184,.1); color:inherit; border:1px solid rgba(148,163,184,.25); border-radius:999px; padding:4px 10px; font-size:11px; cursor:pointer; }
+.ft97-tab.active { background:#e6edf3; color:#0d1117; border-color:#e6edf3; font-weight:700; }
+.ft97-q { background:rgba(15,23,42,.55); border:1px solid rgba(148,163,184,.25); border-radius:999px; padding:4px 10px; color:inherit; font-size:11px; min-width:110px; flex:1; }
+.ft97-list { display:flex; flex-direction:column; gap:6px; }
+.ft97-row { background:rgba(15,23,42,.42); border:1px solid rgba(148,163,184,.18); border-radius:9px; overflow:hidden; }
+.ft97-main { display:grid; grid-template-columns:1fr auto; gap:8px; padding:8px 10px; cursor:pointer; align-items:center; }
+.ft97-nm { font-size:12.5px; font-weight:600; display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+.ft97-sub { font-size:10.5px; color:var(--dim, #94a3b8); margin-top:2px; }
+.ft97-stbar { display:flex; height:4px; border-radius:999px; overflow:hidden; background:rgba(148,163,184,.14); margin-top:5px; }
+.ft97-heat { font-size:13.5px; font-weight:700; min-width:30px; text-align:right; font-variant-numeric:tabular-nums; }
+.ft97-pill { font-size:10px; padding:1px 6px; border-radius:999px; font-weight:600; white-space:nowrap; }
+.ft97-lead { background:rgba(63,185,80,.16); color:#7ee787; }
+.ft97-lag { background:rgba(248,81,73,.16); color:#ffa198; }
+.ft97-warn { background:rgba(210,153,34,.18); color:#e3b341; }
+.ft97-neu { background:rgba(148,163,184,.14); color:#cbd5e1; }
+.ft97-drawer { border-top:1px solid rgba(148,163,184,.16); padding:8px 10px; background:rgba(2,6,23,.35); }
+.ft97-kv { display:flex; flex-wrap:wrap; gap:4px 10px; font-size:10.5px; color:var(--dim, #94a3b8); margin-bottom:6px; }
+.ft97-kv strong { color:#e6edf3; }
+.ft97-tbl { width:100%; border-collapse:collapse; font-size:10.5px; font-variant-numeric:tabular-nums; }
+.ft97-tbl th, .ft97-tbl td { padding:4px 3px; border-bottom:1px solid rgba(148,163,184,.12); text-align:right; }
+.ft97-tbl th:first-child, .ft97-tbl td:first-child { text-align:left; }
+.ft97-tbl th { color:var(--dim, #94a3b8); font-weight:600; }
+.ft97-tbl tr:last-child td { border-bottom:none; }
+.ft97-more { width:100%; margin-top:8px; padding:6px; background:rgba(148,163,184,.1); color:inherit; border:1px solid rgba(148,163,184,.2); border-radius:8px; font-size:11.5px; cursor:pointer; }
+
 </style>
 </head>
 <body>
@@ -7459,7 +7493,214 @@ function renderWar() {
       <div class="card-head"><span class="card-title">Stage 1–4 市場階段佔比${uniCount !== '—' ? ` <span class="mut tnum" style="font-size:12px;font-weight:600;">（${uniCount} 檔）</span>` : ''}</span><span class="mut" style="font-size:11px;">近 6 日${br && br.as_of ? ' · ' + br.as_of : ''}</span></div>
       ${stHtml}
     </div>
-    ${buildMomoCardHtml()}`;
+    ${buildMomoCardHtml()}${buildFineThemeCardHtml()}`;
+
+}
+
+
+/* ==================== FINTASTIC 97 FINE THEMES (MARKET) ==================== */
+let _ft97Filter = "elig";
+let _ft97OpenCat = null;
+let _ft97ShowAll = false;
+let _ft97Query = "";
+let _ft97Loading = false;
+
+function _ft97EnsureData() {
+  if (_ft97Loading) return;
+  const needFp = !STATE.fintasticPool;
+  const needPd = !(STATE.poolData && Array.isArray(STATE.poolData.candidates));
+  if (!needFp && !needPd) return;
+  _ft97Loading = true;
+  Promise.all([
+    needFp ? fetch("./data/fintastic_pool.json").then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(STATE.fintasticPool),
+    needPd ? fetch("./data/candidates_today.json").then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(STATE.poolData)
+  ]).then(([fp, pd]) => {
+    if (fp) STATE.fintasticPool = fp;
+    if (pd) STATE.poolData = pd;
+    _ft97Loading = false;
+    const box = document.getElementById("ft97Box");
+    if (box) box.outerHTML = buildFineThemeCardHtml();
+  }).catch(() => { _ft97Loading = false; });
+}
+
+function ft97SetFilter(f) {
+  _ft97Filter = f; _ft97OpenCat = null; _ft97ShowAll = false;
+  const box = document.getElementById("ft97Box");
+  if (box) box.outerHTML = buildFineThemeCardHtml();
+}
+function ft97ToggleCat(cat) {
+  _ft97OpenCat = (_ft97OpenCat === cat) ? null : cat;
+  const box = document.getElementById("ft97Box");
+  if (box) box.outerHTML = buildFineThemeCardHtml();
+}
+function ft97ToggleAll() {
+  _ft97ShowAll = !_ft97ShowAll;
+  const box = document.getElementById("ft97Box");
+  if (box) box.outerHTML = buildFineThemeCardHtml();
+}
+function ft97OnSearch(val) {
+  _ft97Query = val || "";
+  _ft97OpenCat = null;
+  const box = document.getElementById("ft97Box");
+  if (box) {
+    box.outerHTML = buildFineThemeCardHtml();
+    const inp = document.getElementById("ft97SearchInput");
+    if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+  }
+}
+
+function buildFineThemeCardHtml() {
+  const fp = STATE.fintasticPool;
+  const pd = STATE.poolData;
+  if (!fp || !pd || !Array.isArray(pd.candidates)) {
+    setTimeout(_ft97EnsureData, 0);
+    return `<div class="card ft97-card" id="ft97Box"><div class="ft97-head"><span class="ft97-title">細分主題輪動（Fintastic 97）</span><span class="ft97-cov">載入中…</span></div></div>`;
+  }
+  const symToCat = {};
+  (fp.items || []).forEach(it => {
+    const s = String(it.symbol || "").toUpperCase().trim();
+    const cat = String(it.category || "").trim();
+    if (s && cat) symToCat[s] = cat;
+  });
+  const cands = pd.candidates || [];
+  const dvols = cands.map(c => Number(c.avg_dvol_50d_m || 0)).sort((a,b) => a - b);
+  const dvolPct = (v) => {
+    let lo = 0, hi = dvols.length;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (dvols[mid] <= v) lo = mid + 1; else hi = mid; }
+    return dvols.length ? (lo / dvols.length * 100) : 50;
+  };
+  const byCat = {};
+  let matchedTotal = 0;
+  cands.forEach(c => {
+    const s = String(c.symbol || "").toUpperCase().trim();
+    const cat = symToCat[s];
+    if (cat) {
+      matchedTotal++;
+      if (!byCat[cat]) byCat[cat] = [];
+      byCat[cat].push(c);
+    }
+  });
+  const themes = Object.keys(byCat).map(cat => {
+    const g = byCat[cat], n = g.length;
+    let s1=0,s2=0,s3=0,s4=0,sumRs=0,sumRs1m=0,hiCnt=0,sumDv=0,actCnt=0,freshCnt=0,extCnt=0;
+    const stocks = g.map(c => {
+      const st = String(c.weinstein_stage || "");
+      if (st.includes("Stage 1")) s1++;
+      else if (st.includes("Stage 2")) s2++;
+      else if (st.includes("Stage 3")) s3++;
+      else if (st.includes("Stage 4")) s4++;
+      const rs = Number(c.rs_score || 50), rs1m = Number(c.rs_1m || 50);
+      sumRs += rs; sumRs1m += rs1m;
+      if (rs >= 75 || c.rsnh_group) hiCnt++;
+      sumDv += dvolPct(Number(c.avg_dvol_50d_m || 0));
+      const sp = Array.isArray(c.spark) ? c.spark : [];
+      const r5d = (sp.length >= 6 && sp[sp.length-6]) ? ((sp[sp.length-1]/sp[sp.length-6]-1)*100) : null;
+      const isExt = (r5d !== null && r5d >= 15) || (c.dist_50s_pct !== null && c.dist_50s_pct !== undefined && Number(c.dist_50s_pct) >= 18);
+      const isS2 = st.includes("Stage 2");
+      const dbp = (c.dist_to_bp_pct !== null && c.dist_to_bp_pct !== undefined) ? Number(c.dist_to_bp_pct) : null;
+      const isAct = isS2 && dbp !== null && dbp >= -5 && dbp <= 2 && !isExt;
+      const isFresh = isS2 && (c.rsnh_group || c.vcp_pass || c.pp_pass || isAct) && !isExt;
+      if (isAct) actCnt++;
+      if (isFresh) freshCnt++;
+      if (isExt) extCnt++;
+      return { sym: c.symbol, stage: st.replace("Stage ", "S") || "—", rs: c.rs_score, rs1m: c.rs_1m, r5d, dbp, act: isAct, tag: isExt ? "EXT" : (isFresh ? "FRESH" : "—") };
+    });
+    stocks.sort((a,b) => (b.act - a.act) || ((b.tag==="FRESH") - (a.tag==="FRESH")) || ((b.rs1m||0) - (a.rs1m||0)));
+    const avgRs = sumRs/n, avgRs1m = sumRs1m/n, s2Pct = s2/n*100;
+    const mom = 0.55 * avgRs1m + 0.45 * avgRs;
+    const heat = Math.min(100, Math.max(0, 0.35*mom + 0.30*s2Pct + 0.20*(hiCnt/n*100) + 0.15*(sumDv/n)));
+    return {
+      cat, zh: (typeof POOL_SEC_ZH !== "undefined" && POOL_SEC_ZH[cat]) ? POOL_SEC_ZH[cat] : cat,
+      n, eligible: n >= 3, heat,
+      s1: Math.round(s1/n*100), s2: Math.round(s2/n*100), s3: Math.round(s3/n*100), s4: Math.round(s4/n*100),
+      s2Pct: s2Pct.toFixed(1), avgRs: avgRs.toFixed(1), avgRs1m: avgRs1m.toFixed(1),
+      act: actCnt, fresh: freshCnt, ext: extCnt,
+      emerging: (avgRs1m - avgRs >= 12 && s2Pct >= 25),
+      stocks
+    };
+  });
+  const eligHeats = themes.filter(t => t.eligible).map(t => t.heat).sort((a,b) => a - b);
+  const medHeat = eligHeats.length ? eligHeats[eligHeats.length >> 1] : 50;
+  themes.forEach(t => { t.dir = !t.eligible ? "N<3" : (t.heat >= medHeat ? "LEAD" : "LAG"); });
+  themes.sort((a,b) => (b.eligible - a.eligible) || (b.heat - a.heat));
+
+  const eligCnt = themes.filter(t => t.eligible).length;
+  const covPct = cands.length ? (matchedTotal / cands.length * 100).toFixed(1) : "0.0";
+  const q = _ft97Query.trim().toLowerCase();
+  const filtered = themes.filter(t => {
+    if (_ft97Filter === "elig" && !t.eligible) return false;
+    if (_ft97Filter === "act" && !(t.eligible && t.act > 0)) return false;
+    if (_ft97Filter === "emg" && !(t.eligible && t.emerging)) return false;
+    if (q && !(t.zh.toLowerCase().includes(q) || t.cat.toLowerCase().includes(q) || t.stocks.some(s => s.sym.toLowerCase().includes(q)))) return false;
+    return true;
+  });
+  const visible = (_ft97ShowAll || q) ? filtered : filtered.slice(0, 12);
+  const fmt = (v) => (v === null || v === undefined) ? "—" : ((v > 0 ? "+" : "") + Number(v).toFixed(1) + "%");
+  const escAttr = (s) => String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+
+  const rowsHtml = visible.map(t => {
+    const isOpen = _ft97OpenCat === t.cat;
+    const dCls = t.dir === "LEAD" ? "ft97-lead" : (t.dir === "LAG" ? "ft97-lag" : "ft97-neu");
+    const safeCat = escAttr(t.cat);
+    const drawerHtml = !isOpen ? "" : `<div class="ft97-drawer">
+      <div class="ft97-kv">
+        <span>平均 RS: <strong>${t.avgRs}</strong></span>
+        <span>1M RS: <strong>${t.avgRs1m}</strong></span>
+        <span>Fresh: <strong>${t.fresh}</strong></span>
+        <span>EXT: <strong>${t.ext}</strong></span>
+      </div>
+      <table class="ft97-tbl">
+        <thead><tr><th>代號</th><th>階段</th><th>RS</th><th>1M</th><th>5D</th><th>距買點</th><th>標記</th></tr></thead>
+        <tbody>${t.stocks.map(s => `<tr>
+          <td><strong>${s.sym}</strong></td>
+          <td style="color:var(--dim,#94a3b8)">${s.stage}</td>
+          <td>${s.rs ?? "—"}</td>
+          <td>${s.rs1m ?? "—"}</td>
+          <td class="${(s.r5d||0)>=15?"up":((s.r5d||0)<0?"dn":"")}">${fmt(s.r5d)}</td>
+          <td>${fmt(s.dbp)}</td>
+          <td>${s.act?`<span class="ft97-pill ft97-lead">可出手</span>`:(s.tag==="EXT"?`<span class="ft97-pill ft97-warn">EXT</span>`:(s.tag==="FRESH"?`<span class="ft97-pill ft97-lead">FRESH</span>`:`<span style="color:var(--dim,#94a3b8)">—</span>`))}</td>
+        </tr>`).join("")}</tbody>
+      </table>
+    </div>`;
+    return `<div class="ft97-row">
+      <div class="ft97-main" onclick="ft97ToggleCat('${safeCat}')">
+        <div>
+          <div class="ft97-nm">
+            <span class="ft97-pill ${dCls}">${t.dir}</span>
+            <span>${t.zh}</span>
+            ${t.act>0?`<span class="ft97-pill ft97-lead">可出手 ${t.act}</span>`:""}
+            ${t.emerging?`<span class="ft97-pill ft97-warn">加速</span>`:""}
+          </div>
+          <div class="ft97-sub">${t.cat} · ${t.n} 檔 · S2 ${t.s2Pct}% · 1M RS ${t.avgRs1m}</div>
+          <div class="ft97-stbar">
+            <div style="width:${t.s1}%;background:#58a6ff"></div>
+            <div style="width:${t.s2}%;background:#3fb950"></div>
+            <div style="width:${t.s3}%;background:#d29922"></div>
+            <div style="width:${t.s4}%;background:#f85149"></div>
+          </div>
+        </div>
+        <div class="ft97-heat">${t.heat.toFixed(0)}</div>
+      </div>
+      ${drawerHtml}
+    </div>`;
+  }).join("");
+
+  return `<div class="card ft97-card" id="ft97Box">
+    <div class="ft97-head">
+      <span class="ft97-title">細分主題輪動（Fintastic 97）</span>
+      <span class="ft97-cov">覆蓋 ${matchedTotal}/${cands.length}（${covPct}%）· 主榜 ${eligCnt}</span>
+    </div>
+    <div class="ft97-cov-bar"><div class="ft97-cov-fill" style="width:${covPct}%"></div></div>
+    <div class="ft97-tabs">
+      <button class="ft97-tab ${_ft97Filter==="elig"?"active":""}" onclick="ft97SetFilter('elig')">主榜 ≥3 (${eligCnt})</button>
+      <button class="ft97-tab ${_ft97Filter==="act"?"active":""}" onclick="ft97SetFilter('act')">有可出手</button>
+      <button class="ft97-tab ${_ft97Filter==="emg"?"active":""}" onclick="ft97SetFilter('emg')">短線加速</button>
+      <button class="ft97-tab ${_ft97Filter==="all"?"active":""}" onclick="ft97SetFilter('all')">含 N&lt;3</button>
+      <input class="ft97-q" id="ft97SearchInput" placeholder="搜主題/代號…" value="${escAttr(_ft97Query)}" oninput="ft97OnSearch(this.value)">
+    </div>
+    <div class="ft97-list">${rowsHtml || `<div style="font-size:12px;color:var(--dim,#94a3b8);padding:8px 0;">無符合條件的主題。</div>`}</div>
+    ${(!q && filtered.length > 12) ? `<button class="ft97-more" onclick="ft97ToggleAll()">${_ft97ShowAll ? "收合至前 12 名" : `展開全部 ${filtered.length} 個主題`}</button>` : ""}
+  </div>`;
 }
 
 /* ==================== 3. POSITIONS ==================== */
