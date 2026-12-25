@@ -1,6 +1,6 @@
 {
   "as_of_date": "2026-12-24",
-  "updated_utc": "2026-12-24T22:39:57Z",
+  "updated_utc": "2026-12-25T01:24:41Z",
   "windows": [
     "120d",
     "60d",
@@ -9,8 +9,8 @@
     "10d",
     "5d"
   ],
-  "raw_count": 38,
-  "dedup_count": 34,
+  "raw_count": 41,
+  "dedup_count": 36,
   "prev_ranks": {
     "HACK": 6,
     "BUG": 6,
@@ -54,10 +54,10 @@
   },
   "summary": {
     "strong_4plus": 5,
-    "rising": 15,
-    "fading": 10,
+    "rising": 17,
+    "fading": 13,
     "delta_up": 4,
-    "delta_dn": 5
+    "delta_dn": 8
   },
   "items": [
     {
@@ -411,6 +411,29 @@
       "delta": 1
     },
     {
+      "ticker": "ETHA",
+      "alt_tickers": [],
+      "group_key": "ether spot",
+      "name_zh": "Ether Spot",
+      "name_en": "Ether Spot",
+      "raw_group": "Ether Spot",
+      "lamps": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "lt": 0,
+      "st": 2,
+      "rank": 2,
+      "trend": "↑轉強",
+      "label": "2燈 ↑轉強(0+2)",
+      "prev_rank": null,
+      "delta": 0
+    },
+    {
       "ticker": "BITW",
       "alt_tickers": [],
       "group_key": "crypto index (top 10 cryptocurrencies)",
@@ -432,98 +455,6 @@
       "label": "2燈 ↑轉強(0+2)",
       "prev_rank": 1,
       "delta": 1
-    },
-    {
-      "ticker": "ITA",
-      "alt_tickers": [],
-      "group_key": "defense",
-      "name_zh": "航太與國防",
-      "name_en": "Aerospace & Defense",
-      "raw_group": "Aerospace & Defense",
-      "lamps": [
-        false,
-        true,
-        false,
-        false,
-        false,
-        true
-      ],
-      "lt": 1,
-      "st": 1,
-      "rank": 2,
-      "trend": "持平",
-      "label": "2燈 持平(1+1)",
-      "prev_rank": 2,
-      "delta": 0
-    },
-    {
-      "ticker": "BOAT",
-      "alt_tickers": [],
-      "group_key": "global shipping",
-      "name_zh": "Global Shipping",
-      "name_en": "Global Shipping",
-      "raw_group": "Global Shipping",
-      "lamps": [
-        true,
-        false,
-        false,
-        false,
-        true,
-        false
-      ],
-      "lt": 1,
-      "st": 1,
-      "rank": 2,
-      "trend": "持平",
-      "label": "2燈 持平(1+1)",
-      "prev_rank": 3,
-      "delta": -1
-    },
-    {
-      "ticker": "BAI",
-      "alt_tickers": [],
-      "group_key": "ai_tech",
-      "name_zh": "AI 與科技主動",
-      "name_en": "AI & Tech Active",
-      "raw_group": "AI & Tech Active",
-      "lamps": [
-        false,
-        false,
-        true,
-        true,
-        false,
-        false
-      ],
-      "lt": 1,
-      "st": 1,
-      "rank": 2,
-      "trend": "持平",
-      "label": "2燈 持平(1+1)",
-      "prev_rank": 2,
-      "delta": 0
-    },
-    {
-      "ticker": "ESPO",
-      "alt_tickers": [],
-      "group_key": "esports",
-      "name_zh": "電競遊戲",
-      "name_en": "E-Sports",
-      "raw_group": "E-Sports",
-      "lamps": [
-        true,
-        true,
-        false,
-        false,
-        false,
-        false
-      ],
-      "lt": 2,
-      "st": 0,
-      "rank": 2,
-      "trend": "↓退潮",
-      "label": "2燈 ↓退潮(2+0)",
-      "prev_rank": 2,
-      "delta": 0
     },
     {
       "ticker": "XES",
@@ -664,6 +595,29 @@
       "delta": 0
     },
     {
+      "ticker": "ARKK",
+      "alt_tickers": [],
+      "group_key": "ark innovation",
+      "name_zh": "ARK Innovation",
+      "name_en": "ARK Innovation",
+      "raw_group": "ARK Innovation",
+      "lamps": [
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "lt": 0,
+      "st": 1,
+      "rank": 1,
+      "trend": "↑轉強",
+      "label": "1燈 ↑轉強(0+1)",
+      "prev_rank": 2,
+      "delta": -1
+    },
+    {
       "ticker": "XPH",
       "alt_tickers": [],
       "group_key": "pharma",
@@ -687,12 +641,12 @@
       "delta": 0
     },
     {
-      "ticker": "XAR",
+      "ticker": "XLRE",
       "alt_tickers": [],
-      "group_key": "defense",
-      "name_zh": "航太與國防",
-      "name_en": "Aerospace & Defense",
-      "raw_group": "Aerospace & Defense (Equal Weight)",
+      "group_key": "reit",
+      "name_zh": "房地產信託",
+      "name_en": "Real Estate",
+      "raw_group": "Real Estate",
       "lamps": [
         false,
         true,
@@ -706,8 +660,8 @@
       "rank": 1,
       "trend": "↓退潮",
       "label": "1燈 ↓退潮(1+0)",
-      "prev_rank": 2,
-      "delta": -1
+      "prev_rank": null,
+      "delta": 0
     },
     {
       "ticker": "WCLD",
@@ -779,6 +733,31 @@
       "delta": 0
     },
     {
+      "ticker": "ITA",
+      "alt_tickers": [
+        "XAR"
+      ],
+      "group_key": "defense",
+      "name_zh": "航太與國防",
+      "name_en": "Aerospace & Defense",
+      "raw_group": "Aerospace & Defense",
+      "lamps": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "lt": 1,
+      "st": 0,
+      "rank": 1,
+      "trend": "↓退潮",
+      "label": "1燈 ↓退潮(1+0)",
+      "prev_rank": 2,
+      "delta": -1
+    },
+    {
       "ticker": "IHI",
       "alt_tickers": [
         "XHE"
@@ -848,6 +827,75 @@
       "label": "1燈 ↓退潮(1+0)",
       "prev_rank": null,
       "delta": 0
+    },
+    {
+      "ticker": "ESPO",
+      "alt_tickers": [],
+      "group_key": "esports",
+      "name_zh": "電競遊戲",
+      "name_en": "E-Sports",
+      "raw_group": "E-Sports",
+      "lamps": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "lt": 1,
+      "st": 0,
+      "rank": 1,
+      "trend": "↓退潮",
+      "label": "1燈 ↓退潮(1+0)",
+      "prev_rank": 2,
+      "delta": -1
+    },
+    {
+      "ticker": "BOAT",
+      "alt_tickers": [],
+      "group_key": "global shipping",
+      "name_zh": "Global Shipping",
+      "name_en": "Global Shipping",
+      "raw_group": "Global Shipping",
+      "lamps": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "lt": 1,
+      "st": 0,
+      "rank": 1,
+      "trend": "↓退潮",
+      "label": "1燈 ↓退潮(1+0)",
+      "prev_rank": 3,
+      "delta": -2
+    },
+    {
+      "ticker": "BAI",
+      "alt_tickers": [],
+      "group_key": "ai_tech",
+      "name_zh": "AI 與科技主動",
+      "name_en": "AI & Tech Active",
+      "raw_group": "AI & Tech Active",
+      "lamps": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false
+      ],
+      "lt": 1,
+      "st": 0,
+      "rank": 1,
+      "trend": "↓退潮",
+      "label": "1燈 ↓退潮(1+0)",
+      "prev_rank": 2,
+      "delta": -1
     }
   ]
 }
