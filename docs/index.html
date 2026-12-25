@@ -1669,11 +1669,11 @@
   }
   @media (max-width: 859px) { .pz-edge, .pz-corner, .pz-hud { display: none !important; } }
 
-  .momo-modal.single-stock { height: auto; max-height: 92vh; }
+  .momo-modal.single-stock { height: auto; max-height: 94dvh; }
   .momo-modal.single-stock .momo-hold-list { display: none !important; }
   .momo-modal.single-stock .momo-modal-body { display: flex; flex-direction: column; flex: 0 1 auto; overflow-y: auto; }
   .momo-modal.single-stock .momo-chart-pane { flex: none; min-height: 0; }
-  .momo-modal.single-stock .tv-wrap { flex: none; height: 320px; min-height: 270px; }
+  .momo-modal.single-stock .tv-wrap { flex: none; height: min(480px, 60dvh); min-height: 270px; }
   @media (min-width: 860px) {
     .momo-modal.single-stock .tv-wrap { height: 410px; }
   }
