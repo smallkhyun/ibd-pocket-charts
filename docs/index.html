@@ -9611,6 +9611,7 @@ function ensureMomoModalDom() {
             <span style="color:#a78bfa">— 21E</span>
             <span style="color:#f59e0b">— 50S</span>
             <span style="color:#2563eb">— RS</span>
+            <span style="display:inline-flex;align-items:center;gap:3px;color:#cbd5e1;"><span style="display:inline-block;width:6.5px;height:6.5px;border-radius:50%;background:#ef4444;"></span>52W高</span>
           </div>
           <div class="tf-pills">
             <button type="button" class="tf ${_momoModalTf==='3M'?'active':''}" id="momoTf3M" onclick="setMomoChartTf('3M')">3M</button>
@@ -9863,6 +9864,9 @@ function renderMomoChart(sym) {
   _momoTvChart = chart;
   const candles = chart.addCandlestickSeries({ upColor: '#22c55e', downColor: '#ef4444', borderVisible: false, wickUpColor: '#22c55e', wickDownColor: '#ef4444' });
   candles.setData(viewBars.map(b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close })));
+  const mHiBase = isWeekly ? viewBars : allBars;
+  const mHiMarks = build52wHighMarkers(mHiBase, isWeekly, viewBars.length ? viewBars[0].time : '');
+  if (mHiMarks.length && typeof candles.setMarkers === 'function') candles.setMarkers(mHiMarks);
   if (lvl && lvl.bp > 0) {
     candles.createPriceLine({ price: lvl.bp, color: '#f8fafc', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: '' });
   }
@@ -9897,12 +9901,14 @@ function renderMomoChart(sym) {
     rsSer = chart.addLineSeries({ color: '#2563eb', lineWidth: 1.1, priceScaleId: 'rs', priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
     chart.priceScale('rs').applyOptions({ scaleMargins: { top: 0.56, bottom: 0.24 }, visible: false });
     rsSer.setData(rsPts);
-    const markers = [];
-    viewBars.forEach(b => {
-      if (b.rs == null || !b.rsDot) return;
-      markers.push({ time: b.time, position: 'inBar', color: b.rsDot === 'RSNHBP' ? 'rgba(244,114,182,0.92)' : 'rgba(52,211,153,0.92)', shape: 'circle', size: 0.85 });
-    });
-    if (markers.length && typeof rsSer.setMarkers === 'function') rsSer.setMarkers(markers);
+    if (!isWeekly) {
+      const markers = [];
+      viewBars.forEach(b => {
+        if (b.rs == null || !b.rsDot) return;
+        markers.push({ time: b.time, position: 'inBar', color: b.rsDot === 'RSNHBP' ? 'rgba(244,114,182,0.92)' : 'rgba(52,211,153,0.92)', shape: 'circle', size: 0.85 });
+      });
+      if (markers.length && typeof rsSer.setMarkers === 'function') rsSer.setMarkers(markers);
+    }
   }
 
   if (STATE.showPattern !== false && typeof detectMsPattern === 'function' && typeof drawMsPattern === 'function') {
