@@ -4557,7 +4557,7 @@ function renderScr() {
             <span id="legSma50" class="ma-leg-btn${STATE.showSma50===false?' off':''}" style="color:#f59e0b" onclick="toggleMaLine('showSma50','legSma50')" title="點擊顯示/隱藏 50S / 10W">— ${isDualDesk ? '50S / 10W' : '50S'}</span>
             <span id="legMa200" class="ma-leg-btn${STATE.showMa200===false?' off':''}" style="color:#94a3b8" onclick="toggleMa200()" title="點擊顯示/隱藏 200S/40W">— 200S/40W</span>
             <span id="legRs" class="ma-leg-btn${STATE.showRs===false?' off':''}" style="color:#2563eb" onclick="toggleMaLine('showRs','legRs')" title="點擊顯示/隱藏 RS 線">— RS</span>
-            <span id="legRsDots" style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#cbd5e1;white-space:nowrap;margin-left:2px;"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:rgba(52,211,153,0.9);"></span>RSNH <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:rgba(244,114,182,0.9);margin-left:3px;"></span>RSNHBP <svg viewBox="0 0 24 24" width="8" height="8" style="margin-left:3px;flex-shrink:0;" aria-hidden="true"><path fill="#ef4444" d="M12 1L13.3 7L17.5 2.5L15.7 8.3L21.5 6.5L17 10.7L23 12L17 13.3L21.5 17.5L15.7 15.7L17.5 21.5L13.3 17L12 23L10.7 17L6.5 21.5L8.3 15.7L2.5 17.5L7 13.3L1 12L7 10.7L2.5 6.5L8.3 8.3L6.5 2.5L10.7 7Z"/></svg>52W高</span>
+            <span id="legRsDots" style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#cbd5e1;white-space:nowrap;margin-left:2px;"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:rgba(52,211,153,0.9);"></span>RSNH <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:rgba(244,114,182,0.9);margin-left:3px;"></span>RSNHBP</span>
           </div>
           <div class="tf-pills">
             ${isDualDesk
@@ -9633,7 +9633,6 @@ function ensureMomoModalDom() {
             <span style="color:#a78bfa">— 21E</span>
             <span style="color:#f59e0b">— 50S</span>
             <span style="color:#2563eb">— RS</span>
-            <span style="display:inline-flex;align-items:center;gap:2px;color:#cbd5e1;"><svg viewBox="0 0 24 24" width="8" height="8" style="flex-shrink:0;" aria-hidden="true"><path fill="#ef4444" d="M12 1L13.3 7L17.5 2.5L15.7 8.3L21.5 6.5L17 10.7L23 12L17 13.3L21.5 17.5L15.7 15.7L17.5 21.5L13.3 17L12 23L10.7 17L6.5 21.5L8.3 15.7L2.5 17.5L7 13.3L1 12L7 10.7L2.5 6.5L8.3 8.3L6.5 2.5L10.7 7Z"/></svg>52W高</span>
           </div>
           <div class="tf-pills">
             <button type="button" class="tf ${_momoModalTf==='3M'?'active':''}" id="momoTf3M" onclick="setMomoChartTf('3M')">3M</button>
