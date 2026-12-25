@@ -7917,7 +7917,6 @@ function buildFineThemeCardHtml() {
       if (_ft97HmSort === "m1") return g.avgM1 ?? -999;
       if (_ft97HmSort === "m3") return g.avgM3 ?? -999;
       if (_ft97HmSort === "m6") return g.avgM6 ?? -999;
-      if (_ft97HmSort === "m12") return g.avgM12 ?? -999;
       if (_ft97HmSort === "delta") return g.deltaRs;
       return g.avgRsNum;
     };
@@ -7925,8 +7924,8 @@ function buildFineThemeCardHtml() {
     const thBtn = (k, lbl) => `<th class="ft97-hm-sort ${_ft97HmSort===k?"on":""}" onclick="ft97SetHmSort('${k}')">${lbl}${_ft97HmSort===k?" ▼":""}</th>`;
     const fmtRs = v => (v === null || v === undefined || !isFinite(v)) ? "—" : Number(v).toFixed(0);
     bodyHtml = `<div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
-      <table class="ft97-hm-tbl" style="min-width:460px">
-        <thead><tr><th>主題</th>${thBtn("d1","1D")}${thBtn("w1","1W")}${thBtn("m1","1M")}${thBtn("m3","3M")}${thBtn("m6","6M")}${thBtn("m12","12M")}${thBtn("rs","RS")}${thBtn("delta","ΔRS")}</tr></thead>
+      <table class="ft97-hm-tbl" style="min-width:410px">
+        <thead><tr><th>主題</th>${thBtn("d1","1D")}${thBtn("w1","1W")}${thBtn("m1","1M")}${thBtn("m3","3M")}${thBtn("m6","6M")}${thBtn("rs","RS")}${thBtn("delta","ΔRS")}</tr></thead>
         <tbody>${hmSorted.map(g => `<tr onclick="ft97JumpGrp('${escAttr(g.id)}')">
           <td><strong>${g.shortZh}</strong><div style="font-size:9.5px;color:#94a3b8">${g.n} 檔 · S2 ${g.s2Pct}%</div></td>
           <td><span class="ft97-hm-cell" style="${_ft97RsBg(g.avgR1d)}">${fmtRs(g.avgR1d)}</span></td>
@@ -7934,12 +7933,11 @@ function buildFineThemeCardHtml() {
           <td><span class="ft97-hm-cell" style="${_ft97RsBg(g.avgM1)}">${fmtRs(g.avgM1)}</span></td>
           <td><span class="ft97-hm-cell" style="${_ft97RsBg(g.avgM3)}">${fmtRs(g.avgM3)}</span></td>
           <td><span class="ft97-hm-cell" style="${_ft97RsBg(g.avgM6)}">${fmtRs(g.avgM6)}</span></td>
-          <td><span class="ft97-hm-cell" style="${_ft97RsBg(g.avgM12)}">${fmtRs(g.avgM12)}</span></td>
           <td><span class="ft97-hm-cell" style="${_ft97RsBg(g.avgRsNum)}">${g.avgRsNum.toFixed(0)}</span></td>
           <td><span class="ft97-hm-cell" style="${_ft97PctBg(g.deltaRs, 25)}">${g.deltaRs>=0?"+":""}${g.deltaRs.toFixed(0)}</span></td>
         </tr>`).join("")}</tbody>
       </table>
-      <div class="ft97-note">1D / 1W / 1M / 3M / 6M / 12M 皆為全池 946 檔橫斷面 RS 百分位（1–99）；RS 為 IBD 綜合評分，ΔRS = 1M RS − 綜合 RS。點表頭排序、點列展開。</div>
+      <div class="ft97-note">1D / 1W / 1M / 3M / 6M 為全池 946 檔橫斷面 RS 百分位（1–99）；RS 為 12M/IBD 綜合評分（已移除重複的 12M 欄）；ΔRS = 1M RS − 綜合 RS。點表頭排序、點列展開。</div>
     </div>`;
   } else if (activeView === "den") {
     const denSorted = groups.slice().sort((a,b) => (b.act - a.act) || (b.actionScore - a.actionScore));
