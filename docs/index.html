@@ -4662,8 +4662,8 @@ function renderScr() {
   const rsnhCountMap = { d_all: rsnhDailyCnt, w_rsnh: rsnhWNhCnt, w_rsnhp: rsnhWBpCnt };
   const rsnhCount = rsnhCountMap[STATE.rsnhFilter] != null ? rsnhCountMap[STATE.rsnhFilter] : rsnhDailyCnt;
 
-  const go = (isTml || isCustomWl) ? rows : (STATE.scrPool === 'pos' ? rows.filter(x => !x.isPending) : rows.filter(x => inZone(x.dist)));
-  const wait = (isTml || isCustomWl) ? [] : (STATE.scrPool === 'pos' ? rows.filter(x => x.isPending) : rows.filter(x => !inZone(x.dist)));
+  const go = isCustomWl ? rows : (STATE.scrPool === 'pos' ? rows.filter(x => !x.isPending) : rows.filter(x => inZone(x.dist)));
+  const wait = isCustomWl ? [] : (STATE.scrPool === 'pos' ? rows.filter(x => x.isPending) : rows.filter(x => !inZone(x.dist)));
   const rsDotHtml = (sym, explicitDot, explicitWkDot) => {
     const d = (explicitDot === 'RSNHBP' || explicitDot === 'RSNH') ? explicitDot : getChartLatestRsDot(sym, explicitDot);
     const w = getChartLatestWeeklyRsDot(sym, explicitWkDot);
@@ -4853,13 +4853,6 @@ function renderScr() {
                   }
                   return `<div class="wl-sec-box" data-sec-id="${sec.id}">${secHeader}${bodyHtml}</div>`;
                 }).join('');
-              }
-              if (isTml) {
-                const list = hasSort ? sortScrRows(rows) : rows;
-                return sortBanner + `
-                  <div class="grp-bar go"><span>IBD 50 前 20</span><span>${list.length} 檔</span></div>
-                  ${list.length ? list.map(rowHtml).join('') : '<div style="padding:14px;text-align:center;color:var(--dim);font-size:12.5px;">目前無符合名單</div>'}
-                `;
               }
               const goList = hasSort ? sortScrRows(go) : (STATE.scrPool === 'pos' ? go : sortByDistDesc(go));
               const waitList = hasSort ? sortScrRows(wait) : wait;
@@ -7623,7 +7616,7 @@ function renderWar() {
         const badN = warnN + brokenN;
         const lvl = (pct50 < 60 || brokenN >= 6) ? 'RED' : ((pct21 < 60 || badN >= 4) ? 'YELLOW' : 'GREEN');
         const isWarn = lvl === 'RED';
-        return `<div class="tml-health-bar${isWarn?' is-warn':''}" onclick="STATE.scrPool='tml';setTab('scr');renderScr();" title="點擊前往選股雷達 → TML (IBD 50 前 20)">
+        return `<div class="tml-health-bar${isWarn?' is-warn':''}" onclick="STATE.scrPool='tml';setTab('scr');renderScr();" title="點擊前往選股雷達 → TML">
           <div class="tml-hb-left">
             <span class="tml-hb-title">TML 領袖健康度</span>
             <span class="tml-lvl-pill ${lvl}">${lvl}</span>
