@@ -625,7 +625,7 @@
   .tv-dual-host { display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; --dual-top-pct: 40%; }
   .tv-wk-wrap { position: relative; flex: 0 0 calc(var(--dual-top-pct, 40%) - 5px); min-height: 110px; width: 100%; border-radius: 9px; overflow: hidden; background: #090f1c; border: 1px solid rgba(148,163,184,0.12); }
   .tv-wk-canvas { width: 100%; height: 100%; }
-  .tv-wk-hud { position: absolute; top: 6px; left: 8px; z-index: 6; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; row-gap: 1px; background: rgba(9, 15, 28, 0.84); border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 6px; padding: 3px 8px; font-size: 11.5px; line-height: 1.3; color: #cbd5e1; font-variant-numeric: tabular-nums; max-width: calc(100% - 76px); pointer-events: none; backdrop-filter: blur(4px); }
+  .tv-wk-hud { position: absolute; top: 6px; left: 8px; z-index: 6; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; row-gap: 1px; background: transparent; border: none; border-radius: 0; padding: 2px 2px; font-size: 11.5px; line-height: 1.3; color: #cbd5e1; font-variant-numeric: tabular-nums; max-width: calc(100% - 76px); pointer-events: none; text-shadow: 0 1px 3px rgba(9, 15, 28, 0.92), 0 0 6px rgba(9, 15, 28, 0.8); }
   .tv-wk-hud span { white-space: nowrap; }
   .tv-wk-hud strong { color: #eef2f7; font-weight: 700; }
   .tv-wk-badge { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 800; color: #f59e0b; background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.38); margin-right: 4px; }
@@ -715,10 +715,10 @@
   .v2-tv-hud {
     position: absolute; top: 6px; left: 6px; z-index: 6;
     display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 5px; row-gap: 1px;
-    background: rgba(9, 15, 28, 0.84); border: 1px solid rgba(148, 163, 184, 0.22);
-    border-radius: 6px; padding: 3px 6px; font-size: 11px; line-height: 1.3; letter-spacing: -0.015em; color: #cbd5e1;
+    background: transparent; border: none;
+    border-radius: 0; padding: 2px 2px; font-size: 11px; line-height: 1.3; letter-spacing: -0.015em; color: #cbd5e1;
     font-variant-numeric: tabular-nums; max-width: calc(100% - 62px);
-    pointer-events: none; backdrop-filter: blur(4px);
+    pointer-events: none; text-shadow: 0 1px 3px rgba(9, 15, 28, 0.92), 0 0 6px rgba(9, 15, 28, 0.8);
   }
   .v2-tv-hud span { white-space: nowrap; }
   .v2-tv-hud strong { color: #eef2f7; font-weight: 700; }
