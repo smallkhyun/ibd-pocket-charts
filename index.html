@@ -4411,7 +4411,7 @@ function onPoolSearch(val) {
     const dispDist = (lq && Number(lq.close) > 0 && Number(x.pivot) > 0) ? +(((Number(lq.close) - Number(x.pivot)) / Number(x.pivot)) * 100).toFixed(2) : x.dist;
     return `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}${actOpenCls}" data-sym="${x.sym}" onclick="selectScrTk('${x.sym}');">
     <span role="button" tabindex="0" class="trow-act${inWl?' in-wl':''}" title="${inWl?'自自選移除':'加入自選'}" onclick="toggleQuickWl(event,'${x.sym}')">${inWl?'✓':'+'}</span>
-    <div class="sym-spark-cell"><div class="sym-info"><div class="sym"><span class="sym-tap" onclick="toggleSymAct(event,'${x.sym}')">${x.sym}</span><span class="rs-pill m12" title="RS(12M)">${isFinite(Number(x.rs))?Math.round(Number(x.rs)):x.rs}</span><span class="rs-pill" title="RS(1M)">${isFinite(Number(x.rs1m))?Math.round(Number(x.rs1m)):x.rs1m}</span>${rsDotMini(x.rsDot, x.rsDotWk)}</div><div class="ind">${x.ind}${x.dt?' · '+x.dt:''}</div></div>${buildSparkSvg(x.sym, x.spark)}</div>
+    <div class="sym-spark-cell"><div class="sym-info"><div class="sym"><span class="sym-tap" onclick="toggleSymAct(event,'${x.sym}')">${x.sym}</span><span class="rs-pill m12" title="RS(12M)">${isFinite(Number(x.rs))?Math.round(Number(x.rs)):x.rs}</span><span class="rs-pill" title="RS(1M)">${isFinite(Number(x.rs1m))?Math.round(Number(x.rs1m)):x.rs1m}</span>${rsDotMini(x.rsDot, x.rsDotWk)}</div><div class="ind">${x.ind}</div></div>${buildSparkSvg(x.sym, x.spark)}</div>
     ${buildPxCellHtml(x.sym, dispClose)}
     ${buildChgCellHtml(x.sym, dispChg)}
     <div class="num ${dispDist==null?'mut':(dispDist>0?'up':(inZone(dispDist)?'blu':'mut'))}">${dispDist==null?'—':fmtPct(dispDist)}</div>
@@ -4523,7 +4523,7 @@ function renderScr() {
     const dispDist = (lq && Number(lq.close) > 0 && Number(x.pivot) > 0) ? +(((Number(lq.close) - Number(x.pivot)) / Number(x.pivot)) * 100).toFixed(2) : x.dist;
     return `<button type="button" class="trow${x.sym===STATE.selTk?' sel':''}${actOpenCls}" data-sym="${x.sym}" data-pivot="${x.pivot||0}"${isCustomWl && x.secId ? ` data-wl-sec="${x.secId}" title="滑鼠左鍵長按拖曳／手機長按可移至其他分區"` : ''} onclick="selectScrTk('${x.sym}');">
     ${actBtn}
-    <div class="sym-spark-cell"><div class="sym-info"><div class="sym"><span class="sym-tap" onclick="toggleSymAct(event,'${x.sym}')">${x.sym}</span><span class="rs-pill m12" title="RS(12M)">${isFinite(Number(x.rs))?Math.round(Number(x.rs)):x.rs}</span><span class="rs-pill" title="RS(1M)">${isFinite(Number(x.rs1m))?Math.round(Number(x.rs1m)):x.rs1m}</span>${rsDotHtml(x.sym, x.rsDot, x.rsDotWk)}</div><div class="ind">${isTml||isCustomWl ? x.ind : `${x.ind}${x.dt ? ' · ' + x.dt : ''}`}</div></div>${buildSparkSvg(x.sym, x.spark)}</div>
+    <div class="sym-spark-cell"><div class="sym-info"><div class="sym"><span class="sym-tap" onclick="toggleSymAct(event,'${x.sym}')">${x.sym}</span><span class="rs-pill m12" title="RS(12M)">${isFinite(Number(x.rs))?Math.round(Number(x.rs)):x.rs}</span><span class="rs-pill" title="RS(1M)">${isFinite(Number(x.rs1m))?Math.round(Number(x.rs1m)):x.rs1m}</span>${rsDotHtml(x.sym, x.rsDot, x.rsDotWk)}</div><div class="ind">${x.ind}</div></div>${buildSparkSvg(x.sym, x.spark)}</div>
     ${buildPxCellHtml(x.sym, dispClose)}
     ${buildChgCellHtml(x.sym, dispChg)}
     <div class="num c-dist ${dispDist==null?'mut':(dispDist>0?'up':(inZone(dispDist)?'blu':'mut'))}">${dispDist==null?'—':fmtPct(dispDist)}</div>
