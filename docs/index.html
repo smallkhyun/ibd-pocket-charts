@@ -1958,7 +1958,7 @@ const US_HOLIDAY_NAMES = {
 const US_HOLIDAYS = new Set(Object.keys(US_HOLIDAY_NAMES));
 const CF_LIVE_DEFAULT_URL = 'https://gentle-dust-7421.allen-quotes.workers.dev'; // 公開 repo 不寫死帳號名網址；由瀏覽器本機設定（點擊狀態燈填入）
 const CF_LIVE_INTERVALS = { REGULAR: 3000, PRE: 30000, POST: 60000 }; // 盤中 3 秒｜盤前 30 秒｜盤後 60 秒
-const CF_LIVE_MAX_SYMS = 35; // 單次更新總上限 35 檔
+const CF_LIVE_MAX_SYMS = 60; // 單次更新總上限 60 檔（涵蓋持倉與完整自選清單）
 const CF_LIVE_BATCH_SIZE = 10; // 分批上限 10 檔/請求，將每次 Worker CPU 壓在免費額度 10ms 內
 let _cfLiveTimer = null;
 let _cfLiveTimerSess = '';
@@ -3364,13 +3364,14 @@ function getCustomWl() {
       if (parsed && Array.isArray(parsed.sections)) local = parsed;
     }
   } catch(_) {}
-  const remote = (STATE.customWlRemote && Array.isArray(STATE.customWlRemote.sections)) ? STATE.customWlRemote : null;
+  const staticCloud = (STATE.wc && STATE.wc.custom_wl && Array.isArray(STATE.wc.custom_wl.sections)) ? STATE.wc.custom_wl : null;
+  const remote = (STATE.customWlRemote && Array.isArray(STATE.customWlRemote.sections)) ? STATE.customWlRemote : staticCloud;
   if (local || remote) {
     const pick = (remote && (!local || Number(remote.updated || 0) > Number(local.updated || 0))) ? remote : local;
     STATE.customWl = JSON.parse(JSON.stringify(pick));
     try { localStorage.setItem('pm_custom_wl_v1', JSON.stringify(STATE.customWl)); } catch(_) {}
     // 雲端尚未初始化（GET 回 null）時，把本機既有名單自動推上雲端
-    if (local && !remote && STATE.customWlRemoteOk) scheduleWlCloudPush();
+    if (local && !STATE.customWlRemote && STATE.customWlRemoteOk) scheduleWlCloudPush();
     return STATE.customWl;
   }
   const seedTickers = (((STATE.wc && STATE.wc.t1) || []).map(r => String(r.ticker || '').toUpperCase()).filter(Boolean));

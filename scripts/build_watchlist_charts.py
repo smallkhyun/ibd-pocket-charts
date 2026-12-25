@@ -19,6 +19,7 @@ import os
 import re
 import sys
 import time
+import urllib.request
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -27,6 +28,7 @@ WC_PATHS = [REPO / "data/watchlist_charts.json", REPO / "docs/data/watchlist_cha
 ORD_PATH = REPO / "data/orders_active.json"
 SNAP_PATH = REPO / "data/snapshot.json"
 TML_PATH = REPO / "data/tml_watchlist.json"
+WL_SYNC_URL = os.environ.get("WL_SYNC_URL", "https://watchlist-sync.allen-quotes.workers.dev/").strip()
 MAX_BARS = 260
 
 
@@ -369,10 +371,29 @@ def _sync_watchlist_buy_points(
         if ch.get("rs1m_est") is not None:
             row["rs1m"] = int(ch["rs1m_est"])
 
-    # Refresh close, dist_pct, rs, rs1m on t1 (keep daily report buy_point & initial_sl intact)
+    # Refresh close, dist_pct, rs, rs1m on t1 (keep daily report buy_point & initial_sl intact;
+    # for newly synced cloud watchlist rows without buy_point, enrich from ibd_map / green_map / pine_map)
     for row in (wc.get("t1") or []):
         sym = str(row.get("ticker") or row.get("sym") or "").upper().strip()
         ch = charts.get(sym) or {}
+        if _parse_float(row.get("buy_point")) is None:
+            src = ibd_map.get(sym) or green_map.get(sym)
+            new_bp = src["buy_point"] if (src and src.get("buy_point")) else None
+            new_sl = src["initial_sl"] if (src and src.get("initial_sl")) else None
+            if sym in pine_map:
+                p_bp, p_sl = pine_map[sym]
+                if new_bp is None:
+                    new_bp = p_bp
+                if new_sl is None and p_sl is not None:
+                    new_sl = p_sl
+            if new_bp is not None and new_bp > 0:
+                row["buy_point"] = new_bp
+                row["initial_sl"] = new_sl if new_sl is not None else round(new_bp * 0.93, 2)
+                row["sl_pct"] = f"{(row['initial_sl'] / new_bp - 1.0) * 100.0:.1f}%"
+            if src and src.get("pattern") and not row.get("pattern"):
+                row["pattern"] = src["pattern"]
+            if src and src.get("sector") and not row.get("sector"):
+                row["sector"] = src["sector"]
         cl = _parse_float(ch.get("close") or row.get("close"))
         bp = _parse_float(row.get("buy_point"))
         if cl is not None and cl > 0:
@@ -384,6 +405,81 @@ def _sync_watchlist_buy_points(
         if ch.get("rs1m_est") is not None:
             row["rs1m"] = int(ch["rs1m_est"])
     return changed
+
+
+def _load_cloud_custom_watchlist() -> tuple[dict | None, list[str], dict]:
+    """Fetch the user's open cloud watchlist from WL_SYNC_URL (unrestricted sections & tickers).
+    Gracefully returns (None, [], status) on network errors so daily pipelines never fail.
+    """
+    if not WL_SYNC_URL:
+        return None, [], {"ok": False, "reason": "no_url"}
+    sep = "&" if "?" in WL_SYNC_URL else "?"
+    url = f"{WL_SYNC_URL}{sep}t={int(time.time())}"
+    try:
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": "ibd-pocket-charts-sync/1.0", "Accept": "application/json"},
+        )
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            if getattr(resp, "status", 200) != 200:
+                return None, [], {"ok": False, "status": getattr(resp, "status", 0)}
+            data = json.loads(resp.read().decode("utf-8"))
+        if not isinstance(data, dict) or not isinstance(data.get("sections"), list):
+            return None, [], {"ok": True, "empty": True, "count": 0}
+
+        seen: set[str] = set()
+        tickers: list[str] = []
+        clean_sections: list[dict] = []
+        for sec in data["sections"]:
+            if not isinstance(sec, dict):
+                continue
+            sec_tickers: list[str] = []
+            for raw_t in (sec.get("tickers") or []):
+                sym = re.sub(r"[^A-Z0-9.\-]", "", str(raw_t or "").strip().upper())
+                if not sym:
+                    continue
+                if sym not in sec_tickers:
+                    sec_tickers.append(sym)
+                if sym not in seen:
+                    seen.add(sym)
+                    tickers.append(sym)
+            clean_sections.append(
+                {
+                    "id": str(sec.get("id") or f"sec_{len(clean_sections)}"),
+                    "name": str(sec.get("name") or "自選"),
+                    "tickers": sec_tickers,
+                }
+            )
+        cloud_wl = {
+            "sections": clean_sections,
+            "activeAddSec": str(data.get("activeAddSec") or (clean_sections[0]["id"] if clean_sections else "sec_default")),
+            "updated": data.get("updated") or int(time.time() * 1000),
+        }
+        return cloud_wl, tickers, {"ok": True, "sections": len(clean_sections), "count": len(tickers)}
+    except Exception as exc:
+        print(f"[WARN] cloud custom watchlist fetch failed: {exc}", file=sys.stderr)
+        return None, [], {"ok": False, "reason": type(exc).__name__}
+
+
+def _sync_t1_from_cloud_watchlist(wc: dict, cloud_wl: dict | None, cloud_tickers: list[str]) -> None:
+    """Mirror unrestricted cloud custom watchlist into wc['custom_wl'] and sync wc['t1'] rows."""
+    if not cloud_wl or not cloud_tickers:
+        return
+    wc["custom_wl"] = cloud_wl
+    existing_t1 = {
+        str(r.get("ticker") or r.get("sym") or "").upper().strip(): r
+        for r in (wc.get("t1") or [])
+        if str(r.get("ticker") or r.get("sym") or "").strip()
+    }
+    new_t1: list[dict] = []
+    for sym in cloud_tickers:
+        if sym in existing_t1:
+            row = dict(existing_t1[sym])
+            row["ticker"] = sym
+            new_t1.append(row)
+        else:
+            new_t1.append({"ticker": sym})
+    wc["t1"] = new_t1
 
 
 def main() -> None:
@@ -407,7 +503,15 @@ def main() -> None:
         wc["ibd_2w"] = ibd_2w_rows
         bp_status["ibd_2w_rebuilt"] = len(ibd_2w_rows)
 
+    # Pull unrestricted cloud custom watchlist (all sections & tickers) BEFORE downloading charts
+    # so every custom 自選 ticker gets full 260-bar K-line, EMA/SMA, RS, and structural metrics.
+    cloud_wl, cloud_tickers, cloud_wl_status = _load_cloud_custom_watchlist()
+    if cloud_wl and cloud_tickers:
+        _sync_t1_from_cloud_watchlist(wc, cloud_wl, cloud_tickers)
+
     syms: set[str] = set(str(k).upper().strip() for k in charts.keys())
+    for t in cloud_tickers:
+        syms.add(t)
     for row in (wc.get("ibd_2w") or []) + (wc.get("t1") or []):
         t = str(row.get("ticker") or row.get("sym") or "").upper().strip()
         if t:
@@ -584,6 +688,7 @@ def main() -> None:
     # Sync authoritative buy points, stop losses, close, dist_pct, rs, and rs1m onto ibd_2w & t1
     bp_updated = _sync_watchlist_buy_points(wc, ibd_map, green_map, pine_map)
     wc["buy_points_sync"] = bp_status
+    wc["custom_wl_sync"] = cloud_wl_status
     wc["updated_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     payload = json.dumps(wc, ensure_ascii=False)
     for p in WC_PATHS:
@@ -591,7 +696,8 @@ def main() -> None:
         p.write_text(payload, encoding="utf-8")
     print(
         f"WATCHLIST CHARTS OK | updated={updated}/{len(all_syms)} | "
-        f"ibd_2w={len(wc.get('ibd_2w') or [])} | bp_synced={bp_updated} | as_of={wc.get('as_of_date')}"
+        f"ibd_2w={len(wc.get('ibd_2w') or [])} | custom_wl={len(cloud_tickers)} | "
+        f"bp_synced={bp_updated} | as_of={wc.get('as_of_date')}"
     )
 
 
