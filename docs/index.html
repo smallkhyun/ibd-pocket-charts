@@ -4549,7 +4549,7 @@ function renderScr() {
             <span id="legSma50" class="ma-leg-btn${STATE.showSma50===false?' off':''}" style="color:#f59e0b" onclick="toggleMaLine('showSma50','legSma50')" title="點擊顯示/隱藏 50S / 10W">— ${isDualDesk ? '50S / 10W' : '50S'}</span>
             <span id="legMa200" class="ma-leg-btn${STATE.showMa200===false?' off':''}" style="color:#94a3b8" onclick="toggleMa200()" title="點擊顯示/隱藏 200S/40W">— 200S/40W</span>
             <span id="legRs" class="ma-leg-btn${STATE.showRs===false?' off':''}" style="color:#2563eb" onclick="toggleMaLine('showRs','legRs')" title="點擊顯示/隱藏 RS 線">— RS</span>
-            <span id="legRsDots" style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#cbd5e1;white-space:nowrap;margin-left:2px;"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:rgba(52,211,153,0.9);"></span>RSNH <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:rgba(244,114,182,0.9);margin-left:3px;"></span>RSNHBP <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#ef4444;margin-left:3px;"></span>52W盤中高</span>
+            <span id="legRsDots" style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#cbd5e1;white-space:nowrap;margin-left:2px;"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:rgba(52,211,153,0.9);"></span>RSNH <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:rgba(244,114,182,0.9);margin-left:3px;"></span>RSNHBP <span style="color:#ef4444;font-size:11px;line-height:1;margin-left:3px;">✹</span>52W高</span>
           </div>
           <div class="tf-pills">
             ${isDualDesk
@@ -5650,26 +5650,21 @@ function computeAtrPct(bars) {
   return lc ? (sum / 14 / lc * 100) : null;
 }
 function build52wHighMarkers(fullArr, isWk, minTime) {
-  if (!Array.isArray(fullArr) || fullArr.length < 10) return [];
+  if (!Array.isArray(fullArr) || fullArr.length < 5) return [];
   const lookback = isWk ? 52 : 252;
-  const minIdx = isWk ? Math.min(20, fullArr.length - 1) : Math.min(60, fullArr.length - 1);
-  const marks = [];
-  for (let i = minIdx; i < fullArr.length; i++) {
+  const start = Math.max(0, fullArr.length - lookback);
+  let bestIdx = -1, bestHi = -Infinity;
+  for (let i = start; i < fullArr.length; i++) {
     const hi = Number(fullArr[i].high);
-    if (!isFinite(hi)) continue;
-    let prevMax = -Infinity;
-    const start = Math.max(0, i - lookback);
-    for (let j = start; j < i; j++) {
-      const pj = Number(fullArr[j].high);
-      if (isFinite(pj) && pj > prevMax) prevMax = pj;
-    }
-    if (prevMax > -Infinity && hi > prevMax) {
-      if (!minTime || fullArr[i].time >= minTime) {
-        marks.push({ time: fullArr[i].time, position: 'aboveBar', color: '#ef4444', shape: 'circle', size: 0.9 });
-      }
+    if (isFinite(hi) && hi >= bestHi) {
+      bestHi = hi;
+      bestIdx = i;
     }
   }
-  return marks;
+  if (bestIdx < 0) return [];
+  const t = fullArr[bestIdx].time;
+  if (minTime && t < minTime) return [];
+  return [{ time: t, position: 'aboveBar', color: '#ef4444', shape: 'circle', size: 0.01, text: '✹' }];
 }
 function resampleWeekly(bars) {
   const map = new Map();
@@ -6309,7 +6304,7 @@ function mountTv() {
     },
     rightPriceScale: {
       autoScale: true,
-      minimumWidth: 60,
+      minimumWidth: 62,
       borderColor:'rgba(173,201,235,0.14)',
       mode: STATE.isLog ? LWC.PriceScaleMode.Logarithmic : LWC.PriceScaleMode.Normal,
       scaleMargins: { top: window.innerWidth < 860 ? 0.16 : 0.12, bottom: window.innerWidth < 860 ? 0.18 : 0.20 },
@@ -6776,7 +6771,7 @@ function mountTv() {
         vertLine: { color:'rgba(173,201,235,0.35)', width:1, style:LWC.LineStyle.Dashed, labelVisible:false },
         horzLine: { color:'rgba(173,201,235,0.35)', width:1, style:LWC.LineStyle.Dashed, labelBackgroundColor:'#1e293b' },
       },
-      rightPriceScale: { autoScale: true, minimumWidth: 60, ticksVisible: false, borderColor:'rgba(173,201,235,0.14)', scaleMargins: { top: 0.04, bottom: 0.04 } },
+      rightPriceScale: { autoScale: true, minimumWidth: 62, ticksVisible: false, borderColor:'rgba(173,201,235,0.14)', scaleMargins: { top: 0.18, bottom: 0.10 } },
       timeScale: { visible: false, borderColor:'rgba(173,201,235,0.14)', rightOffset: rightPad, rightBarStaysOnScroll: false, shiftVisibleRangeOnNewBar: false },
       handleScroll: { mouseWheel:true, pressedMouseMove:true, horzTouchDrag:true, vertTouchDrag:false },
       handleScale: { axisPressedMouseMove:{ time:true, price:false }, axisDoubleClickReset:{ time:true, price:true }, mouseWheel:true, pinch:true },
@@ -9611,7 +9606,7 @@ function ensureMomoModalDom() {
             <span style="color:#a78bfa">— 21E</span>
             <span style="color:#f59e0b">— 50S</span>
             <span style="color:#2563eb">— RS</span>
-            <span style="display:inline-flex;align-items:center;gap:3px;color:#cbd5e1;"><span style="display:inline-block;width:6.5px;height:6.5px;border-radius:50%;background:#ef4444;"></span>52W高</span>
+            <span style="display:inline-flex;align-items:center;gap:2px;color:#cbd5e1;"><span style="color:#ef4444;font-size:10.5px;line-height:1;">✹</span>52W高</span>
           </div>
           <div class="tf-pills">
             <button type="button" class="tf ${_momoModalTf==='3M'?'active':''}" id="momoTf3M" onclick="setMomoChartTf('3M')">3M</button>
@@ -9855,6 +9850,7 @@ function renderMomoChart(sym) {
     watermark: { visible: true, fontSize: window.innerWidth >= 860 ? 64 : 48, horzAlign: 'center', vertAlign: 'center', color: 'rgba(148,163,184,0.12)', text: String(sym || '').toUpperCase() },
     grid: { vertLines: { color: 'rgba(148,163,184,0.06)' }, horzLines: { color: 'rgba(148,163,184,0.07)' } },
     rightPriceScale: {
+      minimumWidth: 62,
       borderColor: 'rgba(148,163,184,0.14)',
       mode: STATE.isLog ? LWC.PriceScaleMode.Logarithmic : LWC.PriceScaleMode.Normal,
       scaleMargins: { top: window.innerWidth < 860 ? 0.17 : 0.14, bottom: 0.24 },
@@ -9983,7 +9979,7 @@ function renderMomoChart(sym) {
         height: atrxEl.clientHeight || 88,
         layout: { background: { type: 'solid', color: '#090f1c' }, textColor: 'rgba(148,163,184,0.68)', fontSize: 10, attributionLogo: false },
         grid: { vertLines: { color: 'rgba(148,163,184,0.05)' }, horzLines: { color: 'rgba(148,163,184,0.05)' } },
-        rightPriceScale: { autoScale: true, minimumWidth: 60, ticksVisible: false, borderColor: 'rgba(173,201,235,0.14)', scaleMargins: { top: 0.04, bottom: 0.04 } },
+        rightPriceScale: { autoScale: true, minimumWidth: 62, ticksVisible: false, borderColor: 'rgba(173,201,235,0.14)', scaleMargins: { top: 0.18, bottom: 0.10 } },
         timeScale: { borderColor: 'rgba(173,201,235,0.14)', visible: false },
       });
       _momoAtrxChart = ac;
