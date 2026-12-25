@@ -1757,25 +1757,41 @@
 .ft97-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
 .ft97-title { font-size:14px; font-weight:700; display:flex; align-items:center; gap:6px; }
 .ft97-cov { font-size:11px; color:var(--dim, #94a3b8); }
-.ft97-cov-bar { height:6px; background:rgba(148,163,184,.16); border-radius:999px; overflow:hidden; margin-bottom:9px; }
+.ft97-cov-bar { height:5px; background:rgba(148,163,184,.16); border-radius:999px; overflow:hidden; margin-bottom:9px; }
 .ft97-cov-fill { height:100%; background:#3fb950; }
-.ft97-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; align-items:center; }
-.ft97-tab { background:rgba(148,163,184,.1); color:inherit; border:1px solid rgba(148,163,184,.25); border-radius:999px; padding:4px 10px; font-size:11px; cursor:pointer; }
+.ft97-tabs { display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px; align-items:center; }
+.ft97-tab { background:rgba(148,163,184,.1); color:inherit; border:1px solid rgba(148,163,184,.25); border-radius:999px; padding:4px 9px; font-size:11px; cursor:pointer; white-space:nowrap; }
 .ft97-tab.active { background:#e6edf3; color:#0d1117; border-color:#e6edf3; font-weight:700; }
+.ft97-sep { width:1px; height:14px; background:rgba(148,163,184,.24); margin:0 2px; }
 .ft97-q { background:rgba(15,23,42,.55); border:1px solid rgba(148,163,184,.25); border-radius:999px; padding:4px 10px; color:inherit; font-size:11px; min-width:110px; flex:1; }
-.ft97-list { display:flex; flex-direction:column; gap:6px; }
-.ft97-row { background:rgba(15,23,42,.42); border:1px solid rgba(148,163,184,.18); border-radius:9px; overflow:hidden; }
-.ft97-main { display:grid; grid-template-columns:1fr auto; gap:8px; padding:8px 10px; cursor:pointer; align-items:center; }
-.ft97-nm { font-size:12.5px; font-weight:600; display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+.ft97-list { display:flex; flex-direction:column; gap:7px; }
+.ft97-row { background:rgba(15,23,42,.42); border:1px solid rgba(148,163,184,.18); border-radius:10px; overflow:hidden; }
+.ft97-grp-row { background:rgba(15,23,42,.52); border:1px solid rgba(148,163,184,.24); border-radius:11px; overflow:hidden; }
+.ft97-grp-row.open { border-color:rgba(96,165,250,.48); }
+.ft97-main { display:grid; grid-template-columns:1fr auto; gap:8px; padding:9px 10px; cursor:pointer; align-items:center; }
+.ft97-nm { font-size:12.5px; font-weight:700; display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+.ft97-grp-nm { font-size:13.5px; font-weight:800; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
 .ft97-sub { font-size:10.5px; color:var(--dim, #94a3b8); margin-top:2px; }
 .ft97-stbar { display:flex; height:4px; border-radius:999px; overflow:hidden; background:rgba(148,163,184,.14); margin-top:5px; }
-.ft97-heat { font-size:13.5px; font-weight:700; min-width:30px; text-align:right; font-variant-numeric:tabular-nums; }
-.ft97-pill { font-size:10px; padding:1px 6px; border-radius:999px; font-weight:600; white-space:nowrap; }
+.ft97-metrics { display:flex; flex-direction:column; align-items:flex-end; gap:3px; min-width:86px; font-variant-numeric:tabular-nums; }
+.ft97-rs-pair { display:flex; align-items:center; gap:4px; }
+.ft97-rs-box { font-size:11px; font-weight:800; padding:1px 6px; border-radius:6px; min-width:44px; text-align:center; white-space:nowrap; }
+.ft97-rs-hi { background:rgba(56,211,159,.18); color:#38d39f; border:1px solid rgba(56,211,159,.35); }
+.ft97-rs-mid { background:rgba(96,165,250,.16); color:#93c5fd; border:1px solid rgba(96,165,250,.32); }
+.ft97-rs-neu { background:rgba(148,163,184,.14); color:#cbd5e1; border:1px solid rgba(148,163,184,.26); }
+.ft97-rs-lo { background:rgba(255,107,129,.16); color:#ff6b81; border:1px solid rgba(255,107,129,.34); }
+.ft97-delta { font-size:10px; font-weight:700; white-space:nowrap; }
+.ft97-delta.up { color:#38d39f; }
+.ft97-delta.dn { color:#ff6b81; }
+.ft97-delta.flat { color:#94a3b8; }
+.ft97-heat { font-size:10.5px; color:#94a3b8; font-weight:600; }
+.ft97-grp-body { border-top:1px solid rgba(148,163,184,.18); padding:7px; background:rgba(2,6,23,.28); display:flex; flex-direction:column; gap:5px; }
+.ft97-pill { font-size:10px; padding:1px 6px; border-radius:999px; font-weight:700; white-space:nowrap; }
 .ft97-lead { background:rgba(63,185,80,.16); color:#7ee787; }
 .ft97-lag { background:rgba(248,81,73,.16); color:#ffa198; }
 .ft97-warn { background:rgba(210,153,34,.18); color:#e3b341; }
 .ft97-neu { background:rgba(148,163,184,.14); color:#cbd5e1; }
-.ft97-drawer { border-top:1px solid rgba(148,163,184,.16); padding:8px 10px; background:rgba(2,6,23,.35); }
+.ft97-drawer { border-top:1px solid rgba(148,163,184,.16); padding:8px 10px; background:rgba(2,6,23,.38); }
 .ft97-kv { display:flex; flex-wrap:wrap; gap:4px 10px; font-size:10.5px; color:var(--dim, #94a3b8); margin-bottom:6px; }
 .ft97-kv strong { color:#e6edf3; }
 .ft97-tbl { width:100%; border-collapse:collapse; font-size:10.5px; font-variant-numeric:tabular-nums; }
@@ -1784,6 +1800,9 @@
 .ft97-tbl th { color:var(--dim, #94a3b8); font-weight:600; }
 .ft97-tbl tr:last-child td { border-bottom:none; }
 .ft97-more { width:100%; margin-top:8px; padding:6px; background:rgba(148,163,184,.1); color:inherit; border:1px solid rgba(148,163,184,.2); border-radius:8px; font-size:11.5px; cursor:pointer; }
+.ft97-caret { font-size:10px; color:#94a3b8; transition:transform .15s; display:inline-block; }
+.ft97-grp-row.open > .ft97-main .ft97-caret { transform:rotate(90deg); color:#60a5fa; }
+.ft97-legend { display:flex; gap:10px; flex-wrap:wrap; font-size:10px; color:var(--dim, #94a3b8); margin-top:8px; align-items:center; }
 
 </style>
 </head>
@@ -7498,8 +7517,18 @@ function renderWar() {
 }
 
 
-/* ==================== FINTASTIC 97 FINE THEMES (MARKET) ==================== */
-let _ft97Filter = "elig";
+/* ==================== FINTASTIC 14→97 THEMES + RS (MARKET) ==================== */
+const FT97_GROUPS = [["biotech", "生技與醫療科技", ["Commercial Biotech", "S-Cap Biotech", "Large-Cap Pharma", "MedTech / Devices", "Genomics & Tools", "Molecular Diagnostics", "Healthcare Distributors", "Managed Care", "SaaS Health"]], ["media", "電商與媒體娛樂", ["E-commerce", "Social Media", "Net Media", "Media", "Entertainment", "Ad Tech", "Game"]], ["soft", "軟體與資安", ["Cyber Security", "SaaS", "SaaS-SCap", "SaaS Dev", "SaaS Comm", "SaaS Design", "IT Software", "IT Consulting"]], ["cons", "車用與日常消費", ["Car Maker", "Car Parts", "Auto Retail & Aftermarket", "Apparel", "Beauty", "Big-Box Retail", "Retail", "Food", "Consumer Staples", "Education"]], ["ind", "工業製造與物流", ["Machinery", "Industrial", "Electronic", "Equipment Lease", "Construction & Materials", "Building Product", "Freight", "Shipping"]], ["travel", "旅遊餐飲與休閒", ["Travel", "TravelTech", "Hotel", "Restaurant", "Leisure", "Gambling"]], ["fin", "金融與金融科技", ["Bank", "Invest Bank", "Insurance", "Financial", "Consumer Finance", "FinTech Pay", "FinTech Lending", "FinTech Neobank", "Crypto"]], ["ai", "AI 與資料中心", ["AI Compute Serv.", "AI Network", "Data Center Eng.", "Data Center Equip", "Server & Component", "IT Storage", "IT Hardware", "Internet Infrastructure", "Quantum computing", "FANGMAN"]], ["etf", "區域與主題 ETF", ["China", "ETF"]], ["pwr", "電力能源與公用", ["Electric Utility", "Nuclear", "Solar", "Energy", "Energy Service", "Energy Transport", "Coal"]], ["re", "不動產與住房", ["REITs", "Real Estate", "Homebuilder", "Home Improvement", "Home Furniture"]], ["mat", "原物料與貴金屬", ["Materials", "Precious Metal", "Steel", "Chemical"]], ["def", "太空國防與通訊", ["Aerospace", "Weapon", "Drone", "Space", "CommTech"]], ["semi", "半導體產業鏈", ["Semi. AI Compute", "Semi-Equip", "Semi-Fab", "Semi Sub Sys", "Semi. Analog", "Semi. EDA", "EMS ODM"]]];
+const FT97_CAT_TO_GRP = (() => {
+  const m = {};
+  FT97_GROUPS.forEach(([id, zh, cats]) => cats.forEach(c => { m[c] = id; }));
+  return m;
+})();
+
+let _ft97View = "grp";   // "grp" (14大主題→97產業) | "flat" (總榜97)
+let _ft97Sort = "rs";    // "rs" | "rs1m" | "delta" | "heat"
+let _ft97Filter = "all"; // "all" | "elig" | "act" | "emg"
+let _ft97OpenGrp = null;
 let _ft97OpenCat = null;
 let _ft97ShowAll = false;
 let _ft97Query = "";
@@ -7522,31 +7551,36 @@ function _ft97EnsureData() {
     if (box) box.outerHTML = buildFineThemeCardHtml();
   }).catch(() => { _ft97Loading = false; });
 }
-
-function ft97SetFilter(f) {
-  _ft97Filter = f; _ft97OpenCat = null; _ft97ShowAll = false;
+function _ft97Rerender() {
   const box = document.getElementById("ft97Box");
   if (box) box.outerHTML = buildFineThemeCardHtml();
 }
-function ft97ToggleCat(cat) {
-  _ft97OpenCat = (_ft97OpenCat === cat) ? null : cat;
-  const box = document.getElementById("ft97Box");
-  if (box) box.outerHTML = buildFineThemeCardHtml();
-}
-function ft97ToggleAll() {
-  _ft97ShowAll = !_ft97ShowAll;
-  const box = document.getElementById("ft97Box");
-  if (box) box.outerHTML = buildFineThemeCardHtml();
-}
+function ft97SetView(v) { _ft97View = v; _ft97OpenCat = null; _ft97ShowAll = false; _ft97Rerender(); }
+function ft97SetSort(s) { _ft97Sort = s; _ft97Rerender(); }
+function ft97SetFilter(f) { _ft97Filter = f; _ft97OpenCat = null; _ft97ShowAll = false; _ft97Rerender(); }
+function ft97ToggleGrp(id) { _ft97OpenGrp = (_ft97OpenGrp === id) ? null : id; _ft97OpenCat = null; _ft97Rerender(); }
+function ft97ToggleCat(cat, ev) { if (ev) ev.stopPropagation(); _ft97OpenCat = (_ft97OpenCat === cat) ? null : cat; _ft97Rerender(); }
+function ft97ToggleAll() { _ft97ShowAll = !_ft97ShowAll; _ft97Rerender(); }
 function ft97OnSearch(val) {
   _ft97Query = val || "";
   _ft97OpenCat = null;
-  const box = document.getElementById("ft97Box");
-  if (box) {
-    box.outerHTML = buildFineThemeCardHtml();
-    const inp = document.getElementById("ft97SearchInput");
-    if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
-  }
+  _ft97Rerender();
+  const inp = document.getElementById("ft97SearchInput");
+  if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+}
+
+function _ft97RsCls(v) {
+  const n = Number(v || 0);
+  if (n >= 75) return "ft97-rs-hi";
+  if (n >= 60) return "ft97-rs-mid";
+  if (n >= 45) return "ft97-rs-neu";
+  return "ft97-rs-lo";
+}
+function _ft97Cmp(a, b) {
+  if (_ft97Sort === "rs1m") return b.avgRs1mNum - a.avgRs1mNum;
+  if (_ft97Sort === "delta") return b.deltaRs - a.deltaRs;
+  if (_ft97Sort === "heat") return b.heat - a.heat;
+  return b.avgRsNum - a.avgRsNum;
 }
 
 function buildFineThemeCardHtml() {
@@ -7554,7 +7588,7 @@ function buildFineThemeCardHtml() {
   const pd = STATE.poolData;
   if (!fp || !pd || !Array.isArray(pd.candidates)) {
     setTimeout(_ft97EnsureData, 0);
-    return `<div class="card ft97-card" id="ft97Box"><div class="ft97-head"><span class="ft97-title">細分主題輪動（Fintastic 97）</span><span class="ft97-cov">載入中…</span></div></div>`;
+    return `<div class="card ft97-card" id="ft97Box"><div class="ft97-head"><span class="ft97-title">主題輪動 × 97 產業 RS（方案 A）</span><span class="ft97-cov">載入中…</span></div></div>`;
   }
   const symToCat = {};
   (fp.items || []).forEach(it => {
@@ -7580,6 +7614,7 @@ function buildFineThemeCardHtml() {
       byCat[cat].push(c);
     }
   });
+
   const themes = Object.keys(byCat).map(cat => {
     const g = byCat[cat], n = g.length;
     let s1=0,s2=0,s3=0,s4=0,sumRs=0,sumRs1m=0,hiCnt=0,sumDv=0,actCnt=0,freshCnt=0,extCnt=0;
@@ -7589,7 +7624,8 @@ function buildFineThemeCardHtml() {
       else if (st.includes("Stage 2")) s2++;
       else if (st.includes("Stage 3")) s3++;
       else if (st.includes("Stage 4")) s4++;
-      const rs = Number(c.rs_score || 50), rs1m = Number(c.rs_1m || 50);
+      const rs = Number((c.rs_rating != null ? c.rs_rating : c.rs_score) || 50);
+      const rs1m = Number(c.rs_1m != null ? c.rs_1m : 50);
       sumRs += rs; sumRs1m += rs1m;
       if (rs >= 75 || c.rsnh_group) hiCnt++;
       sumDv += dvolPct(Number(c.avg_dvol_50d_m || 0));
@@ -7603,49 +7639,81 @@ function buildFineThemeCardHtml() {
       if (isAct) actCnt++;
       if (isFresh) freshCnt++;
       if (isExt) extCnt++;
-      return { sym: c.symbol, stage: st.replace("Stage ", "S") || "—", rs: c.rs_score, rs1m: c.rs_1m, r5d, dbp, act: isAct, tag: isExt ? "EXT" : (isFresh ? "FRESH" : "—") };
+      return { sym: c.symbol, stage: st.replace("Stage ", "S") || "—", rs: Math.round(rs), rs1m: Math.round(rs1m), r5d, dbp, act: isAct, tag: isExt ? "EXT" : (isFresh ? "FRESH" : "—") };
     });
-    stocks.sort((a,b) => (b.act - a.act) || ((b.tag==="FRESH") - (a.tag==="FRESH")) || ((b.rs1m||0) - (a.rs1m||0)));
-    const avgRs = sumRs/n, avgRs1m = sumRs1m/n, s2Pct = s2/n*100;
-    const mom = 0.55 * avgRs1m + 0.45 * avgRs;
+    stocks.sort((a,b) => (b.act - a.act) || ((b.tag==="FRESH") - (a.tag==="FRESH")) || (b.rs1m - a.rs1m));
+    const avgRsNum = sumRs/n, avgRs1mNum = sumRs1m/n, s2Pct = s2/n*100;
+    const mom = 0.55 * avgRs1mNum + 0.45 * avgRsNum;
     const heat = Math.min(100, Math.max(0, 0.35*mom + 0.30*s2Pct + 0.20*(hiCnt/n*100) + 0.15*(sumDv/n)));
     return {
-      cat, zh: (typeof POOL_SEC_ZH !== "undefined" && POOL_SEC_ZH[cat]) ? POOL_SEC_ZH[cat] : cat,
-      n, eligible: n >= 3, heat,
+      cat, grpId: FT97_CAT_TO_GRP[cat] || "other",
+      zh: (typeof POOL_SEC_ZH !== "undefined" && POOL_SEC_ZH[cat]) ? POOL_SEC_ZH[cat] : cat,
+      n, rawCands: g, eligible: n >= 3, heat,
+      s1c: s1, s2c: s2, s3c: s3, s4c: s4,
       s1: Math.round(s1/n*100), s2: Math.round(s2/n*100), s3: Math.round(s3/n*100), s4: Math.round(s4/n*100),
-      s2Pct: s2Pct.toFixed(1), avgRs: avgRs.toFixed(1), avgRs1m: avgRs1m.toFixed(1),
+      s2Pct: s2Pct.toFixed(0), avgRsNum, avgRs1mNum, deltaRs: avgRs1mNum - avgRsNum,
+      avgRs: avgRsNum.toFixed(1), avgRs1m: avgRs1mNum.toFixed(1),
       act: actCnt, fresh: freshCnt, ext: extCnt,
-      emerging: (avgRs1m - avgRs >= 12 && s2Pct >= 25),
+      emerging: (avgRs1mNum - avgRsNum >= 12),
+      cooling: (avgRs1mNum - avgRsNum <= -12),
       stocks
     };
   });
+
   const eligHeats = themes.filter(t => t.eligible).map(t => t.heat).sort((a,b) => a - b);
   const medHeat = eligHeats.length ? eligHeats[eligHeats.length >> 1] : 50;
   themes.forEach(t => { t.dir = !t.eligible ? "N<3" : (t.heat >= medHeat ? "LEAD" : "LAG"); });
-  themes.sort((a,b) => (b.eligible - a.eligible) || (b.heat - a.heat));
+
+  // Build 14 macro groups (strictly disjoint, 100% coverage)
+  const grpMap = {};
+  FT97_GROUPS.forEach(([id, zh]) => {
+    grpMap[id] = { id, zh, cats: [], n: 0, s1c:0, s2c:0, s3c:0, s4c:0, sumRs:0, sumRs1m:0, sumHeat:0, act:0, fresh:0, ext:0 };
+  });
+  themes.forEach(t => {
+    const g = grpMap[t.grpId];
+    if (!g) return;
+    g.cats.push(t);
+    g.n += t.n;
+    g.s1c += t.s1c; g.s2c += t.s2c; g.s3c += t.s3c; g.s4c += t.s4c;
+    g.sumRs += t.avgRsNum * t.n;
+    g.sumRs1m += t.avgRs1mNum * t.n;
+    g.sumHeat += t.heat * t.n;
+    g.act += t.act; g.fresh += t.fresh; g.ext += t.ext;
+  });
+  const groups = Object.values(grpMap).filter(g => g.n > 0).map(g => {
+    const avgRsNum = g.sumRs / g.n;
+    const avgRs1mNum = g.sumRs1m / g.n;
+    const heat = g.sumHeat / g.n;
+    g.cats.sort(_ft97Cmp);
+    return Object.assign(g, {
+      avgRsNum, avgRs1mNum, deltaRs: avgRs1mNum - avgRsNum, heat,
+      avgRs: avgRsNum.toFixed(1), avgRs1m: avgRs1mNum.toFixed(1),
+      s1: Math.round(g.s1c/g.n*100), s2: Math.round(g.s2c/g.n*100), s3: Math.round(g.s3c/g.n*100), s4: Math.round(g.s4c/g.n*100),
+      s2Pct: Math.round(g.s2c/g.n*100),
+      emerging: (avgRs1mNum - avgRsNum >= 12),
+      cooling: (avgRs1mNum - avgRsNum <= -12),
+    });
+  });
+  groups.sort(_ft97Cmp);
 
   const eligCnt = themes.filter(t => t.eligible).length;
   const covPct = cands.length ? (matchedTotal / cands.length * 100).toFixed(1) : "0.0";
-  const q = _ft97Query.trim().toLowerCase();
-  const filtered = themes.filter(t => {
-    if (_ft97Filter === "elig" && !t.eligible) return false;
-    if (_ft97Filter === "act" && !(t.eligible && t.act > 0)) return false;
-    if (_ft97Filter === "emg" && !(t.eligible && t.emerging)) return false;
-    if (q && !(t.zh.toLowerCase().includes(q) || t.cat.toLowerCase().includes(q) || t.stocks.some(s => s.sym.toLowerCase().includes(q)))) return false;
-    return true;
-  });
-  const visible = (_ft97ShowAll || q) ? filtered : filtered.slice(0, 12);
   const fmt = (v) => (v === null || v === undefined) ? "—" : ((v > 0 ? "+" : "") + Number(v).toFixed(1) + "%");
+  const fmtDelta = (d) => {
+    const cls = d >= 8 ? "up" : (d <= -8 ? "dn" : "flat");
+    return `<span class="ft97-delta ${cls}">Δ${d >= 0 ? "+" : ""}${d.toFixed(1)}</span>`;
+  };
   const escAttr = (s) => String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 
-  const rowsHtml = visible.map(t => {
+  const renderThemeRow = (t) => {
     const isOpen = _ft97OpenCat === t.cat;
     const dCls = t.dir === "LEAD" ? "ft97-lead" : (t.dir === "LAG" ? "ft97-lag" : "ft97-neu");
     const safeCat = escAttr(t.cat);
     const drawerHtml = !isOpen ? "" : `<div class="ft97-drawer">
       <div class="ft97-kv">
-        <span>平均 RS: <strong>${t.avgRs}</strong></span>
+        <span>RS 均: <strong>${t.avgRs}</strong></span>
         <span>1M RS: <strong>${t.avgRs1m}</strong></span>
+        <span>Heat: <strong>${t.heat.toFixed(0)}</strong></span>
         <span>Fresh: <strong>${t.fresh}</strong></span>
         <span>EXT: <strong>${t.ext}</strong></span>
       </div>
@@ -7654,8 +7722,8 @@ function buildFineThemeCardHtml() {
         <tbody>${t.stocks.map(s => `<tr>
           <td><strong>${s.sym}</strong></td>
           <td style="color:var(--dim,#94a3b8)">${s.stage}</td>
-          <td>${s.rs ?? "—"}</td>
-          <td>${s.rs1m ?? "—"}</td>
+          <td class="${s.rs>=75?"up":(s.rs<45?"dn":"")}">${s.rs}</td>
+          <td class="${s.rs1m>=75?"up":(s.rs1m<45?"dn":"")}">${s.rs1m}</td>
           <td class="${(s.r5d||0)>=15?"up":((s.r5d||0)<0?"dn":"")}">${fmt(s.r5d)}</td>
           <td>${fmt(s.dbp)}</td>
           <td>${s.act?`<span class="ft97-pill ft97-lead">可出手</span>`:(s.tag==="EXT"?`<span class="ft97-pill ft97-warn">EXT</span>`:(s.tag==="FRESH"?`<span class="ft97-pill ft97-lead">FRESH</span>`:`<span style="color:var(--dim,#94a3b8)">—</span>`))}</td>
@@ -7663,7 +7731,7 @@ function buildFineThemeCardHtml() {
       </table>
     </div>`;
     return `<div class="ft97-row">
-      <div class="ft97-main" onclick="ft97ToggleCat('${safeCat}')">
+      <div class="ft97-main" onclick="ft97ToggleCat('${safeCat}', event)">
         <div>
           <div class="ft97-nm">
             <span class="ft97-pill ${dCls}">${t.dir}</span>
@@ -7671,7 +7739,7 @@ function buildFineThemeCardHtml() {
             ${t.act>0?`<span class="ft97-pill ft97-lead">可出手 ${t.act}</span>`:""}
             ${t.emerging?`<span class="ft97-pill ft97-warn">加速</span>`:""}
           </div>
-          <div class="ft97-sub">${t.cat} · ${t.n} 檔 · S2 ${t.s2Pct}% · 1M RS ${t.avgRs1m}</div>
+          <div class="ft97-sub">${t.cat} · ${t.n} 檔 · S2 ${t.s2Pct}% · Heat ${t.heat.toFixed(0)}</div>
           <div class="ft97-stbar">
             <div style="width:${t.s1}%;background:#58a6ff"></div>
             <div style="width:${t.s2}%;background:#3fb950"></div>
@@ -7679,27 +7747,110 @@ function buildFineThemeCardHtml() {
             <div style="width:${t.s4}%;background:#f85149"></div>
           </div>
         </div>
-        <div class="ft97-heat">${t.heat.toFixed(0)}</div>
+        <div class="ft97-metrics">
+          <div class="ft97-rs-pair">
+            <span class="ft97-rs-box ${_ft97RsCls(t.avgRsNum)}" title="綜合 RS">RS ${t.avgRsNum.toFixed(0)}</span>
+            <span class="ft97-rs-box ${_ft97RsCls(t.avgRs1mNum)}" title="1個月 RS">1M ${t.avgRs1mNum.toFixed(0)}</span>
+          </div>
+          <div>${fmtDelta(t.deltaRs)}</div>
+        </div>
       </div>
       ${drawerHtml}
     </div>`;
-  }).join("");
+  };
+
+  const q = _ft97Query.trim().toLowerCase();
+  const isFlat = (_ft97View === "flat") || Boolean(q);
+  let bodyHtml = "";
+  let moreBtn = "";
+
+  if (!isFlat) {
+    const grpHtml = groups.map(g => {
+      const isOpen = _ft97OpenGrp === g.id;
+      const catsFiltered = g.cats.filter(t => {
+        if (_ft97Filter === "elig" && !t.eligible) return false;
+        if (_ft97Filter === "act" && !(t.act > 0)) return false;
+        if (_ft97Filter === "emg" && !t.emerging) return false;
+        return true;
+      });
+      if (_ft97Filter !== "all" && catsFiltered.length === 0) return "";
+      const safeId = escAttr(g.id);
+      const inner = !isOpen ? "" : `<div class="ft97-grp-body">${catsFiltered.map(renderThemeRow).join("")}</div>`;
+      return `<div class="ft97-grp-row ${isOpen?"open":""}">
+        <div class="ft97-main" onclick="ft97ToggleGrp('${safeId}')">
+          <div>
+            <div class="ft97-grp-nm">
+              <span class="ft97-caret">▶</span>
+              <span>${g.zh}</span>
+              ${g.act>0?`<span class="ft97-pill ft97-lead">可出手 ${g.act}</span>`:""}
+              ${g.emerging?`<span class="ft97-pill ft97-warn">短線加速</span>`:(g.cooling?`<span class="ft97-pill ft97-lag">降溫</span>`:"")}
+            </div>
+            <div class="ft97-sub">${catsFiltered.length} 細類 · ${g.n} 檔 · S2 ${g.s2Pct}% · Heat ${g.heat.toFixed(0)}</div>
+            <div class="ft97-stbar">
+              <div style="width:${g.s1}%;background:#58a6ff"></div>
+              <div style="width:${g.s2}%;background:#3fb950"></div>
+              <div style="width:${g.s3}%;background:#d29922"></div>
+              <div style="width:${g.s4}%;background:#f85149"></div>
+            </div>
+          </div>
+          <div class="ft97-metrics">
+            <div class="ft97-rs-pair">
+              <span class="ft97-rs-box ${_ft97RsCls(g.avgRsNum)}" title="綜合 RS 均值">RS ${g.avgRsNum.toFixed(0)}</span>
+              <span class="ft97-rs-box ${_ft97RsCls(g.avgRs1mNum)}" title="1個月 RS 均值">1M ${g.avgRs1mNum.toFixed(0)}</span>
+            </div>
+            <div>${fmtDelta(g.deltaRs)}</div>
+          </div>
+        </div>
+        ${inner}
+      </div>`;
+    }).join("");
+    bodyHtml = grpHtml || `<div style="padding:14px;text-align:center;color:var(--dim,#94a3b8);font-size:12px;">此篩選條件下無符合主題</div>`;
+  } else {
+    const filtered = themes.filter(t => {
+      if (_ft97Filter === "elig" && !t.eligible) return false;
+      if (_ft97Filter === "act" && !(t.act > 0)) return false;
+      if (_ft97Filter === "emg" && !t.emerging) return false;
+      if (q && !(t.zh.toLowerCase().includes(q) || t.cat.toLowerCase().includes(q) || t.stocks.some(s => s.sym.toLowerCase().includes(q)))) return false;
+      return true;
+    }).sort(_ft97Cmp);
+    const visible = (_ft97ShowAll || q) ? filtered : filtered.slice(0, 15);
+    bodyHtml = visible.map(renderThemeRow).join("") || `<div style="padding:14px;text-align:center;color:var(--dim,#94a3b8);font-size:12px;">找不到符合項目</div>`;
+    if (!q && filtered.length > 15) {
+      moreBtn = `<button class="ft97-more" onclick="ft97ToggleAll()">${_ft97ShowAll ? "收合至前 15 名" : `展開全部 ${filtered.length} 個細分產業`}</button>`;
+    }
+  }
 
   return `<div class="card ft97-card" id="ft97Box">
     <div class="ft97-head">
-      <span class="ft97-title">細分主題輪動（Fintastic 97）</span>
-      <span class="ft97-cov">覆蓋 ${matchedTotal}/${cands.length}（${covPct}%）· 主榜 ${eligCnt}</span>
+      <span class="ft97-title">主題輪動 × 97 產業 RS</span>
+      <span class="ft97-cov">14 主題 · 97 細類 · 覆蓋 ${matchedTotal}/${cands.length}（${covPct}%）</span>
     </div>
     <div class="ft97-cov-bar"><div class="ft97-cov-fill" style="width:${covPct}%"></div></div>
     <div class="ft97-tabs">
-      <button class="ft97-tab ${_ft97Filter==="elig"?"active":""}" onclick="ft97SetFilter('elig')">主榜 ≥3 (${eligCnt})</button>
-      <button class="ft97-tab ${_ft97Filter==="act"?"active":""}" onclick="ft97SetFilter('act')">有可出手</button>
-      <button class="ft97-tab ${_ft97Filter==="emg"?"active":""}" onclick="ft97SetFilter('emg')">短線加速</button>
-      <button class="ft97-tab ${_ft97Filter==="all"?"active":""}" onclick="ft97SetFilter('all')">含 N&lt;3</button>
-      <input class="ft97-q" id="ft97SearchInput" placeholder="搜主題/代號…" value="${escAttr(_ft97Query)}" oninput="ft97OnSearch(this.value)">
+      <button class="ft97-tab ${( _ft97View==="grp" && !q )?"active":""}" onclick="ft97SetView('grp')">14 主題</button>
+      <button class="ft97-tab ${isFlat?"active":""}" onclick="ft97SetView('flat')">總榜 97</button>
+      <span class="ft97-sep"></span>
+      <button class="ft97-tab ${_ft97Sort==="rs"?"active":""}" onclick="ft97SetSort('rs')">RS</button>
+      <button class="ft97-tab ${_ft97Sort==="rs1m"?"active":""}" onclick="ft97SetSort('rs1m')">1M</button>
+      <button class="ft97-tab ${_ft97Sort==="delta"?"active":""}" onclick="ft97SetSort('delta')">Δ加速</button>
+      <button class="ft97-tab ${_ft97Sort==="heat"?"active":""}" onclick="ft97SetSort('heat')">Heat</button>
     </div>
-    <div class="ft97-list">${rowsHtml || `<div style="font-size:12px;color:var(--dim,#94a3b8);padding:8px 0;">無符合條件的主題。</div>`}</div>
-    ${(!q && filtered.length > 12) ? `<button class="ft97-more" onclick="ft97ToggleAll()">${_ft97ShowAll ? "收合至前 12 名" : `展開全部 ${filtered.length} 個主題`}</button>` : ""}
+    <div class="ft97-tabs">
+      <button class="ft97-tab ${_ft97Filter==="all"?"active":""}" onclick="ft97SetFilter('all')">全部</button>
+      <button class="ft97-tab ${_ft97Filter==="elig"?"active":""}" onclick="ft97SetFilter('elig')">≥3 (${eligCnt})</button>
+      <button class="ft97-tab ${_ft97Filter==="act"?"active":""}" onclick="ft97SetFilter('act')">有可出手</button>
+      <button class="ft97-tab ${_ft97Filter==="emg"?"active":""}" onclick="ft97SetFilter('emg')">加速</button>
+      <input id="ft97SearchInput" class="ft97-q" type="search" placeholder="搜尋主題 / 代號" value="${escAttr(_ft97Query)}" oninput="ft97OnSearch(this.value)" />
+    </div>
+    <div class="ft97-list">${bodyHtml}</div>
+    ${moreBtn}
+    <div class="ft97-legend">
+      <span><b style="color:#38d39f">RS≥75</b> 強</span>
+      <span><b style="color:#93c5fd">60–74</b> 偏強</span>
+      <span><b style="color:#cbd5e1">45–59</b> 中</span>
+      <span><b style="color:#ff6b81">&lt;45</b> 弱</span>
+      <span>Δ = 1M RS − 綜合 RS</span>
+    </div>
   </div>`;
 }
 
