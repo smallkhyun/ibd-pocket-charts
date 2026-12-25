@@ -9888,6 +9888,7 @@ function ensureMomoModalDom() {
         <div class="tv-wrap">
           <div class="tv-canvas" id="momoChartEl"></div>
           <div class="v2-tv-hud" id="momoTvHud"></div>
+          <div class="v2-tv-earn-layer" id="momoEarnLayer"></div>
           <div class="v2-tv-line-tag bp" id="momoBpTag">買點</div>
           <div class="v2-tv-line-tag sl" id="momoSlTag">-7.0%</div>
           <div class="v2-tv-rs-tip" id="momoRsTip"></div>
@@ -10003,6 +10004,7 @@ function renderMomoChart(sym) {
   const atrxHud = document.getElementById('momoAtrxHud');
   const atrxTbl = document.getElementById('momoAtrxTbl');
   const momoAtrxTag = document.getElementById('momoAtrxTag');
+  const momoEarnLayer = document.getElementById('momoEarnLayer');
 
   if (chSym) chSym.textContent = sym;
   updateMomoWlPill(sym);
@@ -10010,6 +10012,7 @@ function renderMomoChart(sym) {
   if (chPat) chPat.style.display = 'none';
   if (tvExt) tvExt.href = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(sym);
   if (hud) hud.innerHTML = '';
+  if (momoEarnLayer) momoEarnLayer.innerHTML = '';
   if (bpTag) bpTag.style.display = 'none';
   if (slTag) slTag.style.display = 'none';
   if (rsTip) rsTip.style.display = 'none';
@@ -10295,12 +10298,154 @@ function renderMomoChart(sym) {
     if (momoAtrxByTime && momoAtrxByTime.has(p.time)) setMomoAtrxLegend(momoAtrxByTime.get(p.time));
   });
 
+  // Map historical & future earnings dates onto visible viewBars (same logic as mountTv)
+  const momoEarnMarkers = [];
+  const momoFRec = (STATE.fund || {})[String(sym || '').toUpperCase()];
+  const momoRawEarns = (momoFRec && Array.isArray(momoFRec.earnings_dates)) ? momoFRec.earnings_dates : [];
+  const momoIsWeekly = _momoModalTf === '1Y';
+  if (momoRawEarns.length && viewBars.length) {
+    const firstT = viewBars[0].time, lastT = viewBars[viewBars.length - 1].time;
+    const reportedDates = momoRawEarns
+      .filter(ev => ev && ev.d && (ev.s != null || ev.rep != null))
+      .map(ev => String(ev.d).slice(0, 10))
+      .sort();
+    const q1Date = reportedDates.length >= 1 ? reportedDates[reportedDates.length - 1] : '';
+    const q2Date = reportedDates.length >= 2 ? reportedDates[reportedDates.length - 2] : '';
+    const seenIdx = new Set();
+    momoRawEarns.forEach(ev => {
+      const d = ev && ev.d ? String(ev.d).slice(0, 10) : '';
+      if (!d || d < firstT || d > lastT) return;
+      let idx = -1;
+      for (let i = 0; i < viewBars.length; i++) {
+        if (viewBars[i].time >= d) { idx = i; break; }
+      }
+      if (idx < 0 || seenIdx.has(idx)) return;
+      seenIdx.add(idx);
+      const s = ev.s != null && isFinite(Number(ev.s)) ? Number(ev.s) : null;
+      const est = ev.est != null && isFinite(Number(ev.est)) ? Number(ev.est) : null;
+      const rep = ev.rep != null && isFinite(Number(ev.rep)) ? Number(ev.rep) : null;
+      let yoy = ev.yoy != null && isFinite(Number(ev.yoy)) ? Number(ev.yoy) : null;
+      let revYoy = ev.rev_yoy != null && isFinite(Number(ev.rev_yoy)) ? Number(ev.rev_yoy) : null;
+      if (yoy == null && momoFRec) {
+        if (d === q1Date && momoFRec.eps_yoy_q1 != null && isFinite(Number(momoFRec.eps_yoy_q1))) yoy = Number(momoFRec.eps_yoy_q1);
+        else if (d === q2Date && momoFRec.eps_yoy_q2 != null && isFinite(Number(momoFRec.eps_yoy_q2))) yoy = Number(momoFRec.eps_yoy_q2);
+      }
+      if (revYoy == null && momoFRec) {
+        if (d === q1Date && momoFRec.rev_yoy_q1 != null && isFinite(Number(momoFRec.rev_yoy_q1))) revYoy = Number(momoFRec.rev_yoy_q1);
+        else if (d === q2Date && momoFRec.rev_yoy_q2 != null && isFinite(Number(momoFRec.rev_yoy_q2))) revYoy = Number(momoFRec.rev_yoy_q2);
+      }
+      const cls = s == null ? '' : (s >= 0 ? 'beat' : 'miss');
+      const tipParts = [`財報 ${d}`];
+      if (yoy != null) tipParts.push(`EPS YoY ${yoy >= 0 ? '+' : ''}${yoy.toFixed(1)}%`);
+      if (s != null) tipParts.push(`預期差 ${s >= 0 ? '+' : ''}${s.toFixed(1)}%`);
+      momoEarnMarkers.push({ idx, d, s, est, rep, yoy, revYoy, cls, tip: tipParts.join(' · ') });
+    });
+  }
+  if (viewBars.length) {
+    const lastT = String(viewBars[viewBars.length - 1].time || '').slice(0, 10);
+    const futureEv = momoRawEarns
+      .filter(ev => ev && ev.d && String(ev.d).slice(0, 10) > lastT)
+      .sort((a, b) => String(a.d).localeCompare(String(b.d)))[0] || null;
+    const lookupRaw = String(lookupEarnDate(sym) || '').slice(0, 10);
+    const fDate = (futureEv && String(futureEv.d).slice(0, 10)) || (lookupRaw && /^\d{4}-\d{2}-\d{2}$/.test(lookupRaw) && lookupRaw > lastT ? lookupRaw : '');
+    if (fDate && /^\d{4}-\d{2}-\d{2}$/.test(lastT)) {
+      const dtLast = new Date(lastT + 'T00:00:00Z');
+      const dtEarn = new Date(fDate + 'T00:00:00Z');
+      const daysCal = Math.round((dtEarn - dtLast) / 86400000);
+      if (daysCal > 0 && daysCal <= 120) {
+        let tdOff = 0;
+        const cur = new Date(dtLast.getTime());
+        while (cur < dtEarn && tdOff < 90) {
+          cur.setUTCDate(cur.getUTCDate() + 1);
+          if (!_isUsNonTradeDay(cur)) tdOff++;
+        }
+        const barOff = momoIsWeekly ? Math.max(1, Math.round(daysCal / 7)) : Math.max(1, tdOff);
+        const fEst = futureEv && futureEv.est != null && isFinite(Number(futureEv.est)) ? Number(futureEv.est) : null;
+        const isCrit = daysCal <= 5;
+        momoEarnMarkers.push({
+          idx: viewBars.length - 1 + barOff,
+          d: fDate,
+          isFuture: true,
+          daysCal,
+          est: fEst,
+          cls: isCrit ? 'future future-crit' : 'future',
+          label: 'E',
+          tip: `未來財報 ${fDate}（倒數 ${daysCal} 天）`,
+        });
+      }
+    }
+  }
+  const openMomoEarnPop = (em, xp, axisW) => {
+    if (!momoEarnLayer) return;
+    const prevPop = momoEarnLayer.querySelector('.tv-e-pop');
+    const wasSame = prevPop && prevPop.dataset.date === em.d;
+    momoEarnLayer.querySelectorAll('.tv-e-pop').forEach(n => n.remove());
+    momoEarnLayer.querySelectorAll('.tv-e-badge.active').forEach(n => n.classList.remove('active'));
+    if (wasSame) return;
+    const badgeEl = momoEarnLayer.querySelector(`.tv-e-badge[data-date="${em.d}"]`);
+    if (badgeEl) badgeEl.classList.add('active');
+    const fmtS = v => v == null ? '—' : `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`;
+    const clsS = v => v == null ? '' : (v >= 0 ? 'up' : 'dn');
+    const pop = document.createElement('div');
+    pop.className = 'tv-e-pop' + (em.isFuture ? (' ' + em.cls) : '');
+    pop.dataset.date = em.d;
+    const maxL = Math.max(8, el.clientWidth - axisW - 228);
+    pop.style.left = Math.max(8, Math.min(maxL, xp - 105)) + 'px';
+    if (em.isFuture) {
+      const dClr = em.daysCal <= 5 ? '#ff6b81' : '#f2be68';
+      pop.innerHTML = `
+        <div class="tv-e-pop-hd"><span>${sym} 未來財報 ${em.d.slice(5).replace('-', '/')}</span><button type="button" class="tv-e-pop-x" aria-label="關閉">×</button></div>
+        <div class="tv-e-pop-row"><span class="k">距今倒數</span><span class="v" style="color:${dClr};">${em.daysCal} 個日曆日</span></div>
+        ${em.est != null ? `<div class="tv-e-pop-row"><span class="k">市場預期 EPS</span><span class="v">$${em.est.toFixed(2)}</span></div>` : ''}
+        <div class="tv-e-pop-row"><span class="k">風控提醒</span><span class="v">${em.daysCal <= 5 ? '已進入 T-5 警戒區' : 'T-5 前檢查'}</span></div>
+      `;
+    } else {
+      pop.innerHTML = `
+        <div class="tv-e-pop-hd"><span>${sym} 財報 ${em.d}</span><button type="button" class="tv-e-pop-x" aria-label="關閉">×</button></div>
+        <div class="tv-e-pop-row"><span class="k">EPS 成長 (YoY)</span><span class="v ${clsS(em.yoy)}">${fmtS(em.yoy)}</span></div>
+        <div class="tv-e-pop-row"><span class="k">對比市場預期</span><span class="v ${clsS(em.s)}">${fmtS(em.s)}</span></div>
+        ${em.revYoy != null ? `<div class="tv-e-pop-row"><span class="k">營收成長 (YoY)</span><span class="v ${clsS(em.revYoy)}">${fmtS(em.revYoy)}</span></div>` : ''}
+        ${(em.rep != null || em.est != null) ? `<div class="tv-e-pop-sub">實際 ${em.rep != null ? '$' + em.rep.toFixed(2) : '—'} vs 預期 ${em.est != null ? '$' + em.est.toFixed(2) : '—'}</div>` : ''}
+      `;
+    }
+    pop.addEventListener('click', e => e.stopPropagation());
+    pop.querySelector('.tv-e-pop-x').onclick = e => {
+      e.stopPropagation();
+      pop.remove();
+      if (badgeEl) badgeEl.classList.remove('active');
+    };
+    momoEarnLayer.appendChild(pop);
+  };
+
   const syncOverlays = () => {
     if (!_momoTvChart) return;
     const axisW = Math.max(48, Math.round(chart.priceScale('right').width() || 54));
     const isMob = window.innerWidth < 860;
     const hMax = (el.clientHeight || 300) - 36;
     const xEnd = last ? chart.timeScale().timeToCoordinate(last.time) : null;
+    if (momoEarnLayer) {
+      if (momoEarnMarkers.length && el.clientHeight >= 100) {
+        let eHtml = '';
+        for (let i = 0; i < momoEarnMarkers.length; i++) {
+          const em = momoEarnMarkers[i];
+          const xPos = chart.timeScale().logicalToCoordinate(em.idx);
+          if (xPos == null || xPos < 8 || xPos > el.clientWidth - axisW - 8) continue;
+          const xp = Math.round(xPos);
+          eHtml += `<div class="tv-e-line ${em.cls}" style="left:${xp}px;"></div><div class="tv-e-badge ${em.cls}" data-eidx="${i}" data-date="${em.d}" style="left:${xp}px;" title="${em.tip}">${em.label || 'E'}</div>`;
+        }
+        momoEarnLayer.innerHTML = eHtml;
+        momoEarnLayer.querySelectorAll('.tv-e-badge').forEach(b => {
+          b.onclick = e => {
+            e.stopPropagation();
+            const em = momoEarnMarkers[Number(b.dataset.eidx)];
+            const xp = parseInt(b.style.left, 10) || 0;
+            if (em) openMomoEarnPop(em, xp, axisW);
+          };
+        });
+      } else {
+        momoEarnLayer.innerHTML = '';
+      }
+    }
     if (bpTag && lvl && lvl.bp > 0) {
       const y = candles.priceToCoordinate(lvl.bp);
       if (y != null && y > 14 && y < hMax) { bpTag.style.right = (axisW + 2) + 'px'; bpTag.style.top = y + 'px'; bpTag.style.display = 'block'; }
