@@ -962,6 +962,9 @@ def main() -> None:
                     if d_pair[0] < last_idx_ch:
                         break
                 rs_dot_label = "RSNHBP" if last_dot_code == 2 else ("RSNH" if last_dot_code == 1 else "NONE")
+                from scripts.build_watchlist_charts import _compute_weekly_rs_dot_label
+                rs_dot_weekly = _compute_weekly_rs_dot_label(ch_entry.get("ohlc") or [], ch_entry.get("rs") or [])
+                ch_entry["rs_dot_weekly"] = rs_dot_weekly
                 rsnh_group = last_dot_code in (1, 2)
                 raw_rows.append({
                     "symbol": sym,
@@ -986,6 +989,7 @@ def main() -> None:
                     "rs_1m_raw": r1m,
                     "rsnh_group": rsnh_group,
                     "rs_dot_label": rs_dot_label,
+                    "rs_dot_weekly": rs_dot_weekly,
                     "base_stage": base_stage,
                     "base_depth_pct": base_depth_pct,
                     "rmv_5": rmv_5,
@@ -1149,6 +1153,7 @@ def main() -> None:
             "momo_rank": momo_rank,
             "rsnh_group": rsnh_grp,
             "rs_dot_label": r.get("rs_dot_label", "NONE"),
+            "rs_dot_weekly": r.get("rs_dot_weekly", "NONE"),
             "group_chorus_count": chorus_cnt,
             "is_group_chorus": chorus_cnt >= 3,
             "base_stage": r.get("base_stage", 1),

@@ -108,6 +108,45 @@ def _compute_metrics(ohlc: list[list], sma50: list[float | None], rs: list[float
     }
 
 
+def _compute_weekly_rs_dot_label(ohlc: list[list], rs_raw: list[float | None]) -> str:
+    """Compute true rolling 52-week weekly-close RSNH / RSNHBP label for the latest week."""
+    if not ohlc or len(ohlc) != len(rs_raw):
+        return "NONE"
+    wk_map: dict[str, list[float | None]] = {}
+    wk_order: list[str] = []
+    for i, b in enumerate(ohlc):
+        try:
+            dt = date.fromisoformat(str(b[0])[:10])
+        except Exception:
+            continue
+        wk_key = (dt.fromordinal(dt.toordinal() - dt.weekday())).isoformat()
+        hi = float(b[2])
+        rv = rs_raw[i]
+        if wk_key not in wk_map:
+            wk_map[wk_key] = [hi, rv]
+            wk_order.append(wk_key)
+        else:
+            if hi > float(wk_map[wk_key][0]):
+                wk_map[wk_key][0] = hi
+            if rv is not None:
+                wk_map[wk_key][1] = rv
+    if len(wk_order) < 6:
+        return "NONE"
+    last_idx = len(wk_order) - 1
+    cur_hi, cur_rs = wk_map[wk_order[last_idx]]
+    if cur_rs is None:
+        return "NONE"
+    start = max(0, last_idx - 52)
+    prev_rs = [float(wk_map[k][1]) for k in wk_order[start:last_idx] if wk_map[k][1] is not None]
+    if not prev_rs:
+        return "NONE"
+    prev_rs_hi = max(prev_rs)
+    prev_px_hi = max(float(wk_map[k][0]) for k in wk_order[start:last_idx])
+    if float(cur_rs) > prev_rs_hi:
+        return "WRSNHBP" if float(cur_hi) <= prev_px_hi else "WRSNH"
+    return "NONE"
+
+
 def _parse_float(val: object) -> float | None:
     try:
         s = str(val or "").replace("$", "").replace(",", "").replace("%", "").strip()
@@ -642,6 +681,7 @@ def main() -> None:
                 entry["vol_ma50"] = vol_ma50
                 entry["rs"] = rs_raw
                 entry["rs_dots"] = rs_dots
+                entry["rs_dot_weekly"] = _compute_weekly_rs_dot_label(ohlc, rs_raw)
                 entry.update(_compute_metrics(ohlc, sma50, rs_raw))
 
                 # Fred6725 full-market RS Rating (12M) & RS(1M) using 2,427-stock anchors
