@@ -836,10 +836,19 @@
   .t-row.hdr { background: var(--panel); color: #94a3b8; font-size: 12.5px; font-weight: 700; padding: 10px 16px; }
   .t-row.now { background: rgba(242,190,104,.11); border-left: 4px solid var(--amber); padding-left: 12px; }
   .t-now-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; font-size: 11px; font-weight: 800; color: #1e293b; background: var(--amber); border-radius: 999px; vertical-align: middle; }
-  .rul-toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .rul-toolbar .scr-input { min-width: 190px; height: 40px; padding: 8px 13px; font-size: 14px; border-radius: 10px; }
-  .rul-toolbar .fpill { height: 40px; padding: 0 14px; font-size: 13.5px; font-weight: 700; border-radius: 10px; }
-  .rul-count { font-size: 13px; color: #94a3b8; padding: 0 4px; font-variant-numeric: tabular-nums; }
+  .rul-toolbar { display: flex; flex-direction: column; gap: 8px; }
+  .rul-search-wrap { position: relative; width: 100%; display: flex; align-items: center; }
+  .rul-toolbar .scr-input { width: 100%; height: 40px; padding: 8px 38px 8px 13px; font-size: 14px; border-radius: 10px; }
+  .rul-clear { position: absolute; right: 8px; width: 24px; height: 24px; border-radius: 999px; border: 0; background: rgba(148,163,184,.22); color: #e2e8f0; font-size: 13px; line-height: 1; cursor: pointer; display: none; align-items: center; justify-content: center; }
+  .rul-clear:hover { background: rgba(148,163,184,.36); }
+  .rul-bar-acts { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .rul-bar-left, .rul-bar-right { display: flex; align-items: center; gap: 6px; }
+  .rul-toolbar .fpill { height: 34px; padding: 0 12px; font-size: 13px; font-weight: 700; border-radius: 9px; white-space: nowrap; }
+  .rul-nav-btn { height: 30px; min-width: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: #cbd5e1; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .rul-nav-btn:hover { border-color: rgba(96,165,250,.5); color: #fff; }
+  .rul-count { font-size: 13px; color: #94a3b8; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  mark.rul-hl { background: rgba(250,204,21,.28); color: #fef08a; padding: 0 2px; border-radius: 3px; }
+  mark.rul-hl.cur { background: #facc15; color: #0f172a; font-weight: 800; box-shadow: 0 0 0 2px rgba(250,204,21,.45); }
   .rul-list { display: flex; flex-direction: column; gap: 10px; }
   .rul-ch { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; transition: border-color .15s; }
   .rul-ch:hover { border-color: rgba(148,163,184,.36); }
@@ -9174,52 +9183,136 @@ function sortRep(col) {
 }
 
 /* ==================== 7. RULES (Enhanced Readability Layout) ==================== */
+let _rulComposing = false;
+let _rulHitIdx = -1;
+function _escReg(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+function _hlRulesHtml(html, terms) {
+  if (!terms.length) return { html, hits: 0 };
+  const re = new RegExp('(' + terms.map(_escReg).join('|') + ')', 'gi');
+  let hits = 0;
+  const out = String(html || '').split(/(<[^>]+>)/g).map(part => {
+    if (!part || part[0] === '<') return part;
+    return part.replace(re, m => { hits++; return `<mark class="rul-hl">${m}</mark>`; });
+  }).join('');
+  return { html: out, hits };
+}
+function rulJumpHit(delta) {
+  const marks = Array.from(document.querySelectorAll('#rulList mark.rul-hl'));
+  if (!marks.length) return;
+  marks.forEach(m => m.classList.remove('cur'));
+  if (_rulHitIdx < 0) _rulHitIdx = delta >= 0 ? 0 : marks.length - 1;
+  else _rulHitIdx = (_rulHitIdx + delta + marks.length) % marks.length;
+  const el = marks[_rulHitIdx];
+  const ch = el.closest('.rul-ch');
+  if (ch && !ch.classList.contains('open')) ch.classList.add('open');
+  el.classList.add('cur');
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const cntEl = document.getElementById('rulHitPos');
+  if (cntEl) cntEl.textContent = `${_rulHitIdx + 1}/${marks.length}`;
+}
+function rulClearSearch() {
+  STATE.rulQ = '';
+  const inp = document.getElementById('rulSearchInp');
+  if (inp) { inp.value = ''; inp.focus(); }
+  renderRulesList();
+}
+function renderRulesList() {
+  const listEl = document.getElementById('rulList');
+  if (!listEl) return;
+  const rawChs = Array.isArray(STATE.rules) ? STATE.rules : ((STATE.rules && STATE.rules.chapters) || []);
+  const rawQ = (STATE.rulQ || '').trim();
+  const terms = rawQ ? rawQ.toLowerCase().split(/\s+/).filter(Boolean) : [];
+  const clrBtn = document.getElementById('rulClearBtn');
+  if (clrBtn) clrBtn.style.display = rawQ ? 'inline-flex' : 'none';
+  const chs = rawChs.filter(c => {
+    if (!terms.length) return true;
+    const plain = ((c.title || '') + ' ' + (c.html || c.body || '').replace(/<[^>]+>/g, ' ')).toLowerCase();
+    return terms.every(t => plain.includes(t));
+  });
+  let totalHits = 0;
+  const listHtml = chs.length
+    ? chs.map(c => {
+        const cleanTitle = String(c.title || '').replace(/^[▶▸▾\s]+/, '').replace(/</g, '&lt;');
+        const isHtml = Boolean(c.html);
+        const rawBody = isHtml ? c.html : String(c.body || '').replace(/</g, '&lt;');
+        const tRes = _hlRulesHtml(cleanTitle, terms);
+        const bRes = _hlRulesHtml(rawBody, terms);
+        totalHits += tRes.hits + bRes.hits;
+        return `<div class="rul-ch${terms.length ? ' open' : ''}"><div class="rul-ch-h" onclick="this.parentElement.classList.toggle('open')"><span>${tRes.html}</span><span class="rul-ch-arrow">▾</span></div><div class="rul-ch-b${isHtml ? '' : ' is-plain'}">${bRes.html}</div></div>`;
+      }).join('')
+    : '<div class="card mut" style="font-size:14px;text-align:center;padding:24px;">找不到符合的規則章節</div>';
+  listEl.innerHTML = listHtml;
+  _rulHitIdx = -1;
+  const cntEl = document.getElementById('rulCount');
+  const navEl = document.getElementById('rulHitNav');
+  const posEl = document.getElementById('rulHitPos');
+  if (cntEl) cntEl.textContent = terms.length ? `找到 ${chs.length} 章・${totalHits} 處` : `共 ${rawChs.length} 章`;
+  if (navEl) navEl.style.display = totalHits > 0 ? 'inline-flex' : 'none';
+  if (posEl) posEl.textContent = totalHits > 0 ? `0/${totalHits}` : '';
+}
 function renderRules() {
+  const tab = document.getElementById('tab-rul');
+  if (!tab) return;
   const rg = STATE.snap.regime || {}, tierKey = resolveTierKey(rg);
   const ti = TIER_MAP[tierKey] || TIER_MAP.YELLOW_40_60;
   const tbl = Object.entries(TIER_MAP).map(([k,v])=>`<div class="t-row ${k===tierKey?'now':''}"><b style="color:${v.color};">${v.lbl}${k===tierKey?'<span class="t-now-tag">目前</span>':''}</b><span>${v.risk}</span><span>${v.dayExp}</span><span>${v.maxHeat}</span></div>`).join('');
   const rawChs = Array.isArray(STATE.rules) ? STATE.rules : ((STATE.rules && STATE.rules.chapters) || []);
-  const q = (STATE.rulQ || '').trim().toLowerCase();
-  const chs = rawChs.filter(c => {
-    if (!q) return true;
-    const plain = ((c.title || '') + ' ' + (c.html || c.body || '').replace(/<[^>]+>/g, ' ')).toLowerCase();
-    return plain.includes(q);
-  });
-  const listHtml = chs.length
-    ? chs.map(c => {
-        const cleanTitle = String(c.title || '').replace(/^[▶▸▾\s]+/, '');
-        const isHtml = Boolean(c.html);
-        const bodyHtml = isHtml ? c.html : String(c.body || '').replace(/</g, '&lt;');
-        return `<div class="rul-ch${q ? ' open' : ''}"><div class="rul-ch-h" onclick="this.parentElement.classList.toggle('open')"><span>${cleanTitle}</span><span class="rul-ch-arrow">▾</span></div><div class="rul-ch-b${isHtml ? '' : ' is-plain'}">${bodyHtml}</div></div>`;
-      }).join('')
-    : '<div class="card mut" style="font-size:14px;text-align:center;padding:24px;">找不到符合的規則章節</div>';
-  document.getElementById('tab-rul').innerHTML = `
-    <div class="rul-wrap">
-      <div class="rul-hero">
-        <div class="rul-hero-top">
-          <b class="rul-hero-title">當前生效速查卡</b>
-          <span class="pill pill-amber" style="font-size:13px;padding:4px 12px;">${ti.lbl}</span>
+  if (!document.getElementById('rulSearchInp')) {
+    tab.innerHTML = `
+      <div class="rul-wrap">
+        <div class="rul-hero" id="rulHero"></div>
+        <div class="card rul-tier-card" id="rulTierCard"></div>
+        <div class="rul-toolbar">
+          <div class="rul-search-wrap">
+            <input id="rulSearchInp" class="scr-input" type="search" autocomplete="off" placeholder="搜尋 ${rawChs.length || 10} 章規則關鍵字（空白分隔多詞）…" value="${(STATE.rulQ || '').replace(/"/g, '&quot;')}" />
+            <button type="button" id="rulClearBtn" class="rul-clear" title="清除搜尋" onclick="rulClearSearch()">✕</button>
+          </div>
+          <div class="rul-bar-acts">
+            <div class="rul-bar-left">
+              <span class="rul-count" id="rulCount"></span>
+              <span id="rulHitNav" style="display:none;align-items:center;gap:4px;">
+                <button type="button" class="rul-nav-btn" title="上一處" onclick="rulJumpHit(-1)">↑</button>
+                <span class="rul-count" id="rulHitPos"></span>
+                <button type="button" class="rul-nav-btn" title="下一處" onclick="rulJumpHit(1)">↓</button>
+              </span>
+            </div>
+            <div class="rul-bar-right">
+              <button type="button" class="fpill" onclick="document.querySelectorAll('#rulList .rul-ch').forEach(x=>x.classList.add('open'))">全部展開</button>
+              <button type="button" class="fpill" onclick="document.querySelectorAll('#rulList .rul-ch').forEach(x=>x.classList.remove('open'))">全部收合</button>
+            </div>
+          </div>
         </div>
-        <div class="rul-kpi-grid">
-          <div class="rul-kpi"><div class="rul-kpi-lbl">單筆風險</div><div class="rul-kpi-val">${ti.risk}</div></div>
-          <div class="rul-kpi"><div class="rul-kpi-lbl">單日新曝險</div><div class="rul-kpi-val">${ti.dayExp}</div></div>
-          <div class="rul-kpi"><div class="rul-kpi-lbl">總風險上限</div><div class="rul-kpi-val">${ti.maxHeat}</div></div>
-          <div class="rul-kpi"><div class="rul-kpi-lbl">曝險上限</div><div class="rul-kpi-val">${ti.cap}</div></div>
-        </div>
-      </div>
-      <div class="card rul-tier-card">
-        <div class="t-row hdr"><span>五燈水位（IBD × MM）</span><span>單筆風險</span><span>單日（追進度掛單）</span><span>總 Open Heat</span></div>
-        ${tbl}
-        <div style="padding:10px 16px;font-size:12px;color:#94a3b8;line-height:1.6;background:rgba(15,23,42,.55);border-top:1px solid var(--line);">硬止損上限 <b style="color:#f8fafc;">-7%</b>｜全帳戶 Open Heat 硬頂 <b style="color:#f8fafc;">6.5%</b>｜「追」為低水位追進度掛單上限（須過 100% 全成交壓力測試，且距燈號下緣 10% 內或總 Heat ≥ 2.5% 自動降回 1.0x）。</div>
-      </div>
-      <div class="rul-toolbar">
-        <input class="scr-input" placeholder="搜尋 ${rawChs.length || 10} 章規則關鍵字…" value="${(STATE.rulQ || '').replace(/"/g, '&quot;')}" oninput="STATE.rulQ=this.value;renderRules();" />
-        <span class="rul-count">${q ? `找到 ${chs.length} / ${rawChs.length} 章` : `共 ${rawChs.length} 章`}</span>
-        <button class="fpill" onclick="document.querySelectorAll('.rul-ch').forEach(x=>x.classList.add('open'))">全部展開</button>
-        <button class="fpill" onclick="document.querySelectorAll('.rul-ch').forEach(x=>x.classList.remove('open'))">全部收合</button>
-      </div>
-      <div class="rul-list">${listHtml}</div>
+        <div class="rul-list" id="rulList"></div>
+      </div>`;
+    const inp = document.getElementById('rulSearchInp');
+    if (inp) {
+      inp.addEventListener('compositionstart', () => { _rulComposing = true; });
+      inp.addEventListener('compositionend', () => { _rulComposing = false; STATE.rulQ = inp.value; renderRulesList(); });
+      inp.addEventListener('input', () => { if (_rulComposing) return; STATE.rulQ = inp.value; renderRulesList(); });
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !_rulComposing) { e.preventDefault(); rulJumpHit(e.shiftKey ? -1 : 1); } });
+    }
+  }
+  const heroEl = document.getElementById('rulHero');
+  if (heroEl) heroEl.innerHTML = `
+    <div class="rul-hero-top">
+      <b class="rul-hero-title">當前生效速查卡</b>
+      <span class="pill pill-amber" style="font-size:13px;padding:4px 12px;">${ti.lbl}</span>
+    </div>
+    <div class="rul-kpi-grid">
+      <div class="rul-kpi"><div class="rul-kpi-lbl">單筆風險</div><div class="rul-kpi-val">${ti.risk}</div></div>
+      <div class="rul-kpi"><div class="rul-kpi-lbl">單日新曝險</div><div class="rul-kpi-val">${ti.dayExp}</div></div>
+      <div class="rul-kpi"><div class="rul-kpi-lbl">總風險上限</div><div class="rul-kpi-val">${ti.maxHeat}</div></div>
+      <div class="rul-kpi"><div class="rul-kpi-lbl">曝險上限</div><div class="rul-kpi-val">${ti.cap}</div></div>
     </div>`;
+  const tierEl = document.getElementById('rulTierCard');
+  if (tierEl) tierEl.innerHTML = `
+    <div class="t-row hdr"><span>五燈水位（IBD × MM）</span><span>單筆風險</span><span>單日（追進度掛單）</span><span>總 Open Heat</span></div>
+    ${tbl}
+    <div style="padding:10px 16px;font-size:12px;color:#94a3b8;line-height:1.6;background:rgba(15,23,42,.55);border-top:1px solid var(--line);">硬止損上限 <b style="color:#f8fafc;">-7%</b>｜全帳戶 Open Heat 硬頂 <b style="color:#f8fafc;">6.5%</b>｜「追」為低水位追進度掛單上限（須過 100% 全成交壓力測試，且距燈號下緣 10% 內或總 Heat ≥ 2.5% 自動降回 1.0x）。</div>`;
+  const inp = document.getElementById('rulSearchInp');
+  if (inp && document.activeElement !== inp) inp.value = STATE.rulQ || '';
+  if (inp) inp.placeholder = `搜尋 ${rawChs.length || 10} 章規則關鍵字（空白分隔多詞）…`;
+  renderRulesList();
 }
 
 async function fetchJson(path, fallback, retries = 1) {
