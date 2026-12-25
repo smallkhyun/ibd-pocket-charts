@@ -4287,31 +4287,36 @@ function getScrRows() {
     return out;
   }
   if (STATE.scrPool === 'tml') {
-    const items = (STATE.tml && STATE.tml.items) || [];
-    return items.map(r => {
-      const rp = getRsPair(r.symbol, { rs1m: r.rs_1m, rs: r.rs_score });
-      const cl = Number(r.close || 0);
-      const bp = Number(r.buy_point || 0);
-      const distBp = (cl > 0 && bp > 0) ? ((cl / bp - 1) * 100) : null;
-      const poolHit = ((STATE.poolData && STATE.poolData.candidates) || []).find(p => (p.symbol || p.ticker) === (r.ticker || r.symbol));
-      const exactDot = getChartLatestRsDot(r.ticker || r.symbol, poolHit ? poolHit.rs_dot_label : r.rs_dot_label);
+    const raw50 = (STATE.ibdLists && STATE.ibdLists.lists && STATE.ibdLists.lists.IBD50 && STATE.ibdLists.lists.IBD50.items) || [];
+    const items = raw50.slice(0, 20);
+    const poolAll = (STATE.poolData && STATE.poolData.candidates) || [];
+    return items.map((r, idx) => {
+      const sym = String(r.sym || r.symbol || r.ticker || '').toUpperCase().trim();
+      const poolHit = poolAll.find(p => String(p.symbol || p.ticker || '').toUpperCase() === sym) || null;
+      const rp = getRsPair(sym, poolHit ? { rs1m: poolHit.rs_1m, rs: poolHit.rs_score } : {});
+      const rawCl = poolHit && poolHit.close != null ? Number(poolHit.close) : Number(r.price || 0);
+      const bp = poolHit ? Number(poolHit.buy_point || poolHit.auto_buy_point || 0) : 0;
+      const distBp = (poolHit && poolHit.dist_to_bp_pct != null) ? Number(poolHit.dist_to_bp_pct)
+        : ((poolHit && poolHit.auto_dist_pct != null) ? Number(poolHit.auto_dist_pct)
+          : ((rawCl > 0 && bp > 0) ? ((rawCl / bp - 1) * 100) : null));
+      const exactDot = getChartLatestRsDot(sym, poolHit ? poolHit.rs_dot_label : '');
+      const chgNum = (poolHit && poolHit.chg_1d != null) ? Number(poolHit.chg_1d)
+        : (r.chg != null ? (parseFloat(String(r.chg).replace('%', '').replace('+', '')) || null) : getDailyChg(sym));
+      const rk = r.rank != null ? r.rank : (idx + 1);
       return {
-        sym: r.ticker || r.symbol,
-        ind: lookupZhInd4(r.ticker || r.symbol, r.theme || r.sector_zh || r.sector),
-        tmlGroup: r.tml_group || 'T',
-        dt: r.health_status || r.tml_status || 'STRONG',
-        close: cl,
+        sym,
+        ind: lookupZhInd4(sym, poolHit ? (poolHit.sector || '') : ''),
+        tmlGroup: '#' + rk,
+        dt: '',
+        close: rawCl,
         pivot: bp,
-        sl: Number(r.initial_sl || (bp > 0 ? bp * 0.93 : 0)),
+        sl: poolHit ? Number(poolHit.auto_initial_sl || (bp > 0 ? (bp * 0.93).toFixed(2) : 0)) : (bp > 0 ? bp * 0.93 : 0),
         dist: distBp,
-        chg: r.chg_1d != null ? Number(r.chg_1d) : getDailyChg(r.ticker || r.symbol),
+        chg: chgNum,
         rs1m: rp.rs1m,
         rs: rp.rs,
         rsDot: exactDot,
-        tmlStatus: r.tml_status || '強勢',
-        healthStatus: r.health_status || 'STRONG',
-        daysInTml: r.days_in_tml || 1,
-        pctSince: r.pct_since_added != null ? Number(r.pct_since_added) : 0,
+        tmlRank: Number(rk) || (idx + 1),
       };
     });
   }
@@ -4671,7 +4676,7 @@ function renderScr() {
     return `<span class="tml-st ${hit[0]}">${hit[1]}</span>`;
   };
   const tmlDeltaStrip = (() => {
-    if (!isTml) return '';
+    return '';
     const th = (STATE.tml && STATE.tml.tml_health_summary) || {};
     const adds = th.added_today || [];
     const rems = th.removed_today || [];
@@ -4744,7 +4749,7 @@ function renderScr() {
           <button class="subtab ${STATE.scrPool==='t1'?'active':''}" onclick="STATE.scrPool='t1';renderScr();">自選<span class="cnt-chip">${wlTotal}</span></button>
           <button class="subtab ${STATE.scrPool==='rsnh'?'active':''}" onclick="STATE.scrPool='rsnh';renderScr();">RS<span class="cnt-chip">${rsnhCount}</span></button>
           <button class="subtab ${STATE.scrPool==='ibd'?'active':''}" onclick="STATE.scrPool='ibd';if(!STATE.wcLoaded&&!((STATE.wc&&STATE.wc.ibd_2w)||[]).length)reloadWatchlistCharts();renderScr();">IBD<span class="cnt-chip">${ibdCurCnt}</span></button>
-          <button class="subtab ${STATE.scrPool==='tml'?'active':''}" onclick="STATE.scrPool='tml';renderScr();">TML<span class="cnt-chip">${((STATE.tml&&STATE.tml.items)||[]).length}</span></button>
+          <button class="subtab ${STATE.scrPool==='tml'?'active':''}" onclick="STATE.scrPool='tml';renderScr();">TML<span class="cnt-chip">${Math.min(20, ((STATE.ibdLists&&STATE.ibdLists.lists&&STATE.ibdLists.lists.IBD50&&STATE.ibdLists.lists.IBD50.items)||[]).length)}</span></button>
           <button class="subtab ${STATE.scrPool==='pool'?'active':''}" onclick="STATE.scrPool='pool';renderScr();">全池<span class="cnt-chip">${((STATE.poolData&&STATE.poolData.candidates)||[]).length}</span></button>
         </div>
         <div class="table-card">
