@@ -1819,14 +1819,14 @@
 .ft97-q-lag { border-color:rgba(232,124,134,.4); }
 
 .ft97-hm-tbl { width:100%; border-collapse:collapse; font-size:11px; font-variant-numeric:tabular-nums; }
-.ft97-hm-tbl th { font-size:10px; color:var(--dim,#94a3b8); font-weight:700; padding:4px 3px 6px; border-bottom:1px solid rgba(148,163,184,.18); text-align:center; white-space:nowrap; }
-.ft97-hm-tbl th:first-child, .ft97-hm-tbl td:first-child { text-align:left; padding-left:2px; padding-right:6px; position:sticky; left:0; z-index:2; background:#0d1422; white-space:nowrap; box-shadow:2px 0 6px rgba(0,0,0,.35); }
+.ft97-hm-tbl th { font-size:10px; color:var(--dim,#94a3b8); font-weight:700; padding:4px 1.5px 6px; border-bottom:1px solid rgba(148,163,184,.18); text-align:center; white-space:nowrap; }
+.ft97-hm-tbl th:first-child, .ft97-hm-tbl td:first-child { text-align:left; padding-left:2px; padding-right:4px; position:sticky; left:0; z-index:2; background:#0d1422; white-space:nowrap; }
 .ft97-hm-tbl th.ft97-hm-sort { cursor:pointer; user-select:none; }
 .ft97-hm-tbl th.ft97-hm-sort.on { color:#93c5fd; }
-.ft97-hm-tbl td { padding:5px 3px; border-bottom:1px solid rgba(148,163,184,.08); text-align:center; }
+.ft97-hm-tbl td { padding:4px 1.5px; border-bottom:1px solid rgba(148,163,184,.08); text-align:center; }
 .ft97-hm-tbl tr { cursor:pointer; }
 .ft97-hm-tbl tr:hover td { background:rgba(96,165,250,.06); }
-.ft97-hm-cell { border-radius:5px; padding:3px 4px; font-weight:700; font-size:10.5px; display:block; min-width:34px; white-space:nowrap; }
+.ft97-hm-cell { border-radius:4px; padding:3px 2px; font-weight:700; font-size:10.5px; display:block; min-width:28px; white-space:nowrap; }
 
 .ft97-den-row { background:rgba(15,23,42,.46); border:1px solid rgba(148,163,184,.18); border-radius:9px; padding:8px 10px; cursor:pointer; }
 .ft97-den-row:hover { border-color:rgba(96,165,250,.45); }
@@ -7582,11 +7582,11 @@ function _ft97EnsureData() {
   Promise.all([
     needFp ? fetch("./data/fintastic_pool.json").then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(STATE.fintasticPool),
     needPd ? fetch("./data/candidates_today.json").then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(STATE.poolData),
-    needPerf ? fetch("./data/ft97_perf.json").then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(STATE.ft97Perf)
+    needPerf ? fetch("./data/ft97_perf.json?v=rs2", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(STATE.ft97Perf)
   ]).then(([fp, pd, pf]) => {
     if (fp) STATE.fintasticPool = fp;
     if (pd) STATE.poolData = pd;
-    if (pf) STATE.ft97Perf = pf;
+    if (pf && pf.mode === "rs_percentile_1_99") STATE.ft97Perf = pf;
     _ft97Loading = false;
     _ft97Rerender();
   }).catch(() => { _ft97Loading = false; });
@@ -7924,10 +7924,10 @@ function buildFineThemeCardHtml() {
     const thBtn = (k, lbl) => `<th class="ft97-hm-sort ${_ft97HmSort===k?"on":""}" onclick="ft97SetHmSort('${k}')">${lbl}${_ft97HmSort===k?" ▼":""}</th>`;
     const fmtRs = v => (v === null || v === undefined || !isFinite(v)) ? "—" : Number(v).toFixed(0);
     bodyHtml = `<div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
-      <table class="ft97-hm-tbl" style="min-width:410px">
+      <table class="ft97-hm-tbl" style="width:100%">
         <thead><tr><th>主題</th>${thBtn("d1","1D")}${thBtn("w1","1W")}${thBtn("m1","1M")}${thBtn("m3","3M")}${thBtn("m6","6M")}${thBtn("rs","RS")}${thBtn("delta","ΔRS")}</tr></thead>
         <tbody>${hmSorted.map(g => `<tr onclick="ft97JumpGrp('${escAttr(g.id)}')">
-          <td><strong>${g.shortZh}</strong><div style="font-size:9.5px;color:#94a3b8">${g.n} 檔 · S2 ${g.s2Pct}%</div></td>
+          <td style="max-width:76px;overflow:hidden;text-overflow:ellipsis"><strong style="font-size:11px">${g.shortZh}</strong><div style="font-size:9px;color:#94a3b8">${g.n}檔·S2 ${g.s2Pct}%</div></td>
           <td><span class="ft97-hm-cell" style="${_ft97RsBg(g.avgR1d)}">${fmtRs(g.avgR1d)}</span></td>
           <td><span class="ft97-hm-cell" style="${_ft97RsBg(g.avgR5d)}">${fmtRs(g.avgR5d)}</span></td>
           <td><span class="ft97-hm-cell" style="${_ft97RsBg(g.avgM1)}">${fmtRs(g.avgM1)}</span></td>
