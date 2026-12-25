@@ -1806,7 +1806,7 @@ const BUILD_REV = '543-ord-gate-sl-and-wc-retry';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
-  rsnhFilter: 'd_rsnh',
+  rsnhFilter: 'd_all',
   scrSortKey: '',
   scrSortDir: 0,
   selTk: 'VCEL',
@@ -3525,8 +3525,8 @@ function renderRsDotA(dailyDot) {
   return '';
 }
 function setRsnhFilter(mode) {
-  const valid = ['d_rsnh', 'd_rsnhbp', 'w_rsnh', 'w_rsnhp'];
-  STATE.rsnhFilter = valid.includes(mode) ? mode : 'd_rsnh';
+  const valid = ['d_all', 'w_rsnh', 'w_rsnhp'];
+  STATE.rsnhFilter = valid.includes(mode) ? mode : 'd_all';
   renderScr();
 }
 function resolveTickerRow(symRaw, secId) {
@@ -4013,9 +4013,8 @@ function getScrRows() {
       if (pfMode === 'pass12' && !r.passed_12_rules) continue;
       if (pfMode === 'zone' && (distBp == null || distBp < -5 || distBp > 2)) continue;
       if (pfMode === 'rsnh') {
-        const rf = STATE.scrPool === 'rsnh' ? (STATE.rsnhFilter || 'd_rsnh') : 'd_rsnh';
-        if (rf === 'd_rsnh' && dot !== 'RSNH') continue;
-        if (rf === 'd_rsnhbp' && dot !== 'RSNHBP') continue;
+        const rf = STATE.scrPool === 'rsnh' ? (STATE.rsnhFilter || 'd_all') : 'd_all';
+        if (rf === 'd_all' && !hasD) continue;
         if (rf === 'w_rsnh' && wDot !== 'WRSNH') continue;
         if (rf === 'w_rsnhp' && wDot !== 'WRSNHBP') continue;
       }
@@ -4296,19 +4295,18 @@ function renderScr() {
   const wlSet = getCustomWlSet();
   const wlTotal = wlSet.size;
   const isRsnh = STATE.scrPool === 'rsnh';
-  let rsnhDNhCnt = 0, rsnhDBpCnt = 0, rsnhWNhCnt = 0, rsnhWBpCnt = 0;
+  let rsnhDailyCnt = 0, rsnhWNhCnt = 0, rsnhWBpCnt = 0;
   ((STATE.poolData && STATE.poolData.candidates) || []).forEach(r => {
     const sym = r.symbol || r.ticker || '';
     if (!sym) return;
     const dot = (typeof r.rs_dot_label === 'string' && r.rs_dot_label.trim() !== '') ? r.rs_dot_label.trim().toUpperCase() : getChartLatestRsDot(sym, r.rs_dot_label);
     const wDot = getChartLatestWeeklyRsDot(sym, r.rs_dot_weekly);
-    if (dot === 'RSNH') rsnhDNhCnt++;
-    if (dot === 'RSNHBP') rsnhDBpCnt++;
+    if (dot === 'RSNH' || dot === 'RSNHBP') rsnhDailyCnt++;
     if (wDot === 'WRSNH') rsnhWNhCnt++;
     if (wDot === 'WRSNHBP') rsnhWBpCnt++;
   });
-  const rsnhCountMap = { d_rsnh: rsnhDNhCnt, d_rsnhbp: rsnhDBpCnt, w_rsnh: rsnhWNhCnt, w_rsnhp: rsnhWBpCnt };
-  const rsnhCount = rsnhCountMap[STATE.rsnhFilter] != null ? rsnhCountMap[STATE.rsnhFilter] : rsnhDNhCnt;
+  const rsnhCountMap = { d_all: rsnhDailyCnt, w_rsnh: rsnhWNhCnt, w_rsnhp: rsnhWBpCnt };
+  const rsnhCount = rsnhCountMap[STATE.rsnhFilter] != null ? rsnhCountMap[STATE.rsnhFilter] : rsnhDailyCnt;
   const tmlA = isTml ? rows.filter(x => x.tmlGroup === 'A' || x.tmlGroup === 'A-') : [];
   const tmlB = isTml ? rows.filter(x => x.tmlGroup !== 'A' && x.tmlGroup !== 'A-') : [];
   const go = (isTml || isCustomWl) ? rows : (STATE.scrPool === 'pos' ? rows.filter(x => !x.isPending) : rows.filter(x => inZone(x.dist)));
@@ -4417,8 +4415,7 @@ function renderScr() {
           </div>` : ''}
           ${isRsnh ? `<div class="pool-bar">
             <div class="pool-pills" style="width:100%;justify-content:space-between;">
-              <button type="button" class="pool-pill ${STATE.rsnhFilter==='d_rsnh'?'active':''}" onclick="setRsnhFilter('d_rsnh')">D_RSNH ${rsnhDNhCnt}</button>
-              <button type="button" class="pool-pill ${STATE.rsnhFilter==='d_rsnhbp'?'active':''}" onclick="setRsnhFilter('d_rsnhbp')">D_RSNHBP ${rsnhDBpCnt}</button>
+              <button type="button" class="pool-pill ${STATE.rsnhFilter==='d_all'?'active':''}" onclick="setRsnhFilter('d_all')">D_RSNH&amp;BP ${rsnhDailyCnt}</button>
               <button type="button" class="pool-pill ${STATE.rsnhFilter==='w_rsnh'?'active':''}" onclick="setRsnhFilter('w_rsnh')">W_RSNH ${rsnhWNhCnt}</button>
               <button type="button" class="pool-pill ${STATE.rsnhFilter==='w_rsnhp'?'active':''}" onclick="setRsnhFilter('w_rsnhp')">W_RSNHP ${rsnhWBpCnt}</button>
             </div>
@@ -5657,44 +5654,6 @@ function computeAtrPct(bars) {
   const lc = bars[bars.length-1].close;
   return lc ? (sum / 14 / lc * 100) : null;
 }
-function mount52wStarOverlay(chart, series, hostEl, fullArr, isWk, minTime) {
-  if (!chart || !series || !hostEl || !Array.isArray(fullArr) || fullArr.length < 5) return;
-  const wrap = hostEl.parentElement || hostEl;
-  wrap.querySelectorAll('.hi52w-star-ov').forEach(n => n.remove());
-  const lookback = isWk ? 52 : 252;
-  const start = Math.max(0, fullArr.length - lookback);
-  let bestIdx = -1, bestHi = -Infinity;
-  for (let i = start; i < fullArr.length; i++) {
-    const hi = Number(fullArr[i].high);
-    if (isFinite(hi) && hi >= bestHi) { bestHi = hi; bestIdx = i; }
-  }
-  if (bestIdx < 0) return;
-  const bestTime = fullArr[bestIdx].time;
-  if (minTime && bestTime < minTime) return;
-  const ov = document.createElement('div');
-  ov.className = 'hi52w-star-ov';
-  ov.style.cssText = 'position:absolute;pointer-events:none;z-index:6;width:8px;height:8px;transform:translate(-50%,-100%);display:none;';
-  ov.innerHTML = '<svg viewBox="0 0 24 24" width="8" height="8" aria-hidden="true"><path fill="#ef4444" d="M12 1L13.3 7L17.5 2.5L15.7 8.3L21.5 6.5L17 10.7L23 12L17 13.3L21.5 17.5L15.7 15.7L17.5 21.5L13.3 17L12 23L10.7 17L6.5 21.5L8.3 15.7L2.5 17.5L7 13.3L1 12L7 10.7L2.5 6.5L8.3 8.3L6.5 2.5L10.7 7Z"/></svg>';
-  wrap.appendChild(ov);
-  const pos = () => {
-    try {
-      const x = chart.timeScale().timeToCoordinate(bestTime);
-      const y = series.priceToCoordinate(bestHi);
-      const maxW = (hostEl.clientWidth || wrap.clientWidth || 320) - 62;
-      if (x == null || y == null || x < 4 || x > maxW || y < 12) {
-        ov.style.display = 'none';
-        return;
-      }
-      ov.style.left = Math.round(x) + 'px';
-      ov.style.top = Math.round(y - 4) + 'px';
-      ov.style.display = 'block';
-    } catch (_) { ov.style.display = 'none'; }
-  };
-  pos();
-  setTimeout(pos, 60);
-  setTimeout(pos, 220);
-  try { chart.timeScale().subscribeVisibleLogicalRangeChange(pos); } catch (_) {}
-}
 function resampleWeekly(bars) {
   const map = new Map();
   bars.forEach(b => {
@@ -6134,7 +6093,6 @@ function mountTv() {
           priceLineVisible:true, priceLineWidth:1, priceLineStyle:LWC.LineStyle.Dotted, lastValueVisible:true,
         });
         wCs.setData(wkBars.map(b => ({ time:b.time, open:b.open, high:b.high, low:b.low, close:b.close })));
-        mount52wStarOverlay(tvWkChart, wCs, wkEl, wkBars, true);
         const bpLinePxWk = (STATE.scrPool === 'pos' && !x.isPending && x.entry > 0) ? x.entry : x.pivot;
         const wkBpLbl = (STATE.scrPool === 'pos' && !x.isPending) ? '均價' : (x.isPending ? '買入' : '買點');
         const wkSlLbl = STATE.scrPool === 'pos' ? 'SL' : (x.pivot > 0 ? ((x.sl/x.pivot - 1)*100).toFixed(1)+'%' : 'SL');
@@ -6348,7 +6306,6 @@ function mountTv() {
     priceLineVisible:true, priceLineWidth:1, priceLineStyle:LWC.LineStyle.Dotted, lastValueVisible:true,
   });
   cs.setData(viewBars.map(b => ({ time:b.time, open:b.open, high:b.high, low:b.low, close:b.close })));
-  mount52wStarOverlay(tvChart, cs, el, viewBars, isWeekly);
   STATE._liveSeries = { sym: x.sym, isWeekly, cs, vs: null, volBadge, lastVm: 0, lastBar, lastTime: lastBar ? lastBar.time : '', lastKey: '', hovering: false, prevClose: viewBars.length >= 2 ? viewBars[viewBars.length - 2].close : (lastBar ? lastBar.open : 0), setHud, atrPct };
   const bpLinePx = (STATE.scrPool === 'pos' && !x.isPending && x.entry > 0) ? x.entry : x.pivot;
   if (bpLinePx > 0) {
@@ -6968,7 +6925,7 @@ function buildMomoCardHtml() {
           <tr>
             <th>ETF</th>
             <th class="momo-desktop-only" style="text-align:left;">族群名稱</th>
-            <th class="momo-mobile-only" style="white-space:nowrap;font-size:9.5px;letter-spacing:-0.03em;"><span style="color:#34d399;">長</span>120/60/30d<span style="color:var(--dim);opacity:.55;margin:0 2px;">|</span><span style="color:#60a5fa;">短</span>20/10/5d</th>
+            <th class="momo-mobile-only" style="white-space:nowrap;"><span style="color:#34d399;">長</span>120/60/30d<span style="color:var(--dim);opacity:.55;margin:0 2px;">|</span><span style="color:#60a5fa;">短</span>20/10/5d</th>
             <th class="momo-desktop-only momo-win">120d</th>
             <th class="momo-desktop-only momo-win">60d</th>
             <th class="momo-desktop-only momo-win">30d</th>
@@ -9886,8 +9843,6 @@ function renderMomoChart(sym) {
   _momoTvChart = chart;
   const candles = chart.addCandlestickSeries({ upColor: '#22c55e', downColor: '#ef4444', borderVisible: false, wickUpColor: '#22c55e', wickDownColor: '#ef4444' });
   candles.setData(viewBars.map(b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close })));
-  const mHiBase = isWeekly ? viewBars : allBars;
-  mount52wStarOverlay(chart, candles, el, mHiBase, isWeekly, viewBars.length ? viewBars[0].time : '');
   if (lvl && lvl.bp > 0) {
     candles.createPriceLine({ price: lvl.bp, color: '#f8fafc', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: '' });
   }
