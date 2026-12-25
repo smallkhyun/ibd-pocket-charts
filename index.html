@@ -1758,7 +1758,7 @@
 .ft97-title { font-size:14px; font-weight:700; display:flex; align-items:center; gap:6px; }
 .ft97-cov { font-size:11px; color:var(--dim, #94a3b8); }
 .ft97-cov-bar { height:5px; background:rgba(148,163,184,.16); border-radius:999px; overflow:hidden; margin-bottom:9px; }
-.ft97-cov-fill { height:100%; background:#3fb950; }
+.ft97-cov-fill { height:100%; background:#6ed6a6; }
 .ft97-tabs { display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px; align-items:center; }
 .ft97-tab { background:rgba(148,163,184,.1); color:inherit; border:1px solid rgba(148,163,184,.25); border-radius:999px; padding:4px 9px; font-size:11px; cursor:pointer; white-space:nowrap; }
 .ft97-tab.active { background:#e6edf3; color:#0d1117; border-color:#e6edf3; font-weight:700; }
@@ -7741,10 +7741,10 @@ function buildFineThemeCardHtml() {
           </div>
           <div class="ft97-sub">${t.cat} · ${t.n} 檔 · S2 ${t.s2Pct}% · Heat ${t.heat.toFixed(0)}</div>
           <div class="ft97-stbar">
-            <div style="width:${t.s1}%;background:#58a6ff"></div>
-            <div style="width:${t.s2}%;background:#3fb950"></div>
-            <div style="width:${t.s3}%;background:#d29922"></div>
-            <div style="width:${t.s4}%;background:#f85149"></div>
+            <div style="width:${t.s1}%;background:#9bb1da"></div>
+            <div style="width:${t.s2}%;background:#6ed6a6"></div>
+            <div style="width:${t.s3}%;background:#e8bc72"></div>
+            <div style="width:${t.s4}%;background:#e87c86"></div>
           </div>
         </div>
         <div class="ft97-metrics">
@@ -7787,10 +7787,10 @@ function buildFineThemeCardHtml() {
             </div>
             <div class="ft97-sub">${catsFiltered.length} 細類 · ${g.n} 檔 · S2 ${g.s2Pct}% · Heat ${g.heat.toFixed(0)}</div>
             <div class="ft97-stbar">
-              <div style="width:${g.s1}%;background:#58a6ff"></div>
-              <div style="width:${g.s2}%;background:#3fb950"></div>
-              <div style="width:${g.s3}%;background:#d29922"></div>
-              <div style="width:${g.s4}%;background:#f85149"></div>
+              <div style="width:${g.s1}%;background:#9bb1da"></div>
+              <div style="width:${g.s2}%;background:#6ed6a6"></div>
+              <div style="width:${g.s3}%;background:#e8bc72"></div>
+              <div style="width:${g.s4}%;background:#e87c86"></div>
             </div>
           </div>
           <div class="ft97-metrics">
@@ -7849,7 +7849,7 @@ function buildFineThemeCardHtml() {
       <span><b style="color:#93c5fd">60–74</b> 偏強</span>
       <span><b style="color:#cbd5e1">45–59</b> 中</span>
       <span><b style="color:#ff6b81">&lt;45</b> 弱</span>
-      <span>Δ = 1M RS − 綜合 RS</span>
+      <span>Δ = 1M RS − 綜合 RS</span><span style="display:inline-flex;align-items:center;gap:4px;"><i style="width:7px;height:7px;border-radius:50%;background:#9bb1da;display:inline-block"></i>S1</span><span style="display:inline-flex;align-items:center;gap:4px;"><i style="width:7px;height:7px;border-radius:50%;background:#6ed6a6;display:inline-block"></i>S2</span><span style="display:inline-flex;align-items:center;gap:4px;"><i style="width:7px;height:7px;border-radius:50%;background:#e8bc72;display:inline-block"></i>S3</span><span style="display:inline-flex;align-items:center;gap:4px;"><i style="width:7px;height:7px;border-radius:50%;background:#e87c86;display:inline-block"></i>S4</span>
     </div>
   </div>`;
 }
