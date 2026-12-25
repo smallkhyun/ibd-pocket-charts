@@ -1844,7 +1844,7 @@ const STATE = {
   repSort: { col: 'date', dir: -1 },
   rulQ: '',
   snap: null, orders: null, wc: null, trades: [], rules: null, breadth: null, exposureCoach: null, fund: {},
-  poolData: null, poolQuery: '', poolFilter: 'all', scrRsMode: 'rs1m', sparkMode: (function(){ try { const m = localStorage.getItem('pm_spark_mode'); return (m === '1M' || m === '1D') ? m : '2M'; } catch(_) { return '2M'; } })(),
+  poolData: null, fintasticCatMap: {}, poolQuery: '', poolFilter: 'all', scrRsMode: 'rs1m', sparkMode: (function(){ try { const m = localStorage.getItem('pm_spark_mode'); return (m === '1M' || m === '1D') ? m : '2M'; } catch(_) { return '2M'; } })(),
   poolCharts: {}, poolShardsLoaded: {}, poolShardsPending: {},
   customWl: null, customWlRemote: null, actOpenSym: '', liveExt: {}, liveIntraday: {},
   basePortfolio: null, liveQuotes: {}, intradayFills: {},
@@ -3355,21 +3355,34 @@ const SYM_IND_ZH = {
   VRSK:'風險數據', VRSN:'網域服務', WING:'連鎖餐飲', WTW:'保險經紀', WWD:'航太控制', XEL:'公用電力', XSW:'軟體ETF', ZS:'雲端資安',
 };
 const _GENERIC_SEC = new Set(['', 'Watchlist', 'ExternalList', 'Other', 'Holding', 'Order', '成長領袖', '美股成長']);
+const _GICS_BROAD_EN = new Set(['Information Technology', 'Technology', 'Health Care', 'Healthcare', 'Financials', 'Financial', 'Industrials', 'Industrial', 'Consumer Discretionary', 'Consumer Cyclical', 'Consumer Staples', 'Consumer Defensive', 'Communication Services', 'Energy', 'Materials', 'Basic Materials', 'Utilities', 'Real Estate', 'REITs']);
+const _GICS_BROAD_ZH = new Set(['科技軟體', '生技醫療', '金融服務', '工業製造', '非必消費', '必需消費', '通訊服務', '能源產業', '原物料業', '公用事業', '房地產業', '不動產託']);
 function lookupZhInd4(sym, rawSecOrTheme) {
   const u = String(sym || '').toUpperCase().trim();
   const wc = STATE.wc || {};
   const hit = (wc.t1 || []).find(r => r.ticker === u) || (wc.ibd_2w || []).find(r => r.ticker === u);
   if (hit && (hit.sector || hit.company)) {
     const s = String(hit.sector || hit.company).replace(/\s+/g, '');
-    if (/[\u4e00-\u9fff]/.test(s) && !_GENERIC_SEC.has(s)) return s.slice(0, 4);
+    if (/[\u4e00-\u9fff]/.test(s) && !_GENERIC_SEC.has(s) && !_GICS_BROAD_ZH.has(s)) return s.slice(0, 4);
+  }
+  if (u && SYM_IND_ZH[u]) return SYM_IND_ZH[u];
+  const ftCat = u && STATE.fintasticCatMap ? STATE.fintasticCatMap[u] : '';
+  if (ftCat && !_GENERIC_SEC.has(ftCat)) {
+    if (POOL_SEC_ZH[ftCat]) return POOL_SEC_ZH[ftCat];
+    const zh = String(ftCat).replace(/\s+/g, '');
+    if (/[\u4e00-\u9fff]/.test(zh) && !_GICS_BROAD_ZH.has(zh)) return zh.slice(0, 4);
   }
   const raw = String(rawSecOrTheme || '').trim();
+  if (raw && !_GENERIC_SEC.has(raw) && !_GICS_BROAD_EN.has(raw) && !_GICS_BROAD_ZH.has(raw)) {
+    if (POOL_SEC_ZH[raw]) return POOL_SEC_ZH[raw];
+    const zh = raw.replace(/\s+/g, '');
+    if (/[\u4e00-\u9fff]/.test(zh)) return zh.slice(0, 4);
+  }
   if (raw && !_GENERIC_SEC.has(raw)) {
     if (POOL_SEC_ZH[raw]) return POOL_SEC_ZH[raw];
     const zh = raw.replace(/\s+/g, '');
     if (/[\u4e00-\u9fff]/.test(zh)) return zh.slice(0, 4);
   }
-  if (u && SYM_IND_ZH[u]) return SYM_IND_ZH[u];
   const pd = STATE.poolData && Array.isArray(STATE.poolData.candidates) ? STATE.poolData.candidates.find(r => r.symbol === u) : null;
   if (pd && pd.sector && !_GENERIC_SEC.has(pd.sector)) {
     if (POOL_SEC_ZH[pd.sector]) return POOL_SEC_ZH[pd.sector];
@@ -9534,7 +9547,7 @@ async function boot() {
   // Stage 1.5: start watchlist_charts.json AFTER Stage 1 has painted (with retry for 4G/mobile)
   reloadWatchlistCharts();
   // Stage 2: start heavy JSONs & cloud watchlist strictly AFTER Stage 1 has painted
-  const [trades, rules, breadth, exposureCoach, journalDaily, momoRank, eventCal, tmlChartsObj, poolData, fundObj, ibdListsObj, wlRemote] = await Promise.all([
+  const [trades, rules, breadth, exposureCoach, journalDaily, momoRank, eventCal, tmlChartsObj, poolData, fintasticPool, fundObj, ibdListsObj, wlRemote] = await Promise.all([
     fetchJsonl('data/trades.jsonl'),
     fetchJson('data/rules_chapters.json', { chapters:[] }),
     fetchJson('data/market_breadth.json', null),
@@ -9544,6 +9557,7 @@ async function boot() {
     fetchJson('data/event_calendar.json', null),
     fetchJson('data/tml_charts.json', { charts:{} }),
     fetchJson('data/candidates_today.json', { candidates:[] }),
+    fetchJson('data/fintastic_pool.json', null),
     fetchJson('data/fundamentals.json', { tickers:{} }),
     fetchJson('data/ibd_lists.json', null),
     fetchWlCloud(),
@@ -9558,6 +9572,15 @@ async function boot() {
       applyPos2ColsRemote(STATE.customWlRemote.pos2Cols, false);
     }
   }
+  const _ftMap = {};
+  if (fintasticPool && Array.isArray(fintasticPool.items)) {
+    for (const it of fintasticPool.items) {
+      const sym = String((it && (it.symbol || it.ticker)) || '').toUpperCase().trim();
+      const cat = String((it && it.category) || '').trim();
+      if (sym && cat) _ftMap[sym] = cat;
+    }
+  }
+  STATE.fintasticCatMap = _ftMap;
   STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.exposureCoach = exposureCoach || null; STATE.journalDaily = journalDaily || {};
   STATE.momoRank = momoRank; STATE.eventCal = eventCal; STATE.tmlCharts = (tmlChartsObj && tmlChartsObj.charts) || {};
   STATE.poolData = poolData; STATE.fund = (fundObj && fundObj.tickers) || {}; STATE.ibdLists = ibdListsObj || null;
