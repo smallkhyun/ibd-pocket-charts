@@ -4661,8 +4661,7 @@ function renderScr() {
   });
   const rsnhCountMap = { d_all: rsnhDailyCnt, w_rsnh: rsnhWNhCnt, w_rsnhp: rsnhWBpCnt };
   const rsnhCount = rsnhCountMap[STATE.rsnhFilter] != null ? rsnhCountMap[STATE.rsnhFilter] : rsnhDailyCnt;
-  const tmlA = isTml ? rows.filter(x => x.tmlGroup === 'A' || x.tmlGroup === 'A-') : [];
-  const tmlB = isTml ? rows.filter(x => x.tmlGroup !== 'A' && x.tmlGroup !== 'A-') : [];
+
   const go = (isTml || isCustomWl) ? rows : (STATE.scrPool === 'pos' ? rows.filter(x => !x.isPending) : rows.filter(x => inZone(x.dist)));
   const wait = (isTml || isCustomWl) ? [] : (STATE.scrPool === 'pos' ? rows.filter(x => x.isPending) : rows.filter(x => !inZone(x.dist)));
   const rsDotHtml = (sym, explicitDot, explicitWkDot) => {
@@ -4856,13 +4855,10 @@ function renderScr() {
                 }).join('');
               }
               if (isTml) {
-                const aList = hasSort ? sortScrRows(tmlA) : tmlA;
-                const bList = hasSort ? sortScrRows(tmlB) : tmlB;
+                const list = hasSort ? sortScrRows(rows) : rows;
                 return sortBanner + `
-                  <div class="grp-bar go"><span>A 組（盈餘成長）</span><span>${aList.length} 檔</span></div>
-                  ${aList.length ? aList.map(rowHtml).join('') : '<div style="padding:14px;text-align:center;color:var(--dim);font-size:12.5px;">目前無符合名單</div>'}
-                  <div class="grp-bar wait" style="color:#c084fc;"><span>B 組（營收／新 IPO）</span><span>${bList.length} 檔</span></div>
-                  ${bList.length ? bList.map(rowHtml).join('') : '<div style="padding:14px;text-align:center;color:var(--dim);font-size:12.5px;">目前無符合名單</div>'}
+                  <div class="grp-bar go"><span>IBD 50 前 20</span><span>${list.length} 檔</span></div>
+                  ${list.length ? list.map(rowHtml).join('') : '<div style="padding:14px;text-align:center;color:var(--dim);font-size:12.5px;">目前無符合名單</div>'}
                 `;
               }
               const goList = hasSort ? sortScrRows(go) : (STATE.scrPool === 'pos' ? go : sortByDistDesc(go));
