@@ -69,7 +69,7 @@
         "BUG"
       ],
       "group_key": "cybersecurity",
-      "name_zh": "網路資安",
+      "name_zh": "資安防禦",
       "name_en": "Cybersecurity",
       "raw_group": "Cybersecurity",
       "lamps": [
@@ -206,8 +206,8 @@
     {
       "ticker": "ARKK",
       "alt_tickers": [],
-      "group_key": "ark innovation",
-      "name_zh": "ARK Innovation",
+      "group_key": "ark_innov",
+      "name_zh": "創新科技",
       "name_en": "ARK Innovation",
       "raw_group": "ARK Innovation",
       "lamps": [
@@ -275,8 +275,8 @@
     {
       "ticker": "FDN",
       "alt_tickers": [],
-      "group_key": "us internet giants",
-      "name_zh": "US Internet Giants",
+      "group_key": "us_internet",
+      "name_zh": "網路巨頭",
       "name_en": "US Internet Giants",
       "raw_group": "US Internet Giants",
       "lamps": [
@@ -321,8 +321,8 @@
     {
       "ticker": "XRPI",
       "alt_tickers": [],
-      "group_key": "xrp spot",
-      "name_zh": "XRP Spot",
+      "group_key": "xrp",
+      "name_zh": "瑞波現貨",
       "name_en": "XRP Spot",
       "raw_group": "XRP Spot",
       "lamps": [
@@ -344,8 +344,8 @@
     {
       "ticker": "SOLZ",
       "alt_tickers": [],
-      "group_key": "solana spot",
-      "name_zh": "Solana Spot",
+      "group_key": "solana",
+      "name_zh": "索拉納幣",
       "name_en": "Solana Spot",
       "raw_group": "Solana Spot",
       "lamps": [
@@ -369,8 +369,8 @@
       "alt_tickers": [
         "GBTC"
       ],
-      "group_key": "bitcoin spot",
-      "name_zh": "Bitcoin Spot",
+      "group_key": "btc",
+      "name_zh": "比特現貨",
       "name_en": "Bitcoin Spot",
       "raw_group": "Bitcoin Spot",
       "lamps": [
@@ -392,8 +392,8 @@
     {
       "ticker": "ETHA",
       "alt_tickers": [],
-      "group_key": "ether spot",
-      "name_zh": "Ether Spot",
+      "group_key": "eth",
+      "name_zh": "以太現貨",
       "name_en": "Ether Spot",
       "raw_group": "Ether Spot",
       "lamps": [
@@ -415,9 +415,9 @@
     {
       "ticker": "BITW",
       "alt_tickers": [],
-      "group_key": "crypto index (top 10 cryptocurrencies)",
-      "name_zh": "Crypto Index (Top 10 Cryptocurrencies)",
-      "name_en": "Crypto Index (Top 10 Cryptocurrencies)",
+      "group_key": "crypto_idx",
+      "name_zh": "加密指數",
+      "name_en": "Crypto Index",
       "raw_group": "Crypto Index (Top 10 Cryptocurrencies)",
       "lamps": [
         false,
@@ -438,8 +438,8 @@
     {
       "ticker": "ARKF",
       "alt_tickers": [],
-      "group_key": "ark fintech",
-      "name_zh": "ARK Fintech",
+      "group_key": "fintech",
+      "name_zh": "金融科技",
       "name_en": "ARK Fintech",
       "raw_group": "ARK Fintech",
       "lamps": [
@@ -461,8 +461,8 @@
     {
       "ticker": "XME",
       "alt_tickers": [],
-      "group_key": "metals & mining",
-      "name_zh": "Metals & Mining",
+      "group_key": "metals_mining",
+      "name_zh": "金屬礦業",
       "name_en": "Metals & Mining",
       "raw_group": "Metals & Mining",
       "lamps": [
@@ -484,8 +484,8 @@
     {
       "ticker": "XES",
       "alt_tickers": [],
-      "group_key": "oil & gas equipment & services",
-      "name_zh": "Oil & Gas Equipment & Services",
+      "group_key": "oil_gas_svc",
+      "name_zh": "油氣服務",
       "name_en": "Oil & Gas Equipment & Services",
       "raw_group": "Oil & Gas Equipment & Services",
       "lamps": [
@@ -507,8 +507,8 @@
     {
       "ticker": "WOOD",
       "alt_tickers": [],
-      "group_key": "timber & lumber",
-      "name_zh": "Timber & Lumber",
+      "group_key": "timber",
+      "name_zh": "林業木材",
       "name_en": "Timber & Lumber",
       "raw_group": "Timber & Lumber",
       "lamps": [
@@ -530,8 +530,8 @@
     {
       "ticker": "ROBO",
       "alt_tickers": [],
-      "group_key": "robotics & automation",
-      "name_zh": "Robotics & Automation",
+      "group_key": "robotics",
+      "name_zh": "機器自動",
       "name_en": "Robotics & Automation",
       "raw_group": "Robotics & Automation",
       "lamps": [
@@ -554,7 +554,7 @@
       "ticker": "PLTM",
       "alt_tickers": [],
       "group_key": "platinum",
-      "name_zh": "Platinum",
+      "name_zh": "鉑金貴金",
       "name_en": "Platinum",
       "raw_group": "Platinum",
       "lamps": [
@@ -576,8 +576,8 @@
     {
       "ticker": "FXI",
       "alt_tickers": [],
-      "group_key": "china large-caps",
-      "name_zh": "China Large-Caps",
+      "group_key": "china_lc",
+      "name_zh": "中國大型",
       "name_en": "China Large-Caps",
       "raw_group": "China Large-Caps",
       "lamps": [
@@ -600,7 +600,7 @@
       "ticker": "BLOK",
       "alt_tickers": [],
       "group_key": "blockchain",
-      "name_zh": "Blockchain",
+      "name_zh": "區塊鏈業",
       "name_en": "Blockchain",
       "raw_group": "Blockchain",
       "lamps": [
@@ -714,8 +714,8 @@
     {
       "ticker": "PEJ",
       "alt_tickers": [],
-      "group_key": "leisure & travel",
-      "name_zh": "Leisure & Travel",
+      "group_key": "leisure_travel",
+      "name_zh": "休閒旅遊",
       "name_en": "Leisure & Travel",
       "raw_group": "Leisure & Travel",
       "lamps": [
@@ -810,8 +810,8 @@
     {
       "ticker": "GENZ",
       "alt_tickers": [],
-      "group_key": "global gaming & casinos",
-      "name_zh": "Global Gaming & Casinos",
+      "group_key": "gaming_casino",
+      "name_zh": "全球博弈",
       "name_en": "Global Gaming & Casinos",
       "raw_group": "Global Gaming & Casinos",
       "lamps": [
@@ -856,8 +856,8 @@
     {
       "ticker": "BOAT",
       "alt_tickers": [],
-      "group_key": "global shipping",
-      "name_zh": "Global Shipping",
+      "group_key": "shipping",
+      "name_zh": "全球航運",
       "name_en": "Global Shipping",
       "raw_group": "Global Shipping",
       "lamps": [

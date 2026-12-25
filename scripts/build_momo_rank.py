@@ -27,7 +27,7 @@ WINDOWS = ("120d", "60d", "30d", "20d", "10d", "5d")
 
 # (normalized_group_key, Traditional Chinese name, English name)
 GROUP_META: dict[str, tuple[str, str, str]] = {
-    "cybersecurity": ("cybersecurity", "網路資安", "Cybersecurity"),
+    "cybersecurity": ("cybersecurity", "資安防禦", "Cybersecurity"),
     "digital infrastructure & data centers": ("datacenter", "數位基建與資料中心", "Digital Infrastructure & Data Centers"),
     "telecommunications services": ("telecom", "電信服務", "Telecom Services"),
     "telecom": ("telecom", "電信服務", "Telecom"),
@@ -62,6 +62,24 @@ GROUP_META: dict[str, tuple[str, str, str]] = {
     "pre-ipo & private unicorn equity": ("unicorn", "未上市獨角獸", "Pre-IPO / Unicorns"),
     "ark internet & next-gen tech": ("internet_tech", "網路與次世代科技", "Internet & Next-Gen Tech"),
     "social media": ("social_media", "社群媒體", "Social Media"),
+    "ark innovation": ("ark_innov", "創新科技", "ARK Innovation"),
+    "us internet giants": ("us_internet", "網路巨頭", "US Internet Giants"),
+    "xrp spot": ("xrp", "瑞波現貨", "XRP Spot"),
+    "solana spot": ("solana", "索拉納幣", "Solana Spot"),
+    "bitcoin spot": ("btc", "比特現貨", "Bitcoin Spot"),
+    "ether spot": ("eth", "以太現貨", "Ether Spot"),
+    "crypto index (top 10 cryptocurrencies)": ("crypto_idx", "加密指數", "Crypto Index"),
+    "ark fintech": ("fintech", "金融科技", "ARK Fintech"),
+    "metals & mining": ("metals_mining", "金屬礦業", "Metals & Mining"),
+    "oil & gas equipment & services": ("oil_gas_svc", "油氣服務", "Oil & Gas Equipment & Services"),
+    "timber & lumber": ("timber", "林業木材", "Timber & Lumber"),
+    "robotics & automation": ("robotics", "機器自動", "Robotics & Automation"),
+    "platinum": ("platinum", "鉑金貴金", "Platinum"),
+    "china large-caps": ("china_lc", "中國大型", "China Large-Caps"),
+    "blockchain": ("blockchain", "區塊鏈業", "Blockchain"),
+    "leisure & travel": ("leisure_travel", "休閒旅遊", "Leisure & Travel"),
+    "global gaming & casinos": ("gaming_casino", "全球博弈", "Global Gaming & Casinos"),
+    "global shipping": ("shipping", "全球航運", "Global Shipping"),
 }
 
 
