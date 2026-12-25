@@ -811,11 +811,11 @@ def main() -> None:
     syms = [x["ticker"] for x in pool]
     as_of = ""
 
-    # Load/download benchmark ^GSPC for RS proxy (reuse 14mo adj=True Bar Store)
+    # Load/download benchmark ^GSPC for RS proxy (split-adjusted only, matching build_watchlist_charts.py & IBD/TradingView)
     bench_close: dict[str, float] = {}
     try:
         from scripts.bar_store import fetch_yf_close_series
-        bench_close = fetch_yf_close_series(yf, "^GSPC", period="14mo", auto_adjust=True)
+        bench_close = fetch_yf_close_series(yf, "^GSPC", period="14mo", auto_adjust=False)
     except Exception as exc:
         print(f"WARN bench ^GSPC: {exc}")
 
@@ -825,7 +825,7 @@ def main() -> None:
     for start in range(0, len(syms), BATCH_SIZE):
         batch = syms[start : start + BATCH_SIZE]
         try:
-            df = yf.download(batch, period="14mo", interval="1d", auto_adjust=True, group_by="ticker", threads=True, progress=False)
+            df = yf.download(batch, period="14mo", interval="1d", auto_adjust=False, group_by="ticker", threads=True, progress=False)
         except Exception as exc:
             print(f"WARN batch {start}: {exc}")
             continue
