@@ -1806,8 +1806,7 @@ const BUILD_REV = '543-ord-gate-sl-and-wc-retry';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
-  rsnhFilter: 'daily',
-  rsnhWeeklySub: 'w_rsnh',
+  rsnhFilter: 'd_rsnh',
   scrSortKey: '',
   scrSortDir: 0,
   selTk: 'VCEL',
@@ -3526,11 +3525,8 @@ function renderRsDotA(dailyDot) {
   return '';
 }
 function setRsnhFilter(mode) {
-  STATE.rsnhFilter = mode === 'weekly' ? 'weekly' : 'daily';
-  renderScr();
-}
-function setRsnhWeeklySub(sub) {
-  STATE.rsnhWeeklySub = sub === 'w_rsnhp' ? 'w_rsnhp' : 'w_rsnh';
+  const valid = ['d_rsnh', 'd_rsnhbp', 'w_rsnh', 'w_rsnhp'];
+  STATE.rsnhFilter = valid.includes(mode) ? mode : 'd_rsnh';
   renderScr();
 }
 function resolveTickerRow(symRaw, secId) {
@@ -4017,13 +4013,11 @@ function getScrRows() {
       if (pfMode === 'pass12' && !r.passed_12_rules) continue;
       if (pfMode === 'zone' && (distBp == null || distBp < -5 || distBp > 2)) continue;
       if (pfMode === 'rsnh') {
-        const rf = STATE.scrPool === 'rsnh' ? (STATE.rsnhFilter === 'weekly' ? 'weekly' : 'daily') : 'daily';
-        if (rf === 'daily' && !hasD) continue;
-        if (rf === 'weekly') {
-          const wSub = STATE.rsnhWeeklySub === 'w_rsnhp' ? 'w_rsnhp' : 'w_rsnh';
-          if (wSub === 'w_rsnh' && wDot !== 'WRSNH') continue;
-          if (wSub === 'w_rsnhp' && wDot !== 'WRSNHBP') continue;
-        }
+        const rf = STATE.scrPool === 'rsnh' ? (STATE.rsnhFilter || 'd_rsnh') : 'd_rsnh';
+        if (rf === 'd_rsnh' && dot !== 'RSNH') continue;
+        if (rf === 'd_rsnhbp' && dot !== 'RSNHBP') continue;
+        if (rf === 'w_rsnh' && wDot !== 'WRSNH') continue;
+        if (rf === 'w_rsnhp' && wDot !== 'WRSNHBP') continue;
       }
       if (pfMode === 'mm_tight' && !(r.mm_pass && Number(r.avg_vol_50d_m || 0) >= 0.5 && Number(r.avg_dvol_50d_m || 0) >= 25 && (r.mm_tight_pass === true || (r.atr_compress_5_21 != null && Number(r.atr_compress_5_21) <= 0.8)))) continue;
       if (pfMode === 'vcp' && !r.vcp_pass) continue;
@@ -4302,18 +4296,19 @@ function renderScr() {
   const wlSet = getCustomWlSet();
   const wlTotal = wlSet.size;
   const isRsnh = STATE.scrPool === 'rsnh';
-  let rsnhDailyCnt = 0, rsnhWeeklyNhCnt = 0, rsnhWeeklyBpCnt = 0;
+  let rsnhDNhCnt = 0, rsnhDBpCnt = 0, rsnhWNhCnt = 0, rsnhWBpCnt = 0;
   ((STATE.poolData && STATE.poolData.candidates) || []).forEach(r => {
     const sym = r.symbol || r.ticker || '';
     if (!sym) return;
     const dot = (typeof r.rs_dot_label === 'string' && r.rs_dot_label.trim() !== '') ? r.rs_dot_label.trim().toUpperCase() : getChartLatestRsDot(sym, r.rs_dot_label);
     const wDot = getChartLatestWeeklyRsDot(sym, r.rs_dot_weekly);
-    if (dot === 'RSNHBP' || dot === 'RSNH') rsnhDailyCnt++;
-    if (wDot === 'WRSNH') rsnhWeeklyNhCnt++;
-    if (wDot === 'WRSNHBP') rsnhWeeklyBpCnt++;
+    if (dot === 'RSNH') rsnhDNhCnt++;
+    if (dot === 'RSNHBP') rsnhDBpCnt++;
+    if (wDot === 'WRSNH') rsnhWNhCnt++;
+    if (wDot === 'WRSNHBP') rsnhWBpCnt++;
   });
-  const rsnhWeeklyCnt = rsnhWeeklyNhCnt + rsnhWeeklyBpCnt;
-  const rsnhCount = STATE.rsnhFilter === 'weekly' ? (STATE.rsnhWeeklySub === 'w_rsnhp' ? rsnhWeeklyBpCnt : rsnhWeeklyNhCnt) : rsnhDailyCnt;
+  const rsnhCountMap = { d_rsnh: rsnhDNhCnt, d_rsnhbp: rsnhDBpCnt, w_rsnh: rsnhWNhCnt, w_rsnhp: rsnhWBpCnt };
+  const rsnhCount = rsnhCountMap[STATE.rsnhFilter] != null ? rsnhCountMap[STATE.rsnhFilter] : rsnhDNhCnt;
   const tmlA = isTml ? rows.filter(x => x.tmlGroup === 'A' || x.tmlGroup === 'A-') : [];
   const tmlB = isTml ? rows.filter(x => x.tmlGroup !== 'A' && x.tmlGroup !== 'A-') : [];
   const go = (isTml || isCustomWl) ? rows : (STATE.scrPool === 'pos' ? rows.filter(x => !x.isPending) : rows.filter(x => inZone(x.dist)));
@@ -4400,7 +4395,7 @@ function renderScr() {
         <div class="subtabs">
           <button class="subtab ${STATE.scrPool==='pos'?'active':''}" onclick="STATE.scrPool='pos';renderScr();">持倉<span class="cnt-chip">${uniqPos}</span></button>
           <button class="subtab ${STATE.scrPool==='t1'?'active':''}" onclick="STATE.scrPool='t1';renderScr();">自選<span class="cnt-chip">${wlTotal}</span></button>
-          <button class="subtab ${STATE.scrPool==='rsnh'?'active':''}" onclick="STATE.scrPool='rsnh';renderScr();">RSNH<span class="cnt-chip">${rsnhCount}</span></button>
+          <button class="subtab ${STATE.scrPool==='rsnh'?'active':''}" onclick="STATE.scrPool='rsnh';renderScr();">RS<span class="cnt-chip">${rsnhCount}</span></button>
           <button class="subtab ${STATE.scrPool==='ibd'?'active':''}" onclick="STATE.scrPool='ibd';if(!STATE.wcLoaded&&!((STATE.wc&&STATE.wc.ibd_2w)||[]).length)reloadWatchlistCharts();renderScr();">IBD<span class="cnt-chip">${(wc.ibd_2w||[]).length}</span></button>
           <button class="subtab ${STATE.scrPool==='tml'?'active':''}" onclick="STATE.scrPool='tml';renderScr();">TML<span class="cnt-chip">${((STATE.tml&&STATE.tml.items)||[]).length}</span></button>
           <button class="subtab ${STATE.scrPool==='pool'?'active':''}" onclick="STATE.scrPool='pool';renderScr();">全池<span class="cnt-chip">${((STATE.poolData&&STATE.poolData.candidates)||[]).length}</span></button>
@@ -4420,15 +4415,13 @@ function renderScr() {
             <button type="button" class="wl-btn sec" onclick="createWlSection()">+ 分區</button>
             <button type="button" class="wl-btn sec" title="自動雲端同步（免 Token）：點一下立即雙向同步" onclick="syncWlCloudNow()">☁</button>
           </div>` : ''}
-          ${isRsnh ? `<div class="pool-bar" style="gap:6px;">
-            <div class="pool-pills">
-              <button type="button" class="pool-pill ${STATE.rsnhFilter!=='weekly'?'active':''}" onclick="setRsnhFilter('daily')">日線 ${rsnhDailyCnt}</button>
-              <button type="button" class="pool-pill ${STATE.rsnhFilter==='weekly'?'active':''}" onclick="setRsnhFilter('weekly')">週線 ${rsnhWeeklyCnt}</button>
+          ${isRsnh ? `<div class="pool-bar">
+            <div class="pool-pills" style="width:100%;justify-content:space-between;">
+              <button type="button" class="pool-pill ${STATE.rsnhFilter==='d_rsnh'?'active':''}" onclick="setRsnhFilter('d_rsnh')">D_RSNH ${rsnhDNhCnt}</button>
+              <button type="button" class="pool-pill ${STATE.rsnhFilter==='d_rsnhbp'?'active':''}" onclick="setRsnhFilter('d_rsnhbp')">D_RSNHBP ${rsnhDBpCnt}</button>
+              <button type="button" class="pool-pill ${STATE.rsnhFilter==='w_rsnh'?'active':''}" onclick="setRsnhFilter('w_rsnh')">W_RSNH ${rsnhWNhCnt}</button>
+              <button type="button" class="pool-pill ${STATE.rsnhFilter==='w_rsnhp'?'active':''}" onclick="setRsnhFilter('w_rsnhp')">W_RSNHP ${rsnhWBpCnt}</button>
             </div>
-            ${STATE.rsnhFilter==='weekly' ? `<div class="pool-pills" style="padding-left:6px;border-left:1px solid var(--line);">
-              <button type="button" class="pool-pill ${STATE.rsnhWeeklySub!=='w_rsnhp'?'active':''}" onclick="setRsnhWeeklySub('w_rsnh')">W_RSNH ${rsnhWeeklyNhCnt}</button>
-              <button type="button" class="pool-pill ${STATE.rsnhWeeklySub==='w_rsnhp'?'active':''}" onclick="setRsnhWeeklySub('w_rsnhp')">W_RSNHP ${rsnhWeeklyBpCnt}</button>
-            </div>` : ''}
           </div>` : ''}
           ${isPool ? `<div class="pool-bar">
             <input type="search" class="pool-inp" id="poolSearchInp" placeholder="搜代號/族群…" value="${(STATE.poolQuery||'').replace(/"/g,'&quot;')}" oninput="onPoolSearch(this.value)">
@@ -4564,7 +4557,7 @@ function renderScr() {
             <span id="legSma50" class="ma-leg-btn${STATE.showSma50===false?' off':''}" style="color:#f59e0b" onclick="toggleMaLine('showSma50','legSma50')" title="點擊顯示/隱藏 50S / 10W">— ${isDualDesk ? '50S / 10W' : '50S'}</span>
             <span id="legMa200" class="ma-leg-btn${STATE.showMa200===false?' off':''}" style="color:#94a3b8" onclick="toggleMa200()" title="點擊顯示/隱藏 200S/40W">— 200S/40W</span>
             <span id="legRs" class="ma-leg-btn${STATE.showRs===false?' off':''}" style="color:#2563eb" onclick="toggleMaLine('showRs','legRs')" title="點擊顯示/隱藏 RS 線">— RS</span>
-            <span id="legRsDots" style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#cbd5e1;white-space:nowrap;margin-left:2px;"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:rgba(52,211,153,0.9);"></span>RSNH <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:rgba(244,114,182,0.9);margin-left:3px;"></span>RSNHBP <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#ef4444;margin-left:3px;"></span>52W高</span>
+            <span id="legRsDots" style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#cbd5e1;white-space:nowrap;margin-left:2px;"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:rgba(52,211,153,0.9);"></span>RSNH <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:rgba(244,114,182,0.9);margin-left:3px;"></span>RSNHBP <svg viewBox="0 0 24 24" width="10" height="10" style="margin-left:3px;flex-shrink:0;" aria-hidden="true"><path fill="#ef4444" d="M12 1l2.1 6.7 6.3-3.1-3.1 6.3L24 12l-6.7 2.1 3.1 6.3-6.3-3.1L12 24l-2.1-6.7-6.3 3.1 3.1-6.3L0 12l6.7-2.1-3.1-6.3 6.3 3.1z"/></svg>52W高</span>
           </div>
           <div class="tf-pills">
             ${isDualDesk
@@ -5664,22 +5657,43 @@ function computeAtrPct(bars) {
   const lc = bars[bars.length-1].close;
   return lc ? (sum / 14 / lc * 100) : null;
 }
-function build52wHighMarkers(fullArr, isWk, minTime) {
-  if (!Array.isArray(fullArr) || fullArr.length < 5) return [];
+function mount52wStarOverlay(chart, series, hostEl, fullArr, isWk, minTime) {
+  if (!chart || !series || !hostEl || !Array.isArray(fullArr) || fullArr.length < 5) return;
+  const wrap = hostEl.parentElement || hostEl;
+  wrap.querySelectorAll('.hi52w-star-ov').forEach(n => n.remove());
   const lookback = isWk ? 52 : 252;
   const start = Math.max(0, fullArr.length - lookback);
   let bestIdx = -1, bestHi = -Infinity;
   for (let i = start; i < fullArr.length; i++) {
     const hi = Number(fullArr[i].high);
-    if (isFinite(hi) && hi >= bestHi) {
-      bestHi = hi;
-      bestIdx = i;
-    }
+    if (isFinite(hi) && hi >= bestHi) { bestHi = hi; bestIdx = i; }
   }
-  if (bestIdx < 0) return [];
-  const t = fullArr[bestIdx].time;
-  if (minTime && t < minTime) return [];
-  return [{ time: t, position: 'aboveBar', color: '#ef4444', shape: 'circle', size: 0.45 }];
+  if (bestIdx < 0) return;
+  const bestTime = fullArr[bestIdx].time;
+  if (minTime && bestTime < minTime) return;
+  const ov = document.createElement('div');
+  ov.className = 'hi52w-star-ov';
+  ov.style.cssText = 'position:absolute;pointer-events:none;z-index:6;width:11px;height:11px;transform:translate(-50%,-100%);display:none;';
+  ov.innerHTML = '<svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="#ef4444" d="M12 1l2.1 6.7 6.3-3.1-3.1 6.3L24 12l-6.7 2.1 3.1 6.3-6.3-3.1L12 24l-2.1-6.7-6.3 3.1 3.1-6.3L0 12l6.7-2.1-3.1-6.3 6.3 3.1z"/></svg>';
+  wrap.appendChild(ov);
+  const pos = () => {
+    try {
+      const x = chart.timeScale().timeToCoordinate(bestTime);
+      const y = series.priceToCoordinate(bestHi);
+      const maxW = (hostEl.clientWidth || wrap.clientWidth || 320) - 62;
+      if (x == null || y == null || x < 4 || x > maxW || y < 14) {
+        ov.style.display = 'none';
+        return;
+      }
+      ov.style.left = Math.round(x) + 'px';
+      ov.style.top = Math.round(y - 5) + 'px';
+      ov.style.display = 'block';
+    } catch (_) { ov.style.display = 'none'; }
+  };
+  pos();
+  setTimeout(pos, 60);
+  setTimeout(pos, 220);
+  try { chart.timeScale().subscribeVisibleLogicalRangeChange(pos); } catch (_) {}
 }
 function resampleWeekly(bars) {
   const map = new Map();
@@ -6120,8 +6134,7 @@ function mountTv() {
           priceLineVisible:true, priceLineWidth:1, priceLineStyle:LWC.LineStyle.Dotted, lastValueVisible:true,
         });
         wCs.setData(wkBars.map(b => ({ time:b.time, open:b.open, high:b.high, low:b.low, close:b.close })));
-        const wHiMarks = build52wHighMarkers(wkBars, true);
-        if (wHiMarks.length && typeof wCs.setMarkers === 'function') wCs.setMarkers(wHiMarks);
+        mount52wStarOverlay(tvWkChart, wCs, wkEl, wkBars, true);
         const bpLinePxWk = (STATE.scrPool === 'pos' && !x.isPending && x.entry > 0) ? x.entry : x.pivot;
         const wkBpLbl = (STATE.scrPool === 'pos' && !x.isPending) ? '均價' : (x.isPending ? '買入' : '買點');
         const wkSlLbl = STATE.scrPool === 'pos' ? 'SL' : (x.pivot > 0 ? ((x.sl/x.pivot - 1)*100).toFixed(1)+'%' : 'SL');
@@ -6335,8 +6348,7 @@ function mountTv() {
     priceLineVisible:true, priceLineWidth:1, priceLineStyle:LWC.LineStyle.Dotted, lastValueVisible:true,
   });
   cs.setData(viewBars.map(b => ({ time:b.time, open:b.open, high:b.high, low:b.low, close:b.close })));
-  const hiMarks = build52wHighMarkers(viewBars, isWeekly);
-  if (hiMarks.length && typeof cs.setMarkers === 'function') cs.setMarkers(hiMarks);
+  mount52wStarOverlay(tvChart, cs, el, viewBars, isWeekly);
   STATE._liveSeries = { sym: x.sym, isWeekly, cs, vs: null, volBadge, lastVm: 0, lastBar, lastTime: lastBar ? lastBar.time : '', lastKey: '', hovering: false, prevClose: viewBars.length >= 2 ? viewBars[viewBars.length - 2].close : (lastBar ? lastBar.open : 0), setHud, atrPct };
   const bpLinePx = (STATE.scrPool === 'pos' && !x.isPending && x.entry > 0) ? x.entry : x.pivot;
   if (bpLinePx > 0) {
@@ -9621,7 +9633,7 @@ function ensureMomoModalDom() {
             <span style="color:#a78bfa">— 21E</span>
             <span style="color:#f59e0b">— 50S</span>
             <span style="color:#2563eb">— RS</span>
-            <span style="display:inline-flex;align-items:center;gap:3px;color:#cbd5e1;"><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#ef4444;"></span>52W高</span>
+            <span style="display:inline-flex;align-items:center;gap:2px;color:#cbd5e1;"><svg viewBox="0 0 24 24" width="10" height="10" style="flex-shrink:0;" aria-hidden="true"><path fill="#ef4444" d="M12 1l2.1 6.7 6.3-3.1-3.1 6.3L24 12l-6.7 2.1 3.1 6.3-6.3-3.1L12 24l-2.1-6.7-6.3 3.1 3.1-6.3L0 12l6.7-2.1-3.1-6.3 6.3 3.1z"/></svg>52W高</span>
           </div>
           <div class="tf-pills">
             <button type="button" class="tf ${_momoModalTf==='3M'?'active':''}" id="momoTf3M" onclick="setMomoChartTf('3M')">3M</button>
@@ -9876,8 +9888,7 @@ function renderMomoChart(sym) {
   const candles = chart.addCandlestickSeries({ upColor: '#22c55e', downColor: '#ef4444', borderVisible: false, wickUpColor: '#22c55e', wickDownColor: '#ef4444' });
   candles.setData(viewBars.map(b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close })));
   const mHiBase = isWeekly ? viewBars : allBars;
-  const mHiMarks = build52wHighMarkers(mHiBase, isWeekly, viewBars.length ? viewBars[0].time : '');
-  if (mHiMarks.length && typeof candles.setMarkers === 'function') candles.setMarkers(mHiMarks);
+  mount52wStarOverlay(chart, candles, el, mHiBase, isWeekly, viewBars.length ? viewBars[0].time : '');
   if (lvl && lvl.bp > 0) {
     candles.createPriceLine({ price: lvl.bp, color: '#f8fafc', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: '' });
   }
