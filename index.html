@@ -342,7 +342,7 @@
   .pool-pill.active { color: #93c5fd; border-color: rgba(96,165,250,0.48); background: rgba(96,165,250,0.16); }
   .table-card { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
   @media (min-width: 960px) { .table-card { flex: 1; } }
-  .thead { display: grid; grid-template-columns: 1.70fr 0.72fr 0.74fr 0.68fr; align-items: center; padding: 7px 8px; font-size: 12px; color: var(--muted); font-weight: 700; line-height: 1.2; border-bottom: 1px solid var(--line); flex-shrink: 0; }
+  .thead { display: grid; grid-template-columns: 1.66fr 0.68fr 0.74fr 0.72fr; align-items: center; padding: 7px 12px 7px 9px; font-size: 12px; color: var(--muted); font-weight: 700; line-height: 1.2; border-bottom: 1px solid var(--line); flex-shrink: 0; }
   .thead .r { text-align: right; justify-self: end; }
   .thead > span:first-child, .thead > div:first-child { white-space: nowrap; }
   .th-sort { white-space: nowrap; display: inline-flex; align-items: center; justify-content: flex-end; gap: 2px; background: none; border: none; color: inherit; font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.2; cursor: pointer; padding: 1px 3px; border-radius: 5px; touch-action: manipulation; white-space: nowrap; }
@@ -399,8 +399,8 @@
   .grp-bar { display: flex; justify-content: space-between; align-items: center; padding: 5px 10px; font-size: 12.5px; font-weight: 700; background: rgba(255,255,255,0.03); border-bottom: 1px solid rgba(148,163,184,0.09); }
   .grp-bar.go { color: var(--green); } .grp-bar.wait { color: var(--muted); border-top: 1px solid rgba(148,163,184,0.09); }
   .trow {
-    width: 100%; display: grid; grid-template-columns: 1.70fr 0.72fr 0.74fr 0.68fr;
-    align-items: center; padding: 7px 8px; text-align: left;
+    width: 100%; display: grid; grid-template-columns: 1.66fr 0.68fr 0.74fr 0.72fr;
+    align-items: center; padding: 7px 12px 7px 9px; text-align: left;
     border-bottom: 1px solid rgba(148,163,184,0.08);
     position: relative;
   }
@@ -588,7 +588,7 @@
     .wl-inp, .wl-sel, .wl-btn { font-size: 12.5px; padding: 5px 8px; }
     .wl-toast { bottom: 26px; }
   }
-  .sym-spark-cell { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+  .sym-spark-cell { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding-right: 6px; min-width: 0; }
   .sym-info { min-width: 0; flex: 1; }
   .scr-spark { width: 56px; height: 22px; flex-shrink: 0; display: block; }
   .scr-spark.d1 { height: 28px; }
@@ -2003,9 +2003,9 @@ function getExtQuote(sym) {
 }
 function buildPxCellHtml(sym, close) {
   const ext = getExtQuote(sym);
-  const main = close > 0 ? '$' + Number(close).toFixed(2) : '—';
+  const main = close > 0 ? Number(close).toFixed(2) : '—';
   return ext
-    ? `<div class="num px-cell c-px"><span>${main}</span><span class="px-ext">$${Number(ext.extPrice).toFixed(2)}</span></div>`
+    ? `<div class="num px-cell c-px"><span>${main}</span><span class="px-ext">${Number(ext.extPrice).toFixed(2)}</span></div>`
     : `<div class="num px-cell c-px"><span>${main}</span></div>`;
 }
 function buildChgCellHtml(sym, chg) {
@@ -10436,7 +10436,7 @@ function renderMomoStockStrip(tk) {
         <div class="sub">${ind || ''}</div>
       </div>
     </div>
-    <div class="px-cell tnum"><div>${px > 0 ? '$' + px.toFixed(2) : '—'}</div>${extPx != null ? `<div class="ext-sub">$${Number(extPx).toFixed(2)}</div>` : ''}</div>
+    <div class="px-cell tnum"><div>${px > 0 ? px.toFixed(2) : '—'}</div>${extPx != null ? `<div class="ext-sub">${Number(extPx).toFixed(2)}</div>` : ''}</div>
     <div class="chg-cell tnum"><span class="chg-pill ${chgCls}">${chgTxt}</span>${extLbl ? `<div class="ext-sub">${extChg != null ? (extChg >= 0 ? '+' : '') + Number(extChg).toFixed(2) + '% ' : ''}<span class="ext-tag">${extLbl}</span></div>` : ''}</div>
     <div class="dist-cell tnum" style="color:${distCol};font-weight:700;">${distTxt}</div>
   </div>`;
