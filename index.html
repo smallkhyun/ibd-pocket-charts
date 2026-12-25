@@ -1826,7 +1826,7 @@
 .ft97-hm-tbl td { padding:5px 3px; border-bottom:1px solid rgba(148,163,184,.08); text-align:center; }
 .ft97-hm-tbl tr { cursor:pointer; }
 .ft97-hm-tbl tr:hover td { background:rgba(96,165,250,.06); }
-.ft97-hm-cell { border-radius:5px; padding:3px 4px; font-weight:700; font-size:10.5px; display:block; min-width:44px; white-space:nowrap; }
+.ft97-hm-cell { border-radius:5px; padding:3px 4px; font-weight:700; font-size:10.5px; display:block; min-width:34px; white-space:nowrap; }
 
 .ft97-den-row { background:rgba(15,23,42,.46); border:1px solid rgba(148,163,184,.18); border-radius:9px; padding:8px 10px; cursor:pointer; }
 .ft97-den-row:hover { border-color:rgba(96,165,250,.45); }
@@ -7694,9 +7694,9 @@ function buildFineThemeCardHtml() {
       sumDv += dvolPct(Number(c.avg_dvol_50d_m || 0));
       const sp = Array.isArray(c.spark) ? c.spark : [];
       const pfRec = perfItems[String(c.symbol || "").toUpperCase().trim()] || null;
-      const r1d = (pfRec && pfRec.d1 != null) ? Number(pfRec.d1) : ((c.chg_1d != null) ? Number(c.chg_1d) : ((sp.length >= 2 && sp[sp.length-2]) ? ((sp[sp.length-1]/sp[sp.length-2]-1)*100) : null));
-      const r5d = (pfRec && pfRec.w1 != null) ? Number(pfRec.w1) : ((sp.length >= 6 && sp[sp.length-6]) ? ((sp[sp.length-1]/sp[sp.length-6]-1)*100) : null);
-      const r1m = (pfRec && pfRec.m1 != null) ? Number(pfRec.m1) : ((sp.length >= 22 && sp[sp.length-22]) ? ((sp[sp.length-1]/sp[sp.length-22]-1)*100) : null);
+      const r1d = (pfRec && pfRec.d1 != null) ? Number(pfRec.d1) : null;
+      const r5d = (pfRec && pfRec.w1 != null) ? Number(pfRec.w1) : null;
+      const r1m = (pfRec && pfRec.m1 != null) ? Number(pfRec.m1) : Number(c.rs_1m != null ? c.rs_1m : null);
       const r3m = (pfRec && pfRec.m3 != null) ? Number(pfRec.m3) : null;
       const r6m = (pfRec && pfRec.m6 != null) ? Number(pfRec.m6) : null;
       const r12m = (pfRec && pfRec.m12 != null) ? Number(pfRec.m12) : null;
@@ -7923,23 +7923,23 @@ function buildFineThemeCardHtml() {
     };
     const hmSorted = groups.slice().sort((a,b) => hmKey(b) - hmKey(a));
     const thBtn = (k, lbl) => `<th class="ft97-hm-sort ${_ft97HmSort===k?"on":""}" onclick="ft97SetHmSort('${k}')">${lbl}${_ft97HmSort===k?" ▼":""}</th>`;
-    const fmt0 = v => (v === null || v === undefined || !isFinite(v)) ? "—" : ((v > 0 ? "+" : "") + Number(v).toFixed(1) + "%");
+    const fmtRs = v => (v === null || v === undefined || !isFinite(v)) ? "—" : Number(v).toFixed(0);
     bodyHtml = `<div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
-      <table class="ft97-hm-tbl" style="min-width:520px">
+      <table class="ft97-hm-tbl" style="min-width:460px">
         <thead><tr><th>主題</th>${thBtn("d1","1D")}${thBtn("w1","1W")}${thBtn("m1","1M")}${thBtn("m3","3M")}${thBtn("m6","6M")}${thBtn("m12","12M")}${thBtn("rs","RS")}${thBtn("delta","ΔRS")}</tr></thead>
         <tbody>${hmSorted.map(g => `<tr onclick="ft97JumpGrp('${escAttr(g.id)}')">
           <td><strong>${g.shortZh}</strong><div style="font-size:9.5px;color:#94a3b8">${g.n} 檔 · S2 ${g.s2Pct}%</div></td>
-          <td><span class="ft97-hm-cell" style="${_ft97PctBg(g.avgR1d, 3)}">${fmt0(g.avgR1d)}</span></td>
-          <td><span class="ft97-hm-cell" style="${_ft97PctBg(g.avgR5d, 7)}">${fmt0(g.avgR5d)}</span></td>
-          <td><span class="ft97-hm-cell" style="${_ft97PctBg(g.avgM1, 14)}">${fmt0(g.avgM1)}</span></td>
-          <td><span class="ft97-hm-cell" style="${_ft97PctBg(g.avgM3, 25)}">${fmt0(g.avgM3)}</span></td>
-          <td><span class="ft97-hm-cell" style="${_ft97PctBg(g.avgM6, 38)}">${fmt0(g.avgM6)}</span></td>
-          <td><span class="ft97-hm-cell" style="${_ft97PctBg(g.avgM12, 60)}">${fmt0(g.avgM12)}</span></td>
+          <td><span class="ft97-hm-cell" style="${_ft97RsBg(g.avgR1d)}">${fmtRs(g.avgR1d)}</span></td>
+          <td><span class="ft97-hm-cell" style="${_ft97RsBg(g.avgR5d)}">${fmtRs(g.avgR5d)}</span></td>
+          <td><span class="ft97-hm-cell" style="${_ft97RsBg(g.avgM1)}">${fmtRs(g.avgM1)}</span></td>
+          <td><span class="ft97-hm-cell" style="${_ft97RsBg(g.avgM3)}">${fmtRs(g.avgM3)}</span></td>
+          <td><span class="ft97-hm-cell" style="${_ft97RsBg(g.avgM6)}">${fmtRs(g.avgM6)}</span></td>
+          <td><span class="ft97-hm-cell" style="${_ft97RsBg(g.avgM12)}">${fmtRs(g.avgM12)}</span></td>
           <td><span class="ft97-hm-cell" style="${_ft97RsBg(g.avgRsNum)}">${g.avgRsNum.toFixed(0)}</span></td>
           <td><span class="ft97-hm-cell" style="${_ft97PctBg(g.deltaRs, 25)}">${g.deltaRs>=0?"+":""}${g.deltaRs.toFixed(0)}</span></td>
         </tr>`).join("")}</tbody>
       </table>
-      <div class="ft97-note">1D / 1W / 1M / 3M / 6M / 12M 由歷史收盤序列（pool_charts，500 檔實算）取得；手機可左右滑動表格，點表頭可依任一週期排序，點列可展開細分產業。</div>
+      <div class="ft97-note">1D / 1W / 1M / 3M / 6M / 12M 皆為全池 946 檔橫斷面 RS 百分位（1–99）；RS 為 IBD 綜合評分，ΔRS = 1M RS − 綜合 RS。點表頭排序、點列展開。</div>
     </div>`;
   } else if (activeView === "den") {
     const denSorted = groups.slice().sort((a,b) => (b.act - a.act) || (b.actionScore - a.actionScore));
