@@ -1,6 +1,6 @@
 {
   "as_of_date": "2026-12-24",
-  "updated_utc": "2026-12-25T01:24:41Z",
+  "updated_utc": "2026-12-25T04:40:33Z",
   "windows": [
     "120d",
     "60d",
@@ -56,7 +56,7 @@
     "strong_4plus": 5,
     "rising": 17,
     "fading": 13,
-    "delta_up": 4,
+    "delta_up": 5,
     "delta_dn": 8
   },
   "items": [
@@ -202,27 +202,27 @@
       "delta": 0
     },
     {
-      "ticker": "ARKF",
+      "ticker": "ARKK",
       "alt_tickers": [],
-      "group_key": "ark fintech",
-      "name_zh": "ARK Fintech",
-      "name_en": "ARK Fintech",
-      "raw_group": "ARK Fintech",
+      "group_key": "ark innovation",
+      "name_zh": "ARK Innovation",
+      "name_en": "ARK Innovation",
+      "raw_group": "ARK Innovation",
       "lamps": [
         false,
         false,
         true,
         true,
-        false,
-        true
+        true,
+        false
       ],
       "lt": 1,
       "st": 2,
       "rank": 3,
       "trend": "↑轉強",
       "label": "3燈 ↑轉強(1+2)",
-      "prev_rank": 1,
-      "delta": 2
+      "prev_rank": 2,
+      "delta": 1
     },
     {
       "ticker": "XTL",
@@ -340,29 +340,6 @@
       "delta": 0
     },
     {
-      "ticker": "XME",
-      "alt_tickers": [],
-      "group_key": "metals & mining",
-      "name_zh": "Metals & Mining",
-      "name_en": "Metals & Mining",
-      "raw_group": "Metals & Mining",
-      "lamps": [
-        false,
-        false,
-        false,
-        false,
-        true,
-        true
-      ],
-      "lt": 0,
-      "st": 2,
-      "rank": 2,
-      "trend": "↑轉強",
-      "label": "2燈 ↑轉強(0+2)",
-      "prev_rank": 2,
-      "delta": 0
-    },
-    {
       "ticker": "SOLZ",
       "alt_tickers": [],
       "group_key": "solana spot",
@@ -455,6 +432,52 @@
       "label": "2燈 ↑轉強(0+2)",
       "prev_rank": 1,
       "delta": 1
+    },
+    {
+      "ticker": "ARKF",
+      "alt_tickers": [],
+      "group_key": "ark fintech",
+      "name_zh": "ARK Fintech",
+      "name_en": "ARK Fintech",
+      "raw_group": "ARK Fintech",
+      "lamps": [
+        false,
+        false,
+        false,
+        true,
+        false,
+        true
+      ],
+      "lt": 0,
+      "st": 2,
+      "rank": 2,
+      "trend": "↑轉強",
+      "label": "2燈 ↑轉強(0+2)",
+      "prev_rank": 1,
+      "delta": 1
+    },
+    {
+      "ticker": "XME",
+      "alt_tickers": [],
+      "group_key": "metals & mining",
+      "name_zh": "Metals & Mining",
+      "name_en": "Metals & Mining",
+      "raw_group": "Metals & Mining",
+      "lamps": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "lt": 0,
+      "st": 1,
+      "rank": 1,
+      "trend": "↑轉強",
+      "label": "1燈 ↑轉強(0+1)",
+      "prev_rank": 2,
+      "delta": -1
     },
     {
       "ticker": "XES",
@@ -593,29 +616,6 @@
       "label": "1燈 ↑轉強(0+1)",
       "prev_rank": null,
       "delta": 0
-    },
-    {
-      "ticker": "ARKK",
-      "alt_tickers": [],
-      "group_key": "ark innovation",
-      "name_zh": "ARK Innovation",
-      "name_en": "ARK Innovation",
-      "raw_group": "ARK Innovation",
-      "lamps": [
-        false,
-        false,
-        false,
-        true,
-        false,
-        false
-      ],
-      "lt": 0,
-      "st": 1,
-      "rank": 1,
-      "trend": "↑轉強",
-      "label": "1燈 ↑轉強(0+1)",
-      "prev_rank": 2,
-      "delta": -1
     },
     {
       "ticker": "XPH",
