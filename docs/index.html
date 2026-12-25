@@ -738,7 +738,7 @@
     text-shadow: 0 1px 4px rgba(0,0,0,0.88);
   }
   .v2-tv-vol-badge {
-    position: absolute; right: 54px; bottom: 30px; z-index: 5;
+    position: absolute; right: 48px; bottom: 30px; z-index: 5;
     box-sizing: border-box; width: auto;
     background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(148, 163, 184, 0.28);
     border-radius: 5px; padding: 2px 5px; text-align: center;
@@ -749,7 +749,7 @@
   }
   .v2-tv-vol-badge > div { display: block; }
   .v2-tv-atrx-tag {
-    position: absolute; right: 54px; bottom: 62px; z-index: 5;
+    position: absolute; right: 48px; bottom: 62px; z-index: 5;
     font-size: 11px; font-weight: 800; line-height: 1.15; white-space: nowrap;
     font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
     text-align: center; pointer-events: none; display: none;
@@ -762,25 +762,26 @@
     .tf { font-size: 12.5px; padding: 3px 9px; }
     .v2-tv-hud {
       top: 8px; left: 10px; border-radius: 7px; padding: 4px 10px;
-      column-gap: 8px; font-size: 13px; max-width: calc(100% - 76px);
+      column-gap: 8px; font-size: 13px; max-width: calc(100% - 64px);
     }
     .v2-tv-line-tag {
       left: 8px; font-size: 12px; padding: 0 2px;
     }
     .v2-tv-vol-badge {
-      right: 64px; bottom: 34px; width: auto; border-radius: 8px; padding: 6px 11px;
+      right: 56px; bottom: 34px; width: auto; border-radius: 8px; padding: 6px 11px;
       background: rgba(15, 23, 42, 0.86); border: 1px solid rgba(148, 163, 184, 0.24);
       text-shadow: none; text-align: right; font-size: 13.5px; line-height: 1.32; letter-spacing: normal; overflow: visible;
     }
     .v2-tv-vol-badge > div { display: block; }
     .v2-tv-vol-badge > div + div { margin-left: 0; }
-    .v2-tv-atrx-tag { right: 64px; bottom: 84px; font-size: 12.5px; text-align: right; letter-spacing: normal; }
+    .v2-tv-atrx-tag { right: 56px; bottom: 84px; font-size: 12.5px; text-align: right; letter-spacing: normal; }
     .v2-tv-rs-tip { font-size: 13px; }
+    .tv-al-btn { width: 23px; height: 23px; font-size: 11px; }
   }
-  .tv-al-corner { position: absolute; right: 3px; bottom: 2px; z-index: 30; display: flex; gap: 3px; pointer-events: auto; }
+  .tv-al-corner { position: absolute; right: 2px; bottom: 2px; z-index: 30; display: flex; gap: 2px; pointer-events: auto; }
   .tv-al-btn {
-    width: 26px; height: 24px; border-radius: 4px; padding: 0; touch-action: manipulation; -webkit-user-select: none; user-select: none;
-    font-size: 11.5px; font-weight: 800; line-height: 1;
+    width: 20px; height: 22px; border-radius: 4px; padding: 0; touch-action: manipulation; -webkit-user-select: none; user-select: none;
+    font-size: 10.5px; font-weight: 800; line-height: 1;
     background: rgba(15, 23, 42, 0.9); color: #94a3b8;
     border: 1px solid rgba(148, 163, 184, 0.26);
     display: inline-flex; align-items: center; justify-content: center;
@@ -6077,7 +6078,7 @@ function mountTv() {
         const wPad = calcRightPad(wkBars.length, ww);
         tvWkChart = LWC.createChart(wkEl, {
           width: ww, height: wh,
-          layout: { background: { type:'solid', color:'#090f1c' }, textColor:'#cbd5e1', fontSize: 12 },
+          layout: { background: { type:'solid', color:'#090f1c' }, textColor:'#cbd5e1', fontSize: window.innerWidth >= 860 ? 11 : 10 },
           watermark: { visible: true, fontSize: 48, horzAlign: 'center', vertAlign: 'center', color: 'rgba(148,163,184,0.12)', text: String(x.sym || '').toUpperCase() },
           grid: { vertLines: { color:'rgba(148,163,184,0.06)' }, horzLines: { color:'rgba(148,163,184,0.07)' } },
           crosshair: {
@@ -6087,7 +6088,7 @@ function mountTv() {
           },
           rightPriceScale: {
             autoScale: true,
-            minimumWidth: 60,
+            minimumWidth: window.innerWidth >= 860 ? 52 : 46,
             borderColor:'rgba(173,201,235,0.14)',
             mode: STATE.isLog ? LWC.PriceScaleMode.Logarithmic : LWC.PriceScaleMode.Normal,
             scaleMargins: { top: 0.12, bottom: 0.20 },
@@ -6295,7 +6296,7 @@ function mountTv() {
   const rightPad = calcRightPad(visCount, w);
   tvChart = LWC.createChart(el, {
     width: w, height: h,
-    layout: { background: { type:'solid', color:'#090f1c' }, textColor:'#cbd5e1', fontSize: window.innerWidth >= 860 ? 12.5 : 11 },
+    layout: { background: { type:'solid', color:'#090f1c' }, textColor:'#cbd5e1', fontSize: window.innerWidth >= 860 ? 11.5 : 10 },
     watermark: { visible: true, fontSize: window.innerWidth >= 860 ? 64 : 48, horzAlign: 'center', vertAlign: 'center', color: 'rgba(148,163,184,0.12)', text: String(x.sym || '').toUpperCase() },
     grid: { vertLines: { color:'rgba(148,163,184,0.06)' }, horzLines: { color:'rgba(148,163,184,0.07)' } },
     crosshair: {
@@ -6305,7 +6306,7 @@ function mountTv() {
     },
     rightPriceScale: {
       autoScale: true,
-      minimumWidth: 62,
+      minimumWidth: window.innerWidth >= 860 ? 52 : 46,
       borderColor:'rgba(173,201,235,0.14)',
       mode: STATE.isLog ? LWC.PriceScaleMode.Logarithmic : LWC.PriceScaleMode.Normal,
       scaleMargins: { top: window.innerWidth < 860 ? 0.16 : 0.12, bottom: window.innerWidth < 860 ? 0.18 : 0.20 },
@@ -6768,7 +6769,7 @@ function mountTv() {
         vertLine: { color:'rgba(173,201,235,0.35)', width:1, style:LWC.LineStyle.Dashed, labelVisible:false },
         horzLine: { color:'rgba(173,201,235,0.35)', width:1, style:LWC.LineStyle.Dashed, labelBackgroundColor:'#1e293b' },
       },
-      rightPriceScale: { autoScale: true, minimumWidth: 62, ticksVisible: false, borderColor:'rgba(173,201,235,0.14)', scaleMargins: { top: 0.18, bottom: 0.10 } },
+      rightPriceScale: { autoScale: true, minimumWidth: window.innerWidth >= 860 ? 52 : 46, ticksVisible: false, borderColor:'rgba(173,201,235,0.14)', scaleMargins: { top: 0.18, bottom: 0.10 } },
       timeScale: { visible: false, borderColor:'rgba(173,201,235,0.14)', rightOffset: rightPad, rightBarStaysOnScroll: false, shiftVisibleRangeOnNewBar: false },
       handleScroll: { mouseWheel:true, pressedMouseMove:true, horzTouchDrag:true, vertTouchDrag:false },
       handleScale: { axisPressedMouseMove:{ time:true, price:false }, axisDoubleClickReset:{ time:true, price:true }, mouseWheel:true, pinch:true },
@@ -9926,11 +9927,11 @@ function renderMomoChart(sym) {
   const chart = LWC.createChart(el, {
     width: el.clientWidth || 320,
     height: el.clientHeight || 260,
-    layout: { background: { type: 'solid', color: '#090f1c' }, textColor: '#cbd5e1', fontSize: 11 },
+    layout: { background: { type: 'solid', color: '#090f1c' }, textColor: '#cbd5e1', fontSize: window.innerWidth >= 860 ? 11.5 : 10 },
     watermark: { visible: true, fontSize: window.innerWidth >= 860 ? 64 : 48, horzAlign: 'center', vertAlign: 'center', color: 'rgba(148,163,184,0.12)', text: String(sym || '').toUpperCase() },
     grid: { vertLines: { color: 'rgba(148,163,184,0.06)' }, horzLines: { color: 'rgba(148,163,184,0.07)' } },
     rightPriceScale: {
-      minimumWidth: 62,
+      minimumWidth: window.innerWidth >= 860 ? 52 : 46,
       borderColor: 'rgba(148,163,184,0.14)',
       mode: STATE.isLog ? LWC.PriceScaleMode.Logarithmic : LWC.PriceScaleMode.Normal,
       scaleMargins: { top: window.innerWidth < 860 ? 0.17 : 0.14, bottom: 0.24 },
@@ -10054,7 +10055,7 @@ function renderMomoChart(sym) {
         height: atrxEl.clientHeight || 88,
         layout: { background: { type: 'solid', color: '#090f1c' }, textColor: 'rgba(148,163,184,0.68)', fontSize: 10, attributionLogo: false },
         grid: { vertLines: { color: 'rgba(148,163,184,0.05)' }, horzLines: { color: 'rgba(148,163,184,0.05)' } },
-        rightPriceScale: { autoScale: true, minimumWidth: 62, ticksVisible: false, borderColor: 'rgba(173,201,235,0.14)', scaleMargins: { top: 0.18, bottom: 0.10 } },
+        rightPriceScale: { autoScale: true, minimumWidth: window.innerWidth >= 860 ? 52 : 46, ticksVisible: false, borderColor: 'rgba(173,201,235,0.14)', scaleMargins: { top: 0.18, bottom: 0.10 } },
         timeScale: { borderColor: 'rgba(173,201,235,0.14)', visible: false },
       });
       _momoAtrxChart = ac;
