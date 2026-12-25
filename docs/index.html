@@ -1795,7 +1795,7 @@
 </div>
 
 <script>
-const BUILD_REV = '542-modal-head-remove-tv-inline-pat';
+const BUILD_REV = '543-ord-gate-sl-and-wc-retry';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -4344,7 +4344,7 @@ function renderScr() {
         <div class="subtabs">
           <button class="subtab ${STATE.scrPool==='pos'?'active':''}" onclick="STATE.scrPool='pos';renderScr();">持倉<span class="cnt-chip">${uniqPos}</span></button>
           <button class="subtab ${STATE.scrPool==='t1'?'active':''}" onclick="STATE.scrPool='t1';renderScr();">自選<span class="cnt-chip">${wlTotal}</span></button>
-          <button class="subtab ${STATE.scrPool==='ibd'?'active':''}" onclick="STATE.scrPool='ibd';renderScr();">IBD<span class="cnt-chip">${(wc.ibd_2w||[]).length}</span></button>
+          <button class="subtab ${STATE.scrPool==='ibd'?'active':''}" onclick="STATE.scrPool='ibd';if(!STATE.wcLoaded&&!((STATE.wc&&STATE.wc.ibd_2w)||[]).length)reloadWatchlistCharts();renderScr();">IBD<span class="cnt-chip">${(wc.ibd_2w||[]).length}</span></button>
           <button class="subtab ${STATE.scrPool==='tml'?'active':''}" onclick="STATE.scrPool='tml';renderScr();">TML<span class="cnt-chip">${((STATE.tml&&STATE.tml.items)||[]).length}</span></button>
           <button class="subtab ${STATE.scrPool==='pool'?'active':''}" onclick="STATE.scrPool='pool';renderScr();">全池<span class="cnt-chip">${((STATE.poolData&&STATE.poolData.candidates)||[]).length}</span></button>
         </div>
@@ -8196,25 +8196,26 @@ function renderOrd() {
       <div><b style="font-size:15.5px;">${od.next_trade_date} 盤前委託</b><div class="mut" style="font-size:11.5px;margin-top:2px;">基準收盤 ${STATE.snap.as_of_date} · 單筆風險 0.75%</div></div>
       <span class="pill pill-amber">黃燈 40%–60%</span>
     </div>
-    <div class="gate-card">
+    ${(() => {
+      const expCap = (newExp > 10.0 && newExp <= 15.0) ? 15.0 : 10.0;
+      const expNote = expCap > 10.0 ? '（追進度上限）' : '';
+      const riskCap = (newRisk > 1.0 && newRisk <= 1.15) ? 1.15 : 1.0;
+      const expOk = Number(newExp.toFixed(2)) <= expCap;
+      const riskOk = Number(newRisk.toFixed(2)) <= riskCap;
+      const slOk = Number(maxSlPct.toFixed(2)) <= 7.00;
+      const passCnt = (expOk ? 1 : 0) + (riskOk ? 1 : 0) + (slOk ? 1 : 0);
+      return `<div class="gate-card">
       <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;" onclick="STATE.gateOpen=!STATE.gateOpen;renderOrd();">
-        <div style="display:flex;align-items:center;gap:8px;"><span class="pill pill-green tnum">3/3 通過</span><b style="font-size:13px;">盤前檢核清單</b></div>
+        <div style="display:flex;align-items:center;gap:8px;"><span class="pill ${passCnt===3?'pill-green':'pill-red'} tnum">${passCnt}/3 ${passCnt===3?'通過':'警示'}</span><b style="font-size:13px;">盤前檢核清單</b></div>
         <span class="mut" style="font-size:11.5px;">${STATE.gateOpen?'收合 ▲':'展開 ▼'}</span>
       </div>
-      ${STATE.gateOpen ? (() => {
-        const expCap = (newExp > 10.0 && newExp <= 15.0) ? 15.0 : 10.0;
-        const expNote = expCap > 10.0 ? '（追進度上限）' : '';
-        const riskCap = (newRisk > 1.0 && newRisk <= 1.15) ? 1.15 : 1.0;
-        const expOk = newExp <= expCap + 1e-6;
-        const riskOk = newRisk <= riskCap + 1e-6;
-        const slOk = maxSlPct <= 7.0 + 1e-6;
-        return `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px;font-size:12px;" class="mut tnum">
+      ${STATE.gateOpen ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px;font-size:12px;" class="mut tnum">
         <div><span class="${expOk?'up':'dn'}">${expOk?'✓':'✗'}</span> 單日新曝險 <b style="color:var(--text);">${newExp.toFixed(2)}%</b> ${expOk?'≤':'＞'} 上限 ${expCap.toFixed(2)}%${expNote}</div>
         <div><span class="${riskOk?'up':'dn'}">${riskOk?'✓':'✗'}</span> 單日新風險 <b style="color:var(--text);">${newRisk.toFixed(2)}%</b> ${riskOk?'≤':'＞'} 上限 ${riskCap.toFixed(2)}%</div>
         <div><span class="${slOk?'up':'dn'}">${slOk?'✓':'✗'}</span> 最大硬止損幅度 <b style="color:var(--text);">${maxSlPct.toFixed(2)}%</b> ${slOk?'≤':'＞'} 7.00%</div>
-      </div>`;
-      })() : ''}
-    </div>
+      </div>` : ''}
+    </div>`;
+    })()}
     <div class="subtabs" style="grid-template-columns:1fr 1fr;">
       <button class="subtab ${STATE.ordTab==='active'?'active':''}" onclick="STATE.ordTab='active';renderOrd();">掛單中 ${all.length}</button>
       <button class="subtab ${STATE.ordTab==='hist'?'active':''}" onclick="STATE.ordTab='hist';renderOrd();">歷史紀錄 ${STATE.trades.length}</button>
@@ -9157,8 +9158,32 @@ function renderRules() {
     </div>`;
 }
 
-async function fetchJson(path, fallback) {
-  try { const _b = Math.floor(Date.now() / 60000); const r = await fetch(path + '?t=' + _b); if (!r.ok) return fallback; return await r.json(); } catch(_) { return fallback; }
+async function fetchJson(path, fallback, retries = 1) {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const _b = Math.floor(Date.now() / 60000);
+      const r = await fetch(path + '?t=' + _b);
+      if (r.ok) return await r.json();
+    } catch(_) {}
+    if (attempt < retries) await new Promise(res => setTimeout(res, 1000 * (attempt + 1)));
+  }
+  return fallback;
+}
+let _wcFetchInFlight = false;
+async function reloadWatchlistCharts() {
+  if (_wcFetchInFlight) return;
+  _wcFetchInFlight = true;
+  try {
+    const wc = await fetchJson('data/watchlist_charts.json', null, 2);
+    if (wc && (Array.isArray(wc.ibd_2w) || wc.charts)) {
+      STATE.wc = wc;
+      STATE.wcLoaded = true;
+      updateHeader();
+      if (STATE.tab === 'scr') renderScr();
+    }
+  } finally {
+    _wcFetchInFlight = false;
+  }
 }
 async function fetchJsonl(path) {
   try { const _b = Math.floor(Date.now() / 60000); const r = await fetch(path + '?t=' + _b); if (!r.ok) return []; const t = await r.text(); return t.split('\n').filter(l=>l.trim()).map(l=>JSON.parse(l)); } catch(_) { return []; }
@@ -9174,19 +9199,15 @@ async function boot() {
   STATE.customWlRemoteOk = false;
   STATE.customWlRemote = null;
   STATE.snap = snap; STATE.basePortfolio = (snap && snap.portfolio) ? JSON.parse(JSON.stringify(snap.portfolio)) : null;
-  STATE.orders = orders; STATE.wc = { t1:[], ibd_2w:[], charts:{} }; STATE.tml = tml; STATE.posAlerts = posAlerts;
+  STATE.orders = orders; STATE.wc = { t1:[], ibd_2w:[], charts:{} }; STATE.wcLoaded = false; STATE.tml = tml; STATE.posAlerts = posAlerts;
   STATE.trades = []; STATE.rules = { chapters:[] }; STATE.breadth = null; STATE.exposureCoach = null; STATE.journalDaily = {};
   STATE.momoRank = null; STATE.eventCal = null; STATE.tmlCharts = {}; STATE.poolData = { candidates:[] }; STATE.fund = {};
   if (!STATE.snap) return;
   updateHeader(); renderScr(); renderPos(); renderOrd();
   syncCfLiveTimer();
   fetchCfLiveQuotes(true);
-  // Stage 1.5: start watchlist_charts.json AFTER Stage 1 has painted
-  fetchJson('data/watchlist_charts.json', { t1:[], ibd_2w:[], charts:{} }).then(wc => {
-    STATE.wc = wc || { t1:[], ibd_2w:[], charts:{} };
-    updateHeader();
-    if (STATE.tab === 'scr') renderScr();
-  });
+  // Stage 1.5: start watchlist_charts.json AFTER Stage 1 has painted (with retry for 4G/mobile)
+  reloadWatchlistCharts();
   // Stage 2: start heavy JSONs & cloud watchlist strictly AFTER Stage 1 has painted
   const [trades, rules, breadth, exposureCoach, journalDaily, momoRank, eventCal, tmlChartsObj, poolData, fundObj, wlRemote] = await Promise.all([
     fetchJsonl('data/trades.jsonl'),
