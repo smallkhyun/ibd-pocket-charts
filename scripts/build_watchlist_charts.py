@@ -142,8 +142,8 @@ def _compute_weekly_rs_dot_label(ohlc: list[list], rs_raw: list[float | None]) -
         return "NONE"
     prev_rs_hi = max(prev_rs)
     prev_px_hi = max(float(wk_map[k][0]) for k in wk_order[start:last_idx])
-    if float(cur_rs) > prev_rs_hi:
-        return "WRSNHBP" if float(cur_hi) <= prev_px_hi else "WRSNH"
+    if float(cur_rs) >= prev_rs_hi:
+        return "WRSNHBP" if float(cur_hi) < prev_px_hi else "WRSNH"
     return "NONE"
 
 
@@ -635,6 +635,7 @@ def main() -> None:
                 closes = []
                 vols = []
                 rs_raw = []
+                rs_raw_unrounded = []
                 for dt, r in sub.iterrows():
                     ds = dt.strftime("%Y-%m-%d")
                     op = round(float(r["Open"]), 2)
@@ -646,7 +647,9 @@ def main() -> None:
                     closes.append(cl)
                     vols.append(float(vl))
                     bc = bench_close.get(ds)
-                    rs_raw.append(round((cl / bc) * 1000.0, 2) if bc and bc > 0 else None)
+                    rv_u = (cl / bc) * 1000.0 if bc and bc > 0 else None
+                    rs_raw_unrounded.append(rv_u)
+                    rs_raw.append(round(rv_u, 2) if rv_u is not None else None)
 
                 ema9 = _ema(closes, 9)
                 ema21 = _ema(closes, 21)
@@ -654,20 +657,20 @@ def main() -> None:
                 sma200 = sma200_full[-len(ohlc):]
                 vol_ma50 = [int(round(v)) if v is not None else None for v in _sma(vols, 50)]
 
-                # Rolling 252-day DRSNH / DRSNHP: 1=RSNH (RS & High new 52W high), 2=RSNHBP (RS new 52W high before Price High)
+                # Rolling 250-day DRSNH / DRSNHBP (aligned with TradingView MarketSmith Indicator): 1=RSNH, 2=RSNHBP (high < prev_px_hi)
                 rs_dots = []
                 highs_all = [float(b[2]) for b in ohlc]
                 for idx in range(20, len(ohlc)):
-                    rv = rs_raw[idx]
-                    if rv is None:
+                    rv_u = rs_raw_unrounded[idx]
+                    if rv_u is None:
                         continue
-                    win_rs = [x for x in rs_raw[max(0, idx - 252) : idx] if x is not None]
+                    win_rs = [x for x in rs_raw_unrounded[max(0, idx - 250) : idx] if x is not None]
                     if not win_rs:
                         continue
                     prev_rs_hi = max(win_rs)
-                    prev_px_hi = max(highs_all[max(0, idx - 252) : idx])
-                    if rv > prev_rs_hi:
-                        dot_type = 2 if highs_all[idx] <= prev_px_hi else 1
+                    prev_px_hi = max(highs_all[max(0, idx - 250) : idx])
+                    if rv_u >= prev_rs_hi:
+                        dot_type = 2 if highs_all[idx] < prev_px_hi else 1
                         rs_dots.append([idx, dot_type])
 
                 entry = charts.get(sym, {})
@@ -681,7 +684,7 @@ def main() -> None:
                 entry["vol_ma50"] = vol_ma50
                 entry["rs"] = rs_raw
                 entry["rs_dots"] = rs_dots
-                entry["rs_dot_weekly"] = _compute_weekly_rs_dot_label(ohlc, rs_raw)
+                entry["rs_dot_weekly"] = _compute_weekly_rs_dot_label(ohlc, rs_raw_unrounded)
                 entry.update(_compute_metrics(ohlc, sma50, rs_raw))
 
                 # Fred6725 full-market RS Rating (12M) & RS(1M) using 2,427-stock anchors

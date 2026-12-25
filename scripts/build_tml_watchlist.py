@@ -750,16 +750,18 @@ def _fetch_missing_charts(symbols: list[str], existing: dict[str, Any]) -> dict[
             aligned = bench_close.reindex(sdf.index).ffill().bfill()
             base_c = closes[0] or 1.0
             base_b = float(aligned.iloc[0]) or 1.0
-            rs_vals = [round((c / base_c) / ((float(b) if b and not math.isnan(float(b)) else base_b) / base_b) * 100.0, 2) for c, b in zip(closes, aligned)]
+            rs_unrounded = [(c / base_c) / ((float(b) if b and not math.isnan(float(b)) else base_b) / base_b) * 100.0 for c, b in zip(closes, aligned)]
+            rs_vals = [round(v, 2) for v in rs_unrounded]
         else:
+            rs_unrounded = [100.0] * len(closes)
             rs_vals = [100.0] * len(closes)
 
         rs_dots: list[list[int]] = []
-        for i in range(20, len(rs_vals)):
-            prev_rs_hi = max(rs_vals[max(0, i - 252):i])
-            prev_px_hi = max(highs[max(0, i - 252):i])
-            if rs_vals[i] > prev_rs_hi:
-                rs_dots.append([i, 2 if highs[i] <= prev_px_hi else 1])
+        for i in range(20, len(rs_unrounded)):
+            prev_rs_hi = max(rs_unrounded[max(0, i - 250):i])
+            prev_px_hi = max(highs[max(0, i - 250):i])
+            if rs_unrounded[i] >= prev_rs_hi:
+                rs_dots.append([i, 2 if highs[i] < prev_px_hi else 1])
 
         rs_ma21 = sum(rs_vals[-21:]) / 21.0 if len(rs_vals) >= 21 else rs_vals[-1]
         fetched[sym] = {

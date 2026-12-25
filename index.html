@@ -5691,8 +5691,8 @@ function resampleWeekly(bars) {
       if (out[j].rs != null && out[j].rs > prevRs) prevRs = out[j].rs;
       if (out[j].high > prevPx) prevPx = out[j].high;
     }
-    if (prevRs > -Infinity && rv > prevRs) {
-      out[i].rsDot = (out[i].high <= prevPx) ? 'RSNHBP' : 'RSNH';
+    if (prevRs > -Infinity && rv >= prevRs) {
+      out[i].rsDot = (out[i].high < prevPx) ? 'RSNHBP' : 'RSNH';
     }
   }
   return out;

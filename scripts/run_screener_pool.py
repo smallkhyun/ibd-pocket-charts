@@ -550,29 +550,38 @@ def _build_pool_chart_entry(
     base_c = c_s[0] if c_s and c_s[0] > 0 else 1.0
     base_b = next((float(bench_close[dt]) for dt in d_s if bench_close.get(dt) and float(bench_close[dt]) > 0), 1.0)
     rs_vals: list[float | None] = []
+    rs_unrounded: list[float | None] = []
     for dt, c in zip(d_s, c_s):
         bv = bench_close.get(dt)
         if bv and float(bv) > 0:
-            rs_vals.append(round((c / base_c) / (float(bv) / base_b) * 100.0, 2))
+            rv_u = (c / base_c) / (float(bv) / base_b) * 100.0
+            rs_unrounded.append(rv_u)
+            rs_vals.append(round(rv_u, 2))
         else:
+            rs_unrounded.append(None)
             rs_vals.append(None)
 
     rs_dots: list[list[int]] = []
-    for i in range(20, len(rs_vals)):
-        rv = rs_vals[i]
-        if rv is None:
+    for i in range(20, len(rs_unrounded)):
+        rv_u = rs_unrounded[i]
+        if rv_u is None:
             continue
-        win_rs = [x for x in rs_vals[max(0, i - 252) : i] if x is not None]
+        win_rs = [x for x in rs_unrounded[max(0, i - 250) : i] if x is not None]
         if not win_rs:
             continue
         prev_rs_hi = max(win_rs)
-        prev_px_hi = max(h_s[max(0, i - 252) : i])
-        if rv > prev_rs_hi:
-            rs_dots.append([i, 2 if h_s[i] <= prev_px_hi else 1])
+        prev_px_hi = max(h_s[max(0, i - 250) : i])
+        if rv_u >= prev_rs_hi:
+            rs_dots.append([i, 2 if h_s[i] < prev_px_hi else 1])
+
+    from scripts.build_watchlist_charts import _compute_weekly_rs_dot_label
+    ohlc_rows = [[d_s[i], o_s[i], h_s[i], l_s[i], c_s[i], v_s[i]] for i in range(len(d_s))]
+    rs_dot_weekly = _compute_weekly_rs_dot_label(ohlc_rows, rs_unrounded)
 
     tr_pct_metrics = _compute_tr_pct_metrics(o_s, h_s, l_s, c_s, v_s)
     struct_sl = _calc_struct_sl(l_s, e21_s, s50_s, bp) if bp > 0 else 0.0
     return {
+        "rs_dot_weekly": rs_dot_weekly,
         "last_date": d_s[-1],
         "close": c_s[-1],
         "ohlc": [[d_s[i], o_s[i], h_s[i], l_s[i], c_s[i], v_s[i]] for i in range(len(d_s))],
@@ -962,9 +971,7 @@ def main() -> None:
                     if d_pair[0] < last_idx_ch:
                         break
                 rs_dot_label = "RSNHBP" if last_dot_code == 2 else ("RSNH" if last_dot_code == 1 else "NONE")
-                from scripts.build_watchlist_charts import _compute_weekly_rs_dot_label
-                rs_dot_weekly = _compute_weekly_rs_dot_label(ch_entry.get("ohlc") or [], ch_entry.get("rs") or [])
-                ch_entry["rs_dot_weekly"] = rs_dot_weekly
+                rs_dot_weekly = ch_entry.get("rs_dot_weekly", "NONE")
                 rsnh_group = last_dot_code in (1, 2)
                 raw_rows.append({
                     "symbol": sym,

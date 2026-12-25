@@ -194,28 +194,31 @@ def main() -> None:
             ohlc = tail_bars
             closes = [float(b[4]) for b in tail_bars]
             vols = [float(b[5]) for b in tail_bars]
-            rs_raw = [
-                round((float(b[4]) / bench_close[b[0]]) * 1000.0, 2)
+            rs_raw_unrounded = [
+                (float(b[4]) / bench_close[b[0]]) * 1000.0
                 if bench_close.get(b[0]) and bench_close[b[0]] > 0 else None
                 for b in tail_bars
             ]
+            rs_raw = [round(v, 2) if v is not None else None for v in rs_raw_unrounded]
             ema9 = _ema(closes, 9)
             ema21 = _ema(closes, 21)
             sma50 = _sma(closes, 50)
             vol_ma50 = [int(round(v)) if v is not None else None for v in _sma(vols, 50)]
+            # Rolling 250-day DRSNH / DRSNHBP (aligned with TradingView MarketSmith Indicator)
             rs_dots = []
-            max_rs = -1.0
-            max_px = -1.0
-            for idx in range(len(ohlc)):
-                rv = rs_raw[idx]
-                pv = float(ohlc[idx][2])
-                if rv is not None and rv >= max_rs and idx >= 20:
-                    dot_type = 2 if pv < max_px * 0.995 else 1
+            highs_all = [float(b[2]) for b in ohlc]
+            for idx in range(20, len(ohlc)):
+                rv_u = rs_raw_unrounded[idx]
+                if rv_u is None:
+                    continue
+                win_rs = [x for x in rs_raw_unrounded[max(0, idx - 250) : idx] if x is not None]
+                if not win_rs:
+                    continue
+                prev_rs_hi = max(win_rs)
+                prev_px_hi = max(highs_all[max(0, idx - 250) : idx])
+                if rv_u >= prev_rs_hi:
+                    dot_type = 2 if highs_all[idx] < prev_px_hi else 1
                     rs_dots.append([idx, dot_type])
-                if rv is not None and rv > max_rs:
-                    max_rs = rv
-                if pv > max_px:
-                    max_px = pv
             prev_cl = closes[-2] if len(closes) >= 2 else closes[-1]
             chg_1d = round((closes[-1] / prev_cl - 1.0) * 100.0, 2) if prev_cl > 0 else 0.0
             charts[sym] = {
@@ -268,6 +271,7 @@ def main() -> None:
                 closes = []
                 vols = []
                 rs_raw = []
+                rs_raw_unrounded = []
                 for dt, r in sub.iterrows():
                     ds = dt.strftime("%Y-%m-%d")
                     op = round(float(r["Open"]), 2)
@@ -279,25 +283,28 @@ def main() -> None:
                     closes.append(cl)
                     vols.append(float(vl))
                     bc = bench_close.get(ds)
-                    rs_raw.append(round((cl / bc) * 1000.0, 2) if bc and bc > 0 else None)
+                    rv_u = (cl / bc) * 1000.0 if bc and bc > 0 else None
+                    rs_raw_unrounded.append(rv_u)
+                    rs_raw.append(round(rv_u, 2) if rv_u is not None else None)
                 ema9 = _ema(closes, 9)
                 ema21 = _ema(closes, 21)
                 sma50 = _sma(closes, 50)
                 vol_ma50 = [int(round(v)) if v is not None else None for v in _sma(vols, 50)]
-                # Full-history rs_dots: 1=RSNH (rs new high with price), 2=RSNHBP (rs new high before price)
+                # Rolling 250-day DRSNH / DRSNHBP (aligned with TradingView MarketSmith Indicator)
                 rs_dots = []
-                max_rs = -1.0
-                max_px = -1.0
-                for idx in range(len(ohlc)):
-                    rv = rs_raw[idx]
-                    pv = float(ohlc[idx][2])
-                    if rv is not None and rv >= max_rs and idx >= 20:
-                        dot_type = 2 if pv < max_px * 0.995 else 1
+                highs_all = [float(b[2]) for b in ohlc]
+                for idx in range(20, len(ohlc)):
+                    rv_u = rs_raw_unrounded[idx]
+                    if rv_u is None:
+                        continue
+                    win_rs = [x for x in rs_raw_unrounded[max(0, idx - 250) : idx] if x is not None]
+                    if not win_rs:
+                        continue
+                    prev_rs_hi = max(win_rs)
+                    prev_px_hi = max(highs_all[max(0, idx - 250) : idx])
+                    if rv_u >= prev_rs_hi:
+                        dot_type = 2 if highs_all[idx] < prev_px_hi else 1
                         rs_dots.append([idx, dot_type])
-                    if rv is not None and rv > max_rs:
-                        max_rs = rv
-                    if pv > max_px:
-                        max_px = pv
 
                 prev_cl = closes[-2] if len(closes) >= 2 else closes[-1]
                 chg_1d = round((closes[-1] / prev_cl - 1.0) * 100.0, 2) if prev_cl > 0 else 0.0
