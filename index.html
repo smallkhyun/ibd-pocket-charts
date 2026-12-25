@@ -9974,14 +9974,12 @@ function renderMomoChart(sym) {
     rsSer = chart.addLineSeries({ color: '#2563eb', lineWidth: 1.1, priceScaleId: 'rs', priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
     chart.priceScale('rs').applyOptions({ scaleMargins: { top: 0.56, bottom: 0.24 }, visible: false });
     rsSer.setData(rsPts);
-    if (!isWeekly) {
-      const markers = [];
-      viewBars.forEach(b => {
-        if (b.rs == null || !b.rsDot) return;
-        markers.push({ time: b.time, position: 'inBar', color: b.rsDot === 'RSNHBP' ? 'rgba(244,114,182,0.92)' : 'rgba(52,211,153,0.92)', shape: 'circle', size: 0.85 });
-      });
-      if (markers.length && typeof rsSer.setMarkers === 'function') rsSer.setMarkers(markers);
-    }
+    const markers = [];
+    viewBars.forEach(b => {
+      if (b.rs == null || !b.rsDot) return;
+      markers.push({ time: b.time, position: 'inBar', color: b.rsDot === 'RSNHBP' ? 'rgba(244,114,182,0.92)' : 'rgba(52,211,153,0.92)', shape: 'circle', size: 0.85 });
+    });
+    if (markers.length && typeof rsSer.setMarkers === 'function') rsSer.setMarkers(markers);
   }
 
   if (STATE.showPattern !== false && typeof detectMsPattern === 'function' && typeof drawMsPattern === 'function') {
