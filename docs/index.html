@@ -9812,7 +9812,10 @@ function renderMomoHoldList(etf) {
     const dotHtml = x.ri.dotType === 2
       ? '<i class="rs-dot bp" title="RSNHBP"></i>'
       : (x.ri.dotType === 1 ? '<i class="rs-dot nh" title="RSNH"></i>' : '');
-    const subTxt = x.r.weight_pct != null ? `權重 ${Number(x.r.weight_pct).toFixed(1)}%` : 'ETF本身';
+    const indTxt = x.r.weight_pct != null ? lookupZhInd4(sym, '') : '';
+    const subTxt = x.r.weight_pct != null
+      ? (indTxt && indTxt !== '美股成長' ? `${indTxt} ${Number(x.r.weight_pct).toFixed(1)}%` : `權重 ${Number(x.r.weight_pct).toFixed(1)}%`)
+      : 'ETF本身';
     return `<button type="button" class="trow${sym===_momoModalSym?' sel':''}${actOpenCls}" data-sym="${sym}" onclick="renderMomoChart('${sym}');">
       <span role="button" tabindex="0" class="trow-act${inWl?' in-wl':''}" title="${inWl?'已在自選（點擊移除）':'加入自選'}" onclick="toggleQuickWl(event,'${sym}')">${inWl?'✓':'+'}</span>
       <div class="sym-spark-cell"><div class="sym-info"><div class="sym"><span class="sym-tap" onclick="toggleSymAct(event,'${sym}')">${sym}</span><span class="rs-pill m12" title="RS(12M)">${rs12}</span><span class="rs-pill" title="RS(1M)">${rs1m}</span>${dotHtml}</div><div class="ind">${subTxt}</div></div>${buildSparkSvg(sym, null)}</div>
