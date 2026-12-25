@@ -6168,6 +6168,12 @@ function mountTv() {
           const wRsS = tvWkChart.addLineSeries({ color:'#2563eb', lineWidth:1, priceScaleId:'rs', priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false });
           tvWkChart.priceScale('rs').applyOptions({ scaleMargins:{ top:0.44, bottom:0.19 }, visible:false });
           wRsS.setData(wRsPts);
+          const wMarkers = [];
+          wkBars.forEach(b => {
+            if (b.rs == null || !b.rsDot) return;
+            wMarkers.push({ time:b.time, position:'inBar', color: b.rsDot === 'RSNHBP' ? 'rgba(244,114,182,0.88)' : 'rgba(52,211,153,0.88)', shape:'circle', size:0.85 });
+          });
+          if (wMarkers.length && typeof wRsS.setMarkers === 'function') wRsS.setMarkers(wMarkers);
         }
         const wVs = tvWkChart.addHistogramSeries({ priceFormat:{ type:'volume' }, priceScaleId:'vol', priceLineVisible:false, lastValueVisible:false });
         tvWkChart.priceScale('vol').applyOptions({ scaleMargins:{ top:0.82, bottom:0 }, visible:false });
@@ -6363,18 +6369,16 @@ function mountTv() {
     rsSeries = tvChart.addLineSeries({ color:'#2563eb', lineWidth:1, priceScaleId:'rs', priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false });
     tvChart.priceScale('rs').applyOptions({ scaleMargins:{ top:0.44, bottom:window.innerWidth < 860 ? 0.17 : 0.19 }, visible:false });
     rsSeries.setData(rsPts);
-    if (!isWeekly) {
-      const markers = [];
-      viewBars.forEach(b => {
-        if (b.rs == null || !b.rsDot) return;
-        markers.push({
-          time:b.time, position:'inBar',
-          color: b.rsDot === 'RSNHBP' ? 'rgba(244,114,182,0.88)' : 'rgba(52,211,153,0.88)',
-          shape:'circle', size:0.85,
-        });
+    const markers = [];
+    viewBars.forEach(b => {
+      if (b.rs == null || !b.rsDot) return;
+      markers.push({
+        time:b.time, position:'inBar',
+        color: b.rsDot === 'RSNHBP' ? 'rgba(244,114,182,0.88)' : 'rgba(52,211,153,0.88)',
+        shape:'circle', size:0.85,
       });
-      if (markers.length && typeof rsSeries.setMarkers === 'function') rsSeries.setMarkers(markers);
-    }
+    });
+    if (markers.length && typeof rsSeries.setMarkers === 'function') rsSeries.setMarkers(markers);
   }
 
   // Volume + cyan 50V MA line
