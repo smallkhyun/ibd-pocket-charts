@@ -1806,7 +1806,7 @@ const BUILD_REV = '543-ord-gate-sl-and-wc-retry';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
-  rsnhFilter: 'all',
+  rsnhFilter: 'daily',
   scrSortKey: '',
   scrSortDir: 0,
   selTk: 'VCEL',
@@ -3518,23 +3518,14 @@ function getChartLatestWeeklyRsDot(sym, fallbackWkDot) {
   }
   return 'NONE';
 }
-function renderRsDotA(dailyDot, weeklyDot) {
+function renderRsDotA(dailyDot) {
   const d = String(dailyDot || 'NONE').toUpperCase();
-  const w = String(weeklyDot || 'NONE').toUpperCase();
-  const hasD = d === 'RSNH' || d === 'RSNHBP';
-  const hasW = w === 'WRSNH' || w === 'WRSNHBP';
-  if (hasD && hasW) {
-    const cls = (d === 'RSNHBP' && w === 'WRSNHBP') ? 'both-bp'
-      : ((d === 'RSNH' && w === 'WRSNH') ? 'both-nh'
-      : (d === 'RSNHBP' ? 'both-bp-wnh' : 'both-nh-wbp'));
-    return `<i class="rs-dot ${cls}" title="日+週共振：日 ${d} / 週 ${w}"></i>`;
-  }
-  if (hasD) return `<i class="rs-dot ${d === 'RSNHBP' ? 'bp' : 'nh'}" title="僅日線：${d}"></i>`;
-  if (hasW) return `<i class="rs-dot ${w === 'WRSNHBP' ? 'wk-bp' : 'wk-nh'}" title="僅週線：${w}"></i>`;
+  if (d === 'RSNHBP') return '<i class="rs-dot bp" title="日 RSNHBP"></i>';
+  if (d === 'RSNH') return '<i class="rs-dot nh" title="日 RSNH"></i>';
   return '';
 }
 function setRsnhFilter(mode) {
-  STATE.rsnhFilter = mode || 'all';
+  STATE.rsnhFilter = mode === 'weekly' ? 'weekly' : 'daily';
   renderScr();
 }
 function resolveTickerRow(symRaw, secId) {
@@ -4021,11 +4012,9 @@ function getScrRows() {
       if (pfMode === 'pass12' && !r.passed_12_rules) continue;
       if (pfMode === 'zone' && (distBp == null || distBp < -5 || distBp > 2)) continue;
       if (pfMode === 'rsnh') {
-        const rf = STATE.scrPool === 'rsnh' ? (STATE.rsnhFilter || 'all') : 'all';
-        if (rf === 'both' && !(hasD && hasW)) continue;
+        const rf = STATE.scrPool === 'rsnh' ? (STATE.rsnhFilter === 'weekly' ? 'weekly' : 'daily') : 'daily';
         if (rf === 'daily' && !hasD) continue;
         if (rf === 'weekly' && !hasW) continue;
-        if (rf === 'all' && !(hasD || hasW)) continue;
       }
       if (pfMode === 'mm_tight' && !(r.mm_pass && Number(r.avg_vol_50d_m || 0) >= 0.5 && Number(r.avg_dvol_50d_m || 0) >= 25 && (r.mm_tight_pass === true || (r.atr_compress_5_21 != null && Number(r.atr_compress_5_21) <= 0.8)))) continue;
       if (pfMode === 'vcp' && !r.vcp_pass) continue;
@@ -4304,15 +4293,16 @@ function renderScr() {
   const wlSet = getCustomWlSet();
   const wlTotal = wlSet.size;
   const isRsnh = STATE.scrPool === 'rsnh';
-  const rsnhCount = ((STATE.poolData && STATE.poolData.candidates) || []).reduce((acc, r) => {
+  let rsnhDailyCnt = 0, rsnhWeeklyCnt = 0;
+  ((STATE.poolData && STATE.poolData.candidates) || []).forEach(r => {
     const sym = r.symbol || r.ticker || '';
-    if (!sym) return acc;
+    if (!sym) return;
     const dot = (typeof r.rs_dot_label === 'string' && r.rs_dot_label.trim() !== '') ? r.rs_dot_label.trim().toUpperCase() : getChartLatestRsDot(sym, r.rs_dot_label);
     const wDot = getChartLatestWeeklyRsDot(sym, r.rs_dot_weekly);
-    const hasD = dot === 'RSNHBP' || dot === 'RSNH';
-    const hasW = wDot === 'WRSNHBP' || wDot === 'WRSNH';
-    return acc + ((hasD || hasW) ? 1 : 0);
-  }, 0);
+    if (dot === 'RSNHBP' || dot === 'RSNH') rsnhDailyCnt++;
+    if (wDot === 'WRSNHBP' || wDot === 'WRSNH') rsnhWeeklyCnt++;
+  });
+  const rsnhCount = STATE.rsnhFilter === 'weekly' ? rsnhWeeklyCnt : rsnhDailyCnt;
   const tmlA = isTml ? rows.filter(x => x.tmlGroup === 'A' || x.tmlGroup === 'A-') : [];
   const tmlB = isTml ? rows.filter(x => x.tmlGroup !== 'A' && x.tmlGroup !== 'A-') : [];
   const go = (isTml || isCustomWl) ? rows : (STATE.scrPool === 'pos' ? rows.filter(x => !x.isPending) : rows.filter(x => inZone(x.dist)));
@@ -4419,14 +4409,11 @@ function renderScr() {
             <button type="button" class="wl-btn sec" onclick="createWlSection()">+ 分區</button>
             <button type="button" class="wl-btn sec" title="自動雲端同步（免 Token）：點一下立即雙向同步" onclick="syncWlCloudNow()">☁</button>
           </div>` : ''}
-          ${isRsnh ? `<div class="pool-bar" style="justify-content:space-between;">
+          ${isRsnh ? `<div class="pool-bar">
             <div class="pool-pills">
-              <button type="button" class="pool-pill ${STATE.rsnhFilter==='all'?'active':''}" onclick="setRsnhFilter('all')">全部</button>
-              <button type="button" class="pool-pill ${STATE.rsnhFilter==='both'?'active':''}" onclick="setRsnhFilter('both')">日+週共振</button>
-              <button type="button" class="pool-pill ${STATE.rsnhFilter==='daily'?'active':''}" onclick="setRsnhFilter('daily')">日線</button>
-              <button type="button" class="pool-pill ${STATE.rsnhFilter==='weekly'?'active':''}" onclick="setRsnhFilter('weekly')">週線</button>
+              <button type="button" class="pool-pill ${STATE.rsnhFilter!=='weekly'?'active':''}" onclick="setRsnhFilter('daily')">日線 ${rsnhDailyCnt}</button>
+              <button type="button" class="pool-pill ${STATE.rsnhFilter==='weekly'?'active':''}" onclick="setRsnhFilter('weekly')">週線 ${rsnhWeeklyCnt}</button>
             </div>
-            <span style="display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:var(--dim);white-space:nowrap;"><span style="display:inline-flex;align-items:center;gap:3px;"><i class="rs-dot nh"></i>日</span><span style="display:inline-flex;align-items:center;gap:3px;"><i class="rs-dot wk-nh"></i>週</span><span style="display:inline-flex;align-items:center;gap:3px;"><i class="rs-dot both-nh"></i>共振</span></span>
           </div>` : ''}
           ${isPool ? `<div class="pool-bar">
             <input type="search" class="pool-inp" id="poolSearchInp" placeholder="搜代號/族群…" value="${(STATE.poolQuery||'').replace(/"/g,'&quot;')}" oninput="onPoolSearch(this.value)">
@@ -5662,22 +5649,24 @@ function computeAtrPct(bars) {
   const lc = bars[bars.length-1].close;
   return lc ? (sum / 14 / lc * 100) : null;
 }
-function build52wHighMarkers(arr, isWk) {
-  if (!Array.isArray(arr) || arr.length < 10) return [];
+function build52wHighMarkers(fullArr, isWk, minTime) {
+  if (!Array.isArray(fullArr) || fullArr.length < 10) return [];
   const lookback = isWk ? 52 : 252;
-  const minIdx = isWk ? Math.min(26, arr.length - 1) : Math.min(120, arr.length - 1);
+  const minIdx = isWk ? Math.min(20, fullArr.length - 1) : Math.min(60, fullArr.length - 1);
   const marks = [];
-  for (let i = minIdx; i < arr.length; i++) {
-    const hi = Number(arr[i].high);
+  for (let i = minIdx; i < fullArr.length; i++) {
+    const hi = Number(fullArr[i].high);
     if (!isFinite(hi)) continue;
     let prevMax = -Infinity;
     const start = Math.max(0, i - lookback);
     for (let j = start; j < i; j++) {
-      const pj = Number(arr[j].high);
+      const pj = Number(fullArr[j].high);
       if (isFinite(pj) && pj > prevMax) prevMax = pj;
     }
     if (prevMax > -Infinity && hi > prevMax) {
-      marks.push({ time: arr[i].time, position: 'aboveBar', color: '#ef4444', shape: 'circle', size: 0.65 });
+      if (!minTime || fullArr[i].time >= minTime) {
+        marks.push({ time: fullArr[i].time, position: 'aboveBar', color: '#ef4444', shape: 'circle', size: 0.9 });
+      }
     }
   }
   return marks;
@@ -6189,12 +6178,6 @@ function mountTv() {
           const wRsS = tvWkChart.addLineSeries({ color:'#2563eb', lineWidth:1, priceScaleId:'rs', priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false });
           tvWkChart.priceScale('rs').applyOptions({ scaleMargins:{ top:0.44, bottom:0.19 }, visible:false });
           wRsS.setData(wRsPts);
-          const wMarks = [];
-          wkBars.forEach(b => {
-            if (b.rs == null || !b.rsDot) return;
-            wMarks.push({ time:b.time, position:'inBar', color: b.rsDot === 'RSNHBP' ? 'rgba(244,114,182,0.88)' : 'rgba(52,211,153,0.88)', shape:'circle', size:0.8 });
-          });
-          if (wMarks.length && typeof wRsS.setMarkers === 'function') wRsS.setMarkers(wMarks);
         }
         const wVs = tvWkChart.addHistogramSeries({ priceFormat:{ type:'volume' }, priceScaleId:'vol', priceLineVisible:false, lastValueVisible:false });
         tvWkChart.priceScale('vol').applyOptions({ scaleMargins:{ top:0.82, bottom:0 }, visible:false });
@@ -6392,16 +6375,18 @@ function mountTv() {
     rsSeries = tvChart.addLineSeries({ color:'#2563eb', lineWidth:1, priceScaleId:'rs', priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false });
     tvChart.priceScale('rs').applyOptions({ scaleMargins:{ top:0.44, bottom:window.innerWidth < 860 ? 0.17 : 0.19 }, visible:false });
     rsSeries.setData(rsPts);
-    const markers = [];
-    viewBars.forEach(b => {
-      if (b.rs == null || !b.rsDot) return;
-      markers.push({
-        time:b.time, position:'inBar',
-        color: b.rsDot === 'RSNHBP' ? 'rgba(244,114,182,0.88)' : 'rgba(52,211,153,0.88)',
-        shape:'circle', size:0.85,
+    if (!isWeekly) {
+      const markers = [];
+      viewBars.forEach(b => {
+        if (b.rs == null || !b.rsDot) return;
+        markers.push({
+          time:b.time, position:'inBar',
+          color: b.rsDot === 'RSNHBP' ? 'rgba(244,114,182,0.88)' : 'rgba(52,211,153,0.88)',
+          shape:'circle', size:0.85,
+        });
       });
-    });
-    if (markers.length && typeof rsSeries.setMarkers === 'function') rsSeries.setMarkers(markers);
+      if (markers.length && typeof rsSeries.setMarkers === 'function') rsSeries.setMarkers(markers);
+    }
   }
 
   // Volume + cyan 50V MA line
