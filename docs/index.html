@@ -673,8 +673,13 @@
   .ch-micro-row { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 0; font-size: 10.5px; color: #94a3b8; pointer-events: none; }
   @media (max-width: 859px) {
     .ch-micro-row, #ma200Btn, #legMa200 { display: none !important; }
-    .chart-meta-row { flex-wrap: wrap; row-gap: 3px; }
-    .rs-dots-leg { order: 3; flex-basis: 100%; margin-left: 0; font-size: 10px; line-height: 1.2; }
+    .chart-meta-row { flex-wrap: wrap; align-items: center; row-gap: 3px; column-gap: 4px; }
+    .ma-legend { gap: 4px; font-size: 10px; white-space: nowrap; flex-shrink: 0; }
+    .rs-dots-leg { order: 0; flex-basis: auto; margin-left: 2px; margin-right: auto; font-size: 9.5px; gap: 2.5px; line-height: 1.2; flex-shrink: 0; }
+    .rs-dot { width: 6px; height: 6px; }
+    .rs-dot-bp { margin-left: 3px; }
+    .tf-pills { gap: 2px; flex-shrink: 0; }
+    .tf-pills .tf { font-size: 10px; padding: 2px 5px; }
     .v2-tv-hud-row { top: 4px; left: 5px; right: 58px; }
     .v2-tv-hud { font-size: 10px; padding: 2px 5px; column-gap: 4px; row-gap: 1px; line-height: 1.25; letter-spacing: -0.02em; }
   }
