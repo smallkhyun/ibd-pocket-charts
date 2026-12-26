@@ -18,13 +18,13 @@ TIER_ALIASES = {
 }
 CATCH_UP_TIERS = {"ORANGE_20_40", "YELLOW_40_60", "GREEN_60_80"}
 # Official @ibd-canslim-playbook Catch-Up Mode midpoint guardrails:
-# scale pending nominal cap to 1.2x-1.5x when filled < tier midpoint AND Open Heat < tier heat guardrail.
+# scale pending nominal cap by fixed 1.3x when filled < tier midpoint AND Open Heat < tier heat guardrail.
 CATCH_UP_RULES = {
-    "ORANGE_20_40": {"mid_exp_pct": 30.0, "mid_heat_pct": 2.0, "exp_cap": 0.10, "heat_cap": 0.0075},
-    "YELLOW_40_60": {"mid_exp_pct": 50.0, "mid_heat_pct": 3.0, "exp_cap": 0.15, "heat_cap": 0.0115},
-    "GREEN_60_80":  {"mid_exp_pct": 70.0, "mid_heat_pct": 4.0, "exp_cap": 0.20, "heat_cap": 0.0150},
+    "ORANGE_20_40": {"mid_exp_pct": 30.0, "mid_heat_pct": 2.0, "exp_cap": 0.08, "heat_cap": 0.0075},
+    "YELLOW_40_60": {"mid_exp_pct": 50.0, "mid_heat_pct": 3.0, "exp_cap": 0.13, "heat_cap": 0.0115},
+    "GREEN_60_80":  {"mid_exp_pct": 70.0, "mid_heat_pct": 4.0, "exp_cap": 0.18, "heat_cap": 0.0150},
 }
-CATCH_UP_DAILY_EXP = 0.15
+CATCH_UP_DAILY_EXP = 0.13
 CATCH_UP_DAILY_HEAT = 0.0115
 HARD_OPEN_HEAT_CAP = 0.065
 
@@ -94,6 +94,9 @@ def evaluate_regime(
     reclaimed_10d_high: bool,
     cur_exp_pct: Optional[float] = None,
     cur_heat_pct: Optional[float] = None,
+    realized_dd_pct: float = 0.0,
+    anti_tilt_freeze: bool = False,
+    post_ftd_dist_days: int = 0,
 ) -> RegimeDecision:
     ck = canonical_tier_key(tier_key)
     base = TIERS[ck]
@@ -108,17 +111,27 @@ def evaluate_regime(
         and free_roll_count >= 2
         and ck != "RED_0_20"
         and direction != "DOWN"
+        and post_ftd_dist_days < 2
+        and not anti_tilt_freeze
     )
 
     if ck == "RED_0_20" or direction == "DOWN":
         brake_mode = "CASH_LOCK_0"
         mult = 0.0
         reasons.append("大盤處於紅燈或轉弱防守，鎖定單日新開倉為 0%")
+    elif anti_tilt_freeze:
+        brake_mode = "CASH_LOCK_0"
+        mult = 0.0
+        reasons.append("觸發 Anti-Tilt 冷凍鎖倉（單筆虧損 > 2R 強制冷凍新買 24h）")
+    elif dd_pct <= -0.15:
+        brake_mode = "CASH_LOCK_0"
+        mult = 0.0
+        reasons.append(f"觸發極端回撤強制 100% 現金 (回撤 {dd_pct*100:.2f}% <= -15%)")
     elif dd_pct <= -0.10:
         brake_mode = "CASH_LOCK_0"
         mult = 0.0
         reasons.append(f"觸發深度回撤強制鎖倉 (回撤 {dd_pct*100:.2f}% <= -10%)")
-    elif (consecutive_stops >= 3 or dd_pct <= -0.05) and can_auto_unlock:
+    elif (consecutive_stops >= 3 or dd_pct <= -0.05 or realized_dd_pct <= -0.02 or post_ftd_dist_days >= 2) and can_auto_unlock:
         brake_mode = "NORMAL_100"
         mult = 1.0
         reasons.append(f"滿足自動解鎖三條件（淨值 ${nav:,.2f} 創高、{free_roll_count} 檔 Free Roll、{base['label']}），恢復 100% 檔位")
@@ -126,10 +139,10 @@ def evaluate_regime(
         brake_mode = "CASH_LOCK_0"
         mult = 0.0
         reasons.append(f"連損 {consecutive_stops} 筆且未達解鎖條件，切入極小倉／現金保護模式")
-    elif consecutive_stops >= 3 or dd_pct <= -0.05:
+    elif consecutive_stops >= 3 or dd_pct <= -0.05 or realized_dd_pct <= -0.02 or post_ftd_dist_days >= 2:
         brake_mode = "HALF_50"
         mult = 0.5
-        reasons.append(f"觸發減半煞車 (連損 {consecutive_stops} 筆 / 回撤 {dd_pct*100:.2f}%)，部位與單筆風險自動減半")
+        reasons.append(f"觸發減半煞車 (連損 {consecutive_stops} 筆 / 淨值回撤 {dd_pct*100:.2f}% / 已實現回撤 {realized_dd_pct*100:.2f}%)，部位與單筆風險自動減半")
     else:
         reasons.append(f"常態推進模式，依 {base['label']} 執行")
 

@@ -18,13 +18,28 @@ FUND_PATH = REPO / "data/fundamentals.json"
 OUT_PATHS = [REPO / "data/position_alerts.json", REPO / "docs/data/position_alerts.json"]
 
 
-def _trading_days_held(open_date: str, as_of: str) -> int:
+def _trading_days_held(open_date: str, as_of: str, ohlc: list | None = None) -> int:
     try:
-        d0 = datetime.strptime(open_date[:10], "%Y-%m-%d").date()
-        d1 = datetime.strptime(as_of[:10], "%Y-%m-%d").date()
-        # Count weekdays between d0 and d1
-        days = max(0, (d1 - d0).days)
-        return max(0, int(round(days * 5 / 7)))
+        s0 = open_date[:10]
+        s1 = as_of[:10]
+        if ohlc and len(ohlc) >= 2:
+            first_d = str(ohlc[0][0])[:10]
+            last_d = str(ohlc[-1][0])[:10]
+            if first_d <= s0 and last_d >= s1:
+                return sum(1 for b in ohlc if s0 < str(b[0])[:10] <= s1)
+        d0 = datetime.strptime(s0, "%Y-%m-%d").date()
+        d1 = datetime.strptime(s1, "%Y-%m-%d").date()
+        if d1 <= d0:
+            return 0
+        # Exact weekday count between d0 (exclusive) and d1 (inclusive)
+        total_days = (d1 - d0).days
+        full_weeks, rem = divmod(total_days, 7)
+        weekdays = full_weeks * 5
+        start_wd = d0.weekday()
+        for offset in range(1, rem + 1):
+            if (start_wd + offset) % 7 < 5:
+                weekdays += 1
+        return weekdays
     except Exception:
         return 0
 
@@ -245,13 +260,14 @@ def audit_single_position(
 
     # 1. Persistent highest_price_since_entry, current_r, free_roll_ready (MIN(2R, +10%))
     prev_hi = float((prev_state or {}).get("highest_price_since_entry") or 0.0)
-    post_entry_highs = [float(b[2]) for b in ohlc if str(b[0]) >= open_date[:10]]
+    post_entry_bars = [b for b in ohlc if str(b[0])[:10] >= open_date[:10]]
+    post_entry_highs = [float(b[2]) for b in post_entry_bars]
     highest_since = max([entry, close_px, prev_hi] + post_entry_highs)
     risk_per_sh = max(0.01, entry - init_sl)
     current_r = round((close_px - entry) / risk_per_sh, 2) if entry > init_sl else float(p.get("r_mult") or 0.0)
     gain_pct = ((close_px / entry - 1.0) * 100.0) if entry > 0 else 0.0
     max_gain_pct = ((highest_since / entry - 1.0) * 100.0) if entry > 0 else 0.0
-    free_roll_ready = bool((current_r >= 2.0 or gain_pct >= 10.0) and not is_fr)
+    free_roll_ready = bool((current_r >= 2.0 or max_gain_pct >= 10.0) and not is_fr)
     target_3r_price = round(entry + 3.0 * risk_per_sh, 2) if entry > init_sl else None
     target_3r_ready = bool(current_r >= 3.0)
 
@@ -268,9 +284,18 @@ def audit_single_position(
     else:
         super_leader_sl = round(max(entry, highest_since * 0.80), 2)
 
-    # 2. days_held, hold_8w_active, 3-tier TIME_STOP (v4.0 capital efficiency)
-    days_held = _trading_days_held(open_date, as_of)
-    hold_8w_active = bool(max_gain_pct >= 20.0 and days_held <= 40)
+    # 2. days_held, 15-day triggered hold_8w_active (persisted up to day 40), 3-tier TIME_STOP
+    days_held = _trading_days_held(open_date, as_of, ohlc=ohlc)
+    hold_8w_triggered_date = (prev_state or {}).get("hold_8w_triggered_date")
+    if not hold_8w_triggered_date and entry > 0:
+        if ohlc and str(ohlc[0][0])[:10] <= open_date[:10] and post_entry_bars:
+            for b in post_entry_bars[:16]:  # entry day + 15 trading days
+                if float(b[2]) >= entry * 1.20:
+                    hold_8w_triggered_date = str(b[0])[:10]
+                    break
+        elif days_held <= 15 and max_gain_pct >= 20.0:
+            hold_8w_triggered_date = as_of[:10]
+    hold_8w_active = bool(hold_8w_triggered_date and days_held <= 40)
     is_core = ("核心" in tag) or ("core" in tag.lower()) or bool(p.get("is_core"))
     not_profitable = (gain_pct <= 0.0) and (close_px > active_sl)
     time_stop_tier = "NONE"
@@ -299,19 +324,24 @@ def audit_single_position(
         exit_regime = "CORRECTION"
 
     # Monotonic upward-only trailing stop:
-    # - All regimes: once gain >= +10%, stop = MAX(current_SL, BE, Peak - 2×ATR14)
-    # - CORRECTION at >=2R: floor at least +1.0R -> MAX(current_SL, BE, +1.0R, Peak - 2×ATR14)
+    # - All regimes: once peak gain >= +10% (max_gain_pct), stop = MAX(current_SL, BE, Peak - 2×ATR14)
+    # - CORRECTION at >=2R: floor at least +1.0R -> MAX(current_SL, BE, +1.0R, prior_day_low, Peak - 2×ATR14)
     # - 8w hold -> MAX(BE, Hi*0.80, 50S*0.98), upward only
     prev_rec_sl = float((prev_state or {}).get("recommended_sl") or 0.0)
     sl_floor = max(active_sl, prev_rec_sl)
     corr_lock_sl = round(entry + 1.0 * risk_per_sh, 2) if (exit_regime == "CORRECTION" and current_r >= 2.0) else round(entry, 2)
+    prior_day_low = 0.0
+    if len(ohlc) >= 2:
+        _pdl = round(float(ohlc[-2][3]), 2)
+        if 0 < _pdl < close_px:
+            prior_day_low = _pdl
     if hold_8w_active:
         trailing_stop_mode = "SUPER_LEADER_8W"
         candidate_sl = super_leader_sl
     elif exit_regime == "CORRECTION" and current_r >= 2.0:
         trailing_stop_mode = "LOCK_PLUS_1_0R"
-        candidate_sl = round(max(entry, corr_lock_sl, chandelier_2atr14 if gain_pct >= 10.0 else corr_lock_sl), 2)
-    elif gain_pct >= 10.0:
+        candidate_sl = round(max(entry, corr_lock_sl, prior_day_low, chandelier_2atr14 if max_gain_pct >= 10.0 else corr_lock_sl), 2)
+    elif max_gain_pct >= 10.0:
         trailing_stop_mode = "CHANDELIER_2ATR14"
         candidate_sl = round(max(entry, chandelier_2atr14), 2)
     elif current_r >= 2.0 or is_fr:
@@ -322,7 +352,7 @@ def audit_single_position(
         candidate_sl = round(active_sl, 2)
     recommended_sl = round(max(sl_floor, candidate_sl), 2)
 
-    # 3. consec_below_21e / consec_below_50s (50SMA: single-day close break triggers exit)
+    # 3. consec_below_21e (diagnostic only) / consec_below_50s (50SMA: single-day close break triggers exit)
     consec_below_21e = _consec_below_ma(ohlc, ema21)
     consec_below_50s = _consec_below_ma(ohlc, sma50)
     below_sma50_exit = bool(consec_below_50s >= 1)
@@ -338,7 +368,7 @@ def audit_single_position(
                 break
     below_gap_day_low = bool(gap_day_low is not None and close_px < float(gap_day_low))
 
-    # 5. RS below 21MA + 4 reversal candles -> defensive_signal_count
+    # 5. RS below 21MA + 4 reversal candles + gap_day_low -> defensive_signal_count (21EMA 2-close deprecated)
     rs_valid = [float(x) for x in rs_arr if x is not None]
     rs_below_21ma = False
     if len(rs_valid) >= 21:
@@ -346,25 +376,26 @@ def audit_single_position(
         rs_below_21ma = bool(rs_valid[-1] < rs_ma21)
     reversals = _detect_reversal_candles(ohlc, vol_ma50)
     early_squat = _detect_early_squat(ohlc, entry, active_sl, days_held)
-    defensive_signal_count = int(rs_below_21ma) + sum(1 for v in reversals.values() if v) + int(consec_below_21e >= 2) + int(below_gap_day_low)
+    defensive_signal_count = int(rs_below_21ma) + sum(1 for v in reversals.values() if v) + int(below_gap_day_low)
     climax = _detect_offensive_climax(ohlc, vol_ma50, gain_pct, ch.get("sma200"))
     offensive_signals = [k for k, v in climax.items() if v]
     offensive_signal_count = len(offensive_signals)
 
-    # 6. Earnings T-5 blackout & T-1 tiered holding rule (>=20% keep 100%, >=10% keep 50%, >=5% keep 25%, <5% exit all)
+    # 6. Earnings T-5 blackout & T-1 tiered holding rule (Friday-to-Monday weekend aware)
     t5 = bool(f.get("t5_blackout"))
     days_to_earn = None
+    t1_window = 1
     if f.get("next_earnings_date"):
         try:
             d_e = datetime.strptime(str(f["next_earnings_date"])[:10], "%Y-%m-%d").date()
             d_n = datetime.strptime(as_of[:10], "%Y-%m-%d").date()
             days_to_earn = (d_e - d_n).days
+            t1_window = 3 if d_n.weekday() == 4 else 1
         except Exception:
             pass
-    is_green_regime = regime_tier in ("60-80%", "80-100%", "GREEN_60_80", "DEEP_80_100", "DARK_GREEN_80_100", "BLUE_80_100")
     earnings_t1_action = "NONE"
     earnings_t1_cushion_ok = True
-    if days_to_earn is not None and days_to_earn <= 1:
+    if days_to_earn is not None and 0 <= days_to_earn <= t1_window:
         if gain_pct >= 20.0:
             earnings_t1_action = "KEEP_100"
             earnings_t1_cushion_ok = True
@@ -385,17 +416,8 @@ def audit_single_position(
     # - CORRECTION (0-40%): 2R sell 1/2-all + lock >= +1.0R; 3R exit all or tight prior-day-low trail.
     emit_target_3r = bool(target_3r_ready and (not hold_8w_active or exit_regime != "BULL") and not is_small_lot_lt8)
 
-    # Build alerts
+    # Build alerts (TARGET_3R_REACHED supersedes FREE_ROLL_READY to prevent contradictory 2R+3R alerts)
     alerts = []
-    if free_roll_ready:
-        if exit_regime == "BULL":
-            alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%)（強勁多頭：續抱為主不急減碼，盈利 ≥ +10% 止損改守 MAX(目前止損, BE, 波段高 − 2×ATR14)）"})
-        elif exit_regime == "YELLOW":
-            alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%)（震盪承壓／黃燈：立即守 MAX(目前止損, BE, 波段高 − 2×ATR14)；由 AI 搭配 K 線視覺決定是否先掛賣 1/2 或 1/3 鎖利）"})
-        else:
-            alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%)（修正期／橘紅燈：直接賣出 1/2～全部獲利了結；若留底倉止損須守 MAX(BE, +1.0R, 波段高 − 2×ATR14) 至少鎖 +1.0R）"})
-    if recommended_sl > active_sl and (gain_pct >= 10.0 or hold_8w_active or (exit_regime == "CORRECTION" and current_r >= 2.0)):
-        alerts.append({"code": "TRAILING_SL_UP", "level": "ACTION", "msg": f"移動止損上移至 ${recommended_sl:.2f}（{trailing_stop_mode}，只上移不下移）"})
     if emit_target_3r:
         if exit_regime == "BULL":
             if gain_pct >= 20.0:
@@ -407,9 +429,18 @@ def audit_single_position(
         else:
             _t3_msg = f"浮盈 +{current_r:.2f}R 達 3R（${target_3r_price:.2f}）：修正期／橘紅燈全數清倉落袋（或以當日／前一日低點做最嚴格單日追蹤止盈）"
         alerts.append({"code": "TARGET_3R_REACHED", "level": "ACTION", "msg": _t3_msg})
+    elif free_roll_ready:
+        if exit_regime == "BULL":
+            alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%)（強勁多頭：續抱為主不急減碼，盈利 ≥ +10% 止損改守 MAX(目前止損, BE, 波段高 − 2×ATR14)）"})
+        elif exit_regime == "YELLOW":
+            alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%)（震盪承壓／黃燈：立即守 MAX(目前止損, BE, 波段高 − 2×ATR14)；由 AI 搭配 K 線視覺決定是否先掛賣 1/2 或 1/3 鎖利）"})
+        else:
+            alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%)（修正期／橘紅燈：直接賣出 1/2～全部獲利了結；若留底倉止損須守 MAX(BE, +1.0R, 前一日低點, 波段高 − 2×ATR14) 至少鎖 +1.0R）"})
+    if recommended_sl > active_sl and (max_gain_pct >= 10.0 or hold_8w_active or (exit_regime == "CORRECTION" and current_r >= 2.0)):
+        alerts.append({"code": "TRAILING_SL_UP", "level": "ACTION", "msg": f"移動止損上移至 ${recommended_sl:.2f}（{trailing_stop_mode}，只上移不下移）"})
     if hold_8w_active:
         alerts.append({"code": "HOLD_8W_ACTIVE", "level": "INFO", "msg": f"15 日內漲幅達 +{max_gain_pct:.1f}% ≥ 20%，啟動 8 週持有（遇出貨／停滯日先賣 1/2，尾倉守 ${super_leader_sl:.2f}）"})
-    if time_stop_tier == "WATCH_LE5D":
+    if time_stop_tier == "WATCH_LE5D" and not early_squat:
         alerts.append({"code": "TIME_STOP_WATCH", "level": "INFO", "msg": f"資金運用效率觀察：持有 {days_held} 日仍未獲利（{gain_pct:+.1f}%），考慮將資金轉移到其他機會"})
     elif time_stop_tier == "EXIT_6_10D":
         alerts.append({"code": "TIME_STOP", "level": "WARN", "msg": f"TIME_STOP（5–10 日未獲利）：持有 {days_held} 日（{gain_pct:+.1f}%），優先主動平倉，次日盤前評估出清釋放資金與 Open Heat"})
@@ -419,15 +450,13 @@ def audit_single_position(
         alerts.append({"code": "TIME_STOP", "level": "WARN", "msg": f"核心倉 13 週橫盤換股（持有 {days_held} 日、{current_r:+.2f}R），檢視汰弱換強"})
     if early_squat:
         alerts.append({"code": "EARLY_SQUAT_WATCH", "level": "INFO", "msg": f"進場第 {days_held} 日出現 Squat 回落（收 ${close_px:.2f}，仍守止損 ${active_sl:.2f} 上方）：僅觀察不提前減碼／平倉"})
-    if consec_below_21e >= 2 and not hold_8w_active and not early_squat:
-        alerts.append({"code": "TWO_CLOSE_BELOW_EMA21", "level": "WARN", "msg": f"連續 {consec_below_21e} 日收破 21EMA，檢視次日盤前減碼／出場"})
     if below_sma50_exit:
         _sma50_role = "3週+20% 核心倉最終防線，單日跌破即出場" if hold_8w_active else "單日跌破即出場（波段優先守 MAX(BE, 2×ATR14)）"
         alerts.append({"code": "BELOW_SMA50_EXIT", "level": "CRITICAL", "msg": f"收盤跌破 50SMA（{_sma50_role}，已連續 {consec_below_50s} 日）"})
     if below_gap_day_low:
         alerts.append({"code": "BELOW_GAP_DAY_LOW", "level": "CRITICAL", "msg": f"跌破跳空日低點 ${gap_day_low:.2f}"})
     if defensive_signal_count >= 2 and not early_squat:
-        alerts.append({"code": "DEFENSIVE_CLUSTER", "level": "WARN", "msg": f"防守訊號累計 {defensive_signal_count} 項（RS破21MA／反轉K／破線）"})
+        alerts.append({"code": "DEFENSIVE_CLUSTER", "level": "WARN", "msg": f"防守訊號累計 {defensive_signal_count} 項（RS破21MA／反轉K／破跳空低點）"})
     if offensive_signal_count >= 1:
         alerts.append({"code": "OFFENSIVE_CLIMAX_EXT", "level": "ACTION", "msg": f"進攻型高潮延伸 {offensive_signal_count} 項（{', '.join(offensive_signals)}），可趁強勢分批鎖利"})
     if t5:
@@ -459,6 +488,7 @@ def audit_single_position(
         "target_3r_price": target_3r_price,
         "target_3r_ready": emit_target_3r,
         "hold_8w_active": hold_8w_active,
+        "hold_8w_triggered_date": hold_8w_triggered_date,
         "time_stop_flag": time_stop_flag,
         "time_stop_tier": time_stop_tier,
         "exit_regime": exit_regime,

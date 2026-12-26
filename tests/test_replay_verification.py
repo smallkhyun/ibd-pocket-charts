@@ -159,7 +159,7 @@ class TestTradingEngineV2(unittest.TestCase):
             {"symbol": "LEAD", "spot": 102.5, "buyPoint": 100.0, "stopLoss": 93.0},
             {"symbol": "EXT", "spot": 106.0, "buyPoint": 100.0, "stopLoss": 93.0},
         ]
-        for tier in ("YELLOW_40_60", "GREEN_60_80", "DEEP_80_100"):
+        for tier in ("GREEN_60_80", "DEEP_80_100"):
             plan_both = build_premarket_plan(pf1, dict(reg_green, tier_key=tier), cands, "2026-12-21", "2026-12-22")
             buys_both = [o for o in plan_both["orders"] if o["order_type"] == "BUY_STP_LMT" and o["ticker"] == "LEAD"]
             self.assertEqual([o["tag"] for o in buys_both], ["加碼1", "加碼2"])
@@ -169,6 +169,23 @@ class TestTradingEngineV2(unittest.TestCase):
             for o in buys_both:
                 self.assertLessEqual(o["limit_price"], 105.0)
                 self.assertEqual(o["initial_sl"], round(o["limit_price"] * 0.95, 2))
+
+        # YELLOW_40_60 / ORANGE_20_40: forbid in-zone 50/30/20 before starter reaches BE (is_free_roll=False)
+        for tier in ("YELLOW_40_60", "ORANGE_20_40"):
+            plan_block = build_premarket_plan(pf1, dict(reg_green, tier_key=tier, effective_risk_pct=0.0075), cands, "2026-12-21", "2026-12-22")
+            self.assertEqual([o for o in plan_block["orders"] if o["order_type"] == "BUY_STP_LMT" and o["ticker"] == "LEAD"], [])
+
+        # YELLOW_40_60 / ORANGE_20_40: allow independent-lot add ONLY after starter reaches BE (is_free_roll=True)
+        pf1_be = json.loads(json.dumps(pf1))
+        pf1_be["open_positions"][0]["is_free_roll"] = True
+        pf1_be["open_positions"][0]["active_sl"] = 100.0
+        pf1_be["open_positions"][0]["heat"] = 0.0
+        pf1_be["open_heat"] = 0.0
+        for tier in ("YELLOW_40_60", "ORANGE_20_40"):
+            plan_allow = build_premarket_plan(pf1_be, dict(reg_green, tier_key=tier, effective_risk_pct=0.0075), cands, "2026-12-21", "2026-12-22")
+            buys_allow = [o for o in plan_allow["orders"] if o["order_type"] == "BUY_STP_LMT" and o["ticker"] == "LEAD"]
+            self.assertEqual(len(buys_allow), 1)
+            self.assertEqual(buys_allow[0]["tag"], "加碼1")
 
         # Extended (> +5% above buyPoint) must NOT emit ADD1/ADD2
         pf_ext = {
@@ -182,7 +199,7 @@ class TestTradingEngineV2(unittest.TestCase):
         buys_ext = [o for o in plan_ext["orders"] if o["order_type"] == "BUY_STP_LMT" and o["ticker"] == "EXT"]
         self.assertEqual(len(buys_ext), 0)
 
-        # ADD2 only when 2 lots held
+        # ADD2 only when 2 lots held in Green
         pf2 = {
             "nav": 100000.0, "cash": 92000.0, "market_value": 8000.0, "open_heat": 500.0,
             "open_positions": [
@@ -200,14 +217,8 @@ class TestTradingEngineV2(unittest.TestCase):
         self.assertTrue(buys2[0]["lot_id"].startswith("ADD2_LEAD_"))
         self.assertEqual(buys2[0]["initial_sl"], round(buys2[0]["limit_price"] * 0.95, 2))
 
-        # ORANGE_20_40: allows next-day ADD1 1/4 (25%) only (no ADD2, max 2 lots)
+        # ORANGE_20_40 max 2 lots even if BE
         reg_orange = dict(reg_green, tier_key="ORANGE_20_40", effective_risk_pct=0.0075)
-        plan_o = build_premarket_plan(pf1, reg_orange, cands, "2026-12-21", "2026-12-22")
-        buys_o = [o for o in plan_o["orders"] if o["order_type"] == "BUY_STP_LMT" and o["ticker"] == "LEAD"]
-        self.assertEqual(len(buys_o), 1)
-        self.assertEqual(buys_o[0]["tag"], "加碼1")
-        self.assertEqual(buys_o[0]["pilot_ratio"], 0.25)
-        self.assertEqual(buys_o[0]["initial_sl"], round(buys_o[0]["limit_price"] * 0.95, 2))
         plan_o2 = build_premarket_plan(pf2, reg_orange, cands2, "2026-12-21", "2026-12-22")
         self.assertEqual([o for o in plan_o2["orders"] if o["order_type"] == "BUY_STP_LMT" and o["ticker"] == "LEAD"], [])
 

@@ -56,7 +56,7 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
     is_dist_or_stalling = is_stalling_today or is_dist_today
 
     tp_frac_label = "1/3" if is_bull_13 else "1/2"
-    tp_action = "MIN(2R,+10%) 停利減 1/3 (SELL LMT)" if is_bull_13 else "MIN(2R,+10%) 停利減半 (SELL LMT)"
+    tp_action = "MIN(2R,+10%) 止盈減 1/3 (SELL LMT)" if is_bull_13 else "MIN(2R,+10%) 止盈減半 (SELL LMT)"
 
     for p in portfolio["open_positions"]:
         oco_id = f"OCO_{p['lot_id']}_{p['ticker']}"
@@ -143,7 +143,7 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
                 "lot_id": p["lot_id"],
                 "ticker": p["ticker"],
                 "order_type": "SELL_LMT",
-                "action": "3R 停利再減 1/3 (SELL LMT)",
+                "action": "3R 止盈再減 1/3 (SELL LMT)",
                 "qty": tp3_qty,
                 "trigger": exact_3r,
                 "limit_price": exact_3r,
@@ -168,7 +168,7 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
                 "lot_id": p["lot_id"],
                 "ticker": p["ticker"],
                 "order_type": "SELL_LMT",
-                "action": "3R 停利再減剩餘 1/2 (SELL LMT)",
+                "action": "3R 止盈再減剩餘 1/2 (SELL LMT)",
                 "qty": tp3_qty,
                 "trigger": exact_3r,
                 "limit_price": exact_3r,
@@ -207,7 +207,9 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
 
     is_red = tier_key == "RED_0_20" or brake_mode == "CASH_LOCK_0"
     is_orange = tier_key == "ORANGE_20_40"
-    pyramid_allowed = tier_key in ("ORANGE_20_40", "YELLOW_40_60", "GREEN_60_80", "DEEP_80_100", "DARK_GREEN_80_100", "BLUE_80_100")
+    # 5% in-zone 50/30/20 pyramiding is GREEN / DEEP_GREEN ONLY.
+    # ORANGE / YELLOW forbid in-zone 50/30/20 and allow independent-lot add ONLY after existing lot moves to BE (is_free_roll).
+    in_zone_pyramid_allowed = tier_key in ("GREEN_60_80", "DEEP_80_100", "DARK_GREEN_80_100", "BLUE_80_100")
     pilot_ratio = 0.25 if is_orange else 0.50
     pilot_tag = "試單 1/4" if is_orange else "試單 1/2"
     lots_by_ticker: Dict[str, List[Dict[str, Any]]] = {}
@@ -230,13 +232,14 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
             sec = str(item.get("sector") or "").strip()
 
             if sym in held_tickers:
-                # Part B2: 5% buy-zone pyramid add-ons
-                # - ORANGE: ADD1 = 1/4 (25%) next day (max 2 lots: NEW 1/4 + ADD1 1/4)
-                # - YELLOW/GREEN/DEEP_GREEN: 50%/30%/20%; when lot_cnt == 1, emit ADD1 (30%) + ADD2 (20%) simultaneously pre-market
-                if not pyramid_allowed:
-                    skipped.append({"ticker": sym, "reason": "目前燈號不開放加碼"})
-                    continue
+                # Part B2: Pyramiding / Independent-Lot Add-Ons
+                # - GREEN / DEEP_GREEN: 5% in-zone 50%/30%/20% pyramiding
+                # - ORANGE / YELLOW: forbid in-zone 50/30/20; allow independent-lot add ONLY after starter is at BE (is_free_roll)
                 t_lots = sorted(lots_by_ticker.get(sym, []), key=lambda x: str(x.get("open_date") or ""))
+                if not in_zone_pyramid_allowed:
+                    if not any(bool(x.get("is_free_roll")) for x in t_lots):
+                        skipped.append({"ticker": sym, "reason": "橘／黃燈禁同買區 +5% 50/30/20，須首倉移 BE 釋放 Heat 後始得獨立 Lot 加碼"})
+                        continue
                 lot_cnt = len(t_lots)
                 max_lots = 2 if is_orange else 3
                 if lot_cnt >= max_lots:
@@ -260,6 +263,8 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
 
                 if is_orange:
                     stages = [("ADD1", "加碼1", 1.02, 0.25)]
+                elif not in_zone_pyramid_allowed:
+                    stages = [("ADD1", "加碼1", 1.02, 0.30)]
                 elif lot_cnt == 1:
                     stages = [("ADD1", "加碼1", 1.02, 0.30), ("ADD2", "加碼2", 1.035, 0.20)]
                 else:

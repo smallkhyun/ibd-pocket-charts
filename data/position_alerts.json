@@ -1,6 +1,6 @@
 {
   "as_of_date": "2026-12-24",
-  "generated_utc": "2026-12-26T09:05:19Z",
+  "generated_utc": "2026-12-26T09:43:41Z",
   "total_positions": 13,
   "triggered_count": 5,
   "account_alerts": [
@@ -38,6 +38,7 @@
       "target_3r_price": 30.6,
       "target_3r_ready": false,
       "hold_8w_active": false,
+      "hold_8w_triggered_date": null,
       "time_stop_flag": false,
       "time_stop_tier": "NONE",
       "exit_regime": "YELLOW",
@@ -83,6 +84,7 @@
       "target_3r_price": 173.55,
       "target_3r_ready": true,
       "hold_8w_active": true,
+      "hold_8w_triggered_date": "2026-12-24",
       "time_stop_flag": false,
       "time_stop_tier": "NONE",
       "exit_regime": "YELLOW",
@@ -108,14 +110,14 @@
       "status": "TRIGGER",
       "alerts": [
         {
-          "code": "TRAILING_SL_UP",
-          "level": "ACTION",
-          "msg": "移動止損上移至 $161.04（SUPER_LEADER_8W，只上移不下移）"
-        },
-        {
           "code": "TARGET_3R_REACHED",
           "level": "ACTION",
           "msg": "浮盈 +3.85R 達 3R（$173.55）：震盪承壓／黃燈積極落袋賣出 1/2～2/3（甚至全數），尾倉預設維持 MAX(目前止損, BE, 波段高 − 2×ATR14)（可視動能緊縮至 10E/21E 或前一日低點）"
+        },
+        {
+          "code": "TRAILING_SL_UP",
+          "level": "ACTION",
+          "msg": "移動止損上移至 $161.04（SUPER_LEADER_8W，只上移不下移）"
         },
         {
           "code": "HOLD_8W_ACTIVE",
@@ -144,6 +146,7 @@
       "target_3r_price": 161.91,
       "target_3r_ready": false,
       "hold_8w_active": false,
+      "hold_8w_triggered_date": null,
       "time_stop_flag": false,
       "time_stop_tier": "NONE",
       "exit_regime": "YELLOW",
@@ -189,6 +192,7 @@
       "target_3r_price": 250.48,
       "target_3r_ready": false,
       "hold_8w_active": false,
+      "hold_8w_triggered_date": null,
       "time_stop_flag": false,
       "time_stop_tier": "NONE",
       "exit_regime": "YELLOW",
@@ -234,6 +238,7 @@
       "target_3r_price": 106.67,
       "target_3r_ready": false,
       "hold_8w_active": false,
+      "hold_8w_triggered_date": null,
       "time_stop_flag": false,
       "time_stop_tier": "WATCH_LE5D",
       "exit_regime": "YELLOW",
@@ -285,6 +290,7 @@
       "target_3r_price": 231.02,
       "target_3r_ready": false,
       "hold_8w_active": false,
+      "hold_8w_triggered_date": null,
       "time_stop_flag": false,
       "time_stop_tier": "NONE",
       "exit_regime": "YELLOW",
@@ -330,6 +336,7 @@
       "target_3r_price": 261.88,
       "target_3r_ready": false,
       "hold_8w_active": false,
+      "hold_8w_triggered_date": null,
       "time_stop_flag": false,
       "time_stop_tier": "NONE",
       "exit_regime": "YELLOW",
@@ -359,7 +366,7 @@
       "lot_id": "L12",
       "ticker": "FTNT",
       "open_date": "2026-12-21",
-      "days_held": 2,
+      "days_held": 3,
       "early_squat": false,
       "r_mult": 0.84,
       "current_r": 0.84,
@@ -375,6 +382,7 @@
       "target_3r_price": 231.07,
       "target_3r_ready": false,
       "hold_8w_active": false,
+      "hold_8w_triggered_date": null,
       "time_stop_flag": false,
       "time_stop_tier": "NONE",
       "exit_regime": "YELLOW",
@@ -404,7 +412,7 @@
       "lot_id": "L13",
       "ticker": "THC",
       "open_date": "2026-12-22",
-      "days_held": 1,
+      "days_held": 2,
       "early_squat": false,
       "r_mult": 0.24,
       "current_r": 0.24,
@@ -420,6 +428,7 @@
       "target_3r_price": 369.05,
       "target_3r_ready": false,
       "hold_8w_active": false,
+      "hold_8w_triggered_date": null,
       "time_stop_flag": false,
       "time_stop_tier": "NONE",
       "exit_regime": "YELLOW",
@@ -449,7 +458,7 @@
       "lot_id": "L14",
       "ticker": "CHEF",
       "open_date": "2026-12-22",
-      "days_held": 1,
+      "days_held": 2,
       "early_squat": false,
       "r_mult": -0.02,
       "current_r": -0.02,
@@ -465,6 +474,7 @@
       "target_3r_price": 133.34,
       "target_3r_ready": false,
       "hold_8w_active": false,
+      "hold_8w_triggered_date": null,
       "time_stop_flag": false,
       "time_stop_tier": "WATCH_LE5D",
       "exit_regime": "YELLOW",
@@ -492,7 +502,7 @@
         {
           "code": "TIME_STOP_WATCH",
           "level": "INFO",
-          "msg": "資金運用效率觀察：持有 1 日仍未獲利（-0.1%），考慮將資金轉移到其他機會"
+          "msg": "資金運用效率觀察：持有 2 日仍未獲利（-0.1%），考慮將資金轉移到其他機會"
         }
       ]
     },
@@ -516,6 +526,7 @@
       "target_3r_price": 409.8,
       "target_3r_ready": false,
       "hold_8w_active": false,
+      "hold_8w_triggered_date": null,
       "time_stop_flag": false,
       "time_stop_tier": "NONE",
       "exit_regime": "YELLOW",
@@ -561,6 +572,7 @@
       "target_3r_price": 216.34,
       "target_3r_ready": false,
       "hold_8w_active": false,
+      "hold_8w_triggered_date": null,
       "time_stop_flag": false,
       "time_stop_tier": "WATCH_LE5D",
       "exit_regime": "YELLOW",
@@ -612,6 +624,7 @@
       "target_3r_price": 33.49,
       "target_3r_ready": false,
       "hold_8w_active": false,
+      "hold_8w_triggered_date": null,
       "time_stop_flag": false,
       "time_stop_tier": "WATCH_LE5D",
       "exit_regime": "YELLOW",

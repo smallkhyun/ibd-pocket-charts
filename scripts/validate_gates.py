@@ -117,17 +117,17 @@ def gate_07c() -> list[str]:
         return errors + ["orders_active.json orders must be a list"]
 
     snap = _load("data/snapshot.json") if (REPO / "data/snapshot.json").exists() else {}
+    if not snap:
+        errors.append("data/snapshot.json missing (fail-closed)")
     nav = float(((snap.get("portfolio") or {}).get("nav")) or 100000.0)
     regime = snap.get("regime") or {}
     tier_raw = str(regime.get("tier_key") or regime.get("ibd_tier") or regime.get("tier") or "").strip()
     tier = canonical_tier_key(tier_raw)
     if tier not in TIERS:
-        print(
-            f"GATE 07C WARNING: unrecognized/missing regime tier '{tier_raw}', defaulting to YELLOW_40_60",
-            file=sys.stderr,
-        )
+        errors.append(f"unrecognized/missing regime tier '{tier_raw}' (fail-closed)")
         tier = "YELLOW_40_60"
     brake_mode = str(regime.get("brake_mode") or "NORMAL_100").strip().upper()
+    anti_tilt_freeze = bool(regime.get("anti_tilt_freeze"))
     portfolio = snap.get("portfolio") or {}
     cur_exp_pct = float(portfolio.get("exposure_pct") or 0.0)
     cur_heat_pct = float(portfolio.get("open_heat_pct") or 0.0)
@@ -136,17 +136,38 @@ def gate_07c() -> list[str]:
     )
     max_day_exp_pct = max_day_exp_ratio * 100.0
     max_day_heat_pct = max_day_heat_ratio * 100.0
+    max_total_exp_pct = TIERS[tier]["max_exp"] * 100.0
+    max_total_heat_pct = min(TIERS[tier]["max_heat"], 0.065) * 100.0
+
+    ssot_buf = -7.15
+    ssot_path_pre = REPO / "governance/rules_ssot.json"
+    if ssot_path_pre.exists():
+        try:
+            _ss = json.loads(ssot_path_pre.read_text(encoding="utf-8"))
+            ssot_buf = float((_ss.get("risk_constitution") or {}).get("hard_stop_validation_buffer_pct") or -7.15)
+        except Exception:
+            pass
 
     fund = {}
+    fund_loaded = False
     if (REPO / "data/fundamentals.json").exists():
         fund = (json.loads((REPO / "data/fundamentals.json").read_text(encoding="utf-8")).get("tickers") or {})
+        fund_loaded = True
+
+    held_by_sym: dict[str, list[dict]] = {}
+    for _p in (portfolio.get("open_positions") or []):
+        _s = str(_p.get("ticker") or "").upper().strip()
+        if _s:
+            held_by_sym.setdefault(_s, []).append(_p)
 
     total_new_exp = 0.0
     total_new_heat = 0.0
+    pending_buy_count = 0
     for o in orders:
         ot = str(o.get("order_type") or "")
         if ot != "BUY_STP_LMT" or str(o.get("status") or "").upper() != "PENDING":
             continue
+        pending_buy_count += 1
         sym = str(o.get("ticker") or "").upper().strip()
         qty = float(o.get("qty") or 0)
         limit_px = float(o.get("limit_price") or o.get("trigger") or 0)
@@ -156,22 +177,36 @@ def gate_07c() -> list[str]:
             errors.append(f"{sym}: invalid qty/limit/initial_sl")
             continue
 
-        # Hard stop <= -7.0% (tiny rounding buffer to -7.15%)
+        # Hard stop <= -7.0% (SSOT buffer, default -7.15%)
         stop_pct = (sl / limit_px - 1.0) * 100.0
-        if stop_pct < -7.15:
-            errors.append(f"{sym}: hard stop {stop_pct:.2f}% exceeds -7.0% constitution")
+        if stop_pct < ssot_buf:
+            errors.append(f"{sym}: hard stop {stop_pct:.2f}% exceeds -7.0% constitution (buf {ssot_buf:.2f}%)")
 
-        # T-5 earnings blackout check
-        if (fund.get(sym) or {}).get("t5_blackout") is True:
+        # Fail-closed T-5 earnings blackout check
+        if not fund_loaded or sym not in fund or (fund.get(sym) or {}).get("t5_blackout") is None:
+            errors.append(f"{sym}: missing T-5 earnings metadata in fundamentals.json (fail-closed)")
+        elif (fund.get(sym) or {}).get("t5_blackout") is True:
             errors.append(f"{sym}: violates T-5 earnings blackout")
+
+        # Orange/Yellow add-on gate: forbid in-zone 50/30/20 before starter reaches BE (is_free_roll)
+        if tier in ("ORANGE_20_40", "YELLOW_40_60") and sym in held_by_sym:
+            if not any(bool(x.get("is_free_roll")) for x in held_by_sym[sym]):
+                errors.append(f"{sym}: {tier} forbids adding before starter reaches BE (is_free_roll)")
 
         total_new_exp += (qty * limit_px) / nav * 100.0
         total_new_heat += (qty * (limit_px - sl)) / nav * 100.0
 
+    if pending_buy_count > 0 and (brake_mode == "CASH_LOCK_0" or anti_tilt_freeze):
+        errors.append(f"new BUY_STP_LMT blocked by brake_mode={brake_mode} / anti_tilt_freeze={anti_tilt_freeze}")
     if total_new_exp > max_day_exp_pct + 0.05:
         errors.append(f"daily new exposure {total_new_exp:.2f}% exceeds {tier} cap {max_day_exp_pct:.2f}%")
     if total_new_heat > max_day_heat_pct + 0.05:
         errors.append(f"daily new heat {total_new_heat:.2f}% exceeds {tier} cap {max_day_heat_pct:.2f}%")
+    # All-Fill Stress Test: projected total exposure & total Open Heat (<= min(tier max_heat, 6.5%))
+    if cur_exp_pct + total_new_exp > max_total_exp_pct + 0.05:
+        errors.append(f"All-Fill projected exposure {cur_exp_pct + total_new_exp:.2f}% exceeds {tier} ceiling {max_total_exp_pct:.2f}%")
+    if cur_heat_pct + total_new_heat > max_total_heat_pct + 0.05:
+        errors.append(f"All-Fill projected Open Heat {cur_heat_pct + total_new_heat:.2f}% exceeds {tier} ceiling {max_total_heat_pct:.2f}%")
 
     # Structural integrity: reject shell-truncated currency notes & require numeric fields
     sl_by_lot: dict[str, float] = {}

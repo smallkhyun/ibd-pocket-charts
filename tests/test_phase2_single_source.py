@@ -13,7 +13,7 @@ class TestPhase2SingleSource(unittest.TestCase):
     def test_catch_up_activates_in_yellow_normal_below_thresholds(self):
         exp_r, heat_r, cu = compute_daily_limits("YELLOW_40_60", "NORMAL_100", cur_exp_pct=21.39, cur_heat_pct=1.01)
         self.assertTrue(cu)
-        self.assertAlmostEqual(exp_r, 0.15)
+        self.assertAlmostEqual(exp_r, 0.13)
         self.assertAlmostEqual(heat_r, 0.0115)
 
     def test_catch_up_auto_throttles_at_exposure_or_heat_threshold(self):
@@ -45,7 +45,7 @@ class TestPhase2SingleSource(unittest.TestCase):
         )
         self.assertEqual(dec.brake_mode, "NORMAL_100")
         self.assertTrue(dec.catch_up_active)
-        self.assertAlmostEqual(dec.effective_daily_new_exp, 0.15)
+        self.assertAlmostEqual(dec.effective_daily_new_exp, 0.13)
         self.assertAlmostEqual(dec.effective_daily_new_heat, 0.0115)
 
     def test_load_position_audits_reads_position_alerts_json(self):

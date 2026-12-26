@@ -102,8 +102,9 @@ class TestPositionsAudit(unittest.TestCase):
         f = {"next_earnings_date": "2026-12-19", "t5_blackout": True}
         res = audit_single_position(p, ch, f, "2026-12-18", regime_tier="40-60%")
         self.assertEqual(res["consec_below_21e"], 2)
+        self.assertNotIn("TWO_CLOSE_BELOW_EMA21", [a["code"] for a in res["alerts"]])
         self.assertFalse(res["earnings_t1_cushion_ok"])
-        self.assertGreaterEqual(res["defensive_signal_count"], 2)
+        self.assertEqual(res["defensive_signal_count"], 1)
         self.assertEqual(res["status"], "TRIGGER")
 
     def test_atr14_chandelier_and_super_leader_sl(self):
