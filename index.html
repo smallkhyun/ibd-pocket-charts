@@ -1937,6 +1937,8 @@ const STATE = {
   secMode: 'all',
   ordTab: 'active',
   gateOpen: true,
+  discGateOpen: false,
+  tmCoachOpen: false,
   calSel: '',
   repScope: 'all', // all | closed
   repSort: { col: 'date', dir: -1 },
@@ -8965,21 +8967,24 @@ function renderOrd() {
       const dgOk = !dg || dg.status === 'PASS';
       const rcOk = !rc || rc.status === 'PASS';
       const dgRows = (dg && Array.isArray(dg.checks) ? dg.checks : []).map(c =>
-        `<div style="display:flex;justify-content:space-between;gap:8px;font-size:11.5px;padding:3px 0;border-top:1px solid rgba(148,163,184,0.12);"><span><b>${escapeHtml(c.rule_id)}</b> ${escapeHtml(c.name)}</span><span style="color:${c.status==='PASS'?'#34d399':'#f87171'};white-space:nowrap;">${escapeHtml(c.status)} · ${escapeHtml(c.detail)}</span></div>`
+        `<div style="display:flex;flex-direction:column;gap:2px;font-size:11.5px;padding:6px 0;border-top:1px solid rgba(148,163,184,0.12);line-height:1.45;word-break:break-word;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span style="min-width:0;"><b>${escapeHtml(c.rule_id)}</b> ${escapeHtml(c.name)}</span><span style="color:${c.status==='PASS'?'#34d399':'#f87171'};font-weight:700;white-space:nowrap;flex-shrink:0;">${escapeHtml(c.status)}</span></div><div class="mut" style="font-size:11px;line-height:1.4;">${escapeHtml(c.detail)}</div></div>`
       ).join('');
       const rcErrs = (rc && Array.isArray(rc.discrepancies) && rc.discrepancies.length)
-        ? rc.discrepancies.map(d => `<div style="color:#f87171;font-size:11.5px;margin-top:3px;">• [${escapeHtml(d.code)}] ${escapeHtml(d.message)}</div>`).join('')
+        ? rc.discrepancies.map(d => `<div style="color:#f87171;font-size:11.5px;margin-top:3px;line-height:1.45;word-break:break-word;">• [${escapeHtml(d.code)}] ${escapeHtml(d.message)}</div>`).join('')
         : `<div class="mut" style="font-size:11.5px;margin-top:4px;">跨檔對帳（snapshot / orders / sheet_snapshot）：${rc ? `${rc.checks_passed}/${rc.checks_total} 項通過 · ${rc.open_lots_checked} 筆持倉零漂移` : '載入中'}</div>`;
       return `<div class="gate-card" style="margin-bottom:10px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <b style="font-size:12.5px;">🛡️ 盤前紀律閘門與跨檔對帳</b>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;" onclick="STATE.discGateOpen=!STATE.discGateOpen;renderOrd();">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;">
+            <b style="font-size:12.5px;">🛡️ 盤前紀律閘門與跨檔對帳</b>
             ${dg ? `<span class="pill ${dgOk?'pill-green':'pill-red'}">紀律 ${escapeHtml(dg.status)} (${dg.checks_passed}/${dg.checks_total})</span>` : ''}
             ${rc ? `<span class="pill ${rcOk?'pill-green':'pill-red'}">對帳 ${escapeHtml(rc.status)} (${rc.checks_passed}/${rc.checks_total})</span>` : ''}
           </div>
+          <span class="mut" style="font-size:11.5px;white-space:nowrap;flex-shrink:0;">${STATE.discGateOpen?'收合 ▲':'展開 ▼'}</span>
         </div>
-        ${rcErrs}
-        ${dgRows ? `<div style="margin-top:6px;">${dgRows}</div>` : ''}
+        ${STATE.discGateOpen ? `<div style="margin-top:8px;padding-top:6px;border-top:1px solid var(--line);">
+          ${rcErrs}
+          ${dgRows ? `<div style="margin-top:6px;">${dgRows}</div>` : ''}
+        </div>` : ''}
       </div>`;
     })()}
     ${(() => {
@@ -9777,12 +9782,15 @@ function renderRev() {
         `<span class="pill" style="font-size:11px;">${escapeHtml(p.exit_tag)}：${p.count}筆 / $${Number(p.total_pnl||0).toFixed(0)} (${Number(p.avg_r||0)>=0?'+':''}${Number(p.avg_r||0).toFixed(2)}R)</span>`
       ).join(' ');
       return `<div class="gate-card" style="margin:10px 0;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <b style="font-size:13px;">🧠 交易記憶與訊號覆盤教練（PTA ${escapeHtml(s.pta_cycle_progress)}）</b>
-          <span class="mut" style="font-size:11.5px;">已平倉 ${s.closed_trades} 筆 · 勝率 ${s.win_rate_pct}% · 均 ${Number(s.avg_r||0)>=0?'+':''}${Number(s.avg_r||0).toFixed(2)}R · Free Roll ${s.free_roll_count} 檔</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;" onclick="STATE.tmCoachOpen=!STATE.tmCoachOpen;renderRev();">
+          <b style="font-size:13px;min-width:0;">🧠 交易記憶與訊號覆盤教練（PTA ${escapeHtml(s.pta_cycle_progress)}）</b>
+          <span class="mut" style="font-size:11.5px;white-space:nowrap;flex-shrink:0;">${STATE.tmCoachOpen?'收合 ▲':'展開 ▼'}</span>
         </div>
-        ${pm ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">${pm}</div>` : ''}
-        ${notes ? `<div style="margin-top:6px;">${notes}</div>` : ''}
+        ${STATE.tmCoachOpen ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line);">
+          <div class="mut" style="font-size:11.5px;">已平倉 ${s.closed_trades} 筆 · 勝率 ${s.win_rate_pct}% · 均 ${Number(s.avg_r||0)>=0?'+':''}${Number(s.avg_r||0).toFixed(2)}R · Free Roll ${s.free_roll_count} 檔</div>
+          ${pm ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">${pm}</div>` : ''}
+          ${notes ? `<div style="margin-top:6px;">${notes}</div>` : ''}
+        </div>` : ''}
       </div>`;
     })()}
 
