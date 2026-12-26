@@ -130,532 +130,608 @@
       "sector": "Financials",
       "close": 24.3,
       "ret_1d": 18.94,
-      "ret_1m": 139.41
+      "ret_1m": 139.41,
+      "sub_industry": "Investment Managers"
     },
     {
       "ticker": "MGNI",
       "sector": "Information Technology",
       "close": 33.27,
       "ret_1d": 5.62,
-      "ret_1m": 26.45
+      "ret_1m": 26.45,
+      "sub_industry": "Computer Software: Programming Data Processing"
     },
     {
       "ticker": "AMC",
       "sector": "Consumer Discretionary",
       "close": 3.91,
       "ret_1d": 3.71,
-      "ret_1m": 32.54
+      "ret_1m": 32.54,
+      "sub_industry": "Movies/Entertainment"
     },
     {
       "ticker": "NTSK",
       "sector": "Information Technology",
       "close": 40.01,
       "ret_1d": 2.54,
-      "ret_1m": 56.72
+      "ret_1m": 56.72,
+      "sub_industry": "Computer Software: Prepackaged Software"
     },
     {
       "ticker": "AHR",
       "sector": "Real Estate",
       "close": 66.31,
       "ret_1d": 1.95,
-      "ret_1m": 10.98
+      "ret_1m": 10.98,
+      "sub_industry": "Real Estate Investment Trusts"
     },
     {
       "ticker": "GEN",
       "sector": "Information Technology",
       "close": 32.82,
       "ret_1d": 1.83,
-      "ret_1m": 9.58
+      "ret_1m": 9.58,
+      "sub_industry": "Systems Software"
     },
     {
       "ticker": "MA",
       "sector": "Financials",
       "close": 685.49,
       "ret_1d": 1.8,
-      "ret_1m": 5.88
+      "ret_1m": 5.88,
+      "sub_industry": "Transaction & Payment Processing Services"
     },
     {
       "ticker": "CDW",
       "sector": "Information Technology",
       "close": 188.06,
       "ret_1d": 1.73,
-      "ret_1m": 15.04
+      "ret_1m": 15.04,
+      "sub_industry": "Technology Distributors"
     },
     {
       "ticker": "TRGP",
       "sector": "Energy",
       "close": 316.52,
       "ret_1d": 1.72,
-      "ret_1m": 11.78
+      "ret_1m": 11.78,
+      "sub_industry": "Oil & Gas Storage & Transportation"
     },
     {
       "ticker": "RDWR",
       "sector": "Consumer Discretionary",
       "close": 48.29,
       "ret_1d": 1.71,
-      "ret_1m": 36.68
+      "ret_1m": 36.68,
+      "sub_industry": "Business Services"
     },
     {
       "ticker": "DMRA",
       "sector": "Health Care",
       "close": 34.99,
       "ret_1d": 1.66,
-      "ret_1m": 39.29
+      "ret_1m": 39.29,
+      "sub_industry": "Biotechnology: Pharmaceutical Preparations"
     },
     {
       "ticker": "CSCO",
       "sector": "Information Technology",
       "close": 133.23,
       "ret_1d": 1.63,
-      "ret_1m": 41.75
+      "ret_1m": 41.75,
+      "sub_industry": "Communications Equipment"
     },
     {
       "ticker": "SEPN",
       "sector": "Health Care",
       "close": 55.0,
       "ret_1d": 1.61,
-      "ret_1m": 23.32
+      "ret_1m": 23.32,
+      "sub_industry": "Biotechnology: Pharmaceutical Preparations"
     },
     {
       "ticker": "LLYVA",
       "sector": "Consumer Discretionary",
       "close": 114.25,
       "ret_1d": 1.56,
-      "ret_1m": 7.6
+      "ret_1m": 7.6,
+      "sub_industry": "Services-Misc. Amusement & Recreation"
     },
     {
       "ticker": "WMG",
       "sector": "Communication Services",
       "close": 34.46,
       "ret_1d": 1.56,
-      "ret_1m": 6.36
+      "ret_1m": 6.36,
+      "sub_industry": "Services-Misc. Amusement & Recreation"
     },
     {
       "ticker": "AMT",
       "sector": "Real Estate",
       "close": 204.29,
       "ret_1d": 1.55,
-      "ret_1m": 11.74
+      "ret_1m": 11.74,
+      "sub_industry": "Telecom Tower REITs"
     },
     {
       "ticker": "AMH",
       "sector": "Real Estate",
       "close": 34.26,
       "ret_1d": 1.54,
-      "ret_1m": 5.5
+      "ret_1m": 5.5,
+      "sub_industry": "Real Estate Investment Trusts"
     },
     {
       "ticker": "SIRI",
       "sector": "Communication Services",
       "close": 33.66,
       "ret_1d": 1.54,
-      "ret_1m": 4.7
+      "ret_1m": 4.7,
+      "sub_industry": "Broadcasting"
     },
     {
       "ticker": "CCI",
       "sector": "Real Estate",
       "close": 91.89,
       "ret_1d": 1.52,
-      "ret_1m": 12.5
+      "ret_1m": 12.5,
+      "sub_industry": "Telecom Tower REITs"
     },
     {
       "ticker": "WELL",
       "sector": "Real Estate",
       "close": 266.81,
       "ret_1d": 1.52,
-      "ret_1m": 8.84
+      "ret_1m": 8.84,
+      "sub_industry": "Health Care REITs"
     },
     {
       "ticker": "V",
       "sector": "Financials",
       "close": 447.41,
       "ret_1d": 1.51,
-      "ret_1m": 7.35
+      "ret_1m": 7.35,
+      "sub_industry": "Transaction & Payment Processing Services"
     },
     {
       "ticker": "CVLT",
       "sector": "Information Technology",
       "close": 184.79,
       "ret_1d": 1.5,
-      "ret_1m": 20.2
+      "ret_1m": 20.2,
+      "sub_industry": "Computer Software: Prepackaged Software"
     },
     {
       "ticker": "TKO",
       "sector": "Communication Services",
       "close": 227.05,
       "ret_1d": 1.42,
-      "ret_1m": 20.29
+      "ret_1m": 20.29,
+      "sub_industry": "Movies & Entertainment"
     },
     {
       "ticker": "FTNT",
       "sector": "Information Technology",
       "close": 202.14,
       "ret_1d": 1.37,
-      "ret_1m": 52.56
+      "ret_1m": 52.56,
+      "sub_industry": "Systems Software"
     },
     {
       "ticker": "COKE",
       "sector": "Consumer Staples",
       "close": 226.66,
       "ret_1d": 1.32,
-      "ret_1m": 8.57
+      "ret_1m": 8.57,
+      "sub_industry": "Beverages (Production/Distribution)"
     },
     {
       "ticker": "PGNY",
       "sector": "Health Care",
       "close": 38.34,
       "ret_1d": 1.29,
-      "ret_1m": 5.1
+      "ret_1m": 5.1,
+      "sub_industry": "Misc Health and Biotechnology Services"
     },
     {
       "ticker": "VRSN",
       "sector": "Information Technology",
       "close": 342.37,
       "ret_1d": 1.28,
-      "ret_1m": 7.92
+      "ret_1m": 7.92,
+      "sub_industry": "Internet Services & Infrastructure"
     },
     {
       "ticker": "LLYVK",
       "sector": "Consumer Discretionary",
       "close": 116.64,
       "ret_1d": 1.24,
-      "ret_1m": 7.41
+      "ret_1m": 7.41,
+      "sub_industry": "Services-Misc. Amusement & Recreation"
     },
     {
       "ticker": "QSR",
       "sector": "Consumer Discretionary",
       "close": 80.37,
       "ret_1d": 1.22,
-      "ret_1m": 7.24
+      "ret_1m": 7.24,
+      "sub_industry": "Restaurants"
     },
     {
       "ticker": "SUPN",
       "sector": "Health Care",
       "close": 33.99,
       "ret_1d": 1.19,
-      "ret_1m": 13.91
+      "ret_1m": 13.91,
+      "sub_industry": "Biotechnology: Pharmaceutical Preparations"
     },
     {
       "ticker": "TMO",
       "sector": "Health Care",
       "close": 728.27,
       "ret_1d": 1.18,
-      "ret_1m": 4.77
+      "ret_1m": 4.77,
+      "sub_industry": "Life Sciences Tools & Services"
     },
     {
       "ticker": "ANET",
       "sector": "Information Technology",
       "close": 234.54,
       "ret_1d": 1.17,
-      "ret_1m": 39.14
+      "ret_1m": 39.14,
+      "sub_industry": "Communications Equipment"
     },
     {
       "ticker": "PLMR",
       "sector": "Financials",
       "close": 175.26,
       "ret_1d": 1.14,
-      "ret_1m": 4.53
+      "ret_1m": 4.53,
+      "sub_industry": "Property-Casualty Insurers"
     },
     {
       "ticker": "SBRA",
       "sector": "Real Estate",
       "close": 22.65,
       "ret_1d": 1.12,
-      "ret_1m": 7.7
+      "ret_1m": 7.7,
+      "sub_industry": "Real Estate Investment Trusts"
     },
     {
       "ticker": "BIP",
       "sector": "Utilities",
       "close": 50.94,
       "ret_1d": 1.11,
-      "ret_1m": 13.03
+      "ret_1m": 13.03,
+      "sub_industry": "Oil & Gas Production"
     },
     {
       "ticker": "OUT",
       "sector": "Real Estate",
       "close": 34.63,
       "ret_1d": 1.11,
-      "ret_1m": 8.68
+      "ret_1m": 8.68,
+      "sub_industry": "Real Estate Investment Trusts"
     },
     {
       "ticker": "RBRK",
       "sector": "Information Technology",
       "close": 142.82,
       "ret_1d": 1.11,
-      "ret_1m": 29.1
+      "ret_1m": 29.1,
+      "sub_industry": "Computer Software: Prepackaged Software"
     },
     {
       "ticker": "IDXX",
       "sector": "Health Care",
       "close": 732.14,
       "ret_1d": 1.06,
-      "ret_1m": 2.82
+      "ret_1m": 2.82,
+      "sub_industry": "Health Care Equipment"
     },
     {
       "ticker": "PBA",
       "sector": "Energy",
       "close": 52.54,
       "ret_1d": 1.0,
-      "ret_1m": 9.33
+      "ret_1m": 9.33,
+      "sub_industry": "Oil & Gas Production"
     },
     {
       "ticker": "DIS",
       "sector": "Communication Services",
       "close": 136.27,
       "ret_1d": 0.99,
-      "ret_1m": 12.1
+      "ret_1m": 12.1,
+      "sub_industry": "Movies & Entertainment"
     },
     {
       "ticker": "PANW",
       "sector": "Information Technology",
       "close": 500.95,
       "ret_1d": 0.88,
-      "ret_1m": 41.92
+      "ret_1m": 41.92,
+      "sub_industry": "Systems Software"
     },
     {
       "ticker": "SHOP",
       "sector": "Information Technology",
       "close": 179.99,
       "ret_1d": 0.85,
-      "ret_1m": 36.04
+      "ret_1m": 36.04,
+      "sub_industry": "Computer Software: Prepackaged Software"
     },
     {
       "ticker": "VZ",
       "sector": "Communication Services",
       "close": 51.29,
       "ret_1d": 0.85,
-      "ret_1m": 8.76
+      "ret_1m": 8.76,
+      "sub_industry": "Integrated Telecommunication Services"
     },
     {
       "ticker": "LYV",
       "sector": "Communication Services",
       "close": 197.5,
       "ret_1d": 0.82,
-      "ret_1m": 7.55
+      "ret_1m": 7.55,
+      "sub_industry": "Movies & Entertainment"
     },
     {
       "ticker": "FWONK",
       "sector": "Industrials",
       "close": 112.65,
       "ret_1d": 0.81,
-      "ret_1m": 7.05
+      "ret_1m": 7.05,
+      "sub_industry": "Broadcasting"
     },
     {
       "ticker": "PACS",
       "sector": "Health Care",
       "close": 51.84,
       "ret_1d": 0.8,
-      "ret_1m": 14.03
+      "ret_1m": 14.03,
+      "sub_industry": "Hospital/Nursing Management"
     },
     {
       "ticker": "MSI",
       "sector": "Information Technology",
       "close": 568.7,
       "ret_1d": 0.73,
-      "ret_1m": 7.55
+      "ret_1m": 7.55,
+      "sub_industry": "Communications Equipment"
     },
     {
       "ticker": "S",
       "sector": "Information Technology",
       "close": 34.57,
       "ret_1d": 0.73,
-      "ret_1m": 44.04
+      "ret_1m": 44.04,
+      "sub_industry": "Computer Software: Prepackaged Software"
     },
     {
       "ticker": "SPWH",
       "sector": "Consumer Discretionary",
       "close": 2.75,
       "ret_1d": 0.73,
-      "ret_1m": 114.84
+      "ret_1m": 114.84,
+      "sub_industry": "Other Specialty Stores"
     },
     {
       "ticker": "MSGK",
       "sector": "Communication Services",
       "close": 338.85,
       "ret_1d": 0.68,
-      "ret_1m": 7.67
+      "ret_1m": 7.67,
+      "sub_industry": "Services-Misc. Amusement & Recreation"
     },
     {
       "ticker": "NATL",
       "sector": "Financials",
       "close": 50.56,
       "ret_1d": 0.58,
-      "ret_1m": 3.82
+      "ret_1m": 3.82,
+      "sub_industry": "Financial Data & Transaction Services"
     },
     {
       "ticker": "CR",
       "sector": "Industrials",
       "close": 232.79,
       "ret_1d": 0.56,
-      "ret_1m": 10.37
+      "ret_1m": 10.37,
+      "sub_industry": "Metal Fabrications"
     },
     {
       "ticker": "HAE",
       "sector": "Health Care",
       "close": 134.65,
       "ret_1d": 0.56,
-      "ret_1m": 11.84
+      "ret_1m": 11.84,
+      "sub_industry": "Medical/Dental Instruments"
     },
     {
       "ticker": "AXGN",
       "sector": "Health Care",
       "close": 67.41,
       "ret_1d": 0.54,
-      "ret_1m": 12.67
+      "ret_1m": 12.67,
+      "sub_industry": "Biotechnology: Electromedical & Electrotherapeutic Apparatus"
     },
     {
       "ticker": "CPA",
       "sector": "Consumer Discretionary",
       "close": 160.29,
       "ret_1d": 0.48,
-      "ret_1m": 10.24
+      "ret_1m": 10.24,
+      "sub_industry": "Air Freight/Delivery Services"
     },
     {
       "ticker": "BATRK",
       "sector": "Consumer Discretionary",
       "close": 59.44,
       "ret_1d": 0.47,
-      "ret_1m": 9.32
+      "ret_1m": 9.32,
+      "sub_industry": "Services-Misc. Amusement & Recreation"
     },
     {
       "ticker": "TLN",
       "sector": "Utilities",
       "close": 439.32,
       "ret_1d": 0.41,
-      "ret_1m": 26.36
+      "ret_1m": 26.36,
+      "sub_industry": "Electric Utilities: Central"
     },
     {
       "ticker": "CHEF",
       "sector": "Consumer Staples",
       "close": 118.49,
       "ret_1d": 0.35,
-      "ret_1m": 13.99
+      "ret_1m": 13.99,
+      "sub_industry": "Food Distributors"
     },
     {
       "ticker": "ICLR",
       "sector": "Health Care",
       "close": 215.32,
       "ret_1d": 0.34,
-      "ret_1m": 8.6
+      "ret_1m": 8.6,
+      "sub_industry": "Biotechnology: Commercial Physical & Biological Resarch"
     },
     {
       "ticker": "TPC",
       "sector": "Industrials",
       "close": 102.36,
       "ret_1d": 0.33,
-      "ret_1m": 13.85
+      "ret_1m": 13.85,
+      "sub_industry": "General Bldg Contractors - Nonresidential Bldgs"
     },
     {
       "ticker": "CON",
       "sector": "Health Care",
       "close": 45.61,
       "ret_1d": 0.26,
-      "ret_1m": 5.46
+      "ret_1m": 5.46,
+      "sub_industry": "Medical Specialities"
     },
     {
       "ticker": "PTC",
       "sector": "Information Technology",
       "close": 196.94,
       "ret_1d": 0.26,
-      "ret_1m": 0.48
+      "ret_1m": 0.48,
+      "sub_industry": "Application Software"
     },
     {
       "ticker": "VCEL",
       "sector": "Health Care",
       "close": 63.19,
       "ret_1d": 0.25,
-      "ret_1m": 3.29
+      "ret_1m": 3.29,
+      "sub_industry": "Biotechnology: Biological Products (No Diagnostic Substances)"
     },
     {
       "ticker": "ADT",
       "sector": "Consumer Discretionary",
       "close": 10.0,
       "ret_1d": 0.2,
-      "ret_1m": 0.91
+      "ret_1m": 0.91,
+      "sub_industry": "Diversified Commercial Services"
     },
     {
       "ticker": "BATRA",
       "sector": "Consumer Discretionary",
       "close": 63.7,
       "ret_1d": 0.16,
-      "ret_1m": 7.73
+      "ret_1m": 7.73,
+      "sub_industry": "Services-Misc. Amusement & Recreation"
     },
     {
       "ticker": "CMBT",
       "sector": "Consumer Discretionary",
       "close": 20.54,
       "ret_1d": 0.15,
-      "ret_1m": 21.13
+      "ret_1m": 21.13,
+      "sub_industry": "Marine Transportation"
     },
     {
       "ticker": "GSAT",
       "sector": "Consumer Discretionary",
       "close": 87.77,
       "ret_1d": 0.15,
-      "ret_1m": 1.68
+      "ret_1m": 1.68,
+      "sub_industry": "Telecommunications Equipment"
     },
     {
       "ticker": "RNW",
       "sector": "Utilities",
       "close": 6.96,
       "ret_1d": 0.14,
-      "ret_1m": 0.72
+      "ret_1m": 0.72,
+      "sub_industry": "Electric Utilities: Central"
     },
     {
       "ticker": "ARX",
       "sector": "Financials",
       "close": 20.06,
       "ret_1d": 0.1,
-      "ret_1m": 0.7
+      "ret_1m": 0.7,
+      "sub_industry": "Specialty Insurers"
     },
     {
       "ticker": "WEN",
       "sector": "Consumer Discretionary",
       "close": 9.71,
       "ret_1d": 0.1,
-      "ret_1m": 14.04
+      "ret_1m": 14.04,
+      "sub_industry": "Restaurants"
     },
     {
       "ticker": "RAL",
       "sector": "Information Technology",
       "close": 80.6,
       "ret_1d": 0.06,
-      "ret_1m": 25.81
+      "ret_1m": 25.81,
+      "sub_industry": "Industrial Machinery/Components"
     },
     {
       "ticker": "SAFT",
       "sector": "Financials",
       "close": 104.32,
       "ret_1d": 0.06,
-      "ret_1m": 0.68
+      "ret_1m": 0.68,
+      "sub_industry": "Property-Casualty Insurers"
     },
     {
       "ticker": "TAC",
       "sector": "Utilities",
       "close": 15.59,
       "ret_1d": 0.06,
-      "ret_1m": 22.82
+      "ret_1m": 22.82,
+      "sub_industry": "Electric Utilities: Central"
     },
     {
       "ticker": "CUB",
       "sector": "Industrials",
       "close": 11.03,
       "ret_1d": 0.0,
-      "ret_1m": 0.27
+      "ret_1m": 0.27,
+      "sub_industry": "Industrial Machinery/Components"
     },
     {
       "ticker": "RXO",
       "sector": "Industrials",
       "close": 29.73,
       "ret_1d": -0.07,
-      "ret_1m": 2.94
+      "ret_1m": 2.94,
+      "sub_industry": "Transportation Services"
     },
     {
       "ticker": "GKOS",
       "sector": "Health Care",
       "close": 279.22,
       "ret_1d": -0.08,
-      "ret_1m": 8.65
+      "ret_1m": 8.65,
+      "sub_industry": "Medical/Dental Instruments"
     }
   ],
   "stage_6d": [

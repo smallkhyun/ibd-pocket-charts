@@ -117,7 +117,8 @@ def _fetch_sp500_github() -> list[dict]:
             if not tk:
                 continue
             sec = (r.get("GICS Sector") or "Other").strip() or "Other"
-            rows.append({"ticker": tk, "sector": sec})
+            sub = (r.get("GICS Sub-Industry") or "").strip()
+            rows.append({"ticker": tk, "sector": sec, "sub_industry": sub})
         return rows
     except Exception as exc:
         print(f"SP500 GitHub CSV fetch warning: {exc}")
@@ -138,6 +139,7 @@ def _fetch_wiki_sp_table(name: str, url: str) -> list[dict]:
                 continue
             sym_idx = headers.index("symbol")
             sec_idx = next((i for i, h in enumerate(headers) if "sector" in h), -1)
+            sub_idx = next((i for i, h in enumerate(headers) if "sub-industry" in h or "sub industry" in h), -1)
             rows = []
             for tr in trs[1:]:
                 cells = [_clean_cell(c) for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", tr, re.S)]
@@ -147,7 +149,8 @@ def _fetch_wiki_sp_table(name: str, url: str) -> list[dict]:
                 if not tk:
                     continue
                 sec = cells[sec_idx] if 0 <= sec_idx < len(cells) and cells[sec_idx] else "Other"
-                rows.append({"ticker": tk, "sector": sec})
+                sub = cells[sub_idx] if 0 <= sub_idx < len(cells) and cells[sub_idx] else ""
+                rows.append({"ticker": tk, "sector": sec, "sub_industry": sub})
             if rows:
                 return rows
         return []
@@ -191,7 +194,8 @@ def _fetch_us_exchange_listings() -> list[dict]:
                 vol = _parse_float(r.get("volume"))
                 if mcap <= 0:
                     continue
-                rows.append({"ticker": tk, "sector": sec, "exchange": ex, "market_cap": mcap, "volume": vol})
+                sub = (r.get("industry") or "").strip()
+                rows.append({"ticker": tk, "sector": sec, "sub_industry": sub, "exchange": ex, "market_cap": mcap, "volume": vol})
             print(f"FETCH {ex} listings: {len(data)} raw")
         except Exception as exc:
             print(f"FETCH {ex} listings warning: {exc}")
@@ -338,6 +342,7 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
 
     symbols = [t["ticker"] for t in tickers_meta]
     sector_by_sym = {t["ticker"]: t.get("sector", "Other") for t in tickers_meta}
+    sub_by_sym = {t["ticker"]: t.get("sub_industry", "") for t in tickers_meta}
     if not symbols:
         return None
 
@@ -400,6 +405,7 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
                     new_high_list.append({
                         "ticker": sym,
                         "sector": sec,
+                        "sub_industry": sub_by_sym.get(sym, ""),
                         "close": round(last_c, 2),
                         "ret_1d": round(ret_1d, 2),
                         "ret_1m": round(ret_21, 2),
