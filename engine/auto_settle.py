@@ -594,7 +594,7 @@ def settle_if_new_bar(
                 ev["momo_tier"] = _meta["momo_tier"]
         elif f["side"] == "SELL" and lid in open_lot_map:
             lot = open_lot_map[lid]
-            if fill_qty < int(lot["qty"]) and "停利" in str(f.get("reason", "")):
+            if fill_qty < int(lot["qty"]) and ("止盈" in str(f.get("reason", "")) or "停利" in str(f.get("reason", ""))):
                 kept_sl = round(max(float(lot.get("active_sl") or 0), float(lot["entry"])), 2)
                 ev["active_sl"] = kept_sl
                 lot["active_sl"] = kept_sl

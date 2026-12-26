@@ -47,16 +47,14 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
 
     orders: List[Dict[str, Any]] = []
 
-    # Part A: Protective OCO orders for every open lot (aligned to 14 approved 5-tier rules)
+    # Part A: Protective OCO orders for every open lot (aligned to 2026-12-26 3-tier dynamic 2R/3R & +10% floor)
     tier_key = str(regime.get("tier_key") or "YELLOW_40_60")
     brake_mode = str(regime.get("brake_mode") or "NORMAL_100")
     is_bull_13 = tier_key in ("GREEN_60_80", "DEEP_80_100", "DARK_GREEN_80_100", "BLUE_80_100") and brake_mode == "NORMAL_100"
-    is_orange_yellow = tier_key in ("ORANGE_20_40", "YELLOW_40_60")
+    is_yellow = (tier_key == "YELLOW_40_60") and brake_mode == "NORMAL_100"
+    is_correction = not is_bull_13 and not is_yellow
     is_stalling_today, is_dist_today = _extract_breadth_flags(regime, market_breadth)
     is_dist_or_stalling = is_stalling_today or is_dist_today
-
-    tp_frac_label = "1/3" if is_bull_13 else "1/2"
-    tp_action = "MIN(2R,+10%) 止盈減 1/3 (SELL LMT)" if is_bull_13 else "MIN(2R,+10%) 止盈減半 (SELL LMT)"
 
     for p in portfolio["open_positions"]:
         oco_id = f"OCO_{p['lot_id']}_{p['ticker']}"
@@ -66,33 +64,58 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
         r_per_share = entry_px - init_sl
         exact_2r = round(entry_px + 2.0 * r_per_share, 2) if r_per_share > 0 else None
         exact_3r = round(entry_px + 3.0 * r_per_share, 2) if r_per_share > 0 else None
-        cap_10 = round(entry_px * 1.10, 2) if entry_px > 0 else None
-        if exact_2r is not None and cap_10 is not None:
-            tp_px = min(exact_2r, cap_10)
-        elif exact_2r is not None:
-            tp_px = exact_2r
-        else:
-            tp_px = round(float(p["target"]), 2) if p.get("target") else None
 
-        # 8-Week Hold Exception: >= +20% within <= 21 calendar days (~15 trading days) in non-RED regime
+        hi_px = max(entry_px, close_px, float(p.get("highest_price_since_entry") or 0.0))
+        max_gain_pct = ((hi_px - entry_px) / entry_px * 100.0) if entry_px > 0 else 0.0
+        atr14 = float(p.get("atr14") or 0.0)
+        sma50_px = float(p.get("sma50") or p.get("ma50") or 0.0)
+
+        # 8-Week Hold Exception: >= +20% within <= 21 calendar days (~15 trading days) in non-RED regime, persisted to day 40 (~56 cal days)
         open_dt_str = str(p.get("open_date") or "")
         held_cal_days = (today - date.fromisoformat(open_dt_str)).days if len(open_dt_str) == 10 else 999
-        is_8w_hold = (held_cal_days <= 21 and entry_px > 0 and close_px >= entry_px * 1.20 and tier_key != "RED_0_20")
+        hold_8w_dt = str(p.get("hold_8w_triggered_date") or "")
+        is_8w_hold = (tier_key != "RED_0_20") and (
+            bool(p.get("hold_8w_active"))
+            or (len(hold_8w_dt) == 10 and held_cal_days <= 56)
+            or (held_cal_days <= 21 and entry_px > 0 and hi_px >= entry_px * 1.20)
+        )
 
         qty_now = int(p["qty"])
         init_qty = int(p.get("init_qty") or qty_now)
-        tp_qty = max(1, qty_now // 3) if is_bull_13 else max(1, qty_now // 2)
         active_sl_px = round(float(p["active_sl"]), 2)
         sl_note = "Free Roll 保本保護" if p["is_free_roll"] else f"硬止損保護（單筆風險 ${p['heat']:,.2f}）"
 
+        # All-regime +10% monotonic trailing floor: MAX(active_sl, BE, hi_px - 2*ATR14)
+        if max_gain_pct >= 10.0 and entry_px > 0:
+            sl_10_cands = [active_sl_px, entry_px]
+            if atr14 > 0:
+                sl_10_cands.append(hi_px - 2.0 * atr14)
+            new_sl = round(max(sl_10_cands), 2)
+            if new_sl > active_sl_px:
+                active_sl_px = new_sl
+                sl_note = f"+10% 動態保護底線 MAX(目前止損, BE, 高點−2×ATR14) = ${active_sl_px:.2f}"
+
+        # Correction >= 2R tail floor: MAX(active_sl, BE, +1.0R, prior_day_low, hi_px - 2*ATR14)
+        if is_correction and r_per_share > 0 and (p.get("is_free_roll") or (exact_2r is not None and hi_px >= exact_2r)):
+            sl_corr_cands = [active_sl_px, entry_px, entry_px + 1.0 * r_per_share]
+            prior_low = float(p.get("prior_day_low") or 0.0)
+            if prior_low > 0:
+                sl_corr_cands.append(prior_low)
+            if atr14 > 0:
+                sl_corr_cands.append(hi_px - 2.0 * atr14)
+            new_corr_sl = round(max(sl_corr_cands), 2)
+            if new_corr_sl > active_sl_px:
+                active_sl_px = new_corr_sl
+                sl_note = f"橘／紅燈 2R 尾倉鎖利 >= +1.0R 保護 = ${active_sl_px:.2f}"
+
         if is_8w_hold:
-            # 3w +20% (8-week hold): on Distribution/Stalling day, trim 1/2 first; hold remainder with MAX(BE, Hi*0.80, 50S*0.98)
-            hi_px = max(entry_px, close_px, float(p.get("highest_price_since_entry") or 0.0))
-            sma50_px = float(p.get("sma50") or 0.0)
-            sl_8w_candidates = [entry_px, hi_px * 0.80]
+            # 3w +20% (8-week hold): skip forced trim; on Distribution/Stalling day, trim 1/2 first; hold remainder with MAX(目前止損, BE, Hi*0.80, 50S*0.98)
+            sl_8w_candidates = [active_sl_px, entry_px, hi_px * 0.80]
             if sma50_px > 0:
                 sl_8w_candidates.append(sma50_px * 0.98)
             sl_8w_floor = round(max(sl_8w_candidates), 2)
+            active_sl_px = max(active_sl_px, sl_8w_floor)
+            sl_note = f"8週豁免尾倉保護 MAX(目前止損, BE, 高點×0.80, 50S×0.98) = ${active_sl_px:.2f}"
             if is_dist_or_stalling and not p.get("is_free_roll") and not (init_qty > 0 and qty_now <= init_qty * 0.55):
                 half_qty = max(1, qty_now // 2)
                 orders.append({
@@ -108,82 +131,110 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
                     "initial_sl": None,
                     "oco_group": oco_id,
                     "status": "TP_PENDING",
-                    "note": f"3週+20%（8週豁免）遇出貨／停滯日先減半 {half_qty} 股，剩餘一半續抱滿 8 週並守 MAX(BE, 高點×0.80, 50S×0.98) = ${sl_8w_floor:.2f}",
+                    "note": f"3週+20%（8週豁免）遇出貨／停滯日先減半 {half_qty} 股，剩餘一半續抱滿 8 週並守 MAX(目前止損, BE, 高點×0.80, 50S×0.98) = ${active_sl_px:.2f}",
                 })
-                active_sl_px = max(active_sl_px, sl_8w_floor)
-                sl_note = f"8週豁免尾倉保護 MAX(BE, 高點×0.80, 50S×0.98) = ${active_sl_px:.2f}"
-        elif not p.get("is_free_roll") and tp_px is not None and tp_px > close_px:
-            orders.append({
-                "date": next_trade_date,
-                "lot_id": p["lot_id"],
-                "ticker": p["ticker"],
-                "order_type": "SELL_LMT",
-                "action": tp_action,
-                "qty": tp_qty,
-                "trigger": tp_px,
-                "limit_price": tp_px,
-                "tp_price": tp_px,
-                "initial_sl": None,
-                "oco_group": oco_id,
-                "status": "TP_PENDING",
-                "note": f"MIN(2R, +10%) 減碼 {tp_frac_label} 鎖利並移止損至 BE（持倉 {qty_now} 股）",
-            })
-        elif (
-            p.get("is_free_roll")
-            and is_bull_13
-            and not p.get("tranche_3r_done")
-            and not (init_qty > 0 and qty_now <= init_qty * 0.55)
-            and exact_3r is not None
-            and exact_3r > close_px
-        ):
-            # Green/Deep Green 1/3 + 1/3 + 1/3: second trim at 3R; 0.55 guard blocks already-halved (8/16) lots
-            tp3_qty = max(1, qty_now // 2)
-            orders.append({
-                "date": next_trade_date,
-                "lot_id": p["lot_id"],
-                "ticker": p["ticker"],
-                "order_type": "SELL_LMT",
-                "action": "3R 止盈再減 1/3 (SELL LMT)",
-                "qty": tp3_qty,
-                "trigger": exact_3r,
-                "limit_price": exact_3r,
-                "tp_price": exact_3r,
-                "initial_sl": None,
-                "oco_group": oco_id,
-                "status": "TP_PENDING",
-                "note": f"綠／深綠 1/3+1/3+1/3：精確 3R 再減半（剩餘 {qty_now} 股，約原倉 1/3），尾倉走 MAX(BE, 2×ATR14)／50S",
-            })
-        elif (
-            p.get("is_free_roll")
-            and is_orange_yellow
-            and not p.get("tranche_3r_done")
-            and not (init_qty > 0 and qty_now <= init_qty * 0.30)
-            and exact_3r is not None
-            and exact_3r > close_px
-        ):
-            # Orange/Yellow: 2R sells 1/2, 3R sells remaining 1/2 (retaining 1/4 tail)
-            tp3_qty = max(1, qty_now // 2)
-            orders.append({
-                "date": next_trade_date,
-                "lot_id": p["lot_id"],
-                "ticker": p["ticker"],
-                "order_type": "SELL_LMT",
-                "action": "3R 止盈再減剩餘 1/2 (SELL LMT)",
-                "qty": tp3_qty,
-                "trigger": exact_3r,
-                "limit_price": exact_3r,
-                "tp_price": exact_3r,
-                "initial_sl": None,
-                "oco_group": oco_id,
-                "status": "TP_PENDING",
-                "note": f"橘／黃燈 1/2+1/4 尾倉：精確 3R 再賣剩餘一半（{tp3_qty}/{qty_now} 股），保留 1/4 尾倉走 MAX(BE, 2×ATR14)",
-            })
+        elif is_bull_13:
+            # Strong Bull (60-100%): 2R = HOLD (no forced SELL_LMT); 3R within +20% sell 1/3, 3R >= +20% sell 1/2
+            if (
+                not p.get("tranche_3r_done")
+                and not (init_qty > 0 and qty_now <= init_qty * 0.55)
+                and exact_3r is not None
+                and exact_3r > close_px
+            ):
+                if entry_px > 0 and exact_3r < entry_px * 1.20:
+                    tp3_qty = max(1, qty_now // 3)
+                    tp3_action = "3R 止盈減 1/3 (SELL LMT)"
+                    tp3_note = f"綠／深綠 3R（+20% 內）減碼 1/3（{tp3_qty}/{qty_now} 股），留 2/3 尾倉走 MAX(目前止損, BE, 高點−2×ATR14)／50S"
+                else:
+                    tp3_qty = max(1, qty_now // 2)
+                    tp3_action = "3R 止盈減 1/2 (SELL LMT)"
+                    tp3_note = f"綠／深綠 3R（達 +20% 以上）減碼 1/2（{tp3_qty}/{qty_now} 股），留 1/2 尾倉走 MAX(目前止損, BE, 高點−2×ATR14)／50S"
+                orders.append({
+                    "date": next_trade_date,
+                    "lot_id": p["lot_id"],
+                    "ticker": p["ticker"],
+                    "order_type": "SELL_LMT",
+                    "action": tp3_action,
+                    "qty": tp3_qty,
+                    "trigger": exact_3r,
+                    "limit_price": exact_3r,
+                    "tp_price": exact_3r,
+                    "initial_sl": None,
+                    "oco_group": oco_id,
+                    "status": "TP_PENDING",
+                    "note": tp3_note,
+                })
+        elif is_yellow:
+            # Yellow (40-60%): 2R = strong defense BE/2xATR14 + AI visual review (no hardcoded forced SELL_LMT at 2R); 3R unlocks 1/2 trim
+            if (
+                not p.get("tranche_3r_done")
+                and not (init_qty > 0 and qty_now <= init_qty * 0.30)
+                and exact_3r is not None
+                and exact_3r > close_px
+            ):
+                tp3_qty = max(1, qty_now // 2)
+                orders.append({
+                    "date": next_trade_date,
+                    "lot_id": p["lot_id"],
+                    "ticker": p["ticker"],
+                    "order_type": "SELL_LMT",
+                    "action": "3R 止盈減碼 1/2 (SELL LMT)",
+                    "qty": tp3_qty,
+                    "trigger": exact_3r,
+                    "limit_price": exact_3r,
+                    "tp_price": exact_3r,
+                    "initial_sl": None,
+                    "oco_group": oco_id,
+                    "status": "TP_PENDING",
+                    "note": f"黃燈 3R 解鎖減碼 1/2（{tp3_qty}/{qty_now} 股，AI 可視圖擴大至 2/3 或全清），尾倉走 MAX(目前止損, BE, 高點−2×ATR14)",
+                })
+        else:
+            # Correction (Orange/Red 0-40% or Brake): 2R sells 1/2 (tail locks >= +1.0R); 3R full exit
+            if not p.get("is_free_roll") and exact_2r is not None and exact_2r > close_px:
+                tp2_qty = max(1, qty_now // 2)
+                orders.append({
+                    "date": next_trade_date,
+                    "lot_id": p["lot_id"],
+                    "ticker": p["ticker"],
+                    "order_type": "SELL_LMT",
+                    "action": "2R 止盈減半 (SELL LMT)",
+                    "qty": tp2_qty,
+                    "trigger": exact_2r,
+                    "limit_price": exact_2r,
+                    "tp_price": exact_2r,
+                    "initial_sl": None,
+                    "oco_group": oco_id,
+                    "status": "TP_PENDING",
+                    "note": f"橘／紅燈 2R 強制落袋 1/2（{tp2_qty}/{qty_now} 股，可視圖全出），尾倉止損鎖定 >= +1.0R",
+                })
+            elif (
+                p.get("is_free_roll")
+                and not p.get("tranche_3r_done")
+                and exact_3r is not None
+                and exact_3r > close_px
+            ):
+                orders.append({
+                    "date": next_trade_date,
+                    "lot_id": p["lot_id"],
+                    "ticker": p["ticker"],
+                    "order_type": "SELL_LMT",
+                    "action": "3R 止盈全數獲利了結 (SELL LMT)",
+                    "qty": qty_now,
+                    "trigger": exact_3r,
+                    "limit_price": exact_3r,
+                    "tp_price": exact_3r,
+                    "initial_sl": None,
+                    "oco_group": oco_id,
+                    "status": "TP_PENDING",
+                    "note": f"橘／紅燈 3R 全數獲利了結（清倉 {qty_now} 股鎖利）",
+                })
+
         orders.append({
             "date": next_trade_date,
             "lot_id": p["lot_id"],
             "ticker": p["ticker"],
             "order_type": "SELL_STP",
-            "action": "保本止損 (SELL STP)" if p["is_free_roll"] else "硬止損 (SELL STP)",
+            "action": "保本止損 (SELL STP)" if (p["is_free_roll"] or active_sl_px >= entry_px) else "硬止損 (SELL STP)",
             "qty": qty_now,
             "trigger": active_sl_px,
             "limit_price": None,
@@ -241,7 +292,7 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
                         skipped.append({"ticker": sym, "reason": "橘／黃燈禁同買區 +5% 50/30/20，須首倉移 BE 釋放 Heat 後始得獨立 Lot 加碼"})
                         continue
                 lot_cnt = len(t_lots)
-                max_lots = 2 if is_orange else 3
+                max_lots = 2 if not in_zone_pyramid_allowed else 3
                 if lot_cnt >= max_lots:
                     skipped.append({"ticker": sym, "reason": f"已達 {max_lots} 批加碼上限"})
                     continue

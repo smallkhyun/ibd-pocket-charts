@@ -64,7 +64,7 @@ def settle_orders_eod(orders: List[Dict[str, Any]], ohlc_today: Dict[str, Dict[s
             new_fills.append({
                 "lot_id": o_copy.get("lot_id") or "", "date": trade_date, "ticker": sym,
                 "side": "SELL", "qty": int(o_copy["qty"]), "price": round(fill_px, 2),
-                "reason": f"盤前停利成交 @{fill_px:.2f}"
+                "reason": f"盤前止盈成交 @{fill_px:.2f}"
             })
         elif otype == "BUY_STP_LMT":
             limit_px = float(o_copy.get("limit_price", round(trig * 1.005, 2)))
@@ -93,9 +93,9 @@ def settle_orders_eod(orders: List[Dict[str, Any]], ohlc_today: Dict[str, Dict[s
             if rem_q > 0:
                 o_copy["qty"] = rem_q
                 o_copy["status"] = "REDUCED"
-                o_copy["note"] = f"部分停利成交 {filled_q} 股，保留 {rem_q} 股保護單待盤後上移保本"
+                o_copy["note"] = f"部分止盈成交 {filled_q} 股，保留 {rem_q} 股保護單待盤後上移保本"
             else:
                 o_copy["status"] = "CANCELED"
-                o_copy["cancel_reason"] = "同組 OCO 停利已全數成交，自動撤單"
+                o_copy["cancel_reason"] = "同組 OCO 止盈已全數成交，自動撤單"
 
     return settled, new_fills

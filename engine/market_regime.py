@@ -20,9 +20,9 @@ CATCH_UP_TIERS = {"ORANGE_20_40", "YELLOW_40_60", "GREEN_60_80"}
 # Official @ibd-canslim-playbook Catch-Up Mode midpoint guardrails:
 # scale pending nominal cap by fixed 1.3x when filled < tier midpoint AND Open Heat < tier heat guardrail.
 CATCH_UP_RULES = {
-    "ORANGE_20_40": {"mid_exp_pct": 30.0, "mid_heat_pct": 2.0, "exp_cap": 0.08, "heat_cap": 0.0075},
+    "ORANGE_20_40": {"mid_exp_pct": 25.0, "mid_heat_pct": 1.5, "exp_cap": 0.08, "heat_cap": 0.0075},
     "YELLOW_40_60": {"mid_exp_pct": 50.0, "mid_heat_pct": 3.0, "exp_cap": 0.13, "heat_cap": 0.0115},
-    "GREEN_60_80":  {"mid_exp_pct": 70.0, "mid_heat_pct": 4.0, "exp_cap": 0.18, "heat_cap": 0.0150},
+    "GREEN_60_80":  {"mid_exp_pct": 65.0, "mid_heat_pct": 3.5, "exp_cap": 0.18, "heat_cap": 0.0150},
 }
 CATCH_UP_DAILY_EXP = 0.13
 CATCH_UP_DAILY_HEAT = 0.0115

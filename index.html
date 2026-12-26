@@ -1913,7 +1913,7 @@
 </div>
 
 <script>
-const BUILD_REV = '555-swarm-high-fixes';
+const BUILD_REV = '556-full-07-sync';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -2298,7 +2298,7 @@ function recomputeIntradayFills(sess) {
     return sess === 'REGULAR' || sess === 'POST' || (oDate && qDate && qDate >= oDate);
   };
 
-  // 1. 檢查既有持倉的 SELL_STP（止損）與 SELL_LMT（停利）
+  // 1. 檢查既有持倉的 SELL_STP（止損）與 SELL_LMT（止盈）
   const sellByTk = {};
   orders.filter(o => o.order_type === 'SELL_STP' || o.order_type === 'SELL_LMT').forEach(o => {
     const tk = String(o.ticker || '').toUpperCase();
@@ -2347,7 +2347,7 @@ function recomputeIntradayFills(sess) {
         p.sold_qty = Number(p.sold_qty || 0) + sellQty;
         p.realized = +(Number(p.realized || 0) + pnl).toFixed(2);
         p.is_intraday_tp = true;
-        fills[getOrderKey(tpOrd)] = { filled: true, kind: 'TP', fillPrice: fillPx, qty: sellQty, pnl, label: `⚡ 盤中停利 @$${fillPx.toFixed(2)}` };
+        fills[getOrderKey(tpOrd)] = { filled: true, kind: 'TP', fillPrice: fillPx, qty: sellQty, pnl, label: `⚡ 盤中止盈 @$${fillPx.toFixed(2)}` };
         // 若仍有餘倉，上移止損至保本 BE
         if (remQty > 0 && entry > 0) {
           p.active_sl = Math.max(Number(p.active_sl || 0), entry);
@@ -8571,12 +8571,24 @@ function renderPos() {
     ? `<button type="button" class="pos2-reset-btn" onclick="resetPos2ColOrder()">重設順序</button>`
     : '';
   const acctAlerts = (STATE.posAlerts && Array.isArray(STATE.posAlerts.account_alerts)) ? STATE.posAlerts.account_alerts : [];
-  const acctAlertsHtml = acctAlerts.length ? `<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;">${acctAlerts.map(a => {
-    const isWarn = a.code === 'CHARACTER_CHANGE_WARN' || a.level === 'WARN';
-    const badge = a.code === 'CHARACTER_CHANGE_WARN' ? 'Character Change' : (a.code === 'TWO_FOR_ONE' ? 'Two-for-One' : a.code);
-    const bCol = isWarn ? 'rgba(251,113,133,0.45)' : 'rgba(251,191,36,0.45)';
-    const bgCol = isWarn ? 'rgba(251,113,133,0.12)' : 'rgba(251,191,36,0.12)';
-    const tCol = isWarn ? '#fda4af' : '#fde68a';
+  const critPosAlerts = [];
+  if (STATE.posAlerts && Array.isArray(STATE.posAlerts.positions)) {
+    STATE.posAlerts.positions.forEach(pr => {
+      (pr.alerts || []).forEach(al => {
+        if (al.code === 'TRAILING_SL_BREACHED' || al.level === 'CRITICAL') {
+          critPosAlerts.push({ code: al.code, level: 'CRITICAL', msg: `${pr.ticker || ''} (${pr.lot_id || ''})：${al.msg || ''}` });
+        }
+      });
+    });
+  }
+  const mergedAlerts = [...critPosAlerts, ...acctAlerts];
+  const acctAlertsHtml = mergedAlerts.length ? `<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;">${mergedAlerts.map(a => {
+    const isCrit = a.level === 'CRITICAL' || a.code === 'TRAILING_SL_BREACHED';
+    const isWarn = isCrit || a.code === 'CHARACTER_CHANGE_WARN' || a.level === 'WARN';
+    const badge = a.code === 'TRAILING_SL_BREACHED' ? '🚨 止損已穿破' : (a.code === 'CHARACTER_CHANGE_WARN' ? 'Character Change' : (a.code === 'TWO_FOR_ONE' ? 'Two-for-One' : a.code));
+    const bCol = isCrit ? 'rgba(244,63,94,0.75)' : (isWarn ? 'rgba(251,113,133,0.45)' : 'rgba(251,191,36,0.45)');
+    const bgCol = isCrit ? 'rgba(244,63,94,0.20)' : (isWarn ? 'rgba(251,113,133,0.12)' : 'rgba(251,191,36,0.12)');
+    const tCol = isCrit ? '#fecdd3' : (isWarn ? '#fda4af' : '#fde68a');
     return `<div style="display:flex;align-items:flex-start;gap:7px;padding:7px 10px;border-radius:9px;border:1px solid ${bCol};background:${bgCol};font-size:12px;line-height:1.45;"><span class="pill" style="flex-shrink:0;background:${bgCol};border:1px solid ${bCol};color:${tCol};font-size:11px;padding:1px 7px;font-weight:800;">${badge}</span><span style="color:#e2e8f0;">${a.msg || ''}</span></div>`;
   }).join('')}</div>` : '';
 
@@ -9197,7 +9209,7 @@ function renderCal() {
           <span class="jnl-title">${preDate} 盤前交易計畫</span>
           <span class="pill pill-blue">PREMARKET</span>
         </div>
-        <span class="mut tnum" style="font-size:12px;">${allOrd.length} 筆（${buyOrds.length}買 / ${preSummary.tp_orders ?? sellOrds.filter(o=>String(o.order_type||'').includes('LMT')).length}停利 / ${preSummary.sl_orders ?? sellOrds.filter(o=>!String(o.order_type||'').includes('LMT')).length}止損）</span>
+        <span class="mut tnum" style="font-size:12px;">${allOrd.length} 筆（${buyOrds.length}買 / ${preSummary.tp_orders ?? sellOrds.filter(o=>String(o.order_type||'').includes('LMT')).length}止盈 / ${preSummary.sl_orders ?? sellOrds.filter(o=>!String(o.order_type||'').includes('LMT')).length}止損）</span>
       </div>
       <div class="pm-kpi-strip">
         <div class="pm-kpi-pill amb">${regShort}</div>
@@ -9210,7 +9222,7 @@ function renderCal() {
         <div class="pm-buy-list">${buyCapsHtml}</div>
       </div>
       <div class="jnl-sec">
-        <div class="jnl-sec-lbl" style="display:flex;justify-content:space-between;"><span>持倉 OCO 保護與停利</span><span class="tnum">${Object.keys(ocoGroups).length} 檔</span></div>
+        <div class="jnl-sec-lbl" style="display:flex;justify-content:space-between;"><span>持倉 OCO 保護與止盈</span><span class="tnum">${Object.keys(ocoGroups).length} 檔</span></div>
         <div class="pm-oco-grid">${ocoCapsHtml}</div>
       </div>
       <div class="jnl-sec">
@@ -9218,7 +9230,7 @@ function renderCal() {
         <ul class="jnl-rules" style="margin-bottom:8px;">
           <li>100% 盤前預掛執行，盤中不追價。</li>
           <li>聖誕縮短交易週控管量縮滑價風險。</li>
-          <li>達 MIN(2R, +10%) 上移止損至 BE；達純 2R 鎖利 1/2。</li>
+          <li>+10% 啟動 MAX(目前止損, BE, 高點−2×ATR14)；三段 2R/3R：綠/深綠 2R 續抱、3R 減 1/3～1/2；黃燈 2R 強防護+AI 視圖；橘/紅燈 2R 賣 1/2～全出並鎖 +1.0R。</li>
         </ul>
         <div class="pm-tags">${skipPillsHtml || '<span class="mut" style="font-size:12px;">無候補名單</span>'}</div>
         <details class="pm-details">
@@ -9329,7 +9341,7 @@ function renderCal() {
       : [
           '維持當日大盤燈號曝險上限，不超額開倉。',
           '所有止損一律採盤前預掛，絕不放寬。',
-          '達 MIN(2R, +10%) 上移止損至 BE；達純 2R 鎖利 1/2。',
+          '+10% 啟動 MAX(目前止損, BE, 高點−2×ATR14)；三段 2R/3R：綠/深綠 2R 續抱、3R 減 1/3～1/2；黃燈 2R 強防護+AI 視圖；橘/紅燈 2R 賣 1/2～全出並鎖 +1.0R。',
         ];
     const nextPlanBtn = preDate
       ? `<button type="button" class="pm-next-btn" onclick="STATE.calSel='${preDate}';renderCal();">切換至 ${preDate.slice(5).replace('-','/')} 盤前計畫 →</button>`

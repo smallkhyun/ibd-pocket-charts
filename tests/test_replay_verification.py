@@ -94,7 +94,7 @@ class TestTradingEngineV2(unittest.TestCase):
             "open_positions": [
                 {"lot_id": "L02", "ticker": "PRVA", "open_date": "2026-12-09", "qty": 94, "entry": 26.40,
                  "initial_sl": 25.00, "active_sl": 25.00, "target": 31.68, "close": 27.18, "heat": 131.60, "is_free_roll": False},
-                {"lot_id": "L06", "ticker": "SHOP", "open_date": "2026-12-10", "qty": 8, "entry": 150.78,
+                {"lot_id": "L06", "ticker": "SHOP", "open_date": "2026-12-10", "qty": 8, "init_qty": 16, "entry": 150.78,
                  "initial_sl": 143.19, "active_sl": 156.64, "target": 180.94, "close": 173.65, "heat": 0.0, "is_free_roll": True},
                 {"lot_id": "L99", "ticker": "FAST", "open_date": "2026-12-15", "qty": 30, "entry": 100.00,
                  "initial_sl": 93.00, "active_sl": 100.00, "target": 120.00, "close": 121.00, "heat": 0.0, "is_free_roll": False},
@@ -102,24 +102,36 @@ class TestTradingEngineV2(unittest.TestCase):
                  "initial_sl": 96.00, "active_sl": 96.00, "target": 115.00, "close": 101.00, "heat": 80.0, "is_free_roll": False},
             ],
         }
-        reg_yellow = {"tier_key": "YELLOW_40_60", "brake_mode": "NORMAL_100", "effective_daily_new_exp": 0.10,
-                      "effective_daily_new_heat": 0.01, "max_open_heat_pct": 0.045, "max_exposure_pct": 0.60, "effective_risk_pct": 0.0075}
-        plan_y = build_premarket_plan(base_portfolio, reg_yellow, [], "2026-12-21", "2026-12-22")
-        tp_y = {o["lot_id"]: o for o in plan_y["orders"] if o["order_type"] == "SELL_LMT"}
-        self.assertIn("L02", tp_y)
-        self.assertEqual(tp_y["L02"]["qty"], 47)            # Yellow: 1/2
-        self.assertEqual(tp_y["L02"]["limit_price"], 29.04) # MIN(2R=29.20, +10%=29.04)
-        self.assertEqual(tp_y["L100"]["limit_price"], 108.00) # MIN(2R=108.00, +10%=110.00)
-        self.assertNotIn("L06", tp_y)                       # Free Roll skipped
-        self.assertNotIn("L99", tp_y)                       # 8-week hold skipped (+21% in 6d)
+        reg_base = {"tier_key": "YELLOW_40_60", "brake_mode": "NORMAL_100", "effective_daily_new_exp": 0.10,
+                    "effective_daily_new_heat": 0.01, "max_open_heat_pct": 0.045, "max_exposure_pct": 0.60, "effective_risk_pct": 0.0075}
 
-        reg_green = dict(reg_yellow, tier_key="GREEN_60_80")
-        plan_g = build_premarket_plan(base_portfolio, reg_green, [], "2026-12-21", "2026-12-22")
+        # 1. Correction (Orange): 2R forced sell 1/2 at exact 2R; 3R full exit for Free Roll; 8-week hold skipped
+        plan_o = build_premarket_plan(base_portfolio, dict(reg_base, tier_key="ORANGE_20_40"), [], "2026-12-21", "2026-12-22")
+        tp_o = {o["lot_id"]: o for o in plan_o["orders"] if o["order_type"] == "SELL_LMT"}
+        sl_o = {o["lot_id"]: o for o in plan_o["orders"] if o["order_type"] == "SELL_STP"}
+        self.assertEqual(tp_o["L02"]["qty"], 47)              # Orange 2R: sell 1/2
+        self.assertEqual(tp_o["L02"]["limit_price"], 29.20)   # exact 2R = 26.40 + 2*1.40
+        self.assertEqual(tp_o["L100"]["limit_price"], 108.00) # exact 2R = 100 + 2*4
+        self.assertNotIn("L06", tp_o)                         # close 173.65 already > 3R (173.55)
+        self.assertGreaterEqual(sl_o["L06"]["trigger"], round(150.78 + (150.78 - 143.19), 2))  # >= +1.0R lock
+        self.assertNotIn("L99", tp_o)                         # 8-week hold skipped (+21% in 6d)
+
+        # 2. Yellow: NO forced 2R SELL_LMT (AI visual review); 3R unlocks 1/2 trim
+        plan_y = build_premarket_plan(base_portfolio, reg_base, [], "2026-12-21", "2026-12-22")
+        tp_y = {o["lot_id"]: o for o in plan_y["orders"] if o["order_type"] == "SELL_LMT"}
+        self.assertEqual(tp_y["L02"]["limit_price"], 30.60)   # Yellow 3R = 26.40 + 3*1.40
+        self.assertEqual(tp_y["L02"]["qty"], 47)              # Yellow 3R: 1/2
+        self.assertEqual(tp_y["L100"]["limit_price"], 112.00) # Yellow 3R = 100 + 3*4
+        self.assertNotIn("L99", tp_y)
+
+        # 3. Strong Bull (Green): 2R = HOLD; 3R < +20% sells 1/3, 3R >= +20% sells 1/2; 8-week hold skipped
+        plan_g = build_premarket_plan(base_portfolio, dict(reg_base, tier_key="GREEN_60_80"), [], "2026-12-21", "2026-12-22")
         tp_g = {o["lot_id"]: o for o in plan_g["orders"] if o["order_type"] == "SELL_LMT"}
-        self.assertEqual(tp_g["L02"]["qty"], 31)            # Green: 1/3
-        self.assertEqual(tp_g["L02"]["limit_price"], 29.04)
-        self.assertEqual(tp_g["L100"]["limit_price"], 108.00)
-        self.assertNotIn("L06", tp_g)
+        self.assertEqual(tp_g["L02"]["limit_price"], 30.60)   # 3R (+15.9% < +20%) -> sell 1/3
+        self.assertEqual(tp_g["L02"]["qty"], 31)
+        self.assertEqual(tp_g["L100"]["limit_price"], 112.00) # 3R (+12% < +20%) -> sell 1/3
+        self.assertEqual(tp_g["L100"]["qty"], 6)
+        self.assertNotIn("L06", tp_g)                         # 8/16 <= 0.55 guard
         self.assertNotIn("L99", tp_g)
 
     def test_orange_tier_tightens_new_entry_stop_to_5pct(self):
@@ -226,7 +238,7 @@ class TestTradingEngineV2(unittest.TestCase):
         pf = {
             "nav": 100000.0, "cash": 85000.0, "market_value": 15000.0, "open_heat": 0.0,
             "open_positions": [
-                # Green 2/3 remaining (20/30 = 0.667 > 0.55) -> 3R trims 10
+                # Green 2/3 remaining (20/30 = 0.667 > 0.55), 3R = 121 (>= +20%) -> trims 1/2 = 10
                 {"lot_id": "G23", "ticker": "RUN", "open_date": "2026-11-20", "qty": 20, "init_qty": 30, "entry": 100.0,
                  "initial_sl": 93.0, "active_sl": 100.0, "target": 121.0, "close": 115.0, "heat": 0.0, "is_free_roll": True},
                 # Already halved lots like L06 SHOP 8/16 & L07 CPA 8/16 (0.50 <= 0.55) -> blocked on Green upgrade!
@@ -234,7 +246,7 @@ class TestTradingEngineV2(unittest.TestCase):
                  "initial_sl": 143.19, "active_sl": 156.64, "target": 180.94, "close": 168.00, "heat": 0.0, "is_free_roll": True},
                 {"lot_id": "L07", "ticker": "CPA", "open_date": "2026-11-20", "qty": 8, "init_qty": 16, "entry": 149.43,
                  "initial_sl": 142.00, "active_sl": 150.00, "target": 179.00, "close": 165.00, "heat": 0.0, "is_free_roll": True},
-                # Already at 1/4 tail (4/16 = 0.25 <= 0.30) -> never double-trimmed in Orange/Yellow
+                # Already at 1/4 tail (4/16 = 0.25 <= 0.30) -> never double-trimmed in Yellow
                 {"lot_id": "OY14", "ticker": "TAIL", "open_date": "2026-11-20", "qty": 4, "init_qty": 16, "entry": 100.0,
                  "initial_sl": 93.0, "active_sl": 107.0, "target": 121.0, "close": 115.0, "heat": 0.0, "is_free_roll": True},
             ],
@@ -247,20 +259,25 @@ class TestTradingEngineV2(unittest.TestCase):
         plan_g = build_premarket_plan(pf, reg_green, [], "2026-12-21", "2026-12-22")
         tp_g = {o["lot_id"]: o for o in plan_g["orders"] if o["order_type"] == "SELL_LMT"}
         self.assertIn("G23", tp_g)
-        self.assertEqual(tp_g["G23"]["qty"], 10)
+        self.assertEqual(tp_g["G23"]["qty"], 10)   # 3R=121 (>= +20%) -> sell 1/2
         self.assertEqual(tp_g["G23"]["limit_price"], 121.00)
         self.assertNotIn("L06", tp_g)   # 8/16 <= 0.55 blocked on Green upgrade
         self.assertNotIn("L07", tp_g)   # 8/16 <= 0.55 blocked on Green upgrade
         self.assertNotIn("OY14", tp_g)
 
-        # Orange / Yellow: 2R sells 1/2, 3R sells remaining 1/2 (8 -> sell 4, keep 4 = 1/4 tail); 1/4 tail blocked
-        for tier in ("ORANGE_20_40", "YELLOW_40_60"):
-            plan_oy = build_premarket_plan(pf, dict(reg_green, tier_key=tier), [], "2026-12-21", "2026-12-22")
-            tp_oy = {o["lot_id"]: o for o in plan_oy["orders"] if o["order_type"] == "SELL_LMT"}
-            self.assertIn("L06", tp_oy)
-            self.assertEqual(tp_oy["L06"]["qty"], 4)
-            self.assertEqual(tp_oy["L06"]["limit_price"], round(150.78 + 3 * (150.78 - 143.19), 2))
-            self.assertNotIn("OY14", tp_oy)
+        # Yellow: 3R trims 1/2 (8 -> sell 4); 1/4 tail blocked
+        plan_y = build_premarket_plan(pf, dict(reg_green, tier_key="YELLOW_40_60"), [], "2026-12-21", "2026-12-22")
+        tp_y = {o["lot_id"]: o for o in plan_y["orders"] if o["order_type"] == "SELL_LMT"}
+        self.assertIn("L06", tp_y)
+        self.assertEqual(tp_y["L06"]["qty"], 4)
+        self.assertEqual(tp_y["L06"]["limit_price"], round(150.78 + 3 * (150.78 - 143.19), 2))
+        self.assertNotIn("OY14", tp_y)
+
+        # Orange: 3R full exit on remaining Free Roll lots (8 -> sell 8)
+        plan_o = build_premarket_plan(pf, dict(reg_green, tier_key="ORANGE_20_40"), [], "2026-12-21", "2026-12-22")
+        tp_o = {o["lot_id"]: o for o in plan_o["orders"] if o["order_type"] == "SELL_LMT"}
+        self.assertIn("L06", tp_o)
+        self.assertEqual(tp_o["L06"]["qty"], 8)
 
     def test_stalling_day_blocks_new_buys_and_8w_dist_trims_half(self):
         pf = {

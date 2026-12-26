@@ -3,8 +3,10 @@
   "updated_date": "2026-12-26",
   "terminology": {
     "preferred_stop_term": "止損",
+    "preferred_tp_term": "止盈",
     "banned_words": [
-      "停損"
+      "停損",
+      "停利"
     ],
     "scan_targets": [
       "data/rules_chapters.json",
@@ -63,7 +65,7 @@
         "at_2r": "SELL_1_2_TO_ALL_LOCK_MIN_PLUS_1_0R",
         "at_2r_stop_floor_r": 1.0,
         "at_3r": "EXIT_ALL_OR_PRIOR_DAY_LOW_TRAIL",
-        "tail_trail": "MAX(current_SL, +1.0R, prior_day_low, Peak - 2 * ATR14)"
+        "tail_trail": "MAX(current_SL, BE, +1.0R, prior_day_low, Peak - 2 * ATR14)"
       }
     },
     "free_roll_tail_cap_exempt_pct": 2.5,
@@ -80,6 +82,11 @@
       "daily_new_heat_cap_pct": 1.15,
       "mid_exp_pct": 50.0,
       "mid_heat_pct": 3.0
+    },
+    "catch_up_by_regime": {
+      "ORANGE_20_40": {"multiplier": 1.3, "daily_new_exp_cap_pct": 8.0, "daily_new_heat_cap_pct": 0.75, "mid_exp_pct": 25.0, "mid_heat_pct": 1.5},
+      "YELLOW_40_60": {"multiplier": 1.3, "daily_new_exp_cap_pct": 13.0, "daily_new_heat_cap_pct": 1.15, "mid_exp_pct": 50.0, "mid_heat_pct": 3.0},
+      "GREEN_60_80": {"multiplier": 1.3, "daily_new_exp_cap_pct": 18.0, "daily_new_heat_cap_pct": 1.5, "mid_exp_pct": 65.0, "mid_heat_pct": 3.5}
     },
     "earnings_t1_tiers": {
       "keep_100_min_gain_pct": 20.0,
