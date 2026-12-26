@@ -3,7 +3,7 @@
   "date": "2026-12-28",
   "asOfDate": "2026-12-24",
   "engineVersion": "v2-deterministic-ssot",
-  "ordersSha256": "633f146ad58cc68922aa9d26ecb5d92ef69a9b9a59498f49474f83dc529a235c",
+  "ordersSha256": "cc8589a7237f905126b7eea0787403de694b65307aed060999cc271c886b109f",
   "positions": [
     {
       "id": "1",
@@ -104,7 +104,7 @@
       "price": 234.54,
       "qty": 6,
       "soldQty": 5,
-      "activeSl": 212.26,
+      "activeSl": 216.05,
       "status": "OPEN",
       "realized": 106.15,
       "unrealized": 133.68
@@ -229,27 +229,17 @@
   ],
   "orders": [
     {
-      "orderId": "PM-20261228-PRVA-TP1",
+      "orderId": "PM-20261228-PRVA-EXIT1",
       "symbol": "PRVA",
       "side": "SELL",
-      "type": "LMT",
-      "qty": 47,
-      "stopPrice": 0.0,
-      "limitPrice": 29.04,
-      "status": "PENDING"
-    },
-    {
-      "orderId": "PM-20261228-PRVA-SL2",
-      "symbol": "PRVA",
-      "side": "SELL",
-      "type": "STP",
+      "type": "MKT",
       "qty": 94,
-      "stopPrice": 26.19,
+      "stopPrice": 0.0,
       "limitPrice": 0.0,
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261228-SHOP-SL3",
+      "orderId": "PM-20261228-SHOP-SL2",
       "symbol": "SHOP",
       "side": "SELL",
       "type": "STP",
@@ -259,7 +249,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261228-CPA-TP4",
+      "orderId": "PM-20261228-CPA-TP3",
       "symbol": "CPA",
       "side": "SELL",
       "type": "LMT",
@@ -269,7 +259,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261228-CPA-SL5",
+      "orderId": "PM-20261228-CPA-SL4",
       "symbol": "CPA",
       "side": "SELL",
       "type": "STP",
@@ -279,7 +269,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261228-ANET-TP6",
+      "orderId": "PM-20261228-ANET-TP5",
       "symbol": "ANET",
       "side": "SELL",
       "type": "LMT",
@@ -289,27 +279,17 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261228-ANET-SL7",
+      "orderId": "PM-20261228-ANET-SL6",
       "symbol": "ANET",
       "side": "SELL",
       "type": "STP",
       "qty": 6,
-      "stopPrice": 212.26,
+      "stopPrice": 216.05,
       "limitPrice": 0.0,
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261228-BBIO-TP8",
-      "symbol": "BBIO",
-      "side": "SELL",
-      "type": "LMT",
-      "qty": 13,
-      "stopPrice": 0.0,
-      "limitPrice": 101.53,
-      "status": "PENDING"
-    },
-    {
-      "orderId": "PM-20261228-BBIO-SL9",
+      "orderId": "PM-20261228-BBIO-SL7",
       "symbol": "BBIO",
       "side": "SELL",
       "type": "STP",
@@ -319,17 +299,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261228-PLTR-TP10",
-      "symbol": "PLTR",
-      "side": "SELL",
-      "type": "LMT",
-      "qty": 10,
-      "stopPrice": 0.0,
-      "limitPrice": 215.35,
-      "status": "PENDING"
-    },
-    {
-      "orderId": "PM-20261228-PLTR-SL11",
+      "orderId": "PM-20261228-PLTR-SL8",
       "symbol": "PLTR",
       "side": "SELL",
       "type": "STP",
@@ -339,17 +309,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261228-ANET-TP12",
-      "symbol": "ANET",
-      "side": "SELL",
-      "type": "LMT",
-      "qty": 2,
-      "stopPrice": 0.0,
-      "limitPrice": 244.11,
-      "status": "PENDING"
-    },
-    {
-      "orderId": "PM-20261228-ANET-SL13",
+      "orderId": "PM-20261228-ANET-SL9",
       "symbol": "ANET",
       "side": "SELL",
       "type": "STP",
@@ -359,17 +319,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261228-FTNT-TP14",
-      "symbol": "FTNT",
-      "side": "SELL",
-      "type": "LMT",
-      "qty": 15,
-      "stopPrice": 0.0,
-      "limitPrice": 210.06,
-      "status": "PENDING"
-    },
-    {
-      "orderId": "PM-20261228-FTNT-SL15",
+      "orderId": "PM-20261228-FTNT-SL10",
       "symbol": "FTNT",
       "side": "SELL",
       "type": "STP",
@@ -379,17 +329,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261228-THC-TP16",
-      "symbol": "THC",
-      "side": "SELL",
-      "type": "LMT",
-      "qty": 5,
-      "stopPrice": 0.0,
-      "limitPrice": 336.26,
-      "status": "PENDING"
-    },
-    {
-      "orderId": "PM-20261228-THC-SL17",
+      "orderId": "PM-20261228-THC-SL11",
       "symbol": "THC",
       "side": "SELL",
       "type": "STP",
@@ -399,17 +339,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261228-CHEF-TP18",
-      "symbol": "CHEF",
-      "side": "SELL",
-      "type": "LMT",
-      "qty": 20,
-      "stopPrice": 0.0,
-      "limitPrice": 128.43,
-      "status": "PENDING"
-    },
-    {
-      "orderId": "PM-20261228-CHEF-SL19",
+      "orderId": "PM-20261228-CHEF-SL12",
       "symbol": "CHEF",
       "side": "SELL",
       "type": "STP",
@@ -419,17 +349,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261228-GE-TP20",
-      "symbol": "GE",
-      "side": "SELL",
-      "type": "LMT",
-      "qty": 6,
-      "stopPrice": 0.0,
-      "limitPrice": 384.94,
-      "status": "PENDING"
-    },
-    {
-      "orderId": "PM-20261228-GE-SL21",
+      "orderId": "PM-20261228-GE-SL13",
       "symbol": "GE",
       "side": "SELL",
       "type": "STP",
@@ -439,17 +359,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261228-SHOP-TP22",
-      "symbol": "SHOP",
-      "side": "SELL",
-      "type": "LMT",
-      "qty": 8,
-      "stopPrice": 0.0,
-      "limitPrice": 198.97,
-      "status": "PENDING"
-    },
-    {
-      "orderId": "PM-20261228-SHOP-SL23",
+      "orderId": "PM-20261228-SHOP-SL14",
       "symbol": "SHOP",
       "side": "SELL",
       "type": "STP",
@@ -459,17 +369,7 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261228-RELY-TP24",
-      "symbol": "RELY",
-      "side": "SELL",
-      "type": "LMT",
-      "qty": 75,
-      "stopPrice": 0.0,
-      "limitPrice": 30.8,
-      "status": "PENDING"
-    },
-    {
-      "orderId": "PM-20261228-RELY-SL25",
+      "orderId": "PM-20261228-RELY-SL15",
       "symbol": "RELY",
       "side": "SELL",
       "type": "STP",
@@ -479,13 +379,13 @@
       "status": "PENDING"
     },
     {
-      "orderId": "PM-20261228-NTAP-BUY26",
-      "symbol": "NTAP",
+      "orderId": "PM-20261228-PLTR-BUY16",
+      "symbol": "PLTR",
       "side": "BUY",
       "type": "STP_LMT",
-      "qty": 27,
-      "stopPrice": 209.06,
-      "limitPrice": 210.11,
+      "qty": 20,
+      "stopPrice": 213.04,
+      "limitPrice": 214.11,
       "status": "PENDING"
     }
   ]
