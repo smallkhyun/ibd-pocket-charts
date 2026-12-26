@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "effective_date": "2026-12-26",
+  "constitution": "GOV-07B-v4.0 (2026-12-26 Finalized)",
+  "execution_mode": "100% Pre-Market Set-and-Forget",
+  "rules": [
+    {
+      "id": "R-01",
+      "category": "risk",
+      "name": "硬止損上限 -7.0%",
+      "threshold": -7.0,
+      "validation_buffer": -7.15,
+      "severity": "BLOCK",
+      "description": "所有新買單初始硬止損距離不得超過 -7.0%（橘燈新倉與所有加碼單收緊至 <= -5.0%）。"
+    },
+    {
+      "id": "R-02",
+      "category": "risk",
+      "name": "全帳戶 Open Heat 硬頂 6.5%",
+      "threshold": 6.5,
+      "severity": "BLOCK",
+      "description": "All-Fill 全成交壓力測試下，帳戶總 Open Heat 不得超過燈號上限與 6.5% 絕對硬頂。"
+    },
+    {
+      "id": "R-03",
+      "category": "event",
+      "name": "T-5 財報禁買零例外",
+      "threshold": 5,
+      "severity": "BLOCK",
+      "description": "距離下次財報公布日 <= 5 個交易日之標的嚴禁新買進或加碼。"
+    },
+    {
+      "id": "R-04",
+      "category": "regime",
+      "name": "紅燈／CASH_LOCK_0 全面停買",
+      "severity": "BLOCK",
+      "description": "處於 RED_0_20 或 brake_mode == CASH_LOCK_0 或 anti_tilt_freeze 時，嚴禁新開倉與加碼。"
+    },
+    {
+      "id": "R-05",
+      "category": "pyramiding",
+      "name": "+5% 買區內 50/30/20 不限制燈號（單股上限 3 批）",
+      "max_lots_per_ticker": 3,
+      "buy_zone_pct": 5.0,
+      "severity": "BLOCK",
+      "description": "凡非紅燈（橘／黃／綠／深綠燈）皆可於樞紐點 +5% 買區內執行 50/30/20 向上金字塔加碼，單股上限 3 批，嚴守 Earn the Right 正浮盈。"
+    },
+    {
+      "id": "R-06",
+      "category": "concentration",
+      "name": "All-Fill 單股 <= 25% 與單產業 <= 35% NAV",
+      "max_single_stock_pct": 25.0,
+      "max_single_sector_pct": 35.0,
+      "severity": "BLOCK",
+      "description": "全成交後單一持股曝險不得超過 25% NAV，單一產業板塊總曝險不得超過 35% NAV。"
+    },
+    {
+      "id": "R-07",
+      "category": "exit",
+      "name": "全燈號 +10% 吊燈止損地板與三檔動態 2R/3R",
+      "trailing_floor_gain_pct": 10.0,
+      "severity": "WARN",
+      "description": "波段浮盈 >= +10% 統一守 MAX(目前止損, BE, 高點-2xATR14)；收盤跌破立即觸發 TRAILING_SL_BREACHED 次日直接出場；廢除 21E 連破兩日，改 50SMA 單日收破出場。"
+    },
+    {
+      "id": "R-08",
+      "category": "discipline",
+      "name": "三段式資金運用效率 TIME_STOP 與 20 筆 PTA 覆盤",
+      "watch_days": 5,
+      "proactive_exit_days": 10,
+      "pta_cycle_trades": 20,
+      "severity": "WARN",
+      "description": "未獲利持倉 <= 5 日觀察、6-10 日主動平倉、> 10 日強制退出；每滿 20 筆平倉執行 PTA 規則覆盤。"
+    }
+  ]
+}

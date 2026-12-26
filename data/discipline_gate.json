@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "source": "claude_trading_skills_pre_trade_discipline_gate_v1",
+  "as_of_date": "2026-12-24",
+  "generated_at": "2026-12-26T14:39:12Z",
+  "constitution": "GOV-07B-v4.0 (2026-12-26 Finalized)",
+  "status": "PASS",
+  "score_pct": 100.0,
+  "checks_passed": 6,
+  "checks_total": 6,
+  "blocked_count": 0,
+  "pending_buy_count": 1,
+  "checks": [
+    {
+      "rule_id": "R-00",
+      "name": "核准規則台帳載入",
+      "status": "PASS",
+      "detail": "已載入 8 條核准規則（2026-12-26）"
+    },
+    {
+      "rule_id": "R-SHA",
+      "name": "盤前掛單 SHA-256 完整性",
+      "status": "PASS",
+      "detail": "sha256=6e16e593617d.."
+    },
+    {
+      "rule_id": "R-02",
+      "name": "All-Fill 總 Open Heat <= 6.5% 與燈號上限",
+      "status": "PASS",
+      "detail": "預估總 Open Heat 2.47% / 上限 4.50%（單日新增 0.48% / 1.15%）"
+    },
+    {
+      "rule_id": "R-04",
+      "name": "燈號與煞車狀態合規",
+      "status": "PASS",
+      "detail": "燈號 YELLOW_40_60｜煞車 NORMAL_100｜追趕期 ON｜預估總曝險 47.46% / 60%"
+    },
+    {
+      "rule_id": "R-06",
+      "name": "All-Fill 單股 <= 25% 與單產業 <= 35% 集中度",
+      "status": "PASS",
+      "detail": "最高單股 11.57% (上限 25%)｜最高單產業 0.00% (上限 35%)"
+    }
+  ],
+  "per_order": [
+    {
+      "lot_id": "AI_PLTR_20261228",
+      "ticker": "PLTR",
+      "action": "Pyramid-First 金字塔加碼 (BUY STP LMT)",
+      "stop_pct": -6.47,
+      "exposure_pct": 7.44,
+      "heat_pct": 0.48,
+      "status": "PASS",
+      "issues": []
+    }
+  ]
+}

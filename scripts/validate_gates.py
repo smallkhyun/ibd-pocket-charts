@@ -10,6 +10,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -111,6 +112,13 @@ def gate_07c() -> list[str]:
     sha = str(od.get("sha256") or "").strip()
     if len(sha) != 64:
         errors.append("orders_active.json missing valid 64-char sha256 signature")
+    else:
+        core_for_hash = {k: v for k, v in od.items() if k != "sha256"}
+        expected_sha = hashlib.sha256(
+            json.dumps(core_for_hash, sort_keys=True, ensure_ascii=False).encode("utf-8")
+        ).hexdigest()
+        if sha != expected_sha:
+            errors.append(f"orders_active.json sha256 mismatch (stored={sha[:12]}.. vs computed={expected_sha[:12]}..)")
 
     orders = od.get("orders") or []
     if not isinstance(orders, list):
@@ -155,10 +163,17 @@ def gate_07c() -> list[str]:
         fund_loaded = True
 
     held_by_sym: dict[str, list[dict]] = {}
+    proj_sym_exp: dict[str, float] = {}
+    proj_sec_exp: dict[str, float] = {}
     for _p in (portfolio.get("open_positions") or []):
         _s = str(_p.get("ticker") or "").upper().strip()
+        _mv = float(_p.get("mkt_val") or (float(_p.get("qty") or 0) * float(_p.get("close") or _p.get("entry") or 0)))
+        _sec = str(_p.get("sector") or ((fund.get(_s) or {}).get("sector")) or "").strip()
         if _s:
             held_by_sym.setdefault(_s, []).append(_p)
+            proj_sym_exp[_s] = proj_sym_exp.get(_s, 0.0) + (_mv / nav * 100.0 if nav > 0 else 0.0)
+        if _sec:
+            proj_sec_exp[_sec] = proj_sec_exp.get(_sec, 0.0) + (_mv / nav * 100.0 if nav > 0 else 0.0)
 
     total_new_exp = 0.0
     total_new_heat = 0.0
@@ -194,8 +209,13 @@ def gate_07c() -> list[str]:
         elif sym in held_by_sym and len(held_by_sym[sym]) >= 3:
             errors.append(f"{sym}: already at max 3 lots per ticker (50/30/20)")
 
-        total_new_exp += (qty * limit_px) / nav * 100.0
-        total_new_heat += (qty * (limit_px - sl)) / nav * 100.0
+        order_exp_pct = (qty * limit_px) / nav * 100.0 if nav > 0 else 0.0
+        total_new_exp += order_exp_pct
+        total_new_heat += (qty * (limit_px - sl)) / nav * 100.0 if nav > 0 else 0.0
+        proj_sym_exp[sym] = proj_sym_exp.get(sym, 0.0) + order_exp_pct
+        _osec = str(o.get("sector") or ((fund.get(sym) or {}).get("sector")) or "").strip()
+        if _osec:
+            proj_sec_exp[_osec] = proj_sec_exp.get(_osec, 0.0) + order_exp_pct
 
     if pending_buy_count > 0 and (brake_mode == "CASH_LOCK_0" or anti_tilt_freeze):
         errors.append(f"new BUY_STP_LMT blocked by brake_mode={brake_mode} / anti_tilt_freeze={anti_tilt_freeze}")
@@ -208,6 +228,12 @@ def gate_07c() -> list[str]:
         errors.append(f"All-Fill projected exposure {cur_exp_pct + total_new_exp:.2f}% exceeds {tier} ceiling {max_total_exp_pct:.2f}%")
     if cur_heat_pct + total_new_heat > max_total_heat_pct + 0.05:
         errors.append(f"All-Fill projected Open Heat {cur_heat_pct + total_new_heat:.2f}% exceeds {tier} ceiling {max_total_heat_pct:.2f}%")
+    for _sym, _pct in sorted(proj_sym_exp.items()):
+        if _pct > 25.0 + 0.05:
+            errors.append(f"All-Fill single-stock concentration {_sym} {_pct:.2f}% exceeds 25.00% NAV ceiling")
+    for _sec, _pct in sorted(proj_sec_exp.items()):
+        if _pct > 35.0 + 0.05:
+            errors.append(f"All-Fill single-sector concentration {_sec} {_pct:.2f}% exceeds 35.00% NAV ceiling")
 
     # Structural integrity: reject shell-truncated currency notes & require numeric fields
     sl_by_lot: dict[str, float] = {}
@@ -230,15 +256,46 @@ def gate_07c() -> list[str]:
             if o.get("tp_price") is None:
                 errors.append(f"{sym}: SELL_LMT missing structured field 'tp_price'")
 
-    # Cross-file SL ratchet alignment: snapshot.json open_positions.active_sl == orders_active SELL_STP
+    # Cross-file SL ratchet alignment: snapshot.json == orders_active SELL_STP == sheet_snapshot.json
+    def _norm_lot_id(raw_id: object) -> str:
+        s = str(raw_id or "").strip().upper()
+        if s.isdigit():
+            return f"L{int(s):02d}"
+        if s.startswith("L") and s[1:].isdigit():
+            return f"L{int(s[1:]):02d}"
+        return s
+
+    snap_sl_by_lot: dict[str, tuple[str, float]] = {}
     for p in (portfolio.get("open_positions") or []):
-        lid = str(p.get("lot_id") or "")
+        lid = _norm_lot_id(p.get("lot_id"))
         sym = str(p.get("ticker") or "").upper().strip()
         snap_sl = float(p.get("active_sl") or 0.0)
+        snap_sl_by_lot[lid] = (sym, snap_sl)
         if lid in sl_by_lot and abs(sl_by_lot[lid] - snap_sl) >= 0.01:
             errors.append(
                 f"{lid} {sym}: cross-file SL drift (orders_active={sl_by_lot[lid]:.2f} vs snapshot={snap_sl:.2f})"
             )
+
+    sheet_snap_path = REPO / "data/sheet_snapshot.json"
+    if sheet_snap_path.exists():
+        try:
+            sheet_snap = json.loads(sheet_snap_path.read_text(encoding="utf-8"))
+            for sp in (sheet_snap.get("positions") or []):
+                if str(sp.get("status") or "").upper().strip() != "OPEN":
+                    continue
+                slid = _norm_lot_id(sp.get("lotId") or sp.get("lot_id") or sp.get("id"))
+                ssym = str(sp.get("symbol") or sp.get("ticker") or "").upper().strip()
+                ssl = float(sp.get("activeSl") if sp.get("activeSl") is not None else (sp.get("active_sl") or 0.0))
+                if slid in snap_sl_by_lot:
+                    exp_sym, exp_sl = snap_sl_by_lot[slid]
+                    if ssym and exp_sym and ssym != exp_sym:
+                        errors.append(f"{slid}: symbol mismatch (sheet_snapshot={ssym} vs snapshot={exp_sym})")
+                    if abs(ssl - exp_sl) >= 0.01:
+                        errors.append(
+                            f"{slid} {ssym}: cross-file SL drift (sheet_snapshot={ssl:.2f} vs snapshot={exp_sl:.2f})"
+                        )
+        except Exception as exc:
+            errors.append(f"data/sheet_snapshot.json check failed: {exc}")
 
     # Banned-word regex scan from governance/rules_ssot.json (e.g. "停損" -> must use "止損")
     ssot_path = REPO / "governance/rules_ssot.json"

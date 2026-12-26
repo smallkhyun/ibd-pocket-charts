@@ -21,6 +21,7 @@ REPO = Path(__file__).resolve().parent.parent
 MB_PATH = REPO / "data/market_breadth.json"
 BB_PATH = REPO / "data/breakout_breadth.json"
 SNAP_PATH = REPO / "data/snapshot.json"
+MOMO_PATH = REPO / "data/momo_rank.json"
 OUT_PATHS = [
     REPO / "data/exposure_coach.json",
     REPO / "docs/data/exposure_coach.json",
@@ -326,6 +327,66 @@ def _score_sector(mb: dict[str, Any]) -> tuple[int | None, dict[str, Any]]:
     }
 
 
+
+def _score_regime(mb: dict[str, Any], snap: dict[str, Any]) -> tuple[int | None, dict[str, Any]]:
+    reg = snap.get("regime") if isinstance(snap.get("regime"), dict) else {}
+    rs = mb.get("market_regime_state") if isinstance(mb.get("market_regime_state"), dict) else {}
+    tier_raw = str(reg.get("tier_key") or reg.get("ibd_tier") or reg.get("tier") or "").upper().strip()
+    if not tier_raw and not rs:
+        return None, {}
+    tier_base = {
+        "DEEP_80_100": 88.0,
+        "DARK_GREEN_80_100": 88.0,
+        "GREEN_80_100": 88.0,
+        "GREEN_60_80": 78.0,
+        "YELLOW_40_60": 62.0,
+        "ORANGE_20_40": 38.0,
+        "RED_0_20": 15.0,
+    }.get(tier_raw, 50.0)
+    direction = str(reg.get("ibd_direction") or reg.get("direction") or "FLAT").upper().strip()
+    brake = str(reg.get("brake_mode") or "NORMAL_100").upper().strip()
+    score = tier_base
+    if direction == "UP":
+        score += 6.0
+    elif direction == "DOWN":
+        score -= 8.0
+    if brake == "HALF_50":
+        score -= 15.0
+    elif brake == "CASH_LOCK_0":
+        score -= 30.0
+    qqq_above_21e = rs.get("qqq_above_21e")
+    if qqq_above_21e is True:
+        score += 4.0
+    elif qqq_above_21e is False:
+        score -= 8.0
+    return int(round(_clamp(score))), {
+        "tier_key": tier_raw or "UNKNOWN",
+        "direction": direction,
+        "brake_mode": brake,
+        "qqq_above_21e": qqq_above_21e,
+    }
+
+
+def _score_theme(momo: dict[str, Any]) -> tuple[int | None, dict[str, Any]]:
+    items = momo.get("items") or []
+    if not items:
+        return None, {}
+    total = len(items)
+    strong = sum(1 for x in items if int(x.get("rank") or 0) >= 4)
+    rising = sum(1 for x in items if str(x.get("trend") or "") == "↑轉強")
+    fading = sum(1 for x in items if str(x.get("trend") or "") == "↓退潮")
+    strong_share = strong / total if total else 0.0
+    tilt = (rising - fading) / total if total else 0.0
+    score = _clamp(45.0 + strong_share * 55.0 + tilt * 35.0)
+    return int(round(score)), {
+        "dedup_count": total,
+        "strong_4plus": strong,
+        "rising": rising,
+        "fading": fading,
+        "strong_share": round(strong_share, 3),
+    }
+
+
 def _composite_to_ceiling(score: float) -> int:
     if score >= 80:
         return int(round(90 + min(10, (score - 80) * 0.5)))
@@ -344,21 +405,24 @@ def build_exposure_coach() -> dict[str, Any]:
     mb = _load_json(MB_PATH)
     bb = _load_json(BB_PATH)
     snap = _load_json(SNAP_PATH)
+    momo = _load_json(MOMO_PATH)
 
+    regime_s, regime_d = _score_regime(mb, snap)
     breadth_s, breadth_d = _score_breadth(mb)
     uptrend_s, uptrend_d = _score_uptrend(mb)
     top_risk_s, top_risk_d = _score_top_risk(mb)
     ftd_s, ftd_d, overlay = _score_ftd(mb)
     sector_s, sector_d = _score_sector(mb)
+    theme_s, theme_d = _score_theme(momo)
 
     comp_raw: dict[str, int | None] = {
-        "regime": None,
+        "regime": regime_s,
         "top_risk": top_risk_s,
         "breadth": breadth_s,
         "uptrend": uptrend_s,
         "institutional": None,
         "sector": sector_s,
-        "theme": None,
+        "theme": theme_s,
         "ftd": ftd_s,
     }
 
@@ -450,19 +514,21 @@ def build_exposure_coach() -> dict[str, Any]:
         "component_scores": {
             "breadth_score": breadth_s,
             "uptrend_score": uptrend_s,
-            "regime_score": None,
+            "regime_score": regime_s,
             "top_risk_score": top_risk_s,
             "ftd_score": ftd_s,
-            "theme_score": None,
+            "theme_score": theme_s,
             "sector_score": sector_s,
             "institutional_score": None,
         },
         "component_details": {
+            "regime": regime_d,
             "breadth": breadth_d,
             "uptrend": uptrend_d,
             "top_risk": top_risk_d,
             "ftd": ftd_d,
             "sector": sector_d,
+            "theme": theme_d,
         },
         "market_status_overlay": overlay or None,
         "breakout_breadth_context": bb_ctx,

@@ -1,0 +1,144 @@
+{
+  "schema_version": "1.0",
+  "source": "fundamentals_ssot_reconciler_v1",
+  "as_of_date": "2026-12-24",
+  "generated_at": "2026-12-26T14:21:57Z",
+  "applied_fixes": 5,
+  "coverage": {
+    "next_earnings_date": {
+      "filled": 252,
+      "total": 254,
+      "pct": 99.2
+    },
+    "next_q_est_eps": {
+      "filled": 6,
+      "total": 254,
+      "pct": 2.4
+    },
+    "next_q_est_rev": {
+      "filled": 6,
+      "total": 254,
+      "pct": 2.4
+    },
+    "guidance_summary": {
+      "filled": 9,
+      "total": 254,
+      "pct": 3.5
+    }
+  },
+  "earnings_date_fixes": [
+    {
+      "lot_id": "L08",
+      "ticker": "ANET",
+      "old_earn": "2027-02-18",
+      "new_earn": "2027-02-09",
+      "source": "data/fundamentals.json"
+    },
+    {
+      "lot_id": "L09",
+      "ticker": "BBIO",
+      "old_earn": "2027-02-20",
+      "new_earn": "2027-02-23",
+      "source": "data/fundamentals.json"
+    },
+    {
+      "lot_id": "L10",
+      "ticker": "PLTR",
+      "old_earn": "2027-02-02",
+      "new_earn": "2027-02-01",
+      "source": "data/fundamentals.json"
+    },
+    {
+      "lot_id": "L11",
+      "ticker": "ANET",
+      "old_earn": "2027-02-18",
+      "new_earn": "2027-02-09",
+      "source": "data/fundamentals.json"
+    },
+    {
+      "lot_id": "L13",
+      "ticker": "THC",
+      "old_earn": null,
+      "new_earn": "2027-02-10",
+      "source": "data/fundamentals.json"
+    }
+  ],
+  "open_positions_missing_forward_estimates": [
+    {
+      "ticker": "PRVA",
+      "missing_fields": [
+        "next_q_est_eps",
+        "next_q_est_rev",
+        "guidance_summary"
+      ]
+    },
+    {
+      "ticker": "CPA",
+      "missing_fields": [
+        "next_q_est_eps",
+        "next_q_est_rev"
+      ]
+    },
+    {
+      "ticker": "ANET",
+      "missing_fields": [
+        "next_q_est_eps",
+        "next_q_est_rev",
+        "guidance_summary"
+      ]
+    },
+    {
+      "ticker": "BBIO",
+      "missing_fields": [
+        "next_q_est_eps",
+        "next_q_est_rev",
+        "guidance_summary"
+      ]
+    },
+    {
+      "ticker": "PLTR",
+      "missing_fields": [
+        "next_q_est_eps",
+        "next_q_est_rev",
+        "guidance_summary"
+      ]
+    },
+    {
+      "ticker": "FTNT",
+      "missing_fields": [
+        "next_q_est_eps",
+        "next_q_est_rev",
+        "guidance_summary"
+      ]
+    },
+    {
+      "ticker": "THC",
+      "missing_fields": [
+        "next_q_est_eps",
+        "next_q_est_rev"
+      ]
+    },
+    {
+      "ticker": "CHEF",
+      "missing_fields": [
+        "next_q_est_eps",
+        "next_q_est_rev",
+        "guidance_summary"
+      ]
+    },
+    {
+      "ticker": "GE",
+      "missing_fields": [
+        "next_q_est_eps",
+        "next_q_est_rev",
+        "guidance_summary"
+      ]
+    },
+    {
+      "ticker": "RELY",
+      "missing_fields": [
+        "next_q_est_eps"
+      ]
+    }
+  ]
+}

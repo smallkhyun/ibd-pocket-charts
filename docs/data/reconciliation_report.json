@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "source": "claude_trading_skills_portfolio_reconciler_v1",
+  "as_of_date": "2026-12-24",
+  "generated_at": "2026-12-26T14:39:12Z",
+  "status": "PASS",
+  "checks_passed": 4,
+  "checks_total": 4,
+  "critical_count": 0,
+  "open_lots_checked": 13,
+  "broker_csv_status": "SKIPPED",
+  "concentration": {
+    "max_single_stock_cap_pct": 25.0,
+    "max_single_sector_cap_pct": 35.0,
+    "top_stocks": [
+      {
+        "ticker": "PLTR",
+        "projected_pct": 11.57
+      },
+      {
+        "ticker": "FTNT",
+        "projected_pct": 6.22
+      },
+      {
+        "ticker": "CHEF",
+        "projected_pct": 4.7
+      },
+      {
+        "ticker": "GE",
+        "projected_pct": 4.65
+      },
+      {
+        "ticker": "SHOP",
+        "projected_pct": 4.46
+      },
+      {
+        "ticker": "RELY",
+        "projected_pct": 4.08
+      },
+      {
+        "ticker": "THC",
+        "projected_pct": 3.08
+      },
+      {
+        "ticker": "ANET",
+        "projected_pct": 2.56
+      }
+    ],
+    "top_sectors": [
+      {
+        "sector": "Unknown",
+        "projected_pct": 47.46
+      }
+    ]
+  },
+  "discrepancies": []
+}

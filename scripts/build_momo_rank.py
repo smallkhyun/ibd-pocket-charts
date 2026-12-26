@@ -195,6 +195,19 @@ def _fetch_from_private_sheet() -> tuple[list[list[str]], str] | tuple[None, str
         return None, "read_failed"
 
 
+def _resolve_as_of_date() -> str:
+    for rel, key in (("data/market_breadth.json", "as_of"), ("data/snapshot.json", "as_of_date")):
+        p = REPO / rel
+        if p.exists():
+            try:
+                val = str(json.loads(p.read_text(encoding="utf-8")).get(key) or "").strip()
+                if len(val) == 10:
+                    return val
+            except Exception:
+                pass
+    return datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
+
+
 def main() -> None:
     rows, status = _fetch_from_private_sheet()
     if rows is None:
@@ -204,7 +217,7 @@ def main() -> None:
     if not items:
         print("MOMO RANK WARN: empty rows returned; keeping existing JSON.")
         return
-    as_of = datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
+    as_of = _resolve_as_of_date()
     # Track day-over-day lamp delta (▲+1 / ▼-1) by comparing against previous day's snapshot
     prev_ranks: dict[str, int] = {}
     if OUT_PATHS[0].exists():

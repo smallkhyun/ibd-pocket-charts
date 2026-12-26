@@ -2,9 +2,9 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>IBD 交易中樞 · AI 選股 × Paper Money</title>
-<script defer src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" onload="if(typeof STATE!=='undefined'&&STATE.tab==='scr'&&typeof mountTv==='function')requestAnimationFrame(mountTv);"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" integrity="sha384-stKllnUqA9AD0gsKCuUtf5XlqAW7PwIgDagoNsTWkjkBmJ/GZ/uHTgEBxdLV2VSK" crossorigin="anonymous" onload="if(typeof STATE!=='undefined'&&STATE.tab==='scr'&&typeof mountTv==='function')requestAnimationFrame(mountTv);"></script>
 <style>
   :root {
     --bg: #05080f;
@@ -1901,6 +1901,7 @@
     </header>
 
     <div class="wrap">
+      <div id="staleDataBanner" style="display:none;margin:0 0 10px 0;padding:8px 12px;border-radius:8px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.45);color:#fcd34d;font-size:12.5px;line-height:1.45;"></div>
       <section id="tab-scr" class="pane active"></section>
       <section id="tab-war" class="pane"></section>
       <section id="tab-pos" class="pane"></section>
@@ -2964,7 +2965,8 @@ function renderTickerSearchResults(rawQ) {
     }
     syms = starts.concat(contains).slice(0, 10);
     if (!syms.length && /^[A-Z0-9.\-]{1,8}$/.test(q)) {
-      listEl.innerHTML = `<button type="button" class="tks-item" onclick="jumpTickerFromSearch('${q}')"><span class="tks-item-sym">${q}</span><span class="tks-item-ind">直接查詢 K 線圖 ▸</span></button>`;
+      const eq = escapeHtml(q);
+      listEl.innerHTML = `<button type="button" class="tks-item" data-sym="${eq}" onclick="jumpTickerFromSearch(this.dataset.sym)"><span class="tks-item-sym">${eq}</span><span class="tks-item-ind">直接查詢 K 線圖 ▸</span></button>`;
       return;
     }
   }
@@ -2975,8 +2977,12 @@ function renderTickerSearchResults(rawQ) {
   listEl.innerHTML = headHtml + syms.map(sym => {
     const rawInd = uMap.get(sym) || '';
     const ind = lookupZhInd4(sym, rawInd);
-    return `<button type="button" class="tks-item" onclick="jumpTickerFromSearch('${sym}')"><span class="tks-item-sym">${sym}</span><span class="tks-item-ind">${ind}</span></button>`;
+    const esym = escapeHtml(sym), eind = escapeHtml(ind);
+    return `<button type="button" class="tks-item" data-sym="${esym}" onclick="jumpTickerFromSearch(this.dataset.sym)"><span class="tks-item-sym">${esym}</span><span class="tks-item-ind">${eind}</span></button>`;
   }).join('');
+}
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 function jumpTickerFromSearch(sym) {
   const u = String(sym || '').trim().toUpperCase();
@@ -3234,7 +3240,7 @@ function renderAll() {
   else if (STATE.tab === 'rules' && typeof renderRules === 'function') renderRules();
 }
 async function refreshDataChecklist() {
-  const [sn, od, wc, pool, tml, br, ec, momo, pa, ev] = await Promise.all([
+  const [sn, od, wc, pool, tml, br, ec, momo, pa, ev, tm, rc, dg] = await Promise.all([
     fetchJson('data/snapshot.json', STATE.snap),
     fetchJson('data/orders_active.json', STATE.orders),
     fetchJson('data/watchlist_charts.json', STATE.wc),
@@ -3245,6 +3251,9 @@ async function refreshDataChecklist() {
     fetchJson('data/momo_rank.json', STATE.momoRank),
     fetchJson('data/position_alerts.json', STATE.posAlerts),
     fetchJson('data/event_calendar.json', STATE.eventCal),
+    fetchJson('data/trade_memory.json', STATE.tradeMemory || null),
+    fetchJson('data/reconciliation_report.json', STATE.reconReport || null),
+    fetchJson('data/discipline_gate.json', STATE.disciplineGate || null),
   ]);
   if (sn) { STATE.snap = sn; if (sn.portfolio) STATE.basePortfolio = JSON.parse(JSON.stringify(sn.portfolio)); }
   if (od) STATE.orders = od;
@@ -3256,6 +3265,9 @@ async function refreshDataChecklist() {
   if (momo) STATE.momoRank = momo;
   if (pa) STATE.posAlerts = pa;
   if (ev) STATE.eventCal = ev;
+  if (tm) STATE.tradeMemory = tm;
+  if (rc) STATE.reconReport = rc;
+  if (dg) STATE.disciplineGate = dg;
   if (typeof fetchCfLiveQuotes === 'function') fetchCfLiveQuotes(true);
   updateHeader();
   renderAll();
@@ -3486,6 +3498,28 @@ function updateHeader() {
   const ck = getWebsiteDataChecklist();
   const fmtMd = s => (s && s.length >= 10) ? s.slice(5, 10).replace('-', '/') : '—';
   const shown = ck.targetDate || dt.marketDataDate || dt.snapDate;
+  const staleEl = document.getElementById('staleDataBanner');
+  if (staleEl && shown && shown.length >= 10) {
+    try {
+      const nyNowStr = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+      const d0 = new Date(shown.slice(0, 10) + 'T00:00:00Z');
+      const d1 = new Date(nyNowStr + 'T00:00:00Z');
+      let bdays = 0;
+      const cur = new Date(d0.getTime());
+      while (cur < d1) {
+        cur.setUTCDate(cur.getUTCDate() + 1);
+        const wd = cur.getUTCDay();
+        const md = cur.toISOString().slice(5, 10);
+        if (wd !== 0 && wd !== 6 && md !== '12-25' && md !== '01-01') bdays++;
+      }
+      if (bdays > 1) {
+        staleEl.style.display = 'block';
+        staleEl.innerHTML = `⚠️ <b>資料過期警示：</b>目前網站基準日為 <b>${escapeHtml(shown.slice(0,10))}</b>（已落後約 ${bdays} 個交易日），請檢查 GitHub Actions 排程或點擊右上角重新整理。`;
+      } else {
+        staleEl.style.display = 'none';
+      }
+    } catch (_) { staleEl.style.display = 'none'; }
+  }
   const ldEl = document.getElementById('mListDate');
   if (ldEl) {
     if (ck.allOk) {
@@ -8913,6 +8947,29 @@ function renderOrd() {
       <span class="pill pill-amber">黃燈 40%–60%</span>
     </div>
     ${(() => {
+      const dg = STATE.disciplineGate, rc = STATE.reconReport;
+      if (!dg && !rc) return '';
+      const dgOk = !dg || dg.status === 'PASS';
+      const rcOk = !rc || rc.status === 'PASS';
+      const dgRows = (dg && Array.isArray(dg.checks) ? dg.checks : []).map(c =>
+        `<div style="display:flex;justify-content:space-between;gap:8px;font-size:11.5px;padding:3px 0;border-top:1px solid rgba(148,163,184,0.12);"><span><b>${escapeHtml(c.rule_id)}</b> ${escapeHtml(c.name)}</span><span style="color:${c.status==='PASS'?'#34d399':'#f87171'};white-space:nowrap;">${escapeHtml(c.status)} · ${escapeHtml(c.detail)}</span></div>`
+      ).join('');
+      const rcErrs = (rc && Array.isArray(rc.discrepancies) && rc.discrepancies.length)
+        ? rc.discrepancies.map(d => `<div style="color:#f87171;font-size:11.5px;margin-top:3px;">• [${escapeHtml(d.code)}] ${escapeHtml(d.message)}</div>`).join('')
+        : `<div class="mut" style="font-size:11.5px;margin-top:4px;">跨檔對帳（snapshot / orders / sheet_snapshot）：${rc ? `${rc.checks_passed}/${rc.checks_total} 項通過 · ${rc.open_lots_checked} 筆持倉零漂移` : '載入中'}</div>`;
+      return `<div class="gate-card" style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <b style="font-size:12.5px;">🛡️ 盤前紀律閘門與跨檔對帳</b>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${dg ? `<span class="pill ${dgOk?'pill-green':'pill-red'}">紀律 ${escapeHtml(dg.status)} (${dg.checks_passed}/${dg.checks_total})</span>` : ''}
+            ${rc ? `<span class="pill ${rcOk?'pill-green':'pill-red'}">對帳 ${escapeHtml(rc.status)} (${rc.checks_passed}/${rc.checks_total})</span>` : ''}
+          </div>
+        </div>
+        ${rcErrs}
+        ${dgRows ? `<div style="margin-top:6px;">${dgRows}</div>` : ''}
+      </div>`;
+    })()}
+    ${(() => {
       const expCap = (newExp > 10.0 && newExp <= 15.0) ? 15.0 : 10.0;
       const expNote = expCap > 10.0 ? '（追進度上限）' : '';
       const riskCap = (newRisk > 1.0 && newRisk <= 1.15) ? 1.15 : 1.0;
@@ -9695,6 +9752,26 @@ function renderRev() {
         ${['7D','30D','90D','YTD','ALL'].map(r => `<button class="${STATE.revRange === r ? 'active' : ''}" onclick="STATE.revRange='${r}';renderRev();">${r === 'ALL' ? '全部' : r}</button>`).join('')}
       </div>
     </div>
+    ${(() => {
+      const tm = STATE.tradeMemory;
+      if (!tm || !tm.summary) return '';
+      const s = tm.summary;
+      const notes = (tm.coaching_notes || []).map(n => {
+        const col = n.severity === 'GOOD' ? '#34d399' : (n.severity === 'WARN' ? '#fbbf24' : '#93c5fd');
+        return `<div style="font-size:12px;padding:4px 0;border-top:1px solid rgba(148,163,184,0.12);color:${col};">• ${escapeHtml(n.message)}</div>`;
+      }).join('');
+      const pm = (tm.signal_postmortem || []).map(p =>
+        `<span class="pill" style="font-size:11px;">${escapeHtml(p.exit_tag)}：${p.count}筆 / $${Number(p.total_pnl||0).toFixed(0)} (${Number(p.avg_r||0)>=0?'+':''}${Number(p.avg_r||0).toFixed(2)}R)</span>`
+      ).join(' ');
+      return `<div class="gate-card" style="margin:10px 0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <b style="font-size:13px;">🧠 交易記憶與訊號覆盤教練（PTA ${escapeHtml(s.pta_cycle_progress)}）</b>
+          <span class="mut" style="font-size:11.5px;">已平倉 ${s.closed_trades} 筆 · 勝率 ${s.win_rate_pct}% · 均 ${Number(s.avg_r||0)>=0?'+':''}${Number(s.avg_r||0).toFixed(2)}R · Free Roll ${s.free_roll_count} 檔</span>
+        </div>
+        ${pm ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">${pm}</div>` : ''}
+        ${notes ? `<div style="margin-top:6px;">${notes}</div>` : ''}
+      </div>`;
+    })()}
 
     <div class="tj-grid">
       <!-- Row 1: 5 Primary KPIs -->
@@ -10009,7 +10086,7 @@ async function boot() {
   // Stage 1.5: start watchlist_charts.json AFTER Stage 1 has painted (with retry for 4G/mobile)
   reloadWatchlistCharts();
   // Stage 2: start heavy JSONs & cloud watchlist strictly AFTER Stage 1 has painted
-  const [trades, rules, breadth, exposureCoach, journalDaily, momoRank, eventCal, tmlChartsObj, poolData, fintasticPool, fundObj, ibdListsObj, wlRemote] = await Promise.all([
+  const [trades, rules, breadth, exposureCoach, journalDaily, momoRank, eventCal, tmlChartsObj, poolData, fintasticPool, fundObj, ibdListsObj, wlRemote, tradeMemory, reconReport, disciplineGate] = await Promise.all([
     fetchJsonl('data/trades.jsonl'),
     fetchJson('data/rules_chapters.json', { chapters:[] }),
     fetchJson('data/market_breadth.json', null),
@@ -10023,6 +10100,9 @@ async function boot() {
     fetchJson('data/fundamentals.json', { tickers:{} }),
     fetchJson('data/ibd_lists.json', null),
     fetchWlCloud(),
+    fetchJson('data/trade_memory.json', null),
+    fetchJson('data/reconciliation_report.json', null),
+    fetchJson('data/discipline_gate.json', null),
   ]);
   STATE.customWlRemoteOk = !!(wlRemote && wlRemote.ok);
   STATE.customWlRemote = (wlRemote && wlRemote.ok) ? wlRemote.data : null;
@@ -10046,8 +10126,9 @@ async function boot() {
   STATE.trades = trades; STATE.rules = rules; STATE.breadth = breadth; STATE.exposureCoach = exposureCoach || null; STATE.journalDaily = journalDaily || {};
   STATE.momoRank = momoRank; STATE.eventCal = eventCal; STATE.tmlCharts = (tmlChartsObj && tmlChartsObj.charts) || {};
   STATE.poolData = poolData; STATE.fund = (fundObj && fundObj.tickers) || {}; STATE.ibdLists = ibdListsObj || null;
+  STATE.tradeMemory = tradeMemory || null; STATE.reconReport = reconReport || null; STATE.disciplineGate = disciplineGate || null;
   updateHeader();
-  renderWar(); renderCal(); renderRev(); renderRules();
+  renderWar(); renderOrd(); renderCal(); renderRev(); renderRules();
   if (STATE.tab === 'scr') renderScr();
 }
 function initPullToRefresh() {

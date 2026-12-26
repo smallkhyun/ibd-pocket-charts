@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "source": "claude_trading_skills_monthly_rule_adherence_v1",
+  "month": "2026-12",
+  "as_of_date": "2026-12-24",
+  "generated_at": "2026-12-26T14:21:57Z",
+  "constitution": "GOV-07B-v4.0 (2026-12-26 Finalized)",
+  "adherence_score_pct": 100.0,
+  "passed_count": 5,
+  "total_checks": 5,
+  "pta_progress": "4/20",
+  "items": [
+    {
+      "rule_id": "R-01",
+      "name": "硬止損 <= -7.0%",
+      "status": "PASS",
+      "detail": "全部在倉部位初始止損皆符合 -7.0% 紅線"
+    },
+    {
+      "rule_id": "R-02",
+      "name": "全帳戶 Open Heat <= 6.5%",
+      "status": "PASS",
+      "detail": "目前 Open Heat 1.99% / 絕對硬頂 6.50%"
+    },
+    {
+      "rule_id": "R-05",
+      "name": "50/30/20 單股上限 3 批",
+      "status": "PASS",
+      "detail": "最高批次：2/3 批"
+    },
+    {
+      "rule_id": "R-REC",
+      "name": "跨檔對帳零漂移",
+      "status": "PASS",
+      "detail": "4/4 項通過，異常 0 筆"
+    },
+    {
+      "rule_id": "R-DISC",
+      "name": "盤前紀律閘門",
+      "status": "PASS",
+      "detail": "合規分數 100.0%"
+    }
+  ]
+}

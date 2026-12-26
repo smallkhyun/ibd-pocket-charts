@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0",
+  "source": "claude_trading_skills_trade_memory_v1",
+  "as_of_date": "2026-12-24",
+  "generated_at": "2026-12-26T14:16:28Z",
+  "summary": {
+    "closed_trades": 4,
+    "open_positions": 13,
+    "free_roll_count": 3,
+    "win_rate_pct": 0.0,
+    "profit_factor": 0.0,
+    "avg_r": -0.97,
+    "avg_win_r": 0.0,
+    "avg_loss_r": -0.97,
+    "realized_pnl": -331.82,
+    "unrealized_pnl": 1114.11,
+    "total_pnl": 782.29,
+    "pta_cycle_progress": "4/20"
+  },
+  "signal_postmortem": [
+    {
+      "exit_tag": "硬止損／移動止損",
+      "count": 4,
+      "total_pnl": -626.77,
+      "avg_r": -0.97
+    }
+  ],
+  "weekly_digest": [
+    {
+      "week": "2026-W52",
+      "trades": 2,
+      "wins": 2,
+      "losses": 0,
+      "realized_pnl": 173.51
+    },
+    {
+      "week": "2026-W51",
+      "trades": 5,
+      "wins": 1,
+      "losses": 4,
+      "realized_pnl": -341.11
+    },
+    {
+      "week": "2026-W50",
+      "trades": 1,
+      "wins": 0,
+      "losses": 1,
+      "realized_pnl": -164.22
+    }
+  ],
+  "coaching_notes": [
+    {
+      "type": "PTA_PROGRESS",
+      "severity": "INFO",
+      "message": "PTA-20 覆盤進度：4/20 筆已平倉交易（滿 20 筆前嚴守既有規則、不因短線波動任意改參數）。"
+    },
+    {
+      "type": "TOP_LEAK",
+      "severity": "WARN",
+      "message": "主要虧損來源為「硬止損／移動止損」（4 筆，合計 $-626.77，均 -0.97R），新倉進場前務必確認樞紐緊密度與 RS 領先性。"
+    },
+    {
+      "type": "FREE_ROLL_EDGE",
+      "severity": "GOOD",
+      "message": "目前已有 3/13 檔持倉進入 Free Roll 保本／移動止損狀態，嚴守 +10% 吊燈地板與三檔動態 2R/3R 出場。"
+    },
+    {
+      "type": "CAPITAL_EFFICIENCY",
+      "severity": "WARN",
+      "message": "資金運用效率警示標的：BBIO, CHEF, RELY, SHOP，依 ≤5 日觀察／6-10 日主動平倉／>10 日強制退出規則處理。"
+    }
+  ],
+  "recent_closed_episodes": [
+    {
+      "lot_id": "L03",
+      "ticker": "DOCU",
+      "open_date": "2026-12-09",
+      "close_date": "2026-12-15",
+      "hold_days": 6,
+      "entry": 85.9,
+      "initial_sl": 79.89,
+      "qty": 29,
+      "realized_pnl": -153.89,
+      "r_multiple": -0.88,
+      "exit_tag": "硬止損／移動止損",
+      "reason": "硬止損觸發平倉"
+    },
+    {
+      "lot_id": "L04",
+      "ticker": "U",
+      "open_date": "2026-12-10",
+      "close_date": "2026-12-14",
+      "hold_days": 4,
+      "entry": 54.31,
+      "initial_sl": 50.51,
+      "qty": 46,
+      "realized_pnl": -176.18,
+      "r_multiple": -1.01,
+      "exit_tag": "硬止損／移動止損",
+      "reason": "觸發硬止損全清 (-1.01R)"
+    },
+    {
+      "lot_id": "L05",
+      "ticker": "VIK",
+      "open_date": "2026-12-10",
+      "close_date": "2026-12-14",
+      "hold_days": 4,
+      "entry": 102.03,
+      "initial_sl": 96.56,
+      "qty": 24,
+      "realized_pnl": -132.48,
+      "r_multiple": -1.01,
+      "exit_tag": "硬止損／移動止損",
+      "reason": "觸發硬止損全清 (-1.01R)"
+    },
+    {
+      "lot_id": "L01",
+      "ticker": "INTA",
+      "open_date": "2026-12-09",
+      "close_date": "2026-12-09",
+      "hold_days": 0,
+      "entry": 48.49,
+      "initial_sl": 45.27,
+      "qty": 51,
+      "realized_pnl": -164.22,
+      "r_multiple": -1.0,
+      "exit_tag": "硬止損／移動止損",
+      "reason": "硬止損觸發 (-1.00R)"
+    }
+  ]
+}

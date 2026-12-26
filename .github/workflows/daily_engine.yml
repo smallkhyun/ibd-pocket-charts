@@ -20,25 +20,48 @@ jobs:
           python-version: "3.11"
       - name: Install Dependencies
         run: pip install -r requirements.txt
-      - name: Run Auto-Settle EOD Fills, Replay, Planner & Hydrate Site
+      - name: Run Auto-Settle EOD Fills, Replay, Planner, Closed-Loop Audit & Hydrate Site
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
         run: |
           # Note: watchlist_charts & 07A screening are owned exclusively by daily_pipeline.yml (single writer).
           # New BUY_STP_LMT orders are owned exclusively by 12:30 07B -> 07C approval (--defensive-only).
           PYTHONPATH=. python3 engine/run_daily.py --settle-live --skip-charts --defensive-only
+          PYTHONPATH=. python3 scripts/reconcile_fundamentals.py
           PYTHONPATH=. python3 scripts/scan_position_alerts.py
+          PYTHONPATH=. python3 scripts/scan_ep_pead.py
+          PYTHONPATH=. python3 scripts/build_trade_memory.py
+          PYTHONPATH=. python3 scripts/reconcile_positions.py --fail-on-drift
+          PYTHONPATH=. python3 scripts/check_discipline_gate.py --strict
+          PYTHONPATH=. python3 scripts/review_rule_adherence.py
+          PYTHONPATH=. python3 scripts/build_research_journal.py
           PYTHONPATH=. python3 engine/hydrate_original_site.py
+          PYTHONPATH=. python3 scripts/validate_gates.py --stage 07c
           PYTHONPATH=. python3 -m unittest discover -s tests -v
-      - name: Commit Updated Ledger, Site, Screener XLSX & JSON State
+      - name: Commit Updated Ledger, Site & Closed-Loop JSON State
         run: |
           git config user.name "trading-engine-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add index.html docs/index.html data/ docs/data/
+          git add index.html docs/index.html \
+                  data/snapshot.json docs/data/snapshot.json \
+                  data/sheet_snapshot.json docs/data/sheet_snapshot.json \
+                  data/orders_active.json docs/data/orders_active.json \
+                  data/trades.jsonl docs/data/trades.jsonl \
+                  data/position_alerts.json docs/data/position_alerts.json \
+                  data/trade_memory.json docs/data/trade_memory.json \
+                  data/reconciliation_report.json docs/data/reconciliation_report.json \
+                  data/discipline_gate.json docs/data/discipline_gate.json \
+                  data/ep_pead_signals.json docs/data/ep_pead_signals.json \
+                  data/rule_adherence_monthly.json docs/data/rule_adherence_monthly.json \
+                  data/research_journal.json docs/data/research_journal.json \
+                  data/fundamentals_coverage.json docs/data/fundamentals_coverage.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
-            git commit -m "chore: daily live 07A screener, auto-settled ledger, orders & hydrated index.html"
+            git commit -m "chore: daily auto-settled ledger, closed-loop audit, orders & hydrated index.html"
             for attempt in 1 2 3; do
-              git pull --rebase origin main && git push && break
+              if git pull --rebase origin main && git push; then
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
               echo "git push attempt $attempt failed; retrying in $((attempt * 15))s..."
               sleep $((attempt * 15))
               if [ "$attempt" -eq 3 ]; then exit 1; fi

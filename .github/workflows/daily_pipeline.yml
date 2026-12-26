@@ -106,7 +106,7 @@ jobs:
                     data/tml_charts.json docs/data/tml_charts.json
             git commit -m "chore(07a): update daily breadth, charts, fundamentals, alerts, and candidates"
             for attempt in 1 2 3; do
-              if git pull --rebase -X theirs origin main && git push; then
+              if git pull --rebase origin main && git push; then
                 break
               fi
               git rebase --abort 2>/dev/null || true
