@@ -1132,6 +1132,12 @@
   .nh-sub:first-of-type { margin-top: 2px; }
   .nh-sub-hd { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: #94a3b8; padding: 1px 2px 4px; }
   .nh-sub-hd .cnt { font-size: 10.5px; color: #64748b; font-variant-numeric: tabular-nums; }
+  .nh-tbl-wrap { border: 1px solid rgba(148,163,184,0.14); border-radius: 10px; overflow: hidden; margin-top: 2px; background: rgba(15,23,42,0.35); }
+  .nh-tbl-wrap .thead { border-top: none; }
+  .nh-tbl-wrap .grp-bar { font-size: 12px; padding: 5px 10px; }
+  .nh-tbl-wrap .trow { width: 100%; }
+  .nh-tbl-wrap .trow .sym-spark-cell { min-width: 0; }
+  .nh-tbl-wrap .trow .ind { max-width: 120px; }
   .tchip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 5px 9px; font-variant-numeric: tabular-nums; }
   .stage-legend { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 12px; font-size: 12px; color: #cbd5e1; }
   .stage-legend-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
@@ -1901,7 +1907,7 @@
 </div>
 
 <script>
-const BUILD_REV = '547-nh-backend-etf-group';
+const BUILD_REV = '548-nh-screener-table';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -7693,40 +7699,56 @@ function renderWar() {
     if (/food|beverage|soft drink/i.test(s)) return '食品飲料';
     return s.replace(/^Computer Software:\s*/i, '').replace(/^Biotechnology:\s*/i, '').replace(/^Services-/i, '').slice(0, 14);
   };
-  const renderNhChip = x => {
-    const chg = Number(x.ret_1d ?? x.ret_1m ?? 0);
-    return `<button type="button" class="tchip" style="cursor:pointer;font-family:inherit;" onclick="openNhStockModal('${x.ticker}')"><b>${x.ticker}</b><span class="${chg>=0?'up':'down'}">${chg>=0?'+':''}${chg.toFixed(2)}%</span></button>`;
+  const poolAllNh = (STATE.poolData && Array.isArray(STATE.poolData.candidates)) ? STATE.poolData.candidates : [];
+  const poolMapNh = {};
+  poolAllNh.forEach(c => {
+    const k = String(c.symbol || c.ticker || '').toUpperCase().trim();
+    if (k) poolMapNh[k] = c;
+  });
+  const renderNhRow = x => {
+    const sym = String(x.ticker || '').toUpperCase().trim();
+    const pr = poolMapNh[sym] || null;
+    const grpLbl = x.etf_group || nhSubZh(x.sub_industry) || secZh(x.sector) || '其他';
+    const rp = (typeof getRsPair === 'function') ? getRsPair(sym, pr ? { rs1m: pr.rs_1m, rs: pr.rs_score } : {}) : { rs: '—', rs1m: '—' };
+    const rs12Txt = (rp && rp.rs != null && isFinite(Number(rp.rs))) ? Math.round(Number(rp.rs)) : '';
+    const rs1mTxt = (rp && rp.rs1m != null && isFinite(Number(rp.rs1m))) ? Math.round(Number(rp.rs1m)) : '';
+    const rsPills = (rs12Txt !== '' ? `<span class="rs-pill m12" title="RS(12M)">${rs12Txt}</span>` : '')
+      + (rs1mTxt !== '' ? `<span class="rs-pill" title="RS(1M)">${rs1mTxt}</span>` : '');
+    const exactDot = (typeof getChartLatestRsDot === 'function') ? getChartLatestRsDot(sym, pr ? pr.rs_dot_label : '') : '';
+    const exactDotWk = (typeof getChartLatestRsDotWk === 'function') ? getChartLatestRsDotWk(sym, pr ? pr.rs_dot_wk_label : '') : '';
+    const dotHtml = (typeof rsDotHtml === 'function') ? rsDotHtml(sym, exactDot, exactDotWk) : '';
+    const ppHtml = (typeof renderPpMark === 'function') ? renderPpMark(sym) : '';
+    const chObj = ((STATE.wc && STATE.wc.charts) || {})[sym] || ((STATE.tmlCharts || {})[sym]) || (typeof _momoCharts !== 'undefined' && _momoCharts ? _momoCharts[sym] : null);
+    const sparkData = (chObj && Array.isArray(chObj.ohlc) && chObj.ohlc.length) ? chObj.ohlc.slice(-42).map(b => Number(b[4])) : [];
+    const sparkHtml = (typeof buildSparkSvg === 'function') ? buildSparkSvg(sym, sparkData) : '';
+    const dispClose = (x.close != null && isFinite(Number(x.close))) ? Number(x.close) : (pr ? Number(pr.close || 0) : 0);
+    const dispChg = (x.ret_1d != null && isFinite(Number(x.ret_1d))) ? Number(x.ret_1d) : Number(x.ret_1m ?? 0);
+    const bp = pr ? Number(pr.buy_point || pr.auto_buy_point || 0) : 0;
+    const distBp = (pr && pr.dist_to_bp_pct != null) ? Number(pr.dist_to_bp_pct)
+      : ((pr && pr.auto_dist_pct != null) ? Number(pr.auto_dist_pct)
+        : ((dispClose > 0 && bp > 0) ? +(((dispClose / bp) - 1) * 100).toFixed(2) : null));
+    const distCls = distBp == null ? 'mut' : (distBp > 0 ? 'up' : ((typeof inZone === 'function' && inZone(distBp)) ? 'blu' : 'mut'));
+    const distTxt = distBp == null ? '—' : ((typeof fmtPct === 'function') ? fmtPct(distBp) : `${distBp >= 0 ? '+' : ''}${distBp.toFixed(2)}%`);
+    const pxHtml = (typeof buildPxCellHtml === 'function') ? buildPxCellHtml(sym, dispClose) : `<div class="num">${dispClose > 0 ? dispClose.toFixed(2) : '—'}</div>`;
+    const chgHtml = (typeof buildChgCellHtml === 'function') ? buildChgCellHtml(sym, dispChg) : `<div class="num ${dispChg >= 0 ? 'up' : 'down'}">${dispChg >= 0 ? '+' : ''}${dispChg.toFixed(2)}%</div>`;
+    return `<button type="button" class="trow" data-sym="${sym}" onclick="openNhStockModal('${sym}')">
+      <div class="sym-spark-cell"><div class="sym-info"><div class="sym"><span>${sym}</span>${rsPills}${dotHtml}${ppHtml}</div><div class="ind">${grpLbl}</div></div>${sparkHtml}</div>
+      ${pxHtml}
+      ${chgHtml}
+      <div class="num c-dist ${distCls}">${distTxt}</div>
+    </button>`;
   };
   const nhSortedEntries = Object.entries(nhBySec).sort((a, b) => b[1].length - a[1].length);
   const nhNavOrdered = [];
   const nhGroupsHtml = nhSortedEntries.map(([sk, arr]) => {
-    const hasSub = arr.some(x => x.etf_group || x.sub_industry);
-    if (!hasSub) {
-      arr.forEach(x => { const u = String(x.ticker || '').toUpperCase(); if (u) nhNavOrdered.push(u); });
-      return `<div class="nh-grp"><div class="nh-grp-hd"><span>${sk}</span><span class="mut tnum" style="font-size:11px;">${arr.length} 檔</span></div><div class="ticker-grid">${arr.map(renderNhChip).join('')}</div></div>`;
-    }
-    const subMap = {};
-    arr.forEach(x => {
-      const gk = x.etf_group || nhSubZh(x.sub_industry);
-      if (!subMap[gk]) subMap[gk] = [];
-      subMap[gk].push(x);
-    });
-    const subEntries = Object.entries(subMap).sort((a, b) => {
-      if (b[1].length !== a[1].length) return b[1].length - a[1].length;
-      const topA = Number(a[1][0].ret_1d ?? a[1][0].ret_1m ?? 0);
-      const topB = Number(b[1][0].ret_1d ?? b[1][0].ret_1m ?? 0);
-      return topB - topA;
-    });
-    subEntries.forEach(([, sArr]) => sArr.forEach(x => { const u = String(x.ticker || '').toUpperCase(); if (u) nhNavOrdered.push(u); }));
-    const bodyHtml = subEntries.length <= 1
-      ? `<div class="ticker-grid">${arr.map(renderNhChip).join('')}</div>`
-      : subEntries.map(([gk, sArr]) => `<div class="nh-sub"><div class="nh-sub-hd"><span>${gk}</span><span class="cnt">${sArr.length}</span></div><div class="ticker-grid">${sArr.map(renderNhChip).join('')}</div></div>`).join('');
-    return `<div class="nh-grp"><div class="nh-grp-hd"><span>${sk}</span><span class="mut tnum" style="font-size:11px;">${arr.length} 檔</span></div>${bodyHtml}</div>`;
+    arr.forEach(x => { const u = String(x.ticker || '').toUpperCase().trim(); if (u) nhNavOrdered.push(u); });
+    return `<div class="grp-bar go"><span>${sk}</span><span>${arr.length} 檔</span></div>${arr.map(renderNhRow).join('')}`;
   }).join('');
   STATE.nhNavList = nhNavOrdered;
+  const nhTblHead = `<div class="thead"><div class="th-sym-wrap"><span class="th-sym-l"><span>代號</span><span class="th-sort rs12-btn">12M</span><span class="th-sort rs1m-btn">1M</span></span><span class="mut" style="font-size:10.5px;">2M線</span></div><span class="r">現價</span><span class="r">漲跌</span><span class="r">距買點</span></div>`;
   const nhOpen = !!STATE.nhListOpen;
   const nhChips = nhList.length
-    ? `<button type="button" class="nh-toggle" onclick="STATE.nhListOpen=!STATE.nhListOpen;const b=this.nextElementSibling;b.classList.toggle('open',STATE.nhListOpen);this.querySelector('.nh-arr').textContent=STATE.nhListOpen?'▾':'▸';"><span><span class="nh-arr">${nhOpen?'▾':'▸'}</span> 收盤新高清單（${nhList.length} 檔）</span><span class="mut tnum" style="font-size:11.5px;">ETF 群組／產業細分 · 1D 排序</span></button><div class="nh-body${nhOpen?' open':''}">${nhGroupsHtml}</div>`
+    ? `<button type="button" class="nh-toggle" onclick="STATE.nhListOpen=!STATE.nhListOpen;const b=this.nextElementSibling;b.classList.toggle('open',STATE.nhListOpen);this.querySelector('.nh-arr').textContent=STATE.nhListOpen?'▾':'▸';"><span><span class="nh-arr">${nhOpen?'▾':'▸'}</span> 收盤新高清單（${nhList.length} 檔）</span><span class="mut tnum" style="font-size:11.5px;">依產業檔數 · 1D 排序</span></button><div class="nh-body${nhOpen?' open':''}"><div class="nh-tbl-wrap">${nhTblHead}${nhGroupsHtml}</div></div>`
     : '';
 
   const breadthSummary = br && sectors.length
