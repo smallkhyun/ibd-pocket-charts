@@ -1,7 +1,7 @@
 {
   "schema_version": "4.0-ibd50-top20",
   "as_of_date": "2026-12-24",
-  "updated_utc": "2026-12-26T00:51:06Z",
+  "updated_utc": "2026-12-26T01:15:18Z",
   "source": "IBD50_TOP20",
   "tml_health_summary": {
     "total": 20,
@@ -12,76 +12,14 @@
     "broken_count": 0,
     "above_21e_pct": 100.0,
     "above_50s_pct": 100.0,
-    "added_today": [
-      "TENB",
-      "SN",
-      "RDWR",
-      "PAYS",
-      "MGNI",
-      "QLYS",
-      "GDYN",
-      "PANW",
-      "PGNY",
-      "RELY",
-      "ANF",
-      "ZS",
-      "ATEN",
-      "ETON",
-      "BB",
-      "S",
-      "ECO",
-      "PLMR",
-      "CVLT"
-    ],
-    "removed_today": [
-      {
-        "ticker": "ANET",
-        "reason": "移出 IBD 50 前 20"
-      },
-      {
-        "ticker": "BBIO",
-        "reason": "移出 IBD 50 前 20"
-      },
-      {
-        "ticker": "CSCO",
-        "reason": "移出 IBD 50 前 20"
-      },
-      {
-        "ticker": "FTNT",
-        "reason": "移出 IBD 50 前 20"
-      },
-      {
-        "ticker": "GH",
-        "reason": "移出 IBD 50 前 20"
-      },
-      {
-        "ticker": "HNGE",
-        "reason": "移出 IBD 50 前 20"
-      },
-      {
-        "ticker": "KNSA",
-        "reason": "移出 IBD 50 前 20"
-      },
-      {
-        "ticker": "NAVN",
-        "reason": "移出 IBD 50 前 20"
-      },
-      {
-        "ticker": "RBRK",
-        "reason": "移出 IBD 50 前 20"
-      },
-      {
-        "ticker": "ZETA",
-        "reason": "移出 IBD 50 前 20"
-      }
-    ],
+    "added_today": [],
+    "removed_today": [],
     "warning_level": "GREEN",
     "leader_breadth_warning": false,
     "by_sector": {
       "科技": 7,
       "非必需消費": 5,
-      "Watchlist": 1,
-      "IBD_IBD50": 1,
+      "Watchlist": 2,
       "生技醫療": 3,
       "通訊服務": 1,
       "Cyber Security": 1,
@@ -110,13 +48,13 @@
       "dist_50s_pct": 18.74,
       "buy_point": null,
       "dist_to_bp_pct": null,
-      "eps_chg": 50,
-      "sales_chg": 9,
+      "eps_chg": null,
+      "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 1,
+      "days_in_tml": 2,
       "health_status": "STRONG",
       "tml_status": "強勢",
-      "is_new_today": true
+      "is_new_today": false
     },
     {
       "ticker": "SN",
@@ -138,13 +76,13 @@
       "dist_50s_pct": 8.56,
       "buy_point": null,
       "dist_to_bp_pct": null,
-      "eps_chg": 56,
-      "sales_chg": 21,
+      "eps_chg": null,
+      "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 1,
+      "days_in_tml": 2,
       "health_status": "STRONG",
       "tml_status": "強勢",
-      "is_new_today": true
+      "is_new_today": false
     },
     {
       "ticker": "RDWR",
@@ -166,13 +104,13 @@
       "dist_50s_pct": 32.91,
       "buy_point": null,
       "dist_to_bp_pct": null,
-      "eps_chg": 14,
-      "sales_chg": 12,
+      "eps_chg": null,
+      "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 1,
+      "days_in_tml": 2,
       "health_status": "STRONG",
       "tml_status": "強勢",
-      "is_new_today": true
+      "is_new_today": false
     },
     {
       "ticker": "PAYS",
@@ -194,13 +132,13 @@
       "dist_50s_pct": 19.15,
       "buy_point": 16.15,
       "dist_to_bp_pct": -3.28,
-      "eps_chg": 175,
-      "sales_chg": 43,
+      "eps_chg": null,
+      "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 1,
+      "days_in_tml": 2,
       "health_status": "STRONG",
       "tml_status": "強勢",
-      "is_new_today": true
+      "is_new_today": false
     },
     {
       "ticker": "MGNI",
@@ -222,13 +160,13 @@
       "dist_50s_pct": 21.73,
       "buy_point": 29.88,
       "dist_to_bp_pct": 11.35,
-      "eps_chg": 65,
-      "sales_chg": 20,
+      "eps_chg": null,
+      "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 1,
+      "days_in_tml": 2,
       "health_status": "STRONG",
       "tml_status": "強勢",
-      "is_new_today": true
+      "is_new_today": false
     },
     {
       "ticker": "QLYS",
@@ -250,21 +188,21 @@
       "dist_50s_pct": 12.68,
       "buy_point": null,
       "dist_to_bp_pct": null,
-      "eps_chg": 14,
-      "sales_chg": 11,
+      "eps_chg": null,
+      "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 1,
+      "days_in_tml": 2,
       "health_status": "STRONG",
       "tml_status": "強勢",
-      "is_new_today": true
+      "is_new_today": false
     },
     {
       "ticker": "GDYN",
       "symbol": "GDYN",
       "company": "Grid Dynamics Holdings Inc.",
-      "sector": "IBD_IBD50",
-      "sector_zh": "IBD_IBD50",
-      "theme": "IBD_IBD50",
+      "sector": "Watchlist",
+      "sector_zh": "Watchlist",
+      "theme": "Watchlist",
       "entry_channel": "IBD50_TOP20",
       "source_list": "IBD50",
       "tml_rank": 7,
@@ -278,13 +216,13 @@
       "dist_50s_pct": 19.05,
       "buy_point": null,
       "dist_to_bp_pct": null,
-      "eps_chg": 100,
-      "sales_chg": 10,
+      "eps_chg": null,
+      "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 1,
+      "days_in_tml": 2,
       "health_status": "STRONG",
       "tml_status": "強勢",
-      "is_new_today": true
+      "is_new_today": false
     },
     {
       "ticker": "PANW",
@@ -306,13 +244,13 @@
       "dist_50s_pct": 28.53,
       "buy_point": 406.88,
       "dist_to_bp_pct": 23.12,
-      "eps_chg": 13,
-      "sales_chg": 39,
+      "eps_chg": null,
+      "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 1,
+      "days_in_tml": 2,
       "health_status": "STRONG",
       "tml_status": "強勢",
-      "is_new_today": true
+      "is_new_today": false
     },
     {
       "ticker": "PGNY",
@@ -334,13 +272,13 @@
       "dist_50s_pct": 12.45,
       "buy_point": 37.21,
       "dist_to_bp_pct": 3.04,
-      "eps_chg": 113,
-      "sales_chg": 9,
+      "eps_chg": null,
+      "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 1,
+      "days_in_tml": 2,
       "health_status": "STRONG",
       "tml_status": "強勢",
-      "is_new_today": true
+      "is_new_today": false
     },
     {
       "ticker": "RELY",
@@ -362,13 +300,13 @@
       "dist_50s_pct": 14.4,
       "buy_point": 28.0,
       "dist_to_bp_pct": -2.18,
-      "eps_chg": 34,
-      "sales_chg": 22,
+      "eps_chg": null,
+      "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 1,
+      "days_in_tml": 2,
       "health_status": "STRONG",
       "tml_status": "強勢",
-      "is_new_today": true
+      "is_new_today": false
     },
     {
       "ticker": "ANF",
@@ -390,13 +328,13 @@
       "dist_50s_pct": 12.01,
       "buy_point": null,
       "dist_to_bp_pct": null,
-      "eps_chg": 62,
-      "sales_chg": 11,
+      "eps_chg": null,
+      "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 1,
+      "days_in_tml": 2,
       "health_status": "STRONG",
       "tml_status": "強勢",
-      "is_new_today": true
+      "is_new_today": false
     },
     {
       "ticker": "ZS",
@@ -418,13 +356,13 @@
       "dist_50s_pct": 20.51,
       "buy_point": null,
       "dist_to_bp_pct": null,
-      "eps_chg": 28,
-      "sales_chg": 20,
+      "eps_chg": null,
+      "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 1,
+      "days_in_tml": 2,
       "health_status": "STRONG",
       "tml_status": "強勢",
-      "is_new_today": true
+      "is_new_today": false
     },
     {
       "ticker": "ATEN",
@@ -446,13 +384,13 @@
       "dist_50s_pct": 44.98,
       "buy_point": 33.97,
       "dist_to_bp_pct": 35.56,
-      "eps_chg": 35,
-      "sales_chg": 23,
+      "eps_chg": null,
+      "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 1,
+      "days_in_tml": 2,
       "health_status": "STRONG",
       "tml_status": "強勢",
-      "is_new_today": true
+      "is_new_today": false
     },
     {
       "ticker": "ETON",
@@ -474,13 +412,13 @@
       "dist_50s_pct": 14.3,
       "buy_point": 66.37,
       "dist_to_bp_pct": 4.38,
-      "eps_chg": 2550,
-      "sales_chg": 158,
+      "eps_chg": null,
+      "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 1,
+      "days_in_tml": 2,
       "health_status": "STRONG",
       "tml_status": "強勢",
-      "is_new_today": true
+      "is_new_today": false
     },
     {
       "ticker": "VCEL",
@@ -502,10 +440,10 @@
       "dist_50s_pct": 15.64,
       "buy_point": null,
       "dist_to_bp_pct": null,
-      "eps_chg": 170,
-      "sales_chg": 26,
+      "eps_chg": null,
+      "sales_chg": null,
       "added_date": "2026-12-18",
-      "days_in_tml": 6,
+      "days_in_tml": 7,
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false
@@ -530,13 +468,13 @@
       "dist_50s_pct": 34.47,
       "buy_point": 11.47,
       "dist_to_bp_pct": 13.86,
-      "eps_chg": 80,
-      "sales_chg": 15,
+      "eps_chg": null,
+      "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 1,
+      "days_in_tml": 2,
       "health_status": "STRONG",
       "tml_status": "強勢",
-      "is_new_today": true
+      "is_new_today": false
     },
     {
       "ticker": "S",
@@ -558,13 +496,13 @@
       "dist_50s_pct": 31.05,
       "buy_point": 26.5,
       "dist_to_bp_pct": 30.45,
-      "eps_chg": 57,
-      "sales_chg": 22,
+      "eps_chg": null,
+      "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 1,
+      "days_in_tml": 2,
       "health_status": "STRONG",
       "tml_status": "強勢",
-      "is_new_today": true
+      "is_new_today": false
     },
     {
       "ticker": "ECO",
@@ -586,13 +524,13 @@
       "dist_50s_pct": 4.71,
       "buy_point": 102.56,
       "dist_to_bp_pct": -12.31,
-      "eps_chg": 896,
-      "sales_chg": 273,
+      "eps_chg": null,
+      "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 1,
+      "days_in_tml": 2,
       "health_status": "STRONG",
       "tml_status": "強勢",
-      "is_new_today": true
+      "is_new_today": false
     },
     {
       "ticker": "PLMR",
@@ -614,13 +552,13 @@
       "dist_50s_pct": 11.33,
       "buy_point": null,
       "dist_to_bp_pct": null,
-      "eps_chg": 50,
-      "sales_chg": 28,
+      "eps_chg": null,
+      "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 1,
+      "days_in_tml": 2,
       "health_status": "STRONG",
       "tml_status": "強勢",
-      "is_new_today": true
+      "is_new_today": false
     },
     {
       "ticker": "CVLT",
@@ -642,13 +580,13 @@
       "dist_50s_pct": 12.16,
       "buy_point": 174.25,
       "dist_to_bp_pct": 6.05,
-      "eps_chg": 52,
-      "sales_chg": 13,
+      "eps_chg": null,
+      "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 1,
+      "days_in_tml": 2,
       "health_status": "STRONG",
       "tml_status": "強勢",
-      "is_new_today": true
+      "is_new_today": false
     }
   ],
   "removed_log": [

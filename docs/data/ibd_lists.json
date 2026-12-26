@@ -1,172 +1,76 @@
 {
-  "as_of_date": "2026-12-24",
-  "updated_utc": "2026-12-25T05:13:23Z",
+  "as_of_date": "2026-12-25",
+  "updated_utc": "2026-12-26T01:14:35Z",
   "lists": {
     "SSPT": {
       "key": "SSPT",
       "name": "Stock Spotlight",
       "url": "https://research.investors.com/stock-lists/stock-spotlight/",
-      "as_of_date": "2026-12-24",
+      "as_of_date": "2026-12-25",
       "items": [
         {
           "sym": "FOX",
-          "name": "Fox Corp. Cl B",
-          "rating": 99,
-          "price": 66.17,
-          "chg": "+1.74%",
-          "vol_pct": "-3%",
-          "eps_chg": 68,
-          "sales_chg": 22
+          "name": "Fox Corp. Cl B"
         },
         {
           "sym": "THC",
-          "name": "Tenet Healthcare Corp.",
-          "rating": 99,
-          "price": 310.7,
-          "chg": "+0.22%",
-          "vol_pct": "-22%",
-          "eps_chg": 79,
-          "sales_chg": 6
+          "name": "Tenet Healthcare Corp."
         },
         {
           "sym": "MGNI",
-          "name": "Magnite Inc.",
-          "rating": 99,
-          "price": 33.27,
-          "chg": "+5.62%",
-          "vol_pct": "+74%",
-          "eps_chg": 65,
-          "sales_chg": 20
+          "name": "Magnite Inc."
         },
         {
           "sym": "PLTR",
-          "name": "Palantir Technologies Inc.",
-          "rating": 99,
-          "price": 208.16,
-          "chg": "+0.16%",
-          "vol_pct": "-47%",
-          "eps_chg": 110,
-          "sales_chg": 96
+          "name": "Palantir Technologies Inc."
         },
         {
           "sym": "IOT",
-          "name": "Samsara Inc.",
-          "rating": 99,
-          "price": 43.14,
-          "chg": "+0.94%",
-          "vol_pct": "-17%",
-          "eps_chg": 60,
-          "sales_chg": 30
+          "name": "Samsara Inc."
         },
         {
           "sym": "TENB",
-          "name": "Tenable Holdings Ltd.",
-          "rating": 99,
-          "price": 56.62,
-          "chg": "+2.44%",
-          "vol_pct": "-32%",
-          "eps_chg": 50,
-          "sales_chg": 9
+          "name": "Tenable Holdings Ltd."
         },
         {
           "sym": "DIS",
-          "name": "Walt Disney Co.",
-          "rating": 99,
-          "price": 136.27,
-          "chg": "+0.99%",
-          "vol_pct": "-37%",
-          "eps_chg": 59,
-          "sales_chg": 16
+          "name": "Walt Disney Co."
         },
         {
           "sym": "HCSG",
-          "name": "Healthcare Services Group Inc.",
-          "rating": 99,
-          "price": 25.89,
-          "chg": "+0.66%",
-          "vol_pct": "+5%",
-          "eps_chg": 57,
-          "sales_chg": 3
+          "name": "Healthcare Services Group Inc."
         },
         {
           "sym": "CMBT",
-          "name": "Cmb.Tech N.V.",
-          "rating": 99,
-          "price": 20.54,
-          "chg": "+0.15%",
-          "vol_pct": "-39%",
-          "eps_chg": 1682,
-          "sales_chg": 77
+          "name": "Cmb.Tech N.V."
         },
         {
           "sym": "ANET",
-          "name": "Arista Networks Inc.",
-          "rating": 99,
-          "price": 234.54,
-          "chg": "+1.17%",
-          "vol_pct": "-7%",
-          "eps_chg": 60,
-          "sales_chg": 58
+          "name": "Arista Networks Inc."
         },
         {
           "sym": "FOXA",
-          "name": "Fox Corp. Cl A",
-          "rating": 99,
-          "price": 74.13,
-          "chg": "+1.85%",
-          "vol_pct": "-37%",
-          "eps_chg": 68,
-          "sales_chg": 22
+          "name": "Fox Corp. Cl A"
         },
         {
           "sym": "NET",
-          "name": "Cloudflare Inc. Cl A",
-          "rating": 98,
-          "price": 396.92,
-          "chg": "+0.39%",
-          "vol_pct": "-50%",
-          "eps_chg": 41,
-          "sales_chg": 39
+          "name": "Cloudflare Inc. Cl A"
         },
         {
           "sym": "ECO",
-          "name": "Okeanis Eco Tankers Corp.",
-          "rating": 98,
-          "price": 89.93,
-          "chg": "+1.16%",
-          "vol_pct": "-32%",
-          "eps_chg": 896,
-          "sales_chg": 273
+          "name": "Okeanis Eco Tankers Corp."
         },
         {
           "sym": "INSW",
-          "name": "International Seaways Inc.",
-          "rating": 97,
-          "price": 109.31,
-          "chg": "+0.44%",
-          "vol_pct": "-22%",
-          "eps_chg": 408,
-          "sales_chg": 130
+          "name": "International Seaways Inc."
         },
         {
           "sym": "RPRX",
-          "name": "Royalty Pharma Plc",
-          "rating": 95,
-          "price": 67.37,
-          "chg": "+0.48%",
-          "vol_pct": "-35%",
-          "eps_chg": 135,
-          "sales_chg": 9
+          "name": "Royalty Pharma Plc"
         },
         {
           "sym": "AMRX",
-          "name": "Amneal Pharmaceuticals Inc.",
-          "rating": 94,
-          "price": 22.5,
-          "chg": "+2.13%",
-          "vol_pct": "+73%",
-          "eps_chg": 53,
-          "sales_chg": 10
+          "name": "Amneal Pharmaceuticals Inc."
         }
       ]
     },
@@ -174,507 +78,257 @@
       "key": "IBD50",
       "name": "IBD 50",
       "url": "https://research.investors.com/stock-lists/ibd-50/",
-      "as_of_date": "2026-12-24",
+      "as_of_date": "2026-12-25",
       "items": [
         {
-          "rank": 1,
           "sym": "TENB",
-          "name": "Tenable Holdings Ltd.",
-          "price": 56.62,
-          "chg": "+2.44%",
-          "vol_pct": "-32%",
-          "eps_chg": 50,
-          "sales_chg": 9
+          "rank": 1,
+          "name": "Tenable Holdings Ltd."
         },
         {
-          "rank": 2,
           "sym": "SN",
-          "name": "Sharkninja Inc.",
-          "price": 245.93,
-          "chg": "+0.52%",
-          "vol_pct": "+17%",
-          "eps_chg": 56,
-          "sales_chg": 21
+          "rank": 2,
+          "name": "Sharkninja Inc."
         },
         {
-          "rank": 3,
           "sym": "RDWR",
-          "name": "Radware Ltd.",
-          "price": 48.29,
-          "chg": "+1.71%",
-          "vol_pct": "-22%",
-          "eps_chg": 14,
-          "sales_chg": 12
+          "rank": 3,
+          "name": "Radware Ltd."
         },
         {
-          "rank": 4,
           "sym": "PAYS",
-          "name": "Paysign Inc.",
-          "price": 15.62,
-          "chg": "+1.88%",
-          "vol_pct": "-33%",
-          "eps_chg": 175,
-          "sales_chg": 43
+          "rank": 4,
+          "name": "Paysign Inc."
         },
         {
-          "rank": 5,
           "sym": "MGNI",
-          "name": "Magnite Inc.",
-          "price": 33.27,
-          "chg": "+5.62%",
-          "vol_pct": "+74%",
-          "eps_chg": 65,
-          "sales_chg": 20
+          "rank": 5,
+          "name": "Magnite Inc."
         },
         {
-          "rank": 6,
           "sym": "QLYS",
-          "name": "Qualys Inc.",
-          "price": 237.87,
-          "chg": "+0.86%",
-          "vol_pct": "-34%",
-          "eps_chg": 14,
-          "sales_chg": 11
+          "rank": 6,
+          "name": "Qualys Inc."
         },
         {
-          "rank": 7,
           "sym": "GDYN",
-          "name": "Grid Dynamics Holdings Inc.",
-          "price": 15.37,
-          "chg": "+1.45%",
-          "vol_pct": "-40%",
-          "eps_chg": 100,
-          "sales_chg": 10
+          "rank": 7,
+          "name": "Grid Dynamics Holdings Inc."
         },
         {
-          "rank": 8,
           "sym": "PANW",
-          "name": "Palo Alto Networks Inc.",
-          "price": 500.95,
-          "chg": "+0.88%",
-          "vol_pct": "-38%",
-          "eps_chg": 13,
-          "sales_chg": 39
+          "rank": 8,
+          "name": "Palo Alto Networks Inc."
         },
         {
-          "rank": 9,
           "sym": "PGNY",
-          "name": "Progyny Inc.",
-          "price": 38.34,
-          "chg": "+1.29%",
-          "vol_pct": "+51%",
-          "eps_chg": 113,
-          "sales_chg": 9
+          "rank": 9,
+          "name": "Progyny Inc."
         },
         {
-          "rank": 10,
           "sym": "RELY",
-          "name": "Remitly Global Inc.",
-          "price": 27.39,
-          "chg": "0.00%",
-          "vol_pct": "+74%",
-          "eps_chg": 34,
-          "sales_chg": 22
+          "rank": 10,
+          "name": "Remitly Global Inc."
         },
         {
-          "rank": 11,
           "sym": "ANF",
-          "name": "Abercrombie & Fitch Co.",
-          "price": 186.39,
-          "chg": "+1.08%",
-          "vol_pct": "+63%",
-          "eps_chg": 62,
-          "sales_chg": 11
+          "rank": 11,
+          "name": "Abercrombie & Fitch Co."
         },
         {
-          "rank": 12,
           "sym": "ZS",
-          "name": "Zscaler Inc.",
-          "price": 289.42,
-          "chg": "+0.76%",
-          "vol_pct": "-64%",
-          "eps_chg": 28,
-          "sales_chg": 20
+          "rank": 12,
+          "name": "Zscaler Inc."
         },
         {
-          "rank": 13,
           "sym": "ATEN",
-          "name": "A10 Networks Inc.",
-          "price": 46.05,
-          "chg": "+0.93%",
-          "vol_pct": "+61%",
-          "eps_chg": 35,
-          "sales_chg": 23
+          "rank": 13,
+          "name": "A10 Networks Inc."
         },
         {
-          "rank": 14,
           "sym": "ETON",
-          "name": "Eton Pharmaceuticals Inc.",
-          "price": 69.28,
-          "chg": "+2.27%",
-          "vol_pct": "-1%",
-          "eps_chg": 2550,
-          "sales_chg": 158
+          "rank": 14,
+          "name": "Eton Pharmaceuticals Inc."
         },
         {
-          "rank": 15,
           "sym": "VCEL",
-          "name": "Vericel Corp.",
-          "price": 63.19,
-          "chg": "+0.25%",
-          "vol_pct": "+5%",
-          "eps_chg": 170,
-          "sales_chg": 26
+          "rank": 15,
+          "name": "Vericel Corp."
         },
         {
-          "rank": 16,
           "sym": "BB",
-          "name": "Blackberry Ltd.",
-          "price": 13.06,
-          "chg": "+0.68%",
-          "vol_pct": "+48%",
-          "eps_chg": 80,
-          "sales_chg": 15
+          "rank": 16,
+          "name": "Blackberry Ltd."
         },
         {
-          "rank": 17,
           "sym": "S",
-          "name": "Sentinelone Inc.",
-          "price": 34.57,
-          "chg": "+0.73%",
-          "vol_pct": "-43%",
-          "eps_chg": 57,
-          "sales_chg": 22
+          "rank": 17,
+          "name": "Sentinelone Inc."
         },
         {
-          "rank": 18,
           "sym": "ECO",
-          "name": "Okeanis Eco Tankers Corp.",
-          "price": 89.93,
-          "chg": "+1.16%",
-          "vol_pct": "-32%",
-          "eps_chg": 896,
-          "sales_chg": 273
+          "rank": 18,
+          "name": "Okeanis Eco Tankers Corp."
         },
         {
-          "rank": 19,
           "sym": "PLMR",
-          "name": "Palomar Holdings Inc.",
-          "price": 175.26,
-          "chg": "+1.14%",
-          "vol_pct": "-50%",
-          "eps_chg": 50,
-          "sales_chg": 28
+          "rank": 19,
+          "name": "Palomar Holdings Inc."
         },
         {
-          "rank": 20,
           "sym": "CVLT",
-          "name": "Commvault Systems Inc.",
-          "price": 184.79,
-          "chg": "+1.50%",
-          "vol_pct": "+93%",
-          "eps_chg": 52,
-          "sales_chg": 13
+          "rank": 20,
+          "name": "Commvault Systems Inc."
         },
         {
-          "rank": 21,
           "sym": "FTNT",
-          "name": "Fortinet Inc.",
-          "price": 202.14,
-          "chg": "+1.37%",
-          "vol_pct": "-21%",
-          "eps_chg": 23,
-          "sales_chg": 20
+          "rank": 21,
+          "name": "Fortinet Inc."
         },
         {
-          "rank": 22,
           "sym": "CBOE",
-          "name": "Cboe Global Markets Inc.",
-          "price": 373.37,
-          "chg": "+0.07%",
-          "vol_pct": "-14%",
-          "eps_chg": 36,
-          "sales_chg": 18
+          "rank": 22,
+          "name": "Cboe Global Markets Inc."
         },
         {
-          "rank": 23,
           "sym": "GCT",
-          "name": "Gigacloud Technology Inc.",
-          "price": 65.32,
-          "chg": "+2.36%",
-          "vol_pct": "-44%",
-          "eps_chg": 42,
-          "sales_chg": 27
+          "rank": 23,
+          "name": "Gigacloud Technology Inc."
         },
         {
-          "rank": 24,
           "sym": "CDNA",
-          "name": "Caredx Inc.",
-          "price": 82.63,
-          "chg": "+0.05%",
-          "vol_pct": "-6%",
-          "eps_chg": 2233,
-          "sales_chg": 39
+          "rank": 24,
+          "name": "Caredx Inc."
         },
         {
-          "rank": 25,
           "sym": "REGN",
-          "name": "Regeneron Pharmaceuticals Inc.",
-          "price": 1049.51,
-          "chg": "+0.59%",
-          "vol_pct": "-35%",
-          "eps_chg": 70,
-          "sales_chg": 36
+          "rank": 25,
+          "name": "Regeneron Pharmaceuticals Inc."
         },
         {
-          "rank": 26,
           "sym": "ONC",
-          "name": "Beone Medicines Ltd. Adr",
-          "price": 452.53,
-          "chg": "+0.53%",
-          "vol_pct": "-32%",
-          "eps_chg": 130,
-          "sales_chg": 34
+          "rank": 26,
+          "name": "Beone Medicines Ltd. Adr"
         },
         {
-          "rank": 27,
           "sym": "QNST",
-          "name": "Quinstreet Inc.",
-          "price": 20.99,
-          "chg": "+1.16%",
-          "vol_pct": "-22%",
-          "eps_chg": 127,
-          "sales_chg": 46
+          "rank": 27,
+          "name": "Quinstreet Inc."
         },
         {
-          "rank": 28,
           "sym": "ANET",
-          "name": "Arista Networks Inc.",
-          "price": 234.54,
-          "chg": "+1.17%",
-          "vol_pct": "-7%",
-          "eps_chg": 60,
-          "sales_chg": 58
+          "rank": 28,
+          "name": "Arista Networks Inc."
         },
         {
-          "rank": 29,
           "sym": "NET",
-          "name": "Cloudflare Inc. Cl A",
-          "price": 396.92,
-          "chg": "+0.39%",
-          "vol_pct": "-50%",
-          "eps_chg": 41,
-          "sales_chg": 39
+          "rank": 29,
+          "name": "Cloudflare Inc. Cl A"
         },
         {
-          "rank": 30,
           "sym": "CPAY",
-          "name": "Corpay Inc.",
-          "price": 470.85,
-          "chg": "+1.07%",
-          "vol_pct": "+60%",
-          "eps_chg": 32,
-          "sales_chg": 18
+          "rank": 30,
+          "name": "Corpay Inc."
         },
         {
-          "rank": 31,
           "sym": "AMPL",
-          "name": "Amplitude Inc. Cl A",
-          "price": 19.17,
-          "chg": "+1.37%",
-          "vol_pct": "-52%",
-          "eps_chg": 100,
-          "sales_chg": 25
+          "rank": 31,
+          "name": "Amplitude Inc. Cl A"
         },
         {
-          "rank": 32,
           "sym": "EXTR",
-          "name": "Extreme Networks Inc.",
-          "price": 32.99,
-          "chg": "+0.63%",
-          "vol_pct": "+29%",
-          "eps_chg": 50,
-          "sales_chg": 10
+          "rank": 32,
+          "name": "Extreme Networks Inc."
         },
         {
-          "rank": 33,
           "sym": "APPN",
-          "name": "Appian Corp. Cl A",
-          "price": 56.74,
-          "chg": "+0.39%",
-          "vol_pct": "-24%",
-          "eps_chg": 59,
-          "sales_chg": 25
+          "rank": 33,
+          "name": "Appian Corp. Cl A"
         },
         {
-          "rank": 34,
           "sym": "HAE",
-          "name": "Haemonetics Corp.",
-          "price": 134.65,
-          "chg": "+0.56%",
-          "vol_pct": "+28%",
-          "eps_chg": 6,
-          "sales_chg": 9
+          "rank": 34,
+          "name": "Haemonetics Corp."
         },
         {
-          "rank": 35,
           "sym": "AZTA",
-          "name": "Azenta Inc.",
-          "price": 50.76,
-          "chg": "+1.14%",
-          "vol_pct": "-20%",
-          "eps_chg": 33,
-          "sales_chg": 5
+          "rank": 35,
+          "name": "Azenta Inc."
         },
         {
-          "rank": 36,
           "sym": "EXPO",
-          "name": "Exponent Inc.",
-          "price": 94.36,
-          "chg": "+1.42%",
-          "vol_pct": "+92%",
-          "eps_chg": 16,
-          "sales_chg": 12
+          "rank": 36,
+          "name": "Exponent Inc."
         },
         {
-          "rank": 37,
           "sym": "ARGX",
-          "name": "Argenx Se Adr",
-          "price": 1157.28,
-          "chg": "+0.20%",
-          "vol_pct": "-58%",
-          "eps_chg": 51,
-          "sales_chg": 52
+          "rank": 37,
+          "name": "Argenx Se Adr"
         },
         {
-          "rank": 38,
           "sym": "P",
-          "name": "Everpure Inc.",
-          "price": 140.69,
-          "chg": "+1.08%",
-          "vol_pct": "-27%",
-          "eps_chg": 48,
-          "sales_chg": 51
+          "rank": 38,
+          "name": "Everpure Inc."
         },
         {
-          "rank": 39,
           "sym": "CRAI",
-          "name": "Cra International Inc.",
-          "price": 232.58,
-          "chg": "+1.54%",
-          "vol_pct": "+20%",
-          "eps_chg": 6,
-          "sales_chg": 16
+          "rank": 39,
+          "name": "Cra International Inc."
         },
         {
-          "rank": 40,
           "sym": "KNSA",
-          "name": "Kiniksa Pharmaceuticals International Plc",
-          "price": 105.38,
-          "chg": "+0.38%",
-          "vol_pct": "-56%",
-          "eps_chg": 143,
-          "sales_chg": 58
+          "rank": 40,
+          "name": "Kiniksa Pharmaceuticals International Plc"
         },
         {
-          "rank": 41,
           "sym": "MOD",
-          "name": "Modexus Solutions Inc.",
-          "price": 252.48,
-          "chg": "+0.46%",
-          "vol_pct": "-71%",
-          "eps_chg": 38,
-          "sales_chg": -4
+          "rank": 41,
+          "name": "Modexus Solutions Inc."
         },
         {
-          "rank": 42,
           "sym": "FROG",
-          "name": "Jfrog Ltd.",
-          "price": 117.46,
-          "chg": "+0.01%",
-          "vol_pct": "-43%",
-          "eps_chg": 45,
-          "sales_chg": 31
+          "rank": 42,
+          "name": "Jfrog Ltd."
         },
         {
-          "rank": 43,
           "sym": "EXEL",
-          "name": "Exelixis Inc.",
-          "price": 67.57,
-          "chg": "+0.66%",
-          "vol_pct": "-18%",
-          "eps_chg": 21,
-          "sales_chg": 10
+          "rank": 43,
+          "name": "Exelixis Inc."
         },
         {
-          "rank": 44,
           "sym": "OSW",
-          "name": "Onespaworld Holdings Ltd.",
-          "price": 30.34,
-          "chg": "+0.26%",
-          "vol_pct": "-12%",
-          "eps_chg": 17,
-          "sales_chg": 7
+          "rank": 44,
+          "name": "Onespaworld Holdings Ltd."
         },
         {
-          "rank": 45,
           "sym": "BOX",
-          "name": "Box Inc. Cl A",
-          "price": 46.01,
-          "chg": "+0.07%",
-          "vol_pct": "-22%",
-          "eps_chg": 42,
-          "sales_chg": 11
+          "rank": 45,
+          "name": "Box Inc. Cl A"
         },
         {
-          "rank": 46,
           "sym": "FIGS",
-          "name": "Figs Inc.",
-          "price": 23.05,
-          "chg": "+1.14%",
-          "vol_pct": "+20%",
-          "eps_chg": 100,
-          "sales_chg": 26
+          "rank": 46,
+          "name": "Figs Inc."
         },
         {
-          "rank": 47,
           "sym": "UFPT",
-          "name": "Ufp Technologies Inc.",
-          "price": 322.24,
-          "chg": "+1.15%",
-          "vol_pct": "-36%",
-          "eps_chg": 25,
-          "sales_chg": 12
+          "rank": 47,
+          "name": "Ufp Technologies Inc."
         },
         {
-          "rank": 48,
           "sym": "LIVN",
-          "name": "Livanova Plc",
-          "price": 96.04,
-          "chg": "+0.62%",
-          "vol_pct": "+16%",
-          "eps_chg": 11,
-          "sales_chg": 10
+          "rank": 48,
+          "name": "Livanova Plc"
         },
         {
-          "rank": 49,
           "sym": "GMAB",
-          "name": "Genmab A/S Adr",
-          "price": 53.05,
-          "chg": "+0.51%",
-          "vol_pct": "-74%",
-          "eps_chg": -15,
-          "sales_chg": 16
+          "rank": 49,
+          "name": "Genmab A/S Adr"
         },
         {
-          "rank": 50,
           "sym": "FLYW",
-          "name": "Flywire Corp.",
-          "price": 22.22,
-          "chg": "+1.32%",
-          "vol_pct": "-33%",
-          "eps_chg": 148,
-          "sales_chg": 26
+          "rank": 50,
+          "name": "Flywire Corp."
         }
       ]
     },
@@ -682,119 +336,63 @@
       "key": "SOM",
       "name": "Stocks on the Move",
       "url": "https://research.investors.com/stocksonthemove.aspx",
-      "as_of_date": "2026-12-24",
+      "as_of_date": "2026-12-25",
       "items": [
         {
-          "dir": "up",
           "sym": "GNRC",
-          "name": "Generac Holdings Inc.",
-          "price": 239.55,
-          "chg": "+6.41%",
-          "vol_pct": "+138%"
+          "name": "Generac Holdings Inc."
         },
         {
-          "dir": "up",
           "sym": "SEIC",
-          "name": "SEI Investments Co.",
-          "price": 100.71,
-          "chg": "+0.57%",
-          "vol_pct": "+134%"
+          "name": "SEI Investments Co."
         },
         {
-          "dir": "up",
           "sym": "CVLT",
-          "name": "Commvault Systems Inc.",
-          "price": 184.79,
-          "chg": "+1.50%",
-          "vol_pct": "+93%"
+          "name": "Commvault Systems Inc."
         },
         {
-          "dir": "up",
           "sym": "MGNI",
-          "name": "Magnite Inc.",
-          "price": 33.27,
-          "chg": "+5.62%",
-          "vol_pct": "+74%"
+          "name": "Magnite Inc."
         },
         {
-          "dir": "up",
           "sym": "CNK",
-          "name": "Cinemark Holdings Inc.",
-          "price": 39.92,
-          "chg": "+1.71%",
-          "vol_pct": "+66%"
+          "name": "Cinemark Holdings Inc."
         },
         {
-          "dir": "up",
           "sym": "CPAY",
-          "name": "Corpay Inc.",
-          "price": 470.85,
-          "chg": "+1.07%",
-          "vol_pct": "+60%"
+          "name": "Corpay Inc."
         },
         {
-          "dir": "up",
           "sym": "SJM",
-          "name": "J.M. Smucker Co.",
-          "price": 129.93,
-          "chg": "+1.71%",
-          "vol_pct": "+60%"
+          "name": "J.M. Smucker Co."
         },
         {
-          "dir": "down",
           "sym": "FIVE",
-          "name": "Five Below Inc.",
-          "price": 171.35,
-          "chg": "-2.73%",
-          "vol_pct": "+203%"
+          "name": "Five Below Inc."
         },
         {
-          "dir": "down",
           "sym": "GSHD",
-          "name": "Goosehead Insurance Inc. Cl A",
-          "price": 38.2,
-          "chg": "-6.65%",
-          "vol_pct": "+186%"
+          "name": "Goosehead Insurance Inc. Cl A"
         },
         {
-          "dir": "down",
           "sym": "URBN",
-          "name": "Urban Outfitters Inc.",
-          "price": 67.35,
-          "chg": "-1.55%",
-          "vol_pct": "+168%"
+          "name": "Urban Outfitters Inc."
         },
         {
-          "dir": "down",
           "sym": "BEP",
-          "name": "Brookfield Renewable Partners Inc. Cl A",
-          "price": 34.61,
-          "chg": "-3.59%",
-          "vol_pct": "+158%"
+          "name": "Brookfield Renewable Partners Inc. Cl A"
         },
         {
-          "dir": "down",
           "sym": "KRSA",
-          "name": "Korsana Biosciences Inc.",
-          "price": 40.83,
-          "chg": "-2.60%",
-          "vol_pct": "+135%"
+          "name": "Korsana Biosciences Inc."
         },
         {
-          "dir": "down",
           "sym": "ENTG",
-          "name": "Entegris Inc.",
-          "price": 143.93,
-          "chg": "-1.57%",
-          "vol_pct": "+118%"
+          "name": "Entegris Inc."
         },
         {
-          "dir": "down",
           "sym": "IA",
-          "name": "Innovative Solutions & Support Inc.",
-          "price": 24.79,
-          "chg": "-2.90%",
-          "vol_pct": "+93%"
+          "name": "Innovative Solutions & Support Inc."
         }
       ]
     },
@@ -802,207 +400,107 @@
       "key": "BC20",
       "name": "Big Cap 20",
       "url": "https://research.investors.com/stock-lists/big-cap-20/",
-      "as_of_date": "2026-12-24",
+      "as_of_date": "2026-12-25",
       "items": [
         {
-          "rank": 1,
           "sym": "PLTR",
-          "name": "Palantir Technologies Inc.",
-          "price": 208.16,
-          "chg": "+0.16%",
-          "vol_pct": "-47%",
-          "eps_chg": 110,
-          "sales_chg": 96
+          "rank": 1,
+          "name": "Palantir Technologies Inc."
         },
         {
-          "rank": 2,
           "sym": "THC",
-          "name": "Tenet Healthcare Corp.",
-          "price": 310.7,
-          "chg": "+0.22%",
-          "vol_pct": "-22%",
-          "eps_chg": 79,
-          "sales_chg": 6
+          "rank": 2,
+          "name": "Tenet Healthcare Corp."
         },
         {
-          "rank": 3,
           "sym": "APP",
-          "name": "Applovin Corp.",
-          "price": 505.65,
-          "chg": "+1.85%",
-          "vol_pct": "-26%",
-          "eps_chg": 76,
-          "sales_chg": 55
+          "rank": 3,
+          "name": "Applovin Corp."
         },
         {
-          "rank": 4,
           "sym": "ANET",
-          "name": "Arista Networks Inc.",
-          "price": 234.54,
-          "chg": "+1.17%",
-          "vol_pct": "-7%",
-          "eps_chg": 60,
-          "sales_chg": 58
+          "rank": 4,
+          "name": "Arista Networks Inc."
         },
         {
-          "rank": 5,
           "sym": "IOT",
-          "name": "Samsara Inc.",
-          "price": 43.14,
-          "chg": "+0.94%",
-          "vol_pct": "-17%",
-          "eps_chg": 60,
-          "sales_chg": 30
+          "rank": 5,
+          "name": "Samsara Inc."
         },
         {
-          "rank": 6,
           "sym": "SN",
-          "name": "Sharkninja Inc.",
-          "price": 245.93,
-          "chg": "+0.52%",
-          "vol_pct": "+17%",
-          "eps_chg": 56,
-          "sales_chg": 21
+          "rank": 6,
+          "name": "Sharkninja Inc."
         },
         {
-          "rank": 7,
           "sym": "SHOP",
-          "name": "Shopify Inc. Cl A",
-          "price": 179.99,
-          "chg": "+0.85%",
-          "vol_pct": "+27%",
-          "eps_chg": 49,
-          "sales_chg": 32
+          "rank": 7,
+          "name": "Shopify Inc. Cl A"
         },
         {
-          "rank": 8,
           "sym": "FOXA",
-          "name": "Fox Corp. Cl A",
-          "price": 74.13,
-          "chg": "+1.85%",
-          "vol_pct": "-37%",
-          "eps_chg": 68,
-          "sales_chg": 22
+          "rank": 8,
+          "name": "Fox Corp. Cl A"
         },
         {
-          "rank": 9,
           "sym": "FTNT",
-          "name": "Fortinet Inc.",
-          "price": 202.14,
-          "chg": "+1.37%",
-          "vol_pct": "-21%",
-          "eps_chg": 23,
-          "sales_chg": 20
+          "rank": 9,
+          "name": "Fortinet Inc."
         },
         {
-          "rank": 10,
           "sym": "ZS",
-          "name": "Zscaler Inc.",
-          "price": 289.42,
-          "chg": "+0.76%",
-          "vol_pct": "-64%",
-          "eps_chg": 28,
-          "sales_chg": 20
+          "rank": 10,
+          "name": "Zscaler Inc."
         },
         {
-          "rank": 11,
           "sym": "DIS",
-          "name": "Walt Disney Co.",
-          "price": 136.27,
-          "chg": "+0.99%",
-          "vol_pct": "-37%",
-          "eps_chg": 59,
-          "sales_chg": 16
+          "rank": 11,
+          "name": "Walt Disney Co."
         },
         {
-          "rank": 12,
           "sym": "ITT",
-          "name": "Itt Inc.",
-          "price": 231.73,
-          "chg": "+0.65%",
-          "vol_pct": "-45%",
-          "eps_chg": 27,
-          "sales_chg": 44
+          "rank": 12,
+          "name": "Itt Inc."
         },
         {
-          "rank": 13,
           "sym": "MA",
-          "name": "Mastercard Inc.",
-          "price": 685.49,
-          "chg": "+1.80%",
-          "vol_pct": "-21%",
-          "eps_chg": 21,
-          "sales_chg": 14
+          "rank": 13,
+          "name": "Mastercard Inc."
         },
         {
-          "rank": 14,
           "sym": "V",
-          "name": "Visa Inc. Cl A",
-          "price": 447.41,
-          "chg": "+1.51%",
-          "vol_pct": "-29%",
-          "eps_chg": 17,
-          "sales_chg": 13
+          "rank": 14,
+          "name": "Visa Inc. Cl A"
         },
         {
-          "rank": 15,
           "sym": "NDAQ",
-          "name": "Nasdaq Inc.",
-          "price": 115.11,
-          "chg": "+0.76%",
-          "vol_pct": "-49%",
-          "eps_chg": 18,
-          "sales_chg": 13
+          "rank": 15,
+          "name": "Nasdaq Inc."
         },
         {
-          "rank": 16,
           "sym": "IDXX",
-          "name": "Idexx Laboratories Inc.",
-          "price": 732.14,
-          "chg": "+1.06%",
-          "vol_pct": "-57%",
-          "eps_chg": 18,
-          "sales_chg": 10
+          "rank": 16,
+          "name": "Idexx Laboratories Inc."
         },
         {
-          "rank": 17,
           "sym": "URI",
-          "name": "United Rentals Inc.",
-          "price": 1139.31,
-          "chg": "+0.70%",
-          "vol_pct": "-44%",
-          "eps_chg": 33,
-          "sales_chg": 16
+          "rank": 17,
+          "name": "United Rentals Inc."
         },
         {
-          "rank": 18,
           "sym": "MSI",
-          "name": "Motorola Solutions Inc.",
-          "price": 568.7,
-          "chg": "+0.73%",
-          "vol_pct": "-47%",
-          "eps_chg": 16,
-          "sales_chg": 12
+          "rank": 18,
+          "name": "Motorola Solutions Inc."
         },
         {
-          "rank": 19,
           "sym": "PANW",
-          "name": "Palo Alto Networks Inc.",
-          "price": 500.95,
-          "chg": "+0.88%",
-          "vol_pct": "-38%",
-          "eps_chg": 13,
-          "sales_chg": 39
+          "rank": 19,
+          "name": "Palo Alto Networks Inc."
         },
         {
-          "rank": 20,
           "sym": "REGN",
-          "name": "Regeneron Pharmaceuticals Inc.",
-          "price": 1049.51,
-          "chg": "+0.59%",
-          "vol_pct": "-35%",
-          "eps_chg": 70,
-          "sales_chg": 36
+          "rank": 20,
+          "name": "Regeneron Pharmaceuticals Inc."
         }
       ]
     },
@@ -1010,97 +508,43 @@
       "key": "IPO",
       "name": "IPO Leaders",
       "url": "https://research.investors.com/stock-lists/ipo-leaders/",
-      "as_of_date": "2026-12-24",
+      "as_of_date": "2026-12-25",
       "items": [
         {
           "sym": "CHA",
-          "name": "Chagee Holdings Ltd. Adr",
-          "rating": 97,
-          "price": 14.01,
-          "chg": "+0.57%",
-          "vol_pct": "-27%",
-          "eps_chg": 34,
-          "sales_chg": 33
+          "name": "Chagee Holdings Ltd. Adr"
         },
         {
           "sym": "RBRK",
-          "name": "Rubrik Inc. Cl A",
-          "rating": 97,
-          "price": 142.82,
-          "chg": "+1.11%",
-          "vol_pct": "-34%",
-          "eps_chg": 170,
-          "sales_chg": 32
+          "name": "Rubrik Inc. Cl A"
         },
         {
           "sym": "HNGE",
-          "name": "Hinge Health Inc. Cl A",
-          "rating": 93,
-          "price": 131.26,
-          "chg": "+0.09%",
-          "vol_pct": "-38%",
-          "eps_chg": 68,
-          "sales_chg": 52
+          "name": "Hinge Health Inc. Cl A"
         },
         {
           "sym": "CHYM",
-          "name": "Chime Financial Inc. Cl A",
-          "rating": 84,
-          "price": 34.01,
-          "chg": "+0.24%",
-          "vol_pct": "-11%",
-          "eps_chg": 173,
-          "sales_chg": 32
+          "name": "Chime Financial Inc. Cl A"
         },
         {
           "sym": "ELMT",
-          "name": "Elmet Group Co.",
-          "rating": 79,
-          "price": 22.77,
-          "chg": "+8.07%",
-          "vol_pct": "+35%",
-          "eps_chg": 579,
-          "sales_chg": 56
+          "name": "Elmet Group Co."
         },
         {
           "sym": "VIA",
-          "name": "Via Transportation Inc. Cl A",
-          "rating": 75,
-          "price": 42.12,
-          "chg": "+0.45%",
-          "vol_pct": "-52%",
-          "eps_chg": 102,
-          "sales_chg": 31
+          "name": "Via Transportation Inc. Cl A"
         },
         {
           "sym": "ARXS",
-          "name": "Arxis Inc.",
-          "rating": 74,
-          "price": 56.65,
-          "chg": "+0.39%",
-          "vol_pct": "+3%",
-          "eps_chg": 1202,
-          "sales_chg": 36
+          "name": "Arxis Inc."
         },
         {
           "sym": "LB",
-          "name": "Landbridge Corp.",
-          "rating": 74,
-          "price": 83.02,
-          "chg": "+1.31%",
-          "vol_pct": "-24%",
-          "eps_chg": 67,
-          "sales_chg": 39
+          "name": "Landbridge Corp."
         },
         {
           "sym": "LYNX",
-          "name": "Lyntris Inc.",
-          "rating": 61,
-          "price": 16.66,
-          "chg": "+1.46%",
-          "vol_pct": "+9%",
-          "eps_chg": null,
-          "sales_chg": null
+          "name": "Lyntris Inc."
         }
       ]
     },
@@ -1108,97 +552,640 @@
       "key": "SL",
       "name": "Sector Leaders",
       "url": "https://research.investors.com/stock-lists/sector-leaders",
-      "as_of_date": "2026-12-23",
+      "as_of_date": "2026-12-25",
       "items": [
         {
-          "rank": 1,
           "sym": "PLMR",
-          "name": "Palomar Holdings Inc.",
-          "price": 175.26,
-          "chg": "+1.14%",
-          "vol_pct": "-50%",
-          "eps_chg": 50,
-          "sales_chg": 28
+          "rank": 1,
+          "name": "Palomar Holdings Inc."
         },
         {
-          "rank": 2,
           "sym": "HEI",
-          "name": "Heico Corp.",
-          "price": 348.14,
-          "chg": "+0.51%",
-          "vol_pct": "-13%",
-          "eps_chg": 33,
-          "sales_chg": 21
+          "rank": 2,
+          "name": "Heico Corp."
         },
         {
-          "rank": 3,
           "sym": "YOU",
-          "name": "Clear Secure Inc.",
-          "price": 54.55,
-          "chg": "+3.02%",
-          "vol_pct": "+34%",
-          "eps_chg": 37,
-          "sales_chg": 28
+          "rank": 3,
+          "name": "Clear Secure Inc."
         },
         {
-          "rank": 4,
           "sym": "PLTR",
-          "name": "Palantir Technologies Inc.",
-          "price": 208.16,
-          "chg": "+0.16%",
-          "vol_pct": "-47%",
-          "eps_chg": 110,
-          "sales_chg": 96
+          "rank": 4,
+          "name": "Palantir Technologies Inc."
         },
         {
+          "sym": "ANET",
           "rank": 5,
+          "name": "Arista Networks Inc."
+        },
+        {
+          "sym": "PAYS",
+          "rank": 6,
+          "name": "Paysign Inc."
+        },
+        {
+          "sym": "AVGO",
+          "rank": 7,
+          "name": "Broadcom Inc."
+        },
+        {
+          "sym": "HALO",
+          "rank": 8,
+          "name": "Halozyme Therapeutics Inc."
+        },
+        {
+          "sym": "MPWR",
+          "rank": 9,
+          "name": "Monolithic Power Systems Inc."
+        }
+      ]
+    },
+    "YWR": {
+      "key": "YWR",
+      "name": "Your Weekly Review",
+      "url": "https://research.investors.com/stock-lists/your-weekly-review/",
+      "as_of_date": "2026-12-25",
+      "items": [
+        {
+          "sym": "CRWD",
+          "name": "Crowdstrike Holdings Inc. Cl A",
+          "group_rank": 1
+        },
+        {
+          "sym": "FTNT",
+          "name": "Fortinet Inc.",
+          "group_rank": 1
+        },
+        {
+          "sym": "OKTA",
+          "name": "Okta Inc. Cl A",
+          "group_rank": 1
+        },
+        {
+          "sym": "QLYS",
+          "name": "Qualys Inc.",
+          "group_rank": 1
+        },
+        {
+          "sym": "TENB",
+          "name": "Tenable Holdings Ltd.",
+          "group_rank": 1
+        },
+        {
+          "sym": "ZS",
+          "name": "Zscaler Inc.",
+          "group_rank": 1
+        },
+        {
           "sym": "ANET",
           "name": "Arista Networks Inc.",
-          "price": 234.54,
-          "chg": "+1.17%",
-          "vol_pct": "-7%",
-          "eps_chg": 60,
-          "sales_chg": 58
+          "group_rank": 3
         },
         {
-          "rank": 6,
+          "sym": "THC",
+          "name": "Tenet Healthcare Corp.",
+          "group_rank": 4
+        },
+        {
+          "sym": "DIS",
+          "name": "Walt Disney Co.",
+          "group_rank": 5
+        },
+        {
+          "sym": "FOX",
+          "name": "Fox Corp. Cl B",
+          "group_rank": 5
+        },
+        {
+          "sym": "FOXA",
+          "name": "Fox Corp. Cl A",
+          "group_rank": 5
+        },
+        {
+          "sym": "SONY",
+          "name": "Sony Group Corp. Adr",
+          "group_rank": 5
+        },
+        {
+          "sym": "CAH",
+          "name": "Cardinal Health Inc.",
+          "group_rank": 6
+        },
+        {
+          "sym": "MCK",
+          "name": "Mckesson Corp.",
+          "group_rank": 6
+        },
+        {
+          "sym": "SN",
+          "name": "Sharkninja Inc.",
+          "group_rank": 8
+        },
+        {
+          "sym": "PCOR",
+          "name": "Procore Technologies Inc.",
+          "group_rank": 9
+        },
+        {
+          "sym": "ARMK",
+          "name": "Aramark",
+          "group_rank": 12
+        },
+        {
+          "sym": "CTAS",
+          "name": "Cintas Corp.",
+          "group_rank": 12
+        },
+        {
+          "sym": "EXLS",
+          "name": "Exlservice Holdings Inc.",
+          "group_rank": 12
+        },
+        {
+          "sym": "HCSG",
+          "name": "Healthcare Services Group Inc.",
+          "group_rank": 12
+        },
+        {
+          "sym": "HQY",
+          "name": "Healthequity Inc.",
+          "group_rank": 12
+        },
+        {
+          "sym": "RDVT",
+          "name": "Red Violet Inc.",
+          "group_rank": 12
+        },
+        {
+          "sym": "MA",
+          "name": "Mastercard Inc.",
+          "group_rank": 13
+        },
+        {
           "sym": "PAYS",
           "name": "Paysign Inc.",
-          "price": 15.62,
-          "chg": "+1.88%",
-          "vol_pct": "-33%",
-          "eps_chg": 175,
-          "sales_chg": 43
+          "group_rank": 13
         },
         {
-          "rank": 7,
-          "sym": "AVGO",
-          "name": "Broadcom Inc.",
-          "price": 398.38,
-          "chg": "+0.32%",
-          "vol_pct": "-34%",
-          "eps_chg": 101,
-          "sales_chg": 97
+          "sym": "RELY",
+          "name": "Remitly Global Inc.",
+          "group_rank": 13
         },
         {
-          "rank": 8,
-          "sym": "HALO",
-          "name": "Halozyme Therapeutics Inc.",
-          "price": 103.28,
-          "chg": "+1.09%",
-          "vol_pct": "-54%",
-          "eps_chg": 39,
-          "sales_chg": 39
+          "sym": "V",
+          "name": "Visa Inc. Cl A",
+          "group_rank": 13
         },
         {
-          "rank": 9,
-          "sym": "MPWR",
-          "name": "Monolithic Power Systems Inc.",
-          "price": 1435.27,
-          "chg": "+0.99%",
-          "vol_pct": "-17%",
-          "eps_chg": 73,
-          "sales_chg": 63
+          "sym": "HURN",
+          "name": "Huron Consulting Group Inc.",
+          "group_rank": 14
+        },
+        {
+          "sym": "CBOE",
+          "name": "Cboe Global Markets Inc.",
+          "group_rank": 15
+        },
+        {
+          "sym": "CPAY",
+          "name": "Corpay Inc.",
+          "group_rank": 15
+        },
+        {
+          "sym": "MORN",
+          "name": "Morningstar Inc.",
+          "group_rank": 15
+        },
+        {
+          "sym": "NDAQ",
+          "name": "Nasdaq Inc.",
+          "group_rank": 15
+        },
+        {
+          "sym": "TW",
+          "name": "Tradeweb Markets Inc.",
+          "group_rank": 15
+        },
+        {
+          "sym": "MGNI",
+          "name": "Magnite Inc.",
+          "group_rank": 16
+        },
+        {
+          "sym": "STGW",
+          "name": "Stagwell Inc. Cl A",
+          "group_rank": 16
+        },
+        {
+          "sym": "EXEL",
+          "name": "Exelixis Inc.",
+          "group_rank": 17
+        },
+        {
+          "sym": "NBIX",
+          "name": "Neurocrine Biosciences Inc.",
+          "group_rank": 17
+        },
+        {
+          "sym": "RPRX",
+          "name": "Royalty Pharma Plc",
+          "group_rank": 17
+        },
+        {
+          "sym": "INFU",
+          "name": "Infusystem Holdings Inc.",
+          "group_rank": 20
+        },
+        {
+          "sym": "GCT",
+          "name": "Gigacloud Technology Inc.",
+          "group_rank": 21
+        },
+        {
+          "sym": "IBEX",
+          "name": "Ibex Ltd.",
+          "group_rank": 21
+        },
+        {
+          "sym": "NATL",
+          "name": "Ncr Atleos Corp.",
+          "group_rank": 21
+        },
+        {
+          "sym": "NSIT",
+          "name": "Insight Enterprises Inc.",
+          "group_rank": 21
+        },
+        {
+          "sym": "AEYE",
+          "name": "Audioeye Inc.",
+          "group_rank": 24
+        },
+        {
+          "sym": "ASUR",
+          "name": "Asure Software Inc.",
+          "group_rank": 24
+        },
+        {
+          "sym": "DCBO",
+          "name": "Docebo Inc.",
+          "group_rank": 24
+        },
+        {
+          "sym": "DOCU",
+          "name": "Docusign Inc.",
+          "group_rank": 24
+        },
+        {
+          "sym": "FROG",
+          "name": "Jfrog Ltd.",
+          "group_rank": 24
+        },
+        {
+          "sym": "IOT",
+          "name": "Samsara Inc.",
+          "group_rank": 24
+        },
+        {
+          "sym": "NET",
+          "name": "Cloudflare Inc. Cl A",
+          "group_rank": 24
+        },
+        {
+          "sym": "PAYC",
+          "name": "Paycom Software Inc.",
+          "group_rank": 24
+        },
+        {
+          "sym": "PCTY",
+          "name": "Paylocity Holding Corp.",
+          "group_rank": 24
+        },
+        {
+          "sym": "PD",
+          "name": "Pagerduty Inc.",
+          "group_rank": 24
+        },
+        {
+          "sym": "PLTR",
+          "name": "Palantir Technologies Inc.",
+          "group_rank": 24
+        },
+        {
+          "sym": "SHOP",
+          "name": "Shopify Inc. Cl A",
+          "group_rank": 24
+        },
+        {
+          "sym": "DHT",
+          "name": "Dht Holdings Inc.",
+          "group_rank": 25
+        },
+        {
+          "sym": "INSW",
+          "name": "International Seaways Inc.",
+          "group_rank": 25
+        },
+        {
+          "sym": "BLCO",
+          "name": "Bausch + Lomb Corp.",
+          "group_rank": 26
+        },
+        {
+          "sym": "IDXX",
+          "name": "Idexx Laboratories Inc.",
+          "group_rank": 26
+        },
+        {
+          "sym": "BWLP",
+          "name": "Bw Lpg Ltd.",
+          "group_rank": 28
+        },
+        {
+          "sym": "ECO",
+          "name": "Okeanis Eco Tankers Corp.",
+          "group_rank": 28
+        },
+        {
+          "sym": "NMM",
+          "name": "Navios Maritime Partners L.P.",
+          "group_rank": 28
+        },
+        {
+          "sym": "TNK",
+          "name": "Teekay Tankers Ltd.",
+          "group_rank": 28
+        },
+        {
+          "sym": "BJRI",
+          "name": "Bj's Restaurants Inc.",
+          "group_rank": 29
+        },
+        {
+          "sym": "CHA",
+          "name": "Chagee Holdings Ltd. Adr",
+          "group_rank": 29
+        },
+        {
+          "sym": "YUMC",
+          "name": "Yum China Holdings Inc.",
+          "group_rank": 29
+        },
+        {
+          "sym": "ALRM",
+          "name": "Alarm.Com Holdings Inc.",
+          "group_rank": 30
+        },
+        {
+          "sym": "CXW",
+          "name": "Corecivic Inc.",
+          "group_rank": 30
+        },
+        {
+          "sym": "GEO",
+          "name": "Geo Group Inc.",
+          "group_rank": 30
+        },
+        {
+          "sym": "KNTK",
+          "name": "Kinetik Holdings Inc.",
+          "group_rank": 33
+        },
+        {
+          "sym": "TRGP",
+          "name": "Targa Resources Corp.",
+          "group_rank": 33
+        },
+        {
+          "sym": "IDT",
+          "name": "Idt Corp. Cl B",
+          "group_rank": 35
+        },
+        {
+          "sym": "AMRX",
+          "name": "Amneal Pharmaceuticals Inc.",
+          "group_rank": 36
+        },
+        {
+          "sym": "LLY",
+          "name": "Eli Lilly & Co.",
+          "group_rank": 36
+        },
+        {
+          "sym": "TAK",
+          "name": "Takeda Pharmaceutical Co. Ltd. Adr",
+          "group_rank": 36
+        },
+        {
+          "sym": "OOMA",
+          "name": "Ooma Inc.",
+          "group_rank": 39
+        },
+        {
+          "sym": "PGNY",
+          "name": "Progyny Inc.",
+          "group_rank": 41
+        },
+        {
+          "sym": "AER",
+          "name": "Aercap Holdings N.V.",
+          "group_rank": 46
+        },
+        {
+          "sym": "URI",
+          "name": "United Rentals Inc.",
+          "group_rank": 46
+        },
+        {
+          "sym": "USFD",
+          "name": "Us Foods Holding Corp.",
+          "group_rank": 47
+        },
+        {
+          "sym": "HTHT",
+          "name": "H World Group Ltd. Adr",
+          "group_rank": 48
+        },
+        {
+          "sym": "COKE",
+          "name": "Coca-Cola Consolidated Inc.",
+          "group_rank": 49
+        },
+        {
+          "sym": "FTDR",
+          "name": "Frontdoor Inc.",
+          "group_rank": 50
+        },
+        {
+          "sym": "CHEF",
+          "name": "Chefs' Warehouse Inc.",
+          "group_rank": 51
+        },
+        {
+          "sym": "SJM",
+          "name": "J.M. Smucker Co.",
+          "group_rank": 51
+        },
+        {
+          "sym": "ATI",
+          "name": "Ati Inc.",
+          "group_rank": 54
+        },
+        {
+          "sym": "NPK",
+          "name": "National Presto Industries Inc.",
+          "group_rank": 54
+        },
+        {
+          "sym": "AIZ",
+          "name": "Assurant Inc.",
+          "group_rank": 55
+        },
+        {
+          "sym": "AJG",
+          "name": "Arthur J. Gallagher & Co.",
+          "group_rank": 55
+        },
+        {
+          "sym": "HG",
+          "name": "Hamilton Insurance Group Ltd. Cl B",
+          "group_rank": 55
+        },
+        {
+          "sym": "KNSL",
+          "name": "Kinsale Capital Group Inc.",
+          "group_rank": 55
+        },
+        {
+          "sym": "PLMR",
+          "name": "Palomar Holdings Inc.",
+          "group_rank": 55
+        },
+        {
+          "sym": "SIGI",
+          "name": "Selective Insurance Group Inc.",
+          "group_rank": 55
+        },
+        {
+          "sym": "SKWD",
+          "name": "Skyward Specialty Insurance Group Inc.",
+          "group_rank": 55
+        },
+        {
+          "sym": "TRV",
+          "name": "Travelers Cos. Inc.",
+          "group_rank": 55
+        },
+        {
+          "sym": "CASY",
+          "name": "Casey's General Stores Inc.",
+          "group_rank": 60
+        },
+        {
+          "sym": "EXPD",
+          "name": "Expeditors International Of Washington Inc.",
+          "group_rank": 63
+        },
+        {
+          "sym": "ITT",
+          "name": "Itt Inc.",
+          "group_rank": 69
+        },
+        {
+          "sym": "CNK",
+          "name": "Cinemark Holdings Inc.",
+          "group_rank": 75
+        },
+        {
+          "sym": "LTH",
+          "name": "Life Time Group Holdings Inc.",
+          "group_rank": 75
+        },
+        {
+          "sym": "OSW",
+          "name": "Onespaworld Holdings Ltd.",
+          "group_rank": 75
+        },
+        {
+          "sym": "WMG",
+          "name": "Warner Music Group Corp.",
+          "group_rank": 75
+        },
+        {
+          "sym": "APG",
+          "name": "Api Group Corp.",
+          "group_rank": 82
+        },
+        {
+          "sym": "HAS",
+          "name": "Hasbro Inc.",
+          "group_rank": 84
+        },
+        {
+          "sym": "AMG",
+          "name": "Affiliated Managers Group Inc.",
+          "group_rank": 86
+        },
+        {
+          "sym": "CRVL",
+          "name": "Corvel Corp.",
+          "group_rank": 97
+        },
+        {
+          "sym": "ANF",
+          "name": "Abercrombie & Fitch Co.",
+          "group_rank": 99
+        },
+        {
+          "sym": "BOX",
+          "name": "Box Inc. Cl A",
+          "group_rank": 100
+        },
+        {
+          "sym": "CVLT",
+          "name": "Commvault Systems Inc.",
+          "group_rank": 100
+        },
+        {
+          "sym": "MOD",
+          "name": "Modexus Solutions Inc.",
+          "group_rank": 105
+        },
+        {
+          "sym": "FRD",
+          "name": "Friedman Industries Inc.",
+          "group_rank": 112
+        },
+        {
+          "sym": "GENC",
+          "name": "Gencor Industries Inc.",
+          "group_rank": 116
+        },
+        {
+          "sym": "FIGS",
+          "name": "Figs Inc.",
+          "group_rank": 128
+        },
+        {
+          "sym": "ATEN",
+          "name": "A10 Networks Inc.",
+          "group_rank": 130
+        },
+        {
+          "sym": "LSCC",
+          "name": "Lattice Semiconductor Corp.",
+          "group_rank": 131
+        },
+        {
+          "sym": "CRCT",
+          "name": "Cricut Inc. Cl A",
+          "group_rank": 139
+        },
+        {
+          "sym": "P",
+          "name": "Everpure Inc.",
+          "group_rank": 139
         }
       ]
     }
