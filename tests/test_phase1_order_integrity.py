@@ -39,8 +39,15 @@ class TestPhase1OrderIntegrity(unittest.TestCase):
             for o in self.orders_doc["orders"]
             if o.get("order_type") == "SELL_STP" and o.get("lot_id")
         }
+        full_exit_lots = {
+            o["lot_id"]: int(o.get("qty") or 0)
+            for o in self.orders_doc["orders"]
+            if o.get("order_type") == "SELL_MKT" and o.get("lot_id")
+        }
         for p in self.snapshot["portfolio"]["open_positions"]:
             lid = p["lot_id"]
+            if lid in full_exit_lots and full_exit_lots[lid] >= int(p.get("qty") or 0):
+                continue
             self.assertIn(lid, sl_by_lot, f"Missing SELL_STP for open lot {lid} ({p['ticker']})")
             self.assertAlmostEqual(
                 sl_by_lot[lid],

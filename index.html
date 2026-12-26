@@ -634,6 +634,7 @@
   .pp-mark { width: 6px; height: 6px; transform: rotate(45deg); flex-shrink: 0; display: inline-block; box-sizing: border-box; margin: 0 1.5px; }
   .pp-mark.today { background: #f2be68; box-shadow: 0 0 4px rgba(242,190,104,0.55); }
   .pp-mark.recent { background: transparent; border: 1.5px solid #f2be68; }
+  .pp-mark.invalid { background: transparent; border: 1px dashed rgba(242,190,104,0.45); }
   .ind { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 102px; }
   @media (min-width: 960px) { .ind { max-width: 148px; } }
   .num { text-align: right; font-variant-numeric: tabular-nums; font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
@@ -1896,7 +1897,7 @@
 </div>
 
 <script>
-const BUILD_REV = '543-ord-gate-sl-and-wc-retry';
+const BUILD_REV = '544-gov-v4-pp-valid-and-trigger-dist';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -3796,24 +3797,46 @@ function getPpInfo(sym) {
   }
   return _ppLookupMap[String(sym || '').toUpperCase()] || null;
 }
+const SPECIAL_VOL_DAYS = new Set([
+  '2026-03-20', '2026-06-19', '2026-07-02', '2026-09-18', '2026-11-27', '2026-12-18', '2026-12-24',
+  '2027-03-19', '2027-06-18', '2027-07-02', '2027-09-17', '2027-11-26', '2027-12-17', '2027-12-23'
+]);
 function renderPpMark(sym) {
   const c = getPpInfo(sym);
   if (!c) return '';
-  if (c.pp_pass === true) return '<i class="pp-mark today" title="Pocket Pivot 今日"></i>';
-  const b = Number(c.bars_since_pp);
-  if (isFinite(b) && b >= 1 && b <= 3) return `<i class="pp-mark recent" title="Pocket Pivot ${b}日前"></i>`;
+  if (c.pp_valid === true) return '<i class="pp-mark today" title="Pocket Pivot 有效 (CLEAN)"></i>';
+  const bc = Number(c.bars_since_pp_clean);
+  if (isFinite(bc) && bc >= 1 && bc <= 3) return `<i class="pp-mark recent" title="Pocket Pivot 有效 (${bc}日前)"></i>`;
+  if (c.pp_raw === true && c.pp_valid !== true) {
+    const fl = c.pp_quality_flag || 'NONE';
+    return `<i class="pp-mark invalid" title="PP 未過濾網 (${fl})"></i>`;
+  }
   return '';
 }
 function detectPpBarTimes(allBars, viewBars, ppLen = 10, ppCooldown = 9) {
-  // 1:1 match with scripts/run_screener_pool.py _compute_pine_v6_pp (Pine Script v6)
-  const out = new Set();
-  if (!Array.isArray(allBars) || allBars.length <= 101 || !Array.isArray(viewBars) || !viewBars.length) return out;
+  // Align with governance/rules_ssot.json & scripts/run_screener_pool.py (_evaluate_pp_quality)
+  const valid = new Set();
+  const rawInvalid = new Map();
+  if (!Array.isArray(allBars) || allBars.length <= 101 || !Array.isArray(viewBars) || !viewBars.length) {
+    return { valid, rawInvalid };
+  }
   const viewSet = new Set(viewBars.map(b => b.time));
   let lastPpIdx = -1e9;
+  const smaAt = (endIdx, n) => {
+    if (endIdx < n - 1) return null;
+    let s = 0;
+    for (let k = endIdx - n + 1; k <= endIdx; k++) s += Number(allBars[k].close || 0);
+    return s / n;
+  };
   for (let t = 101; t < allBars.length; t++) {
     const b = allBars[t];
     const prev = allBars[t - 1];
     if (!b || !prev || !(b.volume > 0)) continue;
+    const tStr = String(b.time || '').slice(0, 10);
+    if (SPECIAL_VOL_DAYS.has(tStr)) {
+      if (viewSet.has(b.time)) rawInvalid.set(b.time, 'DISTORTED_VOL');
+      continue;
+    }
     const upDay = (b.close > b.open) && (b.close > prev.close);
     if (!upDay || (t - lastPpIdx) <= ppCooldown) continue;
     let ppVol1 = 0;
@@ -3832,10 +3855,36 @@ function detectPpBarTimes(allBars, viewBars, ppLen = 10, ppCooldown = 9) {
     }
     if (ppVol1 === ppLen) {
       lastPpIdx = t;
-      if (viewSet.has(b.time)) out.add(b.time);
+      if (!viewSet.has(b.time)) continue;
+      // Structural quality checks (mirrors _evaluate_pp_quality)
+      const rng = Number(b.high || 0) - Number(b.low || 0);
+      const closePos = rng > 0 ? (Number(b.close || 0) - Number(b.low || 0)) / rng : 1.0;
+      const sma10 = smaAt(t, 10);
+      const sma20 = smaAt(t, 20);
+      const sma50 = smaAt(t, 50);
+      let avgVol50 = 0, avgDvol50 = 0;
+      for (let k = t - 49; k <= t; k++) {
+        const bk = allBars[k];
+        avgVol50 += Number(bk.volume || 0);
+        avgDvol50 += Number(bk.volume || 0) * Number(bk.close || 0);
+      }
+      avgVol50 /= 50;
+      avgDvol50 /= 50;
+      let flag = 'CLEAN';
+      if (avgDvol50 < 25e6 || avgVol50 < 400000) flag = 'LOW_LIQUIDITY';
+      else if (sma50 != null && Number(b.close) < sma50) flag = 'BELOW_50D';
+      else if (closePos < 0.5) flag = 'LOW_CLOSE_POS';
+      else {
+        const near10 = sma10 != null && Number(b.low) <= sma10 * 1.015;
+        const near20 = sma20 != null && Number(b.low) <= sma20 * 1.015 && Number(b.close) >= sma20;
+        const near50 = sma50 != null && Number(b.low) <= sma50 * 1.015 && Number(b.close) >= sma50;
+        if (!(near10 || near20 || near50)) flag = 'EXTENDED_ABOVE_10D';
+      }
+      if (flag === 'CLEAN') valid.add(b.time);
+      else rawInvalid.set(b.time, flag);
     }
   }
-  return out;
+  return { valid, rawInvalid };
 }
 function setRsnhFilter(mode) {
   const valid = ['d_all', 'w_rsnh', 'w_rsnhp'];
@@ -4377,7 +4426,7 @@ function getScrRows() {
       if (!sym || seen.has(sym) || pendSeen.has(sym)) return;
       pendSeen.add(sym);
       const base = resolveTickerRow(sym, '');
-      const buyPx = Number(o.limit_price || o.trigger || 0);
+      const buyPx = Number(o.trigger || o.limit_price || 0);
       const slPx = Number(o.sl_price || o.initial_sl || 0);
       const cl = Number(base.close || 0);
       const dist = (cl > 0 && buyPx > 0) ? ((cl / buyPx - 1) * 100) : null;
@@ -4454,7 +4503,7 @@ function getScrRows() {
       }
       if (pfMode === 'mm_tight' && !(r.mm_pass && Number(r.avg_vol_50d_m || 0) >= 0.5 && Number(r.avg_dvol_50d_m || 0) >= 25 && (r.mm_tight_pass === true || (r.atr_compress_5_21 != null && Number(r.atr_compress_5_21) <= 0.8)))) continue;
       if (pfMode === 'vcp' && !r.vcp_pass) continue;
-      if (pfMode === 'pp' && !(typeof r.pp_pass === 'boolean' ? r.pp_pass : (Array.isArray(r.volume_footprints) && r.volume_footprints.some(v => /pocket\s*pivot/i.test(String(v)))))) continue;
+      if (pfMode === 'pp' && !(r.pp_valid === true || (r.bars_since_pp_clean != null && Number(r.bars_since_pp_clean) === 0))) continue;
       if (pfMode === 's' && !r.in_finviz) continue;
       if (q && !sym.toUpperCase().includes(q) && !secZh.toUpperCase().includes(q)) continue;
       const cl = Number(r.close || 0);
@@ -5017,7 +5066,7 @@ function renderScr() {
             <span id="legMa200" class="ma-leg-btn${STATE.showMa200===false?' off':''}" style="color:#94a3b8" onclick="toggleMa200()" title="點擊顯示/隱藏 200S/40W">— 200S/40W</span>
             <span id="legRs" class="ma-leg-btn${STATE.showRs===false?' off':''}" style="color:#2563eb" onclick="toggleMaLine('showRs','legRs')" title="點擊顯示/隱藏 RS 線">— RS</span>
           </div>
-          <span id="legRsDots" class="rs-dots-leg"><span class="rs-dot rs-dot-nh"></span>RSNH <span class="rs-dot rs-dot-bp"></span>RSNHBP<span class="pp-desk-leg" title="Pocket Pivot（量價口袋支點）"><span class="pp-mark today"></span>PP</span></span>
+          <span id="legRsDots" class="rs-dots-leg"><span class="rs-dot rs-dot-nh"></span>RSNH <span class="rs-dot rs-dot-bp"></span>RSNHBP<span class="pp-desk-leg" title="◆ 有效 PP (pp_valid)｜◇ 未過濾網 (pp_quality_flag)"><span class="pp-mark today"></span>PP</span></span>
           <div class="tf-pills">
             ${isDualDesk
               ? `<button class="tf ${dailyTfActive==='3M'?'active':''}" onclick="setScrTf('3M');" title="下方日K切換 3 個月">日3M</button>
@@ -6843,12 +6892,16 @@ function mountTv() {
     return { time:b.time, value:b.volume, color:b.close>=pc?'rgba(34,197,94,0.45)':'rgba(239,68,68,0.45)' };
   }));
   if (!isWeekly && viewBars.length && typeof vs.setMarkers === 'function') {
-    const ppTimes = detectPpBarTimes(allBars, viewBars);
-    if (ppTimes.size) {
-      vs.setMarkers(viewBars.filter(b => ppTimes.has(b.time)).map(b => ({
-        time: b.time, position: 'aboveBar', color: '#f2be68', shape: 'circle', size: 0, text: '◆'
-      })));
-    }
+    const ppRes = detectPpBarTimes(allBars, viewBars);
+    const ppMarkers = [];
+    viewBars.forEach(b => {
+      if (ppRes.valid.has(b.time)) {
+        ppMarkers.push({ time: b.time, position: 'aboveBar', color: '#f2be68', shape: 'circle', size: 0, text: '◆' });
+      } else if (ppRes.rawInvalid.has(b.time)) {
+        ppMarkers.push({ time: b.time, position: 'aboveBar', color: 'rgba(242,190,104,0.42)', shape: 'circle', size: 0, text: '◇' });
+      }
+    });
+    if (ppMarkers.length) vs.setMarkers(ppMarkers);
   }
   const vmPts = viewBars.filter(b => b.volMa50 > 0).map(b => ({ time:b.time, value:b.volMa50 }));
   if (vmPts.length) tvChart.addLineSeries({ color:'#38bdf8', lineWidth:1.2, priceScaleId:'vol', priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(vmPts);
@@ -10194,7 +10247,7 @@ function ensureMomoModalDom() {
             <span style="color:#f59e0b">— 50S</span>
             <span style="color:#2563eb">— RS</span>
           </div>
-          <span class="rs-dots-leg"><span class="rs-dot rs-dot-nh"></span>RSNH <span class="rs-dot rs-dot-bp"></span>RSNHBP<span class="pp-desk-leg" title="Pocket Pivot（量價口袋支點）"><span class="pp-mark today"></span>PP</span></span>
+          <span class="rs-dots-leg"><span class="rs-dot rs-dot-nh"></span>RSNH <span class="rs-dot rs-dot-bp"></span>RSNHBP<span class="pp-desk-leg" title="◆ 有效 PP (pp_valid)｜◇ 未過濾網 (pp_quality_flag)"><span class="pp-mark today"></span>PP</span></span>
           <div class="tf-pills">
             <button type="button" class="tf ${_momoModalTf==='3M'?'active':''}" id="momoTf3M" onclick="setMomoChartTf('3M')">3M</button>
             <button type="button" class="tf ${_momoModalTf==='6M'?'active':''}" id="momoTf6M" onclick="setMomoChartTf('6M')">6M</button>
@@ -10463,12 +10516,16 @@ function renderMomoChart(sym) {
     return { time: b.time, value: b.volume, color: b.close >= pc ? 'rgba(34,197,94,0.42)' : 'rgba(239,68,68,0.42)' };
   }));
   if (!isWeekly && viewBars.length && typeof vol.setMarkers === 'function') {
-    const ppTimes = detectPpBarTimes(allBars, viewBars);
-    if (ppTimes.size) {
-      vol.setMarkers(viewBars.filter(b => ppTimes.has(b.time)).map(b => ({
-        time: b.time, position: 'aboveBar', color: '#f2be68', shape: 'circle', size: 0, text: '◆'
-      })));
-    }
+    const ppRes = detectPpBarTimes(allBars, viewBars);
+    const ppMarkers = [];
+    viewBars.forEach(b => {
+      if (ppRes.valid.has(b.time)) {
+        ppMarkers.push({ time: b.time, position: 'aboveBar', color: '#f2be68', shape: 'circle', size: 0, text: '◆' });
+      } else if (ppRes.rawInvalid.has(b.time)) {
+        ppMarkers.push({ time: b.time, position: 'aboveBar', color: 'rgba(242,190,104,0.42)', shape: 'circle', size: 0, text: '◇' });
+      }
+    });
+    if (ppMarkers.length) vol.setMarkers(ppMarkers);
   }
   const vmPts = viewBars.filter(b => b.volMa50 > 0).map(b => ({ time: b.time, value: b.volMa50 }));
   if (vmPts.length) chart.addLineSeries({ color: '#38bdf8', lineWidth: 1.2, priceScaleId: 'vol', priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }).setData(vmPts);
