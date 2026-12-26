@@ -571,7 +571,8 @@
       "next_q_est_rev": null,
       "guidance_summary": null,
       "future_catalysts": [],
-      "one_time_notes": null
+      "one_time_notes": null,
+      "sector": "Technology"
     },
     "ANF": {
       "eps_latest": 3.82,
@@ -1179,7 +1180,8 @@
       "next_q_est_rev": null,
       "guidance_summary": null,
       "future_catalysts": [],
-      "one_time_notes": null
+      "one_time_notes": null,
+      "sector": "Healthcare"
     },
     "BIIB": {
       "eps_latest": -0.14,
@@ -1549,7 +1551,8 @@
       "next_q_est_rev": null,
       "guidance_summary": null,
       "future_catalysts": [],
-      "one_time_notes": null
+      "one_time_notes": null,
+      "sector": "Consumer Defensive"
     },
     "CHH": {
       "eps_latest": 1.28,
@@ -1989,7 +1992,8 @@
       "next_q_est_rev": null,
       "guidance_summary": "Updated FY26 guidance: ASM capacity +~14.5% YoY, operating margin 16%–17%, load factor ~87.5%, RASM 12.3–12.4¢, fuel ~$3.90/gal.",
       "future_catalysts": [],
-      "one_time_notes": "Q3 2025 included realized gains from engine exchange transactions and credit card renewal benefit, creating tough YoY margin comp."
+      "one_time_notes": "Q3 2025 included realized gains from engine exchange transactions and credit card renewal benefit, creating tough YoY margin comp.",
+      "sector": "Industrials"
     },
     "CPAY": {
       "eps_latest": 5.66,
@@ -2954,7 +2958,8 @@
       "next_q_est_rev": null,
       "guidance_summary": null,
       "future_catalysts": [],
-      "one_time_notes": null
+      "one_time_notes": null,
+      "sector": "Technology"
     },
     "FUJIY": {
       "eps_latest": 28.315,
@@ -3176,7 +3181,8 @@
       "next_q_est_rev": null,
       "guidance_summary": null,
       "future_catalysts": [],
-      "one_time_notes": null
+      "one_time_notes": null,
+      "sector": "Industrials"
     },
     "GEN": {
       "eps_latest": 0.48,
@@ -5478,7 +5484,8 @@
       "next_q_est_rev": null,
       "guidance_summary": null,
       "future_catalysts": [],
-      "one_time_notes": null
+      "one_time_notes": null,
+      "sector": "Technology"
     },
     "PRVA": {
       "eps_latest": 0.1,
@@ -5552,7 +5559,8 @@
       "next_q_est_rev": null,
       "guidance_summary": null,
       "future_catalysts": [],
-      "one_time_notes": null
+      "one_time_notes": null,
+      "sector": "Healthcare"
     },
     "QLYS": {
       "eps_latest": 1.62,
@@ -6076,7 +6084,8 @@
         "2027-02-17: Q4 2026 earnings report (est.)",
         "Expanded $500M share repurchase authorization (raised from $200M)"
       ],
-      "one_time_notes": "Q3 2026 net income rose 665% YoY to $67.6M (EPS $0.30 vs $0.15 est.); high YoY EPS% reflects low prior-year earnings base."
+      "one_time_notes": "Q3 2026 net income rose 665% YoY to $67.6M (EPS $0.30 vs $0.15 est.); high YoY EPS% reflects low prior-year earnings base.",
+      "sector": "Technology"
     },
     "RLAY": {
       "eps_latest": -0.37,
@@ -6374,7 +6383,8 @@
         "2027-02-10: Q4 2026 earnings & 2027 outlook (est.; record $18.1B BFCM weekend)",
         "Ongoing $5B share repurchase program ($2.52B retired in 9M26)"
       ],
-      "one_time_notes": "No debt; $4.7B cash & marketable securities. Average 8-quarter post-earnings move ±10.1%."
+      "one_time_notes": "No debt; $4.7B cash & marketable securities. Average 8-quarter post-earnings move ±10.1%.",
+      "sector": "Technology"
     },
     "SHW": {
       "eps_latest": 3.38,
@@ -6786,7 +6796,8 @@
         "USPI ambulatory surgery center acquisitions & acuity mix expansion",
         "Ongoing share repurchases ($255M in Q3 2026)"
       ],
-      "one_time_notes": "Q3 2026 included $97M timing-related net operating revenue adjustment ($147M net favorable EBITDA impact); GAAP EPS $12.41 vs Adj. EPS $6.64."
+      "one_time_notes": "Q3 2026 included $97M timing-related net operating revenue adjustment ($147M net favorable EBITDA impact); GAAP EPS $12.41 vs Adj. EPS $6.64.",
+      "sector": "Healthcare"
     },
     "TLN": {
       "eps_latest": 2.88,

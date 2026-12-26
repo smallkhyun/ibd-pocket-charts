@@ -2,11 +2,11 @@
   "schema_version": "1.0",
   "source": "claude_trading_skills_pre_trade_discipline_gate_v1",
   "as_of_date": "2026-12-24",
-  "generated_at": "2026-12-26T14:50:13Z",
+  "generated_at": "2026-12-26T15:12:37Z",
   "constitution": "GOV-07B-v4.0 (2026-12-26 Finalized)",
   "status": "PASS",
-  "review_required": true,
-  "unknown_sector_pct": 47.46,
+  "review_required": false,
+  "unknown_sector_pct": 0.0,
   "score_pct": 100.0,
   "checks_passed": 5,
   "checks_total": 5,
@@ -43,8 +43,8 @@
       "rule_id": "R-06",
       "name": "All-Fill 單股 <= 25% 與單產業 <= 35% 集中度",
       "status": "PASS",
-      "review_required": true,
-      "detail": "最高單股 11.57% (上限 25%)｜未分類 47.46% (待補 sector，REVIEW_REQUIRED)"
+      "review_required": false,
+      "detail": "最高單股 11.57% (上限 25%)｜最高單產業 28.89% (上限 35%)"
     }
   ],
   "per_order": [
