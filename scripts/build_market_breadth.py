@@ -343,6 +343,11 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
     symbols = [t["ticker"] for t in tickers_meta]
     sector_by_sym = {t["ticker"]: t.get("sector", "Other") for t in tickers_meta}
     sub_by_sym = {t["ticker"]: t.get("sub_industry", "") for t in tickers_meta}
+    try:
+        from scripts.build_etf_holdings_map import load_etf_map, resolve_etf_group
+    except ImportError:
+        from build_etf_holdings_map import load_etf_map, resolve_etf_group
+    etf_cfg = load_etf_map()
     if not symbols:
         return None
 
@@ -402,14 +407,19 @@ def build_from_yfinance(tickers_meta: list[dict]) -> dict | None:
                     nh_by_sector[sec] = nh_by_sector.get(sec, 0) + 1
                     ret_1d = (last_c / float(closes[-2]) - 1.0) * 100 if len(closes) >= 2 else 0.0
                     ret_21 = (last_c / float(closes[-22]) - 1.0) * 100 if len(closes) >= 22 else 0.0
-                    new_high_list.append({
+                    sub_ind = sub_by_sym.get(sym, "")
+                    etf_grp = resolve_etf_group(sym, sec, sub_ind, etf_cfg)
+                    row = {
                         "ticker": sym,
                         "sector": sec,
-                        "sub_industry": sub_by_sym.get(sym, ""),
+                        "sub_industry": sub_ind,
                         "close": round(last_c, 2),
                         "ret_1d": round(ret_1d, 2),
                         "ret_1m": round(ret_21, 2),
-                    })
+                    }
+                    if etf_grp:
+                        row["etf_group"] = etf_grp
+                    new_high_list.append(row)
                 elif last_c <= lo_252 * 1.001:
                     nl_by_sector[sec] = nl_by_sector.get(sec, 0) + 1
 

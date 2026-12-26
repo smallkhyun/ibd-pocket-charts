@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-26",
+  "description": "Single-source ETF theme holdings & sub_industry fallback map for market_breadth.json new_high_list.",
+  "priority_by_sector": {
+    "Information Technology": [
+      { "code": "SMH", "label": "半導體 (SMH)" },
+      { "code": "CIBR", "label": "資安 (CIBR)" },
+      { "code": "NET", "label": "網路／通訊設備" },
+      { "code": "IGV", "label": "軟體／雲端 (IGV)" }
+    ],
+    "Health Care": [
+      { "code": "XBI", "label": "生技製藥 (XBI)" },
+      { "code": "IHI", "label": "醫材設備 (IHI)" },
+      { "code": "IHF", "label": "醫療服務 (IHF)" }
+    ],
+    "Financials": [
+      { "code": "IPAY", "label": "支付資料 (IPAY)" },
+      { "code": "KIE", "label": "保險 (KIE)" },
+      { "code": "KBE", "label": "銀行 (KBE)" }
+    ]
+  },
+  "holdings": {
+    "SMH": [
+      "NVDA", "AVGO", "AMD", "TSM", "ASML", "KLAC", "LRCX", "AMAT", "MU",
+      "QCOM", "TXN", "INTC", "MRVL", "NXPI", "ADI", "MCHP", "ON", "MPWR",
+      "SNPS", "CDNS", "ARM", "SMCI", "TER", "SWKS", "QRVO", "CRUS", "ALAB",
+      "CRDO", "LSCC", "MKSI", "AEIS", "ACLS", "ONTO", "RMBS", "POWI", "STM",
+      "UMC", "GFS", "ASX"
+    ],
+    "CIBR": [
+      "PANW", "FTNT", "CRWD", "ZS", "S", "OKTA", "NET", "TENB", "RPD",
+      "VRNS", "QLYS", "CHKP", "GEN", "NTSK", "CYBR", "SAIL", "RDWR", "AKAM",
+      "FFIV", "FSLY", "PING"
+    ],
+    "NET": [
+      "ANET", "CSCO", "MSI", "JNPR", "LITE", "CIEN", "INFN", "EXTR", "CALX",
+      "UI", "NTGR", "FN", "COHR", "VIAV", "CLFD", "ADTN", "SATS", "HLIT"
+    ],
+    "IGV": [
+      "RBRK", "CVLT", "SHOP", "PTC", "MSFT", "ORCL", "CRM", "NOW", "ADBE",
+      "INTU", "PLTR", "DDOG", "SNOW", "MDB", "HUBS", "TEAM", "WDAY", "ADSK",
+      "FICO", "MANH", "DOCU", "DUOL", "IOT", "GTLB", "ESTC", "NTNX", "VEEV",
+      "BSY", "ROP", "TYL", "CDAY", "PCTY", "PAYC", "APPF", "BILL", "DT",
+      "FROG", "MNDY", "NCNO", "PCOR", "QTWO", "SPSC", "VERX", "WK", "ZM",
+      "DOCN", "PATH", "AI", "CFLT", "BRZE", "TWLO", "U"
+    ],
+    "XBI": [
+      "DMRA", "SEPN", "SUPN", "VCEL", "ICLR", "VRTX", "REGN", "AMGN", "GILD",
+      "BIIB", "MRNA", "ALNY", "ARGX", "PCVX", "BBIO", "RVMD", "SMMT", "INSM"
+    ],
+    "IHI": [
+      "IDXX", "HAE", "AXGN", "GKOS", "TMO", "ISRG", "SYK", "BSX", "MDT",
+      "ABT", "EW", "ZBH", "DXCM", "PODD", "ALGN", "RMD", "HOLX", "PEN"
+    ],
+    "IHF": [
+      "PACS", "PGNY", "CON", "UNH", "ELV", "CI", "HUM", "CVS", "HCA", "THC",
+      "UHS", "CNC", "MOH", "DVA", "EHC"
+    ],
+    "IPAY": [
+      "MA", "V", "NATL", "PYPL", "SQ", "XYZ", "FI", "FIS", "GPN", "FOUR",
+      "TOST", "ADYEY", "RELY", "FLYW", "CPAY", "AFRM"
+    ],
+    "KIE": [
+      "PLMR", "ARX", "SAFT", "PGR", "TRV", "CB", "ALL", "HIG", "WRB", "KNSL",
+      "RYAN", "RLI", "ACGL", "EG", "MET", "PRU", "AFL"
+    ],
+    "KBE": [
+      "JPM", "BAC", "WFC", "C", "GS", "MS", "PNC", "USB", "TFC", "FITB",
+      "HBAN", "KEY", "RF", "CFG", "EWBC", "WAL"
+    ]
+  },
+  "sub_industry_fallback": {
+    "Information Technology": [
+      { "pattern": "semiconductor", "label": "半導體 (SMH)" },
+      { "pattern": "communications equipment|telecommunications equipment", "label": "網路／通訊設備" },
+      { "pattern": "prepackaged software|application software|systems software", "label": "軟體／雲端 (IGV)" },
+      { "pattern": ".*", "label": "其他科技" }
+    ],
+    "Health Care": [
+      { "pattern": "biotechnology.*pharmaceutical|pharmaceutical|biological products|biological resarch|research", "label": "生技製藥 (XBI)" },
+      { "pattern": "electromedical|medical/dental|health care equipment|life sciences tools", "label": "醫材設備 (IHI)" },
+      { "pattern": "hospital|nursing|medical specialities|biotechnology services|health", "label": "醫療服務 (IHF)" },
+      { "pattern": ".*", "label": "其他醫療" }
+    ],
+    "Financials": [
+      { "pattern": "transaction|payment|financial data", "label": "支付資料 (IPAY)" },
+      { "pattern": "insur", "label": "保險 (KIE)" },
+      { "pattern": "bank", "label": "銀行 (KBE)" },
+      { "pattern": "investment manager|asset", "label": "資產管理" },
+      { "pattern": ".*", "label": "其他金融" }
+    ]
+  }
+}

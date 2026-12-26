@@ -131,7 +131,8 @@
       "close": 24.3,
       "ret_1d": 18.94,
       "ret_1m": 139.41,
-      "sub_industry": "Investment Managers"
+      "sub_industry": "Investment Managers",
+      "etf_group": "資產管理"
     },
     {
       "ticker": "MGNI",
@@ -139,7 +140,8 @@
       "close": 33.27,
       "ret_1d": 5.62,
       "ret_1m": 26.45,
-      "sub_industry": "Computer Software: Programming Data Processing"
+      "sub_industry": "Computer Software: Programming Data Processing",
+      "etf_group": "其他科技"
     },
     {
       "ticker": "AMC",
@@ -155,7 +157,8 @@
       "close": 40.01,
       "ret_1d": 2.54,
       "ret_1m": 56.72,
-      "sub_industry": "Computer Software: Prepackaged Software"
+      "sub_industry": "Computer Software: Prepackaged Software",
+      "etf_group": "資安 (CIBR)"
     },
     {
       "ticker": "AHR",
@@ -171,7 +174,8 @@
       "close": 32.82,
       "ret_1d": 1.83,
       "ret_1m": 9.58,
-      "sub_industry": "Systems Software"
+      "sub_industry": "Systems Software",
+      "etf_group": "資安 (CIBR)"
     },
     {
       "ticker": "MA",
@@ -179,7 +183,8 @@
       "close": 685.49,
       "ret_1d": 1.8,
       "ret_1m": 5.88,
-      "sub_industry": "Transaction & Payment Processing Services"
+      "sub_industry": "Transaction & Payment Processing Services",
+      "etf_group": "支付資料 (IPAY)"
     },
     {
       "ticker": "CDW",
@@ -187,7 +192,8 @@
       "close": 188.06,
       "ret_1d": 1.73,
       "ret_1m": 15.04,
-      "sub_industry": "Technology Distributors"
+      "sub_industry": "Technology Distributors",
+      "etf_group": "其他科技"
     },
     {
       "ticker": "TRGP",
@@ -211,7 +217,8 @@
       "close": 34.99,
       "ret_1d": 1.66,
       "ret_1m": 39.29,
-      "sub_industry": "Biotechnology: Pharmaceutical Preparations"
+      "sub_industry": "Biotechnology: Pharmaceutical Preparations",
+      "etf_group": "生技製藥 (XBI)"
     },
     {
       "ticker": "CSCO",
@@ -219,7 +226,8 @@
       "close": 133.23,
       "ret_1d": 1.63,
       "ret_1m": 41.75,
-      "sub_industry": "Communications Equipment"
+      "sub_industry": "Communications Equipment",
+      "etf_group": "網路／通訊設備"
     },
     {
       "ticker": "SEPN",
@@ -227,7 +235,8 @@
       "close": 55.0,
       "ret_1d": 1.61,
       "ret_1m": 23.32,
-      "sub_industry": "Biotechnology: Pharmaceutical Preparations"
+      "sub_industry": "Biotechnology: Pharmaceutical Preparations",
+      "etf_group": "生技製藥 (XBI)"
     },
     {
       "ticker": "LLYVA",
@@ -291,7 +300,8 @@
       "close": 447.41,
       "ret_1d": 1.51,
       "ret_1m": 7.35,
-      "sub_industry": "Transaction & Payment Processing Services"
+      "sub_industry": "Transaction & Payment Processing Services",
+      "etf_group": "支付資料 (IPAY)"
     },
     {
       "ticker": "CVLT",
@@ -299,7 +309,8 @@
       "close": 184.79,
       "ret_1d": 1.5,
       "ret_1m": 20.2,
-      "sub_industry": "Computer Software: Prepackaged Software"
+      "sub_industry": "Computer Software: Prepackaged Software",
+      "etf_group": "軟體／雲端 (IGV)"
     },
     {
       "ticker": "TKO",
@@ -315,7 +326,8 @@
       "close": 202.14,
       "ret_1d": 1.37,
       "ret_1m": 52.56,
-      "sub_industry": "Systems Software"
+      "sub_industry": "Systems Software",
+      "etf_group": "資安 (CIBR)"
     },
     {
       "ticker": "COKE",
@@ -331,7 +343,8 @@
       "close": 38.34,
       "ret_1d": 1.29,
       "ret_1m": 5.1,
-      "sub_industry": "Misc Health and Biotechnology Services"
+      "sub_industry": "Misc Health and Biotechnology Services",
+      "etf_group": "醫療服務 (IHF)"
     },
     {
       "ticker": "VRSN",
@@ -339,7 +352,8 @@
       "close": 342.37,
       "ret_1d": 1.28,
       "ret_1m": 7.92,
-      "sub_industry": "Internet Services & Infrastructure"
+      "sub_industry": "Internet Services & Infrastructure",
+      "etf_group": "其他科技"
     },
     {
       "ticker": "LLYVK",
@@ -363,7 +377,8 @@
       "close": 33.99,
       "ret_1d": 1.19,
       "ret_1m": 13.91,
-      "sub_industry": "Biotechnology: Pharmaceutical Preparations"
+      "sub_industry": "Biotechnology: Pharmaceutical Preparations",
+      "etf_group": "生技製藥 (XBI)"
     },
     {
       "ticker": "TMO",
@@ -371,7 +386,8 @@
       "close": 728.27,
       "ret_1d": 1.18,
       "ret_1m": 4.77,
-      "sub_industry": "Life Sciences Tools & Services"
+      "sub_industry": "Life Sciences Tools & Services",
+      "etf_group": "醫材設備 (IHI)"
     },
     {
       "ticker": "ANET",
@@ -379,7 +395,8 @@
       "close": 234.54,
       "ret_1d": 1.17,
       "ret_1m": 39.14,
-      "sub_industry": "Communications Equipment"
+      "sub_industry": "Communications Equipment",
+      "etf_group": "網路／通訊設備"
     },
     {
       "ticker": "PLMR",
@@ -387,7 +404,8 @@
       "close": 175.26,
       "ret_1d": 1.14,
       "ret_1m": 4.53,
-      "sub_industry": "Property-Casualty Insurers"
+      "sub_industry": "Property-Casualty Insurers",
+      "etf_group": "保險 (KIE)"
     },
     {
       "ticker": "SBRA",
@@ -419,7 +437,8 @@
       "close": 142.82,
       "ret_1d": 1.11,
       "ret_1m": 29.1,
-      "sub_industry": "Computer Software: Prepackaged Software"
+      "sub_industry": "Computer Software: Prepackaged Software",
+      "etf_group": "軟體／雲端 (IGV)"
     },
     {
       "ticker": "IDXX",
@@ -427,7 +446,8 @@
       "close": 732.14,
       "ret_1d": 1.06,
       "ret_1m": 2.82,
-      "sub_industry": "Health Care Equipment"
+      "sub_industry": "Health Care Equipment",
+      "etf_group": "醫材設備 (IHI)"
     },
     {
       "ticker": "PBA",
@@ -451,7 +471,8 @@
       "close": 500.95,
       "ret_1d": 0.88,
       "ret_1m": 41.92,
-      "sub_industry": "Systems Software"
+      "sub_industry": "Systems Software",
+      "etf_group": "資安 (CIBR)"
     },
     {
       "ticker": "SHOP",
@@ -459,7 +480,8 @@
       "close": 179.99,
       "ret_1d": 0.85,
       "ret_1m": 36.04,
-      "sub_industry": "Computer Software: Prepackaged Software"
+      "sub_industry": "Computer Software: Prepackaged Software",
+      "etf_group": "軟體／雲端 (IGV)"
     },
     {
       "ticker": "VZ",
@@ -491,7 +513,8 @@
       "close": 51.84,
       "ret_1d": 0.8,
       "ret_1m": 14.03,
-      "sub_industry": "Hospital/Nursing Management"
+      "sub_industry": "Hospital/Nursing Management",
+      "etf_group": "醫療服務 (IHF)"
     },
     {
       "ticker": "MSI",
@@ -499,7 +522,8 @@
       "close": 568.7,
       "ret_1d": 0.73,
       "ret_1m": 7.55,
-      "sub_industry": "Communications Equipment"
+      "sub_industry": "Communications Equipment",
+      "etf_group": "網路／通訊設備"
     },
     {
       "ticker": "S",
@@ -507,7 +531,8 @@
       "close": 34.57,
       "ret_1d": 0.73,
       "ret_1m": 44.04,
-      "sub_industry": "Computer Software: Prepackaged Software"
+      "sub_industry": "Computer Software: Prepackaged Software",
+      "etf_group": "資安 (CIBR)"
     },
     {
       "ticker": "SPWH",
@@ -531,7 +556,8 @@
       "close": 50.56,
       "ret_1d": 0.58,
       "ret_1m": 3.82,
-      "sub_industry": "Financial Data & Transaction Services"
+      "sub_industry": "Financial Data & Transaction Services",
+      "etf_group": "支付資料 (IPAY)"
     },
     {
       "ticker": "CR",
@@ -547,7 +573,8 @@
       "close": 134.65,
       "ret_1d": 0.56,
       "ret_1m": 11.84,
-      "sub_industry": "Medical/Dental Instruments"
+      "sub_industry": "Medical/Dental Instruments",
+      "etf_group": "醫材設備 (IHI)"
     },
     {
       "ticker": "AXGN",
@@ -555,7 +582,8 @@
       "close": 67.41,
       "ret_1d": 0.54,
       "ret_1m": 12.67,
-      "sub_industry": "Biotechnology: Electromedical & Electrotherapeutic Apparatus"
+      "sub_industry": "Biotechnology: Electromedical & Electrotherapeutic Apparatus",
+      "etf_group": "醫材設備 (IHI)"
     },
     {
       "ticker": "CPA",
@@ -595,7 +623,8 @@
       "close": 215.32,
       "ret_1d": 0.34,
       "ret_1m": 8.6,
-      "sub_industry": "Biotechnology: Commercial Physical & Biological Resarch"
+      "sub_industry": "Biotechnology: Commercial Physical & Biological Resarch",
+      "etf_group": "生技製藥 (XBI)"
     },
     {
       "ticker": "TPC",
@@ -611,7 +640,8 @@
       "close": 45.61,
       "ret_1d": 0.26,
       "ret_1m": 5.46,
-      "sub_industry": "Medical Specialities"
+      "sub_industry": "Medical Specialities",
+      "etf_group": "醫療服務 (IHF)"
     },
     {
       "ticker": "PTC",
@@ -619,7 +649,8 @@
       "close": 196.94,
       "ret_1d": 0.26,
       "ret_1m": 0.48,
-      "sub_industry": "Application Software"
+      "sub_industry": "Application Software",
+      "etf_group": "軟體／雲端 (IGV)"
     },
     {
       "ticker": "VCEL",
@@ -627,7 +658,8 @@
       "close": 63.19,
       "ret_1d": 0.25,
       "ret_1m": 3.29,
-      "sub_industry": "Biotechnology: Biological Products (No Diagnostic Substances)"
+      "sub_industry": "Biotechnology: Biological Products (No Diagnostic Substances)",
+      "etf_group": "生技製藥 (XBI)"
     },
     {
       "ticker": "ADT",
@@ -675,7 +707,8 @@
       "close": 20.06,
       "ret_1d": 0.1,
       "ret_1m": 0.7,
-      "sub_industry": "Specialty Insurers"
+      "sub_industry": "Specialty Insurers",
+      "etf_group": "保險 (KIE)"
     },
     {
       "ticker": "WEN",
@@ -691,7 +724,8 @@
       "close": 80.6,
       "ret_1d": 0.06,
       "ret_1m": 25.81,
-      "sub_industry": "Industrial Machinery/Components"
+      "sub_industry": "Industrial Machinery/Components",
+      "etf_group": "其他科技"
     },
     {
       "ticker": "SAFT",
@@ -699,7 +733,8 @@
       "close": 104.32,
       "ret_1d": 0.06,
       "ret_1m": 0.68,
-      "sub_industry": "Property-Casualty Insurers"
+      "sub_industry": "Property-Casualty Insurers",
+      "etf_group": "保險 (KIE)"
     },
     {
       "ticker": "TAC",
@@ -731,7 +766,8 @@
       "close": 279.22,
       "ret_1d": -0.08,
       "ret_1m": 8.65,
-      "sub_industry": "Medical/Dental Instruments"
+      "sub_industry": "Medical/Dental Instruments",
+      "etf_group": "醫材設備 (IHI)"
     }
   ],
   "stage_6d": [
