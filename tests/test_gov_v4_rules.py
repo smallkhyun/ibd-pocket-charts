@@ -96,7 +96,7 @@ class TestTimeStopThreeTiers(unittest.TestCase):
         self.assertEqual(res_y["exit_regime"], "YELLOW")
         self.assertTrue(res_y["target_3r_ready"])
         fr_y = [a for a in res_y["alerts"] if a["code"] == "FREE_ROLL_READY"]
-        self.assertTrue(fr_y and "AI 搭配 K 線視覺" in fr_y[0]["msg"])
+        self.assertTrue(fr_y and "AI 搭配 K 線視覺" in fr_y[0]["msg"] and "1/2 或 1/3" in fr_y[0]["msg"])
         res_y2 = audit_single_position(pos_y_trimmed, _make_chart(116.0, 116.0), {}, "2026-12-28", regime_tier="YELLOW_40_60")
         self.assertTrue(res_y2["target_3r_ready"])
         t3_y = [a for a in res_y2["alerts"] if a["code"] == "TARGET_3R_REACHED"]

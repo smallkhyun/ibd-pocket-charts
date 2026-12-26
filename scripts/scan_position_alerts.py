@@ -381,7 +381,7 @@ def audit_single_position(
     # 3R action matrix (aligned to finalized 3-tier dynamic regime rules):
     # - BULL (60-100%): 2R hold & BE/2ATR14; 3R within +20% sell 1/3 (2/3 trail MAX(SL,BE,2ATR14));
     #   3R after +20% sell 1/2 (1/2 trail MAX(SL,BE,2ATR14)); skip forced trim if 8W Hold.
-    # - YELLOW (40-60%): 2R BE/2ATR14 + AI visual optional 1/3; 3R allow second trim, active sell 1/2-2/3 (or all).
+    # - YELLOW (40-60%): 2R BE/2ATR14 + AI visual optional 1/2 or 1/3; 3R allow second trim, active sell 1/2-2/3 (or all).
     # - CORRECTION (0-40%): 2R sell 1/2-all + lock >= +1.0R; 3R exit all or tight prior-day-low trail.
     emit_target_3r = bool(target_3r_ready and (not hold_8w_active or exit_regime != "BULL") and not is_small_lot_lt8)
 
@@ -391,7 +391,7 @@ def audit_single_position(
         if exit_regime == "BULL":
             alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%)（強勁多頭：續抱為主不急減碼，盈利 ≥ +10% 止損改守 MAX(目前止損, BE, 波段高 − 2×ATR14)）"})
         elif exit_regime == "YELLOW":
-            alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%)（震盪承壓／黃燈：立即守 MAX(目前止損, BE, 波段高 − 2×ATR14)；由 AI 搭配 K 線視覺決定是否先掛賣 1/3 鎖利）"})
+            alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%)（震盪承壓／黃燈：立即守 MAX(目前止損, BE, 波段高 − 2×ATR14)；由 AI 搭配 K 線視覺決定是否先掛賣 1/2 或 1/3 鎖利）"})
         else:
             alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%)（修正期／橘紅燈：直接賣出 1/2～全部獲利了結；若留底倉止損須守 MAX(BE, +1.0R, 波段高 − 2×ATR14) 至少鎖 +1.0R）"})
     if recommended_sl > active_sl and (gain_pct >= 10.0 or hold_8w_active or (exit_regime == "CORRECTION" and current_r >= 2.0)):

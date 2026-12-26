@@ -48,7 +48,7 @@
           "YELLOW_40_60",
           "40-60%"
         ],
-        "at_2r": "RATCHET_BE_OR_2ATR14_AI_VISUAL_OPTIONAL_SELL_1_3",
+        "at_2r": "RATCHET_BE_OR_2ATR14_AI_VISUAL_OPTIONAL_SELL_1_2_OR_1_3",
         "at_2r_stop_floor_r": 0.0,
         "at_3r": "ACTIVE_SELL_1_2_TO_2_3_OR_ALL_ALLOW_SECOND_TRIM",
         "tail_trail": "MAX(current_SL, BE, Peak - 2 * ATR14) (optional 10E/21E or prior-day low after 3R)"
