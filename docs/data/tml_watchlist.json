@@ -1,7 +1,7 @@
 {
   "schema_version": "4.0-ibd50-top20",
   "as_of_date": "2026-12-24",
-  "updated_utc": "2026-12-26T01:15:18Z",
+  "updated_utc": "2026-12-26T05:52:26Z",
   "source": "IBD50_TOP20",
   "tml_health_summary": {
     "total": 20,
@@ -51,7 +51,7 @@
       "eps_chg": null,
       "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 2,
+      "days_in_tml": 3,
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false
@@ -79,7 +79,7 @@
       "eps_chg": null,
       "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 2,
+      "days_in_tml": 3,
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false
@@ -107,7 +107,7 @@
       "eps_chg": null,
       "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 2,
+      "days_in_tml": 3,
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false
@@ -135,7 +135,7 @@
       "eps_chg": null,
       "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 2,
+      "days_in_tml": 3,
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false
@@ -163,7 +163,7 @@
       "eps_chg": null,
       "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 2,
+      "days_in_tml": 3,
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false
@@ -191,7 +191,7 @@
       "eps_chg": null,
       "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 2,
+      "days_in_tml": 3,
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false
@@ -219,7 +219,7 @@
       "eps_chg": null,
       "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 2,
+      "days_in_tml": 3,
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false
@@ -247,7 +247,7 @@
       "eps_chg": null,
       "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 2,
+      "days_in_tml": 3,
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false
@@ -275,7 +275,7 @@
       "eps_chg": null,
       "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 2,
+      "days_in_tml": 3,
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false
@@ -303,7 +303,7 @@
       "eps_chg": null,
       "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 2,
+      "days_in_tml": 3,
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false
@@ -331,7 +331,7 @@
       "eps_chg": null,
       "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 2,
+      "days_in_tml": 3,
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false
@@ -359,7 +359,7 @@
       "eps_chg": null,
       "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 2,
+      "days_in_tml": 3,
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false
@@ -387,7 +387,7 @@
       "eps_chg": null,
       "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 2,
+      "days_in_tml": 3,
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false
@@ -415,7 +415,7 @@
       "eps_chg": null,
       "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 2,
+      "days_in_tml": 3,
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false
@@ -443,7 +443,7 @@
       "eps_chg": null,
       "sales_chg": null,
       "added_date": "2026-12-18",
-      "days_in_tml": 7,
+      "days_in_tml": 8,
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false
@@ -471,7 +471,7 @@
       "eps_chg": null,
       "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 2,
+      "days_in_tml": 3,
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false
@@ -499,7 +499,7 @@
       "eps_chg": null,
       "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 2,
+      "days_in_tml": 3,
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false
@@ -527,7 +527,7 @@
       "eps_chg": null,
       "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 2,
+      "days_in_tml": 3,
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false
@@ -555,7 +555,7 @@
       "eps_chg": null,
       "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 2,
+      "days_in_tml": 3,
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false
@@ -583,7 +583,7 @@
       "eps_chg": null,
       "sales_chg": null,
       "added_date": "2026-12-24",
-      "days_in_tml": 2,
+      "days_in_tml": 3,
       "health_status": "STRONG",
       "tml_status": "強勢",
       "is_new_today": false

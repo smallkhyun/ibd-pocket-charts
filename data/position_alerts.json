@@ -1,6 +1,6 @@
 {
   "as_of_date": "2026-12-24",
-  "generated_utc": "2026-12-26T04:53:26Z",
+  "generated_utc": "2026-12-26T05:51:22Z",
   "total_positions": 13,
   "triggered_count": 5,
   "account_alerts": [
@@ -132,7 +132,7 @@
       "chandelier_2atr14": 151.71,
       "super_leader_sl": 149.43,
       "trailing_stop_mode": "BREAKEVEN",
-      "recommended_sl": 151.19,
+      "recommended_sl": 151.71,
       "free_roll_ready": false,
       "target_3r_price": 161.91,
       "target_3r_ready": false,
