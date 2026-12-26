@@ -653,7 +653,7 @@
   .rs-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
   .rs-dot-nh { background: rgba(52,211,153,0.9); }
   .rs-dot-bp { background: rgba(244,114,182,0.9); margin-left: 4px; }
-  .pp-desk-leg { display: none; }
+  .pp-desk-leg { display: inline-flex; align-items: center; gap: 2.5px; margin-left: 4px; }
   @media (min-width: 860px) { .pp-desk-leg { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; } }
   .tf-pills { display: flex; gap: 3px; }
   .tf { font-size: 11.5px; font-weight: 700; color: var(--muted); background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; }
@@ -1901,7 +1901,7 @@
 </div>
 
 <script>
-const BUILD_REV = '548-bp-ind-md-date';
+const BUILD_REV = '549-pp-legend-all-devices';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
