@@ -63,20 +63,53 @@ class TestTimeStopThreeTiers(unittest.TestCase):
         self.assertTrue(ts and ts[0]["level"] == "CRITICAL")
 
     def test_no_8pct_cutoff_free_roll_by_regime(self):
-        pos = {
+        # 1) BULL < +20% at 3R (entry=100, sl=95, close=116 -> +16% / +3.2R): 2R hold, 3R sell 1/3
+        pos_lt20 = {
             "lot_id": "T4", "open_date": "2026-12-10", "ticker": "DDD",
             "qty": 10, "init_qty": 10, "entry": 100.0, "initial_sl": 95.0, "active_sl": 95.0, "close": 116.0,
             "nav": 100000.0,
         }
-        res_g = audit_single_position(pos, _make_chart(116.0, 116.0), {}, "2026-12-28", regime_tier="GREEN_60_80")
+        res_g = audit_single_position(pos_lt20, _make_chart(116.0, 116.0), {}, "2026-12-28", regime_tier="GREEN_60_80")
         self.assertFalse(res_g["is_small_lot_lt8"])
+        self.assertEqual(res_g["exit_regime"], "BULL")
         self.assertTrue(res_g["target_3r_ready"])
         fr_g = [a for a in res_g["alerts"] if a["code"] == "FREE_ROLL_READY"]
-        self.assertTrue(fr_g and "1/3" in fr_g[0]["msg"])
-        res_y = audit_single_position(pos, _make_chart(116.0, 116.0), {}, "2026-12-28", regime_tier="YELLOW_40_60")
-        self.assertFalse(res_y["target_3r_ready"])
+        self.assertTrue(fr_g and "續抱" in fr_g[0]["msg"])
+        t3_g = [a for a in res_g["alerts"] if a["code"] == "TARGET_3R_REACHED"]
+        self.assertTrue(t3_g and "賣出 1/3" in t3_g[0]["msg"])
+
+        # 2) BULL >= +20% at 3R (outside 8w window: held > 40d, entry=100, sl=93, close=122 -> +22% / +3.14R): 3R sell 1/2
+        pos_ge20 = {
+            "lot_id": "T4B", "open_date": "2026-10-01", "ticker": "EEE",
+            "qty": 10, "init_qty": 10, "entry": 100.0, "initial_sl": 93.0, "active_sl": 93.0, "close": 122.0,
+            "nav": 100000.0,
+        }
+        res_g2 = audit_single_position(pos_ge20, _make_chart(122.0, 122.0), {}, "2026-12-28", regime_tier="GREEN_60_80")
+        self.assertFalse(res_g2["hold_8w_active"])
+        self.assertTrue(res_g2["target_3r_ready"])
+        t3_g2 = [a for a in res_g2["alerts"] if a["code"] == "TARGET_3R_REACHED"]
+        self.assertTrue(t3_g2 and "賣出 1/2" in t3_g2[0]["msg"])
+
+        # 3) YELLOW (40-60%): 2R BE/2ATR14 + AI visual optional 1/3; 3R allows second trim (1/2~2/3)
+        pos_y_trimmed = dict(pos_lt20, sold_qty=3, is_free_roll=True, active_sl=100.0)
+        res_y = audit_single_position(pos_lt20, _make_chart(116.0, 116.0), {}, "2026-12-28", regime_tier="YELLOW_40_60")
+        self.assertEqual(res_y["exit_regime"], "YELLOW")
+        self.assertTrue(res_y["target_3r_ready"])
         fr_y = [a for a in res_y["alerts"] if a["code"] == "FREE_ROLL_READY"]
-        self.assertTrue(fr_y and "1/2" in fr_y[0]["msg"])
+        self.assertTrue(fr_y and "AI 搭配 K 線視覺" in fr_y[0]["msg"])
+        res_y2 = audit_single_position(pos_y_trimmed, _make_chart(116.0, 116.0), {}, "2026-12-28", regime_tier="YELLOW_40_60")
+        self.assertTrue(res_y2["target_3r_ready"])
+        t3_y = [a for a in res_y2["alerts"] if a["code"] == "TARGET_3R_REACHED"]
+        self.assertTrue(t3_y and "1/2～2/3" in t3_y[0]["msg"])
+
+        # 4) CORRECTION (0-40%): 2R sell 1/2~all + lock >= +1.0R (100 + 5 = 105); 3R full exit
+        res_o = audit_single_position(pos_lt20, _make_chart(116.0, 116.0), {}, "2026-12-28", regime_tier="ORANGE_20_40")
+        self.assertEqual(res_o["exit_regime"], "CORRECTION")
+        self.assertGreaterEqual(res_o["recommended_sl"], 105.0)
+        fr_o = [a for a in res_o["alerts"] if a["code"] == "FREE_ROLL_READY"]
+        self.assertTrue(fr_o and "1/2～全部" in fr_o[0]["msg"] and "+1.0R" in fr_o[0]["msg"])
+        t3_o = [a for a in res_o["alerts"] if a["code"] == "TARGET_3R_REACHED"]
+        self.assertTrue(t3_o and "全數清倉" in t3_o[0]["msg"])
 
 
 class TestPpQualityGuards(unittest.TestCase):

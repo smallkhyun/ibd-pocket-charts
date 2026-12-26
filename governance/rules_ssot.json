@@ -1,6 +1,6 @@
 {
   "schema_version": "GOV-07B-v4.0",
-  "updated_date": "2026-12-28",
+  "updated_date": "2026-12-26",
   "terminology": {
     "preferred_stop_term": "止損",
     "banned_words": [
@@ -25,8 +25,47 @@
   "position_management": {
     "free_roll_trigger": "MIN(2R, +10%)",
     "free_roll_action": "RATCHET_BE",
-    "standard_lot_trim_at_2r": "SELL_1_3_GREEN_OR_SELL_1_2_ORANGE_YELLOW",
-    "standard_lot_trim_at_3r": "SELL_1_3_IF_MOMENTUM_GREEN_ONLY",
+    "profit_10pct_trailing_stop": "MAX(current_SL, BE, Peak - 2 * ATR14)",
+    "exit_matrix_by_regime": {
+      "BULL_GREEN_DEEP": {
+        "tiers": [
+          "GREEN_60_80",
+          "YELLOW_60_80",
+          "GREEN_80_100",
+          "DEEP_80_100",
+          "60-80%",
+          "80-100%"
+        ],
+        "at_2r": "HOLD_AND_RATCHET_BE_OR_2ATR14_NO_FORCED_TRIM",
+        "at_2r_stop_floor_r": 0.0,
+        "at_3r_within_20pct": "SELL_1_3_TRAIL_2_3_MAX_BE_2ATR14",
+        "at_3r_after_20pct": "SELL_1_2_TRAIL_1_2_MAX_BE_2ATR14",
+        "hold_8w_exception": "NO_FORCED_TRIM_TRAIL_MAX_BE_PEAK80_50S98_OR_21E_50S",
+        "tail_trail": "MAX(current_SL, BE, Peak - 2 * ATR14)"
+      },
+      "YELLOW_UNDER_PRESSURE": {
+        "tiers": [
+          "YELLOW_40_60",
+          "40-60%"
+        ],
+        "at_2r": "RATCHET_BE_OR_2ATR14_AI_VISUAL_OPTIONAL_SELL_1_3",
+        "at_2r_stop_floor_r": 0.0,
+        "at_3r": "ACTIVE_SELL_1_2_TO_2_3_OR_ALL_ALLOW_SECOND_TRIM",
+        "tail_trail": "MAX(current_SL, BE, Peak - 2 * ATR14) (optional 10E/21E or prior-day low after 3R)"
+      },
+      "CORRECTION_ORANGE_RED": {
+        "tiers": [
+          "ORANGE_20_40",
+          "RED_0_20",
+          "20-40%",
+          "0-20%"
+        ],
+        "at_2r": "SELL_1_2_TO_ALL_LOCK_MIN_PLUS_1_0R",
+        "at_2r_stop_floor_r": 1.0,
+        "at_3r": "EXIT_ALL_OR_PRIOR_DAY_LOW_TRAIL",
+        "tail_trail": "MAX(current_SL, +1.0R, prior_day_low, Peak - 2 * ATR14)"
+      }
+    },
     "free_roll_tail_cap_exempt_pct": 2.5,
     "max_total_positions_incl_free_roll": 12,
     "active_caps_by_regime": {
@@ -37,7 +76,10 @@
     },
     "yellow_catch_up": {
       "multiplier": 1.3,
-      "daily_new_exp_pct_range": [12.0, 15.0],
+      "daily_new_exp_pct_range": [
+        12.0,
+        15.0
+      ],
       "daily_new_heat_cap_pct": 1.15
     }
   },

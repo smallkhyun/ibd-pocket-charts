@@ -289,18 +289,28 @@ def audit_single_position(
             time_stop_tier = "WATCH_LE5D"
             time_stop_flag = False
 
-    # Unified lot exit (no 8% NAV / small-lot cutoff; follow regime trim & BE Free Roll)
+    # Unified lot exit (no 8% NAV / small-lot cutoff; follow 3-tier dynamic 2R/3R regime matrix)
     is_small_lot_lt8 = False
+    if regime_tier in ("60-80%", "80-100%", "GREEN_60_80", "YELLOW_60_80", "DEEP_80_100", "DARK_GREEN_80_100", "BLUE_80_100", "GREEN_80_100"):
+        exit_regime = "BULL"
+    elif regime_tier in ("40-60%", "YELLOW_40_60"):
+        exit_regime = "YELLOW"
+    else:
+        exit_regime = "CORRECTION"
 
     # Monotonic upward-only trailing stop:
-    # - MIN(2R, +10%) -> BE
-    # - gain >= +10% -> MAX(BE, 2×ATR14 Chandelier), upward only
+    # - All regimes: once gain >= +10%, stop = MAX(current_SL, BE, Peak - 2×ATR14)
+    # - CORRECTION at >=2R: floor at least +1.0R -> MAX(current_SL, BE, +1.0R, Peak - 2×ATR14)
     # - 8w hold -> MAX(BE, Hi*0.80, 50S*0.98), upward only
     prev_rec_sl = float((prev_state or {}).get("recommended_sl") or 0.0)
     sl_floor = max(active_sl, prev_rec_sl)
+    corr_lock_sl = round(entry + 1.0 * risk_per_sh, 2) if (exit_regime == "CORRECTION" and current_r >= 2.0) else round(entry, 2)
     if hold_8w_active:
         trailing_stop_mode = "SUPER_LEADER_8W"
         candidate_sl = super_leader_sl
+    elif exit_regime == "CORRECTION" and current_r >= 2.0:
+        trailing_stop_mode = "LOCK_PLUS_1_0R"
+        candidate_sl = round(max(entry, corr_lock_sl, chandelier_2atr14 if gain_pct >= 10.0 else corr_lock_sl), 2)
     elif gain_pct >= 10.0:
         trailing_stop_mode = "CHANDELIER_2ATR14"
         candidate_sl = round(max(entry, chandelier_2atr14), 2)
@@ -368,24 +378,34 @@ def audit_single_position(
             earnings_t1_action = "EXIT_ALL"
             earnings_t1_cushion_ok = False
 
-    # 3R second trim rule (GOV-07B-v3.3): strictly limited to Green/Deep-Green (1/3 + 1/3 + 1/3).
-    # In Orange/Yellow (or HALF_SIZE 1/2 + 1/2), when sold_qty > 0 or is_free_roll is True,
-    # NEVER trigger TARGET_3R_REACHED second trim — trail remaining shares via 2×ATR(14) Chandelier only.
-    is_half_size_mode = (not is_green_regime) or ("HALF_SIZE" in str(regime_tier).upper())
-    block_3r_double_trim = bool(is_half_size_mode and (sold_qty > 0 or is_fr))
-    emit_target_3r = bool(target_3r_ready and not hold_8w_active and is_green_regime and not block_3r_double_trim and not is_small_lot_lt8)
+    # 3R action matrix (aligned to finalized 3-tier dynamic regime rules):
+    # - BULL (60-100%): 2R hold & BE/2ATR14; 3R within +20% sell 1/3 (2/3 trail MAX(SL,BE,2ATR14));
+    #   3R after +20% sell 1/2 (1/2 trail MAX(SL,BE,2ATR14)); skip forced trim if 8W Hold.
+    # - YELLOW (40-60%): 2R BE/2ATR14 + AI visual optional 1/3; 3R allow second trim, active sell 1/2-2/3 (or all).
+    # - CORRECTION (0-40%): 2R sell 1/2-all + lock >= +1.0R; 3R exit all or tight prior-day-low trail.
+    emit_target_3r = bool(target_3r_ready and (not hold_8w_active or exit_regime != "BULL") and not is_small_lot_lt8)
 
     # Build alerts
     alerts = []
     if free_roll_ready:
-        if is_green_regime:
-            alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%) 門檻（綠／深綠燈：2R 賣 1/3 並上移 BE）"})
+        if exit_regime == "BULL":
+            alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%)（強勁多頭：續抱為主不急減碼，盈利 ≥ +10% 止損改守 MAX(目前止損, BE, 波段高 − 2×ATR14)）"})
+        elif exit_regime == "YELLOW":
+            alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%)（震盪承壓／黃燈：立即守 MAX(目前止損, BE, 波段高 − 2×ATR14)；由 AI 搭配 K 線視覺決定是否先掛賣 1/3 鎖利）"})
         else:
-            alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%) 門檻（橘／黃燈：2R 賣 1/2 並上移 BE，不二次減倉）"})
-    if recommended_sl > active_sl and (gain_pct >= 10.0 or hold_8w_active):
+            alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%)（修正期／橘紅燈：直接賣出 1/2～全部獲利了結；若留底倉止損須守 MAX(BE, +1.0R, 波段高 − 2×ATR14) 至少鎖 +1.0R）"})
+    if recommended_sl > active_sl and (gain_pct >= 10.0 or hold_8w_active or (exit_regime == "CORRECTION" and current_r >= 2.0)):
         alerts.append({"code": "TRAILING_SL_UP", "level": "ACTION", "msg": f"移動止損上移至 ${recommended_sl:.2f}（{trailing_stop_mode}，只上移不下移）"})
     if emit_target_3r:
-        _t3_msg = f"浮盈 +{current_r:.2f}R 達 3R（${target_3r_price:.2f}）：綠／深綠燈再減 1/3（剩餘半數），尾倉走 MAX(BE, 2×ATR14)／50S"
+        if exit_regime == "BULL":
+            if gain_pct >= 20.0:
+                _t3_msg = f"浮盈 +{current_r:.2f}R（+{gain_pct:.1f}% ≥ 20%）達 3R（${target_3r_price:.2f}）：強勁多頭賣出 1/2，餘 1/2 止損採 MAX(目前止損, BE, 波段最高價 − 2×ATR14)"
+            else:
+                _t3_msg = f"浮盈 +{current_r:.2f}R（+{gain_pct:.1f}% < 20%）達 3R（${target_3r_price:.2f}）：強勁多頭賣出 1/3，餘 2/3 止損採 MAX(目前止損, BE, 波段最高價 − 2×ATR14)"
+        elif exit_regime == "YELLOW":
+            _t3_msg = f"浮盈 +{current_r:.2f}R 達 3R（${target_3r_price:.2f}）：震盪承壓／黃燈積極落袋賣出 1/2～2/3（甚至全數），尾倉預設維持 MAX(目前止損, BE, 波段高 − 2×ATR14)（可視動能緊縮至 10E/21E 或前一日低點）"
+        else:
+            _t3_msg = f"浮盈 +{current_r:.2f}R 達 3R（${target_3r_price:.2f}）：修正期／橘紅燈全數清倉落袋（或以當日／前一日低點做最嚴格單日追蹤止盈）"
         alerts.append({"code": "TARGET_3R_REACHED", "level": "ACTION", "msg": _t3_msg})
     if hold_8w_active:
         alerts.append({"code": "HOLD_8W_ACTIVE", "level": "INFO", "msg": f"15 日內漲幅達 +{max_gain_pct:.1f}% ≥ 20%，啟動 8 週持有（遇出貨／停滯日先賣 1/2，尾倉守 ${super_leader_sl:.2f}）"})
@@ -441,6 +461,7 @@ def audit_single_position(
         "hold_8w_active": hold_8w_active,
         "time_stop_flag": time_stop_flag,
         "time_stop_tier": time_stop_tier,
+        "exit_regime": exit_regime,
         "is_small_lot_lt8": is_small_lot_lt8,
         "consec_below_21e": consec_below_21e,
         "consec_below_50s": consec_below_50s,
