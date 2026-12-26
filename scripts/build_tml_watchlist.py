@@ -1303,11 +1303,184 @@ def build_tml_v2(
     return state_payload, watchlist_payload, charts_payload
 
 
+
+
+def build_tml_from_ibd50(
+    ibd_lists: dict[str, Any],
+    cands: dict[str, Any],
+    prev_state: dict[str, Any],
+    limit: int = 20,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Build TML watchlist/state strictly from IBD 50 Top N (single source of truth)."""
+    ibd50_block = (ibd_lists.get("lists") or {}).get("IBD50") or {}
+    raw_items = (ibd50_block.get("items") or [])[:limit]
+    as_of = str(
+        cands.get("as_of_date")
+        or ibd50_block.get("as_of_date")
+        or ibd_lists.get("as_of_date")
+        or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    )
+    cand_map: dict[str, dict[str, Any]] = {}
+    for c in (cands.get("candidates") or []):
+        k = str(c.get("symbol") or c.get("ticker") or "").upper().strip()
+        if k:
+            cand_map[k] = c
+
+    prev_entries = prev_state.get("entries") or prev_state.get("items") or []
+    prev_map = {
+        str(e.get("ticker") or e.get("symbol") or "").upper().strip(): e
+        for e in prev_entries
+        if (e.get("ticker") or e.get("symbol"))
+    }
+    prev_syms = set(prev_map.keys())
+    cur_syms: set[str] = set()
+
+    entries: list[dict[str, Any]] = []
+    ok21 = n21 = ok50 = n50 = 0
+    hc: Counter[str] = Counter()
+    by_sector: Counter[str] = Counter()
+    added_today: list[str] = []
+
+    for idx, r in enumerate(raw_items, 1):
+        sym = str(r.get("sym") or r.get("symbol") or r.get("ticker") or "").upper().strip()
+        if not sym or sym in cur_syms:
+            continue
+        cur_syms.add(sym)
+        c = cand_map.get(sym) or {}
+        prev = prev_map.get(sym) or {}
+
+        d21 = c.get("dist_21e_pct")
+        d50 = c.get("dist_50s_pct")
+        below21 = d21 is not None and float(d21) < 0
+        below50 = d50 is not None and float(d50) < 0
+        if d21 is not None:
+            n21 += 1
+            if not below21:
+                ok21 += 1
+        if d50 is not None:
+            n50 += 1
+            if not below50:
+                ok50 += 1
+
+        if below50:
+            hs = "BROKEN"
+        elif below21:
+            hs = "DETERIORATING"
+        else:
+            hs = "STRONG"
+        hc[hs] += 1
+
+        sector_en = str(c.get("sector") or prev.get("sector") or "")
+        sector_zh = str(c.get("sector_zh") or SECTOR_ZH.get(sector_en, sector_en or "未分類"))
+        by_sector[sector_zh] += 1
+
+        rk = int(r.get("rank") or idx)
+        is_new = bool(prev_syms) and (sym not in prev_syms)
+        if is_new:
+            added_today.append(sym)
+
+        close_val = c.get("close") if c.get("close") is not None else r.get("price")
+        chg_val = c.get("chg_1d")
+        if chg_val is None and r.get("chg") is not None:
+            try:
+                chg_val = float(str(r.get("chg")).replace("%", "").replace("+", "").strip())
+            except Exception:
+                chg_val = None
+
+        entry = {
+            "ticker": sym,
+            "symbol": sym,
+            "company": str(r.get("name") or r.get("company") or c.get("company") or ""),
+            "sector": sector_en,
+            "sector_zh": sector_zh,
+            "theme": sector_zh,
+            "entry_channel": "IBD50_TOP20",
+            "source_list": "IBD50",
+            "tml_rank": rk,
+            "ibd50_rank": rk,
+            "close": float(close_val) if close_val is not None else None,
+            "chg_1d": float(chg_val) if chg_val is not None else None,
+            "rs_1m": c.get("rs_1m"),
+            "rs_score": c.get("rs_score"),
+            "rs_dot_label": c.get("rs_dot_label") or "NONE",
+            "dist_21e_pct": float(d21) if d21 is not None else None,
+            "dist_50s_pct": float(d50) if d50 is not None else None,
+            "buy_point": c.get("buy_point") if c.get("buy_point") is not None else c.get("auto_buy_point"),
+            "dist_to_bp_pct": c.get("dist_to_bp_pct") if c.get("dist_to_bp_pct") is not None else c.get("auto_dist_pct"),
+            "eps_chg": r.get("eps_chg"),
+            "sales_chg": r.get("sales_chg"),
+            "added_date": prev.get("added_date") or as_of,
+            "days_in_tml": int(prev.get("days_in_tml") or 0) + 1 if prev else 1,
+            "health_status": hs,
+            "tml_status": HEALTH_ZH[hs],
+            "is_new_today": is_new,
+        }
+        entries.append(entry)
+
+    removed_today = [
+        {"ticker": sym, "reason": "移出 IBD 50 前 20"}
+        for sym in sorted(prev_syms - cur_syms)
+    ]
+    removed_log = list(prev_state.get("removed_log") or [])
+    for r in removed_today:
+        removed_log.insert(0, {"date": as_of, **r})
+
+    total = len(entries)
+    above_21e_pct = round((ok21 / n21) * 100, 1) if n21 > 0 else 0.0
+    above_50s_pct = round((ok50 / n50) * 100, 1) if n50 > 0 else 0.0
+    bad_n = hc.get("DETERIORATING", 0) + hc.get("BROKEN", 0)
+    warn_level = (
+        "RED" if (above_50s_pct < 60 or hc.get("BROKEN", 0) >= 6)
+        else ("YELLOW" if (above_21e_pct < 60 or bad_n >= 4) else "GREEN")
+    )
+
+    health = {
+        "total": total,
+        "total_count": total,
+        "strong_count": hc.get("STRONG", 0),
+        "early_warn_count": hc.get("EARLY_WARN", 0),
+        "deteriorating_count": hc.get("DETERIORATING", 0),
+        "broken_count": hc.get("BROKEN", 0),
+        "above_21e_pct": above_21e_pct,
+        "above_50s_pct": above_50s_pct,
+        "added_today": added_today,
+        "removed_today": removed_today,
+        "warning_level": warn_level,
+        "leader_breadth_warning": warn_level != "GREEN",
+        "by_sector": dict(by_sector),
+        "source": "IBD50_TOP20",
+    }
+
+    ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    history_log = list(prev_state.get("history_log") or [])
+    history_log = [h for h in history_log if h.get("date") != as_of]
+    history_log.insert(0, {"date": as_of, "total": total, "warning_level": warn_level, "above_21e_pct": above_21e_pct, "above_50s_pct": above_50s_pct})
+
+    state_payload = {
+        "schema_version": "4.0-ibd50-top20",
+        "as_of_date": as_of,
+        "updated_utc": ts,
+        "source": "IBD50_TOP20",
+        "entries": entries,
+        "history_log": history_log[:MAX_HISTORY_DAYS],
+        "removed_log": removed_log[:MAX_REMOVED_LOG],
+    }
+    watchlist_payload = {
+        "schema_version": "4.0-ibd50-top20",
+        "as_of_date": as_of,
+        "updated_utc": ts,
+        "source": "IBD50_TOP20",
+        "tml_health_summary": health,
+        "items": entries,
+        "removed_log": removed_log[:MAX_REMOVED_LOG],
+    }
+    return state_payload, watchlist_payload
+
+
 def main() -> None:
     cands = _read_json(DATA / "candidates_today.json", {})
     prev_state = _read_json(DATA / OUT_STATE, {})
     if not prev_state:
-        # Seamless migration from v1 tml_watchlist.json on first v2 run
         prev_wl = _read_json(DATA / OUT_WATCHLIST, {})
         if prev_wl.get("items"):
             prev_state = {
@@ -1316,6 +1489,22 @@ def main() -> None:
                 "removed_log": prev_wl.get("removed_log") or [],
                 "history_log": [],
             }
+
+    ibd_lists = _read_json(DATA / "ibd_lists.json", {})
+    ibd50_items = ((ibd_lists.get("lists") or {}).get("IBD50") or {}).get("items") or []
+    if ibd50_items:
+        state_payload, watchlist_payload = build_tml_from_ibd50(ibd_lists, cands, prev_state, limit=20)
+        _dual_write(OUT_STATE, state_payload)
+        _dual_write(OUT_WATCHLIST, watchlist_payload)
+        h = watchlist_payload["tml_health_summary"]
+        print(
+            f"TML IBD50_TOP20 OK | total={h['total']} | level={h['warning_level']} | "
+            f"S={h['strong_count']} D={h['deteriorating_count']} B={h['broken_count']} | "
+            f"above21E={h['above_21e_pct']}% above50S={h['above_50s_pct']}% | "
+            f"added={len(h['added_today'])} removed={len(h['removed_today'])}"
+        )
+        return
+
     wc = _read_json(DATA / "watchlist_charts.json", {})
     momo_rank = _read_json(DATA / "momo_rank.json", {})
     momo_holdings = _read_json(DATA / "momo_holdings.json", {})
