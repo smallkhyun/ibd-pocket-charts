@@ -1901,7 +1901,7 @@
 </div>
 
 <script>
-const BUILD_REV = '547-nh-backend-etf-group';
+const BUILD_REV = '548-bp-ind-md-date';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -4570,10 +4570,14 @@ function getScrRows() {
     const poolHit = poolList.find(p => String(p.symbol || p.ticker || '').toUpperCase() === sym);
     const tmlHit = tmlList.find(t => String(t.ticker || t.symbol || '').toUpperCase() === sym);
     const rawSec = r.sector || (tmlHit && (tmlHit.theme || tmlHit.sector_zh || tmlHit.sector)) || (poolHit && poolHit.sector) || '';
+    const dStr = String(r.date || STATE.snap.as_of_date || '');
+    const dMatch = dStr.match(/(\d{1,2})-(\d{1,2})$/);
+    const mdLbl = dMatch ? `${parseInt(dMatch[1], 10)}/${parseInt(dMatch[2], 10)}` : '';
+    const baseInd = lookupZhInd4(r.ticker, rawSec);
     return Object.assign({
       sym: r.ticker,
-      ind: lookupZhInd4(r.ticker, rawSec),
-      dt: (r.date || STATE.snap.as_of_date).slice(5),
+      ind: mdLbl ? `${baseInd} ${mdLbl}` : baseInd,
+      dt: dStr.slice(5),
       close: Number(r.close || 0),
       pivot: Number(r.buy_point || 0),
       sl: Number(r.initial_sl || Number(r.buy_point || 0) * 0.93),
