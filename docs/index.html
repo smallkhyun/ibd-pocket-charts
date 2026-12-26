@@ -3801,6 +3801,32 @@ function renderPpMark(sym) {
   if (isFinite(b) && b >= 1 && b <= 3) return `<i class="pp-mark recent" title="Pocket Pivot ${b}日前"></i>`;
   return '';
 }
+function detectPpBarTimes(allBars, viewBars) {
+  const out = new Set();
+  if (!Array.isArray(allBars) || allBars.length < 12 || !Array.isArray(viewBars) || !viewBars.length) return out;
+  const viewSet = new Set(viewBars.map(b => b.time));
+  for (let i = 10; i < allBars.length; i++) {
+    const b = allBars[i];
+    if (!b || !viewSet.has(b.time)) continue;
+    const prev = allBars[i - 1];
+    if (!prev || !(b.close > prev.close) || !(b.volume > 0)) continue;
+    let maxDnVol = 0;
+    for (let j = i - 10; j < i; j++) {
+      const pj = allBars[j], pjPrev = allBars[j - 1];
+      if (pj && pjPrev && pj.close < pjPrev.close && pj.volume > maxDnVol) maxDnVol = pj.volume;
+    }
+    if (!(maxDnVol > 0) || !(b.volume > maxDnVol)) continue;
+    let sum10 = 0, cnt10 = 0;
+    for (let j = i - 9; j <= i; j++) {
+      if (allBars[j] && allBars[j].close > 0) { sum10 += allBars[j].close; cnt10++; }
+    }
+    const ma10 = cnt10 === 10 ? sum10 / 10 : null;
+    const mas = [ma10, b.ema21, b.sma50].filter(v => v != null && isFinite(v) && v > 0);
+    if (mas.length && !mas.some(ma => b.low <= ma * 1.015 && b.close >= ma * 0.99)) continue;
+    out.add(b.time);
+  }
+  return out;
+}
 function setRsnhFilter(mode) {
   const valid = ['d_all', 'w_rsnh', 'w_rsnhp'];
   STATE.rsnhFilter = valid.includes(mode) ? mode : 'd_all';
@@ -6806,6 +6832,14 @@ function mountTv() {
     const pc = i > 0 ? viewBars[i-1].close : b.open;
     return { time:b.time, value:b.volume, color:b.close>=pc?'rgba(34,197,94,0.45)':'rgba(239,68,68,0.45)' };
   }));
+  if (!isWeekly && viewBars.length && typeof vs.setMarkers === 'function') {
+    const ppTimes = detectPpBarTimes(allBars, viewBars);
+    if (ppTimes.size) {
+      vs.setMarkers(viewBars.filter(b => ppTimes.has(b.time)).map(b => ({
+        time: b.time, position: 'aboveBar', color: '#f2be68', shape: 'circle', size: 0, text: '◆'
+      })));
+    }
+  }
   const vmPts = viewBars.filter(b => b.volMa50 > 0).map(b => ({ time:b.time, value:b.volMa50 }));
   if (vmPts.length) tvChart.addLineSeries({ color:'#38bdf8', lineWidth:1.2, priceScaleId:'vol', priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false }).setData(vmPts);
 
@@ -10418,6 +10452,14 @@ function renderMomoChart(sym) {
     const pc = i > 0 ? viewBars[i - 1].close : b.open;
     return { time: b.time, value: b.volume, color: b.close >= pc ? 'rgba(34,197,94,0.42)' : 'rgba(239,68,68,0.42)' };
   }));
+  if (!isWeekly && viewBars.length && typeof vol.setMarkers === 'function') {
+    const ppTimes = detectPpBarTimes(allBars, viewBars);
+    if (ppTimes.size) {
+      vol.setMarkers(viewBars.filter(b => ppTimes.has(b.time)).map(b => ({
+        time: b.time, position: 'aboveBar', color: '#f2be68', shape: 'circle', size: 0, text: '◆'
+      })));
+    }
+  }
   const vmPts = viewBars.filter(b => b.volMa50 > 0).map(b => ({ time: b.time, value: b.volMa50 }));
   if (vmPts.length) chart.addLineSeries({ color: '#38bdf8', lineWidth: 1.2, priceScaleId: 'vol', priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }).setData(vmPts);
   if (volBadge && last) {
