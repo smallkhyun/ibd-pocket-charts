@@ -449,7 +449,7 @@
     "tier_label": "黃燈 40%–60% 雙向過渡",
     "brake_mode": "NORMAL_100",
     "effective_risk_pct": 0.0075,
-    "effective_daily_new_exp": 0.15,
+    "effective_daily_new_exp": 0.13,
     "effective_daily_new_heat": 0.0115,
     "max_open_heat_pct": 0.045,
     "max_exposure_pct": 0.6,

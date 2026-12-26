@@ -3,7 +3,7 @@
   "date": "2026-12-28",
   "asOfDate": "2026-12-24",
   "engineVersion": "v2-deterministic-ssot",
-  "ordersSha256": "1abda27ebf2d3f0d933a147e36064e4e9f193de0da0d9d62c02a6a6303ac1555",
+  "ordersSha256": "6e16e593617d47453ca3239bb084ef03c2b31743b4b547f1c81dc51ef6bd93f7",
   "positions": [
     {
       "id": "1",
@@ -383,7 +383,7 @@
       "symbol": "PLTR",
       "side": "BUY",
       "type": "STP_LMT",
-      "qty": 20,
+      "qty": 35,
       "stopPrice": 213.04,
       "limitPrice": 214.11,
       "status": "PENDING"
