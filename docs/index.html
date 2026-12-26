@@ -994,6 +994,40 @@
     .rul-ch-b table { font-size: 13px; }
     .rul-ch-b th, .rul-ch-b td { padding: 7px 9px; }
   }
+  /* Pocket Pivot 精簡實戰模組 */
+  .rul-ch-b .pp-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 8px 0 10px; }
+  .rul-ch-b .pp-card { background: rgba(15,23,42,.68); border: 1px solid rgba(148,163,184,.16); border-radius: 10px; padding: 10px 12px; }
+  .rul-ch-b .pp-card.is-stop { border-color: rgba(249,115,22,.32); background: rgba(124,45,18,.12); }
+  .rul-ch-b .pp-card.is-def { border-color: rgba(96,165,250,.28); margin-top: 8px; }
+  .rul-ch-b .pp-card-h { font-size: 13.5px; font-weight: 800; color: #f8fafc; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .rul-ch-b .pp-list { margin: 0 0 0 18px; padding: 0; font-size: 13.2px; line-height: 1.58; color: #cbd5e1; }
+  .rul-ch-b .pp-list li { margin-bottom: 5px; line-height: 1.55; }
+  .rul-ch-b .pp-list li:last-child { margin-bottom: 0; }
+  .rul-ch-b .pp-badge { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+  .rul-ch-b .pp-badge.buy { background: rgba(52,211,153,.16); color: #6ee7b7; border: 1px solid rgba(52,211,153,.32); }
+  .rul-ch-b .pp-badge.add { background: rgba(96,165,250,.18); color: #93c5fd; border: 1px solid rgba(96,165,250,.35); }
+  .rul-ch-b .pp-badge.adv { background: rgba(251,146,60,.16); color: #fdba74; border: 1px solid rgba(251,146,60,.36); }
+  .rul-ch-b .pp-badge.sell { background: rgba(248,113,113,.16); color: #fca5a5; border: 1px solid rgba(248,113,113,.35); }
+  .rul-ch-b .pp-tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 6px 0 8px; border-radius: 8px; }
+  .rul-ch-b .pp-tbl { display: table !important; width: 100%; min-width: 580px; margin: 0 !important; font-size: 12.8px !important; }
+  .rul-ch-b .pp-tbl th, .rul-ch-b .pp-tbl td { padding: 7px 9px !important; vertical-align: top; }
+  .rul-ch-b .pp-tbl td:first-child, .rul-ch-b .pp-tbl td:last-child { white-space: nowrap; }
+  .rul-ch-b .pp-details { margin-top: 10px; background: rgba(15,23,42,.56); border: 1px solid rgba(148,163,184,.2); border-radius: 10px; overflow: hidden; }
+  .rul-ch-b .pp-details summary { cursor: pointer; list-style: none; padding: 9px 12px; font-size: 13.5px; font-weight: 700; color: #cbd5e1; display: flex; align-items: center; justify-content: space-between; user-select: none; }
+  .rul-ch-b .pp-details summary::-webkit-details-marker { display: none; }
+  .rul-ch-b .pp-details summary::after { content: '▾'; font-size: 12px; color: #94a3b8; transition: transform .16s ease; }
+  .rul-ch-b .pp-details[open] summary { color: #f8fafc; background: rgba(59,130,246,.08); border-bottom: 1px solid rgba(148,163,184,.16); }
+  .rul-ch-b .pp-details[open] summary::after { transform: rotate(180deg); color: var(--blue); }
+  .rul-ch-b .pp-details-body { padding: 10px 12px; }
+  .rul-ch-b .pp-tip { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; margin-left: 3px; border-radius: 50%; background: rgba(96,165,250,.22); color: #93c5fd; font-size: 10px; font-weight: 800; cursor: help; vertical-align: middle; line-height: 1; }
+  .rul-ch-b .pp-tip::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); width: max-content; max-width: 240px; padding: 6px 8px; border-radius: 7px; background: #0f172a; border: 1px solid rgba(96,165,250,.45); color: #f1f5f9; font-size: 11.5px; font-weight: 500; line-height: 1.45; white-space: normal; box-shadow: 0 8px 20px rgba(0,0,0,.55); opacity: 0; pointer-events: none; transition: opacity .14s ease; z-index: 30; }
+  .rul-ch-b .pp-tip:hover::after, .rul-ch-b .pp-tip:focus::after { opacity: 1; }
+  .rul-ch-b .pp-note-link { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+  @media (max-width: 760px) {
+    .rul-ch-b .pp-grid-2 { grid-template-columns: 1fr; gap: 8px; }
+    .rul-ch-b .pp-tbl { min-width: 560px; font-size: 12.2px !important; }
+    .rul-ch-b .pp-tip::after { left: auto; right: -12px; transform: none; max-width: 210px; }
+  }
   .tos-hdr { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 9px 11px 4px; }
   .tos-hdr-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
   .tos-badge { font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 4px; letter-spacing: .3px; }
@@ -1804,7 +1838,7 @@
       <button data-tab="ord">掛單 <span class="cnt tnum" id="dCntOrd">—</span></button>
       <button data-tab="cal">月曆 <span class="cnt">12月</span></button>
       <button data-tab="rev">復盤 <span class="cnt tnum" id="dCntRev">—</span></button>
-      <button data-tab="rul">規則 <span class="cnt">10章</span></button>
+      <button data-tab="rul">規則 <span class="cnt">11章</span></button>
     </nav>
     <div class="side-foot">
       <div id="dSideDataDate" class="tnum" onclick="openDataChecklistModal()" style="font-size:11px;color:var(--dim);margin-bottom:6px;padding:0 2px;cursor:pointer;" title="點擊查看各頁面資料更新 Checklist">資料日期 —</div>
