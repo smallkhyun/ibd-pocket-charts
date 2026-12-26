@@ -1901,7 +1901,7 @@
 </div>
 
 <script>
-const BUILD_REV = '545-nh-subgroup-by-industry';
+const BUILD_REV = '546-nh-tech-etf-groups';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
@@ -7705,9 +7705,22 @@ function renderWar() {
       arr.forEach(x => { const u = String(x.ticker || '').toUpperCase(); if (u) nhNavOrdered.push(u); });
       return `<div class="nh-grp"><div class="nh-grp-hd"><span>${sk}</span><span class="mut tnum" style="font-size:11px;">${arr.length} 檔</span></div><div class="ticker-grid">${arr.map(renderNhChip).join('')}</div></div>`;
     }
+    const techEtfGrp = (sym, sub) => {
+      const u = String(sym || '').toUpperCase();
+      const s = String(sub || '');
+      const smhSet = new Set(['NVDA','AVGO','AMD','TSM','ASML','KLAC','LRCX','AMAT','MU','QCOM','TXN','INTC','MRVL','NXPI','ADI','MCHP','ON','MPWR','SNPS','CDNS','ARM','SMCI','TER','SWKS','QRVO','CRUS','ALAB','CRDO','LSCC','MKSI','AEIS','ACLS','ONTO','RMBS','POWI','STM','UMC','GFS','ASX']);
+      const cibrSet = new Set(['PANW','FTNT','CRWD','ZS','S','OKTA','NET','TENB','RPD','VRNS','QLYS','CHKP','GEN','NTSK','CYBR','SAIL','RDWR','AKAM','FFIV','FSLY','PING']);
+      const netSet = new Set(['ANET','CSCO','MSI','JNPR','LITE','CIEN','INFN','EXTR','CALX','UI','NTGR','FN','COHR','VIAV','CLFD','ADTN','SATS','HLIT']);
+      const igvSet = new Set(['RBRK','CVLT','SHOP','PTC','MSFT','ORCL','CRM','NOW','ADBE','INTU','PLTR','DDOG','SNOW','MDB','HUBS','TEAM','WDAY','ADSK','FICO','MANH','DOCU','DUOL','IOT','GTLB','ESTC','NTNX','VEEV','BSY','ROP','TYL','CDAY','PCTY','PAYC','APPF','BILL','DT','FROG','MNDY','NCNO','PCOR','QTWO','SPSC','VERX','WK','ZM','DOCN','PATH','AI','CFLT','BRZE','TWLO','U']);
+      if (smhSet.has(u) || /semiconductor/i.test(s)) return '半導體 (SMH)';
+      if (cibrSet.has(u)) return '資安 (CIBR)';
+      if (netSet.has(u) || /communications equipment|telecommunications equipment/i.test(s)) return '網路／通訊設備';
+      if (igvSet.has(u) || /prepackaged software|application software|systems software/i.test(s)) return '軟體／雲端 (IGV)';
+      return '其他科技';
+    };
     const subMap = {};
     arr.forEach(x => {
-      const gk = nhSubZh(x.sub_industry);
+      const gk = (sk === '科技') ? techEtfGrp(x.ticker, x.sub_industry) : nhSubZh(x.sub_industry);
       if (!subMap[gk]) subMap[gk] = [];
       subMap[gk].push(x);
     });
@@ -7726,7 +7739,7 @@ function renderWar() {
   STATE.nhNavList = nhNavOrdered;
   const nhOpen = !!STATE.nhListOpen;
   const nhChips = nhList.length
-    ? `<button type="button" class="nh-toggle" onclick="STATE.nhListOpen=!STATE.nhListOpen;const b=this.nextElementSibling;b.classList.toggle('open',STATE.nhListOpen);this.querySelector('.nh-arr').textContent=STATE.nhListOpen?'▾':'▸';"><span><span class="nh-arr">${nhOpen?'▾':'▸'}</span> 收盤新高清單（${nhList.length} 檔）</span><span class="mut tnum" style="font-size:11.5px;">依產業 → 群組 · 1D 排序</span></button><div class="nh-body${nhOpen?' open':''}">${nhGroupsHtml}</div>`
+    ? `<button type="button" class="nh-toggle" onclick="STATE.nhListOpen=!STATE.nhListOpen;const b=this.nextElementSibling;b.classList.toggle('open',STATE.nhListOpen);this.querySelector('.nh-arr').textContent=STATE.nhListOpen?'▾':'▸';"><span><span class="nh-arr">${nhOpen?'▾':'▸'}</span> 收盤新高清單（${nhList.length} 檔）</span><span class="mut tnum" style="font-size:11.5px;">科技按 ETF 群組 · 1D 排序</span></button><div class="nh-body${nhOpen?' open':''}">${nhGroupsHtml}</div>`
     : '';
 
   const breadthSummary = br && sectors.length
