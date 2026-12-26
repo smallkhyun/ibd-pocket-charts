@@ -268,11 +268,36 @@ def audit_single_position(
     else:
         super_leader_sl = round(max(entry, highest_since * 0.80), 2)
 
-    # 2. days_held, hold_8w_active, time_stop_flag (probe/swing: 8-10d; core: >=65d)
+    # 2. days_held, hold_8w_active, 3-tier TIME_STOP (v4.0 capital efficiency)
     days_held = _trading_days_held(open_date, as_of)
     hold_8w_active = bool(max_gain_pct >= 20.0 and days_held <= 40)
     is_core = ("核心" in tag) or ("core" in tag.lower()) or bool(p.get("is_core"))
-    time_stop_flag = bool((is_core and days_held >= 65 and current_r < 0.5) or (not is_core and days_held >= 8 and current_r < 0.5))
+    not_profitable = (gain_pct <= 0.0) and (close_px > active_sl)
+    time_stop_tier = "NONE"
+    time_stop_flag = False
+    if is_core and gain_pct > 0.0 and days_held >= 65 and current_r < 0.5:
+        time_stop_tier = "CORE_13W_SIDEWAYS"
+        time_stop_flag = True
+    elif not is_core and not_profitable:
+        if days_held > 10:
+            time_stop_tier = "MANDATORY_GT10D"
+            time_stop_flag = True
+        elif days_held > 5:
+            time_stop_tier = "EXIT_6_10D"
+            time_stop_flag = True
+        else:
+            time_stop_tier = "WATCH_LE5D"
+            time_stop_flag = False
+
+    # v4.0 position size (% NAV) check: <8% NAV small initial lot -> BE only, sell 0
+    qty_cur = float(p.get("qty") or 0.0)
+    init_qty_cur = float(p.get("init_qty") or qty_cur or 0.0)
+    pos_nav_pct = p.get("nav_pct")
+    if pos_nav_pct is None:
+        nav_ref = float(p.get("nav") or 0.0)
+        if nav_ref > 0 and entry > 0 and init_qty_cur > 0:
+            pos_nav_pct = (entry * init_qty_cur) / nav_ref * 100.0
+    is_small_lot_lt8 = bool(pos_nav_pct is not None and float(pos_nav_pct) < 8.0)
 
     # Monotonic upward-only trailing stop:
     # - MIN(2R, +10%) -> BE
@@ -355,12 +380,15 @@ def audit_single_position(
     # NEVER trigger TARGET_3R_REACHED second trim — trail remaining shares via 2×ATR(14) Chandelier only.
     is_half_size_mode = (not is_green_regime) or ("HALF_SIZE" in str(regime_tier).upper())
     block_3r_double_trim = bool(is_half_size_mode and (sold_qty > 0 or is_fr))
-    emit_target_3r = bool(target_3r_ready and not hold_8w_active and is_green_regime and not block_3r_double_trim)
+    emit_target_3r = bool(target_3r_ready and not hold_8w_active and is_green_regime and not block_3r_double_trim and not is_small_lot_lt8)
 
     # Build alerts
     alerts = []
     if free_roll_ready:
-        alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%) 門檻（盤前減倉並上移 BE）"})
+        if is_small_lot_lt8:
+            alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%) 門檻（<8% NAV 小首倉：僅上移 SELL STP 至 BE，賣 0 嚴禁砍半）"})
+        else:
+            alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%) 門檻（>=8% NAV：2R 賣 1/3 並上移 BE）"})
     if recommended_sl > active_sl and (gain_pct >= 10.0 or hold_8w_active):
         alerts.append({"code": "TRAILING_SL_UP", "level": "ACTION", "msg": f"移動止損上移至 ${recommended_sl:.2f}（{trailing_stop_mode}，只上移不下移）"})
     if emit_target_3r:
@@ -368,9 +396,14 @@ def audit_single_position(
         alerts.append({"code": "TARGET_3R_REACHED", "level": "ACTION", "msg": _t3_msg})
     if hold_8w_active:
         alerts.append({"code": "HOLD_8W_ACTIVE", "level": "INFO", "msg": f"15 日內漲幅達 +{max_gain_pct:.1f}% ≥ 20%，啟動 8 週持有（遇出貨／停滯日先賣 1/2，尾倉守 ${super_leader_sl:.2f}）"})
-    if time_stop_flag:
-        _ts_lbl = "核心倉 ≥65 日" if is_core else "試單／波段 8–10 日"
-        alerts.append({"code": "TIME_STOP", "level": "WARN", "msg": f"持有 {days_held} 交易日滯漲（{current_r:+.2f}R，門檻：{_ts_lbl}），檢視汰弱換強"})
+    if time_stop_tier == "WATCH_LE5D":
+        alerts.append({"code": "TIME_STOP_WATCH", "level": "INFO", "msg": f"資金運用效率觀察：持有 {days_held} 日仍未獲利（{gain_pct:+.1f}%），考慮將資金轉移到其他機會"})
+    elif time_stop_tier == "EXIT_6_10D":
+        alerts.append({"code": "TIME_STOP", "level": "WARN", "msg": f"TIME_STOP（5–10 日未獲利）：持有 {days_held} 日（{gain_pct:+.1f}%），優先主動平倉，次日盤前評估出清釋放資金與 Open Heat"})
+    elif time_stop_tier == "MANDATORY_GT10D":
+        alerts.append({"code": "TIME_STOP", "level": "CRITICAL", "msg": f"強制 TIME_STOP（>10 日未獲利）：持有 {days_held} 日（{gain_pct:+.1f}%），優先放棄建倉／強制退出、不再留戀或加碼"})
+    elif time_stop_tier == "CORE_13W_SIDEWAYS":
+        alerts.append({"code": "TIME_STOP", "level": "WARN", "msg": f"核心倉 13 週橫盤換股（持有 {days_held} 日、{current_r:+.2f}R），檢視汰弱換強"})
     if early_squat:
         alerts.append({"code": "EARLY_SQUAT_WATCH", "level": "INFO", "msg": f"進場第 {days_held} 日出現 Squat 回落（收 ${close_px:.2f}，仍守止損 ${active_sl:.2f} 上方）：僅觀察不提前減碼／平倉"})
     if consec_below_21e >= 2 and not hold_8w_active and not early_squat:
@@ -414,6 +447,8 @@ def audit_single_position(
         "target_3r_ready": emit_target_3r,
         "hold_8w_active": hold_8w_active,
         "time_stop_flag": time_stop_flag,
+        "time_stop_tier": time_stop_tier,
+        "is_small_lot_lt8": is_small_lot_lt8,
         "consec_below_21e": consec_below_21e,
         "consec_below_50s": consec_below_50s,
         "below_sma50_exit": below_sma50_exit,
@@ -467,8 +502,11 @@ def main() -> None:
         if not sym:
             continue
         lot_id = str(p.get("lot_id") or sym)
+        p_in = dict(p)
+        if nav > 0 and p_in.get("nav") is None:
+            p_in["nav"] = nav
         res = audit_single_position(
-            p,
+            p_in,
             charts.get(sym) or {},
             fund.get(sym) or {},
             as_of,

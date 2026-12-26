@@ -1,8 +1,8 @@
 {
   "as_of_date": "2026-12-24",
-  "generated_utc": "2026-12-26T01:14:13Z",
+  "generated_utc": "2026-12-26T04:53:26Z",
   "total_positions": 13,
-  "triggered_count": 3,
+  "triggered_count": 5,
   "account_alerts": [
     {
       "code": "CHARACTER_CHANGE_WARN",
@@ -38,7 +38,9 @@
       "target_3r_price": 30.6,
       "target_3r_ready": false,
       "hold_8w_active": false,
-      "time_stop_flag": true,
+      "time_stop_flag": false,
+      "time_stop_tier": "NONE",
+      "is_small_lot_lt8": true,
       "consec_below_21e": 0,
       "consec_below_50s": 0,
       "below_sma50_exit": false,
@@ -57,14 +59,8 @@
       "offensive_signal_count": 0,
       "earnings_t1_action": "NONE",
       "earnings_t1_cushion_ok": true,
-      "status": "TRIGGER",
-      "alerts": [
-        {
-          "code": "TIME_STOP",
-          "level": "WARN",
-          "msg": "持有 11 交易日滯漲（+0.06R，門檻：試單／波段 8–10 日），檢視汰弱換強"
-        }
-      ]
+      "status": "PASS",
+      "alerts": []
     },
     {
       "lot_id": "L06",
@@ -87,6 +83,8 @@
       "target_3r_ready": false,
       "hold_8w_active": true,
       "time_stop_flag": false,
+      "time_stop_tier": "NONE",
+      "is_small_lot_lt8": true,
       "consec_below_21e": 0,
       "consec_below_50s": 0,
       "below_sma50_exit": false,
@@ -140,6 +138,8 @@
       "target_3r_ready": false,
       "hold_8w_active": false,
       "time_stop_flag": false,
+      "time_stop_tier": "NONE",
+      "is_small_lot_lt8": true,
       "consec_below_21e": 0,
       "consec_below_50s": 0,
       "below_sma50_exit": false,
@@ -182,6 +182,8 @@
       "target_3r_ready": false,
       "hold_8w_active": false,
       "time_stop_flag": false,
+      "time_stop_tier": "NONE",
+      "is_small_lot_lt8": true,
       "consec_below_21e": 0,
       "consec_below_50s": 0,
       "below_sma50_exit": false,
@@ -200,14 +202,8 @@
       "offensive_signal_count": 0,
       "earnings_t1_action": "NONE",
       "earnings_t1_cushion_ok": true,
-      "status": "TRIGGER",
-      "alerts": [
-        {
-          "code": "TRAILING_SL_UP",
-          "level": "ACTION",
-          "msg": "移動止損上移至 $216.05（CHANDELIER_2ATR14，只上移不下移）"
-        }
-      ]
+      "status": "PASS",
+      "alerts": []
     },
     {
       "lot_id": "L09",
@@ -230,6 +226,8 @@
       "target_3r_ready": false,
       "hold_8w_active": false,
       "time_stop_flag": false,
+      "time_stop_tier": "WATCH_LE5D",
+      "is_small_lot_lt8": true,
       "consec_below_21e": 0,
       "consec_below_50s": 0,
       "below_sma50_exit": false,
@@ -248,8 +246,14 @@
       "offensive_signal_count": 0,
       "earnings_t1_action": "NONE",
       "earnings_t1_cushion_ok": true,
-      "status": "PASS",
-      "alerts": []
+      "status": "TRIGGER",
+      "alerts": [
+        {
+          "code": "TIME_STOP_WATCH",
+          "level": "INFO",
+          "msg": "資金運用效率觀察：持有 5 日仍未獲利（-3.1%），考慮將資金轉移到其他機會"
+        }
+      ]
     },
     {
       "lot_id": "L10",
@@ -272,6 +276,8 @@
       "target_3r_ready": false,
       "hold_8w_active": false,
       "time_stop_flag": false,
+      "time_stop_tier": "NONE",
+      "is_small_lot_lt8": true,
       "consec_below_21e": 0,
       "consec_below_50s": 0,
       "below_sma50_exit": false,
@@ -314,6 +320,8 @@
       "target_3r_ready": false,
       "hold_8w_active": false,
       "time_stop_flag": false,
+      "time_stop_tier": "NONE",
+      "is_small_lot_lt8": true,
       "consec_below_21e": 0,
       "consec_below_50s": 0,
       "below_sma50_exit": false,
@@ -356,6 +364,8 @@
       "target_3r_ready": false,
       "hold_8w_active": false,
       "time_stop_flag": false,
+      "time_stop_tier": "NONE",
+      "is_small_lot_lt8": true,
       "consec_below_21e": 0,
       "consec_below_50s": 0,
       "below_sma50_exit": false,
@@ -398,6 +408,8 @@
       "target_3r_ready": false,
       "hold_8w_active": false,
       "time_stop_flag": false,
+      "time_stop_tier": "NONE",
+      "is_small_lot_lt8": true,
       "consec_below_21e": 0,
       "consec_below_50s": 0,
       "below_sma50_exit": false,
@@ -440,6 +452,8 @@
       "target_3r_ready": false,
       "hold_8w_active": false,
       "time_stop_flag": false,
+      "time_stop_tier": "WATCH_LE5D",
+      "is_small_lot_lt8": true,
       "consec_below_21e": 0,
       "consec_below_50s": 0,
       "below_sma50_exit": false,
@@ -458,8 +472,14 @@
       "offensive_signal_count": 0,
       "earnings_t1_action": "NONE",
       "earnings_t1_cushion_ok": true,
-      "status": "PASS",
-      "alerts": []
+      "status": "TRIGGER",
+      "alerts": [
+        {
+          "code": "TIME_STOP_WATCH",
+          "level": "INFO",
+          "msg": "資金運用效率觀察：持有 1 日仍未獲利（-0.1%），考慮將資金轉移到其他機會"
+        }
+      ]
     },
     {
       "lot_id": "L15",
@@ -482,6 +502,8 @@
       "target_3r_ready": false,
       "hold_8w_active": false,
       "time_stop_flag": false,
+      "time_stop_tier": "NONE",
+      "is_small_lot_lt8": true,
       "consec_below_21e": 0,
       "consec_below_50s": 0,
       "below_sma50_exit": false,
@@ -524,6 +546,8 @@
       "target_3r_ready": false,
       "hold_8w_active": false,
       "time_stop_flag": false,
+      "time_stop_tier": "WATCH_LE5D",
+      "is_small_lot_lt8": true,
       "consec_below_21e": 0,
       "consec_below_50s": 0,
       "below_sma50_exit": false,
@@ -542,8 +566,14 @@
       "offensive_signal_count": 0,
       "earnings_t1_action": "NONE",
       "earnings_t1_cushion_ok": true,
-      "status": "PASS",
-      "alerts": []
+      "status": "TRIGGER",
+      "alerts": [
+        {
+          "code": "TIME_STOP_WATCH",
+          "level": "INFO",
+          "msg": "資金運用效率觀察：持有 0 日仍未獲利（-0.5%），考慮將資金轉移到其他機會"
+        }
+      ]
     },
     {
       "lot_id": "L17",
@@ -566,6 +596,8 @@
       "target_3r_ready": false,
       "hold_8w_active": false,
       "time_stop_flag": false,
+      "time_stop_tier": "WATCH_LE5D",
+      "is_small_lot_lt8": true,
       "consec_below_21e": 0,
       "consec_below_50s": 0,
       "below_sma50_exit": false,
@@ -584,8 +616,14 @@
       "offensive_signal_count": 0,
       "earnings_t1_action": "NONE",
       "earnings_t1_cushion_ok": true,
-      "status": "PASS",
-      "alerts": []
+      "status": "TRIGGER",
+      "alerts": [
+        {
+          "code": "TIME_STOP_WATCH",
+          "level": "INFO",
+          "msg": "資金運用效率觀察：持有 0 日仍未獲利（-2.2%），考慮將資金轉移到其他機會"
+        }
+      ]
     }
   ]
 }

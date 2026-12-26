@@ -1,0 +1,99 @@
+{
+  "schema_version": "GOV-07B-v4.0",
+  "updated_date": "2026-12-28",
+  "terminology": {
+    "preferred_stop_term": "止損",
+    "banned_words": [
+      "停損"
+    ],
+    "scan_targets": [
+      "data/rules_chapters.json",
+      "scripts/scan_position_alerts.py",
+      "scripts/run_screener_pool.py",
+      "index.html"
+    ]
+  },
+  "risk_constitution": {
+    "hard_stop_max_pct": -7.0,
+    "hard_stop_validation_buffer_pct": -7.15,
+    "open_heat_max_pct": 6.5,
+    "execution_mode": "100_PCT_PREMARKET_SET_AND_FORGET",
+    "buy_limit_slippage_pct": 0.5,
+    "earnings_lock_days": 5,
+    "earnings_lock_zero_exception": true
+  },
+  "position_management": {
+    "small_lot_nav_threshold_pct": 8.0,
+    "small_lot_action_at_min_2r_10pct": "RATCHET_BE_ONLY_SELL_0",
+    "standard_lot_trim_at_2r": "SELL_1_3",
+    "standard_lot_trim_at_3r": "SELL_1_3_IF_MOMENTUM",
+    "free_roll_tail_cap_exempt_pct": 2.5,
+    "max_total_positions_incl_free_roll": 12,
+    "active_caps_by_regime": {
+      "ORANGE_20_40": 5,
+      "YELLOW_40_60": 8,
+      "GREEN_60_80": 10,
+      "DEEP_80_100": 12
+    },
+    "yellow_catch_up": {
+      "multiplier": 1.3,
+      "daily_new_exp_pct_range": [12.0, 15.0],
+      "daily_new_heat_cap_pct": 1.15
+    }
+  },
+  "time_stop_tiers": {
+    "tier_1_watch_max_days": 5,
+    "tier_1_msg": "資金運用效率觀察：考慮將資金轉移到其他機會",
+    "tier_2_exit_min_days_exclusive": 5,
+    "tier_2_exit_max_days": 10,
+    "tier_2_msg": "TIME_STOP：優先主動平倉，次日盤前評估出清釋放資金與 Open Heat",
+    "tier_3_mandatory_gt_days": 10,
+    "tier_3_msg": "強制 TIME_STOP：優先放棄建倉／強制退出、不再留戀或加碼",
+    "core_profitable_sideways_days": 65
+  },
+  "pocket_pivot": {
+    "pp_len": 10,
+    "pp_cooldown": 9,
+    "min_intraday_close_pos": 0.5,
+    "ma10_extension_max_mult": 1.015,
+    "require_close_gte_ma50": true,
+    "min_avg_dvol_50d_m": 25.0,
+    "min_avg_vol_50d_shares": 400000,
+    "min_days_to_earnings": 5,
+    "quality_flags": [
+      "CLEAN",
+      "DISTORTED_VOL",
+      "LOW_CLOSE_POS",
+      "EXTENDED_ABOVE_10D",
+      "BELOW_50D",
+      "LOW_LIQUIDITY",
+      "EARNINGS_LOCK_T5",
+      "NONE"
+    ],
+    "special_vol_days": [
+      "2026-03-20",
+      "2026-06-19",
+      "2026-07-02",
+      "2026-09-18",
+      "2026-11-27",
+      "2026-12-18",
+      "2026-12-24",
+      "2027-03-19",
+      "2027-06-18",
+      "2027-07-02",
+      "2027-09-17",
+      "2027-11-26",
+      "2027-12-17",
+      "2027-12-23"
+    ]
+  },
+  "review_07d_schema": {
+    "entry_types": [
+      "STD_PIVOT",
+      "PP_OVERLAP",
+      "PP_EARLY",
+      "PP_ADD"
+    ],
+    "track_unfilled_gap_over_limit_10d": true
+  }
+}

@@ -204,6 +204,26 @@ def gate_07c() -> list[str]:
                 f"{lid} {sym}: cross-file SL drift (orders_active={sl_by_lot[lid]:.2f} vs snapshot={snap_sl:.2f})"
             )
 
+    # Banned-word regex scan from governance/rules_ssot.json (e.g. "停損" -> must use "止損")
+    ssot_path = REPO / "governance/rules_ssot.json"
+    if ssot_path.exists():
+        try:
+            ssot = json.loads(ssot_path.read_text(encoding="utf-8"))
+            term = ssot.get("terminology") or {}
+            banned = [w for w in (term.get("banned_words") or []) if w]
+            targets = term.get("scan_targets") or []
+            for bw in banned:
+                pat = re.compile(re.escape(bw))
+                for rel_t in targets:
+                    tp = REPO / rel_t
+                    if not tp.exists():
+                        continue
+                    txt_t = tp.read_text(encoding="utf-8")
+                    if pat.search(txt_t):
+                        errors.append(f"banned word '{bw}' found in {rel_t} (use '{term.get('preferred_stop_term', '止損')}')")
+        except Exception as exc:
+            errors.append(f"governance/rules_ssot.json scan failed: {exc}")
+
     mode_tag = " [CATCH_UP]" if catch_up else ""
     print(f"GATE 07C SUMMARY | tier={tier}{mode_tag} | new_exp={total_new_exp:.2f}%/{max_day_exp_pct:.2f}% | new_heat={total_new_heat:.2f}%/{max_day_heat_pct:.2f}%")
     return errors

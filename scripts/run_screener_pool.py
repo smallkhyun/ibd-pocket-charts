@@ -417,6 +417,132 @@ def _calc_5w_base_bp(highs: list[float], lows: list[float], closes: list[float])
     return round(best_h, 2)
 
 
+SPECIAL_VOL_DAYS: frozenset[str] = frozenset({
+    "2026-03-20", "2026-06-19", "2026-07-02", "2026-09-18",
+    "2026-11-27", "2026-12-18", "2026-12-24",
+    "2027-03-19", "2027-06-18", "2027-07-02", "2027-09-17",
+    "2027-11-26", "2027-12-17", "2027-12-23",
+})
+
+
+def is_special_vol_day(date_str: str | None) -> bool:
+    """Return True for US quadruple witching days or shortened half-day sessions."""
+    if not date_str:
+        return False
+    return str(date_str)[:10] in SPECIAL_VOL_DAYS
+
+
+def _evaluate_pp_quality(
+    dates: list[str],
+    opens: list[float],
+    highs: list[float],
+    lows: list[float],
+    closes: list[float],
+    vols: list[float],
+    *,
+    avg_dvol_50d_m: float = 0.0,
+    avg_vol_50d_m: float = 0.0,
+    days_to_earnings: int | None = None,
+    t5_blackout: bool = False,
+    pp_len: int = 10,
+    pp_cooldown: int = 9,
+) -> dict:
+    """Compute Pine v6 pp_raw alongside guarded pp_valid, pp_quality_flag, and bars_since_pp_clean.
+
+    Special volume days (quadruple witching / half-days) are skipped and do NOT trigger ppCooldown.
+    """
+    n = min(len(dates), len(opens), len(highs), len(lows), len(closes), len(vols))
+    if n <= 101:
+        return {
+            "is_special_vol_day": bool(dates and is_special_vol_day(dates[-1])),
+            "pp_raw": False,
+            "pp_valid": False,
+            "pp_quality_flag": "NONE",
+            "bars_since_pp_clean": None,
+        }
+
+    # First pass: raw Pine v6 PP (unchanged)
+    pp_raw, _ = _compute_pine_v6_pp(opens[:n], closes[:n], vols[:n], pp_len=pp_len, pp_cooldown=pp_cooldown)
+
+    def _bar_flag(t: int) -> tuple[bool, str]:
+        if is_special_vol_day(dates[t]):
+            return False, "DISTORTED_VOL"
+        up_day = (closes[t] > opens[t]) and (closes[t] > closes[t - 1])
+        if not up_day:
+            return False, "NONE"
+        pp_vol1 = 0
+        max_i = min(50, t - 1)
+        for i in range(1, max_i + 1):
+            idx = t - i
+            if is_special_vol_day(dates[idx]):
+                continue
+            if closes[idx] < closes[idx - 1]:
+                if vols[t] > vols[idx]:
+                    pp_vol1 += 1
+                    if pp_vol1 >= pp_len:
+                        break
+                else:
+                    break
+        if pp_vol1 != pp_len:
+            return False, "NONE"
+        # Structural & quality checks for pp_valid
+        rng = highs[t] - lows[t]
+        close_pos = ((closes[t] - lows[t]) / rng) if rng > 0 else 0.5
+        if close_pos < 0.5:
+            return False, "LOW_CLOSE_POS"
+        ma10 = sum(closes[max(0, t - 9) : t + 1]) / min(10, t + 1)
+        ma20 = sum(closes[max(0, t - 19) : t + 1]) / min(20, t + 1)
+        ma50 = sum(closes[max(0, t - 49) : t + 1]) / min(50, t + 1)
+        if closes[t] < ma50:
+            return False, "BELOW_50D"
+        near_10d = lows[t] <= ma10 * 1.015
+        near_20d_50d = (lows[t] <= ma20 * 1.02 or lows[t] <= ma50 * 1.02) and closes[t] >= ma50
+        if not (near_10d or near_20d_50d):
+            return False, "EXTENDED_ABOVE_10D"
+        return True, "CLEAN"
+
+    last_clean_idx = -10**9
+    today_flag = "NONE"
+    for t in range(101, n):
+        if is_special_vol_day(dates[t]):
+            if t == n - 1:
+                today_flag = "DISTORTED_VOL"
+            continue
+        if (t - last_clean_idx) <= pp_cooldown:
+            continue
+        ok, flag = _bar_flag(t)
+        if t == n - 1:
+            today_flag = flag
+        if ok:
+            last_clean_idx = t
+
+    # Apply liquidity & earnings lock checks on today's signal
+    today_is_special = is_special_vol_day(dates[n - 1])
+    pp_valid = (last_clean_idx == n - 1)
+    if pp_valid or today_flag == "CLEAN":
+        if avg_dvol_50d_m < 25.0 or avg_vol_50d_m < 0.4:
+            pp_valid = False
+            today_flag = "LOW_LIQUIDITY"
+        elif t5_blackout or (days_to_earnings is not None and 0 <= days_to_earnings <= 5):
+            pp_valid = False
+            today_flag = "EARNINGS_LOCK_T5"
+        else:
+            today_flag = "CLEAN"
+    elif today_is_special:
+        today_flag = "DISTORTED_VOL"
+    elif pp_raw and today_flag == "NONE":
+        today_flag = "LOW_CLOSE_POS"
+
+    bars_since_clean = ((n - 1) - last_clean_idx) if last_clean_idx >= 0 else None
+    return {
+        "is_special_vol_day": today_is_special,
+        "pp_raw": bool(pp_raw),
+        "pp_valid": bool(pp_valid),
+        "pp_quality_flag": today_flag,
+        "bars_since_pp_clean": bars_since_clean,
+    }
+
+
 def _compute_pine_v6_pp(
     opens: list[float],
     closes: list[float],
@@ -944,7 +1070,23 @@ def main() -> None:
                 elif len(vols) >= 22 and vols[-1] >= max(vols[-22:-1]) * 0.999 and cl >= closes[-2]:
                     vol_fps.append("HV1")
                 pp_pass, bars_since_pp = _compute_pine_v6_pp(opens, closes, vols)
-                if pp_pass:
+                _f_pp = fund.get(sym) or {}
+                _dte_pp = None
+                if _f_pp.get("next_earnings_date") and dates:
+                    try:
+                        _de = datetime.strptime(str(_f_pp["next_earnings_date"])[:10], "%Y-%m-%d").date()
+                        _dn = datetime.strptime(dates[-1][:10], "%Y-%m-%d").date()
+                        _dte_pp = (_de - _dn).days
+                    except Exception:
+                        _dte_pp = None
+                pp_q = _evaluate_pp_quality(
+                    dates, opens, highs, lows, closes, vols,
+                    avg_dvol_50d_m=avg_dvol_50d_m,
+                    avg_vol_50d_m=avg_vol_50d_m,
+                    days_to_earnings=_dte_pp,
+                    t5_blackout=bool(_f_pp.get("t5_blackout", False)),
+                )
+                if pp_q["pp_valid"]:
                     vol_fps.append("Pocket Pivot")
                 mm_flags = _eval_minervini_screener_flags(highs, lows, closes, sma200)
 
@@ -1014,8 +1156,13 @@ def main() -> None:
                     "rmv_active": atr_compress_5_21,
                     "dry_up_ratio": vol_dry_up_ratio,
                     "volume_footprints": vol_fps,
-                    "pp_pass": pp_pass,
+                    "pp_pass": pp_q["pp_valid"],
+                    "pp_raw": pp_q["pp_raw"],
+                    "pp_valid": pp_q["pp_valid"],
+                    "pp_quality_flag": pp_q["pp_quality_flag"],
+                    "is_special_vol_day": pp_q["is_special_vol_day"],
                     "bars_since_pp": bars_since_pp,
+                    "bars_since_pp_clean": pp_q["bars_since_pp_clean"],
                     "mm_7": mm_7,
                     "vcp_valid": vcp_valid,
                     "vcp_score": vcp_score,
@@ -1180,8 +1327,13 @@ def main() -> None:
             "rmv_active": r.get("rmv_active"),
             "dry_up_ratio": r.get("dry_up_ratio"),
             "volume_footprints": r.get("volume_footprints") or [],
-            "pp_pass": bool(r.get("pp_pass")),
+            "pp_pass": bool(r.get("pp_valid", r.get("pp_pass"))),
+            "pp_raw": bool(r.get("pp_raw", r.get("pp_pass"))),
+            "pp_valid": bool(r.get("pp_valid", r.get("pp_pass"))),
+            "pp_quality_flag": r.get("pp_quality_flag", "NONE"),
+            "is_special_vol_day": bool(r.get("is_special_vol_day", False)),
             "bars_since_pp": r.get("bars_since_pp"),
+            "bars_since_pp_clean": r.get("bars_since_pp_clean"),
             "pyramid_plan": pyramid_plan,
             "t5_blackout": t5_blackout,
             "passed_12_rules": len(fails) == 0,
