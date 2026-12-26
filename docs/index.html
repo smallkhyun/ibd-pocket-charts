@@ -634,7 +634,6 @@
   .pp-mark { width: 6px; height: 6px; transform: rotate(45deg); flex-shrink: 0; display: inline-block; box-sizing: border-box; margin: 0 1.5px; }
   .pp-mark.today { background: #f2be68; box-shadow: 0 0 4px rgba(242,190,104,0.55); }
   .pp-mark.recent { background: transparent; border: 1.5px solid #f2be68; }
-  .rs-dots-leg .pp-mark { margin-left: 4px; margin-right: 1px; width: 5.5px; height: 5.5px; }
   .ind { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 102px; }
   @media (min-width: 960px) { .ind { max-width: 148px; } }
   .num { text-align: right; font-variant-numeric: tabular-nums; font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
@@ -682,7 +681,6 @@
     .rs-dots-leg { order: 0; flex-basis: auto; margin-left: 2px; margin-right: auto; font-size: 9.5px; gap: 2.5px; line-height: 1.2; flex-shrink: 0; }
     .rs-dot { width: 6px; height: 6px; }
     .rs-dot-bp { margin-left: 3px; }
-    .rs-dots-leg .pp-mark { width: 5px; height: 5px; margin-left: 3px; }
     .tf-pills { gap: 2px; flex-shrink: 0; }
     .tf-pills .tf { font-size: 10px; padding: 2px 5px; }
     .v2-tv-hud-row { top: 4px; left: 5px; right: 58px; }
@@ -3801,29 +3799,36 @@ function renderPpMark(sym) {
   if (isFinite(b) && b >= 1 && b <= 3) return `<i class="pp-mark recent" title="Pocket Pivot ${b}日前"></i>`;
   return '';
 }
-function detectPpBarTimes(allBars, viewBars) {
+function detectPpBarTimes(allBars, viewBars, ppLen = 10, ppCooldown = 9) {
+  // 1:1 match with scripts/run_screener_pool.py _compute_pine_v6_pp (Pine Script v6)
   const out = new Set();
-  if (!Array.isArray(allBars) || allBars.length < 12 || !Array.isArray(viewBars) || !viewBars.length) return out;
+  if (!Array.isArray(allBars) || allBars.length <= 101 || !Array.isArray(viewBars) || !viewBars.length) return out;
   const viewSet = new Set(viewBars.map(b => b.time));
-  for (let i = 10; i < allBars.length; i++) {
-    const b = allBars[i];
-    if (!b || !viewSet.has(b.time)) continue;
-    const prev = allBars[i - 1];
-    if (!prev || !(b.close > prev.close) || !(b.volume > 0)) continue;
-    let maxDnVol = 0;
-    for (let j = i - 10; j < i; j++) {
-      const pj = allBars[j], pjPrev = allBars[j - 1];
-      if (pj && pjPrev && pj.close < pjPrev.close && pj.volume > maxDnVol) maxDnVol = pj.volume;
+  let lastPpIdx = -1e9;
+  for (let t = 101; t < allBars.length; t++) {
+    const b = allBars[t];
+    const prev = allBars[t - 1];
+    if (!b || !prev || !(b.volume > 0)) continue;
+    const upDay = (b.close > b.open) && (b.close > prev.close);
+    if (!upDay || (t - lastPpIdx) <= ppCooldown) continue;
+    let ppVol1 = 0;
+    const maxI = Math.min(50, t - 1);
+    for (let i = 1; i <= maxI; i++) {
+      const idx = t - i;
+      const cur = allBars[idx], curPrev = allBars[idx - 1];
+      if (cur && curPrev && cur.close < curPrev.close) {
+        if (b.volume > cur.volume) {
+          ppVol1++;
+          if (ppVol1 >= ppLen) break;
+        } else {
+          break;
+        }
+      }
     }
-    if (!(maxDnVol > 0) || !(b.volume > maxDnVol)) continue;
-    let sum10 = 0, cnt10 = 0;
-    for (let j = i - 9; j <= i; j++) {
-      if (allBars[j] && allBars[j].close > 0) { sum10 += allBars[j].close; cnt10++; }
+    if (ppVol1 === ppLen) {
+      lastPpIdx = t;
+      if (viewSet.has(b.time)) out.add(b.time);
     }
-    const ma10 = cnt10 === 10 ? sum10 / 10 : null;
-    const mas = [ma10, b.ema21, b.sma50].filter(v => v != null && isFinite(v) && v > 0);
-    if (mas.length && !mas.some(ma => b.low <= ma * 1.015 && b.close >= ma * 0.99)) continue;
-    out.add(b.time);
   }
   return out;
 }
@@ -5007,7 +5012,7 @@ function renderScr() {
             <span id="legMa200" class="ma-leg-btn${STATE.showMa200===false?' off':''}" style="color:#94a3b8" onclick="toggleMa200()" title="點擊顯示/隱藏 200S/40W">— 200S/40W</span>
             <span id="legRs" class="ma-leg-btn${STATE.showRs===false?' off':''}" style="color:#2563eb" onclick="toggleMaLine('showRs','legRs')" title="點擊顯示/隱藏 RS 線">— RS</span>
           </div>
-          <span id="legRsDots" class="rs-dots-leg"><span class="rs-dot rs-dot-nh"></span>RSNH <span class="rs-dot rs-dot-bp"></span>RSNHBP <span class="pp-mark today"></span>PP今日 <span class="pp-mark recent"></span>PP近3日</span>
+          <span id="legRsDots" class="rs-dots-leg"><span class="rs-dot rs-dot-nh"></span>RSNH <span class="rs-dot rs-dot-bp"></span>RSNHBP</span>
           <div class="tf-pills">
             ${isDualDesk
               ? `<button class="tf ${dailyTfActive==='3M'?'active':''}" onclick="setScrTf('3M');" title="下方日K切換 3 個月">日3M</button>
@@ -10184,7 +10189,7 @@ function ensureMomoModalDom() {
             <span style="color:#f59e0b">— 50S</span>
             <span style="color:#2563eb">— RS</span>
           </div>
-          <span class="rs-dots-leg"><span class="rs-dot rs-dot-nh"></span>RSNH <span class="rs-dot rs-dot-bp"></span>RSNHBP <span class="pp-mark today"></span>PP今日 <span class="pp-mark recent"></span>PP近3日</span>
+          <span class="rs-dots-leg"><span class="rs-dot rs-dot-nh"></span>RSNH <span class="rs-dot rs-dot-bp"></span>RSNHBP</span>
           <div class="tf-pills">
             <button type="button" class="tf ${_momoModalTf==='3M'?'active':''}" id="momoTf3M" onclick="setMomoChartTf('3M')">3M</button>
             <button type="button" class="tf ${_momoModalTf==='6M'?'active':''}" id="momoTf6M" onclick="setMomoChartTf('6M')">6M</button>
