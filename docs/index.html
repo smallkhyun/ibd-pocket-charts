@@ -1942,7 +1942,7 @@ const STATE = {
   repSort: { col: 'date', dir: -1 },
   rulQ: '',
   snap: null, orders: null, wc: null, trades: [], rules: null, breadth: null, exposureCoach: null, fund: {},
-  poolData: null, fintasticCatMap: {}, poolQuery: '', poolFilter: 'all', scrRsMode: 'rs1m', sparkMode: (function(){ try { const m = localStorage.getItem('pm_spark_mode'); return (m === '1M' || m === '1D') ? m : '2M'; } catch(_) { return '2M'; } })(),
+  poolData: null, fintasticCatMap: {}, poolQuery: '', poolFilter: 'pass12', scrRsMode: 'rs1m', sparkMode: (function(){ try { const m = localStorage.getItem('pm_spark_mode'); return (m === '1M' || m === '1D') ? m : '2M'; } catch(_) { return '2M'; } })(),
   poolCharts: {}, poolShardsLoaded: {}, poolShardsPending: {},
   customWl: null, customWlRemote: null, actOpenSym: '', liveExt: {}, liveIntraday: {},
   basePortfolio: null, liveQuotes: {}, intradayFills: {},
@@ -4530,7 +4530,7 @@ function getScrRows() {
   if (STATE.scrPool === 'pool' || STATE.scrPool === 'rsnh') {
     const all = (STATE.poolData && STATE.poolData.candidates) || [];
     const q = STATE.scrPool === 'rsnh' ? '' : (STATE.poolQuery || '').trim().toUpperCase();
-    const pfMode = STATE.scrPool === 'rsnh' ? 'rsnh' : (STATE.poolFilter || 'all');
+    const pfMode = STATE.scrPool === 'rsnh' ? 'rsnh' : (['pass12','zone','mm_tight','vcp','pp','s'].includes(STATE.poolFilter) ? STATE.poolFilter : 'pass12');
     const out = [];
     for (let i = 0; i < all.length; i++) {
       const r = all[i];
@@ -4779,7 +4779,8 @@ function buildSparkSvg(sym, rawSpark) {
   return `<svg class="scr-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/></svg>`;
 }
 function setPoolFilter(mode) {
-  STATE.poolFilter = mode;
+  const valid = ['pass12', 'zone', 'mm_tight', 'vcp', 'pp', 's'];
+  STATE.poolFilter = valid.includes(mode) ? mode : 'pass12';
   renderScr();
 }
 function onPoolSearch(val) {
@@ -4872,6 +4873,19 @@ function renderScr() {
   });
   const rsnhCountMap = { d_all: rsnhDailyCnt, w_rsnh: rsnhWNhCnt, w_rsnhp: rsnhWBpCnt };
   const rsnhCount = rsnhCountMap[STATE.rsnhFilter] != null ? rsnhCountMap[STATE.rsnhFilter] : rsnhDailyCnt;
+  const _poolCntMap = { pass12: 0, zone: 0, mm_tight: 0, vcp: 0, pp: 0, s: 0 };
+  ((STATE.poolData && STATE.poolData.candidates) || []).forEach(r => {
+    if (!(r.symbol || r.ticker)) return;
+    const distBp = r.dist_to_bp_pct != null ? Number(r.dist_to_bp_pct) : (r.auto_dist_pct != null ? Number(r.auto_dist_pct) : null);
+    if (r.passed_12_rules) _poolCntMap.pass12++;
+    if (distBp != null && distBp >= -5 && distBp <= 2) _poolCntMap.zone++;
+    if (r.mm_pass && Number(r.avg_vol_50d_m || 0) >= 0.5 && Number(r.avg_dvol_50d_m || 0) >= 25 && (r.mm_tight_pass === true || (r.atr_compress_5_21 != null && Number(r.atr_compress_5_21) <= 0.8))) _poolCntMap.mm_tight++;
+    if (r.vcp_pass) _poolCntMap.vcp++;
+    if (r.pp_valid === true || (r.bars_since_pp_clean != null && Number(r.bars_since_pp_clean) === 0)) _poolCntMap.pp++;
+    if (r.in_finviz) _poolCntMap.s++;
+  });
+  if (!['pass12','zone','mm_tight','vcp','pp','s'].includes(STATE.poolFilter)) STATE.poolFilter = 'pass12';
+  const _poolCurCnt = _poolCntMap[STATE.poolFilter] != null ? _poolCntMap[STATE.poolFilter] : _poolCntMap.pass12;
 
   const go = isCustomWl ? rows : (STATE.scrPool === 'pos' ? rows.filter(x => !x.isPending) : rows.filter(x => inZone(x.dist)));
   const wait = isCustomWl ? [] : (STATE.scrPool === 'pos' ? rows.filter(x => x.isPending) : rows.filter(x => !inZone(x.dist)));
@@ -4960,7 +4974,7 @@ function renderScr() {
           <button class="subtab ${STATE.scrPool==='rsnh'?'active':''}" onclick="STATE.scrPool='rsnh';renderScr();">RS<span class="cnt-chip">${rsnhCount}</span></button>
           <button class="subtab ${STATE.scrPool==='ibd'?'active':''}" onclick="STATE.scrPool='ibd';if(!STATE.wcLoaded&&!((STATE.wc&&STATE.wc.ibd_2w)||[]).length)reloadWatchlistCharts();renderScr();">IBD<span class="cnt-chip">${ibdCurCnt}</span></button>
           <button class="subtab ${STATE.scrPool==='tml'?'active':''}" onclick="STATE.scrPool='tml';renderScr();">TML<span class="cnt-chip">${Math.min(20, ((STATE.ibdLists&&STATE.ibdLists.lists&&STATE.ibdLists.lists.IBD50&&STATE.ibdLists.lists.IBD50.items)||[]).length)}</span></button>
-          <button class="subtab ${STATE.scrPool==='pool'?'active':''}" onclick="STATE.scrPool='pool';renderScr();">全池<span class="cnt-chip">${((STATE.poolData&&STATE.poolData.candidates)||[]).length}</span></button>
+          <button class="subtab ${STATE.scrPool==='pool'?'active':''}" onclick="STATE.scrPool='pool';renderScr();">全池<span class="cnt-chip">${_poolCurCnt}</span></button>
         </div>
         <div class="table-card">
           ${isCustomWl ? `<div class="wl-bar">
@@ -4997,13 +5011,12 @@ function renderScr() {
           ${isPool ? `<div class="pool-bar">
             <input type="search" class="pool-inp" id="poolSearchInp" placeholder="搜代號/族群…" value="${(STATE.poolQuery||'').replace(/"/g,'&quot;')}" oninput="onPoolSearch(this.value)">
             <div class="pool-pills">
-              <button type="button" class="pool-pill ${STATE.poolFilter==='all'?'active':''}" onclick="setPoolFilter('all')">全部</button>
-              <button type="button" class="pool-pill ${STATE.poolFilter==='pass12'?'active':''}" onclick="setPoolFilter('pass12')">★12條</button>
-              <button type="button" class="pool-pill ${STATE.poolFilter==='zone'?'active':''}" onclick="setPoolFilter('zone')">買區</button>
-              <button type="button" class="pool-pill ${STATE.poolFilter==='mm_tight'?'active':''}" onclick="setPoolFilter('mm_tight')" title="MM 通過、收斂比 (ATR5/21 ≤ 0.8)、50日均量≥0.5M、50日均額≥$25M">MMT</button>
-              <button type="button" class="pool-pill ${STATE.poolFilter==='vcp'?'active':''}" onclick="setPoolFilter('vcp')" title="Mark Minervini VCP 波動收縮型態通過">VCP</button>
-              <button type="button" class="pool-pill ${STATE.poolFilter==='pp'?'active':''}" onclick="setPoolFilter('pp')" title="Pocket Pivot 口袋支點（對齊 05 任務 Pine v6：陽線收漲、量勝近 50 日內最近 10 個下跌日、冷卻 9 根）">PP</button>
-              <button type="button" class="pool-pill ${STATE.poolFilter==='s'?'active':''}" onclick="setPoolFilter('s')" title="Finviz 篩選網址名單">S</button>
+              <button type="button" class="pool-pill ${STATE.poolFilter==='pass12'?'active':''}" onclick="setPoolFilter('pass12')">★12條 ${_poolCntMap.pass12}</button>
+              <button type="button" class="pool-pill ${STATE.poolFilter==='zone'?'active':''}" onclick="setPoolFilter('zone')">買區 ${_poolCntMap.zone}</button>
+              <button type="button" class="pool-pill ${STATE.poolFilter==='mm_tight'?'active':''}" onclick="setPoolFilter('mm_tight')" title="MM 通過、收斂比 (ATR5/21 ≤ 0.8)、50日均量≥0.5M、50日均額≥$25M">MMT ${_poolCntMap.mm_tight}</button>
+              <button type="button" class="pool-pill ${STATE.poolFilter==='vcp'?'active':''}" onclick="setPoolFilter('vcp')" title="Mark Minervini VCP 波動收縮型態通過">VCP ${_poolCntMap.vcp}</button>
+              <button type="button" class="pool-pill ${STATE.poolFilter==='pp'?'active':''}" onclick="setPoolFilter('pp')" title="Pocket Pivot 口袋支點（對齊 05 任務 Pine v6：陽線收漲、量勝近 50 日內最近 10 個下跌日、冷卻 9 根）">PP ${_poolCntMap.pp}</button>
+              <button type="button" class="pool-pill ${STATE.poolFilter==='s'?'active':''}" onclick="setPoolFilter('s')" title="Finviz 篩選網址名單">S ${_poolCntMap.s}</button>
             </div>
           </div>` : ''}
           <div class="thead"><div class="th-sym-wrap"><span class="th-sym-l"><span>代號</span><button type="button" class="th-sort rs12-btn ${getScrSortItem('rs')?'on':''}" onclick="cycleScrSort('rs')" title="依 RS(12M) 排序；可與 1M 同時複合排序">12M${scrSortArr('rs')}</button><button type="button" class="th-sort rs1m-btn ${getScrSortItem('rs1m')?'on':''}" onclick="cycleScrSort('rs1m')" title="依 RS(1M) 排序；可與 12M 同時複合排序">1M${scrSortArr('rs1m')}</button></span><button type="button" class="spark-sw${STATE.sparkMode==='1D'?' d1':''}" onclick="toggleSparkMode()" title="切換小線圖區間 2M / 1M / 1D 當日分時">${STATE.sparkMode==='1D'?'1D線':(STATE.sparkMode==='1M'?'1M線':'2M線')}</button></div><span class="r">現價</span><button type="button" class="th-sort r ${getScrSortItem('chg')?'on':''}" onclick="cycleScrSort('chg')" title="依漲跌幅排序">漲跌 ${scrSortArr('chg')}</button><button type="button" class="th-sort r ${getScrSortItem('dist')?'on':''}" onclick="cycleScrSort('dist')">距買點 ${scrSortArr('dist')}</button></div>
