@@ -150,6 +150,17 @@ class TestTimeStopThreeTiers(unittest.TestCase):
         res_21 = audit_single_position(pos_pb, ch_21, {}, "2026-12-28", regime_tier="YELLOW_40_60")
         self.assertNotIn("TWO_CLOSE_BELOW_EMA21", [a["code"] for a in res_21["alerts"]])
 
+        # Extreme reversal: intraday >= +10% then closed below recommended_sl -> TRAILING_SL_BREACHED (CRITICAL), not TRAILING_SL_UP
+        pos_rev = {
+            "lot_id": "REV1", "open_date": "2026-12-10", "ticker": "RVV",
+            "qty": 10, "init_qty": 10, "entry": 100.0, "initial_sl": 93.0, "active_sl": 93.0, "close": 99.0,
+        }
+        res_rev = audit_single_position(pos_rev, _make_chart(99.0, 112.0), {}, "2026-12-28", regime_tier="GREEN_60_80")
+        codes_rev = [a["code"] for a in res_rev["alerts"]]
+        self.assertIn("TRAILING_SL_BREACHED", codes_rev)
+        self.assertNotIn("TRAILING_SL_UP", codes_rev)
+        self.assertTrue(any(a["code"] == "TRAILING_SL_BREACHED" and a["level"] == "CRITICAL" for a in res_rev["alerts"]))
+
 
 class TestPpQualityGuards(unittest.TestCase):
     def test_special_vol_day_detection(self):

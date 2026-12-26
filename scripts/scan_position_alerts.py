@@ -436,8 +436,13 @@ def audit_single_position(
             alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%)（震盪承壓／黃燈：立即守 MAX(目前止損, BE, 波段高 − 2×ATR14)；由 AI 搭配 K 線視覺決定是否先掛賣 1/2 或 1/3 鎖利）"})
         else:
             alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%)（修正期／橘紅燈：直接賣出 1/2～全部獲利了結；若留底倉止損須守 MAX(BE, +1.0R, 前一日低點, 波段高 − 2×ATR14) 至少鎖 +1.0R）"})
+    trailing_sl_breached = False
     if recommended_sl > active_sl and (max_gain_pct >= 10.0 or hold_8w_active or (exit_regime == "CORRECTION" and current_r >= 2.0)):
-        alerts.append({"code": "TRAILING_SL_UP", "level": "ACTION", "msg": f"移動止損上移至 ${recommended_sl:.2f}（{trailing_stop_mode}，只上移不下移）"})
+        if close_px <= recommended_sl:
+            trailing_sl_breached = True
+            alerts.append({"code": "TRAILING_SL_BREACHED", "level": "CRITICAL", "msg": f"收盤價 ${close_px:.2f} 已跌破目標移動止損 ${recommended_sl:.2f}（{trailing_stop_mode}）：隔日盤前勿掛高於市價之 SELL STP，改開盤直接 MKT／LMT 出場"})
+        else:
+            alerts.append({"code": "TRAILING_SL_UP", "level": "ACTION", "msg": f"移動止損上移至 ${recommended_sl:.2f}（{trailing_stop_mode}，只上移不下移）"})
     if hold_8w_active:
         alerts.append({"code": "HOLD_8W_ACTIVE", "level": "INFO", "msg": f"15 日內漲幅達 +{max_gain_pct:.1f}% ≥ 20%，啟動 8 週持有（遇出貨／停滯日先賣 1/2，尾倉守 ${super_leader_sl:.2f}）"})
     if time_stop_tier == "WATCH_LE5D" and not early_squat:
@@ -484,6 +489,7 @@ def audit_single_position(
         "super_leader_sl": super_leader_sl,
         "trailing_stop_mode": trailing_stop_mode,
         "recommended_sl": recommended_sl,
+        "trailing_sl_breached": trailing_sl_breached,
         "free_roll_ready": free_roll_ready,
         "target_3r_price": target_3r_price,
         "target_3r_ready": emit_target_3r,
