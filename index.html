@@ -268,7 +268,7 @@
     }
     .pz-hud.show { opacity: 1; }
     .d-top {
-      display: flex; align-items: baseline; justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between;
       padding: 10px 16px 9px; border-bottom: 1px solid var(--line);
       background: var(--bg); position: sticky; top: 0; z-index: 20;
     }
@@ -1875,7 +1875,10 @@
 
     <!-- Desktop Topbar -->
     <header class="d-top">
-      <h1 id="dTitle">選股雷達</h1>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <h1 id="dTitle">選股雷達</h1>
+        <button type="button" class="top-search-btn" id="dTopSearchBtn" onclick="openTickerSearchModal()" aria-label="搜尋股票代號" title="搜尋股票代號"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg></button>
+      </div>
     </header>
 
     <div class="wrap">
