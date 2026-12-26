@@ -289,15 +289,8 @@ def audit_single_position(
             time_stop_tier = "WATCH_LE5D"
             time_stop_flag = False
 
-    # v4.0 position size (% NAV) check: <8% NAV small initial lot -> BE only, sell 0
-    qty_cur = float(p.get("qty") or 0.0)
-    init_qty_cur = float(p.get("init_qty") or qty_cur or 0.0)
-    pos_nav_pct = p.get("nav_pct")
-    if pos_nav_pct is None:
-        nav_ref = float(p.get("nav") or 0.0)
-        if nav_ref > 0 and entry > 0 and init_qty_cur > 0:
-            pos_nav_pct = (entry * init_qty_cur) / nav_ref * 100.0
-    is_small_lot_lt8 = bool(pos_nav_pct is not None and float(pos_nav_pct) < 8.0)
+    # Unified lot exit (no 8% NAV / small-lot cutoff; follow regime trim & BE Free Roll)
+    is_small_lot_lt8 = False
 
     # Monotonic upward-only trailing stop:
     # - MIN(2R, +10%) -> BE
@@ -385,10 +378,10 @@ def audit_single_position(
     # Build alerts
     alerts = []
     if free_roll_ready:
-        if is_small_lot_lt8:
-            alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%) 門檻（<8% NAV 小首倉：僅上移 SELL STP 至 BE，賣 0 嚴禁砍半）"})
+        if is_green_regime:
+            alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%) 門檻（綠／深綠燈：2R 賣 1/3 並上移 BE）"})
         else:
-            alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%) 門檻（>=8% NAV：2R 賣 1/3 並上移 BE）"})
+            alerts.append({"code": "FREE_ROLL_READY", "level": "ACTION", "msg": f"浮盈 +{gain_pct:.1f}% / +{current_r:.2f}R，達 MIN(2R, +10%) 門檻（橘／黃燈：2R 賣 1/2 並上移 BE，不二次減倉）"})
     if recommended_sl > active_sl and (gain_pct >= 10.0 or hold_8w_active):
         alerts.append({"code": "TRAILING_SL_UP", "level": "ACTION", "msg": f"移動止損上移至 ${recommended_sl:.2f}（{trailing_stop_mode}，只上移不下移）"})
     if emit_target_3r:

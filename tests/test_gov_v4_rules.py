@@ -62,17 +62,21 @@ class TestTimeStopThreeTiers(unittest.TestCase):
         ts = [a for a in res["alerts"] if a["code"] == "TIME_STOP"]
         self.assertTrue(ts and ts[0]["level"] == "CRITICAL")
 
-    def test_small_lot_lt8_nav_blocks_3r_and_be_only_msg(self):
+    def test_no_8pct_cutoff_free_roll_by_regime(self):
         pos = {
             "lot_id": "T4", "open_date": "2026-12-10", "ticker": "DDD",
             "qty": 10, "init_qty": 10, "entry": 100.0, "initial_sl": 95.0, "active_sl": 95.0, "close": 116.0,
-            "nav": 100000.0,  # 10 * 100 / 100000 = 1.0% NAV < 8%
+            "nav": 100000.0,
         }
-        res = audit_single_position(pos, _make_chart(116.0, 116.0), {}, "2026-12-28", regime_tier="GREEN_60_80")
-        self.assertTrue(res["is_small_lot_lt8"])
-        self.assertFalse(res["target_3r_ready"])
-        fr = [a for a in res["alerts"] if a["code"] == "FREE_ROLL_READY"]
-        self.assertTrue(fr and "賣 0" in fr[0]["msg"])
+        res_g = audit_single_position(pos, _make_chart(116.0, 116.0), {}, "2026-12-28", regime_tier="GREEN_60_80")
+        self.assertFalse(res_g["is_small_lot_lt8"])
+        self.assertTrue(res_g["target_3r_ready"])
+        fr_g = [a for a in res_g["alerts"] if a["code"] == "FREE_ROLL_READY"]
+        self.assertTrue(fr_g and "1/3" in fr_g[0]["msg"])
+        res_y = audit_single_position(pos, _make_chart(116.0, 116.0), {}, "2026-12-28", regime_tier="YELLOW_40_60")
+        self.assertFalse(res_y["target_3r_ready"])
+        fr_y = [a for a in res_y["alerts"] if a["code"] == "FREE_ROLL_READY"]
+        self.assertTrue(fr_y and "1/2" in fr_y[0]["msg"])
 
 
 class TestPpQualityGuards(unittest.TestCase):

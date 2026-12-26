@@ -23,10 +23,10 @@
     "earnings_lock_zero_exception": true
   },
   "position_management": {
-    "small_lot_nav_threshold_pct": 8.0,
-    "small_lot_action_at_min_2r_10pct": "RATCHET_BE_ONLY_SELL_0",
-    "standard_lot_trim_at_2r": "SELL_1_3",
-    "standard_lot_trim_at_3r": "SELL_1_3_IF_MOMENTUM",
+    "free_roll_trigger": "MIN(2R, +10%)",
+    "free_roll_action": "RATCHET_BE",
+    "standard_lot_trim_at_2r": "SELL_1_3_GREEN_OR_SELL_1_2_ORANGE_YELLOW",
+    "standard_lot_trim_at_3r": "SELL_1_3_IF_MOMENTUM_GREEN_ONLY",
     "free_roll_tail_cap_exempt_pct": 2.5,
     "max_total_positions_incl_free_roll": 12,
     "active_caps_by_regime": {
