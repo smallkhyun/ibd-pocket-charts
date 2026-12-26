@@ -8,12 +8,17 @@
     "total_orders": 16,
     "buy_orders": 1,
     "tp_orders": 2,
-    "sl_orders": 12,
-    "exit_orders": 1,
+    "sl_orders": 11,
+    "exit_orders": 2,
     "planned_new_exposure": 4282.2,
     "planned_new_exposure_pct": 4.25,
     "planned_new_heat": 277.0,
-    "planned_new_heat_pct": 0.27
+    "planned_new_heat_pct": 0.27,
+    "total": 16,
+    "buy": 1,
+    "tp": 2,
+    "sl": 11,
+    "exit": 2
   },
   "orders": [
     {
@@ -66,15 +71,15 @@
       "lot_id": "L07",
       "ticker": "CPA",
       "order_type": "SELL_STP",
-      "action": "保本止損 (SELL STP)",
+      "action": "移動止損 (SELL STP)",
       "qty": 8,
-      "trigger": 151.19,
+      "trigger": 151.71,
       "limit_price": null,
-      "sl_price": 151.19,
+      "sl_price": 151.71,
       "initial_sl": 151.19,
       "oco_group": "OCO_L07_CPA",
       "status": "SL_PENDING",
-      "note": "Free Roll 保本保護"
+      "note": "P7 CHANDELIER_2ATR14 移動止損上移（$151.19 → $151.71），保留原 3R SELL_LMT 4 @ $161.91"
     },
     {
       "date": "2026-12-28",
@@ -110,16 +115,16 @@
       "date": "2026-12-28",
       "lot_id": "L09",
       "ticker": "BBIO",
-      "order_type": "SELL_STP",
-      "action": "硬止損 (SELL STP)",
+      "order_type": "SELL_MKT",
+      "action": "資金運用效率 TIME_STOP 盤前全數賣出 (SELL MKT)",
       "qty": 27,
       "trigger": 87.51,
       "limit_price": null,
       "sl_price": 87.51,
       "initial_sl": 87.51,
-      "oco_group": "OCO_L09_BBIO",
-      "status": "SL_PENDING",
-      "note": "硬止損保護（單筆風險 $129.33）"
+      "oco_group": null,
+      "status": "PENDING",
+      "note": "新制資金運用效率 TIME_STOP（Day 5 臨界主動平倉）：2026-12-28 盤前全數賣出 27 股（活躍非 FR 檔數 9 → 8 檔符合黃燈上限，釋放 $2,415.15 / $129.33 Open Heat）；撤銷原 SELL_STP 27 @ $87.51"
     },
     {
       "date": "2026-12-28",
@@ -266,5 +271,5 @@
     }
   ],
   "skipped_candidates": [],
-  "sha256": "cc8589a7237f905126b7eea0787403de694b65307aed060999cc271c886b109f"
+  "sha256": "1abda27ebf2d3f0d933a147e36064e4e9f193de0da0d9d62c02a6a6303ac1555"
 }
