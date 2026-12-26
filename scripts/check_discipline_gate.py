@@ -91,15 +91,19 @@ def evaluate_discipline_gate() -> dict[str, Any]:
     held_counts: dict[str, int] = {}
     proj_sym: dict[str, float] = {}
     proj_sec: dict[str, float] = {}
+    unknown_sec_pct = 0.0
     for p in (pf.get("open_positions") or []):
         sym = str(p.get("ticker") or "").upper().strip()
         mv = float(p.get("mkt_val") or 0.0)
+        pos_pct = mv / nav * 100.0 if nav > 0 else 0.0
         sec = str(p.get("sector") or ((fund.get(sym) or {}).get("sector")) or "").strip()
         if sym:
             held_counts[sym] = held_counts.get(sym, 0) + 1
-            proj_sym[sym] = proj_sym.get(sym, 0.0) + (mv / nav * 100.0 if nav > 0 else 0.0)
-        if sec:
-            proj_sec[sec] = proj_sec.get(sec, 0.0) + (mv / nav * 100.0 if nav > 0 else 0.0)
+            proj_sym[sym] = proj_sym.get(sym, 0.0) + pos_pct
+        if sec and sec != "Unknown":
+            proj_sec[sec] = proj_sec.get(sec, 0.0) + pos_pct
+        else:
+            unknown_sec_pct += pos_pct
 
     pending_buys = [
         o for o in (orders_doc.get("orders") or [])
@@ -120,8 +124,10 @@ def evaluate_discipline_gate() -> dict[str, Any]:
         add_heat += o_heat
         proj_sym[sym] = proj_sym.get(sym, 0.0) + o_exp
         sec = str(o.get("sector") or ((fund.get(sym) or {}).get("sector")) or "").strip()
-        if sec:
+        if sec and sec != "Unknown":
             proj_sec[sec] = proj_sec.get(sec, 0.0) + o_exp
+        else:
+            unknown_sec_pct += o_exp
 
         issues: list[str] = []
         if tier == "RED_0_20" or brake_mode == "CASH_LOCK_0" or anti_tilt:
@@ -163,15 +169,29 @@ def evaluate_discipline_gate() -> dict[str, Any]:
     })
     max_sym_val = max(proj_sym.values(), default=0.0)
     max_sec_val = max(proj_sec.values(), default=0.0)
+    unknown_sec_pct = round(unknown_sec_pct, 2)
+    sector_review_required = unknown_sec_pct > 0.0
+    r06_sec_detail = (
+        f"未分類 {unknown_sec_pct:.2f}% (待補 sector，REVIEW_REQUIRED)"
+        if (sector_review_required and max_sec_val == 0.0)
+        else f"最高單產業 {max_sec_val:.2f}% (上限 35%)" + (f"；另未分類 {unknown_sec_pct:.2f}% (REVIEW_REQUIRED)" if sector_review_required else "")
+    )
     checks.append({
         "rule_id": "R-06",
         "name": "All-Fill 單股 <= 25% 與單產業 <= 35% 集中度",
         "status": "PASS" if (max_sym_val <= 25.05 and max_sec_val <= 35.05) else "BLOCK",
-        "detail": f"最高單股 {max_sym_val:.2f}% (上限 25%)｜最高單產業 {max_sec_val:.2f}% (上限 35%)",
+        "review_required": sector_review_required,
+        "detail": f"最高單股 {max_sym_val:.2f}% (上限 25%)｜{r06_sec_detail}",
     })
 
-    block_cnt = sum(1 for c in checks if c["status"] == "BLOCK") + sum(1 for o in per_order if o["status"] == "BLOCK")
-    total_eval = len(checks) + len(per_order)
+    check_blocks = sum(1 for c in checks if c["status"] == "BLOCK")
+    order_blocks = sum(1 for o in per_order if o["status"] == "BLOCK")
+    checks_total = len(checks)
+    checks_passed = checks_total - check_blocks
+    orders_total = len(per_order)
+    orders_passed = orders_total - order_blocks
+    block_cnt = check_blocks + order_blocks
+    total_eval = checks_total + orders_total
     pass_eval = total_eval - block_cnt
     score_pct = round(pass_eval / total_eval * 100.0, 1) if total_eval else 100.0
     overall = "PASS" if block_cnt == 0 else "BLOCK"
@@ -183,9 +203,13 @@ def evaluate_discipline_gate() -> dict[str, Any]:
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "constitution": rules_doc.get("constitution", "GOV-07B-v4.0"),
         "status": overall,
+        "review_required": sector_review_required,
+        "unknown_sector_pct": unknown_sec_pct,
         "score_pct": score_pct,
-        "checks_passed": pass_eval,
-        "checks_total": total_eval,
+        "checks_passed": checks_passed,
+        "checks_total": checks_total,
+        "orders_passed": orders_passed,
+        "orders_total": orders_total,
         "blocked_count": block_cnt,
         "pending_buy_count": len(pending_buys),
         "checks": checks,

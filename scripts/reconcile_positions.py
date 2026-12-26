@@ -257,6 +257,17 @@ def build_reconciliation_report(broker_csv: Path | None = None) -> dict[str, Any
                 "ticker": sym,
                 "message": f"All-Fill 單股集中度超標：{sym} {pct:.2f}% > {MAX_SINGLE_STOCK_PCT:.0f}% NAV",
             })
+    unknown_sector_pct = round(proj_sec.get("Unknown", 0.0), 2)
+    if unknown_sector_pct > 0.0:
+        discrepancies.append({
+            "severity": "WARNING",
+            "code": "SECTOR_UNCLASSIFIED_EXPOSURE",
+            "sector": "Unknown",
+            "message": (
+                f"未分類產業曝險 {unknown_sector_pct:.2f}% NAV（待補 sector 對映；"
+                f"單產業 <= {MAX_SINGLE_SECTOR_PCT:.0f}% 檢查目前未涵蓋此部分，REVIEW_REQUIRED）"
+            ),
+        })
     for sec, pct in sorted(proj_sec.items()):
         if sec != "Unknown" and pct > MAX_SINGLE_SECTOR_PCT + 0.05:
             conc_breach = True
@@ -301,7 +312,9 @@ def build_reconciliation_report(broker_csv: Path | None = None) -> dict[str, Any
                 broker_status = "DRIFT"
 
     critical_count = sum(1 for d in discrepancies if d.get("severity") == "CRITICAL")
+    warning_count = sum(1 for d in discrepancies if d.get("severity") == "WARNING")
     status = "PASS" if critical_count == 0 else "FAIL"
+    sector_coverage_status = "COMPLETE" if unknown_sector_pct == 0.0 else "REVIEW_REQUIRED"
 
     top_stocks = [
         {"ticker": k, "projected_pct": round(v, 2)}
@@ -321,11 +334,15 @@ def build_reconciliation_report(broker_csv: Path | None = None) -> dict[str, Any
         "checks_passed": checks_passed,
         "checks_total": checks_total,
         "critical_count": critical_count,
+        "warning_count": warning_count,
+        "sector_coverage_status": sector_coverage_status,
+        "unknown_sector_pct": unknown_sector_pct,
         "open_lots_checked": len(snap_open),
         "broker_csv_status": broker_status,
         "concentration": {
             "max_single_stock_cap_pct": MAX_SINGLE_STOCK_PCT,
             "max_single_sector_cap_pct": MAX_SINGLE_SECTOR_PCT,
+            "unknown_sector_pct": unknown_sector_pct,
             "top_stocks": top_stocks,
             "top_sectors": top_sectors,
         },
@@ -349,6 +366,7 @@ def main() -> None:
         f"RECONCILE {report['status']} | Date={report['as_of_date']} "
         f"| Checks={report['checks_passed']}/{report['checks_total']} "
         f"| Lots={report['open_lots_checked']} | Discrepancies={report['critical_count']}"
+        f" | Warnings={report['warning_count']} | Sector={report['sector_coverage_status']}"
     )
     if args.fail_on_drift and report["status"] != "PASS":
         for d in report["discrepancies"]:

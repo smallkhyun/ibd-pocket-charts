@@ -2,16 +2,20 @@
   "schema_version": "1.0",
   "source": "claude_trading_skills_portfolio_reconciler_v1",
   "as_of_date": "2026-12-24",
-  "generated_at": "2026-12-26T14:39:12Z",
+  "generated_at": "2026-12-26T14:50:13Z",
   "status": "PASS",
   "checks_passed": 4,
   "checks_total": 4,
   "critical_count": 0,
+  "warning_count": 1,
+  "sector_coverage_status": "REVIEW_REQUIRED",
+  "unknown_sector_pct": 47.46,
   "open_lots_checked": 13,
   "broker_csv_status": "SKIPPED",
   "concentration": {
     "max_single_stock_cap_pct": 25.0,
     "max_single_sector_cap_pct": 35.0,
+    "unknown_sector_pct": 47.46,
     "top_stocks": [
       {
         "ticker": "PLTR",
@@ -53,5 +57,12 @@
       }
     ]
   },
-  "discrepancies": []
+  "discrepancies": [
+    {
+      "severity": "WARNING",
+      "code": "SECTOR_UNCLASSIFIED_EXPOSURE",
+      "sector": "Unknown",
+      "message": "未分類產業曝險 47.46% NAV（待補 sector 對映；單產業 <= 35% 檢查目前未涵蓋此部分，REVIEW_REQUIRED）"
+    }
+  ]
 }
