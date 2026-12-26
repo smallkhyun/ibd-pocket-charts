@@ -1031,7 +1031,19 @@
   .rul-ch-b .pp-note-link { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
   @media (max-width: 760px) {
     .rul-ch-b .pp-grid-2 { grid-template-columns: 1fr; gap: 8px; }
-    .rul-ch-b .pp-tbl { min-width: 560px; font-size: 12.2px !important; }
+    .rul-ch-b .pp-tbl-wrap { overflow-x: visible; }
+    .rul-ch-b .pp-tbl { display: block !important; width: 100% !important; min-width: 0 !important; border: none !important; background: transparent !important; font-size: 12.5px !important; }
+    .rul-ch-b .pp-tbl thead { display: none !important; }
+    .rul-ch-b .pp-tbl tbody { display: flex; flex-direction: column; gap: 8px; }
+    .rul-ch-b .pp-tbl tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; background: rgba(15,23,42,.72); border: 1px solid rgba(148,163,184,.2); border-radius: 10px; padding: 9px 11px; }
+    .rul-ch-b .pp-tbl td { display: block !important; padding: 0 !important; border: none !important; background: transparent !important; white-space: normal !important; word-break: break-word; line-height: 1.5; }
+    .rul-ch-b .pp-tbl td:nth-child(1) { grid-column: 1; grid-row: 1; font-size: 13px; color: #f8fafc; }
+    .rul-ch-b .pp-tbl td:nth-child(4) { grid-column: 2; grid-row: 1; justify-self: end; align-self: center; }
+    .rul-ch-b .pp-tbl td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; color: #cbd5e1; font-size: 12.2px; padding-top: 4px !important; border-top: 1px solid rgba(148,163,184,.12) !important; }
+    .rul-ch-b .pp-tbl td:nth-child(2)::before { content: "特徵："; color: #94a3b8; font-weight: 700; }
+    .rul-ch-b .pp-tbl td:nth-child(3) { grid-column: 1 / -1; grid-row: 3; color: #e2e8f0; font-size: 12.2px; }
+    .rul-ch-b .pp-tbl td:nth-child(3)::before { content: "操作："; color: #60a5fa; font-weight: 700; }
+    .rul-ch-b .pp-tbl code { white-space: normal; word-break: break-word; }
     .rul-ch-b .pp-tip::after { left: auto; right: -12px; transform: none; max-width: 210px; }
   }
   .tos-hdr { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 9px 11px 4px; }
@@ -1901,7 +1913,7 @@
 </div>
 
 <script>
-const BUILD_REV = '550-pp-solid-diamond-only';
+const BUILD_REV = '551-pp-tbl-mobile-cards-and-timestop-sync';
 const STATE = {
   tab: 'scr',
   scrPool: 't1',
