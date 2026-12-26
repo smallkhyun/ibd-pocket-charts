@@ -188,10 +188,11 @@ def gate_07c() -> list[str]:
         elif (fund.get(sym) or {}).get("t5_blackout") is True:
             errors.append(f"{sym}: violates T-5 earnings blackout")
 
-        # Orange/Yellow add-on gate: forbid in-zone 50/30/20 before starter reaches BE (is_free_roll)
-        if tier in ("ORANGE_20_40", "YELLOW_40_60") and sym in held_by_sym:
-            if not any(bool(x.get("is_free_roll")) for x in held_by_sym[sym]):
-                errors.append(f"{sym}: {tier} forbids adding before starter reaches BE (is_free_roll)")
+        # +5% in-zone 50/30/20 pyramiding is unrestricted across all non-RED tiers (max 3 lots per ticker); RED blocks all buys
+        if tier == "RED_0_20":
+            errors.append(f"{sym}: RED_0_20 forbids all new buys and add-ons")
+        elif sym in held_by_sym and len(held_by_sym[sym]) >= 3:
+            errors.append(f"{sym}: already at max 3 lots per ticker (50/30/20)")
 
         total_new_exp += (qty * limit_px) / nav * 100.0
         total_new_heat += (qty * (limit_px - sl)) / nav * 100.0

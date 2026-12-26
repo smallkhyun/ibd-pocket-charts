@@ -258,11 +258,10 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
 
     is_red = tier_key == "RED_0_20" or brake_mode == "CASH_LOCK_0"
     is_orange = tier_key == "ORANGE_20_40"
-    # 5% in-zone 50/30/20 pyramiding is GREEN / DEEP_GREEN ONLY.
-    # ORANGE / YELLOW forbid in-zone 50/30/20 and allow independent-lot add ONLY after existing lot moves to BE (is_free_roll).
-    in_zone_pyramid_allowed = tier_key in ("GREEN_60_80", "DEEP_80_100", "DARK_GREEN_80_100", "BLUE_80_100")
-    pilot_ratio = 0.25 if is_orange else 0.50
-    pilot_tag = "試單 1/4" if is_orange else "試單 1/2"
+    # +5% in-zone 50/30/20 upward pyramiding is unrestricted across all non-RED tiers (max 3 lots per ticker).
+    # RED_0_20 / CASH_LOCK_0 suspends all new buys and add-ons.
+    pilot_ratio = 0.50
+    pilot_tag = "試單 1/2"
     lots_by_ticker: Dict[str, List[Dict[str, Any]]] = {}
     for _p in portfolio["open_positions"]:
         lots_by_ticker.setdefault(_p["ticker"], []).append(_p)
@@ -283,16 +282,10 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
             sec = str(item.get("sector") or "").strip()
 
             if sym in held_tickers:
-                # Part B2: Pyramiding / Independent-Lot Add-Ons
-                # - GREEN / DEEP_GREEN: 5% in-zone 50%/30%/20% pyramiding
-                # - ORANGE / YELLOW: forbid in-zone 50/30/20; allow independent-lot add ONLY after starter is at BE (is_free_roll)
+                # Part B2: +5% In-Zone 50%/30%/20% Upward Pyramiding (unrestricted across all non-RED tiers, max 3 lots)
                 t_lots = sorted(lots_by_ticker.get(sym, []), key=lambda x: str(x.get("open_date") or ""))
-                if not in_zone_pyramid_allowed:
-                    if not any(bool(x.get("is_free_roll")) for x in t_lots):
-                        skipped.append({"ticker": sym, "reason": "橘／黃燈禁同買區 +5% 50/30/20，須首倉移 BE 釋放 Heat 後始得獨立 Lot 加碼"})
-                        continue
                 lot_cnt = len(t_lots)
-                max_lots = 2 if not in_zone_pyramid_allowed else 3
+                max_lots = 3
                 if lot_cnt >= max_lots:
                     skipped.append({"ticker": sym, "reason": f"已達 {max_lots} 批加碼上限"})
                     continue
@@ -312,11 +305,7 @@ def build_premarket_plan(portfolio: Dict[str, Any], regime: Dict[str, Any],
                     skipped.append({"ticker": sym, "reason": "Earn the Right：試單尚未站穩買點或未具正浮盈，絕不加碼虧損／平盤部位"})
                     continue
 
-                if is_orange:
-                    stages = [("ADD1", "加碼1", 1.02, 0.25)]
-                elif not in_zone_pyramid_allowed:
-                    stages = [("ADD1", "加碼1", 1.02, 0.30)]
-                elif lot_cnt == 1:
+                if lot_cnt == 1:
                     stages = [("ADD1", "加碼1", 1.02, 0.30), ("ADD2", "加碼2", 1.035, 0.20)]
                 else:
                     stages = [("ADD2", "加碼2", 1.035, 0.20)]
